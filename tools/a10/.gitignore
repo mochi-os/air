@@ -1,0 +1,15 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The sources of the A-10C build: the manifest, the cited facts, the paint's marks, the cockpit's panels and its
+# lettering are tracked; the fetched reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!markings.json
+!photos.json
+!panels.json
+!ms33558.json
+references/

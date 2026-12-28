@@ -36,7 +36,7 @@ KEEP = ("cockpit_panels", "cockpit_combiner", "cockpit_canopy", "pilot", "well_s
 	"lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "rail_1", "rail_9")
 # Paints the engine finds by name: the burners' and the formation strips' glow, the lenses' (engine.ts LENSES), and what
 # finish() leaves its sheen (model.ts SHEEN and its pattern)
-NAMED = re.compile("burner|lights|port|starboard|tail|strobe|metal|bare|bracket|wheel|.*(glass|screen|oleo|gear).*", re.I)
+NAMED = re.compile("burner|lights|(port|starboard|tail)(_clear)?|strobe|flash|metal|bare|bracket|wheel|.*(glass|screen|oleo|gear).*", re.I)
 # How each image is encoded: UASTC where it carries lettering, which ETC1S's 4x4 blocks smear, or a different number in
 # each channel (the pilot's roughness and metalness), which ETC1S moves together
 IMAGES = {"paint": "uastc", "stores": "uastc", "paint_surface": "uastc", "stores_surface": "uastc", "cockpit": "etc1s", "pilot": "etc1s", "pilot_surface": "uastc",
@@ -344,6 +344,8 @@ def turned(source, path):
 				if "NORMAL" in target:
 					continue
 				name = gltf["nodes"][ford.owner(gltf, parent, i)]["name"]
+				if not any("NORMAL" in q["targets"][k] for q in part[name]):
+					continue     # a key that only slides its part (the A-10C's pylon pads) turns none in the build either
 				ours, turns = corners(read, plain, p, target), []
 				like = [(corners(built, held, q, q["targets"][k]), dense(built, held, q["targets"][k]["NORMAL"])) for q in part[name] if "TEXCOORD_0" in p["attributes"] or not ford.textured(built["materials"][q["material"]])]
 				like = [(c[:, [*range(6), *range(8, 11)]] if ours.shape[1] == 9 else c, turn) for c, turn in like]   # gltfpack drops an untextured paint's UVs

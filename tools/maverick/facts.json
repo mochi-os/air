@@ -1,0 +1,852 @@
+{
+	"about": "The AGM-65 Maverick for any jet that carries it (claude/plans/air-a10.md): the infrared D, the television H, the Air Force's laser L, the Marine Corps' laser E and the infrared G with the E's warhead, one body with five noses and paints. Cited sizes with their sources (references.json), and layout, what the photos measure, in inches aft of the nose. convert.py puts them together as the shared missile build reads them (../missiles/build.py --facts).",
+	"maverick": {
+		"length": {"value": 97.7, "unit": "in", "source": "weapons-file-2003", "where": "pages 20-22: 97.70 in, every version", "also": "navedtra-14313-agm65ef: E and F, 98 in"},
+		"diameter": {"value": 12.0, "unit": "in", "source": "weapons-file-2003", "where": "pages 20-22: 12.00 in"},
+		"span": {"value": 28.3, "unit": "in", "source": "designation-systems-m65", "where": "all versions: 28.3 in", "also": "dvids-pub-11340: 2 ft 4 in; the photos solve 28.28"}
+	},
+	"agm65d": {
+		"gravity": {"value": 51.38, "unit": "in", "source": "weapons-file-2003", "where": "page 20: CG 51.38 in aft of the nose"},
+		"weight": {"value": 484.47, "unit": "lb", "source": "weapons-file-2003", "where": "pages 20-22: 484.47 lb, +-15"}
+	},
+	"agm65h": {
+		"gravity": {"value": 52.17, "unit": "in", "source": "weapons-file-2003", "where": "page 21: CG 52.17 in aft of the nose"},
+		"weight": {"value": 461, "unit": "lb", "source": "weapons-file-2003", "where": "pages 20-22: 461 lb, +-15"}
+	},
+	"agm65l": {
+		"gravity": {"value": 52.4, "unit": "in", "source": "weapons-file-2003", "where": "a guess: the A's and B's, 52.40 in, since the L is made from them"},
+		"weight": {"value": 464, "unit": "lb", "source": "weapons-file-2003", "where": "a guess: the A's and B's, 464 lb, since the L is made from them (designation-systems-m65)"}
+	},
+	"agm65e": {
+		"gravity": {"value": 47.64, "unit": "in", "source": "weapons-file-2003", "where": "a guess: the G's, 47.64 in, which carries the same 300 lb warhead"},
+		"weight": {"value": 634, "unit": "lb", "source": "navedtra-14313-agm65ef", "where": "634 lb"}
+	},
+	"agm65g": {
+		"gravity": {"value": 47.64, "unit": "in", "source": "weapons-file-2003", "where": "page 21: CG 47.64 in aft of the nose"},
+		"weight": {"value": 664.8, "unit": "lb", "source": "weapons-file-2003", "where": "pages 20-22: 664.80 lb, +-5%"}
+	},
+	"layout": {
+		"wear": {
+			"value": {
+				"sections": 0.04,
+				"mottle": 0.03,
+				"grain": 0.012,
+				"seams": 0.04,
+				"smudges": 0.45,
+				"scuffs": 0.0,
+				"edges": 0.0,
+				"edge": 0.3,
+				"fade": 0.04,
+				"bare": [150, 152, 156]
+			},
+			"measured": "The shared missiles' wear (../missiles/facts.json, layout.wear): the same service, the same crews."
+		},
+		"body": {
+			"about": "Eight photos solved together (references/research/solve.py: 418 marks, 105 unknowns, 0.19 in (4.8 mm) rms, each lens held to its photo's own record, the length to 97.70 in): dvids8522089 and dvids8522094 (a live D and H, June 2024), dvids8188879, dvids8334854 and dvids7422437 (training rounds), wm-agm65f-p3-2012, wm-agm65e-truman-2005 and wm-lau117-rear-2008 (the Navy's F and E). Joints and bands are good to about 0.1 in (3 mm) near the tail and 0.5 in (13 mm) forward of the warhead's band, where the lens lengths and the cited length pull apart.",
+			"rim": {"value": 1.79, "measured": "where the dome meets the shell on all four: dvids8334854 and dvids8522094 (layout.body.profile)"},
+			"profile": {
+				"value": [
+					[0, 0],
+					[0.05, 0.67],
+					[0.2, 1.33],
+					[0.5, 2.06],
+					[0.9, 2.7],
+					[1.35, 3.22],
+					[1.79, 3.6],
+					[2.3, 3.95],
+					[3.2, 4.43],
+					[4.5, 4.93],
+					[6.0, 5.34],
+					[8.0, 5.72],
+					[10.0, 5.93],
+					[12.0, 6.0],
+					[14.0, 6.0],
+					[23.65, 6.0],
+					[24.95, 6.0],
+					[28.03, 6.0],
+					[48.0, 6.0],
+					[68.0, 6.0],
+					[85.34, 6.0],
+					[92.81, 6.0],
+					[97.7, 6.0]
+				],
+				"measured": "The nose from the outlines of dvids8522089, dvids8522094 and dvids8188879 and the windows' rims in dvids8334854, which agree to 0.15 in (4 mm): a dome 3.60 in in radius standing 1.79 in proud, as a cap of a 4.5 in sphere, then the shell's outline, faired. The cylinder is the cited diameter."
+			},
+			"wings": {
+				"value": {
+					"outline": [[30.9, 5.93], [85.05, 14.14], [85.39, 13.79], [85.38, 5.93]],
+					"thickness": 0.25,
+					"bevel": 0.07,
+					"fillet": {"profile": [[1.25, -0.03], [0.7, 0.09], [0.35, 0.4], [0.12, 1.02]], "stations": [[33.0, 0.13], [36.0, 0.45], [40.0, 0.9], [42.0, 1.0], [85.38, 1.0]]}
+				},
+				"measured": "The solve: the apex at 31.87 on the skin, the tip's leading corner at 85.05 and 14.13 off the axis, its small cut corner at 85.39 and 13.79, a straight trailing edge at 85.38. The thickness and its bevel are guessed from the thin edges in wm-lau117-rear-2008 and dvids8346022 (about 0.13 in at the edge). The root's fillet is as wide as its rows of rivets stand off the wing (12 degrees round the body, 1.25 in) in dvids8522089; its hollow is by eye."
+			},
+			"fins": {
+				"value": {
+					"outline": [[89.43, 6.1], [89.37, 14.15], [95.23, 14.15], [95.2, 6.1]],
+					"hinge": 91.42,
+					"thickness": 0.22,
+					"bevel": 0.06,
+					"parts": [
+						{
+							"loft": [
+								[90.74, [[-0.3, 5.7], [-0.3, 7.5], [-0.24, 7.6], [0.24, 7.6], [0.3, 7.5], [0.3, 5.7]]],
+								[90.95, [[-0.33, 5.7], [-0.33, 7.95], [-0.24, 8.08], [0.24, 8.08], [0.33, 7.95], [0.33, 5.7]]],
+								[91.42, [[-0.33, 5.7], [-0.33, 8.25], [-0.24, 8.38], [0.24, 8.38], [0.33, 8.25], [0.33, 5.7]]],
+								[91.9, [[-0.33, 5.7], [-0.33, 7.95], [-0.24, 8.08], [0.24, 8.08], [0.33, 7.95], [0.33, 5.7]]],
+								[92.12, [[-0.3, 5.7], [-0.3, 7.5], [-0.24, 7.6], [0.24, 7.6], [0.3, 7.5], [0.3, 5.7]]]
+							]
+						},
+						{"post": {"centre": 91.42, "radius": 0.78, "bottom": -0.1, "top": 0.1, "sides": 20}}
+					]
+				},
+				"measured": "The solve: a plain rectangle, 89.37 to 95.23 along, 14.17 off the axis at its tip. The boss it turns on, 90.74 to 92.12 and up to 8.4 off the axis on both faces, from wm-lau117-rear-2008 and dvids8522089, which agree to 0.2 in (5 mm); its thickness, and the fin's, are guessed from the edges in wm-lau117-rear-2008."
+			},
+			"mount": {"value": 52.0, "measured": "between the two pairs of shoes: a reference the launcher's seat shares, no part of the missile"},
+			"lugs": {"value": [31.0, 68.4], "measured": "the middles of the forward and after pairs of launch shoes"},
+			"nozzle": {
+				"value": {"exit": 5.92, "throat": 5.9, "depth": 9.6, "liner": [128, 132, 84], "bottom": "dark"},
+				"measured": "The tail is an open shroud (wm-lau117-rear-2008, dvids8522089, dvids7422434), its rim 0.08 in thick, primed yellow green inside; how deep it runs before the control section's gear closes it is a guess."
+			},
+			"fittings": {
+				"value": [
+					{"name": "tube", "lathe": [[86.5, 2.44], [96.4, 2.44]], "paint": "dark"},
+					{"name": "tube_end", "lathe": [[96.35, 2.42], [96.6, 2.4], [97.55, 2.05], [97.6, 2.0], [97.55, 1.88], [90.0, 1.6]], "paint": "copper"},
+					{"name": "flange", "lathe": [[91.6, 3.75], [92.0, 3.75], [92.0, 2.4]], "paint": "primer"},
+					{
+						"name": "flange_bolts",
+						"section": [[0.27, 3.1], [0.135, 3.334], [-0.135, 3.334], [-0.27, 3.1], [-0.135, 2.866], [0.135, 2.866]],
+						"stations": [91.9, 92.25],
+						"rolls": [10, 35, 80, 100, 145, 170, 190, 215, 260, 280, 325, 350],
+						"paint": "metal"
+					},
+					{
+						"name": "actuators",
+						"section": [[-0.95, 3.9], [0.95, 3.9], [1.1, 5.6], [-1.1, 5.6]],
+						"stations": [88.3, 93.0],
+						"rolls": [45, 135, 225, 315],
+						"paint": "dark",
+						"bevel": 0.12
+					},
+					{"name": "receptacle", "section": "ring", "centre": [0.0, 4.55], "radius": 1.05, "stations": [88.5, 95.2], "paint": "dark"},
+					{"name": "connector", "box": [[93.4, 94.5], [4.15, 5.2], [-2.0, 0.4]], "round": [0.3, 0.3], "bevel": 0.12, "paint": "metal"},
+					{
+						"name": "harness",
+						"strip": [[4.65, 0.35], [4.5, 1.7], [3.7, 2.9], [2.4, 3.7], [0.9, 4.3]],
+						"wide": 0.6,
+						"stations": [93.6, 94.2],
+						"bevel": 0.15,
+						"paint": "dark"
+					},
+					{
+						"name": "cable",
+						"strip": [[4.65, -1.95], [4.1, -3.2], [2.7, -4.4], [0.8, -5.0], [-1.4, -4.9]],
+						"wide": 0.35,
+						"stations": [93.8, 94.15],
+						"bevel": 0.1,
+						"paint": "white"
+					},
+					{"name": "shoe_plate_forward", "paint": "paint", "decal": [[24.85, -34, 34], [35.3, -34, 34]], "proud": 0.12},
+					{"name": "shoe_plate_aft", "paint": "paint", "decal": [[50.15, -34, 34], [85.2, -34, 34]], "proud": 0.12},
+					{
+						"name": "shoes_forward",
+						"shoe": [[24.85, 5.35], [26.9, 6.15], [29.07, 7.03], [30.94, 7.47], [32.6, 7.47], [34.0, 6.9], [35.25, 5.35]],
+						"paint": "paint"
+					},
+					{
+						"name": "shoes_aft",
+						"shoe": [
+							[50.15, 5.35],
+							[52.3, 6.4],
+							[54.24, 7.4],
+							[54.6, 7.47],
+							[82.65, 7.47],
+							[82.74, 7.05],
+							[83.08, 6.3],
+							[83.39, 6.12],
+							[84.13, 5.79],
+							[84.81, 5.47],
+							[85.15, 5.3]
+						],
+						"paint": "paint"
+					},
+					{"name": "shoe_screws", "post": {"centre": 28.8, "radius": 0.2, "bottom": 0.1, "top": 0.16, "sides": 10}, "rolls": [28, 332], "paint": "metal"},
+					{"name": "shoe_screws", "post": {"centre": 29.75, "radius": 0.2, "bottom": 0.1, "top": 0.16, "sides": 10}, "rolls": [28, 332], "paint": "metal"},
+					{"name": "shoe_screws", "post": {"centre": 30.9, "radius": 0.2, "bottom": 0.1, "top": 0.16, "sides": 10}, "rolls": [28, 332], "paint": "metal"},
+					{"name": "ground_pin_hole", "post": {"centre": 55.6, "radius": 0.42, "bottom": 0.1, "top": 0.16, "sides": 16}, "paint": "dark"}
+				],
+				"measured": "The two pairs of launch shoes: their side outlines from dvids8522089, wm-agm65f-p3-2012 and dvids8188879; their section, hooked inward over the launcher's rail (convert.py OUTER, INNER), off the forward right shoe's cut end in dvids8334854, 3.14 in out at its widest; the after pair's hollowed end, 82.7 at the lip to 85.2 at the foot, from wm-lau117-rear-2008; the foot's edge 34 degrees round, its three screws from wm-agm65f-p3-2012 and dvids8522089. Good to 0.15 in (4 mm). The motor's tube ends at 97.6, 2.03 in in radius (dvids8522089) and flares forward; the flange, its bolts, the control gear, the umbilical's receptacle, the connector and its leads are placed by eye from dvids7422434, dvids8522089 and wm-lau117-rear-2008."
+			},
+			"markings": {
+				"value": {
+					"seams": [14.0, 85.34, 92.81],
+					"screws": [
+						{"stations": [13.45], "rolls": [23, 68, 113, 158, 203, 248, 293, 338], "radius": 0.13},
+						{"stations": [28.4, 29.32], "rolls": [16, 61, 106, 151, 196, 241, 286, 331], "radius": 0.12},
+						{"stations": [30.35], "rolls": [1, 46, 91, 136, 181, 226, 271, 316], "radius": 0.17},
+						{
+							"stations": [37.1, 39.2, 41.2, 43.3, 45.3, 47.4, 49.4, 51.45, 53.5, 55.55, 57.6, 59.65, 61.65, 63.7, 65.75, 67.8, 69.85, 71.85, 73.9, 75.95],
+							"rolls": [57, 123, 237, 303],
+							"radius": 0.09
+						},
+						{"stations": [53.1, 53.87], "rolls": [66, 73, 80, 87, 94, 101, 108, 115, 246, 253, 260, 267, 274, 281, 288, 295], "radius": 0.09},
+						{"stations": [77.45], "rolls": [60, 67, 76, 83, 97, 104, 113, 120, 240, 247, 256, 263, 277, 284, 293, 300], "radius": 0.09},
+						{"stations": [79.35], "rolls": [65, 115, 245, 295], "radius": 0.18},
+						{"stations": [84.9], "rolls": [57, 64, 81, 99, 116, 123, 237, 244, 261, 279, 296, 303], "radius": 0.13},
+						{"stations": [88.4], "rolls": [20, 45, 70, 110, 135, 160, 200, 225, 250, 290, 315, 340], "radius": 0.18},
+						{"stations": [89.45], "rolls": [20, 40, 50, 70, 110, 130, 140, 160, 200, 220, 230, 250, 290, 310, 320, 340], "radius": 0.2},
+						{"stations": [90.4, 92.4], "rolls": [33, 57, 123, 147, 213, 237, 303, 327], "radius": 0.2},
+						{"stations": [92.4], "rolls": [79, 99, 104, 256, 261, 281], "radius": 0.2},
+						{"stations": [93.12], "rolls": [23, 68, 113, 158, 203, 248, 293, 338], "radius": 0.13},
+						{"stations": [96.2], "rolls": [45, 64, 116, 135, 225, 244, 296, 315], "radius": 0.09}
+					],
+					"stencils": [{"station": [54.85, 61.55], "arc": [-2.65, 2.95], "kind": "box", "line": 0.03, "opacity": 0.5}],
+					"plates": []
+				},
+				"measured": "Read through the solved cameras of dvids8522089 (a D's left side) and wm-lau117-rear-2008 (an E's tail), which agree on every fastener both see within 0.1 in (3 mm); the side no photo sees near is guessed as their mirror."
+			},
+			"surface": {"value": {"finishes": {"paint": [0.55, 0.0], "guidance": [0.52, 0.0], "primer": [0.6, 0.0], "white": [0.5, 0.0], "red": [0.5, 0.0], "yellow": [0.5, 0.0], "explosive": [0.5, 0.0], "propellant": [0.5, 0.0], "dark": [0.6, 0.1], "copper": [0.42, 0.35], "metal": [0.48, 0.35], "bare": [0.36, 0.42], "lens": [0.2, 0.3], "ink": [0.55, 0.0], "liner": [0.8, 0.0]}, "bare": [0.45, 0.45], "mottle": 0.015}, "measured": "by eye against the rounds' photos, none giving a roughness without its lighting: the paint flat as the AIM-9M's and AIM-120C's is, the bands a little smoother, the bare metals smoother still and part metallic, as no environment map lights a fully metallic finish in the game"},
+			"atlas": 2048,
+			"sides": {"value": 48, "measured": "no feature of the missile: how finely its round body is drawn, twice the smaller missiles' for a body twice as thick"}
+		},
+		"agm65d": {
+			"about": "The live D in dvids8522089: grey seeker section, olive body, a bare clamp ring, a black band lettered COMP B over the shaped charge.",
+			"paint": {"value": [77, 74, 54], "measured": "dvids8522089, each colour's share of the grey paint beside it in linear light, on the grey the AIM-120 was measured at"},
+			"finishes": {
+				"value": {
+					"dark": [24, 24, 26],
+					"copper": [126, 74, 52],
+					"primer": [140, 140, 40],
+					"white": [205, 206, 204],
+					"metal": [108, 106, 101],
+					"propellant": [82, 50, 38],
+					"sheen": {"metallic": 0.35, "roughness": 0.42},
+					"guidance": [130, 140, 148],
+					"ink": [30, 30, 32],
+					"red": [176, 72, 48],
+					"bare": [150, 112, 40]
+				},
+				"measured": "The clamp ring, brown and olive: dvids8522089, each colour's share of the grey paint beside it in linear light, on the grey the AIM-120 was measured at. The dome's gold from dvids8346022 and dvids6519328, lit from ahead; the tail's inside from dvids7422434 and wm-lau117-rear-2008; their sheen is by eye."
+			},
+			"bands": {
+				"value": [[0, 1.79, "bare"], [1.79, 2.26, "guidance"], [2.26, 2.38, "red"], [2.38, 28.03, "guidance"], [29.65, 31.86, "dark"], [85.75, 88.85, "propellant"]],
+				"measured": "The solve; the red line round the dome from dvids8334854 and dvids8346022, 0.1 in wide."
+			},
+			"fittings": {
+				"value": [
+					{"name": "clamp", "lathe": [[23.65, 5.95], [23.66, 6.05], [24.94, 6.05], [24.95, 5.95]], "paint": "metal"},
+					{"name": "olive_patch", "paint": "paint", "decal": [[24.97, 129, 231], [28.0, 129, 231]]},
+					{
+						"name": "arrow",
+						"decal": [
+							[7.39, 272.1, 272.5],
+							[7.879999999999999, 272.0, 276.5],
+							[7.89, 262, 276.6],
+							[8.36, 262, 281.8],
+							[8.83, 262, 276.6],
+							[8.84, 272.0, 276.5],
+							[9.33, 272.1, 272.5]
+						],
+						"mirror": true,
+						"paint": "ink"
+					},
+					{"name": "mark", "decal": [[22.07, 305.0, 311.0], [22.72, 308, 308.4]], "mirror": true, "paint": "ink"},
+					{"name": "mark", "decal": [[25.4, 308, 308.4], [26.049999999999997, 305.0, 311.0]], "mirror": true, "paint": "ink"},
+					{"name": "mark", "decal": [[22.07, 229.0, 235.0], [22.72, 232, 232.4]], "mirror": true, "paint": "ink"}
+				],
+				"measured": "dvids8522089: the ring stands about 0.05 in proud by eye; the olive under the grey behind it runs from 231 degrees on the left, its far edge guessed as the mirror. The arrow and the joint's marks are laid on as thin skins, the painter having no such shape."
+			},
+			"markings": {
+				"value": {
+					"seams": [1.79, 23.65, 24.95, 28.03],
+					"ink": [30, 30, 32],
+					"stencils": [
+						{
+							"station": [3.0, 4.5],
+							"arc": [-6.1, -2.4],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["left"]
+						},
+						{
+							"station": [3.0, 4.5],
+							"arc": [2.4, 6.1],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{
+							"station": [11.2, 12.65],
+							"arc": [-1.35, 1.67],
+							"text": ["CAUTION", "PRESSURIZED UNIT", "VENT BEFORE", "DISASSEMBLY"],
+							"upward": true,
+							"align": "centre"
+						},
+						{"station": [17.5, 19.6], "arc": [0.2, 0.5], "text": ["WGU-8/B"]},
+						{"station": [17.5, 20.9], "arc": [-0.2, 0.05], "text": ["SER.NO.2003120"]},
+						{"station": [17.5, 21.8], "arc": [-0.82, -0.5], "text": ["P/N 3647115-100"]},
+						{"station": [21.2, 21.9], "arc": [-0.15, 0.57], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [30.72, 31.7], "arc": [-2.45, 2.45], "text": ["COMP B"], "upward": true, "stretch": true, "colour": [188, 160, 46], "height": 0.95},
+						{"station": [30.9, 31.85], "arc": [-8.2, -6.9], "text": ["B"], "upward": true, "stretch": true, "colour": [188, 160, 46], "height": 0.95},
+						{"station": [90.2, 96.2], "arc": [-0.54, 0.46], "text": ["GD28635"], "stretch": true, "height": 0.95},
+						{"station": [37.03, 43.85], "arc": [0.1, 0.5], "text": ["82577 ASSY 3647110-100"]},
+						{"station": [37.03, 44.7], "arc": [-0.56, -0.19], "text": ["AGM-65D SERNO GD28635"]},
+						{"station": [45.42, 46.12], "arc": [-0.2, 0.52], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [62.07, 74.03], "arc": [0.05, 0.46], "text": ["82577 ASSY 3647120-100 SERNO 2702833"], "stretch": true},
+						{"station": [62.08, 67.9], "arc": [-0.55, -0.13], "text": ["CENTER AFT SECTION"], "stretch": true},
+						{"station": [74.33, 75.05], "arc": [-0.18, 0.55], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{
+							"station": [87.08, 87.82],
+							"arc": [-1.23, 1.18],
+							"text": ["LIFT HERE"],
+							"upward": true,
+							"stretch": true,
+							"height": 0.95,
+							"weight": 0.03,
+							"colour": [222, 222, 216]
+						}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [80.85, 82.65],
+							"across": [12.62, 13.02],
+							"text": ["NO LIFT"],
+							"colour": [188, 160, 46],
+							"stretch": true,
+							"height": 1.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [91.5, 93.65],
+							"across": [12.08, 12.46],
+							"text": ["NO LIFT"],
+							"colour": [188, 160, 46],
+							"stretch": true,
+							"height": 1.0
+						}
+					]
+				},
+				"measured": "dvids8522089, each marking's corners put through its solved camera onto the skin."
+			}
+		},
+		"agm65h": {
+			"about": "The live television round in dvids8522094, the same event and base as the D: olive all over, yellow lettering, a mirror-like window. Taken as an H, the television round with the D's shaped charge.",
+			"paint": {"value": [77, 74, 54], "measured": "as the D's"},
+			"dome": {"value": 1.79, "measured": "the window's rim, dvids8522094"},
+			"finishes": {
+				"value": {
+					"dark": [24, 24, 26],
+					"copper": [126, 74, 52],
+					"primer": [140, 140, 40],
+					"white": [205, 206, 204],
+					"metal": [108, 106, 101],
+					"propellant": [82, 50, 38],
+					"sheen": {"metallic": 0.35, "roughness": 0.42},
+					"ink": [30, 30, 32],
+					"red": [176, 72, 48],
+					"bare": [120, 122, 126],
+					"yellow": [188, 160, 46],
+					"lens": [34, 38, 62]
+				},
+				"measured": "as the D's; the lens behind the window is guessed, the photo seeing only the sky in it"
+			},
+			"bands": {
+				"value": [[1.79, 1.9, "bare"], [2.26, 2.38, "red"], [29.65, 31.86, "dark"], [85.75, 88.85, "propellant"]],
+				"measured": "as the D's: dvids8522094 shows the nose alone, with a bright rim round its window; the warhead's band is guessed as the D's"
+			},
+			"fittings": {
+				"value": [
+					{"name": "clamp", "lathe": [[23.65, 5.95], [23.66, 6.05], [24.94, 6.05], [24.95, 5.95]], "paint": "paint"},
+					{"name": "camera", "lathe": [[1.2, 1.55], [1.35, 1.75], [2.1, 1.8], [2.1, 3.5], [2.6, 3.5]], "paint": "dark", "glazed": true},
+					{"name": "lens", "lathe": [[1.0, 0.5], [1.1, 1.0], [1.22, 1.4]], "paint": "lens", "glazed": true},
+					{
+						"name": "arrow",
+						"decal": [
+							[7.29, 271.1, 271.5],
+							[7.779999999999999, 271.0, 275.5],
+							[7.79, 262, 275.6],
+							[8.26, 262, 281.0],
+							[8.73, 262, 275.6],
+							[8.74, 271.0, 275.5],
+							[9.23, 271.1, 271.5]
+						],
+						"mirror": true,
+						"paint": "yellow"
+					}
+				],
+				"measured": "The arrow from dvids8522094, 8.23 and 80 degrees at its tip. The camera behind the window is guessed: a lens in a dark round housing."
+			},
+			"markings": {
+				"value": {
+					"seams": [1.79, 23.65, 24.95, 28.03],
+					"ink": [30, 30, 32],
+					"stencils": [
+						{
+							"station": [3.0, 4.5],
+							"arc": [-6.1, -2.4],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [188, 160, 46],
+							"sides": ["left"]
+						},
+						{
+							"station": [3.0, 4.5],
+							"arc": [2.4, 6.1],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [188, 160, 46],
+							"sides": ["right"]
+						},
+						{"station": [2.5, 9.4], "arc": [-3.7, -0.62], "kind": "box", "line": 0.05, "opacity": 0.55, "sides": ["right"]},
+						{
+							"station": [6.65, 7.7],
+							"arc": [-3.4, -1.25],
+							"text": ["DOME COVER", "ACTUATOR", "ACCESS"],
+							"upward": true,
+							"colour": [188, 160, 46],
+							"sides": ["right"]
+						},
+						{
+							"station": [12.65, 13.3],
+							"arc": [-0.75, 0.8],
+							"text": ["CAUTION", "PRESSURIZED UNIT", "VENT BEFORE", "DISASSEMBLY"],
+							"upward": true,
+							"align": "centre",
+							"colour": [188, 160, 46],
+							"sides": ["right"]
+						},
+						{"station": [7.85, 8.7], "arc": [1.35, 1.75], "text": ["UP"], "colour": [188, 160, 46], "stretch": true},
+						{"station": [30.72, 31.7], "arc": [-2.45, 2.45], "text": ["COMP B"], "upward": true, "stretch": true, "colour": [188, 160, 46], "height": 0.95},
+						{"station": [90.2, 96.2], "arc": [-0.54, 0.46], "text": ["GD31207"], "stretch": true, "height": 0.95},
+						{"station": [37.03, 43.85], "arc": [0.1, 0.5], "text": ["82577 ASSY 3647110-100"]},
+						{"station": [37.03, 44.7], "arc": [-0.56, -0.19], "text": ["AGM-65H SERNO GD31207"]},
+						{"station": [45.42, 46.12], "arc": [-0.2, 0.52], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [62.07, 74.03], "arc": [0.05, 0.46], "text": ["82577 ASSY 3647120-100 SERNO 2702833"], "stretch": true},
+						{"station": [62.08, 67.9], "arc": [-0.55, -0.13], "text": ["CENTER AFT SECTION"], "stretch": true},
+						{"station": [74.33, 75.05], "arc": [-0.18, 0.55], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{
+							"station": [87.08, 87.82],
+							"arc": [-1.23, 1.18],
+							"text": ["LIFT HERE"],
+							"upward": true,
+							"stretch": true,
+							"height": 0.95,
+							"weight": 0.03,
+							"colour": [222, 222, 216]
+						}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [80.85, 82.65],
+							"across": [12.62, 13.02],
+							"text": ["NO LIFT"],
+							"colour": [188, 160, 46],
+							"stretch": true,
+							"height": 1.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [91.5, 93.65],
+							"across": [12.08, 12.46],
+							"text": ["NO LIFT"],
+							"colour": [188, 160, 46],
+							"stretch": true,
+							"height": 1.0
+						}
+					]
+				},
+				"measured": "dvids8522094 through its solved camera for the nose; the rest guessed as the D's."
+			}
+		},
+		"agm65l": {
+			"about": "The Air Force's laser round on Moody's A-10Cs (dvids9908697, dvids9560825, dvids8508692): grey all over, a thin red line round the window, a yellow band, no LASER. Taken as an L.",
+			"paint": {"value": [130, 140, 148], "measured": "the grey the shared missiles were measured at; dvids9908697 shows the same light grey"},
+			"dome": {"value": 1.79, "measured": "as the D's: dvids9908697 shows the same window and shell"},
+			"finishes": {
+				"value": {
+					"dark": [24, 24, 26],
+					"copper": [126, 74, 52],
+					"primer": [140, 140, 40],
+					"white": [205, 206, 204],
+					"metal": [108, 106, 101],
+					"propellant": [82, 50, 38],
+					"sheen": {"metallic": 0.35, "roughness": 0.42},
+					"ink": [30, 30, 32],
+					"red": [176, 72, 48],
+					"bare": [120, 122, 126],
+					"explosive": [204, 150, 30],
+					"lens": [116, 66, 84]
+				},
+				"measured": "the yellow and brown as the E's; the lens's copper violet from dvids9560825 and dvids8508692, by eye"
+			},
+			"bands": {
+				"value": [[1.79, 1.9, "bare"], [2.26, 2.42, "red"], [29.85, 32.17, "explosive"], [85.75, 88.85, "propellant"]],
+				"measured": "dvids9908697 level and side on, whose bands fall where the E's do within its 0.5 in"
+			},
+			"fittings": {
+				"value": [
+					{"name": "clamp", "lathe": [[23.65, 5.95], [23.66, 6.05], [24.94, 6.05], [24.95, 5.95]], "paint": "paint"},
+					{"name": "housing", "lathe": [[0.95, 1.75], [1.0, 2.2], [2.1, 2.3], [2.1, 3.5], [2.6, 3.5]], "paint": "dark", "glazed": true},
+					{"name": "lens", "lathe": [[0.75, 0.4], [0.8, 1.0], [1.0, 1.8]], "paint": "lens", "glazed": true}
+				],
+				"measured": "The lens in its black ring behind the glass from dvids9560825 and dvids8508692: its size and depth are by eye."
+			},
+			"markings": {
+				"value": {
+					"seams": [1.79, 23.65, 24.95, 28.6],
+					"ink": [30, 30, 32],
+					"stencils": [
+						{
+							"station": [3.0, 4.5],
+							"arc": [-6.1, -2.4],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["left"]
+						},
+						{
+							"station": [3.0, 4.5],
+							"arc": [2.4, 6.1],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{"station": [2.5, 9.4], "arc": [-3.7, -0.62], "kind": "box", "line": 0.05, "opacity": 0.55, "sides": ["right"]},
+						{
+							"station": [6.65, 7.7],
+							"arc": [-3.4, -1.25],
+							"text": ["DOME COVER", "ACTUATOR", "ACCESS"],
+							"upward": true,
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{
+							"station": [11.2, 12.65],
+							"arc": [-1.35, 1.67],
+							"text": ["CAUTION", "PRESSURIZED UNIT", "VENT BEFORE", "DISASSEMBLY"],
+							"upward": true,
+							"align": "centre"
+						},
+						{"station": [17.5, 21.8], "arc": [-0.82, 0.5], "text": ["GUIDANCE UNIT WGU-38/B", "SER.NO.4001187", "P/N 3647115-300"]},
+						{"station": [90.2, 96.2], "arc": [-0.54, 0.46], "text": ["LL10412"], "stretch": true, "height": 0.95},
+						{"station": [37.03, 43.85], "arc": [0.1, 0.5], "text": ["82577 ASSY 3647110-300"]},
+						{"station": [37.03, 44.7], "arc": [-0.56, -0.19], "text": ["AGM-65L SERNO LL10412"]},
+						{"station": [45.42, 46.12], "arc": [-0.2, 0.52], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [62.07, 74.03], "arc": [0.05, 0.46], "text": ["82577 ASSY 3647120-100 SERNO 2702833"], "stretch": true},
+						{"station": [62.08, 67.9], "arc": [-0.55, -0.13], "text": ["CENTER AFT SECTION"], "stretch": true},
+						{"station": [74.33, 75.05], "arc": [-0.18, 0.55], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{
+							"station": [87.08, 87.82],
+							"arc": [-1.23, 1.18],
+							"text": ["LIFT HERE"],
+							"upward": true,
+							"stretch": true,
+							"height": 0.95,
+							"weight": 0.03,
+							"colour": [222, 222, 216]
+						}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [80.85, 82.65],
+							"across": [12.62, 13.02],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [91.5, 93.65],
+							"across": [12.08, 12.46],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						}
+					]
+				},
+				"measured": "placed as the D's and E's, which dvids9908697 agrees with; its small lettering is not readable, so its words are guessed"
+			}
+		},
+		"agm65e": {
+			"about": "The Marine Corps' and Navy's laser round (wm-agm65e-f18c-2004, wm-agm65e-truman-2005, wm-lau117-rear-2008): grey all over, LASER in black, a broad red ring round a clear dome.",
+			"paint": {"value": [130, 140, 148], "measured": "the grey the shared missiles were measured at"},
+			"dome": {"value": 1.79, "measured": "as the D's: wm-agm65e-f18c-2004, solved apart, puts the glass's rim within 0.3 in"},
+			"finishes": {
+				"value": {
+					"dark": [24, 24, 26],
+					"copper": [126, 74, 52],
+					"primer": [140, 140, 40],
+					"white": [205, 206, 204],
+					"metal": [108, 106, 101],
+					"propellant": [82, 50, 38],
+					"sheen": {"metallic": 0.35, "roughness": 0.42},
+					"ink": [30, 30, 32],
+					"red": [196, 84, 52],
+					"bare": [150, 150, 146],
+					"explosive": [196, 160, 40],
+					"lens": [132, 98, 44]
+				},
+				"measured": "wm-agm65e-truman-2005 (yellow, brown) and wm-agm65e-f18c-2004 (red, the rim's bright metal, the brass behind the dome), against the grey beside them; the sheen by eye"
+			},
+			"bands": {
+				"value": [[1.6, 1.95, "bare"], [2.15, 2.65, "red"], [29.85, 32.17, "explosive"], [85.75, 88.85, "propellant"]],
+				"measured": "the solve; the red ring 3.7 to 4.15 in off the axis (wm-agm65e-f18c-2004)"
+			},
+			"fittings": {
+				"value": [
+					{"name": "clamp", "lathe": [[23.65, 5.95], [23.66, 6.05], [24.94, 6.05], [24.95, 5.95]], "paint": "paint"},
+					{"name": "bezel", "lathe": [[1.1, 2.45], [1.0, 2.6], [1.1, 2.8], [1.9, 2.9], [2.1, 3.5], [2.6, 3.5]], "paint": "bare", "glazed": true},
+					{"name": "mirror", "lathe": [[1.75, 0.9], [1.6, 2.0], [1.7, 2.3], [2.0, 2.3]], "paint": "lens", "glazed": true},
+					{"name": "detector", "lathe": [[0.55, 0.55], [0.6, 0.95], [1.5, 1.05], [1.8, 1.0]], "paint": "dark", "glazed": true}
+				],
+				"measured": "wm-agm65e-f18c-2004: a bright ring inside the glass, a brass dish and a black detector housing before it; their depths are by eye."
+			},
+			"markings": {
+				"value": {
+					"seams": [1.95, 23.65, 24.95, 28.6],
+					"ink": [30, 30, 32],
+					"stencils": [
+						{
+							"station": [3.0, 4.5],
+							"arc": [-6.1, -2.4],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["left"]
+						},
+						{
+							"station": [3.0, 4.5],
+							"arc": [2.4, 6.1],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{"station": [2.5, 9.4], "arc": [-3.7, -0.62], "kind": "box", "line": 0.05, "opacity": 0.55, "sides": ["right"]},
+						{
+							"station": [6.65, 7.7],
+							"arc": [-3.4, -1.25],
+							"text": ["DOME COVER", "ACTUATOR", "ACCESS"],
+							"upward": true,
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{
+							"station": [28.45, 29.35],
+							"arc": [-3.4, 3.3],
+							"text": ["PBX-AF-108"],
+							"upward": true,
+							"downward": true,
+							"stretch": true,
+							"height": 0.95,
+							"colour": [196, 160, 40]
+						},
+						{"station": [14.75, 23.35], "arc": [2.05, 4.0], "text": ["L A S E R"], "stretch": true, "height": 1.0, "weight": 0.03},
+						{"station": [17.3, 17.9], "arc": [-0.8, 1.82], "text": ["LIFT HERE"], "upward": true, "downward": true, "stretch": true, "sides": ["right"]},
+						{"station": [17.5, 21.8], "arc": [-0.82, 0.5], "text": ["GUIDANCE UNIT WGU-9/B", "SER.NO.3002216", "P/N 3647115-200"], "sides": ["left"]},
+						{"station": [90.2, 96.2], "arc": [-0.54, 0.46], "text": ["EN20763"], "stretch": true, "height": 0.95},
+						{"station": [37.03, 43.85], "arc": [0.1, 0.5], "text": ["82577 ASSY 3647110-200"]},
+						{"station": [37.03, 44.7], "arc": [-0.56, -0.19], "text": ["AGM-65E SERNO EN20763"]},
+						{"station": [45.42, 46.12], "arc": [-0.2, 0.52], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [62.07, 74.03], "arc": [0.05, 0.46], "text": ["82577 ASSY 3647120-100 SERNO 2702833"], "stretch": true},
+						{"station": [62.08, 67.9], "arc": [-0.55, -0.13], "text": ["CENTER AFT SECTION"], "stretch": true},
+						{"station": [74.33, 75.05], "arc": [-0.18, 0.55], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{
+							"station": [87.08, 87.82],
+							"arc": [-1.23, 1.18],
+							"text": ["LIFT HERE"],
+							"upward": true,
+							"stretch": true,
+							"height": 0.95,
+							"weight": 0.03,
+							"colour": [222, 222, 216]
+						}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [80.85, 82.65],
+							"across": [12.62, 13.02],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [91.5, 93.65],
+							"across": [12.08, 12.46],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						}
+					]
+				},
+				"measured": "wm-agm65e-f18c-2004 for LASER and the panel; the explosive's name ahead of its band, reading down the right side, from wm-agm65e-truman-2005 and wm-agm65f-p3-2012, which agree to 0.3 in (8 mm); the rest placed as the D's, its small lettering's words guessed"
+			}
+		},
+		"agm65g": {
+			"about": "The infrared round with the 300 lb warhead, as the Republic of Korea Air Force flies it on its KF-16s (seoul-agm65g-loading-2026, seoul-agm65g-launch-2026): the D's nose on the E's body, grey all over.",
+			"paint": {"value": [130, 140, 148], "measured": "the grey the shared missiles were measured at"},
+			"finishes": {
+				"value": {
+					"dark": [24, 24, 26],
+					"copper": [126, 74, 52],
+					"primer": [140, 140, 40],
+					"white": [205, 206, 204],
+					"metal": [108, 106, 101],
+					"propellant": [82, 50, 38],
+					"sheen": {"metallic": 0.35, "roughness": 0.42},
+					"ink": [30, 30, 32],
+					"red": [176, 72, 48],
+					"bare": [150, 112, 40],
+					"explosive": [196, 160, 40]
+				},
+				"measured": "the D's dome, clamp ring and red line and the E's body, whose yellow and brown seoul-agm65g-loading-2026 shows alike by eye"
+			},
+			"bands": {
+				"value": [[0, 1.79, "bare"], [2.26, 2.38, "red"], [29.85, 32.17, "explosive"], [85.75, 88.85, "propellant"]],
+				"measured": "the D's dome and red line, the E's yellow and brown: the clamp ring, both bands and the tail's end fit seoul-agm65g-loading-2026 on one slant within 0.3 in (8 mm)"
+			},
+			"fittings": {
+				"value": [
+					{"name": "clamp", "lathe": [[23.65, 5.95], [23.66, 6.05], [24.94, 6.05], [24.95, 5.95]], "paint": "metal"},
+					{
+						"name": "arrow",
+						"decal": [
+							[7.39, 272.1, 272.5],
+							[7.879999999999999, 272.0, 276.5],
+							[7.89, 262, 276.6],
+							[8.36, 262, 281.8],
+							[8.83, 262, 276.6],
+							[8.84, 272.0, 276.5],
+							[9.33, 272.1, 272.5]
+						],
+						"mirror": true,
+						"paint": "ink"
+					},
+					{"name": "mark", "decal": [[22.07, 305.0, 311.0], [22.72, 308, 308.4]], "mirror": true, "paint": "ink"},
+					{"name": "mark", "decal": [[25.4, 308, 308.4], [26.049999999999997, 305.0, 311.0]], "mirror": true, "paint": "ink"},
+					{"name": "mark", "decal": [[22.07, 229.0, 235.0], [22.72, 232, 232.4]], "mirror": true, "paint": "ink"}
+				],
+				"measured": "the D's: its bare clamp ring is the dark one ahead of the yellow in both photos; how proud it stands is by eye"
+			},
+			"markings": {
+				"value": {
+					"seams": [1.79, 23.65, 24.95, 28.6],
+					"ink": [30, 30, 32],
+					"stencils": [
+						{
+							"station": [3.0, 4.5],
+							"arc": [-6.1, -2.4],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["left"]
+						},
+						{
+							"station": [3.0, 4.5],
+							"arc": [2.4, 6.1],
+							"text": ["DO NOT TOUCH", "WINDOW"],
+							"upward": true,
+							"align": "centre",
+							"colour": [30, 30, 32],
+							"sides": ["right"]
+						},
+						{
+							"station": [28.45, 29.35],
+							"arc": [-3.4, 3.3],
+							"text": ["PBX-AF-108"],
+							"upward": true,
+							"downward": true,
+							"stretch": true,
+							"height": 0.95,
+							"colour": [196, 160, 40]
+						},
+						{"station": [17.3, 17.9], "arc": [-0.8, 1.82], "text": ["LIFT HERE"], "upward": true, "downward": true, "stretch": true, "sides": ["right"]},
+						{"station": [90.2, 96.2], "arc": [-0.54, 0.46], "text": ["GG41207"], "stretch": true, "height": 0.95},
+						{"station": [37.03, 43.85], "arc": [0.1, 0.5], "text": ["82577 ASSY 3647110-200"]},
+						{"station": [37.03, 44.7], "arc": [-0.56, -0.19], "text": ["AGM-65G SERNO GG41207"]},
+						{"station": [45.42, 46.12], "arc": [-0.2, 0.52], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{"station": [62.07, 74.03], "arc": [0.05, 0.46], "text": ["82577 ASSY 3647120-100 SERNO 2702833"], "stretch": true},
+						{"station": [62.08, 67.9], "arc": [-0.55, -0.13], "text": ["CENTER AFT SECTION"], "stretch": true},
+						{"station": [74.33, 75.05], "arc": [-0.18, 0.55], "kind": "label", "fill": [36, 38, 52], "colour": [205, 206, 210], "line": 0.06},
+						{
+							"station": [87.08, 87.82],
+							"arc": [-1.23, 1.18],
+							"text": ["LIFT HERE"],
+							"upward": true,
+							"stretch": true,
+							"height": 0.95,
+							"weight": 0.03,
+							"colour": [222, 222, 216]
+						},
+						{
+							"station": [11.2, 12.65],
+							"arc": [-1.35, 1.67],
+							"text": ["CAUTION", "PRESSURIZED UNIT", "VENT BEFORE", "DISASSEMBLY"],
+							"upward": true,
+							"align": "centre"
+						},
+						{"station": [17.5, 19.6], "arc": [0.2, 0.5], "text": ["WGU-8/B"]},
+						{"station": [17.5, 20.9], "arc": [-0.2, 0.05], "text": ["SER.NO.2003120"]},
+						{"station": [17.5, 21.8], "arc": [-0.82, -0.5], "text": ["P/N 3647115-100"]},
+						{"station": [56.3, 61.4], "arc": [1.75, 2.1], "text": ["GUIDED MISSILE, AIR TO GROUND"], "stretch": true},
+						{"station": [58.8, 60.6], "arc": [0.7, 1.25], "text": ["65G"], "stretch": true, "height": 0.95, "weight": 0.03},
+						{"station": [56.5, 59.9], "arc": [-1.35, -1.0], "text": ["LOT 04 1998"], "stretch": true},
+						{"station": [57.4, 59.4], "arc": [-1.95, -1.65], "text": ["NEQ 113 KG"], "stretch": true}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [80.85, 82.65],
+							"across": [12.62, 13.02],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [91.5, 93.65],
+							"across": [12.08, 12.46],
+							"text": ["NO LIFT"],
+							"colour": [30, 30, 32],
+							"stretch": true,
+							"height": 1.0
+						}
+					]
+				},
+				"measured": "the D's nose and the E's body; the block 56 to 61 in aft from seoul-agm65g-loading-2026, whose words no photo resolves: guessed, with the small lettering's"
+			}
+		}
+	}
+}

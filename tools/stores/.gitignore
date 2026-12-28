@@ -1,0 +1,10 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The sources of the stores' build: the manifest and the cited facts are tracked; the fetched reference files are not
+!references.json
+!facts.json
+references/

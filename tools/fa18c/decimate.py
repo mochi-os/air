@@ -9,13 +9,13 @@ or, given the rounds' parts (stages.py rounds), each round to its own budget, fo
 The colours sit on face corners, so welding keeps every colour edge.
 
 Usage (from this directory):
-  blender -b --factory-startup --python-exit-code 1 -P decimate.py -- parts.glb fa18c-far.glb
+  blender -b --factory-startup --python-exit-code 1 -P decimate.py -- parts.glb fa18c-far.glb [NAME=TRIANGLES ...]
 then check it with farcheck.py and pack it into ../../web/src/assets/ (README, Distant stages)."""
 import bpy, bmesh, math, sys
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-BUDGET = {'airframe': 4200, 'up': 300, 'down': 700, 'burner': 80, 'far': 400, 'pylon_5': 90, 'aim9m': 120, 'aim9x': 120, 'aim120c': 150, 'pl10': 130, 'pl15': 150, 'yj83k': 180, 'mica-infrared': 130, 'mica-radar': 130, 'hammer': 170, 'scalp': 420, 'at730': 120, 'aster30': 300, 'ceptor': 130, 'r77m': 150, 'r74m2': 180, 'kh58': 180, 'agm88': 180, 'kh69': 220}
+BUDGET = {'airframe': 4200, 'up': 300, 'down': 700, 'burner': 80, 'far': 400, 'pylon_5': 90, 'aim9m': 120, 'aim9x': 120, 'aim120c': 150, 'pl10': 130, 'pl15': 150, 'yj83k': 180, 'mica-infrared': 130, 'mica-radar': 130, 'hammer': 170, 'scalp': 420, 'at730': 120, 'aster30': 300, 'ceptor': 130, 'rim162': 200, 'rim116': 160, 'hhq9': 300, 'r77m': 150, 'r74m2': 180, 'kh58': 180, 'agm88': 180, 'kh69': 220, 'agm65d': 320, 'agm65e': 320, 'agm65g': 320, 'agm65h': 320, 'agm65l': 320, 'lau117': 200, 'lau88': 300, 'cbu87': 300, 'cbu97': 300, 'cbu103': 300, 'cbu105': 300, 'alq184': 240, 'ter9a': 400, 'lau105': 200, 'tank600': 240, 'bsu49': 240, 'gbu10_plain': 400, 'gbu12_plain': 400, 'gbu31_plain': 400, 'gbu38_plain': 400, 'gbu54_plain': 400, 'suu25': 160}
 # a store part's budget by its kind, where BUDGET does not name it: a few dozen triangles keep a
 # launcher's or a pylon's outline at 80 px, the largest size the medium stage was built to be drawn at
 KINDS = {'pylon_': 60, 'rack_': 50, 'launcher_': 40, 'rail_': 40, 'tank_': 100, 'ejector_': 24, 'pod': 215, 'conformal_': 160}
@@ -40,6 +40,9 @@ WELD = 0.0005    # model units (metres): soup corners closer than this are one v
 # 80 px the medium stage was built to be drawn at; the far silhouette's 20 cm a fortieth of its 8.
 SHELLS = {'airframe': ('hull', 0.08), 'far': ('outline', 0.2)}
 SNAP = 0.1       # metres: how far a remeshed solid's vertex moves to meet the faces, more than a grid's diagonal
+# A round may bring a solid of its own, the part named for it with SOLID and its grid after (../stores/far.py): one of many
+# open panels breaks into shards as the jet does
+SOLID = ' solid '
 # Parts collapsed symmetrically about the centreline (Blender's y, the glTF's z): unforced, the collapse
 # took one wing and left the other at some grids. The stores are a side's own and are not.
 SYMMETRIC = ('airframe', 'up', 'down', 'burner', 'far')
@@ -52,6 +55,7 @@ PASSES = 6       # collapses tried while a part is over its budget and each stil
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 src, dst = argv[0], argv[1]
+BUDGET.update((name, int(triangles)) for name, triangles in (a.split('=') for a in argv[2:]))   # parts of another tool's, which gives their budgets as NAME=TRIANGLES (../far.py)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=src)
 
@@ -129,7 +133,7 @@ def weld(o):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=WELD)
     bm.to_mesh(o.data); bm.free()
 
-def collapse(o, budget, shell=None, small=0.0, symmetric=False):
+def collapse(o, budget, shell=None, small=0.0, symmetric=False, snap=SNAP):
     # o reduced to its budget; shaped from a solid (shell: the solid's object and its grid), a new object in
     # o's place, which is deleted
     weld(o)
@@ -150,7 +154,7 @@ def collapse(o, budget, shell=None, small=0.0, symmetric=False):
         # point, a thin slab's edge (a trailing edge) gathers onto one line in faces of no area, which keep no
         # normal for paint() to cast along
         m = o.modifiers.new('snap', 'SHRINKWRAP'); m.wrap_method = 'PROJECT'; m.target = source
-        m.use_negative_direction = m.use_positive_direction = True; m.project_limit = SNAP
+        m.use_negative_direction = m.use_positive_direction = True; m.project_limit = snap
         bpy.ops.object.modifier_apply(modifier=m.name)
     have = triangles(o)
     dropped = specks(o, small) if small and have > budget else 0
@@ -182,6 +186,7 @@ def collapse(o, budget, shell=None, small=0.0, symmetric=False):
 
 objects = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
 solids = {name: objects.pop(name) for name, _ in SHELLS.values() if name in objects}
+own = {name.partition(SOLID)[0]: (objects.pop(name), float(name.partition(SOLID)[2])) for name in list(objects) if SOLID in name}
 if 'airframe' in objects:
     # the far silhouette: the airframe and the closed gear doors, joined before either is reduced
     bpy.ops.object.select_all(action='DESELECT')
@@ -199,9 +204,9 @@ for name in SHELLS:
         raise SystemExit(f'decimate: {SHELLS[name][0]} missing, which {name} is shaped from (stages.py writes it)')
 extent = max(max(c[i] for c in corners) - min(c[i] for c in corners) for i in range(3))
 for name, o in objects.items():
-    shell = (solids[SHELLS[name][0]], SHELLS[name][1]) if name in SHELLS else None
-    collapse(o, budget(name), shell, SMALL * extent, name in SYMMETRIC)
-for o in solids.values():
+    shell = (solids[SHELLS[name][0]], SHELLS[name][1]) if name in SHELLS else own.get(name)
+    collapse(o, budget(name), shell, SMALL * extent, name in SYMMETRIC, 1.25 * shell[1] if name in own else SNAP)
+for o in [*solids.values(), *(o for o, _ in own.values())]:
     bpy.data.objects.remove(o)
 for o in bpy.data.objects:
     for slot in list(o.material_slots): o.active_material_index = 0

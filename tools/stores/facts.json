@@ -1,0 +1,5362 @@
+{
+ "about": "Every size the stores in this folder are built to, inches. A source is an id in references.json; \"photo match\" is measured on photos as `where` says, and what is guessed says so",
+ "lug": {
+  "about": "MS3314 1000-lb class suspension lug, as ../bombs/facts.json reads it from MS3314B fig 1 and MIL-STD-8591 fig 3; inches over its base's shoulder",
+  "width": {
+   "value": 1.74,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: head 1.750 +.000/-.010 across"
+  },
+  "height": {
+   "value": 1.596,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: 2.375 overall less the .779 below the shoulder (thread .731 and the shoulder's .048)",
+   "also": "milstd8591 fig 3"
+  },
+  "eye": {
+   "value": 0.72,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: eye opening .720 +.030/-.000 wide"
+  },
+  "crossbar": {
+   "value": 1.0,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: crossbar underside 1.000 +.031/-.000 over the base shoulder"
+  },
+  "corner": {
+   "value": 0.625,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: 2X R.625 +-.015 head corners"
+  },
+  "blade": {
+   "value": 0.422,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: bail width .422 +.000/-.030"
+  },
+  "draft": {
+   "value": 5,
+   "unit": "deg",
+   "source": "ms3314b",
+   "where": "fig 1: 2X 5 deg +-0.5 draft"
+  },
+  "flare": {
+   "value": 58,
+   "unit": "deg",
+   "source": "ms3314b",
+   "where": "fig 1: 2X 58 deg +-2"
+  },
+  "crown": {
+   "value": 0.203,
+   "unit": "in",
+   "source": "ms3314b",
+   "where": "fig 1: R.203 +-.015"
+  },
+  "room": {
+   "value": 1.1,
+   "unit": "in",
+   "source": "photo match",
+   "where": "the room an A-10C's pylon leaves over the crown of a store that hangs by these lugs (../a10/facts.json pylons.rack.gap): what is fitted to photos against the pylon's foot, the tank, the triple rack and the twin launcher, has its mount this far under that foot"
+  }
+ },
+ "cluster": {
+  "cbu87": {
+   "about": "CBU-87/B combined effects munition: SUU-65/B dispenser, 202 BLU-97/B",
+   "tail": "plain",
+   "weight": {
+    "value": 949.36,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "p.113, +/-5%"
+   },
+   "gravity": {
+    "value": 6.92,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113: aft of the forward lug"
+   },
+   "inertia": {
+    "value": [
+     5.74,
+     97.97,
+     98.12
+    ],
+    "unit": "slug ft2",
+    "source": "weapons-file-2003",
+    "where": "p.113: roll, pitch, yaw"
+   },
+   "load": {
+    "value": {
+     "kind": "BLU-97/B",
+     "count": 202
+    },
+    "unit": "",
+    "source": "weapons-file-2003",
+    "where": "p.113"
+   },
+   "length": {
+    "value": 92.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 92.00 in"
+   },
+   "diameter": {
+    "value": 15.6,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 15.60 in"
+   },
+   "lugs": {
+    "value": 14.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113: 14 in suspension"
+   }
+  },
+  "cbu97": {
+   "about": "CBU-97/B sensor fuzed weapon: SUU-66/B dispenser, 10 BLU-108/B of 4 projectiles each",
+   "tail": "plain",
+   "weight": {
+    "value": 919.84,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "p.117"
+   },
+   "gravity": {
+    "value": 7.8,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.117: aft of the forward lug"
+   },
+   "inertia": {
+    "value": [
+     6.0,
+     97.6,
+     97.69
+    ],
+    "unit": "slug ft2",
+    "source": "weapons-file-2003",
+    "where": "p.117"
+   },
+   "load": {
+    "value": {
+     "kind": "BLU-108/B",
+     "count": 10
+    },
+    "unit": "",
+    "source": "weapons-file-2003",
+    "where": "p.117"
+   },
+   "length": {
+    "value": 92.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 92.00 in"
+   },
+   "diameter": {
+    "value": 15.6,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 15.60 in"
+   },
+   "lugs": {
+    "value": 14.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113: 14 in suspension"
+   }
+  },
+  "cbu103": {
+   "about": "CBU-103/B: the CBU-87/B with the wind corrected munitions dispenser tail kit",
+   "tail": "guided",
+   "weight": {
+    "value": 934.0,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "p.119: one figure for the CBU-103/B, -104/B and -105/B"
+   },
+   "gravity": {
+    "value": 6.35,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.119: aft of the forward lug"
+   },
+   "inertia": {
+    "value": [
+     null,
+     88.59,
+     88.92
+    ],
+    "unit": "slug ft2",
+    "source": "weapons-file-2003",
+    "where": "p.119: roll not given"
+   },
+   "load": {
+    "value": {
+     "kind": "BLU-97/B",
+     "count": 202
+    },
+    "unit": "",
+    "source": "weapons-file-2003",
+    "where": "p.113"
+   },
+   "length": {
+    "value": 92.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 92.00 in"
+   },
+   "diameter": {
+    "value": 15.6,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 15.60 in"
+   },
+   "lugs": {
+    "value": 14.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113: 14 in suspension"
+   }
+  },
+  "cbu105": {
+   "about": "CBU-105/B: the CBU-97/B with the wind corrected munitions dispenser tail kit",
+   "tail": "guided",
+   "weight": {
+    "value": 934.0,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "p.119"
+   },
+   "gravity": {
+    "value": 6.35,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.119: aft of the forward lug"
+   },
+   "inertia": {
+    "value": [
+     null,
+     88.59,
+     88.92
+    ],
+    "unit": "slug ft2",
+    "source": "weapons-file-2003",
+    "where": "p.119"
+   },
+   "load": {
+    "value": {
+     "kind": "BLU-108/B",
+     "count": 10
+    },
+    "unit": "",
+    "source": "weapons-file-2003",
+    "where": "p.117"
+   },
+   "length": {
+    "value": 92.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 92.00 in"
+   },
+   "diameter": {
+    "value": 15.6,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113, 117, 119: 15.60 in"
+   },
+   "lugs": {
+    "value": 14.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p.113: 14 in suspension"
+   }
+  }
+ },
+ "layout": {
+  "cluster": {
+   "about": "Stations are inches aft of the sensor's tip, radii inches from the axis, angles degrees round from the top toward the port side. Measured to about 0.1 in on the kit's tail and 0.3 in elsewhere",
+   "lug": {
+    "value": 34.9,
+    "unit": "in",
+    "source": "photo match",
+    "where": "the forward lug: wm-cbu87-profile, 34.9 and 48.9 at 9.79 pixels an inch over the cited 92 in"
+   },
+   "sensor": {
+    "value": [
+     [
+      0,
+      0.02
+     ],
+     [
+      0,
+      1.3
+     ],
+     [
+      0.1,
+      1.9
+     ],
+     [
+      0.35,
+      2.35
+     ],
+     [
+      0.7,
+      2.6
+     ],
+     [
+      1.1,
+      2.72
+     ],
+     [
+      1.75,
+      2.75
+     ]
+    ],
+    "unit": "in",
+    "source": "photo match",
+    "where": "the FZU-39/B's cap: wm-cbu87-profile"
+   },
+   "neck": {
+    "value": {
+     "ring": [
+      1.75,
+      2.6,
+      2.92
+     ],
+     "tube": [
+      2.6,
+      4.6,
+      2.62
+     ],
+     "flange": [
+      4.2,
+      4.55,
+      4.05
+     ]
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "its ring, body and three eared flange: wm-cbu87-profile, wm-cbu105-singapore-2008, wm-cbu87-komatsu-2005"
+   },
+   "profile": {
+    "value": [
+     [
+      4.5,
+      0.02
+     ],
+     [
+      4.5,
+      2.6
+     ],
+     [
+      4.62,
+      3.3
+     ],
+     [
+      4.8,
+      3.9
+     ],
+     [
+      5.1,
+      4.6
+     ],
+     [
+      5.4,
+      5.05
+     ],
+     [
+      5.7,
+      5.5
+     ],
+     [
+      6.2,
+      6.2
+     ],
+     [
+      6.8,
+      6.79
+     ],
+     [
+      7.6,
+      7.31
+     ],
+     [
+      8.5,
+      7.6
+     ],
+     [
+      9.6,
+      7.74
+     ],
+     [
+      11.0,
+      7.8
+     ],
+     [
+      76.4,
+      7.8
+     ]
+    ],
+    "unit": "in",
+    "source": "photo match",
+    "where": "the case's outline: wm-cbu87-profile, its width the cited 15.6 in"
+   },
+   "joint": {
+    "value": 7.8,
+    "unit": "in",
+    "source": "photo match",
+    "where": "where the nose cap meets the case: wm-cbu87-profile, the mean of its seam at the outline and the middle"
+   },
+   "pockets": {
+    "value": {
+     "station": 6.35,
+     "ports": [
+      11.25,
+      33.75,
+      56.25,
+      78.75,
+      123.75,
+      146.25,
+      168.75,
+      -11.25,
+      -33.75,
+      -56.25,
+      -78.75,
+      -101.25,
+      -123.75,
+      -146.25,
+      -168.75
+     ]
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "the cap's screws in their pockets: 22.5 degrees apart in wm-cbu105-singapore-2008 to 2 degrees; dvids7260828 has none at 101 to port"
+   },
+   "cuts": {
+    "value": {
+     "ports": [
+      64,
+      -64,
+      180
+     ],
+     "from": 7.9,
+     "to": 10.0
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "the wedge at each of the three lines the case is cut open along, which run on over the cap: dvids7260828, wm-cbu105-singapore-2008; the lower one is guessed from the other two"
+   },
+   "screws": {
+    "value": {
+     "stations": [
+      75.35,
+      75.9
+     ],
+     "count": 48
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "heads round the case's aft edge, every other one forward: dvids7260829, 8 degrees apart on average over 13"
+   },
+   "raceway": {
+    "value": {
+     "forward": [
+      10.3,
+      33.2
+     ],
+     "middle": [
+      33.2,
+      54.5
+     ],
+     "aft": [
+      54.5,
+      74.4
+     ],
+     "starboard": [
+      1.15,
+      2.65
+     ],
+     "high": 0.32,
+     "plate": [
+      -1.75,
+      2.85
+     ],
+     "rail": [
+      -1.6,
+      -0.95
+     ],
+     "clips": [
+      12.6,
+      17.5,
+      24.0,
+      30.5,
+      38.5,
+      44.5,
+      56.5,
+      61.5,
+      68.0
+     ]
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "the cable channel to starboard of the lugs and the plate they stand through: wm-cbu87-komatsu-2005, wm-cbu105-singapore-2008, dvids7260828; its height and the clips' places by eye, about 0.2 in"
+   },
+   "hood": {
+    "value": {
+     "stations": [
+      62.0,
+      65.2,
+      72.2,
+      81.0
+     ],
+     "high": [
+      0.1,
+      1.0,
+      0.95,
+      0.2
+     ],
+     "half": [
+      1.0,
+      0.95,
+      0.95,
+      0.7
+     ],
+     "cap": [
+      69.2,
+      0.55,
+      0.95
+     ]
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "the guided kit's cable cover and the cap on its connector: wm-cbu87-profile for the heights, dvids7260828 for the form"
+   },
+   "guided": {
+    "about": "the wind corrected kit; read through the cameras of dvids7260829 and dvids7260828, solved on the kit's joint, end plate and four pivots with wm-cbu87-profile (references/research/cluster-2026-12-25/)",
+    "profile": {
+     "value": [
+      [
+       76.4,
+       7.72
+      ],
+      [
+       76.55,
+       7.66
+      ],
+      [
+       77.0,
+       7.4
+      ],
+      [
+       79.5,
+       7.32
+      ],
+      [
+       82.2,
+       7.08
+      ],
+      [
+       84.6,
+       6.2
+      ],
+      [
+       87.0,
+       5.27
+      ],
+      [
+       87.4,
+       5.2
+      ],
+      [
+       91.75,
+       5.2
+      ],
+      [
+       91.9,
+       5.12
+      ]
+     ],
+     "unit": "in",
+     "source": "photo match",
+     "where": "the casting between its webs: the crease of the web's foot at 76.9, 82.2 and 86.9"
+    },
+    "web": {
+     "value": {
+      "across": [
+       0.62,
+       0.84
+      ],
+      "outline": [
+       [
+        76.95,
+        3.1
+       ],
+       [
+        76.95,
+        7.35
+       ],
+       [
+        77.95,
+        8.33
+       ],
+       [
+        86.95,
+        8.33
+       ],
+       [
+        86.95,
+        3.1
+       ]
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the two plates each fin folds between, station and distance out along the fin's own line"
+    },
+    "slot": {
+     "value": {
+      "stations": [
+       76.48,
+       86.9
+      ],
+      "floor": 3.0
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "from the joint, so that the blade's inner corner swings clear of it; its depth is guessed: what the folded blade needs"
+    },
+    "bracket": {
+     "value": {
+      "across": [
+       0.62,
+       0.85
+      ],
+      "outline": [
+       [
+        87.35,
+        5.65
+       ],
+       [
+        87.8,
+        4.9
+       ],
+       [
+        91.85,
+        4.9
+       ],
+       [
+        91.85,
+        5.75
+       ],
+       [
+        90.75,
+        7.35
+       ],
+       [
+        90.4,
+        7.8
+       ],
+       [
+        89.95,
+        7.93
+       ],
+       [
+        89.5,
+        7.75
+       ]
+      ],
+      "base": [
+       87.6,
+       91.85,
+       1.15
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the fin's clevis; its base plate's width by eye"
+    },
+    "pivot": {
+     "value": {
+      "station": 90.1,
+      "out": 7.0,
+      "nut": 0.55,
+      "tip": 1.5
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the fin's bolt"
+    },
+    "fin": {
+     "value": {
+      "tip": 13.5,
+      "heel": 3.5,
+      "outer": 3.2,
+      "inner": [
+       -4.0,
+       -3.4
+      ],
+      "thick": 0.24,
+      "camber": 0.35,
+      "neck": [
+       [
+        3.9,
+        3.2
+       ],
+       [
+        0.72,
+        3.2
+       ],
+       [
+        0.62,
+        2.4
+       ],
+       [
+        -0.6,
+        2.2
+       ],
+       [
+        -0.92,
+        -0.3
+       ],
+       [
+        -0.55,
+        -0.95
+       ],
+       [
+        0.45,
+        -1.1
+       ],
+       [
+        1.4,
+        -0.6
+       ],
+       [
+        2.6,
+        0.0
+       ],
+       [
+        3.9,
+        -0.4
+       ]
+      ],
+      "half": 0.5,
+      "tab": [
+       10.2,
+       13.5,
+       2.35
+      ],
+      "pad": [
+       1.95,
+       2.75,
+       1.75,
+       3.05
+      ],
+      "sweep": 13.55
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "forward of the pivot and outward of it with the fin folded: its outer edge, tab and pad cast onto its plane, its inner edge from wm-cbu105-singapore-2008's open one, whose chord reads 6.3 in there and 6.9 in in the Weapons File's picture (p.119). sweep: how far from the pivot its tip's inner corner may reach, drawn in 0.2 in from the photo's so that it swings clear of the case's end"
+    },
+    "swing": {
+     "value": 90.0,
+     "unit": "deg",
+     "source": "weapons-file-2003",
+     "where": "p.119's side view: the open blade square to the axis, its edges' slant its perspective's, its tip 20.7 to 21.2 in out where the folded blade turned 90 degrees reaches 20.5"
+    },
+    "stub": {
+     "value": {
+      "station": 89.3,
+      "port": 91.0,
+      "radius": 0.55,
+      "reach": 2.0
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the squib on the port side"
+    },
+    "holes": {
+     "value": [
+      [
+       90.35,
+       70.0
+      ],
+      [
+       89.2,
+       82.6
+      ]
+     ],
+     "unit": "in",
+     "source": "photo match",
+     "where": "two holes ahead of and above the squib"
+    },
+    "rib": {
+     "value": {
+      "stations": [
+       77.5,
+       86.8
+      ],
+      "ports": [
+       88.0,
+       -88.0
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the casting's parting line"
+    },
+    "plate": {
+     "value": {
+      "stations": [
+       91.9,
+       92.0
+      ],
+      "radius": 5.15,
+      "screws": 14
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the end plate, its screws' number from eight in the half dvids7260829 shows; two ears at the sides"
+    }
+   },
+   "plain": {
+    "about": "the plain tail: nellis2013 (a CBU-89's, the same SUU-60 family's tail) through a camera solved on its rim, hub, joint and pivots, to about 0.3 in, and the Weapons File's drawings (p.113, 117)",
+    "profile": {
+     "value": [
+      [
+       76.4,
+       7.76
+      ],
+      [
+       76.7,
+       7.7
+      ],
+      [
+       80.0,
+       7.36
+      ],
+      [
+       84.0,
+       6.72
+      ],
+      [
+       88.0,
+       5.86
+      ],
+      [
+       90.2,
+       5.3
+      ],
+      [
+       90.5,
+       5.25
+      ]
+     ],
+     "unit": "in",
+     "source": "photo match",
+     "where": "the casting: its joint, rim and the Weapons File's taper between"
+    },
+    "rim": {
+     "value": {
+      "inner": 4.75,
+      "floor": 85.0
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the open end; how far in its floor lies is guessed"
+    },
+    "spider": {
+     "value": {
+      "station": [
+       90.35,
+       90.98
+      ],
+      "turn": -12.0,
+      "arm": [
+       [
+        1.05,
+        5.05
+       ],
+       [
+        1.0,
+        4.3
+       ],
+       [
+        1.4,
+        3.7
+       ],
+       [
+        1.55,
+        3.0
+       ]
+      ],
+      "other": [
+       [
+        -0.8,
+        5.05
+       ],
+       [
+        -0.9,
+        4.0
+       ],
+       [
+        -1.1,
+        3.1
+       ]
+      ],
+      "arch": 2.15,
+      "hub": [
+       1.5,
+       1.15,
+       88.6,
+       91.45
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "one plate with four arms from the central tube over the rim, hollow curves between them and a shoulder on each arm's clockwise side as seen from astern: nellis2013. Turned 12 degrees from the fins on the mean of four"
+    },
+    "cheek": {
+     "value": {
+      "across": [
+       0.72,
+       1.08
+      ],
+      "outline": [
+       [
+        78.2,
+        6.0
+       ],
+       [
+        81.0,
+        7.3
+       ],
+       [
+        83.0,
+        8.75
+       ],
+       [
+        84.3,
+        9.5
+       ],
+       [
+        86.6,
+        9.88
+       ],
+       [
+        90.35,
+        9.7
+       ],
+       [
+        90.6,
+        4.85
+       ],
+       [
+        88.0,
+        4.6
+       ]
+      ],
+      "crease": 86.45,
+      "lean": 0.09
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the fairings either side of each fin, their fore halves leaning in"
+    },
+    "base": {
+     "value": {
+      "stations": [
+       88.7,
+       91.0
+      ],
+      "out": [
+       5.3,
+       5.95
+      ],
+      "ear": 2.35,
+      "lug": [
+       90.0,
+       92.0
+      ],
+      "stud": [
+       91.0,
+       1.3,
+       0.27
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the channel's floor, thick, and the ear it carries on as past one cheek, a stud through it to the spider's arm: nellis2013; the ear ends at the cited 92 in, 92.5 through that camera"
+    },
+    "pivot": {
+     "value": {
+      "station": 89.3,
+      "out": 7.05,
+      "cap": 0.78,
+      "reach": 0.45
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the pin's domed cap"
+    },
+    "blade": {
+     "value": {
+      "tip": 11.8,
+      "root": [
+       -0.75,
+       -0.95,
+       1.0
+      ],
+      "outer": [
+       2.3,
+       1.45
+      ],
+      "inner": [
+       -0.95,
+       -3.3
+      ],
+      "across": [
+       [
+        0.12,
+        0.56
+       ],
+       [
+        -0.56,
+        -0.12
+       ]
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "two leaves side by side, wide to their roots, whose inner corner is round; their tips show ahead of the cheeks at 77.5 to 78: nellis2013. The inner edge is guessed at the slot's depth, and drawn out over the open bore, which it would else pass through"
+    },
+    "slot": {
+     "value": {
+      "stations": [
+       77.0,
+       88.4
+      ],
+      "floor": 3.6
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "guessed: what the folded leaves need"
+    },
+    "swing": {
+     "value": 90.0,
+     "unit": "deg",
+     "source": "layout",
+     "where": "guessed from the guided kit's, the Weapons File's cutaway (p.117) showing the open leaves about square to the axis"
+    },
+    "strap": {
+     "value": {
+      "stations": [
+       77.55,
+       78.25
+      ],
+      "high": 0.09
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "the band that holds the fins shut and leaves with them"
+    },
+    "boss": {
+     "value": {
+      "station": [
+       88.3,
+       89.15
+      ],
+      "turn": 27.0,
+      "high": 1.75,
+      "half": 0.85,
+      "screw": [
+       0.98,
+       0.42
+      ]
+     },
+     "unit": "in",
+     "source": "photo match",
+     "where": "a block beside each fairing, always on its anticlockwise side as seen from astern, with a socket screw looking aft: nellis2013"
+    }
+   },
+   "marks": {
+    "value": {
+     "band": [
+      15.6,
+      17.7
+     ],
+     "gravity": [
+      42.3,
+      80.7,
+      116.6
+     ],
+     "rows": [
+      [
+       39.0,
+       27.0,
+       54.5,
+       1.6
+      ],
+      [
+       53.8,
+       18.0,
+       64.5,
+       1.85
+      ],
+      [
+       58.6,
+       28.0,
+       64.5,
+       0.92
+      ],
+      [
+       67.0,
+       16.5,
+       64.5,
+       1.22
+      ]
+     ]
+    },
+    "unit": "in",
+    "source": "photo match",
+    "where": "the yellow band, wm-cbu87-profile; the CG's mark and the rows of dimples (degrees to port, first, last and pitch), dvids7260828 with its stations drawn to wm-cbu87-profile's; the starboard rows are the port's reflected, one of them seen in wm-cbu105-singapore-2008"
+   }
+  },
+  "rack": {
+   "about": "The TER-9/A. `drawing` is read off the side view on the weapons file's WF 175 at 600 dpi, in its pixels: a station is (x - nose) / scale inches aft of the nose, a height (crown - y) / scale over the lugs' bosses, where the rack meets its pylon. Its scale agrees with the printed length, height, 30 in lugs and 14 in hooks within 0.5%. What a side view cannot give is in `across`, inches, and says how it was found",
+   "drawing": {
+    "source": "weapons-file-2003",
+    "where": "WF 175, the side view",
+    "scale": 54.6,
+    "nose": 115,
+    "crown": 97,
+    "top": [
+     [
+      115,
+      405
+     ],
+     [
+      118,
+      372
+     ],
+     [
+      125,
+      350
+     ],
+     [
+      135,
+      335
+     ],
+     [
+      150,
+      322
+     ],
+     [
+      170,
+      312
+     ],
+     [
+      200,
+      302
+     ],
+     [
+      300,
+      270
+     ],
+     [
+      400,
+      238
+     ],
+     [
+      500,
+      206
+     ],
+     [
+      600,
+      184
+     ],
+     [
+      700,
+      169
+     ],
+     [
+      800,
+      158
+     ],
+     [
+      900,
+      151
+     ],
+     [
+      985,
+      149
+     ],
+     [
+      1290,
+      149
+     ]
+    ],
+    "bottom": [
+     [
+      115,
+      405
+     ],
+     [
+      118,
+      430
+     ],
+     [
+      125,
+      452
+     ],
+     [
+      135,
+      470
+     ],
+     [
+      160,
+      500
+     ],
+     [
+      180,
+      510
+     ],
+     [
+      200,
+      517
+     ],
+     [
+      300,
+      548
+     ],
+     [
+      400,
+      577
+     ],
+     [
+      500,
+      597
+     ],
+     [
+      600,
+      607
+     ],
+     [
+      700,
+      611
+     ],
+     [
+      985,
+      612
+     ],
+     [
+      1290,
+      612
+     ]
+    ],
+    "crease": {
+     "upper": [
+      [
+       115,
+       405
+      ],
+      [
+       135,
+       412
+      ],
+      [
+       205,
+       420
+      ],
+      [
+       300,
+       398
+      ],
+      [
+       400,
+       382
+      ],
+      [
+       500,
+       370
+      ],
+      [
+       600,
+       360
+      ],
+      [
+       700,
+       349
+      ],
+      [
+       800,
+       335
+      ],
+      [
+       900,
+       326
+      ],
+      [
+       985,
+       325
+      ],
+      [
+       1290,
+       325
+      ]
+     ],
+     "lower": 476
+    },
+    "joint": 985,
+    "front": 1290,
+    "adapter": 557,
+    "body": {
+     "top": 207,
+     "corner": 386,
+     "bottom": 606,
+     "tail": 3165
+    },
+    "tail": {
+     "top": [
+      [
+       3165,
+       207
+      ],
+      [
+       3260,
+       215
+      ],
+      [
+       3400,
+       221
+      ],
+      [
+       3500,
+       234
+      ],
+      [
+       3590,
+       250
+      ],
+      [
+       3768,
+       291
+      ]
+     ],
+     "bottom": [
+      [
+       3165,
+       606
+      ],
+      [
+       3290,
+       602
+      ],
+      [
+       3400,
+       592
+      ],
+      [
+       3540,
+       575
+      ],
+      [
+       3590,
+       562
+      ],
+      [
+       3768,
+       520
+      ]
+     ]
+    },
+    "rails": {
+     "runs": [
+      [
+       995,
+       1795
+      ],
+      [
+       1935,
+       2890
+      ]
+     ],
+     "top": 105,
+     "foot": 207,
+     "holes": [
+      1027,
+      1218,
+      1465,
+      1559,
+      1656,
+      2232,
+      2326,
+      2422,
+      2668,
+      2857
+     ]
+    },
+    "bosses": [
+     1118,
+     1559,
+     2327,
+     2760
+    ],
+    "lugs": [
+     1118,
+     2760
+    ],
+    "unit": {
+     "from": 1420,
+     "to": 2550,
+     "top": 655,
+     "bottom": 922,
+     "shoulder": [
+      333,
+      383
+     ]
+    },
+    "hooks": [
+     1559,
+     2327
+    ],
+    "housing": {
+     "at": [
+      1575,
+      2333
+     ],
+     "bottom": 970,
+     "ends": 135,
+     "bolts": [
+      [
+       1467,
+       943
+      ],
+      [
+       1668,
+       943
+      ],
+      [
+       2235,
+       940
+      ],
+      [
+       2432,
+       940
+      ]
+     ]
+    },
+    "piston": {
+     "at": 2057,
+     "foot": 977,
+     "radius": 36
+    },
+    "knob": {
+     "at": [
+      2024,
+      807
+     ],
+     "radius": 34,
+     "stem": 24
+    },
+    "key": [
+     2093,
+     800
+    ],
+    "strip": [
+     1970,
+     2125,
+     870,
+     894
+    ],
+    "heads": [
+     [
+      1467,
+      805
+     ],
+     [
+      1529,
+      820
+     ],
+     [
+      1606,
+      885
+     ],
+     [
+      1713,
+      803
+     ],
+     [
+      1922,
+      793
+     ],
+     [
+      2235,
+      805
+     ],
+     [
+      2296,
+      820
+     ],
+     [
+      2375,
+      885
+     ]
+    ],
+    "clips": [
+     1935,
+     2160
+    ],
+    "lever": [
+     1650,
+     1705,
+     820,
+     960
+    ],
+    "braces": {
+     "at": [
+      1395,
+      2505
+     ],
+     "pad": 1047,
+     "arm": [
+      905,
+      1000
+     ],
+     "screw": 870
+    },
+    "brackets": {
+     "fore": [
+      [
+       606,
+       1325,
+       1495
+      ],
+      [
+       702,
+       1337,
+       1478
+      ],
+      [
+       712,
+       1420,
+       1472
+      ],
+      [
+       900,
+       1420,
+       1430
+      ]
+     ],
+     "aft": [
+      [
+       606,
+       2405,
+       2575
+      ],
+      [
+       702,
+       2432,
+       2562
+      ],
+      [
+       900,
+       2478,
+       2545
+      ]
+     ]
+    },
+    "plug": {
+     "height": 695,
+     "rings": [
+      [
+       2550,
+       43
+      ],
+      [
+       2720,
+       43
+      ],
+      [
+       2722,
+       48
+      ],
+      [
+       2745,
+       46
+      ],
+      [
+       2752,
+       50
+      ],
+      [
+       2790,
+       49
+      ],
+      [
+       2805,
+       55
+      ],
+      [
+       2850,
+       55
+      ],
+      [
+       2852,
+       31
+      ],
+      [
+       2870,
+       30
+      ],
+      [
+       2872,
+       17
+      ],
+      [
+       2895,
+       17
+      ]
+     ]
+    },
+    "cap": {
+     "at": [
+      2558,
+      2604
+     ],
+     "height": 800,
+     "radius": 49
+    },
+    "hoses": {
+     "shoulder": [
+      [
+       2890,
+       213
+      ],
+      [
+       2960,
+       212
+      ],
+      [
+       3060,
+       188
+      ],
+      [
+       3150,
+       166
+      ],
+      [
+       3200,
+       172
+      ],
+      [
+       3235,
+       205
+      ],
+      [
+       3250,
+       245
+      ],
+      [
+       3252,
+       285
+      ]
+     ],
+     "lower": [
+      [
+       2890,
+       690
+      ],
+      [
+       2960,
+       690
+      ],
+      [
+       3050,
+       712
+      ],
+      [
+       3150,
+       742
+      ],
+      [
+       3205,
+       748
+      ],
+      [
+       3245,
+       720
+      ],
+      [
+       3257,
+       680
+      ],
+      [
+       3257,
+       630
+      ]
+     ],
+     "radius": 10
+    },
+    "sockets": [
+     [
+      3298,
+      163,
+      24
+     ],
+     [
+      3378,
+      165,
+      11
+     ]
+    ],
+    "plate": [
+     2730,
+     2980,
+     398,
+     584
+    ],
+    "pear": [
+     3000,
+     3097,
+     395,
+     535
+    ],
+    "box": [
+     1740,
+     1848,
+     235,
+     325
+    ],
+    "label": [
+     1857,
+     1962,
+     270,
+     304
+    ],
+    "pocket": [
+     1055,
+     1240,
+     157,
+     225
+    ],
+    "web": [
+     [
+      606,
+      1005,
+      1325
+     ],
+     [
+      708,
+      1053,
+      1338
+     ],
+     [
+      716,
+      1057,
+      1420
+     ],
+     [
+      905,
+      1146,
+      1424
+     ],
+     [
+      930,
+      1165,
+      1424
+     ]
+    ]
+   },
+   "across": {
+    "source": "photo match",
+    "where": "half widths, inches. The shoulder stations let go 45 degrees down: dvids7674343 looks along the rack, and the drawing's shoulder unit is the lower one foreshortened by 0.7. A unit's thickness, a housing's and the pads' places follow from the drawing at 45 degrees; the shoulders' middle from the cited 15 in, which lies across their housings; the fairing from dvids7674343 and dvids1969627 against the 4 in (102 mm) of a BDU-33 and the units' own height, within 0.4 in (10 mm); the nose's plan, the tail's, the trough in the fairing's top, the keel under it and the plates ahead of the forward braces are guessed by eye from dvids1969626, dvids1969627 and dvids7422427",
+    "shoulder": 5.64,
+    "unit": 0.64,
+    "housing": [
+     1.2,
+     1.85
+    ],
+    "mouth": [
+     1.15,
+     0.9
+    ],
+    "pad": 3.7,
+    "arm": 4.25,
+    "body": {
+     "top": 1.8,
+     "corner": 5.1,
+     "bottom": 1.07
+    },
+    "rail": 1.45,
+    "fairing": {
+     "shoulder": 3.05,
+     "crown": 2.7,
+     "corner": 5.95,
+     "crease": 3.15,
+     "foot": 1.95,
+     "trough": 1.75
+    },
+    "plan": [
+     [
+      115,
+      0.0
+     ],
+     [
+      118,
+      1.0
+     ],
+     [
+      125,
+      1.6
+     ],
+     [
+      135,
+      2.05
+     ],
+     [
+      150,
+      2.5
+     ],
+     [
+      170,
+      2.85
+     ],
+     [
+      200,
+      3.2
+     ],
+     [
+      250,
+      3.62
+     ],
+     [
+      300,
+      3.95
+     ],
+     [
+      400,
+      4.5
+     ],
+     [
+      500,
+      4.92
+     ],
+     [
+      600,
+      5.25
+     ],
+     [
+      700,
+      5.52
+     ],
+     [
+      800,
+      5.74
+     ],
+     [
+      900,
+      5.9
+     ],
+     [
+      985,
+      5.95
+     ],
+     [
+      1290,
+      5.95
+     ]
+    ],
+    "floor": 245,
+    "tail": [
+     [
+      3165,
+      5.1
+     ],
+     [
+      3260,
+      5.0
+     ],
+     [
+      3400,
+      4.5
+     ],
+     [
+      3500,
+      4.0
+     ],
+     [
+      3590,
+      3.45
+     ],
+     [
+      3768,
+      2.2
+     ]
+    ],
+    "crown": 1.05,
+    "web": 0.75,
+    "plate": [
+     [
+      0.0,
+      0.78
+     ],
+     [
+      1.5,
+      0.9
+     ],
+     [
+      2.7,
+      1.2
+     ],
+     [
+      3.9,
+      1.62
+     ],
+     [
+      4.55,
+      0.72
+     ],
+     [
+      4.35,
+      0.42
+     ],
+     [
+      3.3,
+      0.12
+     ],
+     [
+      1.4,
+      -0.25
+     ],
+     [
+      0.0,
+      -0.3
+     ]
+    ],
+    "bearing": {
+     "about": "The plate behind the fairing on each flank that the pylon's fore braces bear on: its fore and after ends from midway between the lugs, and its outline out and up from the pylon's foot",
+     "at": [
+      12.0,
+      8.6
+     ],
+     "outline": [
+      [
+       1.9,
+       -0.95
+      ],
+      [
+       2.9,
+       -0.62
+      ],
+      [
+       3.35,
+       -0.66
+      ],
+      [
+       5.45,
+       -2.45
+      ],
+      [
+       5.45,
+       -3.35
+      ],
+      [
+       1.9,
+       -3.35
+      ]
+     ],
+     "bevel": 0.12,
+     "source": "photo match",
+     "where": "dvids1969627, its scale the braces' own ten inches between eyes there, and dvids7422427: the pads bear 4.2 in out and 1.4 in under the foot, on a plate proud of the fairing's flank by 0.6 in; within about 0.4 in (10 mm). Its length along the rack and its inner edge are by eye"
+    }
+   }
+  },
+  "launcher": {
+   "about": "The two LAU-105s on their adapter as the A-10C carries them on stations 1 and 11, laid on their sides, their rails facing out. Inches, in the launchers' own frame: a station aft of their tips, out from the middle, and down from where the pylon's foot meets the adapter midway between its lugs",
+   "plan": {
+    "source": "photo match",
+    "where": "dvids8174612, square from below, laid flat at the launcher's height: one launcher reads 90.7 in long there against its cited 90.90 and 5.2 deep, so the plan holds within 0.3 in (8 mm). Its fuselage station 363.4 is station 0",
+    "middle": 50.5,
+    "nose": [
+     [
+      0.0,
+      10.75
+     ],
+     [
+      0.25,
+      11.15
+     ],
+     [
+      1.6,
+      11.45
+     ],
+     [
+      3.6,
+      11.62
+     ],
+     [
+      14.1,
+      11.62
+     ],
+     [
+      14.1,
+      6.62
+     ],
+     [
+      9.3,
+      6.68
+     ],
+     [
+      7.6,
+      7.35
+     ],
+     [
+      3.4,
+      9.1
+     ],
+     [
+      0.5,
+      10.35
+     ]
+    ],
+    "rail": 14.1,
+    "end": 90.9,
+    "band": 1.8,
+    "step": [
+     82.4,
+     7.5
+    ],
+    "corner": [
+     [
+      90.9,
+      8.9
+     ],
+     [
+      89.8,
+      7.95
+     ]
+    ],
+    "adapter": {
+     "from": 28.9,
+     "to": 82.2,
+     "half": 6.6,
+     "bevel": [
+      34.1,
+      76.8
+     ]
+    },
+    "knobs": [
+     [
+      59.2,
+      5.2
+     ]
+    ],
+    "slots": [
+     42.0,
+     70.3
+    ],
+    "label": [
+     34.8,
+     39.0
+    ],
+    "gap": 0.3,
+    "round": -13.4,
+    "pin": [
+     10.0,
+     8.8
+    ],
+    "stencil": [
+     27.7,
+     32.3
+    ],
+    "dark": [
+     82.0,
+     84.4
+    ]
+   },
+   "upright": {
+    "source": "photo match",
+    "where": "dvids9959867, nearly head on, laid flat at fuselage station 400, 7.7 pixels an inch: the adapter's roof and foot and the launchers' height, with the hang's fit; the roof from it and dvids8826623 at both of the adapter's ends, 0.5 to 1.2 down; within 0.8 in (20 mm). dvids9655618 for how the leading edge slopes below and how blunt the launchers' noses are. The rail's channel, its two notches, the bosses under the lugs and the fittings on the noses are by eye from dvids8199139, dvids8174616, dvids8826623 and the weapons file's sketch on WF 159",
+    "crown": 2.3,
+    "side": -2.65,
+    "foot": -4.9,
+    "lip": -3.3,
+    "tail": -3.9,
+    "launcher": [
+     -2.3,
+     -5.1
+    ],
+    "thin": [
+     [
+      0.0,
+      1.5
+     ],
+     [
+      0.5,
+      1.9
+     ],
+     [
+      1.5,
+      2.2
+     ],
+     [
+      3.0,
+      2.5
+     ],
+     [
+      6.0,
+      2.75
+     ],
+     [
+      9.0,
+      2.8
+     ]
+    ],
+    "channel": {
+     "mouth": 1.75,
+     "lip": 0.34,
+     "wide": 2.2,
+     "deep": 1.15,
+     "notches": [
+      41.0,
+      70.0
+     ],
+     "notch": 1.3
+    },
+    "loop": [
+     5.5,
+     1.8,
+     2.0
+    ],
+    "roof": -0.6
+   },
+   "hang": {
+    "source": "photo match",
+    "where": "dvids8174616, dvids8826623, dvids9655618, dvids9959867 and dvids8174612: 17 corners of the launchers and the adapter through the photos' solved cameras, 0.7 in (18 mm) rms. The launchers ride nose up from the pylon's foot, so the adapter meets it only by its lugs' bosses and its leading edge; each photo alone gives 2.0 to 3.5 degrees. The rounds' noses in three of them read 14.6 +-0.8 out and 4.5 +-1.4 down, taken at the rail's own middle",
+    "pitch": 3.0
+   }
+  },
+  "dispenser": {
+   "about": "The SUU-25F/A. Inches aft of the nose cover's tip. Three photos solved together (references/research/suu25): dvids494411, dvids722245 and dvids722246, their stations read forward of the after rim and drawn in by 0.984, the share that brings the skin, the front ring and the cover to the cited 96 in. Degrees are round from the top on the side they are read on",
+   "scale": 0.984,
+   "cover": {
+    "dome": 4.8,
+    "end": 6.0,
+    "source": "photo match",
+    "where": "its form in the weapons file's drawing, blunt and rounded behind a band; how it shares the length ahead of the skin's end, 90.4 of 91.9 +-1.1 in off the rim, is read off that drawing, +-1 in"
+   },
+   "ring": {
+    "from": 94.03,
+    "rim": 6.97,
+    "wall": 6.82,
+    "plate": 95.42,
+    "source": "photo match",
+    "where": "the after ring's joint 1.97 in ahead of the rim in all three photos, the end plate 0.6 in inside it"
+   },
+   "tubes": {
+    "out": 2.84,
+    "outer": 2.78,
+    "bore": 2.62,
+    "fore": 22.5,
+    "source": "photo match",
+    "where": "dvids722245: the mouths' circles read 2.81 across half way and 5.70 apart; their floor is where two flares end"
+   },
+   "screws": {
+    "rim": [
+     6.35,
+     20
+    ],
+    "inner": 4.5,
+    "source": "photo match",
+    "where": "dvids722245, on three of the four plates between the tubes"
+   },
+   "links": {
+    "levels": [
+     0.0,
+     -5.65
+    ],
+    "reach": [
+     1.35,
+     1.4
+    ],
+    "source": "photo match",
+    "where": "dvids494411 with its flares in: each holds the two tubes over it by their flares' rims"
+   },
+   "lugs": {
+    "first": 32.1,
+    "base": [
+     3.3,
+     3.0
+    ],
+    "lift": 0.2,
+    "source": "photo match",
+    "where": "dvids494411: the after one 50.75 +-0.8 in off the rim, its crest 1.8 over the skin on an eight sided base"
+   },
+   "receptacles": {
+    "fore": [
+     29.1,
+     2.7,
+     2.2
+    ],
+    "aft": [
+     58.3,
+     4.5,
+     2.4
+    ],
+    "source": "photo match",
+    "where": "dvids722246 and dvids494411"
+   },
+   "strengthened": {
+    "from": 27.1,
+    "to": 48.1,
+    "round": 37,
+    "source": "photo match",
+    "where": "dvids494411, dvids722246"
+   },
+   "door": {
+    "from": 47.3,
+    "to": 54.5,
+    "round": [
+     45,
+     107
+    ],
+    "latches": [
+     [
+      50.7,
+      50
+     ],
+     [
+      50.7,
+      100
+     ]
+    ],
+    "screws": [
+     [
+      53.8,
+      76
+     ],
+     [
+      54.4,
+      76
+     ],
+     [
+      47.4,
+      76
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids494411; the port one is guessed the same, which the Navy's figure has on both sides"
+   },
+   "switch": {
+    "at": [
+     56.9,
+     76.5
+    ],
+    "size": [
+     2.76,
+     2.3
+    ],
+    "socket": [
+     55.26,
+     82
+    ],
+    "source": "photo match",
+    "where": "dvids494411, starboard only; the pin and its flag are left off, as they come out before flight"
+   },
+   "rows": {
+    "fore": [
+     [
+      6.85,
+      8
+     ],
+     [
+      6.2,
+      15
+     ]
+    ],
+    "aft": [
+     [
+      92.7,
+      8
+     ],
+     [
+      93.4,
+      15
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids722246's front end: [station, degrees apart]; the after end's as many, dvids494411"
+   },
+   "flare": {
+    "end": 95.28,
+    "rim": [
+     2.45,
+     2.05
+    ],
+    "deep": 1.05,
+    "source": "photo match",
+    "where": "dvids494411: a cream rim, a yellow wall and a pale floor"
+   },
+   "gravity": {
+    "at": 39.1,
+    "source": "layout",
+    "where": "guessed midway between its lugs, where a store is hung"
+   },
+   "marks": {
+    "warning": [
+     [
+      58.5,
+      63.6
+     ],
+     [
+      48,
+      72
+     ]
+    ],
+    "locked": [
+     [
+      51.9,
+      54.2
+     ],
+     [
+      53,
+      63
+     ]
+    ],
+    "locked_below": [
+     [
+      47.6,
+      49.9
+     ],
+     [
+      88,
+      98
+     ]
+    ],
+    "loaded": [
+     [
+      44.2,
+      48.4
+     ],
+     [
+      110,
+      126
+     ]
+    ],
+    "aft": [
+     [
+      79.1,
+      90.7
+     ],
+     [
+      -1,
+      24
+     ]
+    ],
+    "fore": [
+     [
+      9.2,
+      16.7
+     ],
+     [
+      -1,
+      24
+     ]
+    ],
+    "number": [
+     [
+      8.6,
+      22.7
+     ],
+     65.5,
+     4.0
+    ],
+    "rivets": [
+     27.8,
+     47.6,
+     1.55,
+     [
+      17,
+      35
+     ]
+    ],
+    "chips": [
+     [
+      62,
+      82
+     ],
+     [
+      104,
+      146
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids494411 but for the forward label and the number, dvids722246: [stations, degrees round from the top]; the port side wears the starboard one's labels, a guess, and the number is guessed off a flag's \"56-24\""
+   }
+  },
+  "flare": {
+   "about": "The LUU-2. Inches from its lit end toward its timer's",
+   "case": {
+    "dark": 2.2,
+    "bright": 5.0,
+    "joint": 23.5,
+    "housing": 34.9,
+    "source": "photo match",
+    "where": "dvids9942976 and dvids9942990, scaled by its length: the dark ring and bright band at the lit end, the joint two thirds along, the plastic housing of the timer"
+   },
+   "chute": {
+    "inflated": 0.7,
+    "arm": 0.3,
+    "line": 1.0,
+    "riser": 14,
+    "source": "layout",
+    "where": "guessed from cross canopies' usual proportions: how wide it fills and how broad its arms are, as shares of its diameter, its lines as long as that and their riser in inches"
+   },
+   "bulkhead": {
+    "at": 22.0,
+    "source": "layout",
+    "where": "guessed: the floor its cables hang from, at the case's joint"
+   },
+   "marks": {
+    "lines": [
+     "FLARE, ACFT, PARACHUTE",
+     "LUU-2B/B",
+     "LOT NO. TCP01H002-004"
+    ],
+    "from": 8.5,
+    "height": 0.42,
+    "source": "layout",
+    "where": "guessed: what a flare's case is lettered with, its lot made up"
+   }
+  },
+  "jammer": {
+   "about": "The ALQ-184. Stations are inches aft of its nose's tip as three photos solved together read them with its lugs 30 in apart (references/research/pod: dvids8200629, dvids8200638 and dvids513961, 2.1 px; dvids8200640 set on them, 6.5 px), drawn in to the published length as it is built; heights are over the tube's axis, degrees round from its top, sizes across it. What is on one side is taken to be on both",
+   "long": 154.7,
+   "tube": {
+    "radius": 5.0,
+    "radome": 10.4,
+    "ogive": [
+     2.3,
+     0.65
+    ],
+    "tip": [
+     0.62,
+     0.55
+    ],
+    "cap": 147.0,
+    "rounding": 150.2,
+    "blunt": 2.4,
+    "source": "photo match",
+    "where": "radius 4.99 in the solve; the radome's outline (1.6 px) and the cap's (1.8 px) in dvids8200629; the steel tip's size there by eye"
+   },
+   "bands": [
+    [
+     28.4,
+     30.0
+    ],
+    [
+     77.9,
+     79.4
+    ],
+    [
+     117.4,
+     119.0
+    ]
+   ],
+   "box": {
+    "half": 3.56,
+    "top": -3.3,
+    "foot": -10.4,
+    "from": 17.9,
+    "to": 75.85,
+    "corner": 0.9,
+    "front": [
+     [
+      11.2,
+      -3.3
+     ],
+     [
+      11.5,
+      -3.81
+     ],
+     [
+      12.5,
+      -5.72
+     ],
+     [
+      13.62,
+      -7.87
+     ],
+     [
+      14.5,
+      -9.7
+     ],
+     [
+      14.75,
+      -10.4
+     ]
+    ],
+    "fins": {
+     "from": -5.7,
+     "to": -9.0,
+     "section": {
+      "starboard": [
+       [
+        1.4,
+        -0.3
+       ],
+       [
+        1.75,
+        1.65
+       ],
+       [
+        2.0,
+        1.8
+       ],
+       [
+        2.7,
+        0.6
+       ],
+       [
+        2.75,
+        -0.3
+       ]
+      ],
+      "port": [
+       [
+        -1.0,
+        -0.3
+       ],
+       [
+        -1.45,
+        2.5
+       ],
+       [
+        -1.75,
+        2.7
+       ],
+       [
+        -2.85,
+        0.6
+       ],
+       [
+        -2.9,
+        -0.3
+       ]
+      ]
+     }
+    },
+    "boss": {
+     "half": 0.95,
+     "from": -7.3,
+     "to": -9.75,
+     "proud": 1.35
+    },
+    "screws": [
+     [
+      18.4,
+      -4.76
+     ],
+     [
+      18.22,
+      -7.64
+     ],
+     [
+      19.97,
+      -9.95
+     ],
+     [
+      24.45,
+      -9.95
+     ],
+     [
+      28.35,
+      -9.95
+     ],
+     [
+      31.2,
+      -4.66
+     ],
+     [
+      31.2,
+      -7.43
+     ],
+     [
+      26.85,
+      -4.74
+     ],
+     [
+      36.14,
+      -4.6
+     ],
+     [
+      40.93,
+      -4.6
+     ],
+     [
+      46.16,
+      -4.6
+     ],
+     [
+      51.4,
+      -4.6
+     ],
+     [
+      56.58,
+      -4.6
+     ],
+     [
+      61.82,
+      -4.6
+     ],
+     [
+      67.07,
+      -4.6
+     ],
+     [
+      70.22,
+      -4.6
+     ],
+     [
+      71.82,
+      -4.6
+     ],
+     [
+      73.2,
+      -5.9
+     ],
+     [
+      73.2,
+      -7.4
+     ],
+     [
+      73.2,
+      -8.9
+     ],
+     [
+      73.2,
+      -9.9
+     ],
+     [
+      36.0,
+      -9.8
+     ],
+     [
+      41.6,
+      -10.25
+     ],
+     [
+      47.0,
+      -9.8
+     ],
+     [
+      52.4,
+      -10.25
+     ],
+     [
+      57.8,
+      -9.8
+     ],
+     [
+      63.0,
+      -10.25
+     ],
+     [
+      67.6,
+      -9.8
+     ]
+    ],
+    "canoe": {
+     "flat": -11.9,
+     "deep": -15.45,
+     "from": 23.0,
+     "to": 66.8,
+     "front": [
+      [
+       14.95,
+       -10.4
+      ],
+      [
+       15.98,
+       -12.29
+      ],
+      [
+       16.97,
+       -13.96
+      ],
+      [
+       18.13,
+       -15.04
+      ],
+      [
+       19.04,
+       -15.4
+      ],
+      [
+       20.2,
+       -15.45
+      ]
+     ],
+     "back": [
+      [
+       74.96,
+       -10.4
+      ],
+      [
+       74.44,
+       -13.07
+      ],
+      [
+       72.67,
+       -15.0
+      ],
+      [
+       70.5,
+       -15.45
+      ]
+     ]
+    },
+    "source": "photo match",
+    "where": "its sides read the same in three photos within 0.4 in, its half width 3.56 in their solve; the fins on its front triangulated between dvids8200638 and dvids8200640 within an inch, the block between them by eye"
+   },
+   "shoe": {
+    "half": 3.58,
+    "side": [
+     [
+      76.9,
+      -8.17
+     ],
+     [
+      81.1,
+      -8.17
+     ],
+     [
+      80.35,
+      -10.3
+     ],
+     [
+      77.4,
+      -11.1
+     ],
+     [
+      72.9,
+      -11.35
+     ],
+     [
+      72.9,
+      -10.2
+     ],
+     [
+      76.0,
+      -10.2
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids513961"
+   },
+   "canoe": {
+    "half": 3.45,
+    "top": -3.4,
+    "flat": -6.5,
+    "deep": -9.95,
+    "from": 75.8,
+    "to": 131.2,
+    "back": [
+     [
+      148.6,
+      -3.4
+     ],
+     [
+      148.6,
+      -5.0
+     ],
+     [
+      147.3,
+      -7.26
+     ],
+     [
+      145.09,
+      -9.15
+     ],
+     [
+      142.34,
+      -9.95
+     ]
+    ],
+    "foot": [
+     148.4,
+     151.2,
+     2.2,
+     0.45
+    ],
+    "screws": [
+     [
+      131.9,
+      -4.3
+     ],
+     [
+      134.1,
+      -4.3
+     ],
+     [
+      136.6,
+      -4.3
+     ],
+     [
+      139.2,
+      -4.3
+     ],
+     [
+      141.9,
+      -4.3
+     ],
+     [
+      144.5,
+      -4.3
+     ],
+     [
+      131.9,
+      -6.9
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids513961 and dvids8200629"
+   },
+   "doors": [
+    {
+     "plate": [
+      32.0,
+      35.6
+     ],
+     "cover": [
+      39.0,
+      77.2
+     ],
+     "round": [
+      44,
+      127
+     ],
+     "over": 20,
+     "bolts": [
+      [
+       31.3,
+       88
+      ],
+      [
+       80.6,
+       124
+      ]
+     ],
+     "screws": [
+      [
+       40.6,
+       46
+      ],
+      [
+       47.5,
+       46
+      ],
+      [
+       54.4,
+       46
+      ],
+      [
+       61.3,
+       46
+      ],
+      [
+       68.2,
+       46
+      ],
+      [
+       75.2,
+       46
+      ],
+      [
+       40.3,
+       125
+      ],
+      [
+       47.2,
+       125
+      ],
+      [
+       54.0,
+       125
+      ],
+      [
+       60.9,
+       125
+      ],
+      [
+       67.8,
+       125
+      ],
+      [
+       75.0,
+       125
+      ]
+     ],
+     "source": "photo match",
+     "where": "dvids8200629, dvids513961 and dvids8200638"
+    },
+    {
+     "plate": [
+      82.5,
+      85.8
+     ],
+     "cover": [
+      89.2,
+      114.6
+     ],
+     "round": [
+      36,
+      122
+     ],
+     "over": 20,
+     "bolts": [
+      [
+       81.6,
+       88
+      ],
+      [
+       115.7,
+       88
+      ],
+      [
+       120.5,
+       125
+      ]
+     ],
+     "screws": [
+      [
+       90.6,
+       44
+      ],
+      [
+       96.2,
+       44
+      ],
+      [
+       101.9,
+       44
+      ],
+      [
+       107.6,
+       44
+      ],
+      [
+       112.8,
+       44
+      ],
+      [
+       90.4,
+       123
+      ],
+      [
+       95.4,
+       123
+      ],
+      [
+       101.1,
+       123
+      ],
+      [
+       106.8,
+       123
+      ],
+      [
+       112.0,
+       123
+      ]
+     ],
+     "source": "photo match",
+     "where": "dvids8200629 and dvids513961"
+    }
+   ],
+   "blades": [
+    [
+     5.1,
+     7.1,
+     8.8,
+     146,
+     1.75,
+     1.05
+    ],
+    [
+     6.2,
+     8.2,
+     9.8,
+     180,
+     1.75,
+     1.05
+    ],
+    [
+     5.1,
+     7.1,
+     8.8,
+     -146,
+     1.75,
+     1.05
+    ],
+    [
+     150.6,
+     152.6,
+     153.6,
+     180,
+     0.75,
+     0.7
+    ]
+   ],
+   "rings": [
+    [
+     10.95,
+     [
+      22,
+      50,
+      78,
+      100,
+      132
+     ]
+    ],
+    [
+     19.3,
+     [
+      74,
+      102,
+      132
+     ]
+    ],
+    [
+     13.8,
+     [
+      132
+     ]
+    ],
+    [
+     17.6,
+     [
+      131
+     ]
+    ],
+    [
+     128.8,
+     [
+      44,
+      80,
+      111
+     ]
+    ],
+    [
+     131.4,
+     [
+      128
+     ]
+    ],
+    [
+     134.1,
+     [
+      128
+     ]
+    ],
+    [
+     140.4,
+     [
+      128.5
+     ]
+    ],
+    [
+     143.2,
+     [
+      128
+     ]
+    ],
+    [
+     146.4,
+     [
+      30,
+      62,
+      92,
+      122
+     ]
+    ]
+   ],
+   "conduit": {
+    "half": 1.15,
+    "high": 0.62,
+    "runs": [
+     30.4,
+     42.4,
+     48.6,
+     77.0,
+     80.2,
+     117.2
+    ],
+    "clips": [
+     33.5,
+     38.5,
+     65.4,
+     70.2,
+     88.4,
+     96.0,
+     103.5,
+     111.0
+    ],
+    "source": "photo match",
+    "where": "dvids8200629 and dvids513961; ahead of the connectors by eye"
+   },
+   "connector": {
+    "from": 41.8,
+    "to": 48.7,
+    "half": 1.75,
+    "high": 1.15,
+    "plugs": [
+     [
+      44.7,
+      0.5,
+      0.75
+     ],
+     [
+      47.2,
+      0.62,
+      1.05
+     ]
+    ],
+    "source": "photo match",
+    "where": "dvids8200629"
+   },
+   "lugs": {
+    "at": [
+     52.1,
+     82.1
+    ],
+    "top": 8.65,
+    "half": 1.15,
+    "eye": 1.15,
+    "bar": 0.42,
+    "foot": 2.5,
+    "crest": 0.95,
+    "source": "photo match",
+    "where": "dvids8200629 and dvids513961; how wide its loop is across the pod by eye"
+   },
+   "blocks": {
+    "at": [
+     [
+      54.6,
+      60.9
+     ],
+     [
+      75.0,
+      81.2
+     ]
+    ],
+    "half": 2.75,
+    "high": 0.78,
+    "source": "photo match",
+    "where": "dvids8200629 and dvids513961, where the sway braces bear"
+   },
+   "duct": {
+    "at": [
+     120.9,
+     132.4,
+     147.6,
+     149.4
+    ],
+    "top": 6.45,
+    "half": 1.75,
+    "foot": 2.45,
+    "source": "photo match",
+    "where": "dvids8200629; its open mouth in wm-alq184-museum"
+   },
+   "marks": {
+    "joints": [
+     19.7,
+     77.55,
+     119.35,
+     128.9
+    ],
+    "letters": [
+     [
+      "AN / ALQ - 184 (V)",
+      42.6,
+      51.0,
+      68,
+      0.62,
+      0
+     ],
+     [
+      "SER. NO.",
+      42.5,
+      45.2,
+      78.5,
+      0.55,
+      0
+     ],
+     [
+      "0723",
+      42.4,
+      49.8,
+      101.5,
+      1.75,
+      1
+     ],
+     [
+      "USAF",
+      51.4,
+      57.8,
+      86,
+      1.55,
+      1
+     ],
+     [
+      "CAUTION",
+      70.4,
+      73.0,
+      98,
+      0.42,
+      0
+     ],
+     [
+      "AN/ALQ-184 (V)",
+      93.6,
+      99.9,
+      62,
+      0.5,
+      0
+     ],
+     [
+      "SER NO",
+      93.2,
+      95.6,
+      70,
+      0.42,
+      0
+     ],
+     [
+      "0723",
+      92.8,
+      98.5,
+      88.5,
+      1.45,
+      1
+     ],
+     [
+      "USAF",
+      102.0,
+      108.2,
+      78,
+      1.45,
+      1
+     ],
+     [
+      "CAUTION",
+      104.0,
+      107.0,
+      102,
+      0.4,
+      0
+     ],
+     [
+      "CAUTION",
+      23.0,
+      26.4,
+      82,
+      0.5,
+      0
+     ],
+     [
+      "ACCESS PANEL",
+      13.2,
+      17.2,
+      98,
+      0.4,
+      0
+     ],
+     [
+      "WATER",
+      81.2,
+      82.8,
+      108,
+      0.26,
+      0
+     ],
+     [
+      "FILL",
+      81.5,
+      82.6,
+      112,
+      0.26,
+      0
+     ]
+    ],
+    "prints": [
+     [
+      62.8,
+      66.0,
+      110,
+      114.5,
+      2
+     ],
+     [
+      69.8,
+      74.5,
+      106,
+      110.5,
+      2
+     ],
+     [
+      93.4,
+      96.0,
+      109,
+      114,
+      2
+     ],
+     [
+      103.4,
+      107.8,
+      107,
+      112,
+      2
+     ],
+     [
+      22.4,
+      27.2,
+      90,
+      103,
+      5
+     ],
+     [
+      13.4,
+      17.0,
+      103,
+      109,
+      2
+     ]
+    ],
+    "static": [
+     24.7,
+     64,
+     0.7
+    ],
+    "hinge": [
+     23.0,
+     66.8,
+     4.87,
+     0.16
+    ],
+    "seams": [
+     [
+      30.8,
+      -3.3,
+      -15.3
+     ],
+     [
+      32.3,
+      -3.3,
+      -15.3
+     ],
+     [
+      35.2,
+      -3.3,
+      -15.3
+     ],
+     [
+      73.9,
+      -3.3,
+      -10.4
+     ],
+     [
+      82.2,
+      -3.6,
+      -9.8
+     ],
+     [
+      83.8,
+      -3.6,
+      -9.8
+     ],
+     [
+      97.4,
+      -3.6,
+      -9.8
+     ],
+     [
+      99.5,
+      -3.6,
+      -9.8
+     ],
+     [
+      114.05,
+      -3.6,
+      -9.8
+     ],
+     [
+      115.6,
+      -3.6,
+      -9.8
+     ],
+     [
+      121.2,
+      -3.6,
+      -9.8
+     ]
+    ],
+    "arrows": [
+     [
+      31.55,
+      -4.9,
+      1.9
+     ],
+     [
+      74.9,
+      -4.3,
+      1.7
+     ],
+     [
+      83.0,
+      -4.5,
+      1.9
+     ],
+     [
+      98.45,
+      -4.5,
+      1.9
+     ],
+     [
+      114.85,
+      -4.5,
+      1.9
+     ]
+    ],
+    "panels": [
+     [
+      53.1,
+      -6.9
+     ],
+     [
+      50.5,
+      -12.9
+     ],
+     [
+      90.2,
+      -5.0
+     ],
+     [
+      106.0,
+      -5.0
+     ],
+     [
+      118.4,
+      -5.0
+     ],
+     [
+      77.9,
+      -6.1
+     ]
+    ],
+    "slots": [
+     [
+      79.2,
+      -6.9,
+      0.3,
+      1.25,
+      0.35
+     ],
+     [
+      80.4,
+      -6.9,
+      0.3,
+      1.25,
+      0.35
+     ],
+     [
+      36.2,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      42.3,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      48.5,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      54.8,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      61.0,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      66.0,
+      -14.7,
+      0.3,
+      0.45,
+      0.8
+     ],
+     [
+      82.6,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ],
+     [
+      83.3,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ],
+     [
+      98.0,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ],
+     [
+      98.9,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ],
+     [
+      114.5,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ],
+     [
+      115.2,
+      -9.0,
+      0.22,
+      0.02,
+      0.2
+     ]
+    ],
+    "source": "photo match",
+    "where": "its lettering, joints and strips in dvids513961 (serial 0723) and dvids8200638; its starboard side is guessed to carry what its port side does"
+   },
+   "gravity": {
+    "at": 67.1,
+    "where": "its centre of gravity is guessed midway between its lugs"
+   }
+  },
+  "tank": {
+   "about": "The drop tank, in its own frame: inches aft of its nose's tip along its axis, out from it, and degrees round from its top toward port",
+   "body": {
+    "source": "photo match",
+    "where": "dvids9908673, dvids9908687 and dvids9908697, its outline traced through the jet's solved cameras and one body of revolution fitted to all three, hung in the jet's middle plane: 0.1 to 0.3 in (3 to 8 mm) from the photos' edges at most places. Its tail cone where the fins' roots cross it, in dvids9908673, dvids9908697 and dvids9908699, within 0.5 in; the rounding of its two ends by eye",
+    "profile": [
+     [
+      0.9,
+      1.35
+     ],
+     [
+      2,
+      1.85
+     ],
+     [
+      4,
+      2.49
+     ],
+     [
+      8,
+      3.71
+     ],
+     [
+      12,
+      4.9
+     ],
+     [
+      18,
+      6.65
+     ],
+     [
+      24,
+      8.22
+     ],
+     [
+      32,
+      10.14
+     ],
+     [
+      40,
+      11.76
+     ],
+     [
+      50,
+      13.2
+     ],
+     [
+      60,
+      14.25
+     ],
+     [
+      70,
+      14.97
+     ],
+     [
+      80,
+      15.49
+     ],
+     [
+      90,
+      15.8
+     ],
+     [
+      100,
+      15.95
+     ],
+     [
+      115,
+      16.05
+     ],
+     [
+      130,
+      16.06
+     ],
+     [
+      145,
+      16.05
+     ],
+     [
+      160,
+      15.94
+     ],
+     [
+      172,
+      15.7
+     ],
+     [
+      182,
+      15.3
+     ],
+     [
+      191,
+      14.72
+     ],
+     [
+      200,
+      14.02
+     ],
+     [
+      210,
+      12.9
+     ],
+     [
+      219,
+      11.65
+     ],
+     [
+      226.5,
+      10.3
+     ],
+     [
+      233,
+      8.65
+     ],
+     [
+      240,
+      6.65
+     ],
+     [
+      247,
+      4.6
+     ],
+     [
+      253,
+      2.75
+     ],
+     [
+      257,
+      1.6
+     ]
+    ],
+    "tip": [
+     0.9,
+     0.8
+    ],
+    "joints": [
+     18.8,
+     76.9,
+     182.7,
+     241.8
+    ]
+   },
+   "hang": {
+    "middle": 127.9,
+    "gap": 2.29,
+    "turn": 1.03,
+    "source": "photo match",
+    "where": "where the fitted body lies under the pylon's foot: midway between the lugs it stands 2.29 in (58 mm) clear, its nose 1.03 deg up from the pylon's foot. Held level with the foot, the fit bulges to 36 in across aft of the middle. Good to 0.3 in and 0.2 deg"
+   },
+   "fin": {
+    "source": "photo match",
+    "where": "its corners in four photos, dvids9908697 (seen 3 in further aft there) left out of the stations; how thick it is by eye",
+    "tip": [
+     [
+      243.5,
+      22.6
+     ],
+     [
+      257.1,
+      22.9
+     ]
+    ],
+    "root": [
+     226.3,
+     257.6
+    ],
+    "thick": 0.5,
+    "edge": 0.16
+   },
+   "boss": {
+    "source": "photo match",
+    "where": "dvids9908697 and dvids9908699: the housing on each side of each fin's root; how far it stands out and its bolt by eye",
+    "from": 241.4,
+    "to": 246.9,
+    "top": 9.0,
+    "chamfer": 1.3,
+    "proud": 0.65
+   },
+   "cap": {
+    "at": [
+     89.0,
+     22
+    ],
+    "ring": 4.1,
+    "lid": 2.9,
+    "high": 0.14,
+    "source": "photo match",
+    "where": "dvids9908677 and dvids9908697: the filler; its lid and handle by eye"
+   },
+   "coupling": {
+    "at": 20.8,
+    "flange": 1.9,
+    "stem": 1.0,
+    "disc": 1.4,
+    "source": "photo match",
+    "where": "dvids8199107: the joint its fuel runs up through, aft of the after sway brace; its station is the fore end of the pylon's after slot, and its sizes by eye against the brace's pad"
+   },
+   "lug": {
+    "half": 1.15,
+    "eye": 1.15,
+    "bar": 0.42,
+    "foot": 2.5,
+    "crest": 0.95,
+    "source": "layout",
+    "where": "guessed to be the jammer pod's, the same 30 in pair"
+   },
+   "marks": {
+    "source": "photo match",
+    "where": "four photos laid on the unrolled skin, dvids9908673, dvids9908677, dvids9908687 and dvids9908697: they agree within 1.5 in along it. The number is read as 0093 off dvids9908677, its second and third figures faint; its starboard half ahead of the lifting marks is guessed to be bare",
+    "rings": [
+     [
+      76.0,
+      77.8
+     ],
+     [
+      181.9,
+      183.6
+     ]
+    ],
+    "welds": [
+     109.0,
+     150.4
+    ],
+    "seam": {
+     "round": [
+      116.3,
+      122.9
+     ],
+     "from": 77.8,
+     "to": 181.9,
+     "nose": [
+      40.0,
+      76.0,
+      90.5
+     ],
+     "tail": [
+      183.6,
+      232.0,
+      119,
+      123
+     ]
+    },
+    "lift": {
+     "at": [
+      111.3,
+      147.6
+     ],
+     "wide": 1.1,
+     "port": [
+      139,
+      168,
+      132.5
+     ],
+     "starboard": [
+      114,
+      168,
+      109.5
+     ],
+     "height": 1.0,
+     "words": [
+      [
+       -8.4,
+       -1.6
+      ],
+      [
+       0.9,
+       8.0
+      ]
+     ]
+    },
+    "number": [
+     "0093",
+     124.4,
+     138.2,
+     69.5,
+     3.6
+    ],
+    "plugs": [
+     [
+      75.0,
+      90
+     ],
+     [
+      83.0,
+      90
+     ],
+     [
+      110.3,
+      90
+     ],
+     [
+      149.4,
+      90
+     ],
+     [
+      178.6,
+      90
+     ],
+     [
+      186.2,
+      90
+     ],
+     [
+      83.0,
+      108
+     ],
+     [
+      178.6,
+      107
+     ],
+     [
+      83.0,
+      130
+     ],
+     [
+      178.6,
+      129
+     ],
+     [
+      74.5,
+      133
+     ],
+     [
+      184.0,
+      136
+     ]
+    ],
+    "pads": [
+     [
+      -10.1,
+      20.5
+     ],
+     [
+      10.1,
+      20.5
+     ]
+    ],
+    "scuffs": [
+     [
+      158.0,
+      170.0,
+      140,
+      152
+     ],
+     [
+      148.5,
+      155.0,
+      138,
+      166
+     ]
+    ]
+   }
+  },
+  "triple": {
+   "about": "The LAU-88A/A off the weapons file's drawing on WF 158 and two photos of it loaded, solved together: the drawing's own perspective, and the photo from ahead by the rims and seams of the three rounds hung on it. The drawing is a sketch, true to about 3 in (76 mm) along the launcher and 1 in (25 mm) up it, so the cited sizes lead and the rest is fitted between. Inches: a station aft of the rails' tips, starboard, and up from the crown the lugs stand on; along a rail, across it and out from its round's own axis",
+   "rail": {
+    "source": "photo match",
+    "where": "wm-lau88-loaded-1999 and the drawing: the shoulder rounds' axes 16.8 out and 3.9 to 4.5 down, the lower one's 17.3 to 18.0 down; set within that so that the connectors' housings come to the cited width and height. The bars the round's shoes hook on are the LAU-117's (../maverick/launcher.json); how deep the slot between them is, is guessed",
+    "side": [
+     16.8,
+     -4.0
+    ],
+    "low": -18.01,
+    "face": 6.17,
+    "back": 8.07,
+    "half": 2.1,
+    "bars": {
+     "across": [
+      0.8,
+      2.42
+     ],
+     "up": [
+      6.17,
+      6.62
+     ],
+     "from": 4.85,
+     "to": 73.4,
+     "chamfer": 1.5
+    },
+    "slot": 7.1,
+    "joint": 9.27,
+    "clamp": [
+     69.9,
+     72.4,
+     75.4
+    ],
+    "tail": 81.6,
+    "ahead": 12.0,
+    "groove": 13.2
+   },
+   "cap": {
+    "source": "photo match",
+    "where": "the drawing for its outline, seen from behind and from its round's side, and its two bolts; wm-lau88-loaded-1999 and wm-lau88-trailers-1981 for how it thins toward its round",
+    "half": [
+     [
+      0,
+      0.35
+     ],
+     [
+      0.12,
+      0.75
+     ],
+     [
+      0.45,
+      1.12
+     ],
+     [
+      1.2,
+      1.52
+     ],
+     [
+      2.4,
+      1.86
+     ],
+     [
+      3.8,
+      2.04
+     ],
+     [
+      5.5,
+      2.1
+     ],
+     [
+      9.27,
+      2.1
+     ]
+    ],
+    "back": [
+     [
+      0,
+      6.85
+     ],
+     [
+      0.12,
+      7.0
+     ],
+     [
+      0.45,
+      7.15
+     ],
+     [
+      1.2,
+      7.42
+     ],
+     [
+      2.4,
+      7.72
+     ],
+     [
+      3.8,
+      7.93
+     ],
+     [
+      5.5,
+      8.05
+     ],
+     [
+      9.27,
+      8.07
+     ]
+    ],
+    "bolts": [
+     8.49,
+     5.33
+    ]
+   },
+   "frame": {
+    "source": "photo match",
+    "where": "wm-lau88-loaded-1999 through its camera for the forward one's outline, half of it from the crown's middle to its foot; the drawing for where along the launcher each stands, its near and its far side's readings meant. The after one carries the box where the forward one has its post",
+    "forward": [
+     24.5,
+     35.5
+    ],
+    "after": [
+     47.5,
+     60.3
+    ],
+    "half": [
+     [
+      0,
+      -0.45
+     ],
+     [
+      2.0,
+      -0.48
+     ],
+     [
+      3.8,
+      -1.0
+     ],
+     [
+      5.6,
+      -2.1
+     ],
+     [
+      6.9,
+      -3.05
+     ],
+     [
+      7.6,
+      -3.2
+     ],
+     [
+      8.05,
+      -2.75
+     ],
+     [
+      8.76,
+      -1.95
+     ],
+     [
+      8.76,
+      -6.4
+     ],
+     [
+      8.3,
+      -6.4
+     ],
+     [
+      8.0,
+      -5.2
+     ],
+     [
+      6.25,
+      -4.25
+     ],
+     [
+      4.5,
+      -3.5
+     ],
+     [
+      2.65,
+      -3.35
+     ],
+     [
+      1.55,
+      -3.95
+     ],
+     [
+      1.0,
+      -5.05
+     ],
+     [
+      0.93,
+      -7.9
+     ],
+     [
+      1.0,
+      -9.0
+     ],
+     [
+      1.65,
+      -9.96
+     ]
+    ],
+    "bolt": -2.35,
+    "bevel": 0.22
+   },
+   "box": {
+    "source": "photo match",
+    "where": "the drawing for its length, its rivets and the connector on it, wm-lau88-loaded-1999 for its front, its cover's two bolts and the arm on each side",
+    "from": 50.5,
+    "to": 77.6,
+    "half": 3.1,
+    "top": -0.5,
+    "rivets": [
+     61.4,
+     75.8,
+     8
+    ],
+    "plug": 64.6,
+    "cover": [
+     2.6,
+     -4.1,
+     -9.35
+    ],
+    "bolts": [
+     1.9,
+     -7.9
+    ],
+    "arm": [
+     70.6,
+     72.6,
+     -8.55,
+     -7.15
+    ]
+   },
+   "tail": {
+    "source": "photo match",
+    "where": "the drawing for its joints and its plan; the plug, the collar and the housing are the LAU-117's, where they stand on the round, the housing 0.26 in (7 mm) shallower to the cited width; how its end is rounded by eye from the drawing",
+    "half": [
+     [
+      81.6,
+      2.1
+     ],
+     [
+      90.4,
+      2.1
+     ],
+     [
+      91.6,
+      2.0
+     ],
+     [
+      92.6,
+      1.7
+     ],
+     [
+      93.2,
+      1.25
+     ],
+     [
+      93.43,
+      0.75
+     ]
+    ],
+    "back": [
+     [
+      81.6,
+      8.07
+     ],
+     [
+      89.4,
+      8.07
+     ],
+     [
+      91.0,
+      7.95
+     ],
+     [
+      92.4,
+      7.6
+     ],
+     [
+      93.2,
+      7.1
+     ],
+     [
+      93.43,
+      6.7
+     ]
+    ],
+    "housing": {
+     "from": 88.5,
+     "half": 2.0,
+     "low": 2.9,
+     "corner": 1.25,
+     "axis": 4.35
+    },
+    "collar": [
+     [
+      87.3,
+      1.28
+     ],
+     [
+      87.38,
+      1.4
+     ],
+     [
+      88.6,
+      1.4
+     ]
+    ],
+    "plug": [
+     [
+      85.75,
+      0.95
+     ],
+     [
+      87.45,
+      0.95
+     ]
+    ],
+    "shell": [
+     [
+      84.9,
+      1.1
+     ],
+     [
+      85.0,
+      1.22
+     ],
+     [
+      85.85,
+      1.22
+     ]
+    ]
+   },
+   "spring": {
+    "source": "photo match",
+    "where": "the drawing: a coil on a rod along each shoulder rail's upper edge and a channel aft of it, their sizes by eye. The lower rail's, which no picture shows, is guessed to port",
+    "rod": [
+     72.2,
+     77.6
+    ],
+    "coil": [
+     74.1,
+     76.5
+    ],
+    "up": 7.35,
+    "channel": [
+     77.8,
+     88.0
+    ]
+   },
+   "lug": {
+    "source": "milstd8591",
+    "where": "fig 4, the 2,000 lb class: 2.485 wide, 2.426 high, its eye 1.14; how thin its loop is, by eye from wm-lau88-trailers-1981, and the boss it stands on, by eye from the drawing",
+    "half": 1.2425,
+    "eye": 1.14,
+    "high": 2.426,
+    "bar": 0.6,
+    "foot": 1.7,
+    "crest": 0.85,
+    "bare": true,
+    "boss": 1.75
+   },
+   "middle": 43.4,
+   "hang": {
+    "source": "photo match",
+    "where": "the drawing's lugs, midway between them, within 2 in (51 mm)",
+    "gravity": 43.4
+   },
+   "marks": {
+    "source": "photo match",
+    "where": "the drawing letters NO LIFT across each cap's back; a second joint across each shoulder rail's back in wm-lau88-loaded-1999; the box's plate and its print by eye",
+    "words": [
+     [
+      4.35,
+      "NO"
+     ],
+     [
+      3.2,
+      "LIFT"
+     ]
+    ],
+    "height": 0.8,
+    "plate": [
+     64.5,
+     68.3,
+     -6.2,
+     -4.4
+    ]
+   }
+  },
+  "probe": {
+   "about": "The refuelling probe in the aircraft's own inches: station, buttline (starboard positive) and waterline. Four cameras solved on the jet's own points (dvids9707462, dvids9602036, dvids9602035, dvids9602044) agree within 0.5 in (13 mm)",
+   "origin": [
+    158.0,
+    108.0
+   ],
+   "axis": {
+    "elbow": [
+     137.0,
+     15.2,
+     122.2
+    ],
+    "droop": 4.8,
+    "slant": [
+     21.2,
+     35.6
+    ],
+    "source": "photo match",
+    "where": "both axes fitted at once to the tubes' outlines in all four photos, 95 rows, each camera free to be 0.25 in off: the nozzle's axis runs straight ahead, its tip 4.8 deg low; the long tube comes down 21.2 deg and in 35.6 deg"
+   },
+   "nozzle": {
+    "tip": 14.65,
+    "rim": 13.4,
+    "flare": 11.8,
+    "wide": 9.3,
+    "groove": 8.55,
+    "collar": 7.3,
+    "radius": 2.0,
+    "dome": 1.41,
+    "neck": 1.48,
+    "source": "photo match",
+    "where": "inches ahead of the elbow along its axis, and radii, degrees up from its port side: dvids9707462, its dome, rim, neck, screws and slit as dvids9707437 and dvids9602036 have them, and the dark patch on the tube behind it. How deep its groove and windows are, and that there are two of them, is guessed",
+    "lip": 1.6,
+    "bare": 8.0,
+    "window": {
+     "at": 9.55,
+     "long": 1.55,
+     "wide": 0.55,
+     "turn": 5
+    },
+    "patch": {
+     "along": [
+      4.0,
+      5.6
+     ],
+     "turn": [
+      -58,
+      -20
+     ]
+    }
+   },
+   "tube": {
+    "fore": 1.74,
+    "elbow": 1.96,
+    "bend": [
+     1.0,
+     0.93
+    ],
+    "thick": 2.02,
+    "thin": 1.705,
+    "stub": 2.17,
+    "steps": [
+     4.9,
+     6.05,
+     18.7,
+     20.0
+    ],
+    "clamps": [
+     [
+      0.95,
+      1.75
+     ],
+     [
+      23.5,
+      24.3
+     ]
+    ],
+    "band": 0.26,
+    "mouth": 24.75,
+    "ends": 30.3,
+    "pockets": [
+     55,
+     100
+    ],
+    "source": "photo match",
+    "where": "inches past the elbow along it, and radii: dvids9707462 and dvids9602036 agree within 0.5 in; the pockets and the line by the aft clamp from dvids9707440. Their depth, and that the starboard side has them too, is guessed",
+    "tight": 0.8
+   },
+   "plate": {
+    "low": [
+     148.8,
+     104.8
+    ],
+    "top": [
+     160.9,
+     113.75
+    ],
+    "tail": [
+     177.2,
+     114.95
+    ],
+    "heel": [
+     178.3,
+     114.22
+    ],
+    "half": 5.5,
+    "widens": 0.194,
+    "leans": 0.4975,
+    "thick": 0.3,
+    "front": 0.3,
+    "over": 0.05,
+    "shelf": 0.45,
+    "ledge": [
+     162.0,
+     176.4
+    ],
+    "screws": [
+     0.07,
+     0.62,
+     6,
+     0.55
+    ],
+    "notch": {
+     "from": 0.61,
+     "half": 2.85,
+     "strip": 0.9,
+     "saddle": 0.78,
+     "bridge": 0.9
+    },
+    "round": 0.6,
+    "source": "photo match",
+    "where": "the wedge's corners triangulated in three or four photos each, 0.1 to 0.4 in (3 to 10 mm) from their rays, the starboard ones within 0.5 in of the port ones mirrored: [station, waterline] of the front plate's foot and top, and of the side plates' tail; how far out the plates stand there, how they widen aft and lean in as they rise. The plates' thickness is guessed"
+   },
+   "bolt": {
+    "at": [
+     161.6,
+     112.72
+    ],
+    "cup": 0.86,
+    "deep": 0.55,
+    "head": [
+     0.62,
+     0.37
+    ],
+    "proud": 0.14,
+    "source": "photo match",
+    "where": "the through bolt in each side plate: dvids9707462 and dvids9602036 for its place, dvids9707440 for its cup and head. How deep the cup is is guessed"
+   },
+   "lid": {
+    "to": 176.3,
+    "high": 0.16,
+    "deep": 0.2,
+    "from": 167.9,
+    "source": "photo match",
+    "where": "the raised plate over the aft half: its fore edge in dvids9707462 and dvids9602036, its bevels from dvids9707440, by eye"
+   },
+   "foot": {
+    "fore": {
+     "at": [
+      147.0,
+      5.5
+     ],
+     "long": 1.6,
+     "thick": 0.36
+    },
+    "aft": {
+     "at": [
+      178.6,
+      6.2
+     ],
+     "long": 1.3,
+     "thick": 0.82
+    },
+    "wide": 1.6,
+    "round": 0.74,
+    "source": "photo match",
+    "where": "the bolts within 0.25 in (6 mm); the lugs' form by eye from dvids9602036"
+   },
+   "skin": {
+    "at": [
+     [
+      143,
+      100.21
+     ],
+     [
+      146,
+      101.72
+     ],
+     [
+      147,
+      102.15
+     ],
+     [
+      148,
+      102.56
+     ],
+     [
+      149,
+      102.9
+     ],
+     [
+      150,
+      103.22
+     ],
+     [
+      154,
+      104.48
+     ],
+     [
+      158,
+      105.9
+     ],
+     [
+      162,
+      107.43
+     ],
+     [
+      164,
+      108.21
+     ],
+     [
+      166,
+      108.98
+     ],
+     [
+      168,
+      109.74
+     ],
+     [
+      170,
+      110.48
+     ],
+     [
+      174,
+      111.88
+     ],
+     [
+      177,
+      112.87
+     ],
+     [
+      178.6,
+      113.41
+     ],
+     [
+      180,
+      113.88
+     ],
+     [
+      182,
+      114.54
+     ]
+    ],
+    "falls": 0.17,
+    "source": "layout",
+    "where": "the aircraft's own nose as ../a10 builds it, 6.4 in out: [station, waterline], and how much it falls for each inch further out"
+   },
+   "plug": {
+    "socket": [
+     166.6,
+     0.0,
+     106.6
+    ],
+    "lean": 0.49,
+    "body": [
+     3.0,
+     6.0
+    ],
+    "collar": [
+     1.7,
+     2.6
+    ],
+    "end": [
+     0.4,
+     1.5
+    ],
+    "wide": [
+     2.42,
+     2.05,
+     1.7
+    ],
+    "neck": 2.2,
+    "source": "layout",
+    "where": "in the receptacle's socket as ../a10 builds it, square to its wall; its girths from dvids9707437 beside the tube's. Its lengths and how it meets the tube are guessed: it is out of sight once fitted"
+   },
+   "gravity": {
+    "at": [
+     158.0,
+     4.0,
+     110.0
+    ],
+    "source": "layout",
+    "where": "guessed from its form"
+   }
+  }
+ },
+ "finishes": {
+  "about": "sRGB, [roughness, metalness]. Colours are photo matches: each as a share of the white label in the same photo at 0.8, dvids7260828 and dvids7260829 in an even shade unless it says otherwise. How each shines is guessed from how sharp its highlights are in those photos, on ../bombs/facts.json's levels; a metal's own colour is guessed lighter than it reads, since it reflects a dim shade there. None is more than half metallic: the engine gives a store nothing to mirror, and a wholly metallic one draws black (web/src/game/model.ts SHEEN)",
+  "olive": {
+   "colour": [
+    96,
+    87,
+    66
+   ],
+   "surface": [
+    0.62,
+    0
+   ],
+   "where": "the case: 104, 104, 93 where it faces the sky and 74, 72, 56 at its side; between them, on ../bombs/facts.json's olive"
+  },
+  "cap": {
+   "colour": [
+    97,
+    98,
+    77
+   ],
+   "surface": [
+    0.6,
+    0
+   ],
+   "where": "the nose cap, greener than the case: 88, 91, 78 beside the case's 74, 72, 56"
+  },
+  "black": {
+   "colour": [
+    26,
+    26,
+    25
+   ],
+   "surface": [
+    0.55,
+    0
+   ],
+   "where": "the cable channel, the plate and the cover: read by eye"
+  },
+  "sensor": {
+   "colour": [
+    92,
+    62,
+    48
+   ],
+   "surface": [
+    0.45,
+    0.1
+   ],
+   "where": "the proximity sensor's cap, a red brown: wm-cbu87-profile, by eye"
+  },
+  "rim": {
+   "colour": [
+    112,
+    70,
+    40
+   ],
+   "surface": [
+    0.38,
+    0.45
+   ],
+   "where": "its ring: wm-cbu87-profile, by eye"
+  },
+  "neck": {
+   "colour": [
+    78,
+    78,
+    70
+   ],
+   "surface": [
+    0.5,
+    0.3
+   ],
+   "where": "wm-cbu87-profile, by eye"
+  },
+  "lug": {
+   "colour": [
+    156,
+    126,
+    86
+   ],
+   "surface": [
+    0.45,
+    0.45
+   ],
+   "where": "../bombs/facts.json's lugs, as dvids7260828's"
+  },
+  "screw": {
+   "colour": [
+    176,
+    172,
+    158
+   ],
+   "surface": [
+    0.4,
+    0.45
+   ],
+   "where": "zinc plated heads, their edges in the light over the label's white: dvids7260829"
+  },
+  "steel": {
+   "colour": [
+    150,
+    150,
+    146
+   ],
+   "surface": [
+    0.4,
+    0.5
+   ],
+   "where": "dvids7260829, the squib and bolts, by eye"
+  },
+  "cast": {
+   "colour": [
+    158,
+    156,
+    148
+   ],
+   "surface": [
+    0.52,
+    0.3
+   ],
+   "where": "the kit's bare casting: 154, 154, 150 in the light and 121, 116, 106 at its side, dvids7260829"
+  },
+  "chromate": {
+   "colour": [
+    168,
+    160,
+    112
+   ],
+   "surface": [
+    0.38,
+    0.35
+   ],
+   "where": "the kit's fins, a gold green film on bright metal: 127, 123, 99 in the shade, dvids7260829"
+  },
+  "gold": {
+   "colour": [
+    178,
+    132,
+    84
+   ],
+   "surface": [
+    0.36,
+    0.45
+   ],
+   "where": "the kit's end plate: 91, 63, 41 where it mirrors the shade, dvids7260829"
+  },
+  "bracket": {
+   "colour": [
+    74,
+    71,
+    66
+   ],
+   "surface": [
+    0.42,
+    0.4
+   ],
+   "where": "the kit's clevises: 66, 59, 37 in the shade, dvids7260829"
+  },
+  "brass": {
+   "colour": [
+    188,
+    150,
+    92
+   ],
+   "surface": [
+    0.38,
+    0.5
+   ],
+   "where": "the kit's nuts: dvids7260829, by eye"
+  },
+  "dark": {
+   "colour": [
+    20,
+    19,
+    17
+   ],
+   "surface": [
+    0.8,
+    0
+   ],
+   "where": "what lies inside: guessed"
+  },
+  "rack": {
+   "colour": [
+    146,
+    150,
+    150
+   ],
+   "surface": [
+    0.6,
+    0
+   ],
+   "where": "the rack's grey, the pylon's own beside it in dvids1969627: ../a10's 36375"
+  },
+  "unit": {
+   "colour": [
+    128,
+    130,
+    128
+   ],
+   "surface": [
+    0.58,
+    0.05
+   ],
+   "where": "the ejector units and their housings, the same grey, soiled: dvids1969626, by eye"
+  },
+  "arm": {
+   "colour": [
+    58,
+    60,
+    64
+   ],
+   "surface": [
+    0.5,
+    0.3
+   ],
+   "where": "the sway braces' forged arms, a dark phosphate: dvids1969627, by eye"
+  },
+  "bright": {
+   "colour": [
+    168,
+    166,
+    158
+   ],
+   "surface": [
+    0.36,
+    0.5
+   ],
+   "where": "the brace screws, pads and nuts, bare steel: dvids1969627, by eye"
+  },
+  "plug": {
+   "colour": [
+    112,
+    108,
+    96
+   ],
+   "surface": [
+    0.44,
+    0.4
+   ],
+   "where": "the connectors' shells, olive cadmium: marvin-ter9-2018, by eye"
+  },
+  "hose": {
+   "colour": [
+    88,
+    88,
+    84
+   ],
+   "surface": [
+    0.48,
+    0.4
+   ],
+   "where": "the cables' braid: marvin-ter9-2025, by eye"
+  },
+  "placard": {
+   "colour": [
+    30,
+    31,
+    32
+   ],
+   "surface": [
+    0.5,
+    0.1
+   ],
+   "where": "the units' name strips: marvin-ter9-2025, by eye"
+  },
+  "thread": {
+   "colour": [
+    104,
+    104,
+    100
+   ],
+   "surface": [
+    0.44,
+    0.45
+   ],
+   "where": "the brace screws: dvids1969627 and dvids7422427, by eye"
+  },
+  "rail": {
+   "colour": [
+    30,
+    31,
+    33
+   ],
+   "surface": [
+    0.38,
+    0.35
+   ],
+   "where": "the launchers' rail, a hard black film: dvids8174616 and dvids8199139, by eye"
+  },
+  "pale": {
+   "colour": [
+    166,
+    169,
+    166
+   ],
+   "surface": [
+    0.6,
+    0
+   ],
+   "where": "the launchers' and their adapter's grey, lighter than the pylon beside them in dvids8199139 and dvids8826623, by eye"
+  },
+  "flag": {
+   "colour": [
+    170,
+    34,
+    36
+   ],
+   "surface": [
+    0.55,
+    0
+   ],
+   "where": "the safety pin's cover on each launcher's nose: dvids8174612 and dvids8174616"
+  },
+  "bore": {
+   "colour": [
+    132,
+    132,
+    124
+   ],
+   "surface": [
+    0.5,
+    0.3
+   ],
+   "where": "the tubes' insides, dull aluminium: dvids722245, by eye"
+  },
+  "cream": {
+   "colour": [
+    218,
+    210,
+    184
+   ],
+   "surface": [
+    0.5,
+    0
+   ],
+   "where": "the flares' rims: dvids494411, by eye"
+  },
+  "amber": {
+   "colour": [
+    232,
+    178,
+    28
+   ],
+   "surface": [
+    0.35,
+    0
+   ],
+   "where": "the yellow plastic round their timers: dvids494411, by eye"
+  },
+  "dial": {
+   "colour": [
+    200,
+    196,
+    186
+   ],
+   "surface": [
+    0.6,
+    0
+   ],
+   "where": "the pale floor inside it: dvids494411, by eye"
+  },
+  "foil": {
+   "colour": [
+    168,
+    170,
+    170
+   ],
+   "surface": [
+    0.32,
+    0.45
+   ],
+   "where": "the flare's bare aluminium case: dvids9942990, by eye"
+  },
+  "nylon": {
+   "colour": [
+    224,
+    224,
+    218
+   ],
+   "surface": [
+    0.8,
+    0
+   ],
+   "where": "its canopy and lines: guessed white, no photo shows one open"
+  },
+  "ash": {
+   "colour": [
+    70,
+    66,
+    62
+   ],
+   "surface": [
+    0.85,
+    0
+   ],
+   "where": "the candle's face: guessed"
+  },
+  "pod": {
+   "colour": [
+    134,
+    139,
+    143
+   ],
+   "surface": [
+    0.55,
+    0
+   ],
+   "where": "the pods' grey, a little darker and bluer than the rack's: dvids8200629 and dvids8200640, by eye"
+  },
+  "shade": {
+   "colour": [
+    112,
+    117,
+    121
+   ],
+   "surface": [
+    0.58,
+    0
+   ],
+   "where": "its darker grey, inside the doors' pockets and on the duct's after length: dvids8200629, by eye"
+  },
+  "radome": {
+   "colour": [
+    29,
+    30,
+    32
+   ],
+   "surface": [
+    0.34,
+    0
+   ],
+   "where": "its black ends, glossy: dvids8200640, by eye"
+  }
+ },
+ "rack": {
+  "ter9a": {
+   "length": {
+    "value": 67.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 175",
+    "also": "marvin-ter9-2025"
+   },
+   "width": {
+    "value": 15.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 175",
+    "also": "marvin-ter9-2025"
+   },
+   "height": {
+    "value": 16.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 175",
+    "also": "marvin-ter9-2025"
+   },
+   "weight": {
+    "value": 93,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "WF 175; the supersonic TER-9/A MOD is 105 lb (marvin-ter9-2025)"
+   },
+   "lugs": {
+    "value": 30.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 175",
+    "also": "marvin-ter9-2025"
+   },
+   "hooks": {
+    "value": 14.0,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 175",
+    "also": "marvin-ter9-2025"
+   },
+   "stores": {
+    "value": [
+     9,
+     16
+    ],
+    "unit": "in",
+    "source": "marvin-ter9-2025",
+    "where": "stores between 9 and 16 inches across"
+   }
+  }
+ },
+ "launcher": {
+  "lau105": {
+   "length": {
+    "value": 90.9,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 159: the LAU-105/A"
+   },
+   "deep": {
+    "value": 5.2,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 159: its height, which lies level on the A-10's adapter"
+   },
+   "thick": {
+    "value": 2.8,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 159: its width, which stands upright there"
+   },
+   "weight": {
+    "value": 53,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "WF 159: one launcher; its adapter's is not given"
+   }
+  }
+ },
+ "dispenser": {
+  "suu25": {
+   "about": "SUU-25F/A flare dispenser: eight LUU-2 flares, two in each of four tubes, thrown out aft one at a time",
+   "length": {
+    "value": 96,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p 10-22, the nose cover on"
+   },
+   "diameter": {
+    "value": 14,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "p 10-22"
+   },
+   "lugs": {
+    "value": 14,
+    "unit": "in",
+    "source": "navy14023-292",
+    "where": "\"14-inch suspension\""
+   },
+   "tubes": {
+    "value": 4,
+    "unit": "tubes",
+    "source": "navy14023-292",
+    "where": "four aluminium tubes 5 in across, two flares in each"
+   },
+   "bore": {
+    "value": 5,
+    "unit": "in",
+    "source": "navy14023-292",
+    "where": "the tubes' own diameter; the bore here is a flare's 4.9 and what it needs to slide"
+   },
+   "flares": {
+    "value": 8,
+    "unit": "flares",
+    "source": "weapons-file-2003",
+    "where": "p 10-22"
+   },
+   "weight": {
+    "value": 260,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "p 10-22, empty; 490 with eight LUU-2B/B in navy14023-292"
+   }
+  }
+ },
+ "flare": {
+  "luu2": {
+   "about": "LUU-2B/B illumination flare: its timer falls away with the lid of its case after a set drop, the parachute comes out behind it and its candle burns in the case, hanging lit end down",
+   "length": {
+    "value": 36,
+    "unit": "in",
+    "source": "navy14023-137",
+    "where": "fig 4-8"
+   },
+   "diameter": {
+    "value": 4.9,
+    "unit": "in",
+    "source": "navy14023-137",
+    "where": "fig 4-8"
+   },
+   "canopy": {
+    "value": 18,
+    "unit": "ft",
+    "source": "navy14023-138",
+    "where": "\"18-foot diameter cruciform-shaped canopy\""
+   },
+   "lines": {
+    "value": 18,
+    "unit": "lines",
+    "source": "navy14023-137",
+    "where": "eighteen shroud lines, ten of them held by the explosive bolt that drops the canopy at burnout"
+   },
+   "weight": {
+    "value": 30,
+    "unit": "lb",
+    "source": "navy14023-137",
+    "where": "fig 4-8"
+   },
+   "candle": {
+    "value": 2000000,
+    "unit": "candlepower",
+    "source": "navy14023-137",
+    "where": "fig 4-8, the LUU-2B/B"
+   }
+  }
+ },
+ "jammer": {
+  "alq184": {
+   "about": "AN/ALQ-184 with three bands, the long pod the A-10C carries on station 1 or 11",
+   "length": {
+    "value": 155.8,
+    "unit": "in",
+    "source": "forecast-alq184-2002",
+    "where": "the table of its sizes: three-band, 155.8 in, 635 lb. The photos solve to 154.7 +-0.8 with its lugs 30 in apart"
+   },
+   "lugs": {
+    "value": 30,
+    "unit": "in",
+    "source": "milstd8591",
+    "where": "the wider of the two standard spacings: 14 in would make the pod 74 in long in dvids8200629"
+   },
+   "weight": {
+    "value": 635,
+    "unit": "lb",
+    "source": "forecast-alq184-2002",
+    "where": "three-band"
+   }
+  }
+ },
+ "tank": {
+  "tank600": {
+   "about": "The A-10C's 600 gallon drop tank, Sargent Fletcher's, which it carries under its body on station 6",
+   "length": {
+    "value": 259.5,
+    "unit": "in",
+    "source": "photo match",
+    "where": "dvids9908673, dvids9908687 and dvids9908697, its outline traced through the jet's solved cameras and one body of revolution fitted to all three, hung in the jet's middle plane: within 1.5 in (40 mm). AEDC's model tank (dticada073442, p 23) is another shape, 299 in by 30.7"
+   },
+   "diameter": {
+    "value": 32.12,
+    "unit": "in",
+    "source": "photo match",
+    "where": "dvids9908673, dvids9908687 and dvids9908697, its outline traced through the jet's solved cameras and one body of revolution fitted to all three, hung in the jet's middle plane: within 0.2 in (5 mm)"
+   },
+   "fins": {
+    "value": 45.8,
+    "unit": "in",
+    "source": "photo match",
+    "where": "tip to tip through its axis: its four fins' corners in dvids9908673, dvids9908687 and dvids9908699, within 0.7 in (18 mm)"
+   },
+   "holds": {
+    "value": 600,
+    "unit": "gal",
+    "source": "dticada073442",
+    "where": "p 23. The body as fitted encloses 600 gallons ahead of its fins"
+   },
+   "lugs": {
+    "value": 30,
+    "unit": "in",
+    "source": "dticada073442",
+    "where": "p 23, the wider of the two standard spacings"
+   },
+   "weight": {
+    "value": 370,
+    "unit": "lb",
+    "source": "layout",
+    "where": "empty: guessed, 0.6 lb for each gallon it holds"
+   }
+  }
+ },
+ "triple": {
+  "lau88": {
+   "length": {
+    "value": 93.43,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 158: the LAU-88A/A"
+   },
+   "width": {
+    "value": 27.8,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 158: its width, which only the connectors' housings at its tail reach"
+   },
+   "height": {
+    "value": 17.54,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 158: its height, lugs' tops to the lower connector's housing"
+   },
+   "weight": {
+    "value": 469,
+    "unit": "lb",
+    "source": "weapons-file-2003",
+    "where": "WF 158: the LAU-88A/A, empty"
+   },
+   "lugs": {
+    "value": 30,
+    "unit": "in",
+    "source": "weapons-file-2003",
+    "where": "WF 158: suspension: 30 inch lugs"
+   }
+  }
+ },
+ "probe": {
+  "probe": {
+   "about": "The A-10C's refuelling probe: the Probe Refueling Adapter first used on 2 April 2026, as fitted to Moody's 78-0644 in May 2026, painted grey. No maker, size or weight of it is published: every size is measured",
+   "ahead": {
+    "value": 24.6,
+    "unit": "in",
+    "source": "photo match",
+    "where": "its nozzle's tip ahead of its fore lugs' bolts: dvids9707462, dvids9602036, dvids9602035 and dvids9602044 through cameras solved on the jet's own points, within 0.4 in (10 mm)"
+   },
+   "aside": {
+    "value": 15.2,
+    "unit": "in",
+    "source": "photo match",
+    "where": "its nozzle's axis to starboard of the jet's middle plane: the same four photos, 14.6 to 15.5 as each is left out"
+   },
+   "nozzle": {
+    "value": 4.0,
+    "unit": "in",
+    "source": "photo match",
+    "where": "across its nozzle where it is widest: the same photos, within 0.05 in (1 mm)"
+   },
+   "tube": {
+    "value": 3.41,
+    "unit": "in",
+    "source": "photo match",
+    "where": "across the long tube between its thicker ends: 3.37 to 3.46 as each photo is left out"
+   },
+   "plates": {
+    "value": 11.0,
+    "unit": "in",
+    "source": "photo match",
+    "where": "across its front plate at its foot: 11.0 and 11.1 in the same photos"
+   },
+   "lugs": {
+    "value": 31.6,
+    "unit": "in",
+    "source": "photo match",
+    "where": "its fore bolts to its aft ones along the jet, within 0.3 in (8 mm)"
+   },
+   "weight": {
+    "value": 70,
+    "unit": "lb",
+    "source": "layout",
+    "where": "guessed: one man carries it in dvids9707437"
+   }
+  }
+ }
+}

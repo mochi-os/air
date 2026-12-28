@@ -246,29 +246,42 @@ class CompareTest(unittest.TestCase):
 
 @unittest.skipUnless(ford.GLTFPACK.exists() and shutil.which("node"), "gltfpack or node is not installed here")
 class PackedTest(unittest.TestCase):
-	def test_a_model_packed_and_decoded_reads_as_built(self):
+	def painted(self, picture, turns=True):
+		# The flexing jet with this picture for its paint, its key turning no corner where not `turns`
 		from PIL import Image
 
-		def painted(picture):
-			png = io.BytesIO()
-			picture.save(png, "PNG")
-			gltf, binary = ford.read(flexing(True))
-			v = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
-			v["byteOffset"], v["byteLength"] = len(binary), len(png.getvalue())
-			binary += png.getvalue() + b"\0" * (-len(png.getvalue()) % 4)
-			gltf["buffers"] = [{"byteLength": len(binary)}]
-			return ford.write(gltf, binary)
-		grain = np.random.default_rng(1).integers(120, 180, (256, 256, 3)).astype(np.uint8)
-		build, backs = painted(Image.fromarray(grain)), {"fin": {"white": [2, 0.5]}}
+		png = io.BytesIO()
+		Image.fromarray(picture).save(png, "PNG")
+		gltf, binary = ford.read(flexing(True))
+		v = gltf["bufferViews"][gltf["images"][0]["bufferView"]]
+		v["byteOffset"], v["byteLength"] = len(binary), len(png.getvalue())
+		binary += png.getvalue() + b"\0" * (-len(png.getvalue()) % 4)
+		gltf["buffers"] = [{"byteLength": len(binary)}]
+		if not turns:
+			del next(p for m in gltf["meshes"] for p in m["primitives"] if "targets" in p)["targets"][0]["NORMAL"]
+		return ford.write(gltf, binary)
+
+	grain = np.random.default_rng(1).integers(120, 180, (256, 256, 3)).astype(np.uint8)
+
+	def test_a_model_packed_and_decoded_reads_as_built(self):
+		build, backs = self.painted(self.grain), {"fin": {"white": [2, 0.5]}}
 		with tempfile.TemporaryDirectory(prefix="fa18cpack") as folder:
 			with self.assertRaisesRegex(AssertionError, r"left as they were.*\['paint'\]"):   # an image texswap passes over is not shipped as it was
-				pack.packed(pack.merge(painted(Image.new("RGB", (64, 64), (150, 155, 160))), JOINTS, backs), Path(folder) / "small.glb")
+				pack.packed(pack.merge(self.painted(np.full((64, 64, 3), (150, 155, 160), np.uint8)), JOINTS, backs), Path(folder) / "small.glb")
 			out = Path(folder) / "game.glb"
 			pack.packed(pack.merge(build, JOINTS, backs), out)
 			game, _ = ford.read(out.read_bytes())
 			self.assertEqual([i["mimeType"] for i in game["images"]], ["image/ktx2"])
 			self.assertIn("EXT_meshopt_compression", game["extensionsUsed"])
 			self.assertEqual(pack.compare(build, ford.plain(out), JOINTS, backs), [])
+
+	def test_a_key_that_only_slides_its_part_packs_without_normals(self):
+		with tempfile.TemporaryDirectory(prefix="fa18cpack") as folder:
+			for turns in (True, False):
+				out = Path(folder) / "game.glb"
+				pack.packed(self.painted(self.grain, turns), out)
+				(target,) = [t for m in ford.read(out.read_bytes())[0]["meshes"] for p in m["primitives"] for t in p.get("targets", [])]
+				self.assertEqual(sorted(target), ["NORMAL", "POSITION"] if turns else ["POSITION"])
 
 
 if __name__ == "__main__":
