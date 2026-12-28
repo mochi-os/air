@@ -139,6 +139,14 @@ describe('what a burst lights', () => {
     expect(seen.lit.sort((a, b) => a - b)).toEqual([300, 400, 500])
     expect(seen.free).toBe(0)
   })
+  it('lights what stands beside a motor with its share alone, and the sea and the clouds with the whole', () => {
+    const seen = run([glow(5, { near: 0.1 })])
+    expect([Math.max(...seen.lit), seen.sea[0]]).toEqual([50, 500])
+    expect(seen.cloud).toBeCloseTo(500 * 0.12, 6)
+    expect(Math.max(...run([glow(5, { near: 0.1 })], '', 1).lit) / 500).toBeCloseTo(0.5, 2) // by night the eye is open to it
+    const [near, big] = [/, MOTOR_NEAR=([.\d]+);/, /\bkh58:\{ size:([.\d]+)/].map((r) => Number(r.exec(source)![1]))
+    expect((near * 5 * (8 * big) ** 2) / 6 ** 2).toBeLessThan(2.5) // a 60 kN motor's 6 m off, about the day sun's 2.4
+  })
   it('hands them back dark when nothing burns', () => {
     const seen = run([glow(5), glow(4)], 'glows.length = 0; blasts_shine();')
     expect([seen.lit, seen.free, seen.sea, seen.cloud]).toEqual([[0, 0, 0], 3, [0, 0], 0])

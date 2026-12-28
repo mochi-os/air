@@ -98,7 +98,7 @@ describe("how much of a motor's glare is seen", () => {
 // round in flight, ours, the bandit's or another player's, is drawn as its own
 // model, pointing along its flight.
 const engine = readFileSync(
-  fileURLToPath(new URL('./engine.ts', import.meta.url)),
+  process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), // AIR_ENGINE_SOURCE: a negative control's scratch copy
   'utf8'
 )
 function lift(name: string): string {
@@ -118,7 +118,7 @@ function declared(start: string): string {
 describe('the engine draws each round in flight as its own model', () => {
   function engine_draw(prototypes: Record<string, THREE.Object3D>) {
     const fetched: string[] = []
-    const smoke: { round: object; burning: boolean; size: number }[] = [], lit: { x: number; y: number; z: number; size: number }[] = []
+    const smoke: { round: object; burning: boolean; size: number }[] = [], lit: { x: number; y: number; z: number; size: number }[] = [], shone: number[][] = []
     const scene = new THREE.Group()
     const darts_pool: { mesh: THREE.Group }[] = []
     const fox3_pool: { mesh: THREE.Group }[] = []
@@ -145,7 +145,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'round_stage',
       `const _v=new THREE.Vector3(), _dart_q=new THREE.Quaternion(), missiles=[];
       ${declared('const _round_axis=')}\n${declared('const dart_poses=')}\n${declared('const dart_smokes=')}\n${declared('const MOTORS=')}\n${declared('const _flame_way=')}
-      const bombs=new Map();
+      const bombs=new Map(), falling=[];
       ${['dress_round', 'draw_darts', 'dart_pose', 'dart_smoke', 'round_turn', 'rounds_frame', 'round_judge', 'round_flame'].map(lift).join('\n')}
       return Object.assign((darts,age,dt)=>{ draw_darts(darts,age,dt); rounds_frame(); }, { poses:dart_poses });` // the frame lights the rounds once the camera has moved (#314)
     )(
@@ -164,13 +164,13 @@ describe('the engine draws each round in flight as its own model', () => {
       new THREE.MeshBasicMaterial(),
       () => ({ x: 0, y: 0, z: 0 }),
       (round: object, burning: boolean, ...rest: unknown[]) => smoke.push({ round, burning, size: (rest[6] as { size: number }).size }),
-      { motor: (x: number, y: number, z: number, _back: object, size: number) => lit.push({ x, y, z, size }) },
+      { motor: (x: number, y: number, z: number, _back: object, size: number) => lit.push({ x, y, z, size }), glow: (x: number, y: number, z: number) => shone.push([x, y, z]) },
       motor_seen,
       { '9m': -1.4732, '120c': -1.63576 },
       { position: new THREE.Vector3(0, 3000, 2000) },
       () => {} // the round's distant stage is stages.test.ts's
     )
-    return { draw, darts_pool, fox3_pool, fetched, smoke, lit }
+    return { draw, darts_pool, fox3_pool, fetched, smoke, lit, shone }
   }
   const darts = [
     { radar: true, store: '120c', position: [0, 3000, 0], velocity: [0, 0, 600] },
@@ -284,19 +284,23 @@ describe('the engine draws each round in flight as its own model', () => {
   })
 
   it("lights another player's round while its motor burns, at its own nozzle, and smokes only then", () => {
-    const { draw, smoke, lit } = engine_draw(PROTOTYPES)
-    const again = (more: object) => { smoke.length = lit.length = 0; draw(darts.map((d, i) => ({ ...d, number: i, ...more })), 0, 0.1) }
+    const { draw, smoke, lit, shone } = engine_draw(PROTOTYPES)
+    const again = (more: object) => { smoke.length = lit.length = shone.length = 0; draw(darts.map((d, i) => ({ ...d, number: i, ...more })), 0, 0.1) }
     again({ burning: true })
     expect(lit).toHaveLength(2)
     const at = (x: number, y: number, z: number) => ({ x: expect.closeTo(x, 6), y: expect.closeTo(y, 6), z: expect.closeTo(z, 6), size: 1 })
     expect(lit).toContainEqual(at(0, 3000, -1.63576)) // behind each, along its own flight
     expect(lit).toContainEqual(at(100, 3000 - 1.4732, 0))
+    const place = (...p: number[]) => p.map((v) => expect.closeTo(v, 6))
+    expect(shone).toHaveLength(2) // its light in each picture its flame is in, from the middle of the flame
+    expect(shone).toContainEqual(place(0, 3000, -1.63576 - 0.8))
+    expect(shone).toContainEqual(place(100, 3000 - 1.4732 - 0.8, 0))
     expect(smoke.map((s) => s.burning)).toEqual([true, true])
     const [first] = smoke
     again({ burning: true })
     expect(smoke[0].round).toBe(first.round) // one trail for a round, whichever pool slot draws it
     again({ burning: false })
-    expect(lit).toEqual([])
+    expect([lit, shone]).toEqual([[], []])
     expect(smoke.every((s) => !s.burning)).toBe(true) // burnt out: no smoke either
     again({}) // a dart that does not say: a recording from before the Motor channel
     expect(lit).toEqual([])
@@ -437,12 +441,15 @@ describe('the engine draws each round in flight as its own model', () => {
     const scene = new THREE.Group()
     const part = new THREE.Mesh()
     part.name = 'pl15'
-    scene.add(part)
+    const open = new THREE.Mesh()
+    open.name = 'pl15_open'
+    scene.add(part, open)
     const stages: Record<string, THREE.Group> = {}
     fetched.length = 0
     await load({ pl15: { url: 'pl15-new.glb', points, far: 'pl15-far-new.glb' } }, stages, scene).init_missile_model('pl15')
     expect(fetched.sort()).toEqual(['pl15-far-new.glb', 'pl15-new.glb'])
     expect(stages.pl15.children).toEqual([part])
+    expect(stages.pl15_open.children).toEqual([open]) // and the one with its tail or wings out, where its file has one
     expect((part.material as THREE.MeshStandardMaterial).vertexColors).toBe(true)
     const none: Record<string, THREE.Group> = {}
     const without = load({ pl15: { url: 'pl15-new.glb', points, far: 'broken.glb' } }, none, scene)

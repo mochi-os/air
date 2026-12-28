@@ -179,6 +179,14 @@ describe('the strips', () => {
     expect([share(4, -2), share(4, 10), share(-8, -2)]).toEqual([0, 0, 0]) // before the eye already, or all behind it
   })
 
+  it('go before they reach the eye where they are to be clear of it, and are whole further off', () => {
+    const fade = /if\(uClear>0\.0\) share\*=(.*?);\n/.exec(new Trail('thread', new THREE.Color(), 2, 1).material.fragmentShader)![1]
+    const share = new Function('uClear', 'far', `const smoothstep=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); }, length=(v)=>v, vNear=far; return ${fade}`) as (clear: number, far: number) => number
+    expect([1, 4, 8, 50].map((far) => +share(8, far).toFixed(2))).toEqual([0, 0.32, 1, 1])
+    expect(new Trail('thread', new THREE.Color(), 2, 1).material.uniforms.uClear.value).toBe(0)
+    expect(new Trail('thread', new THREE.Color(), 2, 1, 0.5, 8).material.uniforms.uClear.value).toBe(8)
+  })
+
   it('run on past the marks they meet at, each going as the next comes, so that together they are one smoke', () => {
     const part = /float part=(.*?);/.exec(new Trail('thread', new THREE.Color(), 2, 1).material.fragmentShader)![1]
     const share = new Function('smoothstep', 'vPart', `return ${part}`) as (step: unknown, past: { x: number; y: number }) => number
@@ -199,7 +207,7 @@ describe("a motor's smoke", () => {
     const clock = { now: 5 }, round: { smoke?: Trail } = {}
     const lay = new Function(
       'Trail', 'clock',
-      `const MOTORS={}, SMOKE_EVERY=.04, smoke_light=null, trails=new Set(), air_scene={ add(){} }, presenting=true, trail_wind=()=>({ x:0, y:0, z:0 }), fires={ glow(){} }; ${code.replace(/sim_time/g, 'clock.now')} return round_smoke;`
+      `const MOTORS={}, SMOKE_EVERY=.04, smoke_light=null, trails=new Set(), air_scene={ add(){} }, presenting=true, trail_wind=()=>({ x:0, y:0, z:0 }), fires={}; ${code.replace(/sim_time/g, 'clock.now')} return round_smoke;`
     )(Trail, clock) as (round: object, burning: boolean, ...at: unknown[]) => void
     const motor = { size: 1, thick: 0.4, life: 12, flame: 2, room: 64 }
     for (let i = 0; i <= 60; i++) { clock.now = 5 + i / 60; lay(round, true, 1.7 + (200 * i) / 60, 0, 0, 200, 0, 0, motor) }

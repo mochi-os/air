@@ -245,7 +245,7 @@ void main(){
 const FRAGMENT = (kind: Kind) => `
 uniform highp sampler3D tNoise;
 uniform vec3 uColour, uShade;
-uniform float uPixel;
+uniform float uPixel, uClear;
 varying float vAlong, vAcross, vRadius, vThick, vAge, vGraze, vSeed, vCalm, vPixel;
 varying vec3 vNear;
 varying vec2 vPart;
@@ -286,6 +286,7 @@ ${
 	}
 	float alpha=1.0-through; if(alpha<0.004) discard;
 	float far=1.0/gl_FragCoord.w, share=smoothstep(${INSIDE},length(vNear)/vRadius);   // the eye inside it is not met by a wall, nor by a sheet hung across the view
+	if(uClear>0.0) share*=smoothstep(0.2*uClear,uClear,length(vNear));
 	share*=smoothstep(-vRadius,vRadius,before(far));   // nor a surface in it by a line
 	float thin=vRadius/(far*uPixel);   // its radius in pixels: far off its edge is spread over one, or it would lie in steps
 	share*=mix(clamp(0.5+0.8*thin-abs(x)/(far*uPixel),0.0,1.0),1.0,smoothstep(1.5,5.0,thin));
@@ -297,7 +298,7 @@ ${
 
 // trail_material draws one jet's trail of a kind in a colour, shared by all, with
 // a mark every so many seconds.
-function trail_material(kind: Kind, colour: THREE.Color, every: number, seed: number): THREE.ShaderMaterial {
+function trail_material(kind: Kind, colour: THREE.Color, every: number, seed: number, clear: number): THREE.ShaderMaterial {
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX(kind),
     fragmentShader: FRAGMENT(kind),
@@ -310,6 +311,7 @@ function trail_material(kind: Kind, colour: THREE.Color, every: number, seed: nu
       uShade: { value: new THREE.Color(0.34, 0.42, 0.56) }, // what its far side has of the light, from the sky
       uSeed: { value: seed },
       uWait: { value: waited(every) },
+      uClear: { value: clear },
     },
   })
   Object.assign(material.uniforms, air, { uColour: { value: colour } })
@@ -343,8 +345,10 @@ export class Trail {
   private readonly words: Float32Array
   private readonly buffer: THREE.InstancedInterleavedBuffer
 
-  // room is how many marks it holds, one every so many seconds.
-  constructor(kind: Kind, colour: THREE.Color, readonly room: number, readonly every: number, seed = Math.random()) {
+  // room is how many marks it holds, one every so many seconds; clear is how far
+  // off, m, it is all there: nearer it goes, to nothing at a fifth of that. What
+  // the eye's own jet leaves ahead of the eye passes it too fast to be seen.
+  constructor(kind: Kind, colour: THREE.Color, readonly room: number, readonly every: number, seed = Math.random(), clear = 0) {
     this.words = new Float32Array((room + 3) * WORDS) // a strip reads four marks in a row: the last is kept again before the first, and the first two past the last, where the ring closes
     this.empty()
     this.buffer = new THREE.InstancedInterleavedBuffer(this.words, WORDS, 1)
@@ -357,7 +361,7 @@ export class Trail {
       if (name === 'Middle' || name === 'Wind') { from('before', 0); from('after', 3) }
     })
     geometry.instanceCount = 0
-    this.material = trail_material(kind, colour, every, seed)
+    this.material = trail_material(kind, colour, every, seed, clear)
     this.mesh = new THREE.Mesh(geometry, [this.material, this.material])
     this.mesh.frustumCulled = false
     this.mesh.raycast = () => {}

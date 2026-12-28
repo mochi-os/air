@@ -62,6 +62,7 @@ export interface Glow {
   white: number // 0 the orange of fire, 1 white
   steady?: boolean // what burns on, not a flash
   share?: number // how much of a fire's light it throws far off, if it is small for how bright it is
+  near?: number // and how much of it falls on what stands beside it, if not all
 }
 
 // Star is something burning too bright for the eye to take, from any distance:
@@ -149,6 +150,8 @@ export class Fires {
   thread?: (piece: Piece) => void // lays the thin smoke of a thrown bit, or it is left in puffs
   private readonly flashes: Flash[] = []
   private readonly burning: Glow[] = [] // what burns on, since the last step
+  private readonly stepped: Glow[] = [] // what that step left burning
+  private readonly lamps: Glow[] = [] // and what burns for the next picture
   private readonly stars: Star[] = [] // the brightest of it, to be drawn until the next
   private stale = 0 // how many of those the last step has had
   private readonly brief: Star[] = [] // and what is drawn once
@@ -364,10 +367,12 @@ export class Fires {
     this.brief.push({ x, y, z, wide: MOTOR_GLARE * size, least: 0.005 * Math.sqrt(size), strong: 1.7 * flick * strong, tint: [1, 0.84, 0.6], back: { x: back.x * flick, y: back.y * flick, z: back.z * flick }, thick: 0.34 * size })
   }
 
-  // glow lights what stands about a place until the next step; star is a light
-  // seen itself until then, and flash one drawn in the next picture alone.
-  glow(x: number, y: number, z: number, reach: number, strong: number, white = 1): void {
-    if (this.burning.length < 64) this.burning.push({ x, y, z, reach, strong, white, steady: true }) // taken at each step, which a held game does not make
+  // glow lights what stands about a place in the next picture alone, given for
+  // each: a frame may hold any number of steps, and lights given at a step went
+  // out in every picture whose last step had none. star is a light seen itself
+  // until the next step, and once one drawn in the next picture alone.
+  glow(x: number, y: number, z: number, reach: number, strong: number, white = 1, near?: number): void {
+    if (this.lamps.length < 64) this.lamps.push({ x, y, z, reach, strong, white, steady: true, near })
   }
   star(x: number, y: number, z: number, glare: Glare): void {
     this.stars.push({ x, y, z, ...glare })
@@ -450,12 +455,22 @@ export class Fires {
   }
 
   private shine(): void {
-    this.glows.length = 0
+    this.stepped.length = 0
     for (const f of this.flashes) if (f.after <= 0) {
       const left = 1 - f.age / f.life
-      this.glows.push({ x: f.x, y: f.y, z: f.z, reach: f.reach, white: f.white, strong: f.strong * left * left })
+      this.stepped.push({ x: f.x, y: f.y, z: f.z, reach: f.reach, white: f.white, strong: f.strong * left * left })
     }
-    this.glows.push(...this.burning.splice(0))
+    this.stepped.push(...this.burning.splice(0))
+    this.gather([])
+  }
+
+  // present readies the lights for the picture about to be drawn: what the last
+  // step left burning, and what was lit for this picture (glow).
+  present(): void { this.gather(this.lamps.splice(0)) }
+
+  private gather(lit: Glow[]): void {
+    this.glows.length = 0
+    this.glows.push(...this.stepped, ...lit)
     const power = (g: Glow): number => g.strong * g.reach * g.reach * (g.share ?? 1)
     this.beacon = this.glows.reduce<Glow | undefined>((most, g) => (most && power(most) >= power(g) ? most : g), undefined)
     this.glows.sort((a, b) => b.strong * b.reach - a.strong * a.reach)
@@ -513,7 +528,7 @@ export class Fires {
       for (let k = 0; k < this.count; k++) { p.x = x[k]; p.y = y[k]; p.z = z[k]; act(p); x[k] = p.x; y[k] = p.y; z[k] = p.z }
     }
     through(h.x, h.y, h.z, moved); through(h.vx, h.vy, h.vz, turned); through(h.ax, h.ay, h.az, turned)
-    for (const o of [...this.stars, ...this.burning, ...this.foil]) moved(o)
+    for (const o of [...this.stars, ...this.burning, ...this.lamps, ...this.foil]) moved(o)
     for (const o of this.foil) { const v = { x: o.vx, y: o.vy, z: o.vz }; turned(v); o.vx = v.x; o.vy = v.y; o.vz = v.z }
     for (const o of this.stars) if (o.back) turned(o.back)
     for (const o of [...this.pieces, ...this.flashes]) {
@@ -522,7 +537,7 @@ export class Fires {
   }
 
   clear(): void {
-    this.count = 0; this.pieces.length = 0; this.flashes.length = 0; this.burning.length = 0; this.stars.length = 0; this.brief.length = 0; this.foil.length = 0; this.stale = 0; this.glows.length = 0
+    this.count = 0; this.pieces.length = 0; this.flashes.length = 0; this.burning.length = 0; this.stars.length = 0; this.brief.length = 0; this.foil.length = 0; this.stale = 0; this.glows.length = this.stepped.length = this.lamps.length = 0
   }
 }
 

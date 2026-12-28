@@ -97,6 +97,15 @@ describe('the short steps by a cloud', () => {
   })
 })
 
+describe("a flight link's cloud type", () => {
+  it('is flown where there is one, and cumulus where there is not', () => {
+    const line = /const cloudq=devq\.get\("clouds"\);[^\n]*?;(?= )/.exec(source)![0]
+    const types = Object.fromEntries([...source.match(/\nconst CLOUDS=\{[^]*?\n\};/)![0].matchAll(/^\t(\w+): *\{/gm)].map((m) => [m[1], {}]))
+    const flown = (link: string) => new Function('devq', 'cfg', 'CLOUDS', `${line} return cfg.clouds`)(new URLSearchParams(link), { clouds: 'high_stratus' }, types)
+    expect(['clouds=none', 'clouds=low_stratus', 'clouds=clear', 'clouds=', ''].map(flown)).toEqual(['none', 'low_stratus', 'cumulus', 'cumulus', 'high_stratus'])
+  })
+})
+
 describe('the history a cloud pixel keeps', () => {
   // The accumulation's own line for its opacity, run on numbers: the history left of `hist` where the marches about it answer `cur`, all alike.
   const line = /if\(!alone\)\{ vec4 (off=[^;]*;) (hist=cur\+[^;]*;) \}/.exec(source)!

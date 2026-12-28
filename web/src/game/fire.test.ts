@@ -163,6 +163,20 @@ describe('what burns', () => {
     expect([lights(fires).length, fires.glows.length]).toEqual([0, 0])
   })
 
+  // A frame at a faster rate, or a slow one, holds several steps, and one at a slower rate none of a missile's.
+  it('is lit by what burns for a picture however many steps its frame holds, and by a fire until the next step', () => {
+    const fires = fresh(), whites = () => fires.glows.map((g) => g.white).sort()
+    for (const steps of [0, 1, 3]) {
+      fires.glow(0, 500, 0, 8, 5)
+      for (let i = 0; i < steps; i++) { fires.stand(0, 0, 0, 8, 1 / 60, still); fires.step(1 / 60, still, () => -1e9) }
+      fires.present()
+      expect(whites(), `${steps} steps`).toEqual(steps ? [0, 1] : [1])
+      fires.present()
+      expect(whites(), `the next, after ${steps}`).toEqual(steps ? [0] : [])
+      fires.step(1 / 60, still, () => -1e9)
+    }
+  })
+
   it('lights the clouds by what throws the most light, which a flare does not for all its glare', () => {
     const fires = fresh()
     fires.flare(0, 500, 0, 0.6)

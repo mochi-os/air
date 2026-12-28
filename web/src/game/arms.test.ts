@@ -48,8 +48,9 @@ const aim = (
   train: number,
   elevation = 0,
   rates: [number, number] = [0, 0],
-  mount = 'gun'
-) => ({ mount, time, train, elevation, rates })
+  mount = 'gun',
+  lasts: [number, number] = [1, 1]
+) => ({ mount, time, train, elevation, rates, lasts })
 const heard = (
   now: number,
   more: Partial<Arms>,
@@ -63,7 +64,10 @@ describe('read', () => {
   it('takes the form the servers send', () => {
     const sent = {
       ship: 2,
-      aim: [['gun', 10, 40, 12, 20, -5]],
+      aim: [
+        ['gun', 10, 40, 12, 20, -5, 0.25, 7],
+        ['gun', 10, 40, 12, 20, -5], // as a recording from before a turn said how long it lasts
+      ],
       launch: [['cells_forward', 7, 11.5, 300]],
       fire: [['gun', 12, 4, 0.7, 900]],
       burst: [[1, 2, 3, 13, 3]],
@@ -74,7 +78,8 @@ describe('read', () => {
     expect(read(JSON.parse(JSON.stringify(sent)))).toEqual({
       ship: 2,
       aim: [
-        { mount: 'gun', time: 10, train: 40, elevation: 12, rates: [20, -5] },
+        aim(10, 40, 12, [20, -5], 'gun', [0.25, 1]),
+        aim(10, 40, 12, [20, -5]),
       ],
       launch: [{ from: 'cells_forward', number: 7, time: 11.5, round: 300 }],
       fire: [{ mount: 'gun', time: 12, rounds: 4, rate: 0.7, speed: 900 }],
@@ -174,6 +179,16 @@ describe('stands', () => {
     expect(stands(battery, 'gun', 100.75)[0]).toBeCloseTo(55, 6)
     expect(stands(battery, 'gun', 109)[0]).toBeCloseTo(60, 6)
     expect(stands(battery, 'launcher', 101)).toEqual([0, 0])
+  })
+
+  it('stops where a turn is told to end, each way by itself, and passes that by nothing', () => {
+    const battery = heard(100, { aim: [aim(100, -14, 10)] }) // laid, and now going back to rest
+    told(battery, arms({ aim: [aim(101, -14, 10, [100, -100], 'gun', [0.14, 0.1])] }), 101.05)
+    const seen = Array.from({ length: 300 }, (_, k) => stands(battery, 'gun', 101.05 + k / 100))
+    expect(Math.max(...seen.map(([train]) => train))).toBeLessThan(1e-9)
+    expect(Math.min(...seen.map(([, elevation]) => elevation))).toBeGreaterThan(-1e-9)
+    expect(seen[299][0]).toBeCloseTo(0, 9)
+    expect(seen[299][1]).toBeCloseTo(0, 9)
   })
 
   it('never jumps as a correction comes in, whatever it is and however late', () => {
@@ -448,7 +463,7 @@ describe('a recording', () => {
     expect(said).toEqual({
       ship: 0,
       at: 5011,
-      aim: [['gun', -0.7, 40, 10, 20, 0]],
+      aim: [['gun', -0.7, 40, 10, 20, 0, 1, 1]],
     })
     expect(read(said)).not.toBeNull()
   })
@@ -701,8 +716,8 @@ describe('in the game', () => {
   it('draws a cold launch as gas without a flame, and every other with one', () => {
     expect(source).toContain('lit=!arms_thrown(m.round)')
     expect(source).toContain('if(age<0.35&&lit) muzzle_flash(l,cell?7:2.5);')
-    expect(source).toContain('if(!launch_smoke(l,cell,lit)) break;')
-    expect(source).toContain('if(lit) fires.glow(at.x,at.y+1,at.z,cell?26:12,6);')
+    expect(source).toContain('if(!launch_smoke(l,cell)) break;')
+    expect(source).toContain('if(lit&&age<PLUMED) launch_light(l,cell,1-age/PLUMED); }') // in every picture, not in those a puff leaves in
   })
 
   it('is heard from the match and the core, given to a newcomer, drawn each frame, and kept in a recording and drawn from it', () => {

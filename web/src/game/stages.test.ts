@@ -389,7 +389,7 @@ describe('distance stages in the engine', () => {
     expect(kit('ford')).toMatchObject({ far: expect.stringContaining('ford-far'), stages: ship.stages })
     expect(lift('ship_stage')).toContain('stage_limits(SHIP,["far"])')
     expect(lift('stage_pass')).toContain('stage_limits(spec,["medium","far"])')
-    expect(lift('round_stage')).toContain('stage_limits(points,["far"])')
+    expect(lift('round_stage')).toContain('stage_limits(points,[open>0?"open":"far"])')
     expect(source).toMatch(/MISSILE_POINTS=\{ aim9m:aim9m_points, aim120c:aim120c_points \}/)
     expect(source).not.toMatch(/STAGE_LIMITS|CARRIER_LIMIT/)
     // every model the engine stages carries each of its sizes, measured
@@ -541,8 +541,9 @@ describe('a round in flight is drawn at its distance stage', () => {
       ${LIMITS}
       const camera={ fov:45 }, D2R=Math.PI/180;
       const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } };
-      const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
-      const rounds_far=loaded?{ aim9m:held("aim9m"), aim120c:held("aim120c") }:{};
+      const cfg={ shadows:false }, rounds_far={};
+      ${lift('round_far')}
+      if(loaded) for(const name of ["aim9m","aim120c"]){ const file=new THREE.Group(), part=new THREE.Mesh(); part.name=name; file.add(part); round_far(name,file,null); }
       ${lift('screen_size')}
       ${lift('stage_for')}
       ${lift('round_stage')}
@@ -559,7 +560,8 @@ describe('a round in flight is drawn at its distance stage', () => {
   }
   const range = distance
   const nine = rounds.aim9m.far, amraam = rounds.aim120c.far
-  const shown = (g: THREE.Group) => [g.userData.model.visible, g.userData.far ? g.userData.far.visible : null]
+  const distant = (g: THREE.Group) => g.children.find((c) => c.userData.far)
+  const shown = (g: THREE.Group) => [g.userData.model.visible, distant(g)?.visible ?? null]
 
   it("draws its full model down to its own file's far size, its distant stage to DOT_LIMIT, and nothing past that", () => {
     const stage = harness()
@@ -568,8 +570,7 @@ describe('a round in flight is drawn at its distance stage', () => {
     expect(shown(g)).toEqual([true, false])
     stage(g, range(2.8702, nine * 0.9))
     expect(shown(g)).toEqual([false, true])
-    expect(g.userData.far.name).toBe('aim9m')
-    expect(g.userData.far.parent).toBe(g) // in the holder, so it flies in the round's own frame
+    expect(distant(g)!.name).toBe('aim9m') // in the holder, so it flies in the round's own frame
     stage(g, range(2.8702, DOT * 1.1))
     expect(shown(g)).toEqual([false, true])
     stage(g, range(2.8702, DOT * 0.5))
@@ -590,11 +591,11 @@ describe('a round in flight is drawn at its distance stage', () => {
     const stage = harness()
     const g = holder('aim9m')
     stage(g, range(2.8702, nine * 0.9))
-    const held = g.userData.far
+    const held = distant(g)!
     g.userData.round = 'aim120c'
     stage(g, range(3.6576, amraam * 0.9))
     expect(held.parent).toBeNull()
-    expect(g.userData.far.name).toBe('aim120c')
+    expect(distant(g)!.name).toBe('aim120c')
     expect(g.children.filter((c) => c.name === 'aim9m' || c.name === 'aim120c')).toHaveLength(1)
   })
 
@@ -606,8 +607,8 @@ describe('a round in flight is drawn at its distance stage', () => {
   })
 
   it('stages every round the engine flies, at the range its flame is drawn at', () => {
-    expect(lift('round_judge')).toContain('const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range);')
-    expect(source.match(/round_stage\(/g)).toHaveLength(2) // its own head and round_judge's: nothing judges a round as it steps (#314)
+    expect(lift('round_judge')).toContain('const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range,open);')
+    expect(source.match(/round_stage\(/g)).toHaveLength(4) // its own head, round_judge's, and those of a store carried and of one jettisoned: nothing judges a round as it steps (#314)
     expect(source.match(/round_flame\(/g)).toHaveLength(2)
   })
 
@@ -629,11 +630,11 @@ describe('a round in flight is drawn at its distance stage', () => {
       ${LIMITS}
       const camera={ fov:45, position:new THREE.Vector3(-25,3000,0), updateProjectionMatrix:()=>{} }, cockpit_cam={ fov:45, updateProjectionMatrix:()=>{} }, D2R=Math.PI/180;
       const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } }, MOTOR_EXIT={ "9m":-1.4732, "120c":-1.63576 };
-      const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
-      const ranges=[], bombs=new Map(), motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }; let _live_particles=0;
+      const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.userData.far=true; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
+      const ranges=[], bombs=new Map(), falling=[], motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }, fires={ present:()=>ranges.push('present') }, blasts_shine=()=>ranges.push('shine'); let _live_particles=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
-      const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{};
+      const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{}, lot_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);
       ${['screen_size', 'stage_for', 'round_stage', 'rounds_frame', 'round_judge'].map(lift).join('\n')}
       round_stage(round.mesh,25); round_stage(dart.mesh,25);   // last frame: drawn whole, 25 m behind
@@ -650,6 +651,101 @@ describe('a round in flight is drawn at its distance stage', () => {
     expect(shown(round.mesh)).toEqual([true, false])
     expect(ranges).toEqual([
       ['aim120c', -1.63576, 25], // the other's motor is out
+      'present', 'shine', // and its light with its flame, for this picture
     ])
+  })
+})
+
+// A store hung on another jet, let go or jettisoned is in a holder of its own (store_held), which draws its model or
+// its distant stage by the size it shows, whatever the jet's own stage.
+describe('a store is drawn at its own distance stage', () => {
+  interface Stores {
+    store_held(kind: string, proto: THREE.Object3D): THREE.Group
+    round_stage(group: THREE.Object3D, range: number, open?: number): void
+    stage_pass(list: object[], n: number, pos: null, col: null): number
+    rounds_frame(): void
+    bombs: Map<number, object>
+    falling: { piece: THREE.Object3D }[]
+    flames: string[]
+  }
+  const FAR = 4, OPEN = 7, RACK = 3, LENGTH = 2
+  function engine(jet_stage = 0): Stores {
+    return new Function(
+      'THREE',
+      'jet_stage',
+      `${line(/^const STAGES=[^\n]*/m)}
+      ${LIMITS}
+      const camera={ fov:45, position:new THREE.Vector3() }, D2R=Math.PI/180, cfg={ shadows:false }, _stage_eye=camera.position, DOT_RANGE=1e6, AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:{ medium:2, far:1 } } }, presenting=false;
+      const MISSILE_POINTS={ bomb:{ points:{ length:${LENGTH} }, stages:{ far:${FAR}, open:${OPEN} } }, tail:{ points:{ length:${LENGTH} }, stages:{ far:${FAR} } }, rack:{ points:{ length:${LENGTH} }, stages:{ far:${RACK} } } }, MOTOR_EXIT={}, round_kinds={}, rounds_far={};
+      const missiles=[], darts_pool=[], fox3_pool=[], bombs=new Map(), falling=[], flames=[], motor_seen=(range)=>range, round_flame=(group)=>flames.push(group.userData.round), stage_show=(g,i)=>{ g.userData.stage=i; };
+      ${['round_far', 'store_held', 'screen_size', 'round_stage', 'stage_pass', 'rounds_frame', 'round_judge'].map(lift).join('\n')}
+      ${lift('stage_for').replace('function stage_for(', 'function stage_judged(')}
+      for(const name of ["bomb","bomb_open","tail","rack"]){ const file=new THREE.Group(), part=new THREE.Mesh(); part.name=name; file.add(part); round_far(name,file,null); }
+      return { store_held, round_stage, stage_pass, rounds_frame, bombs, falling, flames };
+      function stage_for(size,current,limits){ return limits.length===3?jet_stage:stage_judged(size,current,limits); }   // the jet's own stage is the test's to say`
+    )(THREE, jet_stage) as Stores
+  }
+  const far = (size: number) => distance(LENGTH, size)
+  const shown = (g: THREE.Object3D) => g.children.filter((c) => c.visible && !c.userData.round).map((c) => c.name)
+
+  it('by its own size, and stays as its distant stage past the size a missile goes at, with no smoke to mark it', () => {
+    const e = engine(), g = e.store_held('bomb', new THREE.Mesh())
+    const seen = [FAR * 1.5, FAR * 0.9, FAR * 1.1, FAR * 1.2, DOT * 0.1].map((size) => (e.round_stage(g, far(size)), shown(g)[0]))
+    expect(seen).toEqual(['full', 'bomb', 'bomb', 'full', 'bomb'])
+  })
+  it('as a copy leaving the jet does, by the stage it hung at', () => {
+    const e = engine(), g = e.store_held('bomb', new THREE.Mesh())
+    e.round_stage(g, far(FAR * 0.9))
+    const copy = g.clone(true)
+    e.round_stage(copy, far(FAR * 1.5))
+    expect([shown(copy), shown(g), copy.children.length]).toEqual([['full'], ['bomb'], 2]) // its own, and the one hung still the jet's
+  })
+  it('in full as its tail or wings open, and then by the size of the stage that has them out', () => {
+    const e = engine(), g = e.store_held('bomb', new THREE.Mesh())
+    const seen = [[FAR * 0.9, 0], [FAR * 0.9, 0.5], [OPEN * 1.5, 1], [OPEN * 0.9, 1], [OPEN * 0.9, 0]].map(([size, open]) => (e.round_stage(g, far(size), open), shown(g)))
+    expect(seen).toEqual([['bomb'], ['full'], ['full'], ['bomb_open'], ['full']])
+    const without = e.store_held('tail', new THREE.Mesh())
+    e.round_stage(without, far(FAR * 0.9))
+    e.round_stage(without, far(FAR * 0.9), 1)
+    expect(shown(without)).toEqual(['full']) // no stage of its own with them out: never the one with them shut
+  })
+  it('by how far it says itself that it is open, as a pod of rockets does, and its copy too', () => {
+    const e = engine(), g = e.store_held('bomb', new THREE.Mesh())
+    const seen = [0, 0.4, 1].map((open) => {
+      g.userData.open = open
+      const copy = g.clone(true)
+      return [g, copy].map((one) => (e.round_stage(one, far(FAR * 0.9)), shown(one)[0]))
+    })
+    expect(seen).toEqual([['bomb', 'bomb'], ['full', 'full'], ['bomb_open', 'bomb_open']])
+  })
+  it('on another jet drawn in full, each store by itself and those on a rack whether or not the rack is', () => {
+    const jet = (e: Stores) => {
+      const rack = e.store_held('rack', new THREE.Mesh()), bomb = e.store_held('bomb', new THREE.Mesh()), folded = e.store_held('bomb', new THREE.Mesh()), spent = e.store_held('bomb', new THREE.Mesh())
+      rack.add(bomb)
+      spent.visible = false
+      const group = new THREE.Group(), nodes = { rack, bomb, folded, spent }
+      group.position.set(far((FAR + RACK) / 2), 0, 0)
+      group.userData = { stage: 0, stages: { parts: [1] }, exterior: { rounds: [...Object.keys(nodes).map((name) => ({ name, folded: name === 'folded' })), { name: 'gone' }] } }
+      e.stage_pass([{ group, racks: { nodes } }], 0, null, null)
+      return Object.values(nodes).map((node) => shown(node)[0])
+    }
+    expect(jet(engine())).toEqual(['full', 'bomb', 'full', 'full'])
+    expect(jet(engine(1))).toEqual(['full', 'full', 'full', 'full']) // its model is hidden, and what hangs on it
+  })
+  it('falling, with or without a motor, and jettisoned with what hangs on it', () => {
+    const e = engine(), at = (size: number) => new THREE.Vector3(far(size), 0, 0)
+    const dropped = e.store_held('bomb', new THREE.Mesh()), burning = e.store_held('bomb', new THREE.Mesh()), opened = e.store_held('bomb', new THREE.Mesh())
+    for (const g of [dropped, burning, opened]) g.position.copy(at(FAR * 1.5))
+    e.bombs.set(1, { piece: dropped }).set(2, { piece: burning, lit: true, burns: true }).set(3, { piece: opened, open: 1 }).set(4, { piece: null })
+    const rack = e.store_held('rack', new THREE.Mesh()), bomb = e.store_held('bomb', new THREE.Mesh())
+    rack.add(bomb)
+    rack.position.copy(at((FAR + RACK) / 2))
+    e.falling.push({ piece: rack }, { piece: new THREE.Mesh() }) // a tank falls too, with no stage
+    e.rounds_frame()
+    expect([dropped, burning, opened, rack, bomb].map((g) => shown(g)[0])).toEqual(['full', 'full', 'bomb_open', 'full', 'bomb'])
+    dropped.position.copy(at(FAR * 0.9))
+    e.rounds_frame()
+    expect(shown(dropped)).toEqual(['bomb'])
+    expect(e.flames).toEqual(['bomb', 'bomb'])
   })
 })

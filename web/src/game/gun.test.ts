@@ -45,6 +45,7 @@ function seeded(seed: number) {
 interface Rig {
   gas: number
   flash: { visible: boolean; scale: { x: number; y: number; z: number; set(x: number, y: number, z: number): void }; rotation: { x: number } }
+  flame: { visible: boolean }
   bloom: { visible: boolean }
   plume: { visible: boolean; material: { opacity: number } }
   light: { intensity: number } | null
@@ -58,6 +59,7 @@ function rig(light = true): Rig {
   return {
     gas: 0,
     flash: { visible: false, scale: { x: 1, y: 1, z: 1, set(x, y, z) { this.x = x; this.y = y; this.z = z } }, rotation: { x: 0 } },
+    flame: { visible: true },
     bloom: { visible: false },
     plume: { visible: false, material: { opacity: 0 } },
     light: light ? { intensity: 0 } : null,
@@ -69,7 +71,7 @@ const jet = (rigged = true, light = true): Jet => ({ burst: 0, gun: rigged ? rig
 // own rig (null for one whose model is not measured yet).
 function effects(ownship: Jet, bandit: Jet, remotes: Map<number, Jet>) {
   const streaks = { offset: { x: 0 } }, blooms: number[] = [], cfg = { view: 'chase' }
-  const run = new Function('gas_streaks', 'ownship', 'bandit', 'remotes', 'gun_rig', 'cfg', 'gun_port', 'fires', `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])];\n${lift('gun_effects')}\nreturn gun_effects;`)(
+  const run = new Function('gas_streaks', 'ownship', 'bandit', 'remotes', 'gun_rig', 'cfg', 'gun_port', 'fires', `const jets_all=()=>[...new Set([ownship,bandit,...remotes.values()])], gun_layers=()=>{};\n${lift('gun_effects')}\nreturn gun_effects;`)(
     streaks, ownship, bandit, remotes, (st: Jet) => st.gun, cfg, (st: Jet) => ({ x: st === ownship ? 1 : 2, y: 0, z: 0 }), { once: (x: number) => blooms.push(x) }) as (dt: number) => void
   return { run, streaks, blooms, cfg }
 }
@@ -163,6 +165,7 @@ describe('the muzzle flash, nose light and gas streak', () => {
     own.burst = bandit.burst = 2
     run(dt)
     expect([blooms, own.gun!.bloom.visible, bandit.gun!.bloom.visible]).toEqual([[1, 2, 2], true, false])
+    expect([own.gun!.flame.visible, bandit.gun!.flame.visible]).toEqual([false, true]) // end-on, the flame is a disc with a hard rim
   })
 
   it('runs the streaks aft', () => {
@@ -172,8 +175,8 @@ describe('the muzzle flash, nose light and gas streak', () => {
   })
 
   it('is a flame with a hot core and a bloom facing every camera, and the nose light rides the ownship alone, above the skin', () => {
-    expect(source).toMatch(/flash\.add\(new THREE\.Mesh\(flash_geo,flash_mat\),new THREE\.Mesh\(flash_core_geo,flash_core_mat\),bloom\);/)
-    expect(source).toMatch(/bloom=new THREE\.Sprite\(flash_glow\); bloom\.position\.x=0\.2; bloom\.scale\.set\(1\.1,1\.1,1\); bloom\.visible=false;/)
+    expect(source).toMatch(/flame\.add\(new THREE\.Mesh\(flash_geo,flash_mat\),new THREE\.Mesh\(flash_core_geo,flash_core_mat\)\); flash\.add\(flame,bloom\);/)
+    expect(source).toMatch(/bloom=new THREE\.Sprite\(flash_glow\), .*; bloom\.position\.x=0\.2; bloom\.scale\.set\(1\.1,1\.1,1\); bloom\.visible=false;/)
     expect(source).toMatch(/\n\tif\(st===ownship\)\{ light=new THREE\.PointLight\(0xffb060,0,5,2\); light\.position\.copy\(flash\.position\); light\.position\.y\+=0\.35; g\.add\(light\); \}/)
   })
 })
@@ -187,7 +190,7 @@ describe('the gas streak over the skin', () => {
     expect(spine[0]).toEqual({ x: 8, y: 0.22, z: 0, radius: 0.14, alpha: 1 })
     expect(spine[3].y).toBeCloseTo(1.52, 6)
     expect(spine[3].radius).toBeCloseTo(0.69, 6)
-    expect(spine[3].alpha).toBeCloseTo(0.2, 6)
+    expect(spine[3].alpha).toBe(0) // gone at its end, which would show as a ring
     for (let i = 1; i < spine.length; i++) {
       expect(spine[i].radius).toBeGreaterThan(spine[i - 1].radius)
       expect(spine[i].alpha).toBeLessThan(spine[i - 1].alpha)
@@ -294,13 +297,26 @@ describe('the port', () => {
     const cfg = { view: 'chase' }
     const { rigged, effects: run } = new Function(
       'THREE', 'fleet', 'ownship', 'cfg',
-      `const GUN_WITHIN=${/\bGUN_WITHIN=([\d.]+);/.exec(source)![1]}, flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship];
-       ${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nconst gun_port=()=>({ x:0, y:0, z:0 }), fires={ once(){} };\nreturn { rigged:gun_rig, effects:gun_effects };`,
+      `const GUN_WITHIN=${/\bGUN_WITHIN=([\d.]+);/.exec(source)![1]}, flash_glow=undefined, flash_geo=undefined, flash_mat=undefined, flash_core_geo=undefined, flash_core_mat=undefined, flash_heart=undefined, gas_streaks={ offset:{ x:0 } }, layer_own_group=()=>{}, jets_all=()=>[ownship], LAYER_OWN=1, LAYER_PLUME=3;
+       ${lift('soft')}\n${lift('gas_material')}\n${lift('gun_layers')}\n${lift('plume_path')}\n${lift('plume_geometry')}\n${lift('gun_rig')}\n${lift('gun_effects')}\nconst gun_port=()=>({ x:0, y:0, z:0 }), fires={ once(){} };\nreturn { rigged:gun_rig, effects:gun_effects };`,
     )(THREE, fleet, ownship, cfg) as { rigged: (st: object) => typeof ownship.gun; effects: (dt: number) => void }
     ownship.group.userData.hasModel = 'nose'
     const first = rigged(ownship)!
     expect(first.plume).toBeTruthy()
     expect(first.light.position.toArray()).toEqual([8, 0.85, 0])
+    // Its gas is gone by the windscreen, as near the eye as its smoke is (GUN_SMOKE).
+    const shader = { vertexShader: '', fragmentShader: '#include <alphamap_fragment>' }
+    ;(first.plume!.material as THREE.Material).onBeforeCompile(shader as never, undefined as never)
+    const [near, whole] = /smoothstep\(([\d.]+),([\d.]+),length\(vSoftLook\)\)/.exec(shader.fragmentShader)!.slice(1).map(Number), clear = Number(/\nconst GUN_SMOKE=\{[^\n]*clear:([\d.]+)/.exec(source)![1])
+    expect([near, whole]).toEqual([0.2 * clear, clear])
+    // Its flame and gas go over the clouds with the afterburners' flames, but from its own seat with the cockpit.
+    const layers = (view: string) => { cfg.view = view; for (let frame = 0; frame < 20 && !(first.flash.visible && frame > 9); frame++) { ownship.burst = 2; run(dt) } return [...new Set([first.plume!, ...first.flash.children].map((o) => o.layers.mask))] }
+    expect([layers('chase'), layers('cockpit'), layers('chase')]).toEqual([[1 << 3], [1 << 1], [1 << 3]])
+    const hung = new Function('jets_all', `${lift('plumes_shown')}\nreturn plumes_shown();`) as (jets: () => object[]) => object[]
+    expect(hung(() => [ownship])).toEqual([first.plume, first.flash])
+    ownship.group.visible = false
+    expect(hung(() => [ownship])).toEqual([])
+    ownship.group.visible = true
     ownship.group.userData.hasModel = 'pod' // an aircraft swap: the old jet's rig goes with it
     const second = rigged(ownship)!
     expect(second.flash.position.toArray()).toEqual([1, -1.3, 0])
