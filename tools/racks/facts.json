@@ -1,5 +1,5 @@
 {
-	"about": "The BRU-33A/A canted vertical ejector rack (CVER). Inches: x forward and y to port from midway between its own two lugs, z up from the crown they stand on. An ejector unit's own places are v, along its outer plate to the right as it is faced, from the unit's middle; d, down from the plate's top edge; and p, out from the plate. Both units are the same part, turned round.",
+	"about": "Air's twin racks: the BRU-33A/A canted vertical ejector rack (CVER), and the BRU-55/A, which is that rack with its own connectors and cables: a kind with a `base` is its base's facts with its own laid over them, table by table (build.py merged()). Inches: x forward and y to port from midway between its own two lugs, z up from the crown they stand on. An ejector unit's own places are v, along its outer plate to the right as it is faced, from the unit's middle; d, down from the plate's top edge; and p, out from the plate. Both units are the same part, turned round.",
 	"bru33": {
 		"length": {
 			"value": 70,
@@ -120,6 +120,16 @@
 			"unit": "deg",
 			"source": "fas-bru32-33",
 			"where": "the A/A's ejectors canted 5 degrees outboard"
+		}
+	},
+	"bru55": {
+		"base": "bru33",
+		"about": "The BRU-55/A smart rack. Its published sizes are those the BRU-33A/A's are taken from.",
+		"connector": {
+			"value": 17.0,
+			"unit": "in",
+			"source": "milstd8591",
+			"where": "figure 5, 14 in lug stores: the MIL-STD-1760 primary connector's centre 17.00 +-.25 in aft of the aft lug, where the rack's own cable has to reach a hung store's"
 		}
 	},
 	"layout": {
@@ -1640,7 +1650,9 @@
 			},
 			"conduit": {
 				"value": {
-					"at": 3.4,
+					"at": [
+						3.4
+					],
 					"wide": 1.2,
 					"tall": 0.5,
 					"run": [
@@ -1650,7 +1662,7 @@
 				},
 				"unit": "in",
 				"source": "photo match",
-				"where": "commons20752844 (research/ahead.py): the port cable channel, 3.35 out and 1.1 wide, its bolts .95 either side; the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: a port channel; the BRU-55 has a second to starboard (usaf-bru55-spec-1998 3.2.3.4.1)",
+				"where": "commons20752844 (research/ahead.py): the port cable channel, 3.35 out and 1.1 wide, its bolts .95 either side; the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1), a parallel projection scaled by its two lugs, 30 in apart (research/axes.py), its widths a tenth too great for the four photos and taken down by that: a port channel",
 				"uncertainty": 0.4
 			},
 			"seam": {
@@ -2107,6 +2119,654 @@
 				"grime": 0.3,
 				"chips": 0.55,
 				"where": "dvids6359607 and dvids6359610: dirt low on the plates and round the fittings, paint chipped to metal along edges; how much guessed, by eye"
+			}
+		},
+		"bru55": {
+			"base": "bru33",
+			"about": "All the specification lets the BRU-55/A differ by in shape (usaf-bru55-spec-1998 3.2.3.4.1): the MIL-STD-1760 connector, a second lower cable channel and what holds the round's cable; and the plates riveted over the fairings' end caps, which every BRU-55 photo shows and no plain rack's. Places on a unit are given as its tail lies on the starboard side, at -v, and the nose caps' likewise, as `lip`.",
+			"conduit": {
+				"value": {
+					"at": [
+						3.4,
+						-3.4
+					]
+				},
+				"unit": "in",
+				"source": "photo match",
+				"where": "the BRU-55's exploded drawing (usaf-bru55-spec-1998, figure 1) names two strongback wiring conduits alike, port and starboard; navy190122-N-UZ648-331 shows both under a carried rack",
+				"uncertainty": 0.4
+			},
+			"lettering": {
+				"where": "dvids392447 and the maker's picture: on the nose, read from ahead"
+			},
+			"unit": {
+				"flange": null,
+				"rise": {
+					"value": 0.05,
+					"unit": "in",
+					"source": "layout",
+					"where": "how thick the plates riveted over the end caps are, .05 over what lies under them: guessed, from the thin shadow along their edges in dvids392442"
+				},
+				"doubler": {
+					"sleeve": {
+						"value": [
+							-16.5,
+							-14.3
+						],
+						"unit": "in",
+						"source": "photo match",
+						"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands: the plate wrapped round the tail cap, its after edge at -16.45 at the top and -16.65 at the foot",
+						"uncertainty": 0.15
+					},
+					"lobes": {
+						"value": [
+							[
+								[
+									-14.3,
+									0.39
+								],
+								[
+									-13.4,
+									0.38
+								],
+								[
+									-13.1,
+									0.5
+								],
+								[
+									-12.9,
+									0.78
+								],
+								[
+									-12.84,
+									1.1
+								],
+								[
+									-12.88,
+									1.4
+								],
+								[
+									-13.02,
+									1.66
+								],
+								[
+									-13.28,
+									1.82
+								],
+								[
+									-13.7,
+									1.87
+								],
+								[
+									-13.97,
+									2.02
+								],
+								[
+									-14.15,
+									2.24
+								],
+								[
+									-14.3,
+									2.36
+								]
+							],
+							[
+								[
+									-14.3,
+									2.64
+								],
+								[
+									-14.15,
+									2.76
+								],
+								[
+									-13.97,
+									2.98
+								],
+								[
+									-13.7,
+									3.13
+								],
+								[
+									-13.4,
+									3.16
+								],
+								[
+									-13.13,
+									3.3
+								],
+								[
+									-12.98,
+									3.62
+								],
+								[
+									-12.96,
+									4.1
+								],
+								[
+									-13.12,
+									4.43
+								],
+								[
+									-13.42,
+									4.6
+								],
+								[
+									-14.3,
+									4.64
+								]
+							]
+						],
+						"unit": "in",
+						"source": "photo match",
+						"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands: its two lobes over the unit's plate, a screw through each, notched between them",
+						"uncertainty": 0.12
+					},
+					"patches": {
+						"value": [
+							[
+								[
+									-12.95,
+									0.76
+								],
+								[
+									-13.05,
+									0.52
+								],
+								[
+									-13.29,
+									0.42
+								],
+								[
+									-16.45,
+									0.42
+								],
+								[
+									-16.45,
+									1.85
+								],
+								[
+									-13.29,
+									1.85
+								],
+								[
+									-13.05,
+									1.75
+								],
+								[
+									-12.95,
+									1.51
+								]
+							],
+							[
+								[
+									-12.92,
+									3.03
+								],
+								[
+									-16.55,
+									3.03
+								],
+								[
+									-16.55,
+									4.64
+								],
+								[
+									-13.25,
+									4.64
+								],
+								[
+									-13.02,
+									4.48
+								],
+								[
+									-12.92,
+									4.25
+								]
+							]
+						],
+						"unit": "in",
+						"source": "photo match",
+						"where": "dvids6396384 through the plate's own fittings (research/marks384.py): the two plates on the nose cap, above and below; seen in dvids6375066 and the maker's picture too",
+						"uncertainty": 0.15
+					},
+					"rivets": {
+						"value": {
+							"radius": 0.16,
+							"tail": [
+								[
+									-16.12,
+									0.83
+								],
+								[
+									-15.4,
+									0.83
+								],
+								[
+									-14.69,
+									0.83
+								],
+								[
+									-15.78,
+									1.32
+								],
+								[
+									-15.06,
+									1.32
+								],
+								[
+									-15.87,
+									3.64
+								],
+								[
+									-15.16,
+									3.65
+								],
+								[
+									-16.26,
+									4.12
+								],
+								[
+									-15.55,
+									4.13
+								],
+								[
+									-14.84,
+									4.17
+								]
+							],
+							"nose": [
+								[
+									-14.72,
+									0.84
+								],
+								[
+									-15.43,
+									0.83
+								],
+								[
+									-16.14,
+									0.82
+								],
+								[
+									-14.72,
+									1.49
+								],
+								[
+									-15.44,
+									1.49
+								],
+								[
+									-16.14,
+									1.48
+								],
+								[
+									-14.7,
+									3.46
+								],
+								[
+									-15.44,
+									3.45
+								],
+								[
+									-16.17,
+									3.45
+								],
+								[
+									-14.69,
+									4.18
+								],
+								[
+									-15.43,
+									4.17
+								],
+								[
+									-16.15,
+									4.17
+								]
+							],
+							"top": [
+								[
+									-16.0,
+									-0.65
+								],
+								[
+									-15.3,
+									-0.65
+								],
+								[
+									-15.9,
+									-1.5
+								],
+								[
+									-15.2,
+									-1.5
+								]
+							]
+						},
+						"unit": "in",
+						"source": "photo match",
+						"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands: ten on the tail cap; the same pattern on another squadron's rack, dvids6375066 (research/marks066.py), within .4, flat on top; twelve on the nose cap, dvids6396384 (research/marks384.py); (v, p) of the four over the tail cap's top, read by eye in dvids392442",
+						"uncertainty": 0.15
+					}
+				},
+				"socket": {
+					"value": {
+						"at": [
+							-15.36,
+							2.46
+						],
+						"flange": 1.75,
+						"screws": 0.68,
+						"stand": 0.2,
+						"cover": 0.84,
+						"top": 1.2,
+						"stud": 0.14
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands: the capped connector on the tail cap's face, its square flange 1.7 by 1.8, the round cap 1.68 across and standing 1.2 out where its middle comes over the flange's; dvids6375066 and the maker's picture show it too",
+					"uncertainty": 0.15
+				},
+				"outlet": {
+					"value": {
+						"at": [
+							-17.9,
+							2.7
+						],
+						"p": -1.75,
+						"flange": 2.0,
+						"thick": 0.28,
+						"aim": [
+							-2.7,
+							0.43,
+							-0.23
+						],
+						"barrel": [
+							0.8,
+							1.4
+						],
+						"ring": [
+							0.84,
+							0.98,
+							1.12
+						],
+						"nut": [
+							0.92,
+							1.2,
+							2.05
+						],
+						"shell": [
+							0.78,
+							2.95
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands: the round's cable plugged into the tail cap's end, its flange 2.1 square, 2.6 to 2.7 down, the nut 1.8 across with a blue ring ahead of it, the shell 1.5 to 1.65; dvids392450 puts it 2.5 down; how far out along the cap's end, and the way it swings out past the holder, guessed",
+					"uncertainty": 0.4
+				}
+			},
+			"tail": {
+				"harness": null,
+				"holder": {
+					"value": {
+						"drop": 1.6,
+						"lug": 0.36,
+						"ears": [
+							0.3,
+							0.62,
+							0.42
+						],
+						"bolt": [
+							0.14,
+							0.85,
+							0.24
+						],
+						"half": [
+							[
+								0.0,
+								-1.0
+							],
+							[
+								0.42,
+								-1.0
+							],
+							[
+								0.8,
+								-1.2
+							],
+							[
+								1.5,
+								-1.9
+							],
+							[
+								1.55,
+								-2.3
+							],
+							[
+								1.5,
+								-4.5
+							],
+							[
+								1.5,
+								-4.95
+							],
+							[
+								1.35,
+								-5.05
+							],
+							[
+								1.1,
+								-5.05
+							],
+							[
+								1.03,
+								-4.95
+							],
+							[
+								1.03,
+								-4.5
+							],
+							[
+								1.12,
+								-2.45
+							],
+							[
+								0.62,
+								-1.68
+							],
+							[
+								0.0,
+								-1.55
+							]
+						],
+						"thick": 0.4,
+						"pivot": [
+							0.16,
+							-4.7
+						],
+						"lanyard": [
+							8.4,
+							0.05
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "research/aft.py: dvids392442 through its own solved camera (research/plate.py), each at the height it stands, taken as hanging under the arm's end: the link's bolt 1.6 under the arm's pin, the fork 3.1 across its two arms and its feet 5.9 under the pin; its thickness guessed. dvids392450 shows it from the other side, dvids392447 the link and the lanyard to the pin",
+					"uncertainty": 0.4
+				},
+				"cable": {
+					"value": {
+						"plug": {
+							"mouth": 6.2,
+							"nut": [
+								1.02,
+								0.95
+							],
+							"body": [
+								0.94,
+								1.75
+							],
+							"neck": [
+								0.72,
+								1.95
+							],
+							"bore": [
+								0.88,
+								0.45
+							]
+						},
+						"run": [
+							[
+								-20.55,
+								11.19,
+								-2.8,
+								0.7
+							],
+							[
+								-22.3,
+								11.65,
+								-2.98,
+								0.6
+							],
+							[
+								-23.8,
+								12.05,
+								-3.08,
+								0.45
+							],
+							[
+								-24.95,
+								12.1,
+								-3.11,
+								0.385
+							],
+							[
+								-27.5,
+								12.02,
+								-3.17,
+								0.36
+							],
+							[
+								-29.2,
+								11.78,
+								-3.35,
+								0.36
+							],
+							[
+								-29.98,
+								11.42,
+								-3.52,
+								0.36
+							],
+							[
+								-30.28,
+								10.92,
+								-3.72,
+								0.36
+							],
+							[
+								-30.0,
+								10.42,
+								-3.9,
+								0.36
+							],
+							[
+								-29.2,
+								10.1,
+								-4.03,
+								0.36
+							],
+							[
+								-27.6,
+								10.0,
+								-4.1,
+								0.36
+							],
+							[
+								-26.3,
+								9.97,
+								-3.75,
+								0.37
+							],
+							[
+								-25.35,
+								10.05,
+								-3.05,
+								0.41
+							],
+							[
+								-24.62,
+								10.51,
+								-2.83,
+								0.46
+							],
+							[
+								-24.18,
+								10.9,
+								-3.08,
+								0.49
+							],
+							[
+								-24.0,
+								11.06,
+								-3.65,
+								0.52
+							],
+							[
+								-24.0,
+								11.06,
+								-4.4,
+								0.54
+							]
+						],
+						"tape": [
+							3,
+							11
+						]
+					},
+					"unit": "in",
+					"source": "photo match",
+					"where": "dvids392442: how thick it is along the first 9 in, 1.5 to .8, with a white tape 7 along; dvids392444 and dvids392450: it runs aft and turns back on itself, 1.2 to 1.6 between its two lengths, to the plug the fork holds; the plug, dvids392450: a knurled nut a little over 2 across on the bomb's connector. The rest of its run guessed: the photos show it held in a hand, and both cables loose",
+					"uncertainty": 1.0
+				}
+			},
+			"finishes": {
+				"olive": [
+					102,
+					103,
+					95
+				],
+				"white": [
+					214,
+					206,
+					200
+				],
+				"blue": [
+					71,
+					102,
+					144
+				],
+				"where": "sRGB, dvids392442, each beside the paint in the same light: the connectors, the tapes and cords, and the ring on the cable's connector"
+			},
+			"surfaces": {
+				"value": {
+					"olive": [
+						0.55,
+						0.3
+					],
+					"white": [
+						0.6,
+						0
+					],
+					"blue": [
+						0.5,
+						0
+					]
+				},
+				"source": "layout",
+				"where": "how the connectors' dull plate, the tapes and the ring shine: guessed, as the base's"
 			}
 		}
 	}

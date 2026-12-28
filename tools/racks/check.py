@@ -6,21 +6,24 @@
 # alone, since a painted build keeps only one material: its length, width and
 # height, its own lugs' spacing and form, its units' cant, their hooks'
 # spacing, the stores its sway braces close on, its centre of gravity, where
+# a smart rack's cable reaches a hung store, where
 # the points file puts everything it names, that no faces lie on others, and on
 # a painted build that every face finds its own paint in the atlas. Every cited size is measured or
 # listed in EXEMPT with the reason, so a new fact cannot go unchecked. Exits
 # non-zero on a miss past its tolerance.
 #
-# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: bru33)
+# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: bru33, bru55)
 import io, json, math, struct, sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "verify"))
 import model as verify  # noqa: E402
 from layers import layers  # noqa: E402
+from paint import kind as merged  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 INCH = 0.0254
@@ -44,13 +47,20 @@ GUESSES = {
 	"layout.bru33.lettering.where": (1, "that this rack is lettered as the BRU-55 is: no photo of a rack taken as a BRU-33 shows its nose's top"),
 	"layout.bru33.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.bru33.wear.where": (2, "how much dirt and chipping: the photos' racks run from clean to worn, and none names its age"),
+	"layout.bru55.unit.rise.where": (1, "how thick the end caps' riveted plates are, 0.05 in (1.3 mm): the photos show only the line of shadow at their edges"),
+	"layout.bru55.unit.doubler.rivets.where": (1, "where the four rivets on the tail cap's top stand: the one photo that shows them sees that face at a graze"),
+	"layout.bru55.unit.outlet.where": (1, "how far out along the cap's end the cable's connector stands, and which way the cable leaves it: the photos that show it all see it from the side"),
+	"layout.bru55.tail.holder.where": (1, "0.4 in (10 mm) for how thick the fork that holds the cable's plug is: the sharp photo sees it face on"),
+	"layout.bru55.tail.cable.where": (1, "the bend the cable makes between its connector and its plug: no photo shows it put away in its holder"),
+	"layout.bru55.surfaces.where": (1, "how the connectors, tapes and ring shine, as numbers: nothing gives their level"),
 }
 
+# by the fact's own name, whichever rack's it is
 EXEMPT = {
-	"bru33.weight": "a weight, not a shape: the jet's store catalogue takes it",
-	"bru33.lug.corner": "the lug's corner radius: part of the outline ../bombs/test_build.py holds to the same drawing",
-	"bru33.lug.draft": "the lug's draft angle: part of the outline ../bombs/test_build.py holds to the same drawing",
-	"bru33.lug.flare": "the lug's flare angle: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"weight": "a weight, not a shape: the jet's store catalogue takes it",
+	"lug.corner": "the lug's corner radius: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lug.draft": "the lug's draft angle: part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lug.flare": "the lug's flare angle: part of the outline ../bombs/test_build.py holds to the same drawing",
 }
 
 
@@ -65,6 +75,11 @@ def leaves(table, path):
 		if isinstance(entry, dict):
 			out.update({f"{path}.{key}": entry["value"]} if "value" in entry else leaves(entry, f"{path}.{key}"))
 	return out
+
+
+def sizes(kind):
+	# a rack's cited sizes, its base's among them
+	return leaves(merged(FACTS, kind), kind)
 
 
 def picture(glb):
@@ -171,7 +186,7 @@ class Sheet:
 	def __init__(self, kind, glb, points):
 		self.kind, self.rows = kind, []
 		self.model, self.document = verify.Model(glb), json.loads(Path(points).read_text())
-		self.points, self.facts, self.layout = self.document["points"], leaves(FACTS[kind], kind), FACTS["layout"][kind]
+		self.points, self.facts, self.layout = self.document["points"], sizes(kind), merged(FACTS["layout"], kind)
 
 	def parts(self, **drives):
 		return self.model.parts(verify.pose(self.document["joints"], drives))
@@ -264,6 +279,15 @@ def rack(sheet):
 		for way in (1, -1):
 			held = fingers[np.abs(fingers - 7 * way) < 0.8]
 			hooks.append(len(held) > 0)
+		if f"{sheet.kind}.connector" in sheet.facts:
+			# the smart rack's plug, just over its mouth: aft of the aft hook,
+			# and on the line of the hooks as a store's own connector is
+			mouth = top + up * (plain("top") - value(value(sheet.layout["tail"])["cable"])["plug"]["mouth"] + 0.1) * INCH
+			plug = verify.cut(body, mouth, up).reshape(-1, 3) - top
+			plug = np.stack([plug[:, 0], plug @ out], -1)[(plug[:, 0] < -19 * INCH) & (np.abs(plug @ out) < 2 * INCH)] / INCH
+			middle = (plug.min(0) + plug.max(0)) / 2 if len(plug) else (math.nan, math.nan)
+			sheet.cited("connector", f"the {name} plug aft of the aft hook", -7 - middle[0], 0.1)
+			sheet.result("points", f"the {name} plug off the line of the hooks", 0.0, middle[1], 0.1)
 	beside = body[(np.abs(body[:, :, 0]) < 12 * INCH).all(1)]   # between the fairings
 	sheet.cited("width", "across the units' brace arms", np.ptp(beside[:, :, 2]) / INCH, 0.5)
 	# the maker gives whole inches and does not say what they take in; the
@@ -312,7 +336,7 @@ def failed(r):
 
 def unaccounted(kind, results):
 	measured = {r["fact"] for r in results}
-	return [k for k in leaves(FACTS[kind], kind) if k not in measured and k not in EXEMPT]
+	return [k for k in sizes(kind) if k not in measured and k.split(".", 1)[1] not in EXEMPT]
 
 
 def main():

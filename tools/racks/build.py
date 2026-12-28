@@ -2,14 +2,15 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# Builds Air's twin store rack (claude/plans/air-ground.md, Model files) from
+# Builds Air's twin store racks (claude/plans/air-ground.md, Model files) from
 # nothing on each run: every number comes from facts.json, the cited sizes
 # and the layout measured on the photos and the exploded drawing. Writes the
 # model as glTF binary and its points file: true metres in the engine's axes
 # (x forward, y up toward the rack's lugs, z to the right), origin at the
 # centre of gravity.
 #
-# The rack (bru33): `body`, its strongback, the two canted ejector units, the
+# Each rack (bru33; bru55, the same with the smart rack's connectors, cables
+# and second wiring conduit fixed to its body): `body`, its strongback, the two canted ejector units, the
 # nose and tail fairings and everything fixed to them; `brace_left` and
 # `brace_right`, each unit's four sway brace pads with their screws, which
 # slide down onto the store on the `braces.left` and `braces.right` drives,
@@ -32,7 +33,7 @@
 # another facts file; --whole keeps the hidden faces, every part a closed
 # solid; --bakes FILE keeps the bakes for a look at the paint without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: bru33)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: bru33, bru55)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -83,8 +84,8 @@ def plain(entry):
 
 
 KIND = ARGS[0]
-SPEC = FACTS[KIND]
-LAYOUT = plain(FACTS["layout"][KIND])
+SPEC = painting.kind(FACTS, KIND)
+LAYOUT = plain(painting.kind(FACTS["layout"], KIND))
 UNIT = LAYOUT["unit"]
 FINISHES = painting.finishes(LAYOUT)
 SURFACES = LAYOUT["surfaces"]
@@ -391,6 +392,18 @@ def hose(path, radius, sides=16):
 	return vertices, [tuple(range(n)), tuple(range((m - 1) * n, m * n))] + [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m - 1) for i in range(n)]
 
 
+def tapering(path, radii, sides=16):
+	# A cable as hose() makes one, `radii` inches round at each of its places,
+	# which may not turn so tightly that its rings cross on the inside
+	path = [Vector(p) for p in path]
+	vertices, faces = hose(path, 1.0, sides)
+	vertices = [path[i // sides] + (v - path[i // sides]) * radii[i // sides] for i, v in enumerate(vertices)]
+	for i, (near, far) in enumerate(zip(vertices, vertices[sides:])):
+		if (far - near).dot(path[i // sides + 1] - path[i // sides]) <= 0:
+			raise ValueError(f"a cable folds on itself at its place {i // sides} of {len(path)}")
+	return vertices, faces
+
+
 def curved(knots, steps=8):
 	# A smooth line through its knots (Catmull-Rom)
 	k = [Vector(p) for p in knots]
@@ -594,7 +607,7 @@ def lug(station):
 
 
 def strongback():
-	# The strongback between the units, its side walls, the belly's conduit and
+	# The strongback between the units, its side walls, the belly's conduits and
 	# its beam with the hook astride it, the two lugs with their collars, and
 	# the ground crew's hoisting ears
 	out = []
@@ -631,12 +644,13 @@ def strongback():
 	spec = LAYOUT["conduit"]
 	w, tall, slope = spec["wide"] / 2, spec["tall"], 0.2
 	section = [(-w, 0.1), (-w, 0.0), (-w + slope, -tall), (w - slope, -tall), (w, 0.0), (w, 0.1)]
-	out.append(lofted([[(x, spec["at"] + a, belly + h) for a, h in section] for x in spec["run"]]) + ("paint",))
-	for i in range(6):
-		x = spec["run"][0] - 0.8 + (spec["run"][1] - spec["run"][0] + 1.6) * i / 5
-		out.append(prism(rectangle((x, spec["at"]), 0.7, spec["wide"] + 0.9), lambda a, b: place(a, b, belly + 0.05), lambda a, b, e: place(a, b, belly - 0.07 - e)) + ("paint",))
-		for a in (-1, 1):
-			out.append(dome(place(x, spec["at"] + a * (w + 0.27), belly - 0.07), Vector((0, 0, -1)), 0.13, 0.12, 8) + ("metal",))
+	for y in spec["at"]:
+		out.append(lofted([[(x, y + a, belly + h) for a, h in section] for x in spec["run"]]) + ("paint",))
+		for i in range(6):
+			x = spec["run"][0] - 0.8 + (spec["run"][1] - spec["run"][0] + 1.6) * i / 5
+			out.append(prism(rectangle((x, y), 0.7, spec["wide"] + 0.9), lambda a, b: place(a, b, belly + 0.05), lambda a, b, e: place(a, b, belly - 0.07 - e)) + ("paint",))
+			for a in (-1, 1):
+				out.append(dome(place(x, y + a * (w + 0.27), belly - 0.07), Vector((0, 0, -1)), 0.13, 0.12, 8) + ("metal",))
 	# the beam: two cheeks and the web between them, set back at its front, and
 	# a little at its end and its buried top, where the three would lie in one plane
 	spec = LAYOUT["beam"]
@@ -712,9 +726,17 @@ def unit(side):
 	cap = [(-half - 0.3, -0.02)] + arc((end + r, r - 0.02), r, 270, 180, 9) + arc((end + b, foot - b), b, 180, 90, 9) + [(-half - 0.3, foot)]
 	out.append(prism([(-side * v, d) for v, d in cap], lambda v, d: on(side, v, d, -wide), lambda v, d, e: on(side, v, d, 0.08 + e), 0.35) + ("paint",))
 	for end, lip in ((-side, "flange"), (side, "lip")):
-		flat([(end * v, d) for v, d in UNIT[lip]], -0.1, 0.09, "paint")
+		if lip in UNIT:
+			flat([(end * v, d) for v, d in UNIT[lip]], -0.1, 0.09, "paint")
+	rise = UNIT.get("rise", 0)   # a rack's plates over the caps, its screws through them
+	if "doubler" in UNIT:
+		out += doubled(side)
 	for v, d in UNIT["screws"]:
-		out.append(turned(on(side, v, d, 0.05), way(side, p=1), [(0, 0.2), (0.06, 0.2), (0.08, 0.16)], 12) + ("metal",))
+		if rise:   # bare steel, a washer under each hexagonal head
+			out.append(turned(on(side, v, d, 0.05 + rise), way(side, p=1), [(0, 0.2), (0.08, 0.2), (0.1, 0.18)], 16) + ("metal",))
+			out.append(turned(on(side, v, d, 0.1 + rise), way(side, p=1), [(0, 0.15), (0.14, 0.15), (0.17, 0.12)], 6) + ("metal",))
+			continue
+		out.append(turned(on(side, v, d, 0.05 + rise), way(side, p=1), [(0, 0.2), (0.06, 0.2), (0.08, 0.16)], 12) + ("metal",))
 	spec = UNIT["bosses"]
 	for v in spec["at"]:
 		long, tall = spec["plate"]
@@ -831,6 +853,69 @@ def unit(side):
 	return out
 
 
+def doubled(side):
+	# What the smart rack adds to a unit's two end caps: the riveted plates over
+	# them, the capped connector on the tail one's face and the round's cable
+	# plugged into its end. Its places run aft at -v, as on the starboard unit
+	spec, cap, high = UNIT["doubler"], UNIT["cap"]["reach"][1], 0.09 + UNIT["rise"]
+	tail, nose = (lambda v, d, p: on(side, -side * v, d, p)), (lambda v, d, p: on(side, side * v, d, p))
+	outward = way(side, p=1)
+	out = []
+
+	def slab(where, outline, low, top, finish="paint"):
+		out.append(prism(outline, lambda v, d: where(v, d, low), lambda v, d, e: where(v, d, top + e)) + (finish,))
+
+	# one plate wraps the tail cap, round its corners, and runs on over the
+	# unit's plate in two lobes, the gap between cap and plate closed where it
+	# shows between them
+	edge = 0.35 + UNIT["rise"]
+	section = [(-0.08, -UNIT["wide"] / 2)] + arc((edge - 0.08, high - edge), edge, 180, 90, 6) + arc((cap + 0.06 - edge, high - edge), edge, 90, 0, 6) + [(cap + 0.06, -UNIT["wide"] / 2)]
+	aft, fore = spec["sleeve"]
+	out.append(prism(section, lambda d, p: tail(aft, d, p), lambda d, p, e: tail(fore, d, p)) + ("paint",))
+	for lobe in spec["lobes"]:
+		slab(tail, lobe, -0.1, high)
+	(upper, lower), gap = spec["lobes"], -UNIT["half"]
+	slab(tail, [(fore - 0.1, upper[-1][1] - 0.6), (gap + 0.2, upper[-1][1] - 0.6), (gap + 0.2, lower[0][1] + 0.6), (fore - 0.1, lower[0][1] + 0.6)], -0.25, -0.01)
+	for patch in spec["patches"]:
+		slab(nose, patch, -0.15, high)
+	rivets = spec["rivets"]
+	button = lambda at, along: turned(at - along * 0.02 * INCH, along, [(0, rivets["radius"]), (0.1, rivets["radius"]), (0.13, rivets["radius"] - 0.04)], 12) + ("paint",)   # noqa: E731, flat on top
+	for where, name in ((tail, "tail"), (nose, "nose")):
+		for v, d in rivets[name]:
+			out.append(button(where(v, d, high), outward))
+	for v, p in rivets["top"]:
+		out.append(button(tail(v, -0.08, p), way(side, d=-1)))
+	# the connector on the cap's face: its flange, a screw at each corner, the
+	# round cap over it and the stud in the cap's middle
+	spec = UNIT["socket"]
+	(v, d), half, stand = spec["at"], spec["flange"] / 2, high + spec["stand"]
+	slab(tail, rectangle((v, d), 2 * half, 2 * half), 0.0, stand, "metal")
+	for a in (-1, 1):
+		for b in (-1, 1):
+			out.append(dome(tail(v + a * spec["screws"], d + b * spec["screws"], stand), outward, 0.13, 0.09, 10) + ("steel",))
+	r, tall = spec["cover"], spec["top"] - stand + 0.05
+	out.append(turned(tail(v, d, stand - 0.05), outward, [(0, r + 0.03), (0.16, r + 0.03), (0.2, r), (tall - 0.06, r), (tall, r - 0.07)], 32) + ("olive",))
+	out.append(turned(tail(v, d, spec["top"] - 0.03), outward, [(0, spec["stud"]), (0.1, spec["stud"]), (0.13, spec["stud"] - 0.04)], 14) + ("metal",))
+	# the one on its end: a flange, the barrel with its ring, the cable's nut
+	# and shell, along the way the cable leaves
+	spec = UNIT["outlet"]
+	(v, d), p, half, thick = spec["at"], spec["p"], spec["flange"] / 2, spec["thick"]
+	out.append(prism(rectangle((d, p), 2 * half, 2 * half), lambda a, b: tail(v + 0.3, a, b), lambda a, b, e: tail(v - thick, a, b)) + ("metal",))
+	x, y, z = spec["aim"]
+	aim, start = Vector((x, side * y, z)), tail(v, d, p)
+	for (r, low, top), finish in (((spec["barrel"][0], 0.0, spec["barrel"][1]), "olive"), (spec["ring"], "blue")):
+		out.append(turned(start + aim.normalized() * low * INCH, aim, [(0, r), (top - low, r)], 28) + (finish,))
+	r, low, top = spec["nut"]
+	out.append(turned(start + aim.normalized() * low * INCH, aim, [(0, r - 0.06), (0.06, r), (top - low - 0.06, r), (top - low, r - 0.06)], 12) + ("olive",))
+	r, far = spec["shell"]
+	out.append(turned(start + aim.normalized() * (top - 0.05) * INCH, aim, [(0, r), (0.3, r), (0.34, r - 0.05), (far - top + 0.02, r - 0.05), (far - top + 0.05, r - 0.08)], 28) + ("olive",))
+	# the cord that keeps the connector's cap, from its stud round to the end
+	(a, b), crown = UNIT["socket"]["at"], UNIT["socket"]["top"]
+	out.append(hose(curved([tail(*q) for q in ((a, b, crown + 0.12), (a - 0.7, b + 0.02, crown + 0.2), (a - 2.0, b - 0.15, crown - 0.1), (v - 0.25, b - 0.35, crown - 1.0), (v - 0.32, b - 0.3, -0.7))], 5), 0.045, 6) + ("white",))
+	out.append(turned(tail(a - 0.18, b, crown + 0.13), way(side, v=side), [(0, 0.09), (0.35, 0.09)], 10) + ("metal",))
+	return out
+
+
 def armed(side, v):
 	# A sway brace arm across a unit: a squared hub drawn in to a narrow end
 	# either way, arched over it, its edges eased; a section at each corner of
@@ -898,7 +983,7 @@ def tailpiece():
 	x, tall = spec["at"], spec["tall"]
 	out.append(turned(place(x, 0, -0.5), Vector((0, 0, 1)), [(0, spec["collar"]), (0.6, spec["collar"]), (0.68, spec["collar"] - 0.08)], 28) + ("metal",))
 	out.append(turned(place(x, 0, -0.4), Vector((0, 0, 1)), [(0, spec["core"]), (0.4 + tall, spec["core"]), (0.4 + tall, spec["core"] - 0.12), (0.25 + tall, spec["core"] - 0.12)], 24) + ("black",))
-	spec, lead = LAYOUT["tail"]["arm"], LAYOUT["tail"]["harness"]
+	spec, lead = LAYOUT["tail"]["arm"], LAYOUT["tail"].get("harness")
 	(x0, y0), (x1, y1), top = spec["root"], spec["end"], spec["top"]
 	(t0, t1), (a0, a1), (x2, y2, z2) = spec["tall"], spec["thick"], spec["bracket"]
 	(height, reach, radius), (eye, long), clamp = spec["pin"], spec["eye"], spec["clamp"]
@@ -916,6 +1001,9 @@ def tailpiece():
 		# the harness's link on the pin, its clamp round the cable
 		out.append(turned(pin(0.22), across, [(0, eye - 0.06), (0.06, eye), (long - 0.06, eye), (long, eye - 0.06)], 22) + ("paint",))
 		rib = 0.22 + long / 2
+		if "holder" in LAYOUT["tail"]:
+			out += umbilical(side, x1 - a1 / 2, y1 + rib, y1 + reach, height)
+			continue
 		out.append(lofted([[(x1 - a1 / 2 + a, side * (y1 + rib + b), height + h) for a, b in ((-0.2, -w), (0.2, -w), (0.2, w), (-0.2, w))] for h, w in ((-0.2, 0.2), (clamp - height, 0.16))]) + ("paint",))
 		for along, wide, thin in ((rib - 0.75, 0.42, 0.32), (rib + 0.3, 0.3, 0.3)):
 			out.append(turned(pin(along) + Vector((0, 0, (clamp - height) * INCH)), across, [(0, wide - 0.08), (0.08, wide), (thin, wide)], 18) + ("dark",))
@@ -931,6 +1019,72 @@ def tailpiece():
 		for x, y in LAYOUT["tail"]["bolts"]:
 			at = tailtop(x, y)
 			out.append(prism(circle((x, side * y), 0.3, 6), lambda a, b: place(a, b, at - 0.15), lambda a, b, e: place(a, b, at + 0.22 + e), 0.05) + ("metal",))
+	return out
+
+
+def umbilical(side, x, y, end, height):
+	# The smart rack's cable to its round, and what holds its plug when the
+	# round has gone: a link on the arm's pin (its middle at x, y and `height`,
+	# its head `end` inches out), the fork on the link's bolt, the plug between
+	# the fork's feet, over the connector of a store the unit holds, and the
+	# cable from the tail cap's end, which turns back on itself to it
+	spec, cable = LAYOUT["tail"]["holder"], LAYOUT["tail"]["cable"]
+	out = []
+	forward = Vector((1, 0, 0))
+	bolt, plug = height - spec["drop"], cable["plug"]
+	aft = value(SPEC["hooks"]["spacing"]) / 2 + value(SPEC["connector"])   # of the hooks' middle: v runs aft on the port unit
+	mouth, up = on(side, UNIT["hook"] + side * aft, plug["mouth"], MIDDLE), way(side, d=-1)
+
+	def hung(a, z, b=0.0):
+		# a place on the fork: `a` ahead of its middle, which runs from the
+		# link's bolt down the plug's, `b` out from it
+		foot = mouth + up * ((z - (mouth.z / INCH + CG[2])) / up.z) * INCH
+		share = min(1.0, (z - bolt) / (spec["pivot"][1] - bolt))
+		return place(x + (foot.x / INCH + CG[0] - x) * share + a, side * (y + (side * foot.y / INCH - y) * share + b), z)
+
+	out.append(lofted([[(x + a * r, side * (y + b * w), z) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z, r, w in ((height - 0.2, 0.2, 0.18), (bolt + 0.55, 0.17, 0.2), (bolt + 0.1, 0.25, 0.3))]) + ("paint",))
+	out.append(turned(hung(-0.27, bolt), forward, [(0, spec["lug"]), (0.54, spec["lug"])], 20) + ("paint",))
+	near, far, r = spec["ears"]
+	thick = spec["thick"] / 2
+	for a in (-1, 1):
+		ear = arc((0.0, 0.0), r, 0, 180, 10) + [(-thick, -0.7), (thick, -0.7)]
+		out.append(prism(ear, lambda b, z: hung(a * near, bolt + z, b), lambda b, z, e: hung(a * far, bolt + z, b)) + ("paint",))
+	r, half, head = spec["bolt"]
+	out.append(peg(hung(-half, bolt), forward, r, 2 * half, 12) + ("metal",))
+	for a in (-1, 1):
+		out.append(turned(hung(a * far, bolt), forward * a, [(0, head), (0.16, head), (0.18, head - 0.05)], 6) + ("metal",))
+	line = [tuple(q) for q in spec["half"]]
+	fork = line + [(-a, z) for a, z in reversed(line) if a]
+	out.append(prism(fork, lambda a, z: hung(a, z, -thick), lambda a, z, e: hung(a, z, thick)) + ("paint",))
+	# the plug: its nut, open below round the store's connector, its ribbed body
+	# on the fork's two pins, and its neck
+	(nut, top), (body, crown), (neck, tip), (bore, deep) = plug["nut"], plug["body"], plug["neck"], plug["bore"]
+	out.append(turned(mouth, up, [(deep, bore), (0, bore + 0.02), (0, nut - 0.04), (0.05, nut), (0.14, nut), (0.17, nut - 0.05), (top - 0.17, nut - 0.05), (top - 0.14, nut), (top - 0.03, nut), (top, nut - 0.04)], 28) + ("olive",))
+	out.append(turned(mouth + up * (deep - 0.12) * INCH, up, [(0, bore - 0.02), (0.2, bore - 0.02)], 24) + ("black",))
+	ribs = [(top - 0.05, body - 0.05)] + [(top + (crown - top) * (i + share) / 5, body - sunk) for i in range(5) for share, sunk in ((0.1, 0.0), (0.6, 0.0), (0.75, 0.05), (0.95, 0.05))]
+	out.append(turned(mouth, up, ribs + [(crown, neck), (tip, neck - 0.1)], 28) + ("black",))
+	pivot, z = spec["pivot"]
+	for a in (-1, 1):
+		out.append(peg(hung(a * (body - 0.2), z), forward * a, pivot, 1.62 - body + 0.2, 12) + ("steel",))
+	run = cable["run"]
+	steps = 6
+	path = curved([place(a, side * b, z) for a, b, z, _ in run], steps)
+	radii = [run[i][3] + (run[i + 1][3] - run[i][3]) * k / steps for i in range(len(run) - 1) for k in range(steps)] + [run[-1][3]]
+	out.append(tapering(path, radii) + ("black",))
+	for knot in cable["tape"]:
+		here = slice(knot * steps - 1, knot * steps + 1)
+		out.append(tapering(path[here], [r + 0.02 for r in radii[here]]) + ("white",))
+	# the cord from the arm pin's head, slack, to the arm
+	out_, r = spec["lanyard"]
+	(x0, y0), (x1, y1) = LAYOUT["tail"]["arm"]["root"], LAYOUT["tail"]["arm"]["end"]
+	share = (out_ - y0) / (y1 - y0)
+	back = x0 + (x1 - x0) * share - 0.3
+	low = LAYOUT["tail"]["arm"]["top"] - np.interp(share, (0, 1), LAYOUT["tail"]["arm"]["tall"])
+	cord = [place(a, side * b, z) for a, b, z in ((x, end - 0.05, height), (x + 0.45, end - 0.05, height - 0.35), (x + 0.95, end - 0.7, height - 1.5), (x + 1.1, end - 1.8, height - 1.9), (x + 1.0, out_ + 0.25, low - 0.7), (back, out_, low + 0.1))]
+	line = curved(cord, 5)
+	out.append(hose(line, r, 6) + ("metal",))
+	for at in (6, -5):
+		out.append(tapering(line[at : at + 3], [2.2 * r] * 3, 8) + ("metal",))
 	return out
 
 

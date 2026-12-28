@@ -25,6 +25,27 @@ DENSITY = 120   # pixels per inch a marking is drawn at before it is sampled
 PARTS = {"body": 1, "brace_left": 2, "brace_right": 3, "piston_left": 4, "piston_right": 5}
 
 
+def kind(table, name):
+	# A kind's facts: a rack made from another (its `base`) takes the base's,
+	# its own laid over them table by table, and leaves out what it sets null
+	own = table[name]
+	if "base" not in own:
+		return own
+	return over(kind(table, own["base"]), {k: v for k, v in own.items() if k != "base"})
+
+
+def over(under, own):
+	# One table laid over another: what both hold as tables in the same way, all
+	# else its own
+	out = dict(under)
+	for k, v in own.items():
+		if v is None:
+			del out[k]
+		else:
+			out[k] = over(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+	return out
+
+
 def finishes(layout):
 	# The finishes' names in the order the build numbers them
 	return sorted(k for k, v in layout["finishes"].items() if isinstance(v, list))

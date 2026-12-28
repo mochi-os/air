@@ -31,7 +31,8 @@ def plain(entry):
 	return [plain(v) for v in entry] if isinstance(entry, list) else entry
 
 
-FACTS = plain(json.loads((HERE / "facts.json").read_text())["layout"]["bru33"])
+LAYOUTS = json.loads((HERE / "facts.json").read_text())["layout"]
+FACTS, SMART = (plain(paint.kind(LAYOUTS, name)) for name in ("bru33", "bru55"))
 
 
 def layout(**changes):
@@ -99,13 +100,13 @@ class Coat(unittest.TestCase):
 			np.testing.assert_allclose(p, 0.4, atol=1e-9)
 
 	def test_every_finish_wears_its_colour(self):
-		lay = layout()
 		where, normal = level(5.0, 3.0, -3.4, -1)
-		for name in paint.finishes(lay):
+		for rack, name in [(FACTS, name) for name in paint.finishes(FACTS)] + [(SMART, name) for name in paint.finishes(SMART)]:
+			lay = {**copy.deepcopy(rack), "wear": dict(QUIET)}
 			got = painted(lay, name, where, normal)[0, 0]
 			if name == "data":   # lined
 				continue
-			np.testing.assert_allclose(got, tone(name), rtol=0.2 if lay["surfaces"][name][1] else 1e-9, err_msg=name)   # the bare metals' handling marks
+			np.testing.assert_allclose(got, paint.linear(rack["finishes"][name]), rtol=0.2 if lay["surfaces"][name][1] else 1e-9, err_msg=name)   # the bare metals' handling marks
 
 	def test_a_texel_no_face_reaches_takes_the_paint(self):
 		where, normal = level(5.0, 3.0)

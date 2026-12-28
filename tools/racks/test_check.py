@@ -19,8 +19,8 @@ import check  # noqa: E402
 from test_verify import guess_counts  # noqa: E402
 
 INCH = 0.0254
-CITED = check.leaves(check.FACTS["bru33"], "bru33")
 UNIT = {k: v.get("value") for k, v in check.FACTS["layout"]["bru33"]["unit"].items() if isinstance(v, dict)}
+PLUG = check.FACTS["layout"]["bru55"]["tail"]["cable"]["value"]["plug"]["mouth"]
 MIDDLE, REACH = -UNIT["middle"], UNIT["arm"]["reach"]
 
 
@@ -51,14 +51,15 @@ def write(path, nodes):
 
 
 def rack(root, length=70.0, spacing=30.0, height=2.426, width=2.485, eye=1.14, crossbar=1.396, blade=0.685, cant=5.0, lean=5.0, corner=11.72, foot=5.74, hooks=14.0,
-		lost=False, twice=False, slack=0.0, spread=1.0, stroke=1.0, balance=0.0, shift=0.0, **marks):
+		lost=False, twice=False, slack=0.0, spread=1.0, stroke=1.0, balance=0.0, shift=0.0, plug=None, aside=0.0, **marks):
 	# A "BRU-33A/A" about its centre of gravity: a slab for its strongback,
 	# two lugs, two canted units of a housing, a plate, two hooks and two
 	# brace arms' ends, out past all that is on the plate, and the sway braces'
 	# pads. `lost` leaves a hook out, `twice` lays a second block in the
 	# strongback level with its crown, `slack` stops the pads short,
 	# `spread` stretches how far they slide for a store's width, `stroke` how
-	# far the pistons draw up
+	# far the pistons draw up; `plug`, on a smart rack, how far aft of the aft
+	# hook its cable's plugs stand, `aside` how far off the hooks' line
 	crown, middle = 3.07, 0.5 + balance   # the crown over the origin, and the lugs' middle ahead of it
 	put = lambda v: np.stack([v[:, 0] + middle, v[:, 1] + crown, v[:, 2]], -1) * INCH   # from midway between the lugs, on the crown
 	pieces = [block((-length / 2, -4.0, -9.0), (length / 2, 0.0, 9.0))]
@@ -88,6 +89,9 @@ def rack(root, length=70.0, spacing=30.0, height=2.426, width=2.485, eye=1.14, c
 			if not (lost and side > 0 and toe > 0):
 				at = UNIT["hook"] - toe * hooks / 2
 				pieces.append(canted(side, (min(at - toe * UNIT["finger"], at + toe * 1.3), deep, MIDDLE - 0.28), (max(at - toe * UNIT["finger"], at + toe * 1.3), UNIT["top"] - 0.65, MIDDLE + 0.28)))
+		if plug:
+			at = UNIT["hook"] - side * (7 + plug)
+			pieces.append(canted(side, (at - 1.0, PLUG - 2.0, MIDDLE - 1.0 + aside), (at + 1.0, PLUG, MIDDLE + 1.0 + aside)))
 		seat = UNIT["top"] + 0.15 - slack
 		pads = [canted(side, (v - 0.4, seat - 0.3, MIDDLE + a * REACH - 0.1), (v + 0.4, seat, MIDDLE + a * REACH + 0.1)) for v in (-9.6, 10.6) for a in (-1, 1)]
 		nodes[f"brace_{name}"] = [(put(v), f) for v, f in pads]
@@ -113,12 +117,12 @@ class CheckTest(unittest.TestCase):
 		self.folder = tempfile.TemporaryDirectory()
 		self.addCleanup(self.folder.cleanup)
 
-	def rows(self, **changes):
-		return check.measure("bru33", *rack(Path(self.folder.name), **changes))
+	def rows(self, kind="bru33", **changes):
+		return check.measure(kind, *rack(Path(self.folder.name), **changes))
 
-	def failing(self, **changes):
-		rows = self.rows(**changes)
-		self.assertEqual(check.unaccounted("bru33", rows), [])
+	def failing(self, kind="bru33", **changes):
+		rows = self.rows(kind, **changes)
+		self.assertEqual(check.unaccounted(kind, rows), [])
 		return {r["what"] for r in rows if check.failed(r)}
 
 	def test_a_true_rack_passes(self):
@@ -164,6 +168,34 @@ class CheckTest(unittest.TestCase):
 		# and no row is left that none of them fails, but the mirror's, below
 		self.assertEqual({r["what"] for r in self.rows()} - reached, {"the seats' places, a mirror of each other across"})
 
+	def test_a_smart_racks_plugs_stand_over_a_stores_connector(self):
+		aft, off = ({text.format(side) for side in ("left", "right")} for text in ("the {} plug aft of the aft hook", "the {} plug off the line of the hooks"))
+		self.assertEqual(self.failing("bru55", plug=17.0), set())
+		self.assertEqual(self.failing("bru55", plug=17.2), aft)
+		self.assertEqual(self.failing("bru55", plug=17.0, aside=0.2), off)
+		self.assertEqual(self.failing("bru55"), aft | off)   # none there measures nothing: a failure, not a pass
+		self.assertEqual({r["what"] for r in self.rows()} & (aft | off), set())
+
+	def test_a_rack_takes_its_bases_facts_under_its_own(self):
+		table = {"plain": {"cant": 5, "tail": {"arm": 1, "harness": 2}, "at": [3.4], "about": "a"},
+			"smart": {"base": "plain", "tail": {"harness": None, "plug": {"mouth": 6}}, "at": [3.4, -3.4]}, "next": {"base": "smart", "tail": {"plug": {"nut": 1}}}}
+		self.assertIs(check.merged(table, "plain"), table["plain"])
+		self.assertEqual(check.merged(table, "smart"), {"cant": 5, "tail": {"arm": 1, "plug": {"mouth": 6}}, "at": [3.4, -3.4], "about": "a"})
+		self.assertEqual(check.merged(table, "next")["tail"], {"arm": 1, "plug": {"mouth": 6, "nut": 1}})
+		self.assertEqual(table["plain"]["tail"], {"arm": 1, "harness": 2})
+		# and one leaving out what its base lacks says so: a name mistyped
+		with self.assertRaises(KeyError):
+			check.merged({"plain": {}, "smart": {"base": "plain", "flange": None}}, "smart")
+
+	def test_a_smart_rack_states_nothing_its_base_does(self):
+		# a number of the base's written out again would part from it unseen
+		def same(own, under, path):
+			if isinstance(own, dict) and isinstance(under, dict):
+				return [p for k in own if k in under and k != "uncertainty" for p in same(own[k], under[k], f"{path}.{k}")]
+			return [path] if own == under and not isinstance(own, str) else []
+		for table in (check.FACTS, check.FACTS["layout"]):
+			self.assertEqual(same(table["bru55"], table["bru33"], ""), [])
+
 	def test_seats_not_mirrored_fail(self):
 		model, points = rack(Path(self.folder.name))
 		document = json.loads(points.read_text())
@@ -184,7 +216,7 @@ class CheckTest(unittest.TestCase):
 			del check.FACTS["bru33"]["stroke"]
 
 	def test_every_exemption_names_a_fact(self):
-		self.assertEqual(set(check.EXEMPT) - set(CITED), set())
+		self.assertEqual({f"bru33.{name}" for name in check.EXEMPT} - set(check.sizes("bru33")), set())
 
 	def test_every_guess_is_in_the_ledger(self):
 		# any facts.json text saying it guesses is in check.GUESSES with what
@@ -217,7 +249,7 @@ class SharedTest(unittest.TestCase):
 	OWN = {
 		"build.py": {"atlas", "points", "main", "unwrap", "node", "lug", "exported"},
 		"paint.py": {"places", "colour", "paint", "floors"},
-		"check.py": {"measure"},
+		"check.py": {"measure", "unaccounted"},
 	}
 
 	def functions(self, path):

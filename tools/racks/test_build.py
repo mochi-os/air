@@ -2,7 +2,7 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# Builds the rack with Blender and tests what check.py does not: solids turned
+# Builds the racks with Blender and tests what check.py does not: solids turned
 # outward, its openings open, every piece held by another, one ejector unit
 # the other turned round, the paint where the model's own UVs show it, what
 # the materials hold, the same bytes from the same inputs, and what the bakes'
@@ -24,9 +24,15 @@ import model as verify  # noqa: E402
 import paint  # noqa: E402
 
 INCH = 0.0254
-KIND = "bru33"
+KIND, SMART = "bru33", "bru55"
 FACTS = json.loads((HERE / "facts.json").read_text())
-LAYOUT = {k: check.value(v) for k, v in FACTS["layout"][KIND].items()}
+
+
+def layout(kind):
+	return {k: check.value(v) for k, v in paint.kind(FACTS["layout"], kind).items()}
+
+
+LAYOUT = layout(KIND)   # and the smart rack's, but for what it adds
 UNIT = {k: check.value(v) for k, v in LAYOUT["unit"].items()}
 CANT = math.radians(check.value(FACTS[KIND]["cant"]))
 FEET = [UNIT["hook"] - UNIT["feet"], UNIT["hook"] + UNIT["feet"]]
@@ -34,7 +40,7 @@ CENTRE = np.array([-0.5, 0.0, (UNIT["corner"][1] - max(d for _, d in UNIT["plate
 BUILT = {}
 
 
-def build(name, *options, change=None, edit=None):
+def build(name, *options, change=None, edit=None, kind=KIND):
 	# One build, from its own copy of the tools: `change` alters its facts,
 	# `edit` (old, new) its build.py. Its model, points file and log
 	root = Path(BUILT["folder"].name) / name
@@ -44,7 +50,7 @@ def build(name, *options, change=None, edit=None):
 	tools = root / "tools" / "racks"
 	if change:
 		facts = copy.deepcopy(FACTS)
-		change(facts["layout"][KIND])
+		change(facts["layout"][kind])
 		(tools / "facts.json").write_text(json.dumps(facts))
 	if edit:
 		source = (tools / "build.py").read_text()
@@ -53,19 +59,19 @@ def build(name, *options, change=None, edit=None):
 		(tools / "build.py").write_text(source.replace(*edit))
 	glb, points = root / "m.glb", root / "m.json"
 	run = subprocess.run(["blender", "-b", "--factory-startup", "--python-use-system-env", "--python-exit-code", "1", "-t", "3", "-P", str(tools / "build.py"), "--",
-		KIND, str(glb), str(points), *options], capture_output=True, text=True)
+		kind, str(glb), str(points), *options], capture_output=True, text=True)
 	if run.returncode or "Traceback" in run.stdout + run.stderr:
 		raise RuntimeError(f"{name}: exit {run.returncode}\n" + run.stdout[-3000:] + run.stderr[-3000:])
 	return glb, points, run.stdout
 
 
 def setUpModule():
-	# the rack as it ships, painted, and again to compare; and with every part
-	# a closed solid (a draft that keeps the faces no view can see)
+	# each rack as it ships, painted, the first again to compare; and with every
+	# part a closed solid (a draft that keeps the faces no view can see)
 	BUILT["folder"] = tempfile.TemporaryDirectory()
-	BUILT["bakes"] = Path(BUILT["folder"].name) / "bakes.npz"
+	BUILT["bakes"] = {kind: Path(BUILT["folder"].name) / f"bakes-{kind}.npz" for kind in (KIND, SMART)}
 	with ThreadPoolExecutor(2) as pool:
-		jobs = {how: pool.submit(build, how, *options) for how, options in {"painted": ("--bakes", str(BUILT["bakes"])), "again": (), "whole": ("--draft", "--whole")}.items()}
+		jobs = {(kind, how): pool.submit(build, f"{how}-{kind}", *options, kind=kind) for kind in (KIND, SMART) for how, options in {"painted": ("--bakes", str(BUILT["bakes"][kind])), "again": (), "whole": ("--draft", "--whole")}.items() if (kind, how) != (SMART, "again")}
 		BUILT.update({how: job.result() for how, job in jobs.items()})
 
 
@@ -118,9 +124,11 @@ def solids(triangles):
 
 
 class Shape(unittest.TestCase):
+	kind = KIND
+
 	@classmethod
 	def setUpClass(cls):
-		glb, points, _ = BUILT["whole"]
+		glb, points, _ = BUILT[cls.kind, "whole"]
 		cls.document = json.loads(points.read_text())
 		cls.model = verify.Model(glb)
 		cls.body = cls.model.parts(verify.pose(cls.document["joints"], {}))["body"]
@@ -130,11 +138,11 @@ class Shape(unittest.TestCase):
 
 	def test_the_checker_passes_it(self):
 		for how in ("whole", "painted"):
-			rows = check.measure(KIND, *BUILT[how][:2])
+			rows = check.measure(self.kind, *BUILT[self.kind, how][:2])
 			if how == "whole":   # the faces it alone keeps, which nobody sees, lie on others
 				rows = [r for r in rows if r["fact"] != "layers"]
 			self.assertEqual([r for r in rows if check.failed(r)], [], how)
-			self.assertEqual(check.unaccounted(KIND, rows), [])
+			self.assertEqual(check.unaccounted(self.kind, rows), [])
 			self.assertEqual(sum(r["fact"].endswith(".atlas") for r in rows), 2 if how == "painted" else 0)
 
 	def test_its_parts_are_solid_and_turned_outward(self):
@@ -233,10 +241,58 @@ class Shape(unittest.TestCase):
 					self.assertGreaterEqual(self.solid(on(side, v, foot - rise - 0.02, -UNIT["middle"])), 1, (name, v, drive))
 
 
+class SmartShape(Shape):
+	# The BRU-55, by all of the same and what it adds
+	kind = SMART
+
+	def test_its_plugs_stand_open_over_a_hung_bombs_connector(self):
+		# the GBU-38's own facts: its lugs' line at the seat, its connector aft of
+		# its middle, how wide it is and how high its top stands
+		facts = json.loads((HERE.parent / "bombs" / "facts.json").read_text())
+		tail, case = facts["layout"]["gbu38"]["fin"]["value"]["tail"]["connector"], facts["gbu38"]
+		reach = check.value(FACTS[SMART]["connector"]) + check.value(FACTS[KIND]["hooks"]["spacing"]) / 2
+		self.assertAlmostEqual(reach, check.value(case["connector"]) + 7, 2)
+		top = UNIT["top"] + 5.375 - tail["top"]   # its connector's top, down from the plate's
+		for side, name in ((1, "port"), (-1, "starboard")):
+			v = UNIT["hook"] + side * reach
+			spot = lambda out, d, turn: on(side, v + out * math.cos(turn), d, -UNIT["middle"] + out * math.sin(turn))   # noqa: E731
+			for turn in np.linspace(0, 2 * math.pi, 9)[:-1]:
+				self.assertEqual(self.solid(spot(tail["radius"], top + 0.01, turn)), 0, f"the {name} plug lies in the connector's edge")
+				self.assertGreaterEqual(self.solid(spot(tail["radius"] + 0.1, top + 0.05, turn)), 1, f"the {name} plug's nut is not round it")
+			self.assertGreaterEqual(self.solid(spot(0, top - 0.6, 0)), 1, f"the {name} plug's body is not over it")
+
+	def test_a_cable_that_turns_too_tightly_is_refused(self):
+		def tight(layout):
+			run = check.value(layout["tail"]["cable"])["run"]
+			run[-4:-1] = [[-24.15, 10.55, -3.2, 0.48], [-24.0, 10.92, -3.45, 0.52], [-24.0, 11.02, -3.95, 0.54]]
+
+		with self.assertRaisesRegex(RuntimeError, "a cable folds on itself"):
+			build("tight", "--draft", change=tight, kind=SMART)
+
+	def test_it_carries_a_conduit_each_side_and_the_plain_rack_one(self):
+		plain = verify.Model(BUILT[KIND, "whole"][0]).parts(verify.pose(self.document["joints"], {}))["body"]
+		conduit = layout(SMART)["conduit"]
+		self.assertEqual(sorted(conduit["at"]), [-conduit["at"][0], conduit["at"][0]])
+		for y in conduit["at"]:
+			under = at(1.0, y, LAYOUT["belly"] - conduit["tall"] / 2)
+			self.assertEqual(self.solid(under), 1, y)
+			self.assertEqual(round(float(angles(plain, under).sum())), 1 if y > 0 else 0, y)
+
+	def test_what_it_adds_is_the_same_on_both_sides(self):
+		# aft of the units, mirrored
+		corners = np.unique(np.round(self.body.reshape(-1, 3), 6), axis=0) / INCH
+		port, starboard = (corners[(corners[:, 0] < -19.5) & (corners[:, 2] * way > 7)] * (1, 1, way) for way in (-1, 1))
+		self.assertGreater(len(port), 800)
+		self.assertEqual(len(port), len(starboard))
+		self.assertLess(max(np.abs(starboard - q).max(1).min() for q in port[::5]), 0.12)   # a round part's corners start elsewhere on each
+
+
 class Painted(unittest.TestCase):
+	kind = KIND
+
 	@classmethod
 	def setUpClass(cls):
-		glb = BUILT["painted"][0]
+		glb = BUILT[cls.kind, "painted"][0]
 		raw = glb.read_bytes()
 		length = struct.unpack("<I", raw[12:16])[0]
 		cls.document, binary = json.loads(raw[20 : 20 + length]), raw[28 + length :]
@@ -342,7 +398,7 @@ class Painted(unittest.TestCase):
 		# texel by texel, by the bakes the painter worked from; and the colour is
 		# as light where the shade is deep as in the open
 		judged, images = set(), self.images
-		kept, lay = np.load(BUILT["bakes"]), LAYOUT
+		kept, lay = np.load(BUILT["bakes"][self.kind]), layout(self.kind)
 		finish, shade = np.rint(kept["finish"][::-1]).astype(int), kept["shade"][::-1]   # rows from the top, as the images' are
 		surface, colour = np.asarray(images["surface"], float) / 255, paint.linear(np.asarray(images["paint"], float)).sum(-1)
 		for number, name in enumerate(paint.finishes(lay), 1):
@@ -359,16 +415,31 @@ class Painted(unittest.TestCase):
 	def test_every_texel_is_its_own_parts(self):
 		# where a part's faces lie in the atlas, and in the margin round them,
 		# the bakes are of that part and no other
-		part = np.load(BUILT["bakes"])["part"][::-1]   # rows from the top, as the model's UVs count them
-		model = verify.Model(BUILT["painted"][0])
+		part = np.load(BUILT["bakes"][self.kind])["part"][::-1]   # rows from the top, as the model's UVs count them
+		model = verify.Model(BUILT[self.kind, "painted"][0])
 		nodes = [(n["name"], np.concatenate(model.uvs[n["mesh"]])) for n in model.nodes if n["mesh"] is not None]
 		owners = np.repeat([paint.PARTS[name] for name, _ in nodes], [len(uvs) for _, uvs in nodes])
 		held, _ = check.reached(np.concatenate([uvs for _, uvs in nodes]) * len(part), owners, len(part))
 		self.assertEqual(set(np.unique(held[held > 0])), set(paint.PARTS.values()))
 		self.assertLess(float((part != held)[held > 0].mean()), 0.0005)
 
+
+class SmartPainted(Painted):
+	kind = SMART
+
+	def test_its_connectors_wear_their_own_finishes(self):
+		lay = layout(SMART)
+		finishes, unit = lay["finishes"], {k: check.value(v) for k, v in lay["unit"].items()}
+		(v, d), half = unit["socket"]["at"], unit["socket"]["flange"] / 2
+		for side in (1, -1):
+			self.close(self.plate(side, -side * (v + 0.4), d + 0.3), finishes["olive"], f"side {side}'s round cap")
+			self.close(self.plate(side, -side * (v - 0.4), d - 0.3), finishes["olive"], f"side {side}'s round cap")
+			self.close(self.plate(side, -side * (v + 1.35), d), finishes["paint"], f"side {side}'s plate beside its flange")
+
+
+class Repeated(unittest.TestCase):
 	def test_the_same_inputs_build_the_same_bytes(self):
-		for a, b in zip(BUILT["painted"][:2], BUILT["again"][:2]):
+		for a, b in zip(BUILT[KIND, "painted"][:2], BUILT[KIND, "again"][:2]):
 			self.assertEqual(a.read_bytes(), b.read_bytes(), a.name)
 
 
