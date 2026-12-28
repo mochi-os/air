@@ -8,6 +8,8 @@
 # train axis, its foot at y = 0, then stood at its place in facts.json's
 # layout.mounts and turned to the way it rests. Sizes are read from the photos
 # named beside them. Heights are above the band, as ship.py's.
+import importlib.util
+import json
 import math
 import sys
 from pathlib import Path
@@ -16,7 +18,7 @@ import numpy as np
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from sheets import cut  # noqa: E402
-from shape import Face, Mesh, UP, between, box, dome, inset, lathe, loft, plate, prism, rectangle, rounded, split, sweep, tube, turn, unit
+from shape import Face, Mesh, UP, between, box, dome, inset, lathe, loft, pierced, plate, prism, rectangle, rounded, split, sweep, tube, turn, unit
 import ship
 from ship import FACTS, L
 
@@ -117,48 +119,68 @@ def gun():
 
 # --- the close-in gun --------------------------------------------------------
 
+def drawn(piece, paint):
+	# One of the Ford's pieces (../ford/build.py shape()) as a mesh
+	kind = piece["kind"]
+	if kind == "solid":
+		rings = piece["rings"]
+		return loft(rings + rings[:1], paint, piece["smooth"], (False, False)).outward() if piece["closed"] else loft(rings, paint, piece["smooth"])
+	if kind == "turned":
+		if not piece.get("closed"):
+			return lathe(piece["centre"], piece["axis"], piece["profile"], piece["segments"], paint)
+		mesh = lathe(piece["centre"], piece["axis"], piece["profile"] + piece["profile"][:1], piece["segments"], paint)
+		for each in (mesh.faces, mesh.paints, mesh.smooth):
+			del each[-2:]   # a band has no ends to close
+		return mesh
+	if kind == "sweep":
+		return sweep(piece["path"], piece["radius"], piece["segments"], paint)
+	if kind == "cylinder":
+		return tube(piece["base"], piece["end"], piece["radius"], segments=piece["segments"], paint=paint)
+	if kind != "pierced":
+		raise ValueError(f"no such piece: {kind}")
+	# a flat plate cut through, centred on its plane: a hole is its corners, or [x, y, radius]
+	o, u, v = (np.array(w, float) for w in piece["face"])
+	outline, half = piece["points"], np.cross(u, v) * piece["thickness"] / 2
+	loops = [[(h[0] + h[2] * math.cos(k * math.pi / 6), h[1] + h[2] * math.sin(k * math.pi / 6)) for k in range(12)] if isinstance(h[0], (int, float)) else h for h in piece["holes"]]
+	flat, triangles = pierced(outline, loops)
+	n, walls, first = len(flat), [], 0
+	for m in map(len, [outline, *loops]):
+		walls += [(first + i, first + (i + 1) % m, n + first + (i + 1) % m, n + first + i) for i in range(m)]
+		first += m
+	return Mesh().add([o + u * x + v * y + side for side in (-half, half) for x, y in flat], [q[::-1] for q in triangles] + [tuple(n + i for i in q) for q in triangles] + walls, paint).outward()
+
+
 def cannon():
-	# hii-6bac3543df in profile, dvids9982203 its front, hii-62d82fd1b5 its side
-	t = (-0.10, 1.33, 0.0)
-	fixed = lathe((0, -0.05, 0), UP, [(0, 0.86), (0.13, 0.86), (0.13, 0.78), (0.17, 0.78)], 36)
-	train = lathe((0, 0.12, 0), UP, [(0, 0.80), (0.06, 0.80)], 36)   # low enough for the magazine to swing over it
-	arm = [(-0.72, 0.17), (0.70, 0.17), (0.46, 1.56), (-0.40, 1.56)]
-	half = loft([[(x, y, 0.56) for x, y in arm], [(x, y, 0.90) for x, y in arm]])
-	leaf = [(-0.60, 0.34), (0.10, 0.34), (0.02, 1.44), (-0.36, 1.44)]
-	half += loft([[(x, y, 0.89) for x, y in leaf], [(x, y, 0.97) for x, y in inset(leaf, 0.05)]])
-	for k in range(6):   # the steps up its front edge
-		y = 0.40 + 0.19 * k
-		half += between((0.665 - 0.18 * (y - 0.22) + 0.0, y, 0.64), (0.745 - 0.18 * (y - 0.22), y + 0.035, 0.84), "steel")
-	half += tube((t[0], t[1], 0.50), (t[0], t[1], 0.58), 0.17, paint="steel")
-	train += half.both()
-	train += between((-0.86, 0.17, -0.50), (-0.50, 0.84, 0.50))   # the radome lies back over it as the gun points up
-	# the search radar's drum and the tracking radar's round one above, one cover over both
-	e = lathe((t[0], 0, 0), UP, [(1.46, 0.40), (1.50, 0.48), (2.93, 0.48), (3.10, 0.462), (3.23, 0.405), (3.32, 0.30), (3.37, 0.15), (3.385, 0)], 36, ["grey"] + ["radome"] * 7)
-	e += lathe((t[0], 0, 0), UP, [(2.60, 0.49), (2.635, 0.49)], 36, "grey")
-	for a in (80, 118, 242, 280):
-		w = np.array([math.cos(math.radians(a)), 0, math.sin(math.radians(a))])
-		f = Face(np.array([t[0], 1.62, 0]) + w * 0.462, w)
-		e += f.slab(rectangle(-0.13, 0, 0.13, 0.86, 0.03), 0.03, 0.03, "radome", "grey")
-	e += between((t[0] - 0.42, 1.18, -0.44), (t[0] + 0.42, 1.48, 0.44))
-	# the magazine under the barrels
-	e += lathe((t[0] - 0.30, 0.63, 0), (1, 0, 0), [(0, 0.30), (0.04, 0.34), (1.24, 0.34), (1.28, 0.30)], 32, ["steel", "grey", "steel"])
-	e += lathe((t[0] + 0.96, 0.63, 0), (1, 0, 0), [(0, 0.21), (0.10, 0.18)], 24, "steel")
-	e += between((t[0] - 0.10, 0.95, -0.24), (t[0] + 0.78, 1.03, 0.24), "steel")
-	# six barrels, their clamps, and the frame that steadies them
-	reach, drop = 2.17, 0.20
-	for k in range(6):
-		a = math.radians(60 * k + 30)
-		e += tube((t[0] + 0.55, t[1] - drop + 0.052 * math.sin(a), 0.052 * math.cos(a)), (t[0] + reach, t[1] - drop + 0.052 * math.sin(a), 0.052 * math.cos(a)), 0.021, segments=8, paint="steel", ends=("steel", "dark"))
-	for x0, x1, r in ((0.30, 0.75, 0.13), (1.25, 1.32, 0.088), (1.98, 2.10, 0.092)):
-		e += lathe((t[0], t[1] - drop, 0), (1, 0, 0), [(x0, r), (x1, r)], 20, "steel")
-	for z in (-0.20, 0.20):
-		e += tube((t[0] + 0.40, t[1] - drop + 0.16, z), (t[0] + 1.30, t[1] - drop + 0.02, z * 0.4), 0.022, segments=6, paint="steel")
-		e += tube((t[0] + 0.75, t[1] - drop - 0.22, z), (t[0] + 1.30, t[1] - drop - 0.02, z * 0.4), 0.022, segments=6, paint="steel")
-	# the camera on its left
-	for y, r, k in ((2.31, 0.145, "white"), (1.90, 0.115, "grey")):
-		e += lathe((t[0] - 0.10, y, -0.70), (1, 0, 0), [(0, r * 0.9), (0.04, r), (0.52, r), (0.52, r * 0.72), (0.47, r * 0.72), (0.47, 0)], 20, [k, k, "dark", "dark", "dark"])
-	e += between((t[0] - 0.02, 1.72, -0.62), (t[0] + 0.22, 2.42, -0.44))
-	return {"fixed": fixed, "train": train, "elevation": e, "trunnion": t, "muzzles": [(t[0] + reach, t[1] - drop, 0)]}
+	# The Mk 15 1B as measured for the Ford's in a close view (../ford/arms.py phalanx()), whose foot, arms, barrels and top all stand where
+	# hii-6bac3543df, hii-62d82fd1b5 and dvids9982203 show hers. In her paints: the drum with its radome paler than the mount
+	folder, held = Path(__file__).resolve().parent.parent / "ford", sys.modules.pop("mast", None)
+	sys.path.insert(0, str(folder))
+	try:
+		spec = importlib.util.spec_from_file_location("ford_arms", folder / "arms.py")
+		module = importlib.util.module_from_spec(spec)
+		spec.loader.exec_module(module)
+	finally:
+		sys.path.remove(str(folder))
+		sys.modules.pop("mast", None)
+		if held:
+			sys.modules["mast"] = held
+	size = json.loads((folder / "facts.json").read_text())["layout"]["weapons"]["kinds"]["phalanx"]
+	made, out = module.phalanx(size), {}
+	for part in ("fixed", "train", "elevation"):
+		out[part] = Mesh()
+		for piece in made[part]:
+			if piece["paint"] == "brown":
+				continue   # the Ford's worn corners
+			mesh = drawn(piece, "grey")
+			low, high = np.min(mesh.points, axis=0), np.max(mesh.points, axis=0)
+			paint = {"chock": "grey", "room": "dark", "blue": "panel"}.get(piece["paint"], piece["paint"])
+			if part == "elevation" and paint == "grey" and low[1] > size["flanges"][0] - 0.03 and low[2] > -0.6:
+				paint = "radome"   # the drum and what is on it
+			if paint == "dark" and low[0] > 0.9 and max(abs(low[2]), high[2]) < 0.12:
+				paint = "steel"   # the barrels and their sleeve
+			mesh.paints = [paint] * len(mesh.paints)
+			out[part] += mesh
+	return {**out, "trunnion": made["trunnion"], "muzzles": made["muzzles"]}
 
 
 # --- the 25 mm machine guns ---------------------------------------------------

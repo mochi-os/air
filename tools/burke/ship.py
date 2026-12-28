@@ -240,7 +240,7 @@ def section(x):
 	if x > AHEAD:
 		return upper
 	keel = floor(x)
-	boot = max(H["boot"], keel * 0.55)
+	boot = max(H["boot"], keel * 0.66)   # her band rises where she runs out: 0.92 m deep on the transom (seaforces017)
 	lower = [(boot * k / 2, max(0.05, under(x, boot * k / 2))) for k in (1, 2)]
 	for i in range(1, ROWS - 1):
 		t = 1 - (1 - i / (ROWS - 2)) ** 1.3
@@ -415,69 +415,8 @@ def hull():
 	mesh.add(points, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(len(keel) - 1) for j in range(m - 1)], paints, True)
 	last = rings[-1]
 	points = [q for p in last for q in (p, (p[0], p[1], -p[2]))]
-	paints = ["grey" if last[i][1] > 0.01 else "boot" if last[i][1] > H["boot"] else "antifouling" for i in range(len(last) - 1)]
+	paints = ["grey" if i < UPPER - 1 else "boot" if i < UPPER + 1 else "antifouling" for i in range(len(last) - 1)]
 	mesh += facing(Mesh().add(points, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(len(last) - 1)], paints), lambda c: (-1, 0, 0))
-	return mesh
-
-
-def appendages():
-	b, mesh, paint = L["below"], Mesh(), "antifouling"
-	half = Mesh()
-	(x0, y0), (x1, y1) = b["keels"]["root"]
-	loops = []
-	for i, x in enumerate(np.linspace(x0, x1, 18)):
-		y = y0 + (y1 - y0) * i / 17
-		z = under(x, y)
-		out = unit((0, -(under(x, y + 0.2) - under(x, y - 0.2)) / 0.4, 1))
-		reach = b["keels"]["depth"] * min(1, 0.15 + min(i, 17 - i) / 2.5)
-		root, tip = np.array([x, y, z]) - out * 0.15, np.array([x, y, z]) + out * reach
-		across = np.array([0, out[2], -out[1]])
-		loops.append([root + across * 0.08, tip + across * 0.02, tip - across * 0.02, root - across * 0.08])
-	half += loft(loops, paint)
-	s = b["shafts"]
-	start, end = np.array([*s["leaves"], s["z"]]), np.array([*s["screw"], s["z"]])
-	along = unit(end - start)
-	half += tube(start - along * 3, end + along * 0.2, s["radius"], segments=16, paint=paint)
-	for x in s["brackets"]:
-		p = start + along * ((x - start[0]) / along[0])
-		half += lathe(p - along * 0.8, along, [(0, 0.4), (0.15, 0.5), (1.45, 0.5), (1.6, 0.4)], 16, paint)
-		for lean in (-0.6, 0.25):
-			way = unit((0, 1, lean))
-			top = p + way * 0.3
-			while top[1] < 0 and (top[1] < KEEL(x) + 0.35 or abs(top[2]) > under(x, top[1]) - 0.15):
-				top = top + way * 0.1
-			ring = lambda c, w: [c + (a * w, 0, 0) + np.cross(way, (1, 0, 0)) * e * 0.09 for a, e in ((0.5, 0), (0.2, 1), (-0.3, 0.8), (-0.5, 0), (-0.3, -0.8), (0.2, -1))]
-			half += loft([ring(p, 0.8), ring(top, 1.0)], paint)
-	w = b["screws"]
-	hub = end + along * 0.2
-	half += lathe(hub, along, [(0, w["hub"] * 0.85), (0.3, w["hub"]), (1.0, w["hub"] * 0.9), (1.6, w["hub"] * 0.35), (1.7, 0)], 20, "bronze")
-	from shape import basis
-	u, v, _ = basis(along)
-	for i in range(w["blades"]):
-		angle, loops = 2 * math.pi * i / w["blades"], []
-		for t in np.linspace(0, 1, 9):
-			r = w["hub"] * 0.8 + (w["radius"] - w["hub"] * 0.8) * t
-			skew, pitch = angle + 0.55 * t * t, math.atan2(4.6 / (2 * math.pi), r)
-			chord = 1.9 * (0.62 + 0.9 * t - 1.35 * t ** 3) if t < 1 else 0.15
-			radial, tangent = u * math.cos(skew) + v * math.sin(skew), -u * math.sin(skew) + v * math.cos(skew)
-			way = tangent * math.cos(pitch) + along * math.sin(pitch)
-			normal = np.cross(radial, way)
-			c, thick = hub + along * 0.55 + radial * r, 0.1 * (1 - 0.85 * t)
-			loops.append([c + way * chord * a + normal * thick * e for a, e in ((0.5, 0), (0.2, 1), (-0.25, 0.8), (-0.5, 0), (-0.25, -0.5), (0.2, -0.6))])
-		half += loft(loops, "bronze", True)
-	r = b["rudders"]
-	foil = lambda y, chord, thick, lead: [(r["x"] + lead - chord * q, y, r["z"] + thick * h / 2) for q, h in ((0, 0), (0.05, 0.6), (0.25, 1), (0.6, 0.7), (1, 0.06), (0.6, -0.7), (0.25, -1), (0.05, -0.6))]
-	head = KEEL(r["x"]) - 0.35
-	half += loft([foil(r["foot"], r["chord"] * 0.75, r["thickness"] * 0.7, r["chord"] * 0.28), foil(head, r["chord"], r["thickness"], r["chord"] * 0.36)], paint, True)
-	half += tube((r["x"], head - 0.1, r["z"]), (r["x"], KEEL(r["x"]) + 0.8, r["z"]), 0.55, segments=16, paint=paint)
-	mesh += half
-	mesh += half.mirrored()
-	# the skeg on the centreline
-	xs, loops = np.linspace(-20, -46, 12), []
-	for i, x in enumerate(xs):
-		foot = KEEL(-12) - 0.02 + 1.9 * max(0, (i - 7) / 4) ** 2
-		loops.append([(x, foot, 0.12), (x, KEEL(x) + 0.3, 0.3), (x, KEEL(x) + 0.3, -0.3), (x, foot, -0.12)])
-	mesh += loft(loops, paint)
 	return mesh
 
 

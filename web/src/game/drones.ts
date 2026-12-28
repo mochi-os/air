@@ -86,8 +86,8 @@ function tour(kind: string, feet: number, incidence: number, start: number, corn
 // Where the carrier groups sail). The Ford's is where she sails when the flight
 // begins.
 export const MIDWAY = { x: 700, z: 2900 }
-export const WALES = { x: -41020, z: -38640 }
-export const FUJIAN = { x: -75900, z: -61380 }
+export const WALES = { x: -12020, z: -20830 }
+export const FUJIAN = { x: -56750, z: -45310 }
 
 // drones is all of them, with the Ford at a place. The land-based jets of
 // NATO and its partners hold about Midway, one to each quarter of the sky and

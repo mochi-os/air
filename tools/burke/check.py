@@ -22,7 +22,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "verify"), str(HERE.parent), str(HERE)]
 import model as verify  # noqa: E402
+import seams  # noqa: E402
 import shipcheck  # noqa: E402
+from shape import turn  # noqa: E402
 from shipcheck import compass, distance, struck  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
@@ -31,7 +33,9 @@ BAND = L["waterline"]["band"]
 SHEETS = ("hull", "house", "deck", "gear", "fittings", "marks")
 PLAIN = ("glass", "lights", "net", "rail")
 WORDS = ("bridge", "communications", "hangar", "machinery", "operations", "steering")
+FIXED = ("hull", "deck", "deckhouse", "stacks", "mast", "fittings")   # what never moves, as atlas.py has it: its plates meet each other
 SHELL = ("hull", "deck", "deckhouse", "stacks", "hangar_door_port", "hangar_door_starboard")   # what the regions fill
+SEAMS = 5   # sides another plate's corner may lie along with nothing closing the two: where one plate lies a hair over the next, no cut or filling can
 LAID = [m["name"] for m in L["mounts"]["list"] if m["kind"] != "torpedo"]
 def reach(triangles, axis, at, toward):
 	# How far triangles reach in a direction where a plane square to one axis cuts them
@@ -63,28 +67,29 @@ def check_dome(s):
 
 
 # Every moving part and the node it rides on, None for the ship herself
-JOINTS = {**{f"{m}_train": None for m in LAID}, **{f"{m}_elevation": f"{m}_train" for m in LAID}, **{f"radar_{r}_turn": None for r in ("horizon", "navigation")}, **{f"hangar_door_{side}": None for side in ("port", "starboard")}}
+JOINTS = {**{f"{m}_train": None for m in LAID}, **{f"{m}_elevation": f"{m}_train" for m in LAID}, **{f"radar_{r}_turn": None for r in ("horizon", "navigation")}, **{f"hangar_door_{side}": None for side in ("port", "starboard")},
+	**{f"propeller_{side}_turn": None for side in ("port", "starboard")}, **{f"rudder_{side}": None for side in ("port", "starboard")}}
 
 # What was guessed, by its text in facts.json: (how many times it says so, what and why)
 GUESSES = {
 	"about": (1, "says what the notes mean by a guess; none of its own"),
 	"markings.tees.method": (1, "the source's own word for how it was read; measured on her from above instead"),
 	"markings.circle.method": (1, "the same"),
-	"layout.below.source": (1, "her form under water, shafts and rudders, to a metre: drawings give the draught and the screws, a few photos of sisters in dock the rest"),
-	"layout.below.note": (1, "the sections' form, shafts, struts and rudders, set beside photos of sisters in dock"),
+	"layout.below.note": (2, "her sections amidships under water; the shafts' rake, the propellers' blades and hubs, which are wrapped in every photo, how fast they turn, and how far and how fast the rudders do"),
 	"layout.dome.note": (1, "the curve of the sonar dome's underside, and how her breadth closes over its tail: no photo looks up at it"),
 	"layout.hull.note": (1, "that the stem's narrow face is an arc lying on both plates: one photo's shading"),
 	"layout.mast.note": (1, "how deep the shoes under the mast's legs are: the photos fix only their width"),
 	"layout.after.note": (1, "the starboard wall behind the boats: hidden by them in every solved photo"),
 	"layout.fittings.note": (1, "small gear between places seen, and what lies inside vents and hoods: too few pixels, or dark"),
 	"layout.mounts.note": (1, "the illuminators' travel: no source gives it"),
+	"layout.decoys.note": (1, "which of the covered launchers is Nulka's: every photo of her shows them under canvas"),
 	"layout.cells.note": (1, "how far a launch cell's lid opens: no source gives it"),
 	"layout.travel.source": (1, "the machine guns' train and the illuminators' travel"),
 	"layout.travel.note": (1, "the same"),
 	"layout.regions.source": (1, "her arrangement below decks and the navigation radar's rate: nothing published"),
 	"layout.regions.note": (2, "the same"),
 	"layout.lights.source": (1, "the lights but the port one: no photo shows them"),
-	"layout.paint.ships.note": (1, "that the back of Lucas's gun house is plain: no photo shows it, and its sides are"),
+	"layout.paint.ships.note": (3, "that the backs of Lucas's and Jeremiah Denton's gun houses are plain, and that Jeremiah Denton's name is one line, light as Stevens' is: no photo shows them"),
 	"layout.paint.note": (2, "the finishes no photo shows beside a known one, and all wear: she is new"),
 }
 
@@ -170,6 +175,50 @@ def check_bow(s):
 	return shipcheck.check_bow(s, 48.5, -0.6, 67.05, (0.91 * full, 1.02 * full))
 
 
+def breadth(ring, x):
+	# How wide an outline is where a cut across her at x crosses it
+	z = sorted(z0 + (z1 - z0) * (x - x0) / (x1 - x0) for (x0, z0), (x1, z1) in zip(ring, ring[1:] + ring[:1]) if (x0 - x) * (x1 - x) < 0)
+	return sum(z[1::2]) - sum(z[::2])
+
+
+def check_filled(s):
+	# The damage regions hold as much under water as her plating there: the damage model fills each prism from the
+	# sea down, and takes her weight and what floods her from them
+	heights, rows = np.arange(-11.95, 0, 0.1), []
+	hull = s.parts["hull"][s.parts["hull"][..., 1].min(1) < 0]
+
+	def plated(x):   # the area of her section under water at x, m2
+		t = hull[(hull[..., 0].min(1) < x) & (hull[..., 0].max(1) > x)]
+		a, b = t.reshape(-1, 3), t[:, [1, 2, 0]].reshape(-1, 3)
+		on = ((a[:, 0] - x) * (b[:, 0] - x) < 0).reshape(-1, 3)
+		keep = on.sum(1) == 2
+		with np.errstate(divide="ignore", invalid="ignore"):
+			cut = (a + (b - a) * ((x - a[:, 0]) / (b[:, 0] - a[:, 0]))[:, None]).reshape(-1, 3, 3)[keep][on[keep]].reshape(-1, 2, 3)
+		total = 0.0
+		for y in heights:
+			p, q = cut[(cut[:, 0, 1] - y) * (cut[:, 1, 1] - y) < 0].transpose(1, 0, 2)
+			z = np.sort(p[:, 2] + (q[:, 2] - p[:, 2]) * (y - p[:, 1]) / (q[:, 1] - p[:, 1]))
+			total += (float((z[1::2] - z[::2]).sum()) if len(z) % 2 == 0 else float(np.ptp(z))) * 0.1
+		return total
+
+	def held(prisms, x):   # and of what the regions put there
+		return sum(breadth(p["outline"], x) * max(0.0, min(p["top"], 0) - max(p["bottom"], -12)) for p in prisms)
+
+	stations = lambda low, high: np.arange(low + 0.513, high, 1.0)   # clear of the outlines' own corners, on whole half metres
+	every = []
+	for r in s.points["regions"]:
+		under = [p for p in r["prisms"] if p["bottom"] < 0]
+		if not under:
+			continue
+		every += under
+		ends = [q[0] for p in under for q in p["outline"]]
+		mine, hers = (sum(f(x) for x in stations(min(ends), max(ends))) for f in (lambda x: held(under, x), plated))
+		rows.append((f"{r['name']}: holds as much under water as her plating there", abs(mine / max(hers, 1e-9) - 1) < 0.03, f"{mine:.0f} m3 against {hers:.0f}, {100 * (mine / max(hers, 1e-9) - 1):+.1f}%"))
+	mine, hers = (sum(f(x) for x in stations(float(hull[..., 0].min()), float(hull[..., 0].max()))) for f in (lambda x: held(every, x), plated))
+	rows.append(("all her regions hold as much under water as the whole of her", abs(mine / max(hers, 1e-9) - 1) < 0.03, f"{mine:.0f} m3 against {hers:.0f}, {100 * (mine / max(hers, 1e-9) - 1):+.1f}%"))
+	return rows
+
+
 def check_sizes(s):
 	rows, hull, metres = [], s.parts["hull"], {"ft": 0.3048, "in": 0.0254, "m": 1.0}
 
@@ -210,6 +259,53 @@ def check_sizes(s):
 	for a in s.points["arrays"]:
 		size(f"{a['name']}: its height", a["height"], high, 0.2)
 		size(f"{a['name']}: its breadth", a["width"], wide, 0.2)
+	return rows
+
+
+def check_below(s):
+	# What the photos of her stern ashore show under water, read off the built triangles, and what moves there: her
+	# propellers drive her ahead, her rudders turn the way their drives say, and each hangs close under its stub
+	rows, B, hull = [], L["below"], s.parts["hull"]
+	M, joints, screws, up = B["marks"], s.points["joints"], s.points["hull"]["screws"], np.array([0, BAND, 0])
+	miss = distance([(x, y + BAND, z * side) for x, y, z in M["skin"] for side in (1, -1)], hull)
+	rows.append(("her plating aft, where the photos of her stern put it", miss.max() < M["slack"], f"half within {np.median(miss):.2f} m, the worst {miss.max():.2f}"))
+	tip, (x, y, half) = hull[(hull[..., 0].max(1) < -76.6) & (hull[..., 1].max(1) < BAND - 0.7) & (np.abs(hull[..., 2]).max(1) <= M["flap"][2] + 0.01)].reshape(-1, 3), M["flap"]
+	off = max(abs(tip[:, 0].min() - x), abs(tip[tip[:, 0] < tip[:, 0].min() + 0.06, 1].mean() - BAND - y), abs(np.abs(tip[:, 2]).max() - half)) if len(tip) else 9.0
+	rows.append(("her stern flap, where they put it", off < 0.1, f"{off:.2f} m off"))
+	for side, hand in (("port", -1), ("starboard", 1)):
+		name = f"propeller_{side}_turn"
+		j, hinge, t = joints[name], s.place[name], s.parts[name]
+		going = np.array(j["axis"], float) * np.sign(j["keys"][-1][1])
+		middle = t.mean(1) - hinge
+		face = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) / 2
+		off = middle - np.outer(middle @ j["axis"], j["axis"])
+		blades = np.linalg.norm(off, axis=1) > B["screws"]["hub"] * 1.2
+		size = np.maximum(np.linalg.norm(face, axis=1), 1e-12)
+		# each face pushes the water it moves into along itself, and draws after it what it leaves
+		push = (face * np.cross(going, middle)).sum(1) * -face[:, 0] / size
+		share = push[blades].sum() / max(np.abs(push[blades]).sum(), 1e-9)
+		rows.append((f"{name}: going ahead, its blades drive the water aft", blades.sum() > 100 and share > 0.8, f"{share:.2f} of it, over {int(blades.sum())} faces"))
+		rows.append((f"{name}: its blades go outward over the top", going[0] * hand > 0.99, f"{going.round(3).tolist()}"))
+		rows.append((f"{name}: a rate, whose sign says nothing", j.get("rate", 0) > 0, f"{j.get('rate')} turns a minute"))
+		corner = t.reshape(-1, 3) - hinge
+		wide = 2 * np.linalg.norm(corner - np.outer(corner @ j["axis"], j["axis"]), axis=1).max()
+		gap = max(abs(wide - screws["diameter"]), abs(hinge[2] - screws["lateral"][hand > 0]))
+		rows.append((f"{name}: as wide and as far out as the points file's screws", gap < 0.02, f"{gap * 1000:.0f} mm off"))
+		gap = float(np.linalg.norm(hinge - up - np.array(M["screw"]) * (1, 1, hand)))
+		rows.append((f"{name}: where the photos put it", gap < 0.1, f"{gap:.2f} m off"))
+		name = f"rudder_{side}"
+		j, hinge, p = joints[name], s.place[name], s.parts[name].reshape(-1, 3)
+		tail = p[p[:, 0] < p[:, 0].min() + 0.5]
+		went = float((((tail - hinge) @ turn(j["axis"], math.degrees(j["keys"][-1][1])).T + hinge - tail)[:, 2]).mean() * -1)
+		rows.append((f"{name}: turned the way its drive says, its tail goes to port", went > 0.3, f"{went:.2f} m"))
+		rows.append((f"{name}: a pace", j.get("pace", 0) > 0, f"{j.get('pace')} degrees a second"))
+		foot, head = p[p[:, 1] < p[:, 1].min() + 0.1], p[np.abs(p[:, 1] - hinge[1] + 0.05) < 0.02]
+		(y, a, b), (c, d) = M["rudder"]["foot"], M["rudder"]["head"]
+		off = max(abs(p[:, 1].min() - BAND - y), abs(foot[:, 0].max() - a), abs(foot[:, 0].min() - b), abs(head[:, 0].max() - c), abs(head[:, 0].min() - d)) if len(head) else 9.0
+		rows.append((f"{name}: its corners where the photos put them", off < 0.12, f"{off:.2f} m off"))
+		# her stub's foot stands over the whole of its head, a slit apart
+		gap = distance(head[:: max(1, len(head) // 24)], hull) if len(head) else np.array([9.0])
+		rows.append((f"{name}: hangs close under its stub, and clear of it", 0.02 < gap.min() and gap.max() < 0.08, f"{gap.min() * 1000:.0f} to {gap.max() * 1000:.0f} mm"))
 	return rows
 
 
@@ -312,6 +408,13 @@ def check_marks(s):
 			t = t[(t[..., 2].mean(1) > 0) == side]
 		found = lies(u[ink], v[ink] + paint.BAND, t[..., axes])
 		rows.append((f"{what}: whole on the marks sheet", len(found) > 100 and found.all(), f"{int(found.sum())} of {len(found)} points of it"))
+
+	def drawn(what, marks, ink, place, normal):
+		# and the painter lays it there whole: with her marks and without, no point of it is the same
+		place, one = np.array(place).T[ink], np.ones(int(ink.sum()))
+		coat = lambda ship: paint.paint(place, np.tile(np.array(normal, float), (len(place), 1)), np.zeros(len(place), int), ["grey"], np.zeros(len(place), int), ["hull"], one, one * 0.002, ship)[0]
+		changed = np.abs(coat(marks) - coat(None)).max(1) > 0.01
+		rows.append((f"{what}: painted whole", len(changed) > 100 and changed.all(), f"{int(changed.sum())} of {len(changed)} points of it"))
 	for ship, marks in paint.SHIPS.items():
 		if ship == "note":
 			continue
@@ -320,10 +423,12 @@ def check_marks(s):
 				u, v = grid((58, 72), (3, 10), 0.04)
 				ink = paint.number(u, v, side, marks["number"])[1] < 0
 				whole(f"{ship}: her bow number to {hand}", u, v, ink, "hull", [0, 1], side)
+				drawn(f"{ship}: her bow number to {hand}", marks, ink, (u, v + paint.BAND, np.full(len(u), 5.0 if side else -5.0)), (0, 0, 1 if side else -1))
 				rows.append((f"{ship}: her bow number to {hand} inside its place", paint.within("number", u, v)[ink].all(), f"{u[ink].min():.2f} to {u[ink].max():.2f} along, {v[ink].min():.2f} to {v[ink].max():.2f} up"))
 				u, v = grid((-79, -72), (1, 5), 0.02)
 				ink = paint.quarter(u, v, side, marks["number"]) < 0
 				whole(f"{ship}: her quarter's number to {hand}", u, v, ink, "hull", [0, 1], side)
+				drawn(f"{ship}: her quarter's number to {hand}", marks, ink, (u, v + paint.BAND, np.full(len(u), 8.0 if side else -8.0)), (0, 0, 1 if side else -1))
 				rows.append((f"{ship}: her quarter's number to {hand} inside its place", paint.within("quarter", u, v)[ink].all(), f"{u[ink].min():.2f} to {u[ink].max():.2f} along, {v[ink].min():.2f} to {v[ink].max():.2f} up"))
 			if "badge" in marks:
 				x, y, a, b = L["fittings"]["badge"]
@@ -335,6 +440,7 @@ def check_marks(s):
 			n = {**paint.P["name"], **marks["name"]}
 			ink = paint.union(*(paint.lettered(u, v, paint.LETTERS[c], left, n["foot"], n["wide"], n["high"], n["stroke"]) for c, left in zip(n["text"].replace(" ", ""), n["left"]))) < 0
 			whole(f"{ship}: her name", u, v, ink, "hull", [2, 1])
+			drawn(f"{ship}: her name", marks, ink, (np.full(len(u), -78.0), v + paint.BAND, u), (-1, 0, 0))
 			(z0, z1), (y0, y1) = paint.P["marked"]["name"][2], paint.P["marked"]["name"][1]
 			rows.append((f"{ship}: her name inside its place", ((u[ink] > z0) & (u[ink] < z1) & (v[ink] > y0) & (v[ink] < y1)).all(), f"{u[ink].min():.2f} to {u[ink].max():.2f} across"))
 	return rows
@@ -344,8 +450,44 @@ def check_bleed(s):
 	return shipcheck.check_bleed(s, s.pictures, BLED)
 
 
-CHECKS = {**shipcheck.CHECKS, "muzzles": lambda s: shipcheck.check_muzzles(aimed(s)), "clear": lambda s: shipcheck.check_clear(aimed(s)), "nodes": lambda s: shipcheck.check_nodes(aimed(s)), "regions": lambda s: shipcheck.check_regions(bare(s)), "arrays": lambda s: shipcheck.check_arrays(covers(s)),
-	"sizes": check_sizes, "landmarks": check_landmarks, "dome": check_dome, "bow": check_bow, "gear": check_gear, "marks": check_marks, "bleed": check_bleed}
+def apart(points, prism):
+	# Metres from each point to a prism, nought inside it
+	a, q = np.array(prism["outline"], float), points[:, (0, 2)]
+	near = np.full(len(q), np.inf)
+	for start, end in zip(a, np.roll(a, -1, 0)):
+		run = end - start
+		along = np.clip((q - start) @ run / max(run @ run, 1e-12), 0, 1)
+		near = np.minimum(near, np.hypot(*(q - start - along[:, None] * run).T))
+	return np.hypot(np.where(shipcheck.within(a, q), 0, near), np.maximum(0, np.maximum(prism["bottom"] - points[:, 1], points[:, 1] - prism["top"])))
+
+
+def check_regions(s):
+	# And none of her plating above water stands out past them: a slab is outlined at its middle height, and where her side
+	# flares through it the rest lay in no region, never struck and never burnt. The last of her stem is too thin to outline
+	rows, shell = shipcheck.check_regions(bare(s)), np.concatenate([s.parts[n].reshape(-1, 3) for n in s.shell])
+	skin = np.unique(shell[shell[:, 1] > 0].round(2), axis=0)
+	out = np.full(len(skin), np.inf)
+	for prism in (p for r in s.points["regions"] for p in r["prisms"]):
+		out = np.minimum(out, apart(skin, prism))
+	rows.append(("none of her plating above water stands out past them", len(skin) > 3000 and out.max() < 0.8, f"{out.max():.2f} m at {skin[out.argmax()].tolist()}, {int((out > 0.6).sum())} of {len(skin)} corners past 0.6"))
+	# and each mount and launcher has one to itself: a hit straight on one that shared the forward engine room's left it working
+	armed = {t["name"] for key in ("mounts", "directors", "launchers") for t in s.points[key]}
+	shared = sorted(armed - {r["holds"][0] for r in s.points["regions"] if len(r["holds"]) == 1})
+	rows.append(("each mount and launcher has a region to itself", len(armed) > 8 and not shared, f"{shared}"))
+	return rows
+
+
+def check_seams(s):
+	# No plate's corner lies part way along another's edge: what is behind shows there as a row of single dark points
+	names = sorted(s.parts, key=lambda n: n not in FIXED)
+	places = np.concatenate([s.parts[n] for n in names]).astype(float)
+	group = np.repeat([0 if n in FIXED else i for i, n in enumerate(names)], [len(s.parts[n]) for n in names])
+	left = seams.gaps(places, group)
+	return [("plates meet corner to corner", len(places) > 100000 and len(left) <= SEAMS, f"{len(left)} sides of {len(places)} triangles left open by another's corner, {SEAMS} let through: {[places[t, k].round(2).tolist() for t, k in left][:6]}")]
+
+
+CHECKS = {**shipcheck.CHECKS, "muzzles": lambda s: shipcheck.check_muzzles(aimed(s)), "clear": lambda s: shipcheck.check_clear(aimed(s)), "nodes": lambda s: shipcheck.check_nodes(aimed(s)), "regions": check_regions, "arrays": lambda s: shipcheck.check_arrays(covers(s)),
+	"sizes": check_sizes, "landmarks": check_landmarks, "dome": check_dome, "below": check_below, "filled": check_filled, "bow": check_bow, "gear": check_gear, "marks": check_marks, "bleed": check_bleed, "seams": check_seams}
 
 if __name__ == "__main__":
 	sys.exit(shipcheck.run(ship(verify.Model(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()), shipcheck.pictures(sys.argv[1])), CHECKS, sys.argv[3:]))

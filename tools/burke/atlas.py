@@ -18,6 +18,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(p) for p in (HERE, HERE.parent) if str(p) not in sys.path]
 import arms  # noqa: E402
+import below  # noqa: E402
 import paint  # noqa: E402
 import parts  # noqa: E402
 import sheets  # noqa: E402
@@ -46,6 +47,8 @@ def patterns():
 def sheet_of(node, paint):
 	if paint in PLAIN:
 		return paint
+	if node.startswith(below.MOVING):
+		return "hull"
 	if node not in FIXED:
 		return "gear"
 	if paint == "deck":
@@ -106,11 +109,48 @@ def pieces(soup):
 	return piece
 
 
+def folded(corners, index, count, slack=0.002):
+	# The triangles whose island, laid flat, comes back over itself there: the smaller of each two that share more
+	# than `slack` metres across, or both would be painted on one place
+	order = np.argsort(index, kind="stable")
+	bounds, out = np.searchsorted(index[order], np.arange(count + 1)), []
+	for k in np.flatnonzero(np.diff(bounds) > 2):
+		mine = order[bounds[k]:bounds[k + 1]]
+		q = corners[mine]
+		low, high = q.min(1), q.max(1)
+		a, b = (np.concatenate(v) for v in zip(*((np.full(len(j), i), j) for i in range(len(mine)) for j in [i + 1 + np.flatnonzero((np.minimum(high[i], high[i + 1:]) - np.maximum(low[i], low[i + 1:]) > slack).all(1))])))
+		if not len(a):
+			continue
+		# two triangles are apart where some edge of either has the other wholly beyond it
+		across = np.full(len(a), np.inf)
+		for first, other in ((a, b), (b, a)):
+			for i in range(3):
+				edge = q[first, (i + 1) % 3] - q[first, i]
+				beyond = np.stack([edge[:, 1], -edge[:, 0]], 1) / np.maximum(np.linalg.norm(edge, axis=1), 1e-12)[:, None]
+				reach = lambda t: np.einsum("nij,nj->ni", q[t] - q[first, i][:, None], beyond)
+				own, its = reach(first), reach(other)
+				across = np.minimum(across, np.minimum(own.max(1), its.max(1)) - np.maximum(own.min(1), its.min(1)))
+		one, two = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]
+		size = np.abs(one[:, 0] * two[:, 1] - one[:, 1] * two[:, 0])
+		over = across > slack
+		out.append(mine[np.where(size[a[over]] < size[b[over]], a[over], b[over])])
+	return np.unique(np.concatenate(out)) if out else np.zeros(0, int)
+
+
 def lay(soup, sizes=SIZES, tell=print):
 	# The corners' places on the sheets, into soup.uv, and texels a metre by sheet
 	wears, paint = np.array(soup.wears), np.array(soup.paint)
-	index, count = sheets.islands(soup, list(sizes), pieces(soup))
-	corners, boxes = sheets.spread(soup, index, count)
+	piece = pieces(soup)
+	for again in range(6):
+		index, count = sheets.islands(soup, list(sizes), piece)
+		corners, boxes = sheets.spread(soup, index, count)
+		twice = folded(corners, index, count)
+		if not len(twice):
+			break
+		tell(f"{len(twice)} triangles given islands of their own, laid over others")
+		piece[twice] = piece.max() + 1 + index[twice]
+	else:
+		raise ValueError("an island still lies over itself")
 	first = np.zeros(count, int)
 	first[index[index >= 0]] = np.flatnonzero(index >= 0)
 	weight = np.array([SHARES.get(p, 1.0) for p in paint[first]])

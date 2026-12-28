@@ -10,6 +10,7 @@ import functools
 import numpy as np
 
 import arms
+import below
 import fittings as fitted
 import mast
 import ship
@@ -22,7 +23,7 @@ LIFT = ship.L["waterline"]["band"]
 def parts():
 	# {name: (mesh, hinge, parent)}
 	hull = ship.hull()
-	hull += ship.appendages()
+	hull += below.fixed()
 	fittings = Mesh()
 	out = {"hull": (hull, None, None), "deck": (arms.opened(ship.decks()), None, None), "deckhouse": (arms.opened(ship.deckhouse()), None, None), "stacks": (ship.stacks(), None, None), "fittings": (fittings, None, None)}
 	for m in arms.mounts():
@@ -35,6 +36,7 @@ def parts():
 	fittings += arms.decoys()
 	fittings += arms.jammers()
 	out["lids"] = (shut, None, None)
+	out.update({name: (mesh, hinge, None) for name, (mesh, hinge) in below.moving().items()})
 	for name, (mesh, pivot) in [*mast.mast().items(), *fitted.fittings().items()]:
 		if name in out:
 			mesh += out[name][0]

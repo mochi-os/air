@@ -4,7 +4,8 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 // The Arleigh Burke, Flight III: USS Ted Stevens (DDG-128), and USS Jack H. Lucas
-// (DDG-125) in her own marks (claude/plans/air-burke.md).
+// (DDG-125) and USS Jeremiah Denton (DDG-129) in marks of their own
+// (claude/plans/air-burke.md).
 
 import * as THREE from 'three'
 import { shared } from './model'

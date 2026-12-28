@@ -11,6 +11,7 @@ import copy
 import json
 import math
 import sys
+import tempfile
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -41,6 +42,24 @@ class Facts(unittest.TestCase):
 			self.assertEqual(len(set(keys)), len(keys), [k for k in keys if keys.count(k) > 1])
 			return dict(pairs)
 		json.loads((HERE / "facts.json").read_text(), object_pairs_hook=once)
+
+
+class Stages(unittest.TestCase):
+	def test_a_new_build_keeps_the_size_measured_on_the_last(self):
+		import points
+		plain = {"deck": {"height": 5}, "mounts": [{"name": "gun"}]}
+		with tempfile.TemporaryDirectory() as folder:
+			built = Path(folder, "built.json")
+			read = lambda: json.loads(built.read_text())
+			points.write(plain, built)
+			self.assertIsNone(points.carried(built, folder))   # nothing measured yet
+			self.assertEqual(read(), plain)
+			points.write({**plain, "stages": {"far": 7.5}}, Path(folder, "burke-new.json"))
+			points.carried(built, folder)
+			self.assertEqual(read(), {**plain, "stages": {"far": 7.5}})
+			points.write({**plain, "stages": {"far": 6}}, Path(folder, "burke.json"))   # the released file is the one the game reads
+			self.assertEqual(points.carried(built, folder), {"far": 6})
+			self.assertEqual(read()["stages"], {"far": 7.5})   # what a build already holds stands
 
 
 class Broken(unittest.TestCase):
@@ -142,6 +161,14 @@ class Broken(unittest.TestCase):
 		self.ship.model = copy.copy(MODEL)
 		self.ship.model.parts = lambda posed=None, materials=None: {n: t for n, t in check.verify.Model.parts(MODEL, posed, materials).items() if n != "gun_train"}
 		self.breaks("marks", "marks sheet on the hull")
+		real = paint.transom
+		with mock.patch.object(paint, "transom", lambda k, y, z, *rest: real(k[np.abs(z[k]) < 2.7], y, z, *rest)):
+			self.setUp()
+			self.breaks("marks", "denton: her name: painted whole")
+		with mock.patch.object(paint, "within", lambda name, x, y: (x > 62.5) if name == "number" else (x > -75)):
+			self.setUp()
+			self.breaks("marks", "bow number to port: painted whole")
+			self.breaks("marks", "quarter's number to port: painted whole")
 		for key, box, words in (("number", [[62.5, 67.7], [4.95, 7.95], [-9, 9]], "number to port inside"), ("quarter", [[-75.6, -74.05], [2.5, 3.05], [-9, 9]], "quarter's number to starboard inside"), ("name", [[-90, -76], [1.2, 1.9], [-2.4, 3.4]], "lucas: her name inside")):
 			self.setUp()
 			with self.subTest(words), mock.patch.dict(paint.P["marked"], {key: box}):
@@ -162,6 +189,35 @@ class Broken(unittest.TestCase):
 		for side in (1, -1):
 			self.moves("dome", ("hull", (0, 0, 0.35 * side), low, "the sonar dome's breadth"))
 			self.moves("dome", ("hull", (0, 0, 0.4 * side), lambda t: low(t) & (t[..., 2].mean(1) * side > 0) & (t[..., 1].min(1) > -6.4), "the skin round the dome"))
+
+	def test_below(self):
+		def turned(p): p["joints"]["propeller_port_turn"]["keys"][1][1] *= -1
+		def changed(p): j = p["joints"]; j["propeller_port_turn"], j["propeller_starboard_turn"] = j["propeller_starboard_turn"], j["propeller_port_turn"]
+		def signed(p): p["joints"]["propeller_port_turn"]["rate"] *= -1
+		def wide(p): p["hull"]["screws"]["lateral"] = [-4.5, 4.5]
+		def wrong(p): p["joints"]["rudder_port"]["axis"] = [0, 1, 0]
+		def slow(p): del p["joints"]["rudder_starboard"]["pace"]
+		self.edits("below", (turned, "propeller_port_turn: going ahead, its blades drive"), (changed, "outward over the top"), (signed, "propeller_port_turn: a rate"), (wide, "as far out as the points file's screws"), (wrong, "rudder_port: turned the way"), (slow, "rudder_starboard: a pace"))
+		after = lambda t: (t[..., 0].max(1) < -60) & (t[..., 1].max(1) < -0.3) & (t[..., 1].min(1) > -4)
+		self.moves("below", ("hull", (0, 0.6, 0), after, "her plating aft"), ("hull", (-0.4, 0, 0), lambda t: t[..., 0].max(1) < -77, "stern flap"), ("rudder_starboard", (0, 0, 0.3), None, "rudder_starboard: hangs close"),
+			("rudder_port", (0, 0.05, 0), None, "rudder_port: hangs close"), ("rudder_port", (0.3, 0, 0), None, "rudder_port: its corners"))
+		# the blades mirrored, as if the wrong ones had been fitted
+		name = "propeller_starboard_turn"
+		self.setUp()
+		self.ship.parts[name] = (self.ship.place[name] + (self.ship.parts[name] - self.ship.place[name]) * (1, 1, -1))[:, ::-1]
+		self.breaks("below", f"{name}: going ahead, its blades drive")
+		self.setUp()
+		self.ship.place[name] = self.ship.place[name] + (3, 0, 0)
+		self.breaks("below", f"{name}: where the photos put it")
+
+	def test_filled(self):
+		region = lambda p, name: next(r for r in p["regions"] if r["name"] == name)
+		def across(p):   # the stern's deepest layer under water, outlined out to her full breadth
+			for q in region(p, "stern")["prisms"]:
+				if q["bottom"] < -1.5:
+					q["outline"] = [[x, z * 2] for x, z in q["outline"]]
+		def lost(p): region(p, "operations")["prisms"] = []
+		self.edits("filled", (across, "stern: holds as much under water"), (lost, "all her regions hold"))
 
 	def test_bow(self):
 		wet = lambda t, x: (t[..., 0] > x) & (t[..., 1] < -0.6)
@@ -254,7 +310,25 @@ class Broken(unittest.TestCase):
 		def dish(p): p["directors"][0]["pivot"][1] -= 4
 		def shared(p): named(p, "radar_horizon")["holds"].append("steering")
 		def copied(p): p["regions"][1]["name"] = p["regions"][0]["name"]
-		self.edits("regions", (crossing, "regions apart"), (lost, "her plating within them"), (lost, "held, and once"), (twice, "held, and once"), (outside, "inside the region"), (dish, "inside the region"), (shared, "alone in its region"), (copied, "named once"))
+		def lodged(p):   # a machine gun back in the engine room's
+			p["regions"] = [r for r in p["regions"] if r["name"] != "machine_gun_port"]
+			named(p, "engine_forward")["holds"].append("machine_gun_port")
+		def upright(p):   # her foremost slabs as one, outlined where the lowest of them is
+			bow = named(p, "bow")["prisms"]
+			high = [q for q in bow if q["bottom"] > 3]
+			low = min(high, key=lambda q: q["bottom"])
+			low["top"] = max(q["top"] for q in high)
+			named(p, "bow")["prisms"] = [q for q in bow if q not in high or q is low]
+		self.edits("regions", (upright, "stands out past them"), (lodged, "a region to itself"), (crossing, "regions apart"), (lost, "her plating within them"), (lost, "held, and once"), (twice, "held, and once"), (outside, "inside the region"), (dish, "inside the region"), (shared, "alone in its region"), (copied, "named once"))
+
+	def test_plates_that_do_not_meet_corner_to_corner(self):
+		# large plates cut in two from half way along a side, their neighbours there left whole
+		t = self.ship.parts["hull"]
+		large = np.argsort(-np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1))[:200]
+		one, two, across = t[large].swapaxes(0, 1)
+		half = (one + two) / 2
+		self.ship.parts = {**self.ship.parts, "hull": np.concatenate([np.delete(t, large, 0), np.stack([one, half, across], 1), np.stack([half, two, across], 1)])}
+		self.breaks("seams", "corner to corner")
 
 
 class Mesh(unittest.TestCase):
@@ -344,5 +418,5 @@ if __name__ == "__main__":
 		MODEL, POINTS, PICTURES = verify.Model(given[0]), json.loads(Path(given[1]).read_text()), shipcheck.pictures(given[0])
 	else:
 		print("no model given: only the facts are tested")
-	suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in ((Facts, Clean, Whole, Broken, Mesh, Paint) if MODEL else (Facts, Clean)))
+	suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in ((Facts, Stages, Clean, Whole, Broken, Mesh, Paint) if MODEL else (Facts, Stages, Clean)))
 	sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())

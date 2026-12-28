@@ -277,7 +277,7 @@
 			"source": "seaforces-mk15",
 			"where": "body",
 			"quote": "Height: 4.7 meters (15.5 ft)",
-			"note": "Not the gun over its foot on her, which two photos put at 3.4 m (layout.mounts.cannon): the source does not say what it measures from."
+			"note": "Not the gun over its foot on her, which two photos put at 3.6 m (layout.mounts.cannon): the source does not say what it measures from."
 		}
 	},
 	"cannon": {
@@ -714,8 +714,8 @@
 			"note": "That the stem's face is an arc lying on both plates (ship.py) is a guess from hii-04e58458fc's shading; stem, sheer and band traced along the photos (trace.py, cast.py); the band's breadths are photo hii-da231667a8's less 0.2, between them and the 59 ft the fact file gives at the waterline; forward of x 42 the edge is the winter overhead's, both sides' mean at the deck's height, which the chocks' ends bear out within 0.05 m (hii-da231667a8 alone, which looks along the deck, had it 0.3 m too wide), and the flare is the power of the height the plating's breadth grows by toward the bow, from the bow number's 13 corners placed by four photos, within 0.1 m; forward of x 20 the bow wave hides it and hii-6bac3543df's shape is used, its own offset taken out"
 		},
 		"below": {
-			"source": "guess",
-			"note": "Below the water, to a metre: the dome's foot is as deep as her own draught figures put it, 33.9 ft below the band's top, which leaves 31.8 ft in the water as she floats, against 31 ft cited; the keel is as deep as the after draught figures put it, ten feet above the dome's foot; the sections' form, the shafts, struts and rudders are set by eye from commons-drydock, seaforces015 and seaforces016, the screws by the cited 17 ft.",
+			"source": "photo match",
+			"note": "Below the water, to a metre forward and to about 0.3 m from x -60 aft. The dome's foot is as deep as her own draught figures put it, 33.9 ft below the band's top, which leaves 31.8 ft in the water as she floats, against 31 ft cited; the keel amidships is as deep as the after draught figures put it, ten feet above the dome's foot; the sections' form between is guessed. Aft she is measured in the three photos of her stern ashore, whose cameras are solved from the transom's corners and the yards' tips (references/research/screws-2026-12-26: seaforces016, seaforces017 and seaforces018; each fits its marks within 6 pixels, 0.1 m at her stern): the keel and the sections from x -48 aft, by the transom's foot, her outline against the sky and where the stubs and struts leave her; the flap; the screws' covers (5.27 m across where 17 ft is cited), the struts, and the rudders with the fixed stub each hangs under, their twist and thickness from dead astern. The twist meets water thrown outboard over the shaft, so the blades' tops go outward. Guessed: the shafts' rake and where they leave her, their radius and bossings; the blades' and hubs' shape, for the propellers are wrapped in every photo (five blades of variable pitch, cited), with 168 turns a minute at her best speed, usual for a destroyer of her size; the rudders' travel and pace, faster than a merchant ship's since they also damp her roll. No stabiliser fins: none is fitted (navyrecognition's datasheet).",
 			"keel": [
 				[
 					66.0,
@@ -730,16 +730,16 @@
 					-6.6
 				],
 				[
-					-44,
-					-4.78
+					-48,
+					-4.5
 				],
 				[
-					-60,
-					-2.65
+					-65,
+					-2.85
 				],
 				[
 					-76.4,
-					-1.0
+					-1.4
 				]
 			],
 			"form": [
@@ -779,14 +779,14 @@
 					1.8
 				],
 				[
-					-60,
-					2.0,
-					2.0
+					-62,
+					2.16,
+					1.73
 				],
 				[
 					-76.4,
-					1.8,
-					2.2
+					1.34,
+					3.31
 				]
 			],
 			"keels": {
@@ -802,32 +802,230 @@
 				],
 				"depth": 0.85
 			},
+			"flap": {
+				"half": 3.35,
+				"root": [
+					-76.2,
+					-1.2,
+					-1.43
+				],
+				"tip": [
+					-77.32,
+					-1.45,
+					-1.54
+				]
+			},
 			"shafts": {
-				"z": 3.9,
+				"z": 4.1,
 				"leaves": [
-					-34,
-					-5.3
+					-33,
+					-5.59
 				],
 				"screw": [
-					-61.5,
-					-5.45
+					-66.9,
+					-6.18
 				],
-				"radius": 0.3,
-				"brackets": [
-					-59.2
-				]
+				"radius": 0.34,
+				"bossing": [
+					-30.5,
+					-40.5
+				],
+				"barrel": 0.66,
+				"struts": {
+					"x": -65.0,
+					"lean": [
+						-1.1,
+						0.33
+					],
+					"chord": 1.1,
+					"nose": 3.6
+				}
 			},
 			"screws": {
 				"radius": 2.59,
+				"blades": 5,
 				"hub": 0.75,
-				"blades": 5
+				"length": 1.6,
+				"cap": 0.95,
+				"palm": 0.4,
+				"pitch": 8.3,
+				"skew": 24,
+				"camber": 0.025,
+				"thickness": [
+					0.25,
+					0.025
+				],
+				"chord": [
+					[
+						0.28,
+						1.16
+					],
+					[
+						0.45,
+						1.56
+					],
+					[
+						0.6,
+						1.86
+					],
+					[
+						0.7,
+						1.97
+					],
+					[
+						0.8,
+						1.9
+					],
+					[
+						0.9,
+						1.59
+					],
+					[
+						0.95,
+						1.2
+					],
+					[
+						0.98,
+						0.76
+					],
+					[
+						1.0,
+						0.25
+					]
+				],
+				"rate": 168
 			},
 			"rudders": {
-				"x": -66.5,
-				"z": 3.6,
-				"chord": 3.6,
-				"thickness": 0.55,
-				"foot": -6.5
+				"stock": -71.43,
+				"z": 3.2,
+				"stub": [
+					-69.81,
+					-74.57
+				],
+				"split": -2.62,
+				"foot": -6.66,
+				"lead": [
+					-69.88,
+					-70.76
+				],
+				"tail": [
+					-74.25,
+					-73.14
+				],
+				"thickness": [
+					[
+						-6.66,
+						0.32
+					],
+					[
+						-5.1,
+						0.62
+					],
+					[
+						-3.5,
+						0.8
+					],
+					[
+						-2.0,
+						0.95
+					]
+				],
+				"toe": [
+					[
+						-6.66,
+						5.0
+					],
+					[
+						-5.5,
+						-0.5
+					],
+					[
+						-4.35,
+						-0.5
+					],
+					[
+						-3.25,
+						5.5
+					],
+					[
+						-2.0,
+						5.5
+					]
+				],
+				"bar": 0.3,
+				"travel": 35,
+				"pace": 5
+			},
+			"marks": {
+				"slack": 0.35,
+				"skin": [
+					[
+						-76.4,
+						-0.98,
+						4.29
+					],
+					[
+						-76.4,
+						-0.56,
+						4.95
+					],
+					[
+						-76.4,
+						-0.25,
+						5.35
+					],
+					[
+						-69.8,
+						-1.88,
+						3.2
+					],
+					[
+						-74.57,
+						-1.6,
+						2.9
+					],
+					[
+						-64.86,
+						-1.85,
+						5.52
+					],
+					[
+						-64.57,
+						-3.17,
+						0.86
+					]
+				],
+				"screw": [
+					-66.9,
+					-6.18,
+					4.1
+				],
+				"stub": [
+					[
+						-69.81,
+						-74.57
+					],
+					[
+						-2.67,
+						-2.61
+					]
+				],
+				"rudder": {
+					"foot": [
+						-6.66,
+						-70.76,
+						-73.14
+					],
+					"head": [
+						-69.87,
+						-74.24
+					]
+				},
+				"flap": [
+					-77.32,
+					-1.5,
+					3.35
+				]
 			}
 		},
 		"dome": {
@@ -4256,8 +4454,8 @@
 		"mounts": {
 			"source": "photo match",
 			"slack": 0.1,
-			"cannon": 3.4,
-			"note": "cannon: the close-in gun from its foot to its cover's top as it is laid, 3.40 m in hii-6bac3543df and 3.39 in hii-62d82fd1b5. Each mount's train axis and foot, the bearing it rests on (from the bow, positive to port) and the elevation it is laid at in hii-6bac3543df. The machine guns' places are read from hii-62d82fd1b5 and dvids10037756; the port torpedo tubes' from their front ends in hii-6bac3543df, hii-da231667a8 and hii-62d82fd1b5, 0.1 m further inboard than those put them, to stand inside the deck-edge rail as all three show; the starboard ones are the port ones mirrored, as dvids10037756 shows them under canvas. Travel: cited in gun, phalanx and cannon; the illuminators' is guessed from the room round them. The close-in gun lays no lower than its magazine clears its own base as built: the 25 degrees down cited would take it through.",
+			"cannon": 3.6,
+			"note": "cannon: the close-in gun from its foot to its cover's top as it is laid. Its top is 14.12 above the band in hii-6bac3543df and 14.11 in hii-62d82fd1b5, and it stands on its plinth, whose top the photos put at 10.5 (stacks.block): 3.60, as measured for the Ford's own in a close view (../ford/facts.json, layout.weapons), whose shape hers takes. Until 2026-12-26 its foot was read 0.2 m too high, off the turning ring, and the arms and barrels with it. Each mount's train axis and foot, the bearing it rests on (from the bow, positive to port) and the elevation it is laid at in hii-6bac3543df. The machine guns' places are read from hii-62d82fd1b5 and dvids10037756; the port torpedo tubes' from their front ends in hii-6bac3543df, hii-da231667a8 and hii-62d82fd1b5, 0.1 m further inboard than those put them, to stand inside the deck-edge rail as all three show; the starboard ones are the port ones mirrored, as dvids10037756 shows them under canvas. Travel: cited in gun, phalanx and cannon; the illuminators' is guessed from the room round them.",
 			"list": [
 				{
 					"name": "gun",
@@ -4274,8 +4472,8 @@
 					"name": "cannon_aft",
 					"kind": "cannon",
 					"place": [
-						-27.8,
-						10.72,
+						-27.72,
+						10.52,
 						0.0
 					],
 					"heading": 180,
@@ -4410,7 +4608,11 @@
 				11.27
 			],
 			"lean": 0.38,
-			"note": "seen only under canvas (hii-62d82fd1b5, hii-6bac3543df, dvids10037756), so the launcher under it is not modelled"
+			"note": "seen only under canvas (hii-62d82fd1b5, hii-6bac3543df, dvids10037756), so the launcher under it is not modelled. Which is which is a guess: the two outboard a side are the four Mk 137 launchers of a Mk 36 (fas-mk53), and the one inboard Nulka's own, which stands beside them (Wikipedia), with two tubes, since four rounds a ship is usual (StrategyPage)",
+			"nulka": {
+				"tubes": 2,
+				"angle": 60
+			}
 		},
 		"jammers": {
 			"source": "photo match",
@@ -4460,7 +4662,7 @@
 		},
 		"travel": {
 			"source": "guess",
-			"note": "How far each mount turns and lays from the horizon, degrees. The gun's elevation, the close-in gun's and the machine guns' highest and the first two's train are cited (facts.json, armament); the machine guns' train and the illuminators' are guessed from the room round each; the machine guns' lowest is what the rail beside them leaves their barrels, not the 20 degrees down cited; the illuminators' lowest is what their dishes clear their stands by, under the horizon to a missile at the waves' tops a kilometre off. The close-in gun's lowest is what its magazine leaves it (mounts), not the 25 degrees down cited. The torpedo tubes do not turn.",
+			"note": "How far each mount turns and lays from the horizon, degrees. The gun's elevation, the close-in gun's and the machine guns' highest and the first two's train are cited (facts.json, armament); the machine guns' train and the illuminators' are guessed from the room round each; the machine guns' lowest is what the rail beside them leaves their barrels, not the 20 degrees down cited; the illuminators' lowest is what their dishes clear their stands by, under the horizon to a missile at the waves' tops a kilometre off. The torpedo tubes do not turn.",
 			"gun": [
 				170,
 				[
@@ -4471,7 +4673,7 @@
 			"cannon": [
 				150,
 				[
-					-5,
+					-25,
 					85
 				]
 			],
@@ -4492,7 +4694,7 @@
 		},
 		"regions": {
 			"source": "guess",
-			"note": "How she is divided for damage and collision. No source gives her arrangement below, so where one compartment ends and the next begins is guessed from what stands over it (the launchers' blocks, the stacks, the hangars). blocks: [x aft, x fore, bottom, top, nodes], the outline read off the built ship at half height; boxes: [x aft, x fore, half her breadth there, bottom, top]; rounds: [x, z, radius, bottom, top]; heights over the band. rate: turns a minute, the horizon radar's cited (gs-spq9), the navigation radar's guessed.",
+			"note": "How she is divided for damage and collision. No source gives her arrangement below, so where one compartment ends and the next begins is guessed from what stands over it (the launchers' blocks, the stacks, the hangars). blocks: [x aft, x fore, bottom, top, nodes], the outline read off the built ship at half height; boxes: [x aft, x fore, half her breadth there, bottom, top]; rounds: [x, z, radius, bottom, top]; heights over the band. director and machine_gun: the radius of the round region each has to itself, so that a hit on one puts it out: 9 in 10 of a machine gun's corners stand within its. The stern's under water are in layers of half a metre or so, her counter being flat and climbing aft, and the lowest stops short of the shaft struts, which have open water between them. rate: turns a minute, the horizon radar's cited (gs-spq9), the navigation radar's guessed.",
 			"parts": [
 				{
 					"name": "bow",
@@ -4581,6 +4783,12 @@
 							78,
 							8.6,
 							9.4
+						],
+						[
+							55.5,
+							78,
+							9.4,
+							9.8
 						]
 					]
 				},
@@ -4885,55 +5093,7 @@
 				{
 					"name": "engine_forward",
 					"holds": [
-						"machinery",
-						"machine_gun_port",
-						"machine_gun_starboard",
-						"decoys_port",
-						"decoys_starboard"
-					],
-					"rounds": [
-						[
-							6.7,
-							-8.13,
-							0.45,
-							8.5,
-							11.4
-						],
-						[
-							6.7,
-							8.13,
-							0.45,
-							8.5,
-							11.4
-						],
-						[
-							5.4,
-							-7.12,
-							0.45,
-							8.5,
-							11.4
-						],
-						[
-							5.4,
-							7.12,
-							0.45,
-							8.5,
-							11.4
-						],
-						[
-							4.09,
-							-5.79,
-							0.45,
-							8.5,
-							11.4
-						],
-						[
-							4.09,
-							5.79,
-							0.45,
-							8.5,
-							11.4
-						]
+						"machinery"
 					],
 					"blocks": [
 						[
@@ -5128,9 +5288,7 @@
 				{
 					"name": "cells_aft",
 					"holds": [
-						"cells_aft",
-						"torpedo_port",
-						"torpedo_starboard"
+						"cells_aft"
 					],
 					"blocks": [
 						[
@@ -5175,64 +5333,6 @@
 							5.4,
 							8.72
 						]
-					],
-					"rounds": [
-						[
-							-39.7,
-							-8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-39.7,
-							8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-38.5,
-							-8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-38.5,
-							8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-37.55,
-							-8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-37.55,
-							8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-36.6,
-							-8.75,
-							0.5,
-							8.72,
-							9.6
-						],
-						[
-							-36.6,
-							8.75,
-							0.5,
-							8.72,
-							9.6
-						]
 					]
 				},
 				{
@@ -5244,13 +5344,13 @@
 						[
 							-56.4,
 							-46.0,
-							-4.5,
-							-3.4
+							-4.7,
+							-3.8
 						],
 						[
 							-56.4,
 							-46.0,
-							-3.4,
+							-3.8,
 							-2.5
 						],
 						[
@@ -5286,15 +5386,39 @@
 					],
 					"blocks": [
 						[
-							-78,
+							-64,
 							-56.4,
-							-3.5,
-							-2.0
+							-3.7,
+							-2.9
 						],
 						[
 							-78,
 							-56.4,
-							-2.0,
+							-2.9,
+							-2.4
+						],
+						[
+							-78,
+							-56.4,
+							-2.4,
+							-1.9
+						],
+						[
+							-78,
+							-56.4,
+							-1.9,
+							-1.4
+						],
+						[
+							-78,
+							-56.4,
+							-1.4,
+							-0.7
+						],
+						[
+							-78,
+							-56.4,
+							-0.7,
 							0
 						],
 						[
@@ -5310,10 +5434,163 @@
 							4.0
 						]
 					]
+				},
+				{
+					"name": "decoys_port",
+					"holds": [
+						"decoys_port"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							6.7,
+							-8.13,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							5.4,
+							-7.12,
+							0.45,
+							8.5,
+							11.4
+						]
+					]
+				},
+				{
+					"name": "nulka_port",
+					"holds": [
+						"nulka_port"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							4.09,
+							-5.79,
+							0.45,
+							8.5,
+							11.4
+						]
+					]
+				},
+				{
+					"name": "decoys_starboard",
+					"holds": [
+						"decoys_starboard"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							6.7,
+							8.13,
+							0.45,
+							8.5,
+							11.4
+						],
+						[
+							5.4,
+							7.12,
+							0.45,
+							8.5,
+							11.4
+						]
+					]
+				},
+				{
+					"name": "nulka_starboard",
+					"holds": [
+						"nulka_starboard"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							4.09,
+							5.79,
+							0.45,
+							8.5,
+							11.4
+						]
+					]
+				},
+				{
+					"name": "torpedo_port",
+					"holds": [
+						"torpedo_port"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							-39.7,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-38.5,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-37.55,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-36.6,
+							-8.75,
+							0.5,
+							8.72,
+							9.6
+						]
+					]
+				},
+				{
+					"name": "torpedo_starboard",
+					"holds": [
+						"torpedo_starboard"
+					],
+					"blocks": [],
+					"rounds": [
+						[
+							-39.7,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-38.5,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-37.55,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						],
+						[
+							-36.6,
+							8.75,
+							0.5,
+							8.72,
+							9.6
+						]
+					]
 				}
 			],
 			"behind": 0.8,
 			"director": 1.35,
+			"machine_gun": 1.3,
 			"rate": {
 				"horizon": -30,
 				"navigation": -24
@@ -5901,6 +6178,110 @@
 								]
 							]
 						]
+					},
+					"9": {
+						"outline": [
+							[
+								-0.06,
+								7.38
+							],
+							[
+								0.36,
+								7.76
+							],
+							[
+								1.14,
+								7.76
+							],
+							[
+								1.52,
+								7.37
+							],
+							[
+								1.52,
+								5.78
+							],
+							[
+								1.14,
+								5.38
+							],
+							[
+								0.36,
+								5.38
+							],
+							[
+								-0.06,
+								5.78
+							],
+							[
+								-0.06,
+								5.97
+							],
+							[
+								0.34,
+								5.97
+							],
+							[
+								0.54,
+								5.78
+							],
+							[
+								0.98,
+								5.78
+							],
+							[
+								1.14,
+								5.98
+							],
+							[
+								1.14,
+								6.39
+							],
+							[
+								0.34,
+								6.39
+							],
+							[
+								-0.06,
+								6.79
+							]
+						],
+						"holes": [
+							[
+								[
+									0.6,
+									7.37
+								],
+								[
+									0.94,
+									7.37
+								],
+								[
+									1.12,
+									7.18
+								],
+								[
+									1.12,
+									6.98
+								],
+								[
+									0.94,
+									6.79
+								],
+								[
+									0.54,
+									6.79
+								],
+								[
+									0.34,
+									6.98
+								],
+								[
+									0.34,
+									7.18
+								]
+							]
+						]
 					}
 				}
 			},
@@ -5973,7 +6354,7 @@
 				]
 			},
 			"ships": {
-				"note": "One ship's own marks: what she wears on the marks sheet. Lucas's number is read off dvids8089631 through the 1 and the 2 she shares with Stevens (19 mm rms), her name's letters off hii-sailaway-3 against the transom's edges, its red off dvids9434188, her badge off dvids8057786 laid on the plate. That the back of her gun house is plain is guessed: its sides are.",
+				"note": "One ship's own marks: what she wears on the marks sheet. Lucas's number is read off dvids8089631 through the 1 and the 2 she shares with Stevens (19 mm rms), her name's letters off hii-sailaway-3 against the transom's edges, its red off dvids9434188, her badge off dvids8057786 laid on the plate. That the back of her gun house is plain is guessed: its sides are. Jeremiah Denton's number is read off hii-denton-christening against the 1 and the 2 she shares with the others (20 mm rms), and her badge off her seal (commons-denton-seal). No photo shows her stern, her badge in place or the back of her gun house: that her name is one line, light as Stevens' is, and her gun house plain, are guessed.",
 				"stevens": {
 					"number": "128",
 					"name": {
@@ -6018,6 +6399,32 @@
 						"share": 1.0
 					},
 					"badge": "lucas"
+				},
+				"denton": {
+					"number": "129",
+					"name": {
+						"text": "JEREMIAH DENTON",
+						"left": [
+							-2.99,
+							-2.55,
+							-2.12,
+							-1.68,
+							-1.25,
+							-0.93,
+							-0.62,
+							-0.19,
+							0.49,
+							0.93,
+							1.36,
+							1.8,
+							2.23,
+							2.67
+						],
+						"foot": 1.35,
+						"tone": "letter",
+						"share": 1.1
+					},
+					"badge": "denton"
 				},
 				"plain": {}
 			},

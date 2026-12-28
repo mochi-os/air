@@ -30,6 +30,7 @@ sys.path[:0] = [str(p) for p in (HERE, HERE.parent) if str(p) not in sys.path]
 import atlas  # noqa: E402
 import paint  # noqa: E402
 import points  # noqa: E402
+import seams  # noqa: E402
 import sheets  # noqa: E402
 import thin  # noqa: E402
 
@@ -57,6 +58,15 @@ def brushes(soup, sizes, ship):
 	def brush(marks):
 		return lambda y, x, t, where, normal, sky, texel: paint.paint(where, normal, finish[t], used, node[t], nodes, sky, texel, marks)
 	return {n: lambda n=n: brush(paint.SHIPS[ship] if n == "marks" else None) for n in sizes}
+
+
+def sewn(soup):
+	# Every plate's edge given the corners that lie along it (../seams.py), once all is painted: no shape, shade or paint changes. How many triangles that adds
+	node, before = np.array(soup.node), len(soup.node)
+	soup.places, (soup.normals, soup.uv), source = seams.sealed(soup.places, np.where(np.isin(node, atlas.FIXED), "hull", node), (soup.normals, soup.uv))
+	soup.node, soup.paint, soup.wears, soup.smooth = ([one[t] for t in source.tolist()] for one in (soup.node, soup.paint, soup.wears, soup.smooth))
+	soup.island = soup.island[source]
+	return len(soup.node) - before
 
 
 def main():
@@ -94,6 +104,7 @@ def main():
 				raise ValueError(f"{ship}'s marks change more than the colour of their sheet")
 			shutil.copyfile(colour, model.with_name(f"{model.stem}-{ship}.jpg"))
 			tell(f"{ship}'s marks painted")
+		tell(f"{sewn(soup)} triangles more, so that plates meet corner to corner")
 		# the lids' patterns are painted where one stands, and kept at the ship's middle, under her plating, until the engine draws them
 		nodes = np.array(soup.node)
 		for name in atlas.PATTERNS.values():

@@ -22,6 +22,7 @@ import sheets  # noqa: E402
 import shown  # noqa: E402
 
 OFF = 0.002   # metres a surface may move: under a pixel from two metres away
+WORST = 2.0   # and no place on it further than this many times that
 FINE = {"glass": 0.0005, "lights": 0.0005, "rail": 0.001, "net": 0.0}   # by paint: what is thin itself, or drawn plain
 BOW = (48.0, -1.0)   # her bow under water, forward of the one and below the other: left alone, as slivers of its long faces fold under the keel
 FAR = 400.0   # metres a line must go to be out in the open: she is hollow, and a line can run her whole length inside her
@@ -57,7 +58,8 @@ def posed(soup, pose, joints):
 				elif name.endswith("_elevation"):
 					own = shape.turn(axis / np.linalg.norm(axis), 0.0 if part is None else math.degrees(keys[0, 1] + part * (keys[-1, 1] - keys[0, 1])))
 				else:
-					own = shape.turn(axis / np.linalg.norm(axis), turned)
+					far = 35 if name.startswith("rudder_") else 360   # a rudder goes no further than its stops
+					own = shape.turn(axis / np.linalg.norm(axis), max(-far, min(far, turned)))
 				shift = shift + turn @ (hinge - own @ hinge)
 				turn = turn @ own
 			made[name] = turn, shift
@@ -106,7 +108,7 @@ def thinner(soup, folder=None, tell=print):
 	# The marks are left alone, since every ship's lie on the same faces
 	soup.patch, before = atlas.pieces(soup).tolist(), len(soup.node)
 	bow = (np.array(soup.node) == "hull") & (soup.places[..., 0].min(1) > BOW[0]) & (soup.places[..., 1].max(1) < BOW[1])
-	fewer.simpler(soup, np.where(bow | (np.array(soup.wears) == "marks"), 0.0, [FINE.get(p, OFF) for p in soup.paint]), folder)
+	fewer.held(soup, np.where(bow | (np.array(soup.wears) == "marks"), 0.0, [FINE.get(p, OFF) for p in soup.paint]), WORST, folder, lambda text, **_: tell(text))
 	del soup.patch
 	sheets.taken(soup, np.linalg.norm(np.cross(soup.places[:, 1] - soup.places[:, 0], soup.places[:, 2] - soup.places[:, 0]), axis=1) > LEAST)
 	tell(f"{len(soup.node)} triangles, from {before}")

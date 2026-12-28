@@ -407,7 +407,7 @@ export class Wake {
 // her numbers (ROW of four a row: the path's points, their groups, her
 // waterline's stations and what row lays after them) and her trail. A uniform
 // array for each ship would pass what a graphics card must take (224) at two.
-export const SHIPS = 8
+export const SHIPS = 10
 export const ROW = POINTS + GROUPS + HULL + 7
 const STATIONS = POINTS + GROUPS
 export const NUMBERS = STATIONS + HULL

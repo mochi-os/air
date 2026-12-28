@@ -11,6 +11,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+import points  # noqa: E402
+
 spec = importlib.util.spec_from_file_location("type45_far", HERE.parent / "type45" / "far.py")
 type45 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(type45)
@@ -19,6 +22,7 @@ type45.LENGTH = 155.3
 type45.SHIPPED = type45.SHIPPED.with_name("burke.json")
 
 if __name__ == "__main__":
+	points.carried(Path(sys.argv[2]), type45.SHIPPED.parent)
 	if "--work" not in sys.argv:
 		sys.argv += ["--work", str(type45.pack.WORK / "burke")]
 	sys.exit(type45.main())

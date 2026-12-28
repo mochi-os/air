@@ -14,6 +14,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(p) for p in (HERE, HERE.parent) if str(p) not in sys.path]
 import arms  # noqa: E402
+import below  # noqa: E402
 from brush import covered_at, eased, figure, mixed, noise, over, polygon, rectangle, ring, stroke, union  # noqa: E402
 from ship import L  # noqa: E402
 
@@ -28,10 +29,12 @@ LETTERS = {"T": [[(0, 1), (1, 1)], [(0.5, 1), (0.5, 0)]], "E": [[(1, 1), (0, 1),
 	"S": [[(1, 0.82), (0.78, 1), (0.22, 1), (0, 0.82), (0, 0.66), (0.2, 0.5), (0.8, 0.5), (1, 0.34), (1, 0.18), (0.78, 0), (0.22, 0), (0, 0.18)]], "V": [[(0, 1), (0.5, 0), (1, 1)]], "N": [[(0, 0), (0, 1), (1, 0), (1, 1)]],
 	"U": [[(0, 1), (0, 0.2), (0.22, 0), (0.78, 0), (1, 0.2), (1, 1)]], "J": [[(0.8, 1), (0.8, 0.2), (0.6, 0), (0.2, 0), (0, 0.2)]], "A": [[(0, 0), (0.5, 1), (1, 0)], [(0.2, 0.33), (0.8, 0.33)]], "L": [[(0, 1), (0, 0), (0.78, 0)]],
 	"C": [[(1, 0.8), (0.78, 1), (0.22, 1), (0, 0.8), (0, 0.2), (0.22, 0), (0.78, 0), (1, 0.2)]], "K": [[(0, 0), (0, 1)], [(1, 1), (0, 0.42)], [(0.35, 0.62), (1, 0)]], "H": [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, 0.5), (1, 0.5)]],
-	"I": [[(0.5, 0), (0.5, 1)]], "R": [[(0, 0), (0, 1), (0.75, 1), (1, 0.85), (1, 0.62), (0.75, 0.48), (0, 0.48)], [(0.5, 0.48), (1, 0)]], "B": [[(0, 0), (0, 1), (0.75, 1), (0.95, 0.85), (0.95, 0.65), (0.75, 0.52), (0, 0.52)], [(0.75, 0.52), (1, 0.36), (1, 0.16), (0.75, 0), (0, 0)]], "G": [[(1, 0.82), (0.78, 1), (0.22, 1), (0, 0.8), (0, 0.2), (0.22, 0), (0.78, 0), (1, 0.2), (1, 0.45), (0.6, 0.45)]]}
+	"I": [[(0.5, 0), (0.5, 1)]], "M": [[(0, 0), (0, 1), (0.5, 0.3), (1, 1), (1, 0)]], "O": [[(0.22, 0), (0.78, 0), (1, 0.2), (1, 0.8), (0.78, 1), (0.22, 1), (0, 0.8), (0, 0.2), (0.22, 0)]],
+	"P": [[(0, 0), (0, 1), (0.75, 1), (1, 0.85), (1, 0.62), (0.75, 0.48), (0, 0.48)]], "R": [[(0, 0), (0, 1), (0.75, 1), (1, 0.85), (1, 0.62), (0.75, 0.48), (0, 0.48)], [(0.5, 0.48), (1, 0)]], "B": [[(0, 0), (0, 1), (0.75, 1), (0.95, 0.85), (0.95, 0.65), (0.75, 0.52), (0, 0.52)], [(0.75, 0.52), (1, 0.36), (1, 0.16), (0.75, 0), (0, 0)]], "G": [[(1, 0.82), (0.78, 1), (0.22, 1), (0, 0.8), (0, 0.2), (0.22, 0), (0.78, 0), (1, 0.2), (1, 0.45), (0.6, 0.45)]]}
 ROUND = {"1": [[(0.35, 0), (0.35, 1)]], "2": [[(0, 0.72), (0.08, 0.9), (0.3, 1), (0.7, 1), (0.92, 0.9), (1, 0.72), (0.9, 0.5), (0, 0), (1, 0)]],
 	"5": [[(0.95, 1), (0.1, 1), (0.05, 0.56), (0.3, 0.63), (0.7, 0.63), (0.95, 0.5), (1, 0.32), (0.92, 0.12), (0.7, 0), (0.3, 0), (0, 0.16)]],
-	"8": [[(0.3, 0.52), (0.08, 0.63), (0.04, 0.8), (0.28, 1), (0.72, 1), (0.96, 0.8), (0.92, 0.63), (0.7, 0.52), (0.3, 0.52), (0.05, 0.36), (0, 0.18), (0.25, 0), (0.75, 0), (1, 0.18), (0.95, 0.36), (0.7, 0.52)]]}
+	"8": [[(0.3, 0.52), (0.08, 0.63), (0.04, 0.8), (0.28, 1), (0.72, 1), (0.96, 0.8), (0.92, 0.63), (0.7, 0.52), (0.3, 0.52), (0.05, 0.36), (0, 0.18), (0.25, 0), (0.75, 0), (1, 0.18), (0.95, 0.36), (0.7, 0.52)]],
+	"9": [[(1, 0.7), (0.92, 0.52), (0.7, 0.42), (0.3, 0.42), (0.08, 0.52), (0, 0.71), (0.08, 0.9), (0.3, 1), (0.7, 1), (0.92, 0.9), (1, 0.7), (1, 0.3), (0.92, 0.1), (0.7, 0), (0.3, 0), (0.06, 0.12)]]}
 
 
 def lettered(x, y, strokes, left, foot, wide, high, width):
@@ -415,7 +418,82 @@ def lucas(lay, u, v, edge, a, b):
 		lay(lettered(along, down, LETTERS[c], 39.5 * i, 0, 31, 58, 10) / 600, [0.012, 0.018, 0.045])
 
 
-EMBLEMS = {"stevens": stevens, "lucas": lucas}
+def denton(lay, u, v, edge, a, b):
+	# Read off her seal, 934 by 1200 pixels over the plate: her namesake's Navy Cross on a shield hung with a captive's chain, its red chief
+	# blinking TORTURE in Morse as he did, between two swords, under an eagle and two tridents, over her motto
+	x, y, metre = (u + a) / (2 * a) * 934, (b - v) / (2 * b) * 1200, 640.0
+	shape = lambda *points: polygon(x, y, points) / metre
+	line = lambda wide, *points: union(*(stroke(x, y, p, q, wide) for p, q in zip(points, points[1:]))) / metre
+	disc = lambda cx, cy, r: (np.hypot(x - cx, y - cy) - r) / metre
+	other = lambda points: tuple((934 - px, py) for px, py in points)
+	navy, red, gold, silver, white = [0.004, 0.012, 0.052], [0.50, 0.008, 0.028], [0.76, 0.49, 0.02], [0.50, 0.51, 0.53], [0.80, 0.80, 0.80]
+	lay(edge, gold)
+	strand = np.abs((np.arctan2(u, v) * a + edge) / 0.06 % 1 - 0.5) * 0.06 - 0.005
+	lay(np.maximum(strand, edge), [0.40, 0.24, 0.01])
+	lay(edge + 0.045, navy)
+	words(lay, u, v, edge, a, 0.24, 0.045, 0.1, gold, (("USS JEREMIAH DENTON", -70, 70, 1), ("DDG 129", 202, 158, -1)))
+	lay(edge + 0.24, white)
+	# the swords, behind the shield: their guards, grips and points
+	lay(union(line(12, (207, 385), (194, 420), (198, 465), (222, 492), (268, 494), (292, 470), (318, 438)), line(26, (200, 386), (212, 384))), gold)
+	lay(line(24, (222, 402), (282, 466)), [0.62, 0.56, 0.36])
+	lay(union(shape((620, 444), (648, 462), (700, 408), (722, 384), (744, 420), (742, 452), (722, 480), (690, 494), (660, 488)), line(26, (704, 386), (722, 398))), gold)
+	lay(line(14, (654, 448), (704, 408)), [0.05, 0.045, 0.04])
+	for blade in (((292, 871), (340, 820), (374, 838), (332, 864)), ((637, 889), (592, 822), (566, 836), (606, 872))):
+		lay(shape(*blade), silver)
+	# the tridents, the eagle, its palm and the twisted silks they stand on
+	trident = ((430, 345), (322, 262)), ((364, 232), (366, 262), (346, 282)), ((302, 314), (330, 318), (346, 290)), ((412, 268), (392, 292), (376, 298)), ((352, 346), (352, 326), (372, 306))
+	lay(union(*(line(15, *f(p)) for p in trident for f in (lambda p: p, other))), red)
+	lay(union(*(shape(*f(((306, 251), (351, 260), (320, 287)))) for f in (lambda p: p, other))), red)
+	head = shape((426, 198), (470, 192), (500, 197), (516, 212), (512, 226), (524, 252), (530, 290), (540, 330), (430, 330), (426, 288), (432, 262), (418, 240))
+	lay(head - 0.007, silver)
+	lay(head, white)
+	lay(shape((366, 256), (372, 224), (390, 207), (420, 207), (434, 224), (430, 246), (410, 256), (388, 250), (382, 272), (374, 280)), [0.68, 0.36, 0.02])
+	lay(disc(449, 224, 11), gold)
+	lay(union(disc(450, 224, 6), line(5, (428, 209), (452, 213), (474, 212))), [0.01, 0.01, 0.01])
+	lay(shape((480, 345), (492, 326), (520, 318), (546, 326), (556, 350)), [0.16, 0.06, 0.02])
+	palm = union(line(22, (384, 356), (420, 344), (470, 348), (520, 362), (580, 372)), line(9, (334, 392), (346, 374), (384, 356)), shape((570, 384), (614, 346), (560, 356)), shape((380, 370), (404, 322), (452, 334), (440, 370)))
+	lay(palm, [0.012, 0.15, 0.04])
+	silk = [(300 + 334 * k / 6, 412 - 20 * math.sin(math.pi * k / 6)) for k in range(7)]
+	for k, (p, q) in enumerate(zip(silk, silk[1:])):
+		lay(line(30, (p[0] + 12, p[1] + 3), (q[0] - 12, q[1] - 3)) - 0.004, silver)
+		lay(line(30, (p[0] + 12, p[1] + 3), (q[0] - 12, q[1] - 3)), navy if k % 2 else white)
+	# the shield: a red edge, a white bolt between two blue flanks
+	half = ((467, 432), (405, 435), (338, 448), (274, 476), (280, 545), (276, 610), (288, 690), (318, 765), (372, 840), (467, 920))
+	outline = shape(*half, *other(half[-2:0:-1]))
+	lay(outline, red)
+	inner = np.maximum(outline + 0.029, (478 - 14 * np.cos((x - 467) / 180 * 1.1) - y) / metre)
+	lay(inner, [0.003, 0.028, 0.105])
+	lay(np.maximum(inner, shape((352, 440), (582, 440), (500, 750), (502, 770), (467, 890), (432, 770), (430, 750))), white)
+	for bolt in (((430, 748), (460, 788), (452, 735)), ((504, 748), (474, 788), (482, 735))):
+		lay(shape(*bolt), white)
+	dots, dashes = ((309, 473), (352, 460), (398, 449), (474, 444), (489, 444), (594, 462), (609, 467), (624, 472), (639, 478)), ((319, 470, 341, 463), (410, 447, 431, 444), (533, 449, 554, 453))
+	lay(union(*(disc(px, py, 6) for px, py in dots), *(line(8, (d[0], d[1]), (d[2], d[3])) for d in dashes)), white)
+	# the chain, link by link, open at the foot
+	run = ((455, 480), (380, 487), (313, 506), (313, 580), (322, 680), (352, 768), (398, 822), (444, 862))
+	links = []
+	for p, q in zip(run, run[1:]):
+		many = max(1, round(math.dist(p, q) / 25))
+		links += [(p[0] + (q[0] - p[0]) * (k + 0.5) / many, p[1] + (q[1] - p[1]) * (k + 0.5) / many) for k in range(many)]
+	lay(union(*(np.abs(disc(px, py, 9)) - 0.005 for px, py in links + list(other(links)))), silver)
+	lay(union(*(shape(*p) for p in (((446, 507), (488, 507), (480, 545), (480, 580), (488, 617), (446, 617), (454, 580), (454, 545)), ((412, 541), (450, 549), (484, 549), (522, 541), (522, 583), (484, 575), (450, 575), (412, 583))))), [0.003, 0.028, 0.105])
+	lay(disc(467, 562, 26), gold)
+	lay(union(*(star(x, y, px, py, 34) for px, py in ((377, 671), (557, 671)))) / metre, silver)
+	# the scroll and her motto
+	fold = ((192, 634), (232, 632), (272, 616), (272, 664), (242, 672), (246, 750), (270, 826), (330, 808), (372, 836), (340, 862), (318, 900), (392, 930), (469, 940), (469, 996), (380, 984), (306, 946), (304, 866), (238, 862), (208, 780), (194, 700))
+	lay(union(shape(*fold), shape(*other(fold))), gold)
+	lay(union(*(shape(*f(((246, 640), (272, 634), (272, 664), (244, 670)))) for f in (lambda p: p, other)), *(shape(*f(((274, 824), (296, 812), (296, 836)))) for f in (lambda p: p, other))), navy)
+	for word, way in (("ENDURE", ((216, 664), (222, 748), (247, 836))), ("PERSEVERE", ((345, 940), (467, 967), (594, 936))), ("PREVAIL", ((686, 836), (712, 748), (718, 660)))):
+		(x0, y0), (x1, y1), (x2, y2) = way
+		for k, c in enumerate(word):
+			t = k / (len(word) - 1)
+			cx, cy = (1 - t) * (1 - 2 * t) * x0 + 4 * t * (1 - t) * x1 + t * (2 * t - 1) * x2, (1 - t) * (1 - 2 * t) * y0 + 4 * t * (1 - t) * y1 + t * (2 * t - 1) * y2
+			dx, dy = (4 * t - 3) * x0 + (4 - 8 * t) * x1 + (4 * t - 1) * x2, (4 * t - 3) * y0 + (4 - 8 * t) * y1 + (4 * t - 1) * y2
+			c0, s0 = dx / math.hypot(dx, dy), dy / math.hypot(dx, dy)
+			along, up = (x - cx) * c0 + (y - cy) * s0, (x - cx) * s0 - (y - cy) * c0
+			lay(lettered(along, up, LETTERS[c], -11, -14, 22, 28, 6) / metre, navy)
+
+
+EMBLEMS = {"stevens": stevens, "lucas": lucas, "denton": denton}
 
 
 def badge(k, x, y, starboard, colour, texel, name):
@@ -481,10 +559,11 @@ def paint(place, normal, finish, names, node, nodes, sky, texel, ship=None):
 	if len(i):
 		sides = i[np.abs(normal[i, 0]) < 0.9]
 		hull(sides, x, y, z, colour, relief, texel, is_, ship)
-		k = i[(normal[i, 0] < -0.8) & (x[i] < -76) & (np.abs(z[i]) < 2.7) & (y[i] > 1.2) & (y[i] < 1.9)]
+		_, (low, high), (port, starboard) = P["marked"]["name"]
+		k = i[(normal[i, 0] < -0.8) & (x[i] < -76) & (z[i] > port) & (z[i] < starboard) & (y[i] > low) & (y[i] < high)]
 		if len(k) and ship and "name" in ship:
 			transom(k, y, z, colour, texel, ship["name"])
-	k = np.flatnonzero(plating & is_("boot", "antifouling"))
+	k = np.flatnonzero(on("hull", *(n for n in nodes if n.startswith(below.MOVING))) & is_("boot", "antifouling"))
 	if len(k):
 		washed(k, x, y, place, colour)
 

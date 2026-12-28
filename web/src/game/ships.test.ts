@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { home, SHIPS, team } from './fleet'
 import { takes } from './kit'
+import { placed } from './labels'
 
 // How the engine keeps several ships at sea: which, whose the pilot is by, and
 // where the full-screen map shows them. engine.ts cannot be imported (WebGL at
@@ -29,7 +30,7 @@ describe('the ships put to sea', () => {
   const set = (keys: string[], aircraft: string, missing: string[] = []) => new Function('berths', 'keys', 'FLEET', 'ship_home', 'aircraft', `
     let sailing=[], home=null, hand=null, carrier_rig=null; const loaded=[];
     const berth=(key)=>berths.get(key)||null, own_aircraft=()=>aircraft, ship_take=(b)=>{ hand=b; carrier_rig=b.carrier_rig; }, ship_load=()=>loaded.push(home.SHIP.key);
-    const WAKE_SHIPS=8, WAKE_ROW=1, WAKE_TRAIL=1, wake_picture=(w,h)=>({ image:{ height:h }, dispose(){} }), ocean_mat={ uniforms:{ u_wake_ships:{ value:3 }, u_wakes:{ value:wake_picture(1,1) }, u_trail:{ value:wake_picture(1,1) } } };
+    const WAKE_SHIPS=10, WAKE_ROW=1, WAKE_TRAIL=1, wake_picture=(w,h)=>({ image:{ height:h }, dispose(){} }), ocean_mat={ uniforms:{ u_wake_ships:{ value:3 }, u_wakes:{ value:wake_picture(1,1) }, u_trail:{ value:wake_picture(1,1) } } };
     ${lift('ships_set')} ships_set(keys);
     return { sailing:sailing.map(b=>[b.SHIP.key,b.number]), home:home.SHIP.key, hand:hand.SHIP.key, loaded, shown:carrier_rig.visible, rows:ocean_mat.uniforms.u_wakes.value.image.height };`)(
     new Map(SHIPS.filter((v) => !missing.includes(v.key)).map((v) => [v.key, berth(v.key)])), keys, SHIPS, home, aircraft) as { sailing: [string, number][]; home: string; hand: string; loaded: string[]; shown: boolean; rows: number }
@@ -104,15 +105,15 @@ describe('the ships on the full-screen map', () => {
   const part = /\n\tconst teams=MULTIPLAYER[\s\S]*?(?=\n\t\/\/ contacts:)/.exec(source)![0]
   const drawn = (scale: number, mode = '', multiplayer = false, harm: Record<string, object> = {}) => {
     const ships = [berth('ford', 0), berth('stevens', 3000), berth('fujian', 60000), berth('zhuhai', 63000)].map((b) => ({ ...b, ...harm[b.SHIP.key] }))
-    return new Function('sailing', 'ship_team', 's', `const marks=[], names=[], faint=[], MULTIPLAYER=${multiplayer}, net={ welcome:{ spawn:{ mode:${JSON.stringify(mode)} } } };
-      ${line(/\nconst MAP_NAMED=[^\n]*/)}
-      const mctx={ fillStyle:"", fillRect(x,y,w){ marks.push([x+w/2,w,this.fillStyle]); }, fillText(text){ names.push(text); faint.push(this.globalAlpha); } }, engine=(p)=>({ x:p.x*s, y:p.z*s, seen:p.x<70000 });
-      ${part} return { marks, names, faint, after:mctx.globalAlpha };`)(ships, team, scale) as { marks: [number, number, string][]; names: string[]; faint: number[]; after: number }
+    return new Function('sailing', 'ship_team', 's', 'names_placed', `const drawn=[], names=[], faint=[], MULTIPLAYER=${multiplayer}, net={ welcome:{ spawn:{ mode:${JSON.stringify(mode)} } } };
+      const mctx={ fillStyle:"", measureText(text){ return { width:6*text.length }; }, fillRect(x,y,w){ drawn.push([x+w/2,w,this.fillStyle]); }, fillText(text){ names.push(text); faint.push(this.globalAlpha); } }, engine=(p)=>({ x:p.x*s, y:p.z*s, seen:p.x<70000 });
+      ${part} return { marks:drawn, names, faint, after:mctx.globalAlpha };`)(ships, team, scale, placed) as { marks: [number, number, string][]; names: string[]; faint: number[]; after: number }
   }
-  it('are all there, a carrier large and named, a destroyer smaller and named only once the map is in close', () => {
+  it('are all there and named, a carrier large and a destroyer smaller, whose name is left out only where it cannot stand clear', () => {
     const far = drawn(0.001)
     expect(far.marks.map(([x, w]) => [Math.round(x), w])).toEqual([[3, 6], [63, 6], [0, 10], [60, 10]]) // the carriers over their escorts
-    expect(far.names).toEqual(['Ford', 'Fujian'])
+    expect(far.names).toEqual(['Ted Stevens', 'Zhuhai', 'Ford', 'Fujian'])
+    expect(drawn(0).names).toEqual(['Ted Stevens', 'Zhuhai', 'Ford', 'Fujian'])
     expect(drawn(0.03).names).toEqual(['Ted Stevens', 'Zhuhai', 'Ford', 'Fujian'])
   })
   it('leave the map when lost, and stay on it dimmed when out of action', () => {
