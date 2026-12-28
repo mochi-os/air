@@ -1,0 +1,15 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The F-16 build's sources are tracked: the manifest, the cited facts, the HARM's, the paint's marks, the cockpit's
+# panels and its lettering. The fetched reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!agm88.json
+!markings.json
+!panels.json
+!ms33558.json
+references/
