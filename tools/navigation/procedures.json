@@ -1,0 +1,59 @@
+{
+  "note": "Midway's approaches as its four FAA charts print them (cycle 2612, 29 October to 24 December 2026): courses magnetic, distances in nautical miles, heights in feet. build.py turns them true and metric, and holds every track to the course and distance printed beside it.",
+  "sources": {
+    "RNAV (GPS) RWY 6": "https://aeronav.faa.gov/d-tpp/2612/02154R6.PDF",
+    "RNAV (GPS) RWY 24": "https://aeronav.faa.gov/d-tpp/2612/02154R24.PDF",
+    "NDB RWY 6": "https://aeronav.faa.gov/d-tpp/2612/02154N6.PDF",
+    "NDB RWY 24": "https://aeronav.faa.gov/d-tpp/2612/02154N24.PDF"
+  },
+  "airports": {
+    "PMDY": {
+      "variation": 10,
+      "frequencies": [{ "use": "RADIO", "value": 126.2, "name": "MIDWAY RADIO" }],
+      "procedures": [
+        {
+          "name": "RNAV (GPS) RWY 6", "runway": "06", "guidance": "gps", "slope": 3.0, "crossing": 55, "minimum": 460,
+          "transitions": [
+            { "name": "OWODY", "parts": [{ "path": "IF", "fix": "OWODY", "role": "initial" }, { "path": "HF", "fix": "OWODY", "course": 59, "turn": "right", "distance": 4, "above": 1700 }] },
+            { "name": "ADLEC", "parts": [{ "path": "IF", "fix": "ADLEC", "role": "initial" }, { "path": "TF", "fix": "OWODY", "above": 1700, "printed": [120, 30] }] },
+            { "name": "IMAXE", "parts": [{ "path": "IF", "fix": "IMAXE", "role": "initial" }, { "path": "TF", "fix": "OWODY", "above": 1700, "printed": [329, 7] }] },
+            { "name": "IDOCA", "parts": [{ "path": "IF", "fix": "IDOCA" }, { "path": "TF", "fix": "ADLEC", "above": 2000, "role": "initial", "printed": [119, 136.4] }, { "path": "TF", "fix": "OWODY", "above": 1700, "printed": [120, 30] }] },
+            { "name": "UJIXO", "parts": [{ "path": "IF", "fix": "UJIXO" }, { "path": "TF", "fix": "IMAXE", "above": 2000, "role": "initial", "printed": [257, 134.1] }, { "path": "TF", "fix": "OWODY", "above": 1700, "printed": [329, 7] }] }
+          ],
+          "parts": [{ "path": "IF", "fix": "OWODY", "role": "intermediate" }, { "path": "TF", "fix": "EKUZY", "above": 1700, "role": "final", "printed": [59, 5] }, { "path": "TF", "fix": "RW06", "overfly": true, "role": "missed", "printed": [59, 5.1] }],
+          "missed": [{ "path": "DF", "fix": "ESOVY", "above": 1700 }, { "path": "HM", "fix": "ESOVY", "course": 239, "turn": "right", "distance": 4, "above": 1700 }]
+        },
+        {
+          "name": "RNAV (GPS) RWY 24", "runway": "24", "guidance": "gps", "slope": 3.0, "crossing": 55, "minimum": 460,
+          "transitions": [
+            { "name": "ESOVY", "parts": [{ "path": "IF", "fix": "ESOVY", "role": "initial" }, { "path": "HF", "fix": "ESOVY", "course": 239, "turn": "right", "distance": 4, "above": 1700 }] },
+            { "name": "UVIHU", "parts": [{ "path": "IF", "fix": "UVIHU", "role": "initial" }, { "path": "TF", "fix": "ESOVY", "above": 1700, "printed": [149, 5] }] },
+            { "name": "OKEZO", "parts": [{ "path": "IF", "fix": "OKEZO", "role": "initial" }, { "path": "TF", "fix": "ESOVY", "above": 1700, "printed": [263, 30] }] },
+            { "name": "UJIXO", "parts": [{ "path": "IF", "fix": "UJIXO" }, { "path": "TF", "fix": "OKEZO", "above": 2000, "role": "initial", "printed": [263, 86.3] }, { "path": "TF", "fix": "ESOVY", "above": 1700, "printed": [263, 30] }] },
+            { "name": "IDOCA", "parts": [{ "path": "IF", "fix": "IDOCA" }, { "path": "TF", "fix": "UVIHU", "above": 2000, "role": "initial", "printed": [112, 173.5] }, { "path": "TF", "fix": "ESOVY", "above": 1700, "printed": [149, 5] }] }
+          ],
+          "parts": [{ "path": "IF", "fix": "ESOVY", "role": "intermediate" }, { "path": "TF", "fix": "AVIKY", "above": 1700, "role": "final", "printed": [239, 5] }, { "path": "TF", "fix": "RW24", "overfly": true, "role": "missed", "printed": [239, 5.1] }],
+          "missed": [{ "path": "DF", "fix": "OWODY", "above": 1700 }, { "path": "HM", "fix": "OWODY", "course": 59, "turn": "right", "distance": 4, "above": 1700 }]
+        },
+        {
+          "name": "NDB RWY 6", "runway": "06", "guidance": "ndb", "slope": null, "crossing": null, "minimum": 560,
+          "transitions": [
+            { "name": "IDOCA", "parts": [{ "path": "IF", "fix": "IDOCA" }, { "path": "TF", "fix": "MDY", "above": 2000, "overfly": true, "role": "initial", "printed": [116, 171.7] }] },
+            { "name": "UJIXO", "parts": [{ "path": "IF", "fix": "UJIXO" }, { "path": "TF", "fix": "MDY", "above": 2000, "overfly": true, "role": "initial", "printed": [262, 126.2] }] }
+          ],
+          "parts": [{ "path": "IF", "fix": "MDY", "overfly": true, "role": "initial" }, { "path": "PI", "fix": "MDY", "course": 235, "turn": "left", "distance": 10, "above": 1200 }, { "path": "CF", "fix": "MDY", "course": 55, "overfly": true, "role": "missed" }],
+          "missed": [{ "path": "FA", "fix": "MDY", "course": 55, "above": 2000 }, { "path": "DF", "fix": "MDY", "turn": "left" }, { "path": "HM", "fix": "MDY", "course": 55, "turn": "right", "time": 60, "above": 2000 }]
+        },
+        {
+          "name": "NDB RWY 24", "runway": "24", "guidance": "ndb", "slope": null, "crossing": null, "minimum": 560,
+          "transitions": [
+            { "name": "IDOCA", "parts": [{ "path": "IF", "fix": "IDOCA" }, { "path": "TF", "fix": "MDY", "above": 2000, "overfly": true, "role": "initial", "printed": [116, 171.7] }] },
+            { "name": "UJIXO", "parts": [{ "path": "IF", "fix": "UJIXO" }, { "path": "TF", "fix": "MDY", "above": 2000, "overfly": true, "role": "initial", "printed": [262, 126.2] }] }
+          ],
+          "parts": [{ "path": "IF", "fix": "MDY", "overfly": true, "role": "initial" }, { "path": "PI", "fix": "MDY", "course": 63, "turn": "left", "distance": 10, "above": 1200 }, { "path": "CF", "fix": "MDY", "course": 243, "overfly": true, "role": "missed" }],
+          "missed": [{ "path": "FA", "fix": "MDY", "course": 243, "above": 2000 }, { "path": "DF", "fix": "MDY", "turn": "left" }, { "path": "HM", "fix": "MDY", "course": 243, "turn": "right", "time": 60, "above": 2000 }]
+        }
+      ]
+    }
+  }
+}

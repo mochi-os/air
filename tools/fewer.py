@@ -47,9 +47,11 @@ def apart(places, gap=1e-4):
 	return places + (way * (gap * (paired(places) >= 0))[:, None])[:, None]
 
 
-def simpler(soup, off, folder=None):
+def simpler(soup, off, folder=None, step=None):
 	"""The model in fewer faces, each within about some metres of where it was (off, by triangle; 0 leaves it alone). Nothing holds a thin or
-	a long part to that: held() does."""
+	a long part to that: held() does. `step`: how far the surface may move where a sliver is swapped away, `off` unless given. Asked for
+	0.2 mm and held to it there, the SR22's skin kept 123 slivers over 45 degrees out of their shading, one of them half an inch proud;
+	given 2 mm there, 2, and none through the letters over it."""
 	names = [n for n in KEPT if hasattr(soup, n)]
 	rows, joint, off = list(zip(*(getattr(soup, n) for n in names))), np.array(soup.node), np.array(off, float)
 	twin = paired(soup.places)
@@ -69,7 +71,7 @@ def simpler(soup, off, folder=None):
 			i, (_, by, mine) = job
 			if not by or len(mine) < 24:
 				return soup.places[mine], soup.normals[mine], kind[mine]
-			return fair(*run(tool, Path(place) / str(i), soup.places[mine], soup.normals[mine], kind[mine], by), step=min(by, STEP))
+			return fair(*run(tool, Path(place) / str(i), soup.places[mine], soup.normals[mine], kind[mine], by), step=min(by, STEP) if step is None else step)
 		out = list(pool.map(made, enumerate(jobs)))
 	soup.places, soup.normals, of = (np.concatenate(v) for v in zip(*out))
 	# one whose corners now stand in a line shows nothing, and has no way to lie on a sheet

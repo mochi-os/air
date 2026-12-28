@@ -1,0 +1,4643 @@
+{
+ "about": "What was marked in the photos of references.json and what was solved from it, with no model. marks: by group, each feature's place in the photo's own pixels, named by the rules in marking.md; names: what one group calls a feature another calls something else; aside: marks left out of the solve, with why; lenses: focal lengths from the photos' EXIF; cameras, points and misses: solve.py's result, the cameras in metres in the engine's axes, the points in inches as FS, WL and BL, BL positive to starboard; cockpit: the cameras of the brochure's cabin pictures",
+ "marks": {
+  "air": {
+   "names": {
+    "dome_top_fore": "fore corner of the top edge of the tall white aerial above the cabin (the one dome_top is the middle of)",
+    "dome_top_aft": "aft corner of the same top edge",
+    "whip_base_fore": "fore end, at the skin, of the white swept foot that carries the whip aerial",
+    "whip_base_aft": "aft end, at the skin, of the same foot",
+    "roof_front_fore": "fore end of the low white aerial on the roof ahead of the dome, half way up the end",
+    "roof_front_aft": "aft end of the same aerial, half way up the end",
+    "roof_rear_fore": "fore end of the small low white aerial on the roof behind the whip, half way up the end",
+    "roof_rear_aft": "aft end of the same aerial, half way up the end",
+    "roof_slot_fore_top": "narrow rectangle outlined in the skin above the rear cabin glass: its fore upper corner, outside of the line",
+    "roof_slot_fore_low": "the same rectangle's fore lower corner",
+    "roof_slot_aft_top": "the same rectangle's aft upper corner",
+    "roof_slot_aft_low": "the same rectangle's aft lower corner",
+    "door_tab_fore_top": "small tab let into the skin at the door's fore lower corner, ahead of the door glass (the door's hinge): its fore upper corner, outside of the gap",
+    "door_tab_fore_low": "the same tab's fore lower corner",
+    "door_tab_aft_top": "where the tab's upper gap meets the door's own fore gap",
+    "door_tab_aft_low": "where the tab's lower gap meets the door's own fore gap",
+    "door_lock": "middle of the round lock on the door, below the glass (the two aircraft that show no recessed handle)",
+    "cowl_light": "middle of the small level oval light just behind the cowl's upright joint, below cowl_square",
+    "cowl_screw_above": "the cowl's aftmost screw just above the level split, ahead of the upright joint",
+    "cowl_screw_below": "the cowl's aftmost screw just below the level split, ahead of the upright joint",
+    "cowl_screw_fore": "the foremost screw just above the level split, close behind the cooling inlet",
+    "cowl_panel_aft_low": "small access panel on the lower cowl by the upright joint: its aft lower corner (cross)",
+    "cowl_panel_screw": "the screw just inside that corner of the panel",
+    "cowl_screw_low": "the cowl screw just below that corner of the panel, ahead of the upright joint",
+    "naca_aft_top": "flush triangular inlet on the lower cowl: the upper corner of its wide aft end (left side; the right side has one in another place, so it is no mirror twin)",
+    "naca_aft_low": "the lower corner of the same aft end (left side only, as above)",
+    "belly_blade_fore": "small light blade or scoop standing off the lower fuselage just ahead of the wing's root: its fore tip",
+    "belly_blade_aft_top": "upper corner of the blade's square aft end",
+    "belly_blade_aft_low": "lower corner of the blade's square aft end",
+    "belly_aerial_low_fore": "grey fin-shaped blade hanging under the belly beside the exhaust: fore corner of its lower edge (cross). Near the middle line, but which side of it is not known",
+    "belly_aerial_low_aft": "aft corner of the same lower edge (cross)",
+    "wire_bend": "thin bent rod aerial under the belly behind the steps: its bend. Near the middle line, not known to be on it",
+    "bracket_in_bolt": "middle of the bolt or hole just above the tip of bracket_in",
+    "bracket_middle_bolt": "the same on bracket_middle",
+    "bracket_out_bolt": "the same on bracket_out",
+    "pitot_tip": "fore tip of the pitot tube under the wing (left wing only)",
+    "pitot_aft": "aft end of the same tube, behind its mast",
+    "wing_panel_root": "inner lower corner of the bare metal panel along the wing's leading edge, at the wing's root",
+    "static_port": "middle of the small round disc on the fuselage's side behind the baggage door",
+    "fin_panel_foot": "on the fin's leading edge, the bottom end of the bare metal panel that ends at cap_leading",
+    "whisker_port_foot": "where the port rod of the V-shaped aerial leaves the fin, just under the cap. The starboard rod does not look like its mirror twin, so it is named port and not _left",
+    "rudder_hinge_upper": "middle of the dark gap at the rudder's upper hinge, on the hinge line",
+    "rudder_hinge_middle": "middle of the dark gap at the rudder's middle hinge, on the hinge line",
+    "tail_vent": "middle of the dark rectangular louvre on the fuselage's side under the tailplane",
+    "tail_root_leading": "the foremost point of the tailplane's leading edge as seen against the fuselage, that is, at its root. A small rounded nose, so good to about 3 px",
+    "pant_nose_hole": "middle of the round hole in the nose wheel's fairing (moves with the nose leg)",
+    "tiedown_hole": "middle of the hole through the ring under the tail"
+   },
+   "q-flaps": {
+    "marks": {
+     "spinner_tip": [538.6, 1544.8],
+     "whip_foot": [2000.0, 1246.0],
+     "whip_tip": [2165.5, 1062.5],
+     "dome_top": [1784.0, 1192.0],
+     "cap_leading": [3465.0, 1020.3],
+     "fin_top_trailing": [3728.7, 974.5],
+     "rudder_foot_hinge": [3394.0, 1693.0],
+     "tiedown": [3361.5, 1720.0],
+     "pant_nose_aft_top": [1117.5, 1969.5],
+     "pant_nose_aft_low": [1107.0, 2006.5],
+     "contact_nose": [893.0, 2050.0],
+     "split_aft_left": [1237.5, 1564.0],
+     "window_door_fore_low_left": [1579.0, 1466.0],
+     "window_door_fore_top_left": [1651.0, 1270.0],
+     "window_door_aft_top_left": [1917.5, 1276.0],
+     "window_door_aft_low_left": [1864.5, 1477.0],
+     "window_rear_fore_low_left": [1927.5, 1487.5],
+     "window_rear_fore_top_left": [1987.2, 1284.8],
+     "window_rear_aft_left": [2265.5, 1393.5],
+     "handle_fore_left": [1749.0, 1547.0],
+     "handle_aft_left": [1846.5, 1549.0],
+     "baggage_aft_top_left": [2449.0, 1488.5],
+     "baggage_aft_low_left": [2439.0, 1741.0],
+     "fin_plate_left": [3546.5, 1110.0],
+     "tip_joint_leading_left": [2047.5, 1573.5],
+     "tip_aft_left": [2410.5, 1527.0],
+     "aileron_out_left": [2347.5, 1601.5],
+     "bracket_in_left": [2026.0, 1855.0],
+     "bracket_middle_left": [2104.0, 1797.0],
+     "bracket_out_left": [2182.5, 1740.7],
+     "fillet_aft_left": [2341.0, 1744.5],
+     "tail_tip_leading_left": [3371.5, 1585.5],
+     "pant_main_aft_top_left": [2116.5, 1962.5],
+     "pant_main_aft_low_left": [2110.5, 2000.5],
+     "contact_main_left": [1879.0, 2061.5],
+     "contact_main_right": [1636.0, 2049.5],
+     "step_foot_left": [2253.5, 1892.5],
+     "step_foot_right": [2119.0, 1888.3],
+     "dome_top_fore": [1760.0, 1191.0],
+     "dome_top_aft": [1807.0, 1193.3],
+     "whip_base_fore": [1976.5, 1242.0],
+     "whip_base_aft": [2023.0, 1248.0],
+     "roof_front_fore": [1572.5, 1229.0],
+     "roof_front_aft": [1624.0, 1226.0],
+     "roof_rear_fore": [2204.0, 1283.0],
+     "roof_rear_aft": [2241.5, 1290.0],
+     "roof_slot_fore_top_left": [2117.0, 1290.5],
+     "roof_slot_fore_low_left": [2114.5, 1298.0],
+     "roof_slot_aft_top_left": [2154.0, 1296.5],
+     "roof_slot_aft_low_left": [2156.5, 1307.0],
+     "door_tab_fore_top_left": [1473.5, 1484.0],
+     "door_tab_fore_low_left": [1469.0, 1499.0],
+     "door_tab_aft_top_left": [1515.5, 1484.0],
+     "door_tab_aft_low_left": [1505.5, 1510.0],
+     "cowl_light_left": [1282.3, 1662.0],
+     "cowl_screw_above_left": [1227.5, 1554.5],
+     "cowl_screw_below_left": [1226.5, 1574.5],
+     "cowl_screw_fore_left": [829.0, 1540.2],
+     "cowl_panel_aft_low_left": [1231.0, 1653.5],
+     "cowl_panel_screw_left": [1210.0, 1644.8],
+     "cowl_screw_low_left": [1221.2, 1663.9],
+     "naca_aft_top_left": [894.0, 1650.5],
+     "naca_aft_low_left": [881.5, 1674.8],
+     "belly_blade_fore_left": [1412.5, 1748.5],
+     "belly_blade_aft_top_left": [1479.5, 1750.0],
+     "belly_blade_aft_low_left": [1481.0, 1763.0],
+     "belly_aerial_low_aft": [1335.0, 1830.5],
+     "belly_aerial_low_fore": [1314.5, 1830.5],
+     "wire_bend": [2299.5, 1882.0],
+     "bracket_in_bolt_left": [2031.2, 1841.7],
+     "bracket_middle_bolt_left": [2108.5, 1785.5],
+     "bracket_out_bolt_left": [2181.0, 1729.0],
+     "pitot_tip_left": [2089.0, 1644.0],
+     "pitot_aft_left": [2137.0, 1647.0],
+     "wing_panel_root_left": [1555.5, 1731.0],
+     "static_port_left": [2511.0, 1554.0],
+     "fin_panel_foot": [3317.5, 1272.0],
+     "whisker_port_foot": [3556.0, 1032.0],
+     "rudder_hinge_upper": [3632.5, 1054.0],
+     "rudder_hinge_middle": [3530.7, 1340.7],
+     "tail_vent_left": [3331.0, 1622.5],
+     "pant_nose_hole_left": [841.5, 1952.5],
+     "tiedown_hole": [3360.0, 1708.5],
+     "tail_root_leading": [3118.5, 1565.0]
+    },
+    "note": "EC-ONS, lettered 22T GTS. Nose to the left: left side seen, camera a little ahead of abeam. All wheels on the ground. Flaps fully or nearly fully down, so flap_in is left out; aileron_in is lost against a dark stripe (about 2283,1653). Heat haze moves edges about 2 px, more low down: the contacts are good to 3 and lie at the edge of the grass. Window corners are the crossings of the outer edge of the black rim, where it meets the body colour. Good to 3-4 only: window_rear_fore_low (front edge slightly curved), baggage_aft_top and baggage_aft_low, tip_aft (in a light's glare), belly_aerial_low_fore, tail_tip_leading. cap_leading is the top corner of the fin's own leading edge; the cap's leading edge starts 26 px behind it, at 3491,1021. fin_top_trailing moves with the rudder, which seems turned here (its tab's outer corners, 3634,1397.5 and 3620,1476.5, sit about 20 px forward of where r and s put them). tail_tip_leading is the nose of the elevator's horn, which forms the whole tip and moves with the elevator; the tip's aft corner is at 3576,1581.5, left out because the elevator's angle is not known; an upright seam across the horn is at 3410.5,1585.5 and is not the hinge line. cowl_square left out: here it is a badge with the maker's emblem, middle 1284.7,1546, 47 px behind the joint, and it sits elsewhere on r and s. bracket_in_right left out: what shows beside the left one at 1994,1844.5 is not it, and the real one must be behind the left main leg. cap_trailing: the slit fades at about 3647,1029. rudder_foot_trailing: no joint seen. exhaust: pipe ends overlap, about 1302,1821. cuff: no clear step from here. baggage_fore_low: behind the flap."
+   },
+   "r-flaps": {
+    "marks": {
+     "spinner_tip": [240.0, 989.3],
+     "whip_foot": [1761.0, 717.0],
+     "whip_tip": [1924.5, 543.3],
+     "dome_top": [1536.0, 659.0],
+     "cap_leading": [3286.5, 521.0],
+     "fin_top_trailing": [3574.5, 479.0],
+     "rudder_foot_hinge": [3203.3, 1215.3],
+     "pant_nose_aft_top": [869.0, 1448.0],
+     "pant_nose_aft_low": [861.5, 1489.5],
+     "contact_nose": [631.0, 1569.0],
+     "split_aft_left": [935.5, 1017.0],
+     "window_door_fore_low_left": [1301.0, 927.6],
+     "window_door_fore_top_left": [1378.1, 728.0],
+     "window_door_aft_top_left": [1659.0, 739.2],
+     "window_door_aft_low_left": [1592.3, 943.8],
+     "window_rear_fore_top_left": [1730.3, 751.2],
+     "window_rear_aft_left": [2020.0, 869.0],
+     "baggage_aft_top_left": [2211.0, 972.7],
+     "baggage_aft_low_left": [2197.2, 1233.0],
+     "baggage_fore_low_left": [1948.5, 1215.0],
+     "fin_plate_left": [3369.3, 614.8],
+     "cuff_left": [1457.0, 1073.5],
+     "tip_joint_leading_left": [1639.5, 961.5],
+     "tip_aft_left": [2008.0, 935.0],
+     "aileron_out_left": [1966.5, 1009.0],
+     "aileron_in_left": [1938.0, 1089.5],
+     "bracket_in_left": [1754.0, 1336.0],
+     "bracket_middle_left": [1790.0, 1258.0],
+     "bracket_out_left": [1832.0, 1179.0],
+     "bracket_in_right": [1640.0, 1340.0],
+     "pant_main_aft_top_left": [1822.5, 1476.5],
+     "pant_main_aft_low_left": [1812.5, 1514.0],
+     "contact_main_left": [1573.0, 1578.5],
+     "step_foot_left": [1994.5, 1382.0],
+     "step_foot_right": [1891.5, 1387.6],
+     "dome_top_fore": [1514.0, 658.3],
+     "dome_top_aft": [1558.3, 659.8],
+     "whip_base_fore": [1738.0, 714.0],
+     "whip_base_aft": [1784.0, 720.0],
+     "roof_front_fore": [1316.0, 694.0],
+     "roof_front_aft": [1368.5, 690.0],
+     "roof_rear_fore": [1971.5, 760.0],
+     "roof_rear_aft": [2009.5, 768.0],
+     "roof_slot_fore_top_left": [1870.0, 758.5],
+     "roof_slot_aft_top_left": [1911.0, 768.0],
+     "door_tab_fore_top_left": [1187.5, 941.0],
+     "door_tab_fore_low_left": [1181.5, 955.0],
+     "door_tab_aft_top_left": [1230.5, 943.5],
+     "door_tab_aft_low_left": [1219.5, 969.0],
+     "door_lock_left": [1487.3, 1009.5],
+     "cowl_light_left": [984.5, 1121.8],
+     "cowl_screw_above_left": [927.0, 1005.5],
+     "cowl_screw_below_left": [927.5, 1031.5],
+     "cowl_screw_fore_left": [511.7, 988.0],
+     "cowl_panel_aft_low_left": [926.5, 1109.5],
+     "cowl_panel_screw_left": [908.0, 1101.5],
+     "cowl_screw_low_left": [923.5, 1123.0],
+     "naca_aft_top_left": [579.5, 1104.0],
+     "naca_aft_low_left": [574.0, 1131.0],
+     "belly_blade_fore_left": [1122.0, 1216.0],
+     "belly_blade_aft_top_left": [1190.0, 1218.0],
+     "belly_blade_aft_low_left": [1193.0, 1231.0],
+     "belly_aerial_low_aft": [1061.5, 1306.0],
+     "belly_aerial_low_fore": [1042.5, 1305.5],
+     "wire_bend": [2060.0, 1378.5],
+     "bracket_in_bolt_left": [1754.5, 1321.2],
+     "bracket_middle_bolt_left": [1793.0, 1247.5],
+     "bracket_out_bolt_left": [1832.5, 1168.0],
+     "bracket_in_bolt_right": [1639.5, 1327.0],
+     "pitot_tip_left": [1675.0, 1046.5],
+     "pitot_aft_left": [1725.0, 1047.0],
+     "wing_panel_root_left": [1267.5, 1199.5],
+     "static_port_left": [2278.5, 1041.0],
+     "fin_panel_foot": [3128.0, 775.5],
+     "whisker_port_foot": [3381.0, 534.0],
+     "rudder_hinge_upper": [3459.5, 559.0],
+     "rudder_hinge_middle": [3347.0, 851.0],
+     "tail_vent_left": [3135.5, 1134.2],
+     "pant_nose_hole_left": [576.0, 1474.0],
+     "tail_root_leading": [2917.6, 1070.4]
+    },
+    "note": "2-MCLN, lettered SR22T. Nose to the left: left side seen, camera a little ahead of abeam. In the air: no wheel touches the ground, and the legs hang. Flaps fully or nearly fully down, so flap_in is left out; the aileron looks close to level, so its corners are marked. The wheels are dark against a dark hedge: contact_nose and contact_main_left are good to 3-4, and contact_main_right is lost (left out). Window corners are the crossings of the outer edge of the thin grey line, where it meets the body colour. Good to 3-4 only: baggage_aft_low, baggage_fore_low, tip_aft (rounded), bracket_in_right, step_foot_right. split_aft: the split runs along a paint stripe, so its height is good to 2-3. whip_tip: a thicker rod than on q, blunt, and perhaps bent by the airflow. Elevator up, so its tip corners are left out (nose of the horn 3140.3,1088.5; seam 3179.7,1090; aft corner 3356.5,1070.5). Rudder tab's outer corners 3481.5,914 and 3463,997.5, not marked because they move. No recessed handle, only a round lock (door_lock). cowl_square left out: a badge with the maker's emblem, middle 960.5,984, 25 px behind the joint. tiedown: dark on dark, not placed. fillet_aft left out: a faint edge at 2061,1233 may be it. window_rear_fore_low: behind the wing's tip. cap_trailing, tip_joint_trailing: the joints fade before the edge. exhaust: dark on dark."
+   },
+   "s-inflight": {
+    "marks": {
+     "spinner_tip": [2191.0, 731.5],
+     "whip_foot": [1341.0, 503.0],
+     "dome_top": [1472.0, 480.8],
+     "cap_leading": [476.3, 314.5],
+     "fin_top_trailing": [314.5, 276.0],
+     "rudder_foot_hinge": [494.0, 711.0],
+     "tiedown": [512.0, 729.0],
+     "pant_nose_aft_top": [1815.5, 957.5],
+     "pant_nose_aft_low": [1815.5, 980.0],
+     "contact_nose": [1945.5, 1041.0],
+     "split_aft_right": [1832.5, 718.0],
+     "window_door_fore_low_right": [1634.5, 650.3],
+     "window_door_fore_top_right": [1587.0, 531.5],
+     "window_door_aft_top_right": [1430.2, 523.5],
+     "window_door_aft_low_right": [1466.2, 643.8],
+     "window_rear_fore_low_right": [1425.3, 646.3],
+     "window_rear_fore_top_right": [1388.5, 528.0],
+     "window_rear_aft_right": [1218.5, 580.0],
+     "cuff_right": [1700.0, 760.5],
+     "tip_joint_leading_right": [1738.5, 709.0],
+     "tip_aft_right": [1555.5, 675.0],
+     "bracket_in_right": [1376.5, 862.5],
+     "bracket_middle_right": [1440.5, 828.5],
+     "bracket_out_right": [1505.0, 796.0],
+     "bracket_in_left": [1327.5, 853.0],
+     "pant_main_aft_top_left": [1287.0, 928.2],
+     "pant_main_aft_low_left": [1290.5, 949.5],
+     "contact_main_right": [1495.0, 1011.0],
+     "contact_main_left": [1425.5, 998.0],
+     "step_foot_right": [1232.0, 877.5],
+     "step_foot_left": [1190.3, 868.8],
+     "dome_top_fore": [1483.5, 481.0],
+     "dome_top_aft": [1460.5, 481.0],
+     "whip_base_fore": [1352.0, 501.8],
+     "whip_base_aft": [1328.5, 504.0],
+     "roof_front_fore": [1593.3, 510.0],
+     "roof_front_aft": [1567.0, 505.5],
+     "roof_rear_fore": [1220.0, 516.0],
+     "roof_rear_aft": [1198.0, 519.0],
+     "roof_slot_fore_top_right": [1306.5, 525.5],
+     "roof_slot_fore_low_right": [1309.5, 532.5],
+     "roof_slot_aft_top_right": [1282.5, 529.3],
+     "roof_slot_aft_low_right": [1285.0, 536.0],
+     "door_tab_fore_top_right": [1693.5, 662.5],
+     "door_tab_fore_low_right": [1698.0, 671.0],
+     "door_lock_right": [1522.0, 686.5],
+     "cowl_light_right": [1800.0, 774.5],
+     "cowl_screw_above_right": [1837.7, 711.7],
+     "cowl_screw_below_right": [1837.7, 725.6],
+     "belly_blade_fore_right": [1712.8, 824.4],
+     "belly_blade_aft_top_right": [1679.2, 821.4],
+     "belly_blade_aft_low_right": [1679.2, 827.6],
+     "belly_aerial_low_aft": [1714.5, 869.5],
+     "belly_aerial_low_fore": [1726.0, 869.5],
+     "wire_bend": [1142.7, 864.3],
+     "bracket_in_bolt_right": [1376.5, 855.0],
+     "static_port_right": [1056.4, 664.7],
+     "fin_panel_foot": [558.0, 467.0],
+     "tiedown_hole": [513.7, 722.0],
+     "tail_root_leading": [666.5, 647.0]
+    },
+    "note": "Nose to the right: right side seen, camera a little behind abeam and low, with the wing's underside showing. In flight: no wheel touches the ground. Flaps up or within a few degrees of it: the flap's trailing edge lies about 9 px below the aileron's line, so flap_in (about 1295,812) and aileron_in (about 1465,740) are left out. Smaller scale than q and r, about 6 px to the inch, and dark in the shade below. Window corners are the crossings of the outer edge of the black rim. Good to 3-4 only: window_rear_fore_low (front edge slightly curved), belly_blade_* (soft), tail_root_leading, bracket_middle (grey on grey), tip_aft (the upper corner, where the tip's outline meets the trailing edge), tip_joint_leading (where the shading changes at the leading edge; no line seen). cowl_light is lit: the middle of its glare. cap_leading: the joint shows as a grey band 312 to 318 high. pant_main_aft_*_right: dark on dark, left out; the left (far) one's corners are clear. cowl_square left out: a plain dark square, middle 1758.8,675, 74 px behind the joint. fillet_aft: only a tapering highlight, ending near 1187,786. exhaust left out: two pipe ends show, middles 1740.5,867.5 and 1762,874, and which is nearer is not clear. tail tip corners not told apart: edges at 641,660 and 539.5,640. whip_tip fades out near 1262,385. fin_plate, fuel_cap and handle_* not seen; only a round lock (door_lock). Rudder tab's outer corners 348,530.5 and 355,577."
+   }
+  },
+  "g6": {
+   "names": {
+    "whisker_foot": "middle of the round hole in the fin's side, just under the cap's joint, where the thin whisker aerial leaves the fin",
+    "cap_aft": "aft end of the dark slot under the fin's cap, just behind the line between fin and rudder",
+    "rudder_slot_high": "middle of the dark hinge slot on the line between fin and rudder just under the cap",
+    "rudder_slot_middle": "middle of the dark hinge slot on the line between fin and rudder about half way down",
+    "rudder_slot_low": "top aft corner of the lowest hinge slot on the line between fin and rudder, below the tailplane",
+    "fin_panel_top_aft": "upper aft corner of the bare metal panel on the fin's leading edge, at the cap's joint",
+    "fin_panel_foot_aft": "lower aft corner of the bare metal panel on the fin's leading edge",
+    "fin_panel_foot_fore": "lower end of the same panel at the leading edge itself, on the outline",
+    "rudder_rivet_1": "first fastener from the front in the sloping row of seven on the rudder's foot (rides on the rudder)",
+    "rudder_rivet_4": "fourth fastener from the front in that row",
+    "rudder_rivet_5": "fifth fastener from the front in that row",
+    "rudder_rivet_7": "seventh and aftmost fastener in that row",
+    "tab_high": "upper outer corner of the fixed tab on the rudder's trailing edge, on the middle line",
+    "tab_low": "lower outer corner of the same tab, on the middle line",
+    "static_port": "middle of the small oval disc on the rear fuselage's side",
+    "grab_fore": "where the front foot of the wire loop on the roof meets the skin",
+    "grab_aft": "where the aft foot of the wire loop on the roof meets the skin",
+    "hinge_top": "where the door's front joint meets the upper joint of the hinge's cover plate ahead of the door",
+    "hinge_low": "where the door's front joint meets the lower joint of the same plate",
+    "handle_lock": "middle of the round key lock in the aft end of the door handle's plate",
+    "side_light": "middle of the ribbed oval lens low on the cowl's side, just ahead of the upright joint",
+    "split_fore": "front end of the cowl's level split line, at the cowl's front edge behind the spinner",
+    "cowl_corner": "lower end of the cowl's upright aft joint, where the joint turns aft under the belly",
+    "fastener_aft_high": "aftmost fastener just above the cowl's split line, next to the upright joint",
+    "fastener_aft_low": "fastener just below the split line, next to the upright joint",
+    "fastener_2": "second fastener from aft along the top of the split line",
+    "fastener_3": "third fastener from aft along the split line",
+    "fastener_4": "fourth fastener from aft along the split line",
+    "fastener_5": "fifth fastener from aft along the split line",
+    "fastener_low": "next fastener below fastener_aft_low, down the upright joint",
+    "fastener_foot": "lowest fastener of the upright joint, just above cowl_corner",
+    "duct_top": "upper aft corner of the larger flush triangular duct on the right side of the cowl (SR22T only)",
+    "duct_low": "lower aft corner of the same duct",
+    "scoop_top": "upper aft corner of the smaller flush triangular duct ahead of and below it (SR22T only)",
+    "scoop_low": "lower aft corner of the smaller duct",
+    "nozzle_fore": "front lower tip of the black fluid nozzle on the cowl ahead of the windscreen; there are two, side by side",
+    "blade_top_fore": "top front corner of one of the twin blades, side by side, of the white aerial on the cabin roof",
+    "blade_top_aft": "top aft corner of the same blade",
+    "strake_aft_root": "inner aft corner of the small flat NO STEP strake ahead of the wing's root",
+    "strake_aft_out": "outer aft corner of the same strake",
+    "strake_fore": "front tip of the same strake",
+    "panel_in_top": "inner end of the upper joint of the wing's inner metal leading-edge panel",
+    "panel_mid_top": "outer end of the same joint, at the cuff",
+    "cuff_panel": "inner upper corner of the wing's outer metal leading-edge panel, at the cuff",
+    "panel_tip_top": "outer end of the outer panel's upper joint, where it meets the joint of the wing's tip",
+    "strip_out": "point of the notch at the outer end of the inner stall strip on the wing's leading edge",
+    "strip_cuff": "inner end of the short outer stall strip beside the cuff",
+    "lens_in": "inner front end of the wingtip light's lens, outside of its dark rim",
+    "lens_aft": "lower aft end of the same lens, on the tip's outline",
+    "pivot_in": "middle of the outboard end of the bolt at the foot of the inner bracket under the wing",
+    "pivot_middle": "the same bolt of the middle bracket",
+    "pivot_out": "the same bolt of the outer bracket",
+    "ring_foot": "middle of the dark base of the tie-down ring under the wing",
+    "step_cap": "middle of the oval cap on the outer end of the boarding step's foot",
+    "pant_door_screw": "screw or lock in the oval door on the outer side of a main wheel's fairing",
+    "pant_door_hinge": "middle of the hinge slot at the front of that door",
+    "pant_main_screw": "screw in the fairing just below that door",
+    "pant_hole": "middle of the round hole in the inner side of a main wheel's fairing",
+    "pant_nose_hole": "middle of the tow bar's hole in the side of the nose wheel's fairing",
+    "tail_split": "on the tailplane's leading edge, the cut between the tailplane and the elevator's horn",
+    "horn_panel_aft": "outer end of the bare metal panel on the elevator's horn (rides on the elevator)",
+    "tail_panel_in": "inner end of the bare metal panel on the tailplane's leading edge, at the leading edge"
+   },
+   "j-g6-doors-open": {
+    "marks": {
+     "cap_leading": [1608.0, 1461.0],
+     "contact_nose": [4684.0, 2939.5],
+     "cowl_corner_right": [4151.5, 2432.3],
+     "cowl_square_right": [3884.3, 2036.2],
+     "cuff_panel_right": [2646.5, 2310.0],
+     "cuff_right": [2693.8, 2326.0],
+     "duct_low_right": [4442.0, 2260.0],
+     "duct_top_right": [4442.0, 2180.0],
+     "exhaust_right": [4051.0, 2554.3],
+     "fastener_2_right": [4250.0, 2127.0],
+     "fastener_3_right": [4427.5, 2125.0],
+     "fastener_4_right": [4609.0, 2122.8],
+     "fastener_5_right": [4791.2, 2120.5],
+     "fastener_aft_high_right": [4139.0, 2127.0],
+     "fastener_aft_low_right": [4141.0, 2167.0],
+     "fastener_foot_right": [4164.7, 2422.2],
+     "fastener_low_right": [4147.7, 2307.6],
+     "fin_panel_foot_aft_right": [1711.5, 1753.0],
+     "fin_panel_foot_fore_right": [1736.8, 1752.3],
+     "fin_panel_top_aft_right": [1580.5, 1465.0],
+     "fin_top_trailing": [1367.2, 1421.0],
+     "grab_aft_right": [2880.5, 1762.0],
+     "grab_fore_right": [2931.5, 1750.0],
+     "horn_panel_aft_right": [1094.5, 2130.5],
+     "lens_aft_right": [488.5, 2110.0],
+     "lens_in_right": [1325.0, 2235.0],
+     "panel_in_top_right": [3607.5, 2377.5],
+     "panel_mid_top_right": [2656.5, 2298.0],
+     "panel_tip_top_right": [1318.0, 2206.0],
+     "pant_door_hinge_right": [3051.0, 2807.2],
+     "pant_hole_left": [3704.5, 2685.5],
+     "pant_main_aft_low_left": [3506.2, 2658.0],
+     "pant_main_aft_low_right": [2735.4, 2822.8],
+     "pant_main_aft_top_left": [3497.5, 2607.5],
+     "pant_main_aft_top_right": [2726.6, 2762.3],
+     "pant_main_screw_right": [3017.0, 2844.5],
+     "pant_nose_aft_low": [4332.3, 2834.6],
+     "pant_nose_aft_top": [4320.5, 2773.5],
+     "pant_nose_hole_right": [4757.2, 2803.7],
+     "pivot_in_right": [2931.8, 2550.2],
+     "pivot_middle_right": [2521.5, 2520.0],
+     "pivot_out_right": [1984.7, 2481.7],
+     "ring_foot_right": [2969.2, 2414.0],
+     "rudder_rivet_1_right": [1601.0, 2183.5],
+     "rudder_rivet_4_right": [1552.3, 2158.5],
+     "rudder_rivet_5_right": [1536.0, 2150.0],
+     "rudder_slot_high_right": [1453.0, 1505.2],
+     "rudder_slot_low_right": [1612.0, 2167.0],
+     "rudder_slot_middle_right": [1533.0, 1838.2],
+     "scoop_low_right": [4704.5, 2338.0],
+     "scoop_top_right": [4687.0, 2297.0],
+     "side_light_right": [4054.7, 2302.2],
+     "spinner_tip": [5288.5, 2124.0],
+     "split_aft_right": [4127.0, 2140.0],
+     "split_fore_right": [4947.0, 2129.0],
+     "static_port_right": [2467.0, 2104.0],
+     "step_cap_right": [2694.2, 2604.0],
+     "strake_aft_out_right": [3754.0, 2450.8],
+     "strake_aft_root_right": [3761.0, 2430.0],
+     "strake_fore_right": [3861.0, 2430.0],
+     "strip_out_right": [3454.0, 2389.0],
+     "tab_high": [1428.0, 1910.5],
+     "tab_low": [1442.3, 1999.8],
+     "tail_panel_in_right": [1874.0, 2109.0],
+     "tail_split_right": [1166.5, 2125.5],
+     "tail_tip_trailing_right": [925.0, 2130.0],
+     "tip_aft_right": [488.5, 2119.0],
+     "tip_joint_leading_right": [1339.5, 2234.0],
+     "whip_foot": [3164.5, 1674.0],
+     "whip_tip": [2953.0, 1434.3],
+     "whisker_foot_right": [1511.5, 1476.5],
+     "window_rear_aft_right": [2735.0, 1893.0],
+     "window_rear_fore_low_right": [3131.5, 2015.8],
+     "window_rear_fore_top_right": [3076.5, 1728.2]
+    },
+    "note": "Nose to the right, right side, long lens, SR22T. Both doors open: door glass, handle and hinge plate left out. Flaps look lowered and are out of sight behind the wing, so no flap, aileron or fillet corners. Chocks hide the main tyres' lowest points. tab_high is against a busy background (3 px). cuff was read at the light and dark line on the cap, as this aircraft shows no strip there (3 px up and down). duct_low and scoop_low sit at glints (2 to 3 px). pant_door_screw left out: the screw sits much nearer the door's aft end than on m. The nozzles overlap and were left out; the twin roof blades are behind the open door. The whisker aerial hides cap_aft."
+   },
+   "k-g6-left": {
+    "marks": {
+     "blade_top_aft_left": [3046.5, 1368.5],
+     "blade_top_fore_left": [2994.5, 1357.5],
+     "blade_top_fore_right": [2951.5, 1357.0],
+     "cap_leading": [4858.5, 1376.5],
+     "contact_main_left": [3860.0, 3390.0],
+     "contact_nose": [1375.0, 3406.0],
+     "cowl_corner_left": [2270.0, 2555.5],
+     "cowl_square_left": [2544.7, 2018.3],
+     "cuff_left": [5320.0, 2525.5],
+     "cuff_panel_left": [5331.0, 2504.5],
+     "fastener_2_left": [2214.3, 2069.5],
+     "fastener_3_left": [1984.7, 2048.5],
+     "fastener_4_left": [1742.5, 2026.0],
+     "fastener_5_left": [1483.5, 2002.5],
+     "fastener_aft_high_left": [2355.5, 2084.5],
+     "fastener_aft_low_left": [2347.0, 2144.5],
+     "fastener_foot_left": [2257.5, 2542.8],
+     "fastener_low_left": [2318.5, 2363.0],
+     "fin_panel_foot_aft_left": [4736.0, 1763.0],
+     "fin_panel_foot_fore_left": [4700.0, 1758.0],
+     "fin_panel_top_aft_left": [4883.5, 1383.0],
+     "fin_plate_left": [4932.8, 1529.0],
+     "fin_top_trailing": [5077.5, 1349.5],
+     "grab_aft_left": [3712.0, 1661.0],
+     "grab_fore_left": [3667.0, 1636.5],
+     "handle_aft_left": [3387.5, 2135.0],
+     "handle_fore_left": [3241.5, 2127.0],
+     "handle_lock_left": [3372.2, 2135.8],
+     "hinge_low_left": [2857.0, 2011.5],
+     "hinge_top_left": [2877.0, 1953.5],
+     "horn_panel_aft_left": [5865.0, 2328.0],
+     "nozzle_fore_left": [2113.5, 1730.0],
+     "nozzle_fore_right": [2072.0, 1725.0],
+     "panel_in_top_left": [2991.5, 2507.5],
+     "panel_mid_top_left": [5345.0, 2486.0],
+     "pant_door_hinge_left": [3886.0, 3185.0],
+     "pant_door_screw_left": [3928.5, 3184.0],
+     "pant_hole_right": [2171.0, 2949.0],
+     "pant_main_aft_low_left": [4144.5, 3215.3],
+     "pant_main_aft_low_right": [2371.5, 2915.1],
+     "pant_main_aft_top_left": [4156.6, 3130.0],
+     "pant_main_aft_top_right": [2388.2, 2843.0],
+     "pant_main_screw_left": [3916.0, 3242.0],
+     "pant_nose_hole_left": [1311.0, 3193.0],
+     "pivot_in_left": [3792.0, 2802.5],
+     "pivot_middle_left": [4804.5, 2796.0],
+     "ring_foot_left": [4382.5, 2618.0],
+     "rudder_rivet_1_left": [4806.0, 2357.0],
+     "rudder_rivet_4_left": [4844.0, 2326.5],
+     "rudder_rivet_7_left": [4882.0, 2295.5],
+     "rudder_slot_high_left": [4998.0, 1454.0],
+     "rudder_slot_middle_left": [4897.7, 1893.5],
+     "side_light_left": [2434.0, 2362.0],
+     "spinner_tip": [596.5, 1965.0],
+     "split_aft_left": [2370.8, 2104.0],
+     "split_fore_left": [1122.0, 1992.5],
+     "static_port_left": [4084.5, 2183.5],
+     "step_cap_left": [3967.0, 2887.0],
+     "strake_aft_out_left": [2777.0, 2610.0],
+     "strake_aft_root_left": [2750.5, 2578.0],
+     "strake_fore_left": [2636.0, 2574.5],
+     "strip_cuff_left": [5197.5, 2526.0],
+     "strip_out_left": [3420.5, 2541.0],
+     "tab_low": [4939.3, 2117.7],
+     "tail_panel_in_left": [4583.0, 2233.0],
+     "tail_split_left": [5765.5, 2318.0],
+     "whip_foot": [3294.5, 1468.5],
+     "whip_tip": [3523.5, 1172.5],
+     "whisker_foot_left": [4950.5, 1408.0],
+     "window_door_aft_low_left": [3416.5, 1981.8],
+     "window_door_fore_top_left": [3043.2, 1486.8],
+     "window_rear_fore_low_left": [3510.0, 2010.0],
+     "window_rear_fore_top_left": [3538.5, 1590.0]
+    },
+    "note": "Nose to the left, left front quarter, SR22: no cowl ducts. The left wing leaves the frame past the cuff and the tailplane's outer tip leaves it at the right edge. Inlets are plugged and their lips round; the exhaust's open end faces away. The wing hides fillet_aft, flap_in and the baggage door's lower corners, and that door's upper corner is too round. Door glass: aft_top and fore_low left out, as fits on different lengths of the curved edges moved them 9 to 16 px; the glass corners kept are good to about 3 px. window_rear_aft and pant_nose_aft left out as not a side view (the fairing's corners read 1909.8,3080.5 and 1896.2,3172.0). contact_main_right is dark behind a chock. tab_high is not sharp."
+   },
+   "l-g6-right-rear": {
+    "marks": {
+     "cap_aft_right": [1117.5, 538.5],
+     "cap_leading": [1399.0, 550.0],
+     "cowl_square_right": [4665.5, 2064.5],
+     "fastener_2_right": [4823.0, 2186.5],
+     "fastener_aft_high_right": [4780.0, 2194.5],
+     "fastener_aft_low_right": [4780.0, 2256.0],
+     "fin_panel_foot_aft_right": [1660.5, 1424.5],
+     "fin_top_trailing": [912.0, 313.0],
+     "flap_in_right": [4346.5, 2808.0],
+     "grab_aft_right": [3715.5, 1571.5],
+     "grab_fore_right": [3757.5, 1546.5],
+     "handle_aft_right": [4268.5, 2220.0],
+     "handle_fore_right": [4363.0, 2209.0],
+     "handle_lock_right": [4277.0, 2216.5],
+     "hinge_low_right": [4566.0, 2101.0],
+     "hinge_top_right": [4552.5, 2037.0],
+     "pant_door_hinge_right": [5255.5, 3377.0],
+     "pant_door_screw_right": [5231.5, 3387.5],
+     "pant_hole_left": [2409.0, 3425.0],
+     "pant_main_aft_low_left": [2011.4, 3455.2],
+     "pant_main_aft_low_right": [4913.4, 3536.3],
+     "pant_main_aft_top_left": [2003.2, 3356.2],
+     "pant_main_screw_right": [5241.0, 3451.5],
+     "pivot_in_right": [4479.0, 3051.0],
+     "pivot_middle_right": [5990.0, 2885.0],
+     "rudder_foot_trailing": [1200.0, 2527.5],
+     "rudder_rivet_1_right": [1533.5, 2671.5],
+     "rudder_rivet_4_right": [1408.0, 2610.5],
+     "rudder_rivet_7_right": [1281.0, 2549.0],
+     "rudder_slot_high_right": [1142.5, 622.5],
+     "rudder_slot_low_right": [1561.5, 2622.0],
+     "rudder_slot_middle_right": [1362.0, 1657.0],
+     "side_light_right": [4732.5, 2475.0],
+     "split_aft_right": [4773.5, 2215.5],
+     "static_port_right": [3270.0, 2292.5],
+     "step_cap_right": [4098.5, 3244.5],
+     "tab_high": [1089.5, 1870.0],
+     "tab_low": [1127.0, 2153.5],
+     "tiedown": [1590.0, 2950.0],
+     "whip_foot": [3411.0, 1401.0],
+     "whip_tip": [3212.5, 872.0],
+     "whisker_foot_right": [1287.0, 567.0],
+     "window_door_aft_low_right": [4257.5, 2028.7],
+     "window_door_aft_top_right": [4041.0, 1479.5],
+     "window_door_fore_low_right": [4506.0, 1997.0]
+    },
+    "note": "Nose to the right, right rear and a little high, wet aircraft. Flaps up. All three wheels chocked, so no contacts. The right wing leaves the frame outside the middle bracket. fuel_cap could not be told from the water on the wing. fillet_aft left out: the fairing's joint turns down in a wide curve, aftmost near 3521,2857 but 5 px uncertain up and down. rudder_foot_hinge left out: the gap flares to about 35 px at the outline, 1541 to 1575 at y 2873. rudder_foot_trailing is the crease under the rivets carried 12 px to the edge (3 px). The upper outline of the rear glass is too curved for a cross. window_door_fore_low is good to 3 px. pant_nose_aft left out as not a side view (read 4250.6,3232.7 and 4253.3,3324.4); pant_main_aft_top_right left out, the corner runs into the leg behind it. The tailplane's tip has no corner. Left brackets show only the bolts' inboard ends, so were left out."
+   },
+   "m-g6-right": {
+    "marks": {
+     "blade_top_aft_right": [3417.2, 1329.0],
+     "blade_top_fore_left": [3480.7, 1326.2],
+     "blade_top_fore_right": [3469.5, 1323.3],
+     "cap_aft_right": [1147.0, 1290.5],
+     "cap_leading": [1340.5, 1263.5],
+     "contact_main_left": [3735.0, 2490.0],
+     "contact_main_right": [3297.0, 2804.5],
+     "contact_nose": [4928.0, 2693.0],
+     "cowl_corner_right": [4410.0, 2160.5],
+     "cowl_square_right": [4142.3, 1754.0],
+     "cuff_panel_right": [3170.5, 2152.0],
+     "cuff_right": [3216.0, 2165.5],
+     "duct_low_right": [4757.0, 1958.0],
+     "duct_top_right": [4754.0, 1876.0],
+     "exhaust_right": [4260.5, 2284.5],
+     "fastener_2_right": [4527.7, 1830.0],
+     "fastener_3_right": [4733.0, 1817.8],
+     "fastener_4_right": [4942.3, 1804.3],
+     "fastener_5_right": [5149.0, 1790.5],
+     "fastener_aft_high_right": [4398.0, 1838.0],
+     "fastener_aft_low_right": [4401.0, 1880.0],
+     "fastener_foot_right": [4424.5, 2148.5],
+     "fastener_low_right": [4412.5, 2031.0],
+     "fin_panel_foot_aft_right": [1486.0, 1571.5],
+     "fin_panel_foot_fore_right": [1513.0, 1569.5],
+     "fin_panel_top_aft_right": [1310.5, 1268.0],
+     "fin_top_trailing": [1051.5, 1230.0],
+     "grab_aft_right": [2887.5, 1521.0],
+     "grab_fore_right": [2943.5, 1501.0],
+     "handle_aft_right": [3346.0, 1866.0],
+     "handle_fore_right": [3504.0, 1860.5],
+     "handle_lock_right": [3361.5, 1867.5],
+     "hinge_low_right": [3904.5, 1784.0],
+     "hinge_top_right": [3889.0, 1742.5],
+     "horn_panel_aft_right": [876.5, 2028.0],
+     "lens_aft_right": [461.0, 2088.5],
+     "lens_in_right": [1899.5, 2210.5],
+     "nozzle_fore_right": [4377.5, 1599.5],
+     "panel_in_top_right": [3809.5, 2136.5],
+     "panel_mid_top_right": [3166.0, 2135.5],
+     "panel_tip_top_right": [1872.5, 2163.0],
+     "pant_door_hinge_right": [3294.5, 2649.0],
+     "pant_door_screw_right": [3242.0, 2650.0],
+     "pant_hole_left": [3670.5, 2427.0],
+     "pant_main_aft_low_left": [3435.8, 2409.1],
+     "pant_main_aft_low_right": [2896.6, 2684.4],
+     "pant_main_aft_top_left": [3424.4, 2360.7],
+     "pant_main_aft_top_right": [2880.9, 2616.7],
+     "pant_main_screw_right": [3255.0, 2693.0],
+     "pant_nose_aft_low": [4523.3, 2569.4],
+     "pant_nose_aft_top": [4508.8, 2505.0],
+     "pant_nose_hole_right": [5023.0, 2551.5],
+     "pivot_in_right": [3053.0, 2363.0],
+     "pivot_middle_right": [2761.5, 2382.0],
+     "pivot_out_right": [2320.0, 2413.0],
+     "ring_foot_right": [3316.0, 2231.5],
+     "rudder_rivet_1_right": [1384.0, 2038.5],
+     "rudder_rivet_4_right": [1324.5, 2014.0],
+     "rudder_rivet_5_right": [1305.5, 2006.0],
+     "rudder_slot_high_right": [1161.5, 1318.5],
+     "rudder_slot_low_right": [1396.5, 2022.5],
+     "rudder_slot_middle_right": [1281.5, 1672.0],
+     "scoop_low_right": [5027.0, 2031.0],
+     "scoop_top_right": [5023.0, 1988.0],
+     "side_light_right": [4302.5, 2029.5],
+     "spinner_tip": [5592.5, 1778.5],
+     "split_aft_right": [4383.5, 1851.0],
+     "split_fore_right": [5251.5, 1791.0],
+     "static_port_right": [2416.5, 1904.0],
+     "step_cap_right": [2758.5, 2433.5],
+     "strake_aft_out_right": [3966.5, 2205.5],
+     "strake_aft_root_right": [3966.5, 2182.5],
+     "strake_fore_right": [4074.5, 2178.5],
+     "strip_cuff_right": [3236.5, 2165.5],
+     "strip_out_right": [3728.0, 2163.5],
+     "tab_high": [1160.3, 1753.3],
+     "tab_low": [1184.5, 1849.5],
+     "tail_panel_in_right": [1694.5, 1942.0],
+     "tail_split_right": [962.5, 2010.0],
+     "tail_tip_trailing_right": [656.5, 2025.5],
+     "tip_aft_right": [460.5, 2100.5],
+     "tip_joint_leading_right": [1917.5, 2207.0],
+     "whip_foot": [3158.5, 1413.5],
+     "whip_tip": [2916.7, 1162.5],
+     "whisker_foot_right": [1230.5, 1284.5],
+     "window_door_aft_low_right": [3316.8, 1754.8],
+     "window_door_aft_top_right": [3220.0, 1442.0],
+     "window_door_fore_low_right": [3777.6, 1719.8],
+     "window_door_fore_top_right": [3650.6, 1407.0],
+     "window_rear_aft_right": [2727.5, 1658.0],
+     "window_rear_fore_low_right": [3215.2, 1771.5],
+     "window_rear_fore_top_right": [3122.5, 1470.0]
+    },
+    "note": "Nose to the right, right side, long lens, SR22T, tow bar on the nose wheel, flaps up. Doors shut. The split line is faint at split_aft. window_door corners are crosses 20 to 30 px outside the rounded glass (3 px). flap_in, the ailerons, tip_joint_trailing and fillet_aft are out of sight. The brackets' tips are flat and rounded, 28 px wide, so the bolts were marked instead. The rudder's foot passes behind the wing. window_rear_aft is a smooth curve, good along the photo's x and 3 px in y. The exhaust's open end is edge on."
+   }
+  },
+  "g7": {
+   "names": {
+    "cowl_screw_a": "the foremost of the five fasteners in the row just above the cowl's split line, centre",
+    "cowl_screw_b": "the second fastener of that row, counted aft",
+    "cowl_screw_c": "the third fastener of that row",
+    "cowl_screw_d": "the fourth fastener of that row",
+    "cowl_screw_e": "the last fastener of that row, beside the cowl's aft joint",
+    "cowl_screw_f": "the fastener just below the split line, under cowl_screw_e",
+    "cowl_screw_foot": "the lowest fastener along the cowl's aft joint, just above the wing",
+    "side_vent": "the middle of the round dark vent on the fuselage's side below the cowl square, just above the wing",
+    "handle_lock": "the middle of the round chrome lock at the aft end of the door handle's recess",
+    "door_notch_top": "where the door's front joint turns into its hinge's notch: the notch's upper aft corner",
+    "door_notch_low": "where the door's front joint leaves its hinge's notch: the notch's lower aft corner",
+    "grip_fore": "the fore foot of the small black hoop on the roof's edge above the rear window",
+    "grip_aft": "the aft foot of that hoop",
+    "baggage_lock": "the middle of the round lock at the baggage door's aft edge",
+    "baggage_stud": "the small stud just aft of that lock, off the door",
+    "static_port": "the middle of the round disc on the fuselage's side aft of the baggage door",
+    "whip_collar": "where the thin rod of the roof's tall aerial enters its swept base",
+    "roof_puck_top": "the middle of the top of the low white aerial on the roof, ahead of the one of dome_top",
+    "cap_slot_aft": "the aft end of the slot under the fin's cap, just behind the hinge line, where the rudder's horn begins",
+    "cap_seam": "the foot of the upright seam in the fin's cap, where it meets that slot",
+    "hinge_top": "the middle of the hinge's notch in the line between fin and rudder, the upper one",
+    "hinge_middle": "the middle of the hinge's notch in that line, the one half way down",
+    "fin_panel_fore": "the lower end of the de-icing panel on the fin, at the leading edge",
+    "fin_panel_aft": "the lower aft corner of that panel",
+    "fin_panel_top": "the upper aft corner of that panel, at the slot under the cap",
+    "whisker_root": "the middle of the socket near the fin's top from which the navigation aerial's rod leaves",
+    "whisker_tip": "the tip of that rod (it can bend, and may differ between aircraft)",
+    "rudder_wick": "where the static wick near the rudder's top leaves its trailing edge",
+    "tab_top": "the upper aft corner of the tab on the rudder's trailing edge (cross)",
+    "tab_foot": "the lower aft corner of that tab (cross)",
+    "tail_vent_fore_top": "the upper fore corner of the rectangular grille under the tailplane (cross)",
+    "tail_vent_aft_top": "the upper aft corner of that grille (cross)",
+    "tail_vent_aft_low": "the lower aft corner of that grille (cross)",
+    "tail_vent_fore_low": "the lower fore corner of that grille (cross)",
+    "tail_fairing_aft": "the upper aft corner of the bright fairing at the tailplane's root",
+    "tail_gap_aft": "the inner aft end of the dark gap at the tailplane's and elevator's root, on the fuselage's side",
+    "tailplane_nose": "the foremost point of the fixed tailplane's flat outer end, inboard of the elevator's horn",
+    "tail_tip_hole": "the middle of the round hole in that flat outer end",
+    "horn_nose": "the foremost point of the elevator's horn, the tail's outermost part (moves with the elevator)",
+    "pitot_tip": "the fore end of the pitot tube under the wing",
+    "pitot_root": "the fore edge of the pitot tube's mast where it meets the wing's underside",
+    "wick_out": "where the outermost static wick leaves the trailing edge of the wing's tip",
+    "wing_tab": "the middle of the top of the small upright tab on the wing's upper side, about half way out",
+    "wing_ring": "the lowest point of the tie-down ring under the wing",
+    "bracket_in_bolt": "the lower fastener on the outboard face of the inner flap bracket, near its tip",
+    "bracket_middle_bolt": "the same fastener on the middle flap bracket",
+    "bracket_out_bolt": "the same fastener on the outer flap bracket",
+    "bracket_in_hole": "the upper fastener on the outboard face of the inner flap bracket",
+    "bracket_middle_hole": "the same upper fastener on the middle flap bracket",
+    "bracket_out_hole": "the same upper fastener on the outer flap bracket",
+    "pant_nose_hole": "the middle of the round hole in the side of the nose wheel's fairing, ahead of the tyre (turns with the nose wheel)",
+    "pant_nose_screw_a": "the fastener just aft of and above that hole",
+    "pant_nose_screw_b": "the fastener below that hole, at the top edge of the black stripe",
+    "pant_nose_screw_c": "the fastener aft of the hole, in the black stripe",
+    "pant_nose_screw_d": "the fastener below pant_nose_screw_c, at the foot of the black stripe",
+    "pant_nose_door_low": "the lower end of the hinge of the small valve door on the left side of the nose wheel's fairing",
+    "pant_nose_door_screw": "the fastener at the aft end of that door",
+    "pant_main_hole": "the fastener or hole below the valve door on the outboard side of a main wheel's fairing",
+    "pant_door_top": "the upper end of the hinge of the small valve door on the outboard side of a main wheel's fairing",
+    "pant_door_low": "the lower end of that hinge",
+    "pant_door_screw": "the fastener at the aft end of that door",
+    "pant_inner_hole": "the middle of the round hole in the inboard side of a main wheel's fairing",
+    "pant_inner_a": "the fore one of two fasteners above that hole, on the inboard side",
+    "pant_inner_b": "the aft one of those two",
+    "pant_inner_c": "the fastener aft of and above that hole, beside the fairing's upright joint",
+    "belly_blade_tip": "the middle of the lower end of the blade aerial under the cabin, the foremost one (may stand off the centreline)",
+    "belly_blade_slot": "the middle of the short dark slot across that blade",
+    "wire_root": "the lower end of the aerial's foot under the belly from which the bent wire leaves",
+    "wire_bend": "where the two straight runs of that wire would cross at its bend (cross)",
+    "belly_rod_tip": "the ball at the lower end of the thin rod under the rear fuselage"
+   },
+   "n-g7-front": {
+    "marks": {
+     "spinner_tip": [2002.5, 956.5],
+     "split_aft_right": [1608.8, 971.5],
+     "cowl_square_right": [1588.8, 961.6],
+     "window_door_fore_low_right": [1476.5, 911.6],
+     "window_door_aft_low_right": [1372.4, 920.8],
+     "window_door_fore_top_right": [1481.7, 776.8],
+     "window_rear_fore_top_right": [1352.3, 794.8],
+     "window_rear_fore_low_right": [1347.8, 927.3],
+     "handle_fore_right": [1413.5, 966.6],
+     "handle_aft_right": [1378.5, 969.5],
+     "whip_tip": [1390.4, 646.0],
+     "dome_top": [1528.3, 727.8],
+     "cap_leading": [926.5, 636.3],
+     "fin_top_trailing": [837.6, 609.3],
+     "tip_aft_right": [86.5, 956.5],
+     "tip_aft_left": [2810.0, 921.7],
+     "tip_joint_leading_right": [283.9, 984.4],
+     "tip_joint_leading_left": [2863.3, 955.6],
+     "cuff_right": [835.9, 1036.1],
+     "cuff_left": [2392.9, 1018.2],
+     "bracket_out_right": [636.8, 1100.4],
+     "bracket_middle_right": [946.3, 1139.4],
+     "bracket_out_left": [2341.8, 1075.6],
+     "bracket_middle_left": [2023.0, 1122.7],
+     "bracket_in_left": [1701.8, 1171.7],
+     "inlet_out_right": [1811.8, 960.3],
+     "inlet_low_right": [1843.5, 979.2],
+     "cowl_screw_a_right": [1783.5, 955.5],
+     "cowl_screw_b_right": [1733.4, 958.6],
+     "cowl_screw_c_right": [1686.1, 961.5],
+     "cowl_screw_d_right": [1640.4, 964.2],
+     "cowl_screw_e_right": [1611.9, 966.2],
+     "cowl_screw_f_right": [1612.2, 982.1],
+     "cowl_screw_foot_right": [1617.7, 1042.3],
+     "side_vent_right": [1593.2, 1041.7],
+     "handle_lock_right": [1382.9, 968.9],
+     "grip_fore_right": [1321.4, 800.8],
+     "grip_aft_right": [1308.3, 807.6],
+     "door_notch_top_right": [1501.6, 922.3],
+     "door_notch_low_right": [1504.8, 939.4],
+     "whip_collar": [1443.6, 745.3],
+     "cap_slot_aft_right": [864.6, 643.3],
+     "cap_seam_right": [890.1, 638.8],
+     "fin_panel_aft_right": [970.0, 799.9],
+     "fin_panel_fore": [984.4, 798.8],
+     "fin_panel_top_right": [917.9, 636.5],
+     "whisker_root_right": [890.2, 644.0],
+     "whisker_tip_right": [742.2, 655.3],
+     "whisker_tip_left": [951.5, 655.8],
+     "rudder_wick": [838.8, 630.0],
+     "tab_top": [871.4, 886.3],
+     "tab_foot": [877.4, 939.0],
+     "pitot_tip_left": [2840.2, 999.8],
+     "pitot_root_left": [2823.4, 968.5],
+     "wick_out_right": [102.8, 974.5],
+     "wing_tab_left": [2220.7, 993.1],
+     "wing_tab_right": [851.2, 1011.0],
+     "bracket_in_bolt_right": [1246.8, 1170.2],
+     "bracket_middle_bolt_right": [944.5, 1131.8],
+     "bracket_out_bolt_right": [635.2, 1093.2],
+     "bracket_in_hole_right": [1255.3, 1145.0],
+     "bracket_middle_hole_right": [951.5, 1106.9],
+     "bracket_out_hole_right": [640.5, 1069.1],
+     "pant_main_aft_top_right": [1128.2, 1259.3],
+     "pant_main_aft_low_right": [1130.3, 1285.4],
+     "contact_main_right": [1216.0, 1324.8],
+     "contact_nose": [1859.3, 1326.3],
+     "step_foot_right": [1196.9, 1205.5],
+     "exhaust_right": [1645.3, 1157.4],
+     "pant_nose_hole_right": [1859.5, 1264.1],
+     "pant_nose_screw_a_right": [1853.3, 1261.4],
+     "pant_nose_screw_b_right": [1856.5, 1273.5],
+     "pant_nose_screw_c_right": [1840.5, 1269.8],
+     "pant_nose_screw_d_right": [1843.5, 1282.0],
+     "pant_main_hole_right": [1188.3, 1279.2],
+     "pant_door_top_right": [1197.4, 1255.4],
+     "pant_door_low_right": [1197.5, 1268.5],
+     "pant_door_screw_right": [1179.4, 1263.9],
+     "belly_blade_tip": [1448.8, 1171.7],
+     "belly_blade_slot": [1448.3, 1160.0],
+     "wire_root": [1361.8, 1160.0],
+     "wire_bend": [1347.8, 1198.0],
+     "roof_puck_top": [1596.0, 746.5],
+     "wing_ring_left": [2116.5, 1076.0],
+     "bracket_in_right": [1247.7, 1178.9]
+    },
+    "note": "The same aircraft as n-g7-left. Not from ahead: from the right front quarter, about 40 degrees off the nose. Nose to the right, the aircraft's right side near; right wing tip at the photo's left. Propeller turning. Flaps look up; no flap or aileron corner is seen well enough. The left main wheel is hidden behind the nose wheel's fairing. The roof's near shoulder hides whip_foot, window_door_aft_top_right is too round, the fin has no round plate on its right side, the right tail tip is behind the wing, windscreen_foot cannot be put on the middle line from this quarter. spinner_tip, cap_leading, dome_top and roof_puck_top to about 2 px, inlet_low_right to 3 across. step_foot_right is the rounded outer end of the step's tread. bracket_*_right are the outboard fore corners of the brackets' flat lower ends, where the blue side meets the dark front. The nose wheel may be turned: its fairing's marks lie 5 to 6 px from where n-g7-left puts them."
+   },
+   "n-g7-left": {
+    "marks": {
+     "spinner_tip": [229.5, 858.3],
+     "split_aft_left": [659.4, 893.3],
+     "cowl_square_left": [696.0, 884.0],
+     "window_door_fore_low_left": [925.5, 829.5],
+     "window_door_aft_top_left": [1222.0, 680.4],
+     "window_door_aft_low_left": [1149.8, 844.8],
+     "window_rear_fore_low_left": [1205.5, 853.8],
+     "window_rear_aft_left": [1504.4, 782.5],
+     "handle_fore_left": [1058.5, 897.3],
+     "handle_aft_left": [1137.6, 902.9],
+     "baggage_fore_low_left": [1437.5, 1064.0],
+     "baggage_aft_low_left": [1649.7, 1075.7],
+     "baggage_aft_top_left": [1660.5, 869.3],
+     "whip_tip": [1505.0, 511.5],
+     "whip_foot": [1370.7, 655.5],
+     "dome_top": [1201.2, 608.0],
+     "cap_leading": [2576.2, 505.3],
+     "cap_trailing": [2807.3, 486.0],
+     "fin_top_trailing": [2810.8, 471.6],
+     "rudder_foot_hinge": [2500.2, 1067.3],
+     "rudder_foot_trailing": [2680.3, 981.8],
+     "tiedown": [2477.8, 1086.0],
+     "fin_plate_left": [2637.4, 581.9],
+     "tip_aft_left": [643.5, 940.0],
+     "bracket_in_left": [1221.0, 1163.6],
+     "bracket_middle_left": [1048.0, 1130.5],
+     "bracket_out_left": [864.6, 1098.9],
+     "cowl_screw_a_left": [359.3, 867.0],
+     "cowl_screw_b_left": [436.3, 872.7],
+     "cowl_screw_c_left": [517.9, 878.1],
+     "cowl_screw_d_left": [600.1, 883.5],
+     "cowl_screw_e_left": [652.8, 887.6],
+     "cowl_screw_f_left": [652.4, 906.0],
+     "handle_lock_left": [1129.3, 902.4],
+     "grip_fore_left": [1392.6, 703.0],
+     "grip_aft_left": [1424.5, 712.5],
+     "baggage_lock_left": [1644.5, 974.5],
+     "baggage_stud_left": [1662.5, 974.7],
+     "static_port_left": [1718.5, 924.0],
+     "door_notch_top_left": [878.4, 840.4],
+     "door_notch_low_left": [869.3, 860.5],
+     "whip_collar": [1385.5, 631.4],
+     "cap_slot_aft_left": [2725.1, 515.6],
+     "cap_seam_left": [2639.8, 509.5],
+     "hinge_top_left": [2713.8, 536.4],
+     "hinge_middle_left": [2619.0, 775.2],
+     "fin_panel_aft_left": [2461.6, 711.9],
+     "fin_panel_fore": [2447.1, 711.2],
+     "fin_panel_top_left": [2590.8, 507.3],
+     "whisker_root_left": [2650.3, 516.0],
+     "whisker_tip_left": [2750.5, 535.0],
+     "whisker_tip_right": [2824.0, 527.5],
+     "rudder_wick": [2805.7, 498.5],
+     "tab_top": [2733.3, 827.3],
+     "tab_foot": [2716.5, 894.1],
+     "tail_vent_fore_top_left": [2423.6, 991.1],
+     "tail_vent_aft_top_left": [2458.4, 992.0],
+     "tail_vent_aft_low_left": [2458.6, 1017.4],
+     "tail_vent_fore_low_left": [2423.0, 1015.9],
+     "tail_fairing_aft_left": [2446.7, 943.8],
+     "tail_gap_aft_left": [2468.3, 954.0],
+     "tailplane_nose_left": [2190.0, 981.3],
+     "horn_nose_left": [2189.3, 994.5],
+     "tail_tip_hole_left": [2206.4, 983.0],
+     "pitot_tip_left": [438.3, 1031.4],
+     "pitot_root_left": [473.3, 988.8],
+     "wick_out_left": [644.0, 964.3],
+     "wing_tab_left": [852.9, 975.0],
+     "bracket_in_bolt_left": [1226.2, 1152.3],
+     "bracket_middle_bolt_left": [1053.9, 1121.9],
+     "bracket_out_bolt_left": [871.8, 1089.8],
+     "bracket_in_hole_left": [1212.9, 1121.6],
+     "bracket_middle_hole_left": [1044.3, 1090.3],
+     "bracket_out_hole_left": [865.2, 1059.3],
+     "pant_nose_aft_top": [691.0, 1212.3],
+     "pant_nose_aft_low": [686.2, 1244.4],
+     "contact_nose": [516.0, 1298.3],
+     "pant_main_aft_top_left": [1215.3, 1260.4],
+     "pant_main_aft_low_left": [1209.1, 1295.3],
+     "pant_main_aft_top_right": [1488.9, 1214.0],
+     "pant_main_aft_low_right": [1481.9, 1244.8],
+     "contact_main_left": [1022.0, 1336.8],
+     "contact_main_right": [1305.0, 1285.6],
+     "step_foot_left": [1426.3, 1200.5],
+     "step_foot_right": [1584.8, 1171.8],
+     "exhaust_left": [755.9, 1109.3],
+     "exhaust_right": [825.0, 1099.8],
+     "pant_nose_hole_left": [460.4, 1227.9],
+     "pant_nose_screw_a_left": [470.5, 1224.7],
+     "pant_nose_screw_b_left": [466.0, 1238.5],
+     "pant_nose_screw_c_left": [491.7, 1234.5],
+     "pant_nose_screw_d_left": [486.5, 1248.0],
+     "pant_nose_door_low_left": [496.0, 1268.0],
+     "pant_nose_door_screw_left": [521.5, 1240.5],
+     "pant_main_hole_left": [1012.7, 1281.0],
+     "pant_door_top_left": [994.4, 1251.8],
+     "pant_door_low_left": [993.1, 1267.6],
+     "pant_door_screw_left": [1031.7, 1262.6],
+     "pant_inner_hole_right": [1310.8, 1244.6],
+     "pant_inner_a_right": [1279.0, 1223.0],
+     "pant_inner_b_right": [1296.1, 1224.4],
+     "pant_inner_c_right": [1335.3, 1236.0],
+     "belly_blade_tip": [1367.3, 1143.1],
+     "belly_blade_slot": [1363.7, 1129.8],
+     "wire_root": [1568.3, 1139.0],
+     "wire_bend": [1601.5, 1184.0],
+     "belly_rod_tip": [1838.3, 1108.9],
+     "roof_puck_top": [1055.0, 627.0]
+    },
+    "note": "Nose to the left, seen a little aft of abeam. Propeller turning, pilot aboard, elevator's trailing edge up, so the tail tip's trailing points are left out. Flaps look up; the flap's and aileron's ends are hidden by the wing's trailing edge, seen edge-on. Window and baggage door corners are crossings over broad rounding, about 2 px; window_door_fore_top_left and window_rear_fore_top_left are too round to give. The glass is read at the outer edge of its dark surround. tip_aft_left is a rounded corner, 2 px. fillet_aft_left fades out near 1568, 1083 and is left out. step_foot_left is dark on dark, 2 to 3 px. Fairing corners are crossings over a rounding of about 4 px. bracket_*_left are the outboard fore corners of the brackets' flat lower ends."
+   },
+   "p-g7-left": {
+    "marks": {
+     "split_aft_left": [1095.6, 891.8],
+     "cowl_square_left": [1116.9, 882.2],
+     "window_door_fore_low_left": [1255.7, 828.5],
+     "window_door_aft_top_left": [1456.3, 688.3],
+     "window_door_aft_low_left": [1394.4, 840.2],
+     "window_rear_fore_low_left": [1429.2, 847.0],
+     "handle_fore_left": [1338.9, 889.1],
+     "handle_aft_left": [1387.8, 893.4],
+     "baggage_fore_low_left": [1592.4, 1036.3],
+     "baggage_aft_low_left": [1751.0, 1043.4],
+     "baggage_aft_top_left": [1749.4, 854.9],
+     "whip_tip": [1716.1, 529.0],
+     "whip_foot": [1636.0, 664.5],
+     "dome_top": [1529.8, 622.5],
+     "cap_leading": [2390.3, 508.8],
+     "cap_trailing": [2538.0, 487.9],
+     "fin_top_trailing": [2540.3, 474.6],
+     "rudder_foot_hinge": [2360.0, 1028.5],
+     "rudder_foot_trailing": [2471.5, 947.0],
+     "tiedown": [2343.9, 1045.7],
+     "fin_plate_left": [2424.6, 578.1],
+     "tip_aft_left": [200.5, 911.8],
+     "tip_aft_right": [2891.5, 806.5],
+     "aileron_out_left": [402.8, 963.3],
+     "aileron_in_left": [766.0, 993.3],
+     "aileron_out_right": [2721.8, 867.9],
+     "flap_in_left": [1456.0, 1049.2],
+     "bracket_in_left": [1389.8, 1128.0],
+     "bracket_middle_left": [1055.0, 1091.7],
+     "bracket_out_left": [714.8, 1057.8],
+     "fillet_aft_left": [1697.9, 1055.4],
+     "cowl_screw_a_left": [926.0, 873.6],
+     "cowl_screw_b_left": [966.8, 877.3],
+     "cowl_screw_c_left": [1013.2, 880.8],
+     "cowl_screw_d_left": [1060.4, 883.8],
+     "cowl_screw_e_left": [1091.1, 886.8],
+     "cowl_screw_f_left": [1091.3, 902.9],
+     "cowl_screw_foot_left": [1094.5, 968.3],
+     "side_vent_left": [1120.9, 968.3],
+     "handle_lock_left": [1383.5, 893.6],
+     "grip_fore_left": [1577.7, 706.5],
+     "grip_aft_left": [1598.3, 714.0],
+     "baggage_lock_left": [1739.5, 951.5],
+     "baggage_stud_left": [1752.5, 952.0],
+     "static_port_left": [1794.2, 905.0],
+     "door_notch_top_left": [1228.0, 839.4],
+     "door_notch_low_left": [1222.3, 857.5],
+     "whip_collar": [1646.7, 642.0],
+     "cap_slot_aft_left": [2482.4, 516.8],
+     "hinge_top_left": [2475.6, 535.6],
+     "hinge_middle_left": [2418.0, 756.1],
+     "fin_panel_aft_left": [2318.7, 700.9],
+     "fin_panel_fore": [2313.4, 700.6],
+     "fin_panel_top_left": [2396.5, 511.2],
+     "whisker_root_left": [2431.5, 517.0],
+     "whisker_tip_left": [2416.2, 535.2],
+     "whisker_tip_right": [2630.0, 527.1],
+     "rudder_wick": [2537.3, 499.5],
+     "tab_top": [2500.3, 803.0],
+     "tab_foot": [2493.0, 863.0],
+     "tail_vent_fore_top_left": [2291.3, 958.8],
+     "tail_vent_aft_top_left": [2313.9, 959.1],
+     "tail_vent_aft_low_left": [2314.1, 981.9],
+     "tail_vent_fore_low_left": [2291.6, 981.2],
+     "tail_fairing_aft_left": [2305.8, 914.0],
+     "tail_gap_aft_left": [2319.4, 923.3],
+     "tailplane_nose_left": [1825.5, 946.0],
+     "horn_nose_left": [1811.3, 960.0],
+     "tail_tip_hole_left": [1834.8, 947.1],
+     "pitot_tip_left": [152.5, 996.4],
+     "pitot_root_left": [173.9, 959.2],
+     "wick_out_left": [215.5, 934.5],
+     "wick_out_right": [2874.2, 827.0],
+     "wing_tab_left": [828.6, 954.0],
+     "bracket_in_bolt_left": [1392.7, 1117.0],
+     "bracket_middle_bolt_left": [1057.0, 1083.8],
+     "bracket_out_bolt_left": [716.4, 1050.4],
+     "bracket_in_hole_left": [1386.0, 1090.0],
+     "bracket_middle_hole_left": [1053.3, 1056.6],
+     "bracket_out_hole_left": [714.4, 1023.8],
+     "pant_main_aft_top_left": [1315.4, 1216.9],
+     "pant_main_aft_low_left": [1312.2, 1245.6],
+     "pant_main_aft_top_right": [1965.8, 1188.6],
+     "pant_main_aft_low_right": [1961.5, 1216.3],
+     "contact_main_left": [1198.5, 1286.1],
+     "contact_main_right": [1846.0, 1254.2],
+     "step_foot_left": [1542.5, 1161.5],
+     "step_foot_right": [1925.0, 1142.6],
+     "exhaust_left": [1210.3, 1088.9],
+     "pant_nose_hole_left": [1068.3, 1202.0],
+     "pant_nose_screw_a_left": [1075.6, 1198.5],
+     "pant_nose_screw_b_left": [1072.4, 1211.3],
+     "pant_nose_screw_c_left": [1091.7, 1207.3],
+     "pant_nose_screw_d_left": [1088.0, 1219.7],
+     "pant_nose_door_low_left": [1095.0, 1237.5],
+     "pant_nose_door_screw_left": [1113.0, 1212.0],
+     "pant_main_hole_left": [1170.9, 1237.0],
+     "pant_door_top_left": [1160.8, 1210.6],
+     "pant_door_low_left": [1160.2, 1225.3],
+     "pant_door_screw_left": [1182.5, 1220.0],
+     "pant_inner_hole_right": [1823.1, 1217.7],
+     "pant_inner_a_right": [1801.7, 1197.5],
+     "pant_inner_b_right": [1812.7, 1198.5],
+     "pant_inner_c_right": [1840.7, 1209.6],
+     "belly_blade_tip": [1650.3, 1113.9],
+     "belly_blade_slot": [1646.7, 1101.7],
+     "wire_root": [1772.5, 1107.0],
+     "wire_bend": [1794.9, 1147.8],
+     "belly_rod_tip": [1950.6, 1075.5],
+     "roof_puck_top": [1438.5, 641.2],
+     "wing_ring_left": [926.4, 1036.5]
+    },
+    "note": "Another aircraft than the n-g7 pair. Nose to the left, seen from the left rear quarter, about 42 degrees aft of abeam. Propeller stopped, flaps up, ailerons neutral, elevator's trailing edge up. The spinner and the right exhaust are hidden. contact_nose is left out: the left main fairing hides the aft half of the nose tyre's foot. The right wing's tip joint meets the wing's outline, not its leading edge, so it is left out. window_rear_aft_left is left out as the outline turns away. rudder_foot_hinge, aileron_in_left, tab_foot, whisker_tip_right and step_foot_left to about 2 px, tip_aft_right 2 to 3. bracket_*_left are the outboard fore corners of the brackets' flat lower ends."
+   }
+  }
+ },
+ "names": {
+  "about": "what each mark file calls a feature another file, or the drawing, calls something else: {file: {its name: the shared one}}; a side's suffix is kept, and dropped where the shared name ends in *",
+  "g7": {
+   "hinge_top": "rudder_hinge_upper",
+   "hinge_middle": "rudder_hinge_middle",
+   "door_notch_top": "door_hinge_top",
+   "door_notch_low": "door_hinge_low",
+   "whisker_root": "whisker_foot",
+   "grip_fore": "grab_fore",
+   "grip_aft": "grab_aft",
+   "tab_top": "tab_high",
+   "tab_foot": "tab_low",
+   "fin_panel_fore": "fin_panel_foot_fore*",
+   "fin_panel_aft": "fin_panel_foot_aft",
+   "fin_panel_top": "fin_panel_top_aft",
+   "cap_slot_aft": "cap_aft"
+  },
+  "g6": {
+   "hinge_top": "door_hinge_top",
+   "hinge_low": "door_hinge_low",
+   "rudder_slot_high": "rudder_hinge_upper",
+   "rudder_slot_middle": "rudder_hinge_middle",
+   "fastener_aft_high": "cowl_screw_e",
+   "fastener_2": "cowl_screw_d",
+   "fastener_3": "cowl_screw_c",
+   "fastener_4": "cowl_screw_b",
+   "fastener_5": "cowl_screw_a",
+   "fastener_aft_low": "cowl_screw_f",
+   "pivot_in": "bracket_in_bolt",
+   "pivot_middle": "bracket_middle_bolt",
+   "pivot_out": "bracket_out_bolt",
+   "fin_panel_foot_fore": "fin_panel_foot_fore*",
+   "pant_main_screw": "pant_main_hole",
+   "pant_hole": "pant_inner_hole"
+  },
+  "air": {
+   "door_tab_aft_top": "door_hinge_top",
+   "door_tab_aft_low": "door_hinge_low",
+   "whisker_port_foot": "whisker_foot_left",
+   "cowl_screw_above": "cowl_screw_e",
+   "cowl_screw_below": "cowl_screw_f",
+   "cowl_screw_fore": "cowl_screw_a",
+   "fin_panel_foot": "fin_panel_foot_fore*",
+   "rudder_hinge_upper": "rudder_hinge_upper_left",
+   "rudder_hinge_middle": "rudder_hinge_middle_left"
+  }
+ },
+ "aside": {
+  "about": "marks left out of the solve: {photo: {name: why}}; * is every photo",
+  "*": {
+   "cowl_square": "a stick-on badge, placed differently on each aircraft and side",
+   "whip_tip": "the rod bends and differs",
+   "contact_nose": "each nose wheel is turned its own way",
+   "pant_nose_": "the fairing turns with the nose wheel"
+  },
+  "k-g6-left": {
+   "whip_foot": "its aerial stands elsewhere",
+   "contact_main": "1.2 in off the rest: the tyre's foot is not seen crisply",
+   "pant_door_screw": "the valve door's screw sits elsewhere on the G6's fairings"
+  },
+  "l-g6-right-rear": {
+   "pant_door_screw": "the valve door's screw sits elsewhere on the G6's fairings"
+  },
+  "m-g6-right": {
+   "nozzle_fore": "two nozzles side by side, and not the one k shows",
+   "pant_door_screw": "the valve door's screw sits elsewhere on the G6's fairings"
+  }
+ },
+ "lenses": {
+  "about": "focal: pixels, sigma of its log; left out where the picture was cropped or resized by an unknown amount",
+  "j-g6-doors-open": {
+   "focal": [6188, 0.03]
+  },
+  "l-g6-right-rear": {
+   "focal": [19600, 0.03]
+  },
+  "m-g6-right": {
+   "focal": [5120, 0.03]
+  },
+  "m-g6-nose": {
+   "focal": [10720, 0.03]
+  },
+  "m-g6-wingtip": {
+   "focal": [15520, 0.03]
+  },
+  "q-flaps": {},
+  "r-flaps": {
+   "flying": true
+  },
+  "s-inflight": {
+   "flying": true
+  }
+ },
+ "cameras": {
+  "q-flaps": {
+   "camera": [81407.94116772177, -0.34282148884539826, -0.005781772957802297, 3.1548534357702356, -0.9172068270480769, 0.8042514157419868, 200.07216671964431, 0.0],
+   "centre": [2025.0, 1350.0],
+   "rms": 2.9510321489331988
+  },
+  "r-flaps": {
+   "camera": [42260.09600495312, 0.23243819386882547, -0.04102675619032994, -3.0816344668437123, -1.38530582269862, 0.43084062520826105, 100.85367339932361, 0.0],
+   "centre": [1970.5, 974.0],
+   "rms": 2.451233570403556
+  },
+  "s-inflight": {
+   "camera": [34832.0050648907, 3.1443099109691235, 0.05085838595532537, 0.16071748653293166, 1.572213306580155, 0.6761476231982556, 146.55462714151776, 0.0],
+   "centre": [1160.0, 607.0],
+   "rms": 2.042726514438778
+  },
+  "j-g6-doors-open": {
+   "camera": [6268.8994373697915, -3.0328648112843744, 0.04322944327951528, 0.8286383149646903, 1.0257630259037809, 0.5076718595968319, 10.756295313437002, 0.0],
+   "centre": [3000.0, 2000.0],
+   "rms": 4.155622046210854
+  },
+  "k-g6-left": {
+   "camera": [8309.085328918873, 1.2414064617823883, 0.011762747793029847, -2.7864470941156667, -0.3032847521875032, 0.42833344682739105, 9.389868608749945, 0.0],
+   "centre": [3000.0, 2000.0],
+   "rms": 2.322188695491848
+  },
+  "l-g6-right-rear": {
+   "camera": [19221.058404649146, -2.595597157677743, 0.06871720962338186, -1.7216383774359822, 0.506040847957954, 0.3913685211106264, 17.909116415527894, 0.0],
+   "centre": [3213.5, 2142.5],
+   "rms": 2.7440726893651894
+  },
+  "m-g6-right": {
+   "camera": [5057.926703340277, -3.041179923149287, 0.10759208002055287, 0.5973399428249394, 1.2959906401421564, 0.20150336867315535, 8.20317198611531, 0.0],
+   "centre": [2880.0, 1920.0],
+   "rms": 3.4005075762350874
+  },
+  "n-g7-front": {
+   "camera": [26404.515875047102, 2.733875559947455, -0.06535357759570311, -1.524552896974056, 0.29539255775834594, 0.20415411446842438, 95.10202037721197, 0.0],
+   "centre": [1500.0, 999.5],
+   "rms": 1.936846412946669
+  },
+  "n-g7-left": {
+   "camera": [17339.28596827168, -0.44324413492994513, 0.07972798652122463, -3.04813658078866, -1.2442922748212417, -0.008874176018100961, 52.47646203928259, 0.0],
+   "centre": [1500.0, 1000.0],
+   "rms": 1.7079281530171113
+  },
+  "p-g7-left": {
+   "camera": [38775.455406970854, -1.2991539715565197, 0.08076947267256587, -2.8212632704516114, -0.10622438406611732, -0.0551964115378988, 127.34584280937698, 0.0],
+   "centre": [1500.0, 1000.0],
+   "rms": 1.3651638104171042
+  }
+ },
+ "points": {
+  "aileron_in_left": {
+   "at": [175.3, 94.9, -142.48],
+   "sigma": [0.27, 0.28, 0.36],
+   "photos": [
+    "r-flaps",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "aileron_in_right": {
+   "at": [175.3, 94.9, 142.48],
+   "sigma": [0.27, 0.28, 0.36],
+   "photos": [],
+   "loose": 0
+  },
+  "aileron_out_left": {
+   "at": [169.47, 100.31, -196.83],
+   "sigma": [0.27, 0.27, 0.41],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "aileron_out_right": {
+   "at": [169.47, 100.31, 196.83],
+   "sigma": [0.27, 0.27, 0.41],
+   "photos": [
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_aft_low_left": {
+   "at": [219.54, 86.39, -16.07],
+   "sigma": [0.24, 0.27, 0.24],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_aft_low_right": {
+   "at": [219.54, 86.39, 16.07],
+   "sigma": [0.24, 0.27, 0.24],
+   "photos": [],
+   "loose": 0
+  },
+  "baggage_aft_top_left": {
+   "at": [219.61, 110.74, -16.67],
+   "sigma": [0.24, 0.26, 0.24],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_aft_top_right": {
+   "at": [219.61, 110.74, 16.67],
+   "sigma": [0.24, 0.26, 0.24],
+   "photos": [],
+   "loose": 0
+  },
+  "baggage_fore_low_left": {
+   "at": [195.08, 86.51, -21.63],
+   "sigma": [0.24, 0.27, 0.26],
+   "photos": [
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_fore_low_right": {
+   "at": [195.08, 86.51, 21.63],
+   "sigma": [0.24, 0.27, 0.26],
+   "photos": [],
+   "loose": 0
+  },
+  "baggage_lock_left": {
+   "at": [218.58, 98.41, -17.33],
+   "sigma": [0.34, 0.28, 0.4],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_lock_right": {
+   "at": [218.58, 98.41, 17.33],
+   "sigma": [0.34, 0.28, 0.4],
+   "photos": [],
+   "loose": 0
+  },
+  "baggage_stud_left": {
+   "at": [220.66, 98.48, -16.93],
+   "sigma": [0.34, 0.28, 0.4],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "baggage_stud_right": {
+   "at": [220.66, 98.48, 16.93],
+   "sigma": [0.34, 0.28, 0.4],
+   "photos": [],
+   "loose": 0
+  },
+  "belly_aerial_low_aft": {
+   "at": [115.03, 74.22, 3.95],
+   "sigma": [0.53, 0.34, 2.91],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "belly_aerial_low_fore": {
+   "at": [113.44, 74.21, 5.91],
+   "sigma": [0.53, 0.34, 2.92],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "belly_blade_aft_low_left": {
+   "at": [123.36, 81.28, -24.18],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "belly_blade_aft_low_right": {
+   "at": [123.36, 81.28, 24.18],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "belly_blade_aft_top_left": {
+   "at": [123.23, 82.47, -23.47],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "belly_blade_aft_top_right": {
+   "at": [123.23, 82.47, 23.47],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "belly_blade_fore_left": {
+   "at": [117.24, 82.36, -20.47],
+   "sigma": [0.3, 0.33, 0.98],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "belly_blade_fore_right": {
+   "at": [117.24, 82.36, 20.47],
+   "sigma": [0.3, 0.33, 0.98],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "belly_blade_slot": {
+   "at": [179.62, 76.51, 1.21],
+   "sigma": [0.33, 0.28, 0.29],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "belly_blade_tip": {
+   "at": [180.24, 74.94, 1.05],
+   "sigma": [0.33, 0.28, 0.29],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "belly_rod_tip": {
+   "at": [237.63, 82.98, 2.0],
+   "sigma": [0.35, 0.3, 0.4],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "blade_top_fore_left": {
+   "at": [154.95, 137.08, -1.33],
+   "sigma": [0.25, 0.27, 0.1],
+   "photos": [
+    "k-g6-left",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "blade_top_fore_right": {
+   "at": [154.95, 137.08, 1.33],
+   "sigma": [0.25, 0.27, 0.1],
+   "photos": [
+    "k-g6-left",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "bracket_in_bolt_left": {
+   "at": [174.87, 75.48, -38.02],
+   "sigma": [0.23, 0.26, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_in_bolt_right": {
+   "at": [174.87, 75.48, 38.02],
+   "sigma": [0.23, 0.26, 0.1],
+   "photos": [
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_in_hole_left": {
+   "at": [173.05, 78.95, -37.59],
+   "sigma": [0.27, 0.28, 0.2],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_in_hole_right": {
+   "at": [173.05, 78.95, 37.59],
+   "sigma": [0.27, 0.28, 0.2],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_in_left": {
+   "at": [174.66, 74.2, -38.07],
+   "sigma": [0.23, 0.27, 0.16],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_in_right": {
+   "at": [174.66, 74.2, 38.07],
+   "sigma": [0.23, 0.27, 0.16],
+   "photos": [
+    "r-flaps",
+    "s-inflight",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_bolt_left": {
+   "at": [170.5, 81.4, -90.31],
+   "sigma": [0.23, 0.26, 0.18],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_bolt_right": {
+   "at": [170.5, 81.4, 90.31],
+   "sigma": [0.23, 0.26, 0.18],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_hole_left": {
+   "at": [169.08, 84.83, -89.82],
+   "sigma": [0.27, 0.28, 0.25],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_hole_right": {
+   "at": [169.08, 84.83, 89.82],
+   "sigma": [0.27, 0.28, 0.25],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_left": {
+   "at": [170.11, 80.29, -90.32],
+   "sigma": [0.24, 0.27, 0.22],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_middle_right": {
+   "at": [170.11, 80.29, 90.32],
+   "sigma": [0.24, 0.27, 0.22],
+   "photos": [
+    "s-inflight",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_out_bolt_left": {
+   "at": [166.05, 87.31, -142.87],
+   "sigma": [0.24, 0.26, 0.3],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_out_bolt_right": {
+   "at": [166.05, 87.31, 142.87],
+   "sigma": [0.24, 0.26, 0.3],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_out_hole_left": {
+   "at": [165.07, 90.56, -142.39],
+   "sigma": [0.27, 0.28, 0.32],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_out_hole_right": {
+   "at": [165.07, 90.56, 142.39],
+   "sigma": [0.27, 0.28, 0.32],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "bracket_out_left": {
+   "at": [165.8, 86.27, -142.95],
+   "sigma": [0.24, 0.27, 0.31],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "bracket_out_right": {
+   "at": [165.8, 86.27, 142.95],
+   "sigma": [0.24, 0.27, 0.31],
+   "photos": [
+    "s-inflight",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cap_aft_left": {
+   "at": [340.76, 159.04, -0.84],
+   "sigma": [0.39, 0.43, 0.1],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cap_aft_right": {
+   "at": [340.76, 159.04, 0.84],
+   "sigma": [0.39, 0.43, 0.1],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cap_leading": {
+   "at": [322.98, 159.22, -0.08],
+   "sigma": [0.35, 0.4, 0.06],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cap_trailing": {
+   "at": [350.13, 163.0, 0.02],
+   "sigma": [0.42, 0.47, 0.1],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "contact_main_left": {
+   "at": [156.5, 53.31, -55.05],
+   "sigma": [0.26, 0.29, 0.16],
+   "photos": [
+    "q-flaps",
+    "m-g6-right",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "contact_main_right": {
+   "at": [156.5, 53.31, 55.05],
+   "sigma": [0.26, 0.29, 0.16],
+   "photos": [
+    "q-flaps",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_corner_left": {
+   "at": [98.58, 82.54, -20.54],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "cowl_corner_right": {
+   "at": [98.58, 82.54, 20.54],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "cowl_light_left": {
+   "at": [103.45, 90.47, -23.74],
+   "sigma": [0.31, 0.34, 0.98],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "cowl_light_right": {
+   "at": [103.45, 90.47, 23.74],
+   "sigma": [0.31, 0.34, 0.98],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "cowl_panel_aft_low_left": {
+   "at": [97.35, 91.17, -28.58],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "cowl_panel_aft_low_right": {
+   "at": [97.35, 91.17, 28.58],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [],
+   "loose": 0
+  },
+  "cowl_panel_screw_left": {
+   "at": [96.07, 91.93, -24.74],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "cowl_panel_screw_right": {
+   "at": [96.07, 91.93, 24.74],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [],
+   "loose": 0
+  },
+  "cowl_screw_a_left": {
+   "at": [59.19, 100.76, -19.83],
+   "sigma": [0.33, 0.4, 0.14],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_a_right": {
+   "at": [59.19, 100.76, 19.83],
+   "sigma": [0.33, 0.4, 0.14],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_b_left": {
+   "at": [69.52, 100.82, -21.5],
+   "sigma": [0.32, 0.38, 0.14],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_b_right": {
+   "at": [69.52, 100.82, 21.5],
+   "sigma": [0.32, 0.38, 0.14],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_c_left": {
+   "at": [80.16, 100.87, -22.52],
+   "sigma": [0.31, 0.36, 0.14],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_c_right": {
+   "at": [80.16, 100.87, 22.52],
+   "sigma": [0.31, 0.36, 0.14],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_d_left": {
+   "at": [90.8, 100.94, -23.48],
+   "sigma": [0.29, 0.35, 0.11],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_d_right": {
+   "at": [90.8, 100.94, 23.48],
+   "sigma": [0.29, 0.35, 0.11],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_e_left": {
+   "at": [97.62, 100.94, -24.0],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_e_right": {
+   "at": [97.62, 100.94, 24.0],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_f_left": {
+   "at": [97.63, 98.64, -23.92],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_f_right": {
+   "at": [97.63, 98.64, 23.92],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_low_left": {
+   "at": [98.2, 90.11, -20.15],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "cowl_screw_low_right": {
+   "at": [98.2, 90.11, 20.15],
+   "sigma": [0.58, 0.36, 3.09],
+   "photos": [],
+   "loose": 0
+  },
+  "cuff_left": {
+   "at": [132.76, 94.26, -129.68],
+   "sigma": [0.26, 0.29, 0.26],
+   "photos": [
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "cuff_panel_left": {
+   "at": [135.09, 95.03, -128.97],
+   "sigma": [0.28, 0.29, 0.29],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "cuff_panel_right": {
+   "at": [135.09, 95.03, 128.97],
+   "sigma": [0.28, 0.29, 0.29],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "cuff_right": {
+   "at": [132.76, 94.26, 129.68],
+   "sigma": [0.26, 0.29, 0.26],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "dome_top": {
+   "at": [156.58, 137.24, 0.04],
+   "sigma": [0.25, 0.27, 0.18],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "dome_top_aft": {
+   "at": [158.46, 137.23, -1.62],
+   "sigma": [0.49, 0.29, 2.66],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "dome_top_fore": {
+   "at": [155.22, 137.36, 4.94],
+   "sigma": [0.49, 0.29, 2.68],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "door_hinge_low_left": {
+   "at": [124.76, 105.89, -24.66],
+   "sigma": [0.25, 0.3, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "door_hinge_low_right": {
+   "at": [124.76, 105.89, 24.66],
+   "sigma": [0.25, 0.3, 0.1],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "door_hinge_top_left": {
+   "at": [125.67, 108.33, -24.53],
+   "sigma": [0.25, 0.29, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "door_hinge_top_right": {
+   "at": [125.67, 108.33, 24.53],
+   "sigma": [0.25, 0.29, 0.1],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "door_tab_fore_low_left": {
+   "at": [121.06, 106.88, -24.9],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "door_tab_fore_low_right": {
+   "at": [121.06, 106.88, 24.9],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "door_tab_fore_top_left": {
+   "at": [121.72, 108.28, -23.66],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "door_tab_fore_top_right": {
+   "at": [121.72, 108.28, 23.66],
+   "sigma": [0.29, 0.32, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "duct_low_right": {
+   "at": [79.43, 93.03, 22.5],
+   "sigma": [0.33, 0.38, 0.8],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "duct_top_right": {
+   "at": [79.3, 97.63, 22.53],
+   "sigma": [0.33, 0.38, 0.8],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "exhaust_left": {
+   "at": [108.3, 74.6, -12.64],
+   "sigma": [0.28, 0.33, 0.16],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "exhaust_right": {
+   "at": [108.3, 74.6, 12.64],
+   "sigma": [0.28, 0.33, 0.16],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left"
+   ],
+   "loose": 0
+  },
+  "fastener_foot_left": {
+   "at": [97.72, 83.1, -20.67],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "fastener_foot_right": {
+   "at": [97.72, 83.1, 20.67],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "fastener_low_left": {
+   "at": [97.67, 90.15, -23.23],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "fastener_low_right": {
+   "at": [97.67, 90.15, 23.23],
+   "sigma": [0.31, 0.34, 0.23],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "fillet_aft_left": {
+   "at": [209.76, 85.27, -16.67],
+   "sigma": [0.28, 0.29, 0.27],
+   "photos": [
+    "q-flaps",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "fillet_aft_right": {
+   "at": [209.76, 85.27, 16.67],
+   "sigma": [0.28, 0.29, 0.27],
+   "photos": [],
+   "loose": 0
+  },
+  "fin_panel_foot_aft_left": {
+   "at": [310.87, 134.48, -1.15],
+   "sigma": [0.33, 0.37, 0.07],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "fin_panel_foot_aft_right": {
+   "at": [310.87, 134.48, 1.15],
+   "sigma": [0.33, 0.37, 0.07],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "fin_panel_foot_fore": {
+   "at": [308.95, 134.46, 0.07],
+   "sigma": [0.32, 0.37, 0.11],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "fin_panel_top_aft_left": {
+   "at": [324.83, 159.04, -0.94],
+   "sigma": [0.37, 0.41, 0.12],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "fin_panel_top_aft_right": {
+   "at": [324.83, 159.04, 0.94],
+   "sigma": [0.37, 0.41, 0.12],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "fin_plate_left": {
+   "at": [331.07, 150.85, -1.63],
+   "sigma": [0.37, 0.42, 0.14],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "fin_plate_right": {
+   "at": [331.07, 150.85, 1.63],
+   "sigma": [0.37, 0.42, 0.14],
+   "photos": [],
+   "loose": 0
+  },
+  "fin_top_trailing": {
+   "at": [350.13, 164.75, 0.01],
+   "sigma": [0.4, 0.45, 0.06],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "flap_in_left": {
+   "at": [186.95, 84.89, -37.66],
+   "sigma": [0.5, 0.26, 0.23],
+   "photos": [
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "flap_in_right": {
+   "at": [186.95, 84.89, 37.66],
+   "sigma": [0.5, 0.26, 0.23],
+   "photos": [
+    "l-g6-right-rear"
+   ],
+   "loose": 0
+  },
+  "flying_contact_main_left": {
+   "at": [156.14, 50.29, -57.07],
+   "sigma": [0.29, 0.31, 1.01],
+   "photos": [
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "flying_contact_main_right": {
+   "at": [156.14, 50.29, 57.07],
+   "sigma": [0.29, 0.31, 1.01],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "flying_pant_main_aft_low_left": {
+   "at": [178.52, 57.45, -55.74],
+   "sigma": [0.9, 0.32, 6.49],
+   "photos": [
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "flying_pant_main_aft_low_right": {
+   "at": [178.52, 57.45, 55.74],
+   "sigma": [0.9, 0.32, 6.49],
+   "photos": [],
+   "loose": 0
+  },
+  "flying_pant_main_aft_top_left": {
+   "at": [179.13, 60.95, -56.76],
+   "sigma": [0.89, 0.32, 6.45],
+   "photos": [
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "flying_pant_main_aft_top_right": {
+   "at": [179.13, 60.95, 56.76],
+   "sigma": [0.89, 0.32, 6.45],
+   "photos": [],
+   "loose": 0
+  },
+  "grab_aft_left": {
+   "at": [189.99, 127.32, -16.84],
+   "sigma": [0.23, 0.25, 0.08],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "grab_aft_right": {
+   "at": [189.99, 127.32, 16.84],
+   "sigma": [0.23, 0.25, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "grab_fore_left": {
+   "at": [186.07, 128.1, -16.92],
+   "sigma": [0.23, 0.25, 0.08],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "grab_fore_right": {
+   "at": [186.07, 128.1, 16.92],
+   "sigma": [0.23, 0.25, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "handle_aft_left": {
+   "at": [158.54, 103.22, -25.12],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "q-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "handle_aft_right": {
+   "at": [158.54, 103.22, 25.12],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "handle_fore_left": {
+   "at": [148.76, 103.05, -25.17],
+   "sigma": [0.24, 0.27, 0.09],
+   "photos": [
+    "q-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "handle_fore_right": {
+   "at": [148.76, 103.05, 25.17],
+   "sigma": [0.24, 0.27, 0.09],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "handle_lock_left": {
+   "at": [157.59, 103.21, -25.08],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "handle_lock_right": {
+   "at": [157.59, 103.21, 25.08],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "horn_nose_left": {
+   "at": [298.88, 103.67, -75.03],
+   "sigma": [0.41, 0.37, 0.43],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "horn_nose_right": {
+   "at": [298.88, 103.67, 75.03],
+   "sigma": [0.41, 0.37, 0.43],
+   "photos": [],
+   "loose": 0
+  },
+  "horn_panel_aft_left": {
+   "at": [301.06, 105.33, -76.44],
+   "sigma": [0.48, 0.36, 0.31],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "horn_panel_aft_right": {
+   "at": [301.06, 105.33, 76.44],
+   "sigma": [0.48, 0.36, 0.31],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "inlet_low_right": {
+   "at": [55.55, 97.27, 12.64],
+   "sigma": [1.11, 0.44, 0.71],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "inlet_out_right": {
+   "at": [56.26, 99.99, 17.29],
+   "sigma": [1.27, 0.44, 0.79],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "lens_aft_right": {
+   "at": [170.12, 107.43, 226.35],
+   "sigma": [1.47, 0.26, 1.32],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "lens_in_right": {
+   "at": [136.37, 102.03, 215.99],
+   "sigma": [0.47, 0.29, 0.68],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "naca_aft_low_left": {
+   "at": [66.4, 87.92, -12.34],
+   "sigma": [0.57, 0.41, 3.02],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "naca_aft_low_right": {
+   "at": [66.4, 87.92, 12.34],
+   "sigma": [0.57, 0.41, 3.02],
+   "photos": [],
+   "loose": 0
+  },
+  "naca_aft_top_left": {
+   "at": [65.82, 90.29, -20.67],
+   "sigma": [0.58, 0.41, 3.03],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "naca_aft_top_right": {
+   "at": [65.82, 90.29, 20.67],
+   "sigma": [0.58, 0.41, 3.03],
+   "photos": [],
+   "loose": 0
+  },
+  "panel_in_top_left": {
+   "at": [130.95, 86.18, -28.69],
+   "sigma": [0.29, 0.3, 0.24],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "panel_in_top_right": {
+   "at": [130.95, 86.18, 28.69],
+   "sigma": [0.29, 0.3, 0.24],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "panel_mid_top_left": {
+   "at": [134.84, 95.69, -129.46],
+   "sigma": [0.28, 0.29, 0.29],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "panel_mid_top_right": {
+   "at": [134.84, 95.69, 129.46],
+   "sigma": [0.28, 0.29, 0.29],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "panel_tip_top_right": {
+   "at": [137.63, 103.11, 215.07],
+   "sigma": [0.48, 0.29, 0.68],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "pant_door_hinge_left": {
+   "at": [154.14, 62.24, -59.4],
+   "sigma": [0.26, 0.28, 0.14],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "pant_door_hinge_right": {
+   "at": [154.14, 62.24, 59.4],
+   "sigma": [0.26, 0.28, 0.14],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "pant_door_low_left": {
+   "at": [154.08, 61.42, -59.2],
+   "sigma": [0.29, 0.3, 0.21],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_door_low_right": {
+   "at": [154.08, 61.42, 59.2],
+   "sigma": [0.29, 0.3, 0.21],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "pant_door_screw_left": {
+   "at": [158.76, 62.32, -59.36],
+   "sigma": [0.28, 0.29, 0.21],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_door_screw_right": {
+   "at": [158.76, 62.32, 59.36],
+   "sigma": [0.28, 0.29, 0.21],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "pant_door_top_left": {
+   "at": [154.11, 63.27, -59.14],
+   "sigma": [0.29, 0.3, 0.21],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_door_top_right": {
+   "at": [154.11, 63.27, 59.14],
+   "sigma": [0.29, 0.3, 0.21],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "pant_inner_a_right": {
+   "at": [155.05, 61.02, 48.87],
+   "sigma": [0.38, 0.31, 0.44],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_inner_b_right": {
+   "at": [157.24, 61.01, 48.86],
+   "sigma": [0.38, 0.31, 0.44],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_inner_c_right": {
+   "at": [162.11, 59.86, 49.46],
+   "sigma": [0.38, 0.31, 0.44],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_inner_hole_left": {
+   "at": [159.47, 58.67, -48.62],
+   "sigma": [0.26, 0.28, 0.13],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "pant_inner_hole_right": {
+   "at": [159.47, 58.67, 48.62],
+   "sigma": [0.26, 0.28, 0.13],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_aft_low_left": {
+   "at": [179.35, 59.69, -55.07],
+   "sigma": [0.24, 0.27, 0.12],
+   "photos": [
+    "q-flaps",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_aft_low_right": {
+   "at": [179.35, 59.69, 55.07],
+   "sigma": [0.24, 0.27, 0.12],
+   "photos": [
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_aft_top_left": {
+   "at": [179.9, 63.46, -55.09],
+   "sigma": [0.24, 0.26, 0.13],
+   "photos": [
+    "q-flaps",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_aft_top_right": {
+   "at": [179.9, 63.46, 55.09],
+   "sigma": [0.24, 0.26, 0.13],
+   "photos": [
+    "j-g6-doors-open",
+    "k-g6-left",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_hole_left": {
+   "at": [156.51, 59.92, -59.48],
+   "sigma": [0.26, 0.28, 0.14],
+   "photos": [
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pant_main_hole_right": {
+   "at": [156.51, 59.92, 59.48],
+   "sigma": [0.26, 0.28, 0.14],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "pitot_aft_left": {
+   "at": [144.3, 95.37, -219.98],
+   "sigma": [0.66, 0.31, 3.45],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "pitot_aft_right": {
+   "at": [144.3, 95.37, 219.98],
+   "sigma": [0.66, 0.31, 3.45],
+   "photos": [],
+   "loose": 0
+  },
+  "pitot_root_left": {
+   "at": [144.25, 99.98, -213.41],
+   "sigma": [0.4, 0.29, 0.52],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pitot_root_right": {
+   "at": [144.25, 99.98, 213.41],
+   "sigma": [0.4, 0.29, 0.52],
+   "photos": [],
+   "loose": 0
+  },
+  "pitot_tip_left": {
+   "at": [140.8, 95.3, -214.02],
+   "sigma": [0.28, 0.29, 0.45],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "pitot_tip_right": {
+   "at": [140.8, 95.3, 214.02],
+   "sigma": [0.28, 0.29, 0.45],
+   "photos": [],
+   "loose": 0
+  },
+  "ring_foot_left": {
+   "at": [142.01, 87.56, -88.21],
+   "sigma": [0.28, 0.28, 0.24],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "ring_foot_right": {
+   "at": [142.01, 87.56, 88.21],
+   "sigma": [0.28, 0.28, 0.24],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "roof_front_aft": {
+   "at": [140.87, 133.54, 0.32],
+   "sigma": [0.5, 0.3, 2.72],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "roof_front_fore": {
+   "at": [136.59, 133.05, 4.25],
+   "sigma": [0.5, 0.31, 2.74],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "roof_puck_top": {
+   "at": [138.35, 133.8, 0.18],
+   "sigma": [0.36, 0.3, 0.3],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "roof_rear_aft": {
+   "at": [201.92, 129.35, -1.12],
+   "sigma": [0.48, 0.28, 2.54],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "roof_rear_fore": {
+   "at": [198.39, 129.93, -0.22],
+   "sigma": [0.48, 0.28, 2.55],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "roof_slot_aft_top_left": {
+   "at": [189.98, 128.33, -16.72],
+   "sigma": [0.27, 0.27, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "roof_slot_aft_top_right": {
+   "at": [189.98, 128.33, 16.72],
+   "sigma": [0.27, 0.27, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "roof_slot_fore_top_left": {
+   "at": [186.03, 128.92, -17.55],
+   "sigma": [0.27, 0.27, 0.97],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "roof_slot_fore_top_right": {
+   "at": [186.03, 128.92, 17.55],
+   "sigma": [0.27, 0.27, 0.97],
+   "photos": [
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "rudder_foot_hinge": {
+   "at": [318.02, 93.52, -0.05],
+   "sigma": [0.33, 0.39, 0.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "rudder_foot_trailing": {
+   "at": [338.22, 104.77, 0.22],
+   "sigma": [0.37, 0.42, 0.07],
+   "photos": [
+    "l-g6-right-rear",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "rudder_hinge_middle_left": {
+   "at": [330.15, 128.39, -1.69],
+   "sigma": [0.35, 0.41, 0.08],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "rudder_hinge_middle_right": {
+   "at": [330.15, 128.39, 1.69],
+   "sigma": [0.35, 0.41, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_hinge_upper_left": {
+   "at": [339.58, 156.69, -0.86],
+   "sigma": [0.38, 0.43, 0.08],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "rudder_hinge_upper_right": {
+   "at": [339.58, 156.69, 0.86],
+   "sigma": [0.38, 0.43, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_rivet_1_left": {
+   "at": [322.79, 99.69, -2.3],
+   "sigma": [0.35, 0.39, 0.08],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "rudder_rivet_1_right": {
+   "at": [322.79, 99.69, 2.3],
+   "sigma": [0.35, 0.39, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_rivet_4_left": {
+   "at": [328.7, 101.82, -1.53],
+   "sigma": [0.36, 0.4, 0.08],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "rudder_rivet_4_right": {
+   "at": [328.7, 101.82, 1.53],
+   "sigma": [0.36, 0.4, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_rivet_5_right": {
+   "at": [328.91, 102.67, 3.56],
+   "sigma": [2.81, 0.43, 3.2],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_slot_low_right": {
+   "at": [321.43, 100.96, 2.52],
+   "sigma": [0.35, 0.39, 0.1],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "rudder_wick": {
+   "at": [349.99, 161.54, 0.06],
+   "sigma": [0.45, 0.46, 0.28],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "scoop_low_right": {
+   "at": [65.98, 87.91, 15.45],
+   "sigma": [0.34, 0.41, 0.78],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "scoop_top_right": {
+   "at": [66.08, 90.48, 18.57],
+   "sigma": [0.34, 0.4, 0.77],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "side_light_left": {
+   "at": [103.41, 90.52, -23.76],
+   "sigma": [0.28, 0.33, 0.11],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "side_light_right": {
+   "at": [103.41, 90.52, 23.76],
+   "sigma": [0.28, 0.33, 0.11],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "spinner_tip": {
+   "at": [35.67, 99.48, -0.26],
+   "sigma": [0.37, 0.44, 0.08],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "k-g6-left",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left"
+   ],
+   "loose": 0
+  },
+  "split_aft_left": {
+   "at": [98.49, 100.18, -24.0],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "split_aft_right": {
+   "at": [98.49, 100.18, 24.0],
+   "sigma": [0.28, 0.33, 0.1],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "split_fore_left": {
+   "at": [53.63, 100.05, -6.09],
+   "sigma": [0.35, 0.41, 0.24],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "split_fore_right": {
+   "at": [53.63, 100.05, 6.09],
+   "sigma": [0.35, 0.41, 0.24],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "static_port_left": {
+   "at": [226.6, 104.72, -15.16],
+   "sigma": [0.23, 0.26, 0.08],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "static_port_right": {
+   "at": [226.6, 104.72, 15.16],
+   "sigma": [0.23, 0.26, 0.08],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "step_cap_left": {
+   "at": [197.11, 70.98, -32.16],
+   "sigma": [0.25, 0.26, 0.1],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "step_cap_right": {
+   "at": [197.11, 70.98, 32.16],
+   "sigma": [0.25, 0.26, 0.1],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "step_foot_left": {
+   "at": [198.34, 71.06, -32.32],
+   "sigma": [0.23, 0.26, 0.15],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "step_foot_right": {
+   "at": [198.34, 71.06, 32.32],
+   "sigma": [0.23, 0.26, 0.15],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "strake_aft_out_left": {
+   "at": [122.97, 81.42, -24.68],
+   "sigma": [0.3, 0.31, 0.24],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "strake_aft_out_right": {
+   "at": [122.97, 81.42, 24.68],
+   "sigma": [0.3, 0.31, 0.24],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "strake_aft_root_left": {
+   "at": [123.24, 82.57, -22.8],
+   "sigma": [0.3, 0.31, 0.24],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "strake_aft_root_right": {
+   "at": [123.24, 82.57, 22.8],
+   "sigma": [0.3, 0.31, 0.24],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "strake_fore_left": {
+   "at": [117.0, 82.52, -22.33],
+   "sigma": [0.3, 0.32, 0.23],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "strake_fore_right": {
+   "at": [117.0, 82.52, 22.33],
+   "sigma": [0.3, 0.32, 0.23],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "strip_out_left": {
+   "at": [130.42, 86.82, -51.64],
+   "sigma": [0.29, 0.3, 0.23],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "strip_out_right": {
+   "at": [130.42, 86.82, 51.64],
+   "sigma": [0.29, 0.3, 0.23],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "tab_high": {
+   "at": [343.45, 123.02, 0.33],
+   "sigma": [0.37, 0.43, 0.08],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tab_low": {
+   "at": [341.91, 115.28, 0.45],
+   "sigma": [0.37, 0.43, 0.07],
+   "photos": [
+    "j-g6-doors-open",
+    "k-g6-left",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_fairing_aft_left": {
+   "at": [311.18, 107.57, -3.26],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_fairing_aft_right": {
+   "at": [311.18, 107.57, 3.26],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_gap_aft_left": {
+   "at": [313.84, 106.55, -3.32],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_gap_aft_right": {
+   "at": [313.84, 106.55, 3.32],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_panel_in_left": {
+   "at": [291.82, 105.49, -4.82],
+   "sigma": [0.49, 0.35, 0.36],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "tail_panel_in_right": {
+   "at": [291.82, 105.49, 4.82],
+   "sigma": [0.49, 0.35, 0.36],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "tail_root_leading": {
+   "at": [289.4, 105.38, -3.92],
+   "sigma": [0.49, 0.35, 2.25],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "tail_split_left": {
+   "at": [298.27, 105.62, -72.24],
+   "sigma": [0.47, 0.36, 0.3],
+   "photos": [
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "tail_split_right": {
+   "at": [298.27, 105.62, 72.24],
+   "sigma": [0.47, 0.36, 0.3],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "tail_tip_hole_left": {
+   "at": [300.07, 105.08, -72.2],
+   "sigma": [0.41, 0.37, 0.42],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_tip_hole_right": {
+   "at": [300.07, 105.08, 72.2],
+   "sigma": [0.41, 0.37, 0.42],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_tip_leading_left": {
+   "at": [297.6, 104.33, -75.91],
+   "sigma": [0.59, 0.4, 1.95],
+   "photos": [
+    "q-flaps"
+   ],
+   "loose": 0
+  },
+  "tail_tip_leading_right": {
+   "at": [297.6, 104.33, 75.91],
+   "sigma": [0.59, 0.4, 1.95],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_tip_trailing_right": {
+   "at": [319.38, 105.85, 75.67],
+   "sigma": [1.07, 0.4, 1.0],
+   "photos": [
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "tail_vent_aft_low_left": {
+   "at": [313.14, 99.12, -3.48],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_vent_aft_low_right": {
+   "at": [313.14, 99.12, 3.48],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_vent_aft_top_left": {
+   "at": [312.92, 102.03, -3.36],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_vent_aft_top_right": {
+   "at": [312.92, 102.03, 3.36],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_vent_fore_low_left": {
+   "at": [308.9, 99.0, -3.49],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_vent_fore_low_right": {
+   "at": [308.9, 99.0, 3.49],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_vent_fore_top_left": {
+   "at": [308.81, 101.86, -3.5],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tail_vent_fore_top_right": {
+   "at": [308.81, 101.86, 3.5],
+   "sigma": [0.39, 0.39, 0.39],
+   "photos": [],
+   "loose": 0
+  },
+  "tail_vent_left": {
+   "at": [309.98, 100.41, -7.21],
+   "sigma": [0.93, 0.39, 4.28],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "tail_vent_right": {
+   "at": [309.98, 100.41, 7.21],
+   "sigma": [0.93, 0.39, 4.28],
+   "photos": [],
+   "loose": 0
+  },
+  "tailplane_nose_left": {
+   "at": [298.12, 105.12, -72.04],
+   "sigma": [0.41, 0.37, 0.42],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tailplane_nose_right": {
+   "at": [298.12, 105.12, 72.04],
+   "sigma": [0.41, 0.37, 0.42],
+   "photos": [],
+   "loose": 0
+  },
+  "tiedown": {
+   "at": [315.07, 91.07, -0.19],
+   "sigma": [0.33, 0.38, 0.09],
+   "photos": [
+    "q-flaps",
+    "s-inflight",
+    "l-g6-right-rear",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tiedown_hole": {
+   "at": [314.57, 92.15, -1.23],
+   "sigma": [0.53, 0.41, 2.24],
+   "photos": [
+    "q-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "tip_aft_left": {
+   "at": [168.21, 107.2, -228.05],
+   "sigma": [0.27, 0.26, 0.44],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tip_aft_right": {
+   "at": [168.21, 107.2, 228.05],
+   "sigma": [0.27, 0.26, 0.44],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "tip_joint_leading_left": {
+   "at": [136.63, 102.06, -214.93],
+   "sigma": [0.27, 0.29, 0.42],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "tip_joint_leading_right": {
+   "at": [136.63, 102.06, 214.93],
+   "sigma": [0.27, 0.29, 0.42],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "whip_base_aft": {
+   "at": [180.41, 132.71, 0.04],
+   "sigma": [0.49, 0.28, 2.61],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "whip_base_fore": {
+   "at": [176.81, 133.19, 4.86],
+   "sigma": [0.49, 0.28, 2.62],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight"
+   ],
+   "loose": 0
+  },
+  "whip_collar": {
+   "at": [179.46, 135.79, 0.23],
+   "sigma": [0.33, 0.27, 0.29],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "whip_foot": {
+   "at": [177.61, 133.07, 0.37],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "whisker_foot_left": {
+   "at": [332.04, 158.49, -1.37],
+   "sigma": [0.37, 0.42, 0.07],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "whisker_foot_right": {
+   "at": [332.04, 158.49, 1.37],
+   "sigma": [0.37, 0.42, 0.07],
+   "photos": [
+    "j-g6-doors-open",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "whisker_tip_left": {
+   "at": [347.91, 157.58, -18.09],
+   "sigma": [0.4, 0.45, 0.13],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "whisker_tip_right": {
+   "at": [347.91, 157.58, 18.09],
+   "sigma": [0.4, 0.45, 0.13],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "wick_out_left": {
+   "at": [167.82, 104.68, -225.67],
+   "sigma": [0.29, 0.27, 0.45],
+   "photos": [
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "wick_out_right": {
+   "at": [167.82, 104.68, 225.67],
+   "sigma": [0.29, 0.27, 0.45],
+   "photos": [
+    "n-g7-front",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_door_aft_low_left": {
+   "at": [159.74, 110.09, -25.21],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_door_aft_low_right": {
+   "at": [159.74, 110.09, 25.21],
+   "sigma": [0.23, 0.26, 0.09],
+   "photos": [
+    "s-inflight",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "window_door_aft_top_left": {
+   "at": [165.85, 129.74, -19.83],
+   "sigma": [0.24, 0.26, 0.11],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_door_aft_top_right": {
+   "at": [165.85, 129.74, 19.83],
+   "sigma": [0.24, 0.26, 0.11],
+   "photos": [
+    "s-inflight",
+    "l-g6-right-rear",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "window_door_fore_low_left": {
+   "at": [131.89, 110.11, -24.94],
+   "sigma": [0.25, 0.29, 0.11],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_door_fore_low_right": {
+   "at": [131.89, 110.11, 24.94],
+   "sigma": [0.25, 0.29, 0.11],
+   "photos": [
+    "s-inflight",
+    "l-g6-right-rear",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "window_door_fore_top_left": {
+   "at": [139.46, 129.35, -18.9],
+   "sigma": [0.26, 0.28, 0.17],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "window_door_fore_top_right": {
+   "at": [139.46, 129.35, 18.9],
+   "sigma": [0.26, 0.28, 0.17],
+   "photos": [
+    "s-inflight",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "window_rear_aft_left": {
+   "at": [200.67, 119.35, -19.35],
+   "sigma": [0.23, 0.26, 0.27],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "n-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_rear_aft_right": {
+   "at": [200.67, 119.35, 19.35],
+   "sigma": [0.23, 0.26, 0.27],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right"
+   ],
+   "loose": 0
+  },
+  "window_rear_fore_low_left": {
+   "at": [166.42, 109.45, -25.12],
+   "sigma": [0.23, 0.26, 0.12],
+   "photos": [
+    "q-flaps",
+    "k-g6-left",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "window_rear_fore_low_right": {
+   "at": [166.42, 109.45, 25.12],
+   "sigma": [0.23, 0.26, 0.12],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "window_rear_fore_top_left": {
+   "at": [172.64, 128.84, -19.92],
+   "sigma": [0.24, 0.26, 0.17],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "k-g6-left"
+   ],
+   "loose": 0
+  },
+  "window_rear_fore_top_right": {
+   "at": [172.64, 128.84, 19.92],
+   "sigma": [0.24, 0.26, 0.17],
+   "photos": [
+    "s-inflight",
+    "j-g6-doors-open",
+    "m-g6-right",
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "wing_panel_root_left": {
+   "at": [130.25, 84.6, -25.15],
+   "sigma": [0.6, 0.32, 3.2],
+   "photos": [
+    "q-flaps",
+    "r-flaps"
+   ],
+   "loose": 0
+  },
+  "wing_panel_root_right": {
+   "at": [130.25, 84.6, 25.15],
+   "sigma": [0.6, 0.32, 3.2],
+   "photos": [],
+   "loose": 0
+  },
+  "wing_ring_left": {
+   "at": [141.69, 85.9, -88.12],
+   "sigma": [1.96, 0.33, 1.47],
+   "photos": [
+    "n-g7-front",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "wing_ring_right": {
+   "at": [141.69, 85.9, 88.12],
+   "sigma": [1.96, 0.33, 1.47],
+   "photos": [],
+   "loose": 0
+  },
+  "wing_tab_left": {
+   "at": [153.84, 97.99, -114.52],
+   "sigma": [0.27, 0.28, 0.27],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "wing_tab_right": {
+   "at": [153.84, 97.99, 114.52],
+   "sigma": [0.27, 0.28, 0.27],
+   "photos": [
+    "n-g7-front"
+   ],
+   "loose": 0
+  },
+  "wire_bend": {
+   "at": [209.71, 72.18, 0.08],
+   "sigma": [0.24, 0.27, 0.18],
+   "photos": [
+    "q-flaps",
+    "r-flaps",
+    "s-inflight",
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  },
+  "wire_root": {
+   "at": [205.27, 77.31, 0.18],
+   "sigma": [0.33, 0.28, 0.29],
+   "photos": [
+    "n-g7-front",
+    "n-g7-left",
+    "p-g7-left"
+   ],
+   "loose": 0
+  }
+ },
+ "misses": {
+  "q-flaps": {
+   "spinner_tip": [0.92, -0.01],
+   "whip_foot": [-0.55, -0.3],
+   "dome_top": [0.02, 0.1],
+   "cap_leading": [-0.14, 0.09],
+   "fin_top_trailing": [0.75, -0.1],
+   "rudder_foot_hinge": [-0.18, 0.21],
+   "tiedown": [0.06, -0.05],
+   "split_aft_left": [-0.16, -0.41],
+   "window_door_fore_low_left": [0.1, 0.15],
+   "window_door_fore_top_left": [-0.1, 0.01],
+   "window_door_aft_top_left": [0.15, -0.12],
+   "window_door_aft_low_left": [-0.18, -0.04],
+   "window_rear_fore_low_left": [0.22, -0.2],
+   "window_rear_fore_top_left": [0.05, 0.14],
+   "window_rear_aft_left": [0.07, -0.0],
+   "handle_fore_left": [0.0, -0.09],
+   "handle_aft_left": [0.15, -0.16],
+   "baggage_aft_top_left": [-0.06, -0.02],
+   "baggage_aft_low_left": [-0.07, -0.12],
+   "fin_plate_left": [-0.11, 0.01],
+   "tip_joint_leading_left": [0.13, -0.19],
+   "tip_aft_left": [-0.22, 0.16],
+   "aileron_out_left": [-0.11, -0.25],
+   "bracket_in_left": [0.42, -0.02],
+   "bracket_middle_left": [-0.08, -0.01],
+   "bracket_out_left": [-0.21, -0.1],
+   "fillet_aft_left": [-0.03, 0.37],
+   "tail_tip_leading_left": [0.0, -0.02],
+   "pant_main_aft_top_left": [0.13, 0.76],
+   "pant_main_aft_low_left": [0.05, 0.85],
+   "contact_main_left": [-0.21, 0.69],
+   "contact_main_right": [0.03, 0.13],
+   "step_foot_left": [0.24, 0.13],
+   "step_foot_right": [-0.73, -0.33],
+   "dome_top_fore": [-0.01, 0.01],
+   "dome_top_aft": [-0.01, 0.05],
+   "whip_base_fore": [-0.01, -0.08],
+   "whip_base_aft": [0.01, -0.04],
+   "roof_front_fore": [-0.06, 0.06],
+   "roof_front_aft": [-0.02, 0.01],
+   "roof_rear_fore": [-0.01, -0.09],
+   "roof_rear_aft": [-0.02, -0.06],
+   "roof_slot_fore_top_left": [0.07, -0.08],
+   "roof_slot_aft_top_left": [0.14, 0.05],
+   "door_tab_fore_top_left": [-0.0, -0.09],
+   "door_tab_fore_low_left": [0.0, -0.14],
+   "door_hinge_top_left": [-0.0, -0.01],
+   "door_hinge_low_left": [0.01, -0.1],
+   "cowl_light_left": [0.01, 0.0],
+   "cowl_screw_e_left": [-0.02, -0.28],
+   "cowl_screw_f_left": [-0.01, 0.09],
+   "cowl_screw_a_left": [-0.11, 0.05],
+   "cowl_panel_aft_low_left": [0.01, -0.02],
+   "cowl_panel_screw_left": [0.01, -0.02],
+   "cowl_screw_low_left": [0.01, -0.03],
+   "naca_aft_top_left": [-0.04, 0.1],
+   "naca_aft_low_left": [-0.02, 0.06],
+   "belly_blade_fore_left": [0.01, 0.15],
+   "belly_blade_aft_top_left": [0.03, 0.1],
+   "belly_blade_aft_low_left": [0.12, 0.06],
+   "belly_aerial_low_aft": [0.02, -0.01],
+   "belly_aerial_low_fore": [0.04, -0.06],
+   "wire_bend": [-0.14, -0.07],
+   "bracket_in_bolt_left": [0.15, -0.02],
+   "bracket_middle_bolt_left": [-0.1, -0.0],
+   "bracket_out_bolt_left": [0.19, -0.02],
+   "pitot_tip_left": [-0.13, 0.06],
+   "pitot_aft_left": [0.06, -0.13],
+   "wing_panel_root_left": [-0.02, 0.04],
+   "static_port_left": [0.23, -0.14],
+   "fin_panel_foot_fore": [-0.28, -0.07],
+   "whisker_foot_left": [0.1, -0.01],
+   "rudder_hinge_upper_left": [-0.2, -0.11],
+   "rudder_hinge_middle_left": [-0.18, -0.0],
+   "tail_vent_left": [-0.0, 0.01],
+   "tiedown_hole": [0.0, -0.02],
+   "tail_root_leading": [0.01, -0.04]
+  },
+  "r-flaps": {
+   "spinner_tip": [-0.06, 0.3],
+   "whip_foot": [-0.57, -0.13],
+   "dome_top": [0.04, 0.03],
+   "cap_leading": [0.05, 0.11],
+   "fin_top_trailing": [-0.3, 0.05],
+   "rudder_foot_hinge": [-0.1, -0.24],
+   "split_aft_left": [0.15, -0.21],
+   "window_door_fore_low_left": [-0.25, -0.04],
+   "window_door_fore_top_left": [0.16, -0.04],
+   "window_door_aft_top_left": [0.12, -0.09],
+   "window_door_aft_low_left": [0.13, -0.07],
+   "window_rear_fore_top_left": [0.13, 0.05],
+   "window_rear_aft_left": [0.13, 0.0],
+   "baggage_aft_top_left": [0.08, -0.06],
+   "baggage_aft_low_left": [0.03, -0.17],
+   "baggage_fore_low_left": [0.05, 0.04],
+   "fin_plate_left": [0.05, -0.02],
+   "cuff_left": [-0.24, 0.08],
+   "tip_joint_leading_left": [-0.46, 0.76],
+   "tip_aft_left": [0.24, -0.72],
+   "aileron_out_left": [0.12, 0.39],
+   "aileron_in_left": [0.02, -0.03],
+   "bracket_in_left": [-0.12, -0.28],
+   "bracket_middle_left": [-0.03, -0.18],
+   "bracket_out_left": [-0.1, -0.04],
+   "bracket_in_right": [-0.37, 0.41],
+   "flying_pant_main_aft_top_left": [0.01, -0.12],
+   "flying_pant_main_aft_low_left": [0.01, -0.12],
+   "flying_contact_main_left": [-0.07, -0.1],
+   "step_foot_left": [-0.17, -0.14],
+   "step_foot_right": [-0.16, 0.17],
+   "dome_top_fore": [0.09, 0.05],
+   "dome_top_aft": [0.05, 0.01],
+   "whip_base_fore": [0.15, 0.13],
+   "whip_base_aft": [0.05, 0.09],
+   "roof_front_fore": [0.18, -0.03],
+   "roof_front_aft": [0.03, -0.03],
+   "roof_rear_fore": [0.07, 0.06],
+   "roof_rear_aft": [0.08, 0.05],
+   "roof_slot_fore_top_left": [-0.07, 0.07],
+   "roof_slot_aft_top_left": [-0.16, 0.0],
+   "door_tab_fore_top_left": [0.01, 0.03],
+   "door_tab_fore_low_left": [0.01, 0.06],
+   "door_hinge_top_left": [0.03, -0.07],
+   "door_hinge_low_left": [0.04, -0.06],
+   "cowl_light_left": [-0.02, -0.02],
+   "cowl_screw_e_left": [0.12, 0.06],
+   "cowl_screw_f_left": [-0.05, -0.07],
+   "cowl_screw_a_left": [0.2, -0.06],
+   "cowl_panel_aft_low_left": [-0.01, 0.02],
+   "cowl_panel_screw_left": [-0.01, 0.01],
+   "cowl_screw_low_left": [-0.01, 0.02],
+   "naca_aft_top_left": [0.04, -0.09],
+   "naca_aft_low_left": [0.02, -0.05],
+   "belly_blade_fore_left": [-0.01, 0.07],
+   "belly_blade_aft_top_left": [-0.03, 0.03],
+   "belly_blade_aft_low_left": [-0.14, 0.0],
+   "belly_aerial_low_aft": [-0.11, 0.04],
+   "belly_aerial_low_fore": [-0.16, 0.05],
+   "wire_bend": [0.05, 0.07],
+   "bracket_in_bolt_left": [0.09, -0.18],
+   "bracket_middle_bolt_left": [0.13, -0.3],
+   "bracket_out_bolt_left": [0.14, -0.07],
+   "bracket_in_bolt_right": [-0.05, 0.37],
+   "pitot_tip_left": [0.08, 0.17],
+   "pitot_aft_left": [-0.05, 0.11],
+   "wing_panel_root_left": [0.02, -0.04],
+   "static_port_left": [0.11, -0.07],
+   "fin_panel_foot_fore": [0.04, 0.0],
+   "whisker_foot_left": [0.21, 0.06],
+   "rudder_hinge_upper_left": [0.0, -0.08],
+   "rudder_hinge_middle_left": [0.18, 0.0],
+   "tail_vent_left": [0.0, -0.01],
+   "tail_root_leading": [-0.01, 0.04]
+  },
+  "s-inflight": {
+   "spinner_tip": [-0.24, -0.03],
+   "whip_foot": [0.95, -0.25],
+   "dome_top": [0.26, -0.06],
+   "cap_leading": [0.08, 0.06],
+   "fin_top_trailing": [-0.08, -0.0],
+   "rudder_foot_hinge": [-0.04, 0.41],
+   "tiedown": [-0.16, -0.02],
+   "split_aft_right": [-0.11, -0.18],
+   "window_door_fore_low_right": [-0.15, 0.02],
+   "window_door_fore_top_right": [0.11, 0.1],
+   "window_door_aft_top_right": [-0.1, 0.19],
+   "window_door_aft_low_right": [-0.02, 0.22],
+   "window_rear_fore_low_right": [0.06, 0.24],
+   "window_rear_fore_top_right": [0.01, 0.13],
+   "window_rear_aft_right": [-0.17, 0.14],
+   "cuff_right": [-0.05, -0.98],
+   "tip_joint_leading_right": [0.22, 0.48],
+   "tip_aft_right": [-0.32, -0.11],
+   "bracket_in_right": [0.16, -0.22],
+   "bracket_middle_right": [0.09, 0.22],
+   "bracket_out_right": [-0.08, 0.44],
+   "bracket_in_left": [0.1, 0.13],
+   "flying_pant_main_aft_top_left": [0.01, 0.36],
+   "flying_pant_main_aft_low_left": [0.02, 0.34],
+   "flying_contact_main_right": [0.41, 0.21],
+   "flying_contact_main_left": [-0.68, 0.05],
+   "step_foot_right": [-0.31, -0.38],
+   "step_foot_left": [-0.09, -0.01],
+   "dome_top_fore": [0.25, -0.15],
+   "dome_top_aft": [0.11, -0.16],
+   "whip_base_fore": [0.41, -0.12],
+   "whip_base_aft": [0.19, -0.15],
+   "roof_front_fore": [0.36, -0.04],
+   "roof_front_aft": [0.04, 0.05],
+   "roof_rear_fore": [0.16, 0.06],
+   "roof_rear_aft": [0.18, 0.03],
+   "roof_slot_fore_top_right": [-0.02, 0.01],
+   "roof_slot_aft_top_right": [-0.09, -0.15],
+   "door_tab_fore_top_right": [0.01, 0.14],
+   "door_tab_fore_low_right": [0.02, 0.18],
+   "cowl_light_right": [-0.02, 0.04],
+   "cowl_screw_e_right": [-0.09, 0.13],
+   "cowl_screw_f_right": [-0.17, 0.13],
+   "belly_blade_fore_right": [0.04, -0.58],
+   "belly_blade_aft_top_right": [0.0, -0.34],
+   "belly_blade_aft_low_right": [-0.09, -0.16],
+   "belly_aerial_low_aft": [-0.25, -0.1],
+   "belly_aerial_low_fore": [-0.35, 0.0],
+   "wire_bend": [-0.15, -0.21],
+   "bracket_in_bolt_right": [-0.01, -0.28],
+   "static_port_right": [-0.12, -0.08],
+   "fin_panel_foot_fore": [-0.23, 0.08],
+   "tiedown_hole": [0.0, 0.05],
+   "tail_root_leading": [0.02, -0.0]
+  },
+  "j-g6-doors-open": {
+   "cap_leading": [-0.2, -0.08],
+   "cowl_corner_right": [-0.1, -0.08],
+   "cuff_panel_right": [0.7, 0.1],
+   "cuff_right": [-0.25, 0.12],
+   "duct_low_right": [0.01, -0.1],
+   "duct_top_right": [-0.0, 0.03],
+   "exhaust_right": [-0.08, -0.38],
+   "cowl_screw_d_right": [-0.12, 0.08],
+   "cowl_screw_c_right": [-0.07, 0.06],
+   "cowl_screw_b_right": [0.03, 0.03],
+   "cowl_screw_a_right": [0.21, 0.01],
+   "cowl_screw_e_right": [-0.16, 0.21],
+   "cowl_screw_f_right": [-0.19, 0.08],
+   "fastener_foot_right": [-0.14, -0.0],
+   "fastener_low_right": [-0.16, 0.04],
+   "fin_panel_foot_aft_right": [0.11, 0.02],
+   "fin_panel_foot_fore": [0.23, 0.04],
+   "fin_panel_top_aft_right": [-0.08, -0.15],
+   "fin_top_trailing": [-0.34, -0.25],
+   "grab_aft_right": [0.34, 0.35],
+   "grab_fore_right": [0.14, 0.23],
+   "horn_panel_aft_right": [-0.29, 0.15],
+   "lens_aft_right": [-0.02, 0.08],
+   "lens_in_right": [0.01, -0.03],
+   "panel_in_top_right": [0.04, -0.03],
+   "panel_mid_top_right": [-0.02, 0.04],
+   "panel_tip_top_right": [0.01, -0.06],
+   "pant_door_hinge_right": [-0.04, -0.26],
+   "pant_inner_hole_left": [0.31, -0.15],
+   "pant_main_aft_low_left": [0.15, -0.21],
+   "pant_main_aft_low_right": [0.2, -0.14],
+   "pant_main_aft_top_left": [0.23, -0.09],
+   "pant_main_aft_top_right": [0.18, -0.13],
+   "pant_main_hole_right": [-0.01, -0.26],
+   "bracket_in_bolt_right": [0.13, -0.12],
+   "bracket_middle_bolt_right": [0.12, -0.06],
+   "bracket_out_bolt_right": [0.11, 0.0],
+   "ring_foot_right": [-0.15, -0.11],
+   "rudder_rivet_1_right": [0.15, 0.13],
+   "rudder_rivet_4_right": [0.21, 0.11],
+   "rudder_rivet_5_right": [-0.0, 0.04],
+   "rudder_hinge_upper_right": [-0.27, -0.11],
+   "rudder_slot_low_right": [0.1, 0.18],
+   "rudder_hinge_middle_right": [0.04, -0.0],
+   "scoop_low_right": [-0.0, 0.05],
+   "scoop_top_right": [-0.0, 0.04],
+   "side_light_right": [-0.17, 0.03],
+   "spinner_tip": [-0.05, 0.27],
+   "split_aft_right": [-0.24, 0.19],
+   "split_fore_right": [0.18, -0.18],
+   "static_port_right": [0.43, 0.06],
+   "step_cap_right": [0.24, -0.1],
+   "strake_aft_out_right": [-0.0, -0.04],
+   "strake_aft_root_right": [0.04, -0.01],
+   "strake_fore_right": [-0.23, 0.06],
+   "strip_out_right": [-0.16, -0.05],
+   "tab_high": [0.04, -0.09],
+   "tab_low": [0.06, 0.07],
+   "tail_panel_in_right": [-0.07, -0.05],
+   "tail_split_right": [-0.15, 0.07],
+   "tail_tip_trailing_right": [-0.52, -0.03],
+   "tip_aft_right": [-0.34, -0.1],
+   "tip_joint_leading_right": [0.1, -0.09],
+   "whip_foot": [-0.48, 0.63],
+   "whisker_foot_right": [-0.05, -0.08],
+   "window_rear_aft_right": [0.25, -0.28],
+   "window_rear_fore_low_right": [0.02, 0.19],
+   "window_rear_fore_top_right": [0.31, 0.23]
+  },
+  "k-g6-left": {
+   "blade_top_fore_left": [-0.02, 0.03],
+   "blade_top_fore_right": [-0.03, 0.07],
+   "cap_leading": [-0.13, -0.02],
+   "cowl_corner_left": [-0.02, 0.01],
+   "cuff_left": [-0.04, 0.04],
+   "cuff_panel_left": [0.09, -0.03],
+   "cowl_screw_d_left": [0.06, 0.05],
+   "cowl_screw_c_left": [0.05, 0.06],
+   "cowl_screw_b_left": [0.07, 0.08],
+   "cowl_screw_a_left": [0.1, 0.08],
+   "cowl_screw_e_left": [0.01, -0.0],
+   "cowl_screw_f_left": [0.08, -0.02],
+   "fastener_foot_left": [-0.03, -0.08],
+   "fastener_low_left": [-0.03, 0.02],
+   "fin_panel_foot_aft_left": [0.02, -0.03],
+   "fin_panel_foot_fore": [0.08, 0.04],
+   "fin_panel_top_aft_left": [-0.02, 0.0],
+   "fin_plate_left": [0.02, 0.03],
+   "fin_top_trailing": [-0.06, -0.09],
+   "grab_aft_left": [0.03, 0.06],
+   "grab_fore_left": [-0.08, 0.01],
+   "handle_aft_left": [-0.1, -0.02],
+   "handle_fore_left": [0.0, -0.17],
+   "handle_lock_left": [-0.07, -0.11],
+   "door_hinge_low_left": [0.08, 0.04],
+   "door_hinge_top_left": [-0.0, 0.04],
+   "horn_panel_aft_left": [-0.02, 0.23],
+   "panel_in_top_left": [0.01, 0.04],
+   "panel_mid_top_left": [-0.0, -0.04],
+   "pant_door_hinge_left": [-0.02, -0.05],
+   "pant_inner_hole_right": [0.03, 0.02],
+   "pant_main_aft_low_left": [-0.09, -0.06],
+   "pant_main_aft_low_right": [0.06, -0.1],
+   "pant_main_aft_top_left": [0.03, -0.16],
+   "pant_main_aft_top_right": [-0.07, -0.11],
+   "pant_main_hole_left": [0.03, -0.09],
+   "bracket_in_bolt_left": [-0.01, 0.04],
+   "bracket_middle_bolt_left": [0.05, 0.03],
+   "ring_foot_left": [-0.03, 0.0],
+   "rudder_rivet_1_left": [0.09, 0.03],
+   "rudder_rivet_4_left": [0.2, -0.01],
+   "rudder_hinge_upper_left": [-0.04, -0.05],
+   "rudder_hinge_middle_left": [-0.01, 0.01],
+   "side_light_left": [0.06, -0.01],
+   "spinner_tip": [-0.22, -0.11],
+   "split_aft_left": [-0.02, 0.08],
+   "split_fore_left": [0.03, 0.11],
+   "static_port_left": [-0.02, 0.09],
+   "step_cap_left": [-0.01, 0.14],
+   "strake_aft_out_left": [-0.0, 0.03],
+   "strake_aft_root_left": [0.01, 0.01],
+   "strake_fore_left": [-0.04, -0.02],
+   "strip_out_left": [-0.03, 0.04],
+   "tab_low": [0.18, 0.06],
+   "tail_panel_in_left": [-0.01, 0.04],
+   "tail_split_left": [-0.01, 0.06],
+   "whisker_foot_left": [-0.15, -0.01],
+   "window_door_aft_low_left": [0.03, -0.06],
+   "window_door_fore_top_left": [-0.06, -0.07],
+   "window_rear_fore_low_left": [-0.06, -0.13],
+   "window_rear_fore_top_left": [0.07, -0.07]
+  },
+  "l-g6-right-rear": {
+   "cap_aft_right": [-0.01, -0.0],
+   "cap_leading": [-0.02, -0.03],
+   "cowl_screw_d_right": [-0.05, -0.05],
+   "cowl_screw_e_right": [-0.03, -0.0],
+   "cowl_screw_f_right": [-0.06, -0.06],
+   "fin_panel_foot_aft_right": [0.01, 0.02],
+   "fin_top_trailing": [0.01, 0.1],
+   "flap_in_right": [0.0, -0.02],
+   "grab_aft_right": [0.01, -0.14],
+   "grab_fore_right": [0.06, -0.15],
+   "handle_aft_right": [0.07, 0.08],
+   "handle_fore_right": [0.02, 0.1],
+   "handle_lock_right": [0.05, 0.16],
+   "door_hinge_low_right": [-0.05, -0.02],
+   "door_hinge_top_right": [-0.02, -0.04],
+   "pant_door_hinge_right": [0.02, 0.1],
+   "pant_inner_hole_left": [0.01, 0.05],
+   "pant_main_aft_low_left": [0.07, 0.02],
+   "pant_main_aft_low_right": [0.2, -0.09],
+   "pant_main_aft_top_left": [0.01, -0.08],
+   "pant_main_hole_right": [-0.04, 0.07],
+   "bracket_in_bolt_right": [-0.01, -0.02],
+   "bracket_middle_bolt_right": [-0.03, 0.08],
+   "rudder_foot_trailing": [-0.11, 0.0],
+   "rudder_rivet_1_right": [-0.01, -0.04],
+   "rudder_rivet_4_right": [-0.03, -0.02],
+   "rudder_hinge_upper_right": [-0.03, 0.12],
+   "rudder_slot_low_right": [0.0, -0.02],
+   "rudder_hinge_middle_right": [-0.01, -0.01],
+   "side_light_right": [-0.05, -0.0],
+   "split_aft_right": [-0.03, -0.0],
+   "static_port_right": [0.04, -0.02],
+   "step_cap_right": [0.01, -0.02],
+   "tab_high": [-0.04, -0.03],
+   "tab_low": [0.04, -0.07],
+   "tiedown": [0.02, 0.01],
+   "whip_foot": [-0.27, 0.02],
+   "whisker_foot_right": [0.09, -0.04],
+   "window_door_aft_low_right": [-0.0, 0.06],
+   "window_door_aft_top_right": [0.09, 0.06],
+   "window_door_fore_low_right": [0.03, -0.06]
+  },
+  "m-g6-right": {
+   "blade_top_fore_left": [-0.03, -0.1],
+   "blade_top_fore_right": [-0.02, -0.07],
+   "cap_aft_right": [-0.08, 0.05],
+   "cap_leading": [-0.18, 0.07],
+   "contact_main_left": [-0.16, -0.36],
+   "contact_main_right": [-0.42, -0.42],
+   "cowl_corner_right": [0.05, 0.04],
+   "cuff_panel_right": [-0.3, -0.01],
+   "cuff_right": [0.07, 0.29],
+   "duct_low_right": [-0.0, 0.08],
+   "duct_top_right": [-0.0, -0.03],
+   "exhaust_right": [0.05, 0.28],
+   "cowl_screw_d_right": [0.07, 0.0],
+   "cowl_screw_c_right": [0.03, -0.02],
+   "cowl_screw_b_right": [0.03, 0.02],
+   "cowl_screw_a_right": [0.06, 0.05],
+   "cowl_screw_e_right": [0.13, 0.03],
+   "cowl_screw_f_right": [0.12, -0.03],
+   "fastener_foot_right": [0.07, 0.14],
+   "fastener_low_right": [0.08, -0.06],
+   "fin_panel_foot_aft_right": [-0.17, 0.06],
+   "fin_panel_foot_fore": [-0.01, 0.08],
+   "fin_panel_top_aft_right": [-0.07, 0.05],
+   "fin_top_trailing": [0.06, 0.13],
+   "grab_aft_right": [-0.15, -0.14],
+   "grab_fore_right": [-0.18, -0.01],
+   "handle_aft_right": [0.01, 0.15],
+   "handle_fore_right": [-0.01, 0.02],
+   "handle_lock_right": [0.0, 0.01],
+   "door_hinge_low_right": [0.08, 0.04],
+   "door_hinge_top_right": [-0.09, 0.06],
+   "horn_panel_aft_right": [0.17, -0.51],
+   "lens_aft_right": [0.01, -0.05],
+   "lens_in_right": [-0.0, 0.02],
+   "panel_in_top_right": [-0.02, -0.05],
+   "panel_mid_top_right": [0.01, 0.04],
+   "panel_tip_top_right": [-0.0, 0.03],
+   "pant_door_hinge_right": [0.03, 0.07],
+   "pant_inner_hole_left": [-0.13, -0.04],
+   "pant_main_aft_low_left": [-0.22, -0.15],
+   "pant_main_aft_low_right": [-0.06, -0.07],
+   "pant_main_aft_top_left": [-0.16, -0.17],
+   "pant_main_aft_top_right": [0.03, 0.03],
+   "pant_main_hole_right": [0.05, 0.03],
+   "bracket_in_bolt_right": [-0.01, -0.01],
+   "bracket_middle_bolt_right": [-0.01, 0.06],
+   "bracket_out_bolt_right": [0.08, 0.11],
+   "ring_foot_right": [0.08, 0.07],
+   "rudder_rivet_1_right": [-0.0, 0.01],
+   "rudder_rivet_4_right": [0.1, 0.02],
+   "rudder_rivet_5_right": [0.0, -0.03],
+   "rudder_hinge_upper_right": [-0.08, 0.07],
+   "rudder_slot_low_right": [-0.08, -0.06],
+   "rudder_hinge_middle_right": [-0.04, 0.05],
+   "scoop_low_right": [0.0, -0.04],
+   "scoop_top_right": [0.0, -0.03],
+   "side_light_right": [0.24, -0.01],
+   "spinner_tip": [0.41, -0.25],
+   "split_aft_right": [0.09, 0.12],
+   "split_fore_right": [-0.08, -0.06],
+   "static_port_right": [-0.03, 0.04],
+   "step_cap_right": [-0.21, -0.09],
+   "strake_aft_out_right": [0.0, -0.02],
+   "strake_aft_root_right": [-0.02, -0.01],
+   "strake_fore_right": [0.12, -0.03],
+   "strip_out_right": [0.08, -0.03],
+   "tab_high": [0.09, 0.05],
+   "tab_low": [0.02, 0.11],
+   "tail_panel_in_right": [0.04, -0.02],
+   "tail_split_right": [0.09, -0.15],
+   "tail_tip_trailing_right": [0.37, -0.0],
+   "tip_aft_right": [0.15, -0.05],
+   "tip_joint_leading_right": [-0.15, -0.12],
+   "whip_foot": [-0.78, 0.37],
+   "whisker_foot_right": [0.03, 0.08],
+   "window_door_aft_low_right": [0.09, 0.08],
+   "window_door_aft_top_right": [0.34, 0.06],
+   "window_door_fore_low_right": [-0.02, 0.07],
+   "window_door_fore_top_right": [-0.02, 0.04],
+   "window_rear_aft_right": [-0.07, -0.08],
+   "window_rear_fore_low_right": [-0.04, 0.18],
+   "window_rear_fore_top_right": [0.0, -0.12]
+  },
+  "n-g7-front": {
+   "spinner_tip": [-0.57, -0.04],
+   "split_aft_right": [0.09, 0.11],
+   "window_door_fore_low_right": [-0.02, 0.06],
+   "window_door_aft_low_right": [-0.08, 0.01],
+   "window_door_fore_top_right": [-0.19, 0.17],
+   "window_rear_fore_top_right": [-0.01, -0.26],
+   "window_rear_fore_low_right": [0.03, 0.02],
+   "handle_fore_right": [0.08, 0.08],
+   "handle_aft_right": [-0.04, -0.08],
+   "dome_top": [0.02, -0.03],
+   "cap_leading": [0.73, -0.09],
+   "fin_top_trailing": [-0.03, -0.15],
+   "tip_aft_right": [0.04, 0.27],
+   "tip_aft_left": [0.16, 0.73],
+   "tip_joint_leading_right": [-0.24, 0.08],
+   "tip_joint_leading_left": [-0.33, -0.32],
+   "cuff_right": [-0.19, -0.4],
+   "cuff_left": [-0.34, -0.84],
+   "bracket_out_right": [-0.25, 0.12],
+   "bracket_middle_right": [-0.11, 0.08],
+   "bracket_out_left": [0.09, 0.0],
+   "bracket_middle_left": [0.05, -0.0],
+   "bracket_in_left": [-0.03, -0.07],
+   "inlet_out_right": [-0.03, -0.01],
+   "inlet_low_right": [-0.03, 0.0],
+   "cowl_screw_a_right": [0.17, 0.03],
+   "cowl_screw_b_right": [0.2, 0.0],
+   "cowl_screw_c_right": [0.26, 0.01],
+   "cowl_screw_d_right": [0.17, 0.04],
+   "cowl_screw_e_right": [0.1, 0.06],
+   "cowl_screw_f_right": [0.2, 0.13],
+   "handle_lock_right": [-0.13, -0.03],
+   "grab_fore_right": [0.0, 0.25],
+   "grab_aft_right": [-0.07, 0.24],
+   "door_hinge_top_right": [0.11, 0.05],
+   "door_hinge_low_right": [0.11, 0.05],
+   "whip_collar": [-0.03, 0.07],
+   "cap_aft_right": [0.13, 0.0],
+   "fin_panel_foot_aft_right": [0.19, -0.1],
+   "fin_panel_foot_fore": [-0.02, -0.02],
+   "fin_panel_top_aft_right": [0.21, 0.15],
+   "whisker_foot_right": [0.3, -0.01],
+   "whisker_tip_right": [-0.18, 0.13],
+   "whisker_tip_left": [-0.01, -0.09],
+   "rudder_wick": [-0.09, -0.03],
+   "tab_high": [-0.65, 0.09],
+   "tab_low": [-0.64, -0.05],
+   "pitot_tip_left": [0.12, 0.16],
+   "pitot_root_left": [-0.03, 0.21],
+   "wick_out_right": [0.14, 0.26],
+   "wing_tab_left": [0.09, 0.09],
+   "wing_tab_right": [0.05, 0.08],
+   "bracket_in_bolt_right": [0.02, -0.03],
+   "bracket_middle_bolt_right": [-0.08, 0.05],
+   "bracket_out_bolt_right": [-0.1, 0.09],
+   "bracket_in_hole_right": [0.01, 0.01],
+   "bracket_middle_hole_right": [-0.03, 0.07],
+   "bracket_out_hole_right": [-0.04, 0.17],
+   "pant_main_aft_top_right": [-0.0, -0.22],
+   "pant_main_aft_low_right": [0.12, -0.18],
+   "contact_main_right": [-0.03, -0.1],
+   "step_foot_right": [0.03, 0.11],
+   "exhaust_right": [0.23, -0.13],
+   "pant_main_hole_right": [-0.13, -0.2],
+   "pant_door_top_right": [0.01, -0.28],
+   "pant_door_low_right": [0.02, -0.27],
+   "pant_door_screw_right": [-0.01, -0.37],
+   "belly_blade_tip": [0.03, -0.05],
+   "belly_blade_slot": [0.23, 0.04],
+   "wire_root": [0.1, 0.16],
+   "wire_bend": [0.04, -0.02],
+   "roof_puck_top": [0.0, -0.16],
+   "wing_ring_left": [0.02, 0.05],
+   "bracket_in_right": [-0.0, 0.01]
+  },
+  "n-g7-left": {
+   "spinner_tip": [0.4, 0.01],
+   "split_aft_left": [-0.16, 0.05],
+   "window_door_fore_low_left": [0.13, -0.11],
+   "window_door_aft_top_left": [0.05, -0.15],
+   "window_door_aft_low_left": [0.09, -0.09],
+   "window_rear_fore_low_left": [-0.1, -0.08],
+   "window_rear_aft_left": [-0.24, 0.41],
+   "handle_fore_left": [0.04, 0.04],
+   "handle_aft_left": [0.05, -0.15],
+   "baggage_fore_low_left": [-0.12, -0.09],
+   "baggage_aft_low_left": [0.03, 0.07],
+   "baggage_aft_top_left": [-0.05, -0.02],
+   "whip_foot": [-0.11, -0.29],
+   "dome_top": [0.06, -0.09],
+   "cap_leading": [0.06, -0.02],
+   "cap_trailing": [0.04, 0.05],
+   "fin_top_trailing": [-0.26, -0.04],
+   "rudder_foot_hinge": [0.4, -0.07],
+   "rudder_foot_trailing": [-0.14, -0.0],
+   "tiedown": [-0.04, 0.0],
+   "fin_plate_left": [0.04, -0.03],
+   "tip_aft_left": [-0.2, 0.13],
+   "bracket_in_left": [0.22, -0.07],
+   "bracket_middle_left": [0.15, -0.0],
+   "bracket_out_left": [0.36, -0.14],
+   "cowl_screw_a_left": [0.02, -0.11],
+   "cowl_screw_b_left": [-0.05, -0.12],
+   "cowl_screw_c_left": [-0.1, -0.09],
+   "cowl_screw_d_left": [-0.17, -0.06],
+   "cowl_screw_e_left": [-0.16, -0.09],
+   "cowl_screw_f_left": [-0.2, 0.02],
+   "handle_lock_left": [0.14, -0.14],
+   "grab_fore_left": [0.07, 0.02],
+   "grab_aft_left": [0.06, -0.08],
+   "baggage_lock_left": [0.0, -0.08],
+   "baggage_stud_left": [0.0, -0.05],
+   "static_port_left": [-0.03, -0.02],
+   "door_hinge_top_left": [-0.15, -0.04],
+   "door_hinge_low_left": [-0.11, -0.03],
+   "whip_collar": [0.01, -0.03],
+   "cap_aft_left": [-0.02, 0.04],
+   "rudder_hinge_upper_left": [-0.01, -0.09],
+   "rudder_hinge_middle_left": [-0.01, -0.06],
+   "fin_panel_foot_aft_left": [-0.05, -0.02],
+   "fin_panel_foot_fore": [0.05, -0.07],
+   "fin_panel_top_aft_left": [-0.04, 0.06],
+   "whisker_foot_left": [-0.02, 0.03],
+   "whisker_tip_left": [0.2, -0.03],
+   "whisker_tip_right": [-0.52, 0.24],
+   "rudder_wick": [0.02, 0.05],
+   "tab_high": [-0.13, 0.04],
+   "tab_low": [-0.1, -0.08],
+   "tail_vent_fore_top_left": [-0.0, 0.01],
+   "tail_vent_aft_top_left": [-0.0, 0.0],
+   "tail_vent_aft_low_left": [0.0, -0.03],
+   "tail_vent_fore_low_left": [0.0, -0.02],
+   "tail_fairing_aft_left": [0.0, -0.04],
+   "tail_gap_aft_left": [0.0, -0.03],
+   "tailplane_nose_left": [-0.0, 0.02],
+   "horn_nose_left": [-0.01, 0.16],
+   "tail_tip_hole_left": [-0.0, 0.01],
+   "pitot_tip_left": [0.1, -0.22],
+   "pitot_root_left": [0.01, -0.09],
+   "wick_out_left": [0.06, -0.09],
+   "wing_tab_left": [0.05, -0.04],
+   "bracket_in_bolt_left": [-0.11, -0.02],
+   "bracket_middle_bolt_left": [-0.11, -0.1],
+   "bracket_out_bolt_left": [-0.15, -0.16],
+   "bracket_in_hole_left": [0.02, -0.04],
+   "bracket_middle_hole_left": [-0.03, -0.05],
+   "bracket_out_hole_left": [-0.03, -0.1],
+   "pant_main_aft_top_left": [0.19, 0.69],
+   "pant_main_aft_low_left": [0.19, 0.36],
+   "pant_main_aft_top_right": [0.12, 0.06],
+   "pant_main_aft_low_right": [0.23, 0.03],
+   "contact_main_left": [-0.17, 0.25],
+   "contact_main_right": [-0.33, -0.22],
+   "step_foot_left": [0.41, 0.11],
+   "step_foot_right": [0.11, 0.1],
+   "exhaust_left": [0.1, 0.05],
+   "exhaust_right": [0.04, -0.03],
+   "pant_main_hole_left": [-0.13, 0.41],
+   "pant_door_top_left": [-0.01, 0.25],
+   "pant_door_low_left": [-0.0, 0.27],
+   "pant_door_screw_left": [-0.04, 0.29],
+   "pant_inner_hole_right": [0.14, 0.02],
+   "pant_inner_a_right": [0.0, -0.02],
+   "pant_inner_b_right": [0.0, -0.02],
+   "pant_inner_c_right": [-0.0, 0.02],
+   "belly_blade_tip": [-0.01, -0.0],
+   "belly_blade_slot": [-0.04, -0.04],
+   "wire_root": [-0.01, -0.09],
+   "wire_bend": [0.03, 0.01],
+   "belly_rod_tip": [0.0, -0.05],
+   "roof_puck_top": [-0.0, -0.03]
+  },
+  "p-g7-left": {
+   "split_aft_left": [-0.06, 0.03],
+   "window_door_fore_low_left": [0.08, 0.02],
+   "window_door_aft_top_left": [0.29, -0.03],
+   "window_door_aft_low_left": [0.01, -0.08],
+   "window_rear_fore_low_left": [-0.07, 0.02],
+   "handle_fore_left": [0.0, 0.1],
+   "handle_aft_left": [0.08, -0.12],
+   "baggage_fore_low_left": [0.06, 0.03],
+   "baggage_aft_low_left": [-0.01, 0.38],
+   "baggage_aft_top_left": [0.03, 0.14],
+   "whip_foot": [0.21, -0.3],
+   "dome_top": [-0.02, -0.01],
+   "cap_leading": [0.17, -0.07],
+   "cap_trailing": [-0.1, -0.04],
+   "fin_top_trailing": [-0.37, -0.13],
+   "rudder_foot_hinge": [-0.03, -0.09],
+   "rudder_foot_trailing": [-0.24, -0.02],
+   "tiedown": [-0.1, 0.04],
+   "fin_plate_left": [0.01, -0.01],
+   "tip_aft_left": [0.19, 0.4],
+   "tip_aft_right": [-0.17, 0.08],
+   "aileron_out_left": [-0.07, -0.11],
+   "aileron_in_left": [-0.02, 0.06],
+   "aileron_out_right": [0.01, -0.16],
+   "flap_in_left": [0.03, 0.09],
+   "bracket_in_left": [0.13, 0.02],
+   "bracket_middle_left": [0.06, 0.13],
+   "bracket_out_left": [-0.01, 0.03],
+   "fillet_aft_left": [-0.1, -0.55],
+   "cowl_screw_a_left": [0.07, -0.3],
+   "cowl_screw_b_left": [0.06, -0.27],
+   "cowl_screw_c_left": [0.04, -0.21],
+   "cowl_screw_d_left": [-0.02, -0.09],
+   "cowl_screw_e_left": [-0.02, -0.12],
+   "cowl_screw_f_left": [-0.01, 0.07],
+   "handle_lock_left": [0.04, -0.18],
+   "grab_fore_left": [0.06, 0.14],
+   "grab_aft_left": [0.03, 0.14],
+   "baggage_lock_left": [-0.0, 0.09],
+   "baggage_stud_left": [-0.0, 0.06],
+   "static_port_left": [-0.03, 0.07],
+   "door_hinge_top_left": [-0.05, 0.06],
+   "door_hinge_low_left": [-0.03, 0.12],
+   "whip_collar": [-0.03, -0.02],
+   "cap_aft_left": [-0.08, -0.09],
+   "rudder_hinge_upper_left": [-0.06, -0.16],
+   "rudder_hinge_middle_left": [-0.07, 0.03],
+   "fin_panel_foot_aft_left": [0.04, -0.05],
+   "fin_panel_foot_fore": [0.33, -0.11],
+   "fin_panel_top_aft_left": [-0.02, -0.08],
+   "whisker_foot_left": [0.07, 0.07],
+   "whisker_tip_left": [0.13, -0.2],
+   "whisker_tip_right": [0.23, -0.08],
+   "rudder_wick": [-0.08, -0.04],
+   "tab_high": [-0.06, 0.09],
+   "tab_low": [-0.18, 0.22],
+   "tail_vent_fore_top_left": [0.0, -0.01],
+   "tail_vent_aft_top_left": [0.0, -0.0],
+   "tail_vent_aft_low_left": [-0.0, 0.04],
+   "tail_vent_fore_low_left": [-0.0, 0.03],
+   "tail_fairing_aft_left": [-0.0, 0.05],
+   "tail_gap_aft_left": [-0.0, 0.04],
+   "tailplane_nose_left": [0.0, -0.02],
+   "horn_nose_left": [0.0, -0.2],
+   "tail_tip_hole_left": [0.0, -0.01],
+   "pitot_tip_left": [-0.01, -0.23],
+   "pitot_root_left": [-0.04, -0.05],
+   "wick_out_left": [-0.1, -0.03],
+   "wick_out_right": [0.07, -0.07],
+   "wing_tab_left": [0.01, -0.08],
+   "bracket_in_bolt_left": [-0.06, 0.16],
+   "bracket_middle_bolt_left": [0.06, 0.05],
+   "bracket_out_bolt_left": [0.02, -0.07],
+   "bracket_in_hole_left": [-0.02, 0.04],
+   "bracket_middle_hole_left": [0.04, -0.0],
+   "bracket_out_hole_left": [0.04, -0.01],
+   "pant_main_aft_top_left": [-0.05, 0.27],
+   "pant_main_aft_low_left": [-0.01, 0.33],
+   "pant_main_aft_top_right": [-0.24, -0.07],
+   "pant_main_aft_low_right": [-0.11, 0.06],
+   "contact_main_left": [-0.25, 0.17],
+   "contact_main_right": [-0.22, 0.19],
+   "step_foot_left": [0.3, -0.01],
+   "step_foot_right": [0.11, 0.13],
+   "exhaust_left": [-0.17, 0.12],
+   "pant_main_hole_left": [-0.03, 0.05],
+   "pant_door_top_left": [0.01, -0.07],
+   "pant_door_low_left": [0.0, -0.1],
+   "pant_door_screw_left": [0.04, -0.05],
+   "pant_inner_hole_right": [-0.09, -0.0],
+   "pant_inner_a_right": [-0.0, 0.02],
+   "pant_inner_b_right": [-0.0, 0.02],
+   "pant_inner_c_right": [0.0, -0.02],
+   "belly_blade_tip": [0.03, 0.04],
+   "belly_blade_slot": [0.23, 0.0],
+   "wire_root": [0.08, -0.02],
+   "wire_bend": [-0.0, 0.11],
+   "belly_rod_tip": [-0.0, 0.05],
+   "roof_puck_top": [0.01, 0.17],
+   "wing_ring_left": [0.01, -0.04]
+  }
+ },
+ "cockpit": {
+  "night-from-right-door": {
+   "eye": [159.7827, 113.7091, 45.797],
+   "turn": [
+    [-0.79882563, 0.01873044, 0.60127097],
+    [-0.05223329, 0.99358052, -0.10034659],
+    [0.59929066, 0.11156579, 0.79271923]
+   ],
+   "focal": 4030.262,
+   "middle": [1224.528, 1036.091]
+  },
+  "displays-square-on": {
+   "eye": [179.1018, 123.6267, -1.8115],
+   "turn": [
+    [-0.04864645, -0.00893382, 0.99877611],
+    [-0.15918554, 0.9872481, 0.0010774],
+    [0.98604943, 0.15893831, 0.04944825]
+   ],
+   "focal": 7356.684,
+   "middle": [3362.662, 776.698]
+  },
+  "gtc-pair-square-on": {
+   "eye": [154.2724, 127.2586, -6.5908],
+   "turn": [
+    [-0.01048397, -0.00442532, 0.99993525],
+    [-0.4772887, 0.87874584, -0.00111522],
+    [0.878684, 0.47726949, 0.0113249]
+   ],
+   "focal": 6813.858,
+   "middle": [3219.97, 801.32]
+  },
+  "stick-shaker": {
+   "turn": [
+    [0.34665023559270514, 0.019279257647686572, 0.9377963128462791],
+    [0.2054385522056641, 0.9739539891859254, -0.09596159761312327],
+    [0.9152205283051527, -0.22592462719539114, -0.33366067702901536]
+   ],
+   "eye": [142.62408789583228, 105.5727042364444, -21.052455329409902],
+   "focal": 2928.25343236268,
+   "middle": [711.0, 748.0]
+  }
+ }
+}

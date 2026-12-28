@@ -196,6 +196,14 @@ class Fewer(unittest.TestCase):
 		self.assertLess(len(out.node), len(whole.node) // 8)
 		self.assertLess(moved(whole.places, out.places), 0.004 + 1e-6)
 
+	def test_step(self):
+		"""A sliver is swapped away within the distance asked of the thinning, or within the step given."""
+		places, normals, node, patch = tube("tube", 0)
+		for given, want in (({}, 0.0002), ({"step": 0.002}, 0.002)):
+			with mock.patch.object(fewer, "fair", side_effect=fewer.fair) as fair:
+				fewer.simpler(SimpleNamespace(places=places, normals=normals, node=list(node), patch=list(patch)), np.full(len(places), 0.0002), **given)
+			self.assertEqual({call.kwargs["step"] for call in fair.call_args_list}, {want})
+
 	def test_sheet(self):
 		places, normals, node, patch = tube("four", 0.0)
 		back = SimpleNamespace(places=places[:, ::-1], normals=-normals[:, ::-1])
