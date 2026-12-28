@@ -12,11 +12,12 @@ import { STATE } from './flight'
 import type { Sound } from './piston'
 import type { Jet } from './raptor'
 
-// built is each model tools/sr22 has built, by its file's name, to its url. A
-// build sits beside the game as <name>-new.glb until it ships, kept out of git,
-// so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/sr22-new.glb', '../assets/sr22t-new.glb', '../assets/sr22-cockpit-new.glb', '../assets/sr22-parachute-new.glb', '../assets/sr22-far-new.glb', '../assets/sr22t-far-new.glb'], { query: '?url', import: 'default', eager: true })
+// built is each model tools/sr22 has built, by its file's name, to its url. One
+// still open to correction, the cockpit or the parachute, is <name>-new.glb and
+// kept out of git, so a clone lists the finished ones alone.
+const files = import.meta.glob<string>(['../assets/sr22{,t}{,-far}{,-new}.glb', '../assets/sr22-{cockpit,parachute}{,-new}.glb'], { query: '?url', import: 'default', eager: true })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // clean is the aircraft standing with its engine stopped: its blades show, and
 // not the disc they turn into.
@@ -29,7 +30,7 @@ export function clean(scene: Object3D): Object3D {
 
 // shown is a build as the model viewer shows it: an aircraft standing, the
 // parachute in every stage of its filling, a distant model by its nearer stage.
-const layouts = Object.values(import.meta.glob<Layout>('../assets/sr22-parachute-new.json', { import: 'default', eager: true }))
+const layouts = Object.values(import.meta.glob<Layout>('../assets/sr22-parachute{,-new}.json', { import: 'default', eager: true }))
 export function shown(name: string, scene: Object3D): Object3D {
   if (layouts.length && name.startsWith('sr22-parachute')) return filling(scene, layouts[0])
   const model = clean(scene)
@@ -156,21 +157,22 @@ export const STRIPS = { left: [4, 4], right: [15, 4] }
 
 type Document = { points: Record<string, unknown>; joints: unknown; stages?: Record<string, number> }
 const documents = Object.fromEntries(
-  Object.entries(import.meta.glob<Document>(['../assets/sr22-new.json', '../assets/sr22t-new.json'], { import: 'default', eager: true })).map(([path, document]) => [
-    path.slice(path.lastIndexOf('/') + 1).replace('-new.json', ''),
+  Object.entries(import.meta.glob<Document>('../assets/sr22{,t}{,-new}.json', { import: 'default', eager: true })).map(([path, document]) => [
+    path.slice(path.lastIndexOf('/') + 1).replace(/(-new)?\.json$/, ''),
     document,
   ])
 )
 
 function row(kind: string) {
   const document = documents[kind]
-  const url = built[`${kind}-new.glb`], canopy = built['sr22-parachute-new.glb']
+  const url = model(kind), canopy = model('sr22-parachute')
   if (!document?.points || !url) return null
   const exhaust = document.points.exhaust as Record<string, number[]>
   return {
-    far: built[`${kind}-far-new.glb`], // its distant stages, drawn below the sizes measured for them
+    far: model(`${kind}-far`), // its distant stages, drawn below the sizes measured for them
     stages: document.stages,
     shine: { roughness: 0.27, metalness: 0 }, // of those stages: the outside paint's own (tools/sr22 paint.py), most of the skin by area
+    centroid: true, // its red, white and black lie side by side on one sheet, and run together when it is a few pixels long (model.ts)
     length: 7.92, // 26.0 ft (flight manual, figure 1-1)
     // no vapour is drawn for it, too slow for any: it gives no wing's weight
     // and area. Its exhausts stand for a jet's nozzles.

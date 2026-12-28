@@ -13,6 +13,7 @@ vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
 
 import { SIZE, STATE } from './flight'
+import { centroid } from './model'
 import { ROWS } from './rows'
 import { advance, clean, CONTACTS, ENGINES, rows, SHEDS, sound, value } from './sr22'
 import { setup } from './stores'
@@ -38,9 +39,35 @@ describe('the SR22 as the game draws it', () => {
     const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
     const paint = /\nfunction far_paint\([^\n]*/.exec(engine)?.[0] ?? ''
     const loads = /\nasync function init_far_model[\s\S]*?\bconst body=([^,\n]+),/.exec(engine)?.[1] ?? ''
-    const laid = (spec: object) => new Function('THREE', 'spec', `${paint}\n return ${loads}`)(THREE, spec) as THREE.MeshStandardMaterial
+    const occlude = /\nfunction ship_occlude\([\s\S]*?\n\treturn material; \}/.exec(engine)?.[0] ?? ''
+    const laid = (spec: object) => new Function('THREE', 'spec', `const occlude_receivers = new WeakSet();${paint}${occlude}\n return ${loads}`)(THREE, spec) as THREE.MeshStandardMaterial
     for (const row of Object.values(rows)) expect(laid(row)).toMatchObject({ vertexColors: true, roughness: 0.27, metalness: 0 })
     expect(laid({})).toMatchObject({ vertexColors: true, roughness: 0.7, metalness: 0.1 })
+    // the sky's light dimmed by the share of it their colours carry (tools/sr22/far.py)
+    const shader = { fragmentShader: THREE.ShaderLib.physical.fragmentShader } as THREE.WebGLProgramParametersWithUniforms
+    laid({}).onBeforeCompile(shader, null as never)
+    expect(shader.fragmentShader).toContain('reflectedLight.indirectDiffuse*=vColor.a;')
+  })
+
+  it('reads its paint inside the part of a pixel each face covers', () => {
+    const material = new THREE.MeshStandardMaterial(), plain = material.customProgramCacheKey()
+    let before = 0
+    material.onBeforeCompile = () => void before++
+    centroid(material)
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.physical
+    const shader = { vertexShader, fragmentShader } as THREE.WebGLProgramParametersWithUniforms
+    material.onBeforeCompile(shader, null as never)
+    expect(before).toBe(1)
+    expect(material.customProgramCacheKey()).not.toBe(plain)
+    for (const [text, chunk] of [[shader.vertexShader, 'uv_pars_vertex'], [shader.fragmentShader, 'uv_pars_fragment']] as const) {
+      expect(text).not.toContain(`#include <${chunk}>`)
+      // every picture's place, in both stages alike: a pair that differs does not link
+      expect(text.match(/^\s*centroid varying vec2 v\w*Uv;/gm)?.length).toBe(THREE.ShaderChunk[chunk].match(/^\s*varying vec2 v\w*Uv;/gm)?.length)
+      expect(text).not.toMatch(/^\s*varying vec2 v\w*Uv;/m)
+    }
+    for (const row of Object.values(rows)) expect(row.centroid).toBe(true)
+    const engine = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
+    expect(engine).toMatch(/proto\.add\(skins_copy\(stocked\.scene\)\);[^\n]*\n\tif\(spec\.centroid\)\{[^\n]*o\.material\.map\) painted\.add\(o\.material\); \}\); painted\.forEach\(model_centroid\); \}/)
   })
 
   it('moves its tail as one, its rudder without toe, and no flap or aileron nobody moved', () => {
@@ -126,8 +153,8 @@ describe('the SR22 as the game draws it', () => {
         joints: Record<string, { drive: string }>
         points: { gear: Record<string, { axle: number[]; radius: number; full: number }>; lights: Record<string, { node?: string }>; ground: number }
       }
-      const path = fileURLToPath(new URL(`../assets/${kind}-new.glb`, import.meta.url))
-      expect(existsSync(path)).toBe(true)
+      const path = [kind, `${kind}-new`].map((name) => fileURLToPath(new URL(`../assets/${name}.glb`, import.meta.url))).find((file) => existsSync(file))!
+      expect(path).toBeTruthy()
       const file = readFileSync(path)
       const names = (JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8')) as { nodes: { name: string }[] }).nodes.map((node) => node.name)
       for (const name of [...Object.keys(joints), ...Object.values(SHEDS), 'registration']) expect(names, name).toContain(name)

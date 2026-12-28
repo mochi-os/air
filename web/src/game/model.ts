@@ -411,6 +411,27 @@ export function lined(m: THREE.MeshStandardMaterial): boolean {
   return true
 }
 
+// centroid has a material read its pictures inside the part of a pixel each face
+// covers. An antialiased frame shades a face that misses the pixel's middle
+// there all the same, and so takes its paint from beside it on the sheet: on a
+// model a few pixels long, whose faces are all smaller than a pixel, from
+// another island, a red cowl's or a dark wheel well's on a white belly. It
+// throws if three's chunks no longer read as they did.
+const PLACES = ['uv_pars_vertex', 'uv_pars_fragment'] as const
+export function centroid(m: THREE.Material): void {
+  const [vertex, fragment] = PLACES.map((chunk) => {
+    const own = THREE.ShaderChunk[chunk].replace(/varying vec2 v/g, 'centroid varying vec2 v')
+    if (!own.includes('centroid varying vec2 vMapUv;')) throw new Error(`three's ${chunk} no longer reads as centroid expects`)
+    return own
+  })
+  const before = m.onBeforeCompile
+  m.onBeforeCompile = function (shader, renderer) {
+    before.call(m, shader, renderer)
+    shader.vertexShader = shader.vertexShader.replace('#include <uv_pars_vertex>', vertex)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <uv_pars_fragment>', fragment)
+  }
+}
+
 // The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
 // canopy's clear acrylic (glass) and the windscreen's gold (windscreen); and a
 // targeting pod's windows, the laser's (glass) and the infrared camera's

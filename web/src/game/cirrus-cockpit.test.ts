@@ -13,7 +13,7 @@ import { DETENT, fit, fly, point, press, release, rings, shaft, turn, wheel, typ
 // reader takes it. The build stays out of git until it ships, so a clone
 // without it skips this; AIR_CIRRUS_COCKPIT names another build's files, less
 // their endings.
-const at = process.env.AIR_CIRRUS_COCKPIT ?? fileURLToPath(new URL('../assets/sr22-cockpit-new', import.meta.url))
+const at = process.env.AIR_CIRRUS_COCKPIT ?? ['', '-new'].map((end) => fileURLToPath(new URL(`../assets/sr22-cockpit${end}`, import.meta.url))).find((file) => existsSync(`${file}.glb`)) ?? ''
 // what lies under each cover
 const COVERED: Record<string, string[]> = { parachute_cover_inside: ['parachute_handle', 'parachute_pin'], selector_cover: ['selector', 'selector_lift'] }
 // what the pilot's own seat cannot reach or see: the copilot's stick, pedals, door and seat, and what lies behind

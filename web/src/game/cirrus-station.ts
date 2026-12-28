@@ -368,9 +368,9 @@ function swung(own: Own, f: Flight, date: number, seconds: number): void {
   else own.compass.reading = swing(own.compass.card, f.heading, own.systems?.turn ?? 0, still.heading, still.strength, seconds) / D
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/sr22-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const [document] = Object.values(import.meta.glob<Points>('../assets/sr22-cockpit{,-new}.json', { import: 'default', eager: true })) as (Points | undefined)[]
 const [lengths] = Object.values(import.meta.glob<Record<string, number>>('../assets/voice/garmin/lengths.json', { import: 'default', eager: true })) as (Record<string, number> | undefined)[]
-const model = built['sr22-cockpit-new.glb']
+const model = built['sr22-cockpit.glb'] ?? built['sr22-cockpit-new.glb']
 let database: Database | null = null
 const fetched = import('./garmin/midway.json').then((file) => { database = new Database(read(file.default as Parameters<typeof read>[0])) })
 void fetched

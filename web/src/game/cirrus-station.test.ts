@@ -218,7 +218,7 @@ describe("the SR22's systems", () => {
 
 // ---- the cockpit ----
 
-const path = process.env.AIR_CIRRUS_COCKPIT ?? fileURLToPath(new URL('../assets/sr22-cockpit-new', import.meta.url))
+const path = process.env.AIR_CIRRUS_COCKPIT ?? ['', '-new'].map((end) => fileURLToPath(new URL(`../assets/sr22-cockpit${end}`, import.meta.url))).find((file) => existsSync(`${file}.json`)) ?? ''
 const fit: Fit = { name: () => 'M-OCHI', database: null, lengths: { 'warning': 0.5 }, make }
 
 describe.skipIf(!existsSync(`${path}.json`))("the SR22's cockpit in use", () => {
