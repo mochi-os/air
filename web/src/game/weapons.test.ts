@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { flown, KINDS } from './hang'
+import { glaze, glazed } from './model'
 import { dress, holder, motor_seen, MOTOR_SEEN } from './weapons'
 
 // A model as the missile builds lay one out: a body along x, named.
@@ -331,6 +332,9 @@ describe('the engine draws each round in flight as its own model', () => {
       'bandit',
       'remotes',
       'hang_built',
+      'mirror_mats',
+      'mirror_env',
+      'model_glazed',
       `${lift('dress_round')}\n${lift('init_missile_model')}\nreturn init_missile_model;`
     )(
       THREE,
@@ -346,7 +350,10 @@ describe('the engine draws each round in flight as its own model', () => {
       null,
       null,
       new Map(),
-      {}
+      {},
+      [],
+      null,
+      glazed
     )
     expect(round.mesh.userData.round).toBeUndefined()
     await load('aim9m')
@@ -355,6 +362,8 @@ describe('the engine draws each round in flight as its own model', () => {
 
   it('hangs a bomb by the model built for it, and fetches nothing for a kind without one', async () => {
     const fetched: string[] = []
+    const sky = new THREE.Texture(), window = glaze(new THREE.MeshStandardMaterial()), pod = new THREE.Mesh(new THREE.BufferGeometry(), window as THREE.Material)
+    const reflecting: THREE.Material[] = []
     const load = (built: Record<string, { url: string; points: unknown; far?: string }>, rounds_far: Record<string, THREE.Group> = {}, scene = new THREE.Group()) =>
       new Function(
         'THREE',
@@ -375,6 +384,9 @@ describe('the engine draws each round in flight as its own model', () => {
         'bandit',
         'remotes',
         'missiles',
+        'mirror_mats',
+        'mirror_env',
+        'model_glazed',
         `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
       )(
         THREE,
@@ -392,7 +404,7 @@ describe('the engine draws each round in flight as its own model', () => {
         {},
         async (url: string) => {
           fetched.push(url)
-          return new THREE.Group()
+          return url.startsWith('litening') ? pod : new THREE.Group()
         },
         built,
         'aim9m.glb',
@@ -403,7 +415,10 @@ describe('the engine draws each round in flight as its own model', () => {
         null,
         null,
         new Map(),
-        []
+        [],
+        reflecting,
+        { texture: sky },
+        glazed
       ) as { init_missile_model: (kind: string) => Promise<void> | undefined; MISSILE_POINTS: Record<string, unknown> }
     const bare = load({})
     expect(bare.init_missile_model('blu111')).toBeUndefined()
@@ -412,6 +427,12 @@ describe('the engine draws each round in flight as its own model', () => {
     await built.init_missile_model('blu111')
     expect(fetched).toEqual(['blu111-new.glb'])
     expect(built.MISSILE_POINTS.blu111).toBe(points)
+    expect(reflecting).toEqual([]) // a bomb has no glass
+    // a targeting pod's windows reflect the sky the canopy does, each from a copy of its own that follows the sky as it changes
+    await load({ litening: { url: 'litening-new.glb', points } }).init_missile_model('litening')
+    expect(reflecting).toEqual([pod.material])
+    expect(pod.material).not.toBe(window)
+    expect((pod.material as THREE.MeshStandardMaterial).envMap).toBe(sky)
     // a distant stage of its own is fetched with it, and one that will not load leaves the full model at every range
     const scene = new THREE.Group()
     const part = new THREE.Mesh()

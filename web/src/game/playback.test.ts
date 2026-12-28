@@ -458,6 +458,10 @@ describe('scene', () => {
     expect(ids(0.35)).toEqual([1])
     const last = scene(p, 0.2).find((pose) => pose.id === 0x80)!
     expect(last.final).toBe(true)
+    // and how long ago it was last seen, until the next sample is without it
+    const since = (t: number) => scene(p, t).find((pose) => pose.id === 0x80)!.since
+    expect([since(0.15), since(0.2)]).toEqual([0, 0])
+    expect(since(0.27)).toBeCloseTo(0.07, 9)
     expect(scene(p, 0.1).find((pose) => pose.id === 0x80)!.final).toBe(false)
     // Past the end the recording holds its last sample.
     expect(scene(p, 9).map((pose) => pose.id)).toEqual([1])

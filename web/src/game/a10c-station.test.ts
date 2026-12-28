@@ -520,6 +520,17 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(shown(true)).toMatchObject({ 4: 'HUNG', 8: 'RDY' })
     expect(shown(false)).toMatchObject({ 4: 'HUNG', 8: '' })
   })
+  it('counts the targeting pod working only where one hangs and its switch is on, and names it on its station', () => {
+    const pod = flying({ loads: [{ station: 10, fixture: 'litening', name: '', count: 0 }] }), mine = own()
+    mine.switches.targeting_pod = 1
+    expect([station.picture(pod, mine).working.TGP, station.picture(flying(), mine).working.TGP]).toEqual([true, false])
+    expect(station.picture(pod, mine).stores.find((one) => one.station === 10)).toMatchObject({ rack: 'AAQ-28', name: '', use: '' })
+    const page = (f: Flight) => { const { on, words } = canvas(); pages.draw(on, 'right', mine.displays, station.picture(f, mine)); return words }
+    expect([page(pod).includes('STANDBY'), page(flying()).includes('STANDBY'), page(flying()).includes('OFF')]).toEqual([true, false, true])
+    mine.switches.targeting_pod = 0
+    expect(station.picture(pod, mine).working.TGP).toBe(false)
+    expect([page(pod).includes('STANDBY'), page(pod).includes('OFF')]).toEqual([false, true])
+  })
   it('warms a Maverick for three minutes, or has done before a start in the air', () => {
     const air = own(), ground = own(), f = flying({ grounded: true }), status = (mine: station.Own) => station.picture(f, mine).missile!.status
     station.pass(flying(), air, 0.02)

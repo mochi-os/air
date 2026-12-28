@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import points from '../assets/fa18c.json'
-import { flatten, oleo, REACH } from './oleo'
+import { flatten, oleo, REACH, type Rise, stroke } from './oleo'
 
 // settle runs the correction to convergence and returns where the tyre bottom
 // ends up. `bottom` is measured off the posed node, so it carries the offset
@@ -276,7 +276,9 @@ describe('oleo wiring', () => {
   // can sliding off its body). A points file without it falls back to the
   // default bound on a bad terrain sample plus the leg's static stroke.
   it('gives each drawn leg its own reach, its stroke to fully in', () => {
-    expect(source).toMatch(/reach:point\.full!==undefined\?point\.full\*r:REACH\+\(point\.static\|\|0\)\*r\b/)
+    expect(source).toMatch(/const top=point\.full!==undefined\?point\.full:REACH\/r\+\(point\.static\|\|0\)/)
+    expect(source).toMatch(/reach:rises\[rises\.length-1\]\.height\|\|REACH/)
+    expect(source).toMatch(/return l\?stroke\(l\.rises,l\.lift\):0/)
     expect(source).toMatch(/oleo\(_exterior_wheel\.y-l\.radius,plane,l\.lift,dt,l\.reach,PACE,low\)/)
   })
 
@@ -343,5 +345,38 @@ describe('wheel spin (#148)', () => {
 
   it('rolls them at the jet\'s speed over the ground ashore', () => {
     expect(roll({ way: 20, ashore: true })).toBeCloseTo(20, 6)
+  })
+})
+
+// A main leg's arm hangs near straight down and swings toward level, so its
+// wheel rises faster and faster: the F/A-18C's, 74 degrees for each unit.
+describe('stroke', () => {
+  const height = (drive: number) => 0.5 * (Math.cos(0.25) - Math.cos(0.25 + 1.284 * drive))
+  const rises: Rise[] = Array.from({ length: 33 }, (_, i) => {
+    const drive = (points.points.gear.left.full * i) / 32
+    return { drive, height: height(drive) }
+  })
+
+  it('is the drive that stands the wheel at the height asked for', () => {
+    for (const drive of [0.1, 0.4, points.points.gear.left.static, 1])
+      expect(stroke(rises, height(drive))).toBeCloseTo(drive, 3)
+    expect(stroke(rises, -0.1)).toBe(0)
+    expect(stroke(rises, 9)).toBeCloseTo(points.points.gear.left.full, 9)
+  })
+
+  it('leaves the wheel still on the surface, where one rate hunts about it', () => {
+    const ground = height(points.points.gear.left.static)
+    const last = (drive: (lift: number) => number) => {
+      let lift = 0
+      const seen: number[] = []
+      for (let i = 0; i < 300; i++) {
+        lift = oleo(height(drive(lift)), ground, lift, 1 / 60, height(points.points.gear.left.full))
+        if (i >= 240) seen.push(height(drive(lift)) - ground)
+      }
+      return Math.max(...seen.map(Math.abs))
+    }
+    expect(last((lift) => stroke(rises, lift))).toBeLessThan(0.001)
+    const rate = height(0.1) / 0.1
+    expect(last((lift) => Math.max(0, lift) / rate)).toBeGreaterThan(0.02)
   })
 })

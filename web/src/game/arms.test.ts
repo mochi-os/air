@@ -680,6 +680,7 @@ describe('a round thrown out of its cell before its motor lights', () => {
     expect(thrown(MISSILES.ceptor.number)).toBe(true)
     expect(thrown(MISSILES.aster30.number)).toBe(false)
     expect(thrown(MISSILES.rim162.number)).toBe(false)
+    expect(thrown(MISSILES.hq10.number)).toBe(false) // hot out of her launcher's tube, where her HHQ-9 is thrown from its cell
     expect(thrown(MISSILES['120c'].number)).toBe(false)
     expect(thrown(0)).toBe(false)
   })

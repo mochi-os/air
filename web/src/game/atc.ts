@@ -18,25 +18,42 @@ export const ATC_ONSPEED = 8.1
 export const ATC_LEAST = 0.12
 export const ATC_MOST = 1.0
 
-// Law gains. The throttle itself is the integrator: alpha error commands a
-// throttle RATE (slow = high alpha = add power), and the alpha-rate term damps
-// the phugoid the pure integrator would otherwise ride.
-const GAIN_ERROR = 0.16 // throttle/s per degree of alpha error
-const GAIN_RATE = 0.6 // throttle/s per (degree/second) of alpha rate
+// Law gains. The power carried integrates the alpha error (slow = high alpha =
+// add power) and stays within the levers' own range; the levers stand off it by
+// the error itself. Kept apart, because levers that were their own integrator
+// lost at the idle stop what a fast jet's low alpha had taken off, and its alpha
+// coming up to on-speed then ran them to MIL: the jet ballooned. The load factor
+// above 1 g takes power off, which steadies the climb and sink that alpha alone
+// does not show (NATOPS 2.1.2.1).
+const GAIN_CARRIED = 0.16 // throttle/s per degree of alpha error
+const GAIN_ERROR = 0.6 // throttle per degree of alpha error
+const GAIN_LOAD = 0.6 // throttle/s per g
+const LEVER = 6 // throttle/s: a spike (gust, catapult, state snap) must not slam the levers
 
-// atc_step returns the next throttle command holding on-speed alpha.
-// alpha and alphaRate in degrees and degrees/second; throttle 0..1 (idle..MIL).
+// atc_step returns the next throttle command holding on-speed alpha, and the
+// power carried with it. Alpha in degrees; load the load factor in the vertical
+// plane, g (1 level, and in a level turn); throttle 0..1 (idle..MIL).
 export function atc_step(
   throttle: number,
+  carried: number,
   alpha: number,
-  alphaRate: number,
+  load: number,
   dt: number,
   onspeed = ATC_ONSPEED
-): number {
-  const rate = Math.max(-10, Math.min(10, alphaRate)) // a spike (gust, catapult, state snap) must not slam the levers
-  const command =
-    throttle + ((alpha - onspeed) * GAIN_ERROR + rate * GAIN_RATE) * dt
-  return Math.min(ATC_MOST, Math.max(ATC_LEAST, command))
+): [throttle: number, carried: number] {
+  const within = (value: number) =>
+    Math.min(ATC_MOST, Math.max(ATC_LEAST, value))
+  const error = alpha - onspeed
+  const power = within(
+    carried + (error * GAIN_CARRIED - (load - 1) * GAIN_LOAD) * dt
+  )
+  const travel = within(power + error * GAIN_ERROR) - throttle
+  return [
+    within(
+      throttle + Math.max(-LEVER * dt, Math.min(LEVER * dt, travel))
+    ),
+    power,
+  ]
 }
 
 // Cruise mode (NATOPS 2.1.2.2): with the FLAP switch at AUTO the same button

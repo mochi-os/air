@@ -46,6 +46,7 @@ export interface Fixture {
   gun?: boolean // the pod the jet's gun comes in, which a match of guns alone always hangs
   alike?: boolean // its places take one store between them
   jammer?: boolean // the pod the jet's jammer comes in, without which it has none
+  sole?: boolean // a jet carries one of this name, whichever station takes it: a targeting pod
 }
 
 // Station is one hard point, or one bay. The first fixture is its default.
@@ -115,6 +116,18 @@ export interface Signature {
 // REFLECTOR is the area the standard fighter returns a pulse with abeam, m².
 export const REFLECTOR = 3 / 0.8 ** 4
 
+// Parachute is an aircraft's own, which its eject control pulls (world/games/air/flight/parachute.go).
+export interface Parachute {
+  full: number // s from the pull until it has filled
+  sink: number // m/s, the hardest it lets the aircraft down whole
+  // where its straps meet, m from the datum, forward, up and right: on its short
+  // rear strap, and once that has let out
+  short: [number, number, number]
+  long: [number, number, number]
+  cut: number // s from the pull, when the rear strap lets go
+  drop: number // s it takes
+}
+
 export interface Airframe {
   released: boolean
   fuel: number // kg, internal
@@ -127,12 +140,16 @@ export interface Airframe {
   approach?: { alpha: number; flap: number } // how it is flown to land, degrees: its on-speed angle of attack, and the least its flaps are down for the automatic throttle to hold it
   claw?: { below: number; aft: number } // where the hook's point rides on a carrier's glideslope, as ship.ts HOOK, which is the F/A-18C's; none for a jet that does not land on one
   rollout?: boolean // it has a braking parachute
+  tail?: number // degrees nose up at which its tail meets the runway; 14.9 without one
   load?: boolean // with the stick released it holds 1 g, which the pitch trim adds to in flight
   elevator?: boolean // its pitch trim sets the elevator, and so the speed it holds
   refuel: '' | 'probe' | 'receptacle'
+  seat: boolean // the eject control fires the pilot's seat
+  parachute?: Parachute // or pulls this
   engines?: number // given for a jet with one
   pump?: number // the engine, counted from 1, whose pump works its legs and wheel brakes; none for the last one's
   boost?: number // what full reheat adds, as a share of its dry thrust; none without one
+  dry?: boolean // no afterburner: the throttle's whole travel is its power
   lift?: Stages // powered lift, worked by the hook's lever: how long its conversion's stages take
   bays?: Bay[] // in the order a pose's bits name them; none for an aircraft that carries everything outside
   stores: Stations

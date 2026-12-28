@@ -43,6 +43,9 @@ const LABELS: Record<string, ReactNode> = {
   vs0: <Trans>Stall, landing config (Vs0)</Trans>,
   vapp: <Trans>Approach, on-speed (Vapp)</Trans>,
   vne: <Trans>Never exceed (Vne)</Trans>,
+  'descent-off': <Trans>Slowest descent (engine out)</Trans>,
+  'vne-off': <Trans>Never exceed (engine out)</Trans>,
+  hover: <Trans>Hover ceiling</Trans>,
   vx: <Trans>Steepest climb (Vx)</Trans>,
   vy: <Trans>Best climb (Vy)</Trans>,
   'glide-one': <Trans>Best glide (engine out)</Trans>,
@@ -131,6 +134,18 @@ export function ReferenceTable({ flown }: { flown: Flown }) {
             </tr>
           )
         })}
+        {table.worked?.map((row) => (
+          <tr
+            key={row.id}
+            className='border-border/40 border-b border-dashed last:border-0'
+          >
+            <td className='py-1.5 pr-3'>{LABELS[row.id]}</td>
+            <td className='px-3 py-1.5 text-right whitespace-nowrap tabular-nums'>
+              {formatNumber(row.figure(flown.mass, flown.altitude))}
+              {row.unit && ` ${row.unit}`}
+            </td>
+          </tr>
+        ))}
       </tbody>
     </table>
   )

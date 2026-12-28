@@ -33,6 +33,8 @@ export function demise(
   ejected: boolean
 ): Demise {
   if (ejected) return { text: 'EJECTED' }
+  // Let down whole by the aircraft's own parachute, its pilot aboard.
+  if (fate === 'parachute') return { text: 'DOWN BY PARACHUTE' }
   // Its own rounds or missile, in a match or mission open to air-to-ground:
   // nobody's kill, and nobody to name.
   if (fate === 'self') return { text: 'DESTROYED BY YOUR OWN WEAPON' }
@@ -86,6 +88,8 @@ export function report(
   if (!victim) return null
   if (fate === 'self')
     return { text: '{victim} was destroyed by their own weapon', values: { victim } }
+  if (fate === 'parachute')
+    return { text: '{victim} came down by parachute', values: { victim } }
   if (fate === 'wreck') {
     return killer
       ? { text: '{killer} destroyed {victim}', values: { killer, victim } }

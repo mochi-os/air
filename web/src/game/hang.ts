@@ -12,7 +12,7 @@ import { pose as pose_joints, rig, type Joint as Rigged } from './joints'
 import { fill, type Tube } from './rockets'
 import { carried, entries, left, normalize, ORDNANCE, place_of, rockets, TWINS, type Loadout, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'lau10' | 'zuni' | 'bru33' | 'bru55' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184' | 'rim162' | 'rim116' | 'hhq9' | 'litening' | 'litening-right' | 'adapter'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'lau10' | 'zuni' | 'bru33' | 'bru55' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65g' | 'agm65h' | 'agm65l' | 'lau117' | 'lau88' | 'suu25' | 'luu2' | 'alq184' | 'rim162' | 'rim116' | 'hhq9' | 'hq10' | 'litening' | 'litening-right' | 'adapter'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
@@ -146,6 +146,14 @@ const destroyer = {
 }
 if (destroyer.url && destroyer.points) built.hhq9 = destroyer
 
+// Her HQ-10 (tools/fujian/missiles), which her launcher on the hangar roof sends
+// at what is thrown at her or at the ships with her, and the Fujian's four the same.
+const roof = {
+  url: Object.values(import.meta.glob<string>('../assets/hq10-new.glb', { query: '?url', import: 'default', eager: true }))[0],
+  points: Object.values(import.meta.glob<Points>('../assets/hq10-new.json', { import: 'default', eager: true }))[0],
+}
+if (roof.url && roof.points) built.hq10 = roof
+
 // The HARM (tools/missiles), which the F-16C carries (falcon.ts), in the same way.
 const radiation = {
   url: Object.values(import.meta.glob<string>('../assets/agm88-new.glb', { query: '?url', import: 'default', eager: true }))[0],
@@ -188,7 +196,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', hhq9: 'hhq9', litening: 'litening', adapter: 'adapter' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', hhq9: 'hhq9', hq10: 'hq10', litening: 'litening', adapter: 'adapter' }
 
 // needed is the models a round of a kind is drawn from: its own, and for a pod its
 // rockets'.

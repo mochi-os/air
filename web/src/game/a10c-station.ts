@@ -32,7 +32,7 @@ const GRAVITY = 9.80665
 // simply the code in capitals.
 const NAMES: Record<string, string> = { '9m': 'AIM-9', '9x': 'AIM-9', bsu49: 'MK82AIR', tank: 'TK600' }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
-const RACKS: Record<string, string> = { '': 'PYLON', pylon: 'PYLON', ter9a: 'TER-9', lau88: 'LAU-88', lau117: 'LAU-117', alq184: 'ALQ-184', twin: 'LAU-105' }
+const RACKS: Record<string, string> = { '': 'PYLON', pylon: 'PYLON', ter9a: 'TER-9', lau88: 'LAU-88', lau117: 'LAU-117', alq184: 'ALQ-184', litening: 'AAQ-28', twin: 'LAU-105' }
 // use is what a store is let go as: '' for a tank and an empty station.
 export function use(one: Load): pages.Store['use'] {
   const sort: string | undefined = CLASS[one.name]
@@ -297,7 +297,7 @@ export function picture(f: Flight, own: Own, ground: Height | null = null): page
     beacon: s.beacon_mode === 0 ? '' : `${String(own.beacon).padStart(3, '0')}X`, landing: s.landing_power === 0 ? '' : (108.1 + 0.2 * (own.landing - 1)).toFixed(2), // i18n-format-ok: the jet's own display
     working: {
       CICU: on && s.interface_unit === 1 && !kinds.has('computer_one'), CADC: on, EGI: on && s.inertial_power === 1 && !kinds.has('inertial'), IFFCC: on && s.fire_control === 2 && !kinds.has('computer_two'), DTS: on, CDU: on && s.unit_power === 1,
-      UFC: on, TGP: on && s.targeting_pod === 1 && f.loads.some((one) => one.name.startsWith('aaq')), HUD: on, HARS: on, JTRS: on && s.tactical_radio === 1, AIU: on,
+      UFC: on, TGP: on && s.targeting_pod === 1 && f.loads.some((one) => one.fixture === 'litening'), HUD: on, HARS: on, JTRS: on && s.tactical_radio === 1, AIU: on,
     },
     countermeasures: {
       chaff: f.countermeasures.chaff, flares: f.countermeasures.flares, mode: LETTERS[s.dispenser_mode] ?? '', program: PROGRAMS[own.program], releasing: false, jamming: f.countermeasures.jamming, jammer: jammer && s.dispenser_jammer ? 'SAM1' : '',

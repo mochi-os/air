@@ -25,6 +25,9 @@ import roll_left from '../assets/voice/roll-left.mp3?url'
 import roll_right from '../assets/voice/roll-right.mp3?url'
 import type { Message } from './voice'
 import { carried } from './carried'
+import { type Alarm, H125, type Rotorcraft, sounding, TONES, voiced, type Voiced } from './rotorcraft'
+import { cues, flutter, type Heard, LENGTHS, type Motor, MOTORS, rush, SHAPES } from './cabin'
+import { blades_shape, exhaust_shape, LOOP, mix, type Sound } from './piston'
 
 let context: AudioContext | null = null
 let master: GainNode | null = null
@@ -63,6 +66,10 @@ const SHOT_BUS: Record<string, Bus> = {
   touchdown: 'aircraft',
   servo: 'aircraft',
   eject: 'aircraft',
+  rocket: 'aircraft',
+  taut: 'aircraft',
+  opening: 'aircraft',
+  drop: 'aircraft',
   pump: 'aircraft',
   lock: 'aircraft',
   door: 'aircraft',
@@ -144,9 +151,26 @@ const RECORDINGS: Record<Message, string> = {
   BINGO: bingo,
 }
 const voices = new Map<Message, AudioBuffer>()
+// A helicopter's rotors and turbine (rotorcraft.ts), made the first time one is flown, and its warning tone.
+let rotors: Voiced | null = null
+let tone: { source: OscillatorNode; gain: GainNode } | null = null
 // An aircraft's own recordings, by the names its cockpit calls them (station.ts).
 let brought: Readonly<Record<string, string>> = {}
 const sounds = new Map<string, AudioBuffer>()
+
+// A piston engine's loops (piston.ts), made the first time one is flown.
+interface Piston {
+  blades: number
+  exhaust: { source: AudioBufferSourceNode; gain: GainNode }
+  propeller: { source: AudioBufferSourceNode; gain: GainNode }
+  muffle: BiquadFilterNode
+}
+let piston: Piston | null = null
+// A light aircraft's motors (cabin.ts), and its canopy overhead, made the first time
+// one is flown; and how long ago its parachute was last known to be pulled.
+let motors: Record<Motor, GainNode> | null = null
+let canopy: GainNode | null = null
+let pulled = 0
 let ecs: { gain: GainNode } | null = null
 let ecsOn = false
 let gunFiring = false
@@ -596,6 +620,71 @@ function build(): void {
   void listen()
 }
 
+// loop is one of a piston engine's loops, playing.
+function loop(fill: (d: Float32Array) => void): AudioBufferSourceNode {
+  const c = context as AudioContext
+  const buffer = c.createBuffer(1, Math.round(c.sampleRate * LOOP), c.sampleRate)
+  fill(buffer.getChannelData(0))
+  return looper(buffer)
+}
+
+// airscrew is a piston engine with its propeller, silent until it is mixed, on out.
+function airscrew(blades: number, out: AudioNode): Piston {
+  const c = context as AudioContext
+  const muffle = c.createBiquadFilter()
+  muffle.type = 'lowpass'
+  muffle.connect(out)
+  const voice = (fill: (d: Float32Array) => void) => {
+    const gain = c.createGain()
+    gain.gain.value = 0
+    const source = loop(fill)
+    source.connect(gain).connect(muffle)
+    return { source, gain }
+  }
+  return { blades, exhaust: voice(exhaust_shape), propeller: voice((d) => blades_shape(d, blades)), muffle }
+}
+
+// airscrew_mix sets one to a sound, as heard from inside or out; bend is the Doppler
+// shift. None silences it.
+function airscrew_mix(p: Piston, sound: Sound | null, outside: boolean, bend = 1): void {
+  const t = now()
+  const m = sound && mix(sound, outside)
+  p.exhaust.gain.gain.setTargetAtTime(m ? m.exhaust : 0, t, smooth)
+  p.propeller.gain.gain.setTargetAtTime(m ? m.blades : 0, t, smooth)
+  if (!m) return
+  p.exhaust.source.playbackRate.setTargetAtTime(m.pace * bend, t, smooth)
+  p.propeller.source.playbackRate.setTargetAtTime(m.pace * bend, t, smooth)
+  p.muffle.frequency.setTargetAtTime(m.muffle, t, smooth)
+}
+
+// motor_mix sets a light aircraft's motors to what runs, and silences them with none.
+function motor_mix(heard: Heard | null, outside: boolean): void {
+  const c = context as AudioContext
+  if (!motors) {
+    if (!heard) return
+    motors = Object.fromEntries((Object.keys(MOTORS) as Motor[]).map((name) => {
+      const gain = c.createGain()
+      gain.gain.value = 0
+      loop(MOTORS[name].shape).connect(gain).connect(bus('aircraft'))
+      return [name, gain]
+    })) as Record<Motor, GainNode>
+  }
+  for (const name of Object.keys(MOTORS) as Motor[]) {
+    const { level, outside: share } = MOTORS[name]
+    motors[name].gain.setTargetAtTime(heard?.[name] ? level * (outside ? share : 1) : 0, now(), name === 'fan' ? 0.8 : 0.03)
+  }
+}
+
+function airscrew_drop(p: Piston): void {
+  for (const { source, gain } of [p.exhaust, p.propeller]) {
+    source.stop()
+    source.disconnect()
+    gain.disconnect()
+  }
+  p.muffle.disconnect()
+}
+
+
 // listen decodes the voice alert recordings.
 async function listen(): Promise<void> {
   const c = context as AudioContext
@@ -629,6 +718,13 @@ async function fetch_sounds(): Promise<void> {
       }
     })
   )
+}
+
+// audio_fitted says whether the aircraft flown has the F/A-18C's warning tones,
+// voices and receivers' tones; one that gives its own warnings has none of them.
+let fitted = true
+export function audio_fitted(on: boolean): void {
+  fitted = on
 }
 
 // audio_sounds takes an aircraft's own recordings, each name's address, in place
@@ -908,6 +1004,8 @@ function bake(): void {
       if (i >= r * 0.6) d[i] += last * 2.5 * decay(i - r * 0.6, r, 0.5)
     }
   })
+  // An aircraft's own parachute (cabin.ts).
+  for (const [name, shape] of Object.entries(SHAPES)) shots[name] = render(LENGTHS[name as keyof typeof LENGTHS], shape)
   // Master caution: the NATOPS tone (caution_shape).
   shots.caution = render(CAUTION_LENGTH, caution_shape)
   // Gear warning horn: a slow insistent low beep (looped while active).
@@ -1022,6 +1120,23 @@ function play(
 
 // ---------------------------------------------------------------- exports
 
+// alarm_tone holds the cockpit's warning tone at a moment, with none silent.
+function alarm_tone(alarm: Alarm | null, t: number): void {
+  if (alarm && !tone) {
+    const c = context as AudioContext
+    const source = c.createOscillator()
+    source.type = 'triangle'
+    const gain = c.createGain()
+    gain.gain.value = 0
+    source.connect(gain).connect(bus('alerts'))
+    source.start()
+    tone = { source, gain }
+  }
+  if (!tone) return
+  if (alarm) tone.source.frequency.setTargetAtTime(TONES[alarm].pitch, t, 0.005)
+  tone.gain.gain.setTargetAtTime(sounding(alarm, t), t, 0.008)
+}
+
 // audio_frame drives the continuous voices from the flight state.
 export function audio_frame(state: {
   spool: number // achieved engine fraction 0..1
@@ -1032,10 +1147,14 @@ export function audio_frame(state: {
   drag?: number // gear extension 0..1: the hung gear's rough wind roar (#88)
   burn: number // max fire intensity 0..1
   harm: [number, number] // per-engine thrust loss (dying engines fade and detune)
+  piston?: Sound | null // a piston engine's, in place of the two turbofans, and a light aircraft's cabin round it
+  heard?: Heard | null // what such a cabin's own machinery does
+  rotors?: Rotorcraft | null // a helicopter's, in place of the two turbofans
+  alarm?: Alarm | null // the tone its cockpit sounds
   turn?: [number, number] // per-engine rotor speed as a share of ground idle (#133): 0 stopped, 1 at idle or above; a cold jet is silent and a start winds its voice up
 }): void {
   seaOn = state.wow && state.speed < 30
-  const running = state.spool > 0.05
+  const running = !state.piston && !state.rotors && state.spool > 0.05 // a helicopter's cabin has no such air, and its wind and its shaking are its own (rotorcraft.ts)
   if (running !== ecsOn) {
     ecsOn = running
     const log = (globalThis as any).dev_sounds
@@ -1062,21 +1181,32 @@ export function audio_frame(state: {
       t,
       smooth
     ) // the whine EMERGES with power — the audible spool-up pitch; per-side offset keeps the pair shimmering; a cranked rotor whines before it roars
-    engine.gain.gain.setTargetAtTime((0.06 + 0.3 * level * level) * turn * turn, t, smooth)
+    engine.gain.gain.setTargetAtTime(state.piston || state.rotors ? 0 : (0.06 + 0.3 * level * level) * turn * turn, t, smooth)
   }
+  if (state.piston && piston?.blades !== state.piston.blades) {
+    if (piston) airscrew_drop(piston)
+    piston = airscrew(state.piston.blades, plant as GainNode)
+  }
+  if (piston) airscrew_mix(piston, state.piston ?? null, outsideView)
+  if (state.rotors) rotors ??= voiced(context, H125, plant as GainNode)
+  rotors?.set(state.rotors ?? null, outsideView, t)
+  alarm_tone(state.alarm ?? null, t)
+  const heard = state.piston ? (state.heard ?? null) : null
+  motor_mix(heard, outsideView)
   burner?.gain.gain.setTargetAtTime(0.5 * state.stage, t, smooth)
   if (wind) {
     const v = Math.min(1, state.speed / 320)
     const rough = state.drag ?? 0 // hung gear: louder, lower, rougher airstream
+    const light = state.piston ? rush(state.speed) : null
     wind.filter.frequency.setTargetAtTime(
-      (200 + 2600 * v) * (1 - 0.25 * rough),
+      light ? light.top : (200 + 2600 * v) * (1 - 0.25 * rough),
       t,
       smooth
     )
-    wind.gain.gain.setTargetAtTime((0.28 + 0.4 * rough) * v * v, t, smooth)
+    wind.gain.gain.setTargetAtTime(state.rotors ? 0 : light ? light.gain : (0.28 + 0.4 * rough) * v * v, t, smooth)
   }
   buffet?.gain.gain.setTargetAtTime(
-    Math.max(0, Math.min(1, (state.alpha - 14) / 12)) * 0.9,
+    state.rotors ? 0 : state.piston ? (heard?.buffet ?? 0) * 0.6 : Math.max(0, Math.min(1, (state.alpha - 14) / 12)) * 0.9,
     t,
     smooth
   )
@@ -1379,6 +1509,34 @@ export function audio_geardoor(): void {
 export function audio_eject(): void {
   play('eject', 1.0)
 }
+// audio_parachute follows the aircraft's own parachute each frame, by how long ago it
+// was pulled, null while it is not: the rocket, the lines, the canopy filling and the
+// drop to level as each comes, and the canopy overhead till the aircraft is down.
+export function audio_parachute(
+  state: { seconds: number; torn: number } | null,
+  stages: readonly (readonly [number, string])[] = [],
+  cut = 0,
+  down = false
+): void {
+  const seconds = state?.seconds ?? 0
+  for (const cue of cues(pulled, seconds, stages, cut)) play(cue, cue === 'rocket' ? 1 : 0.8)
+  pulled = seconds
+  if (!context || context.state !== 'running' || (!canopy && !state)) return
+  if (!canopy) {
+    const filter = context.createBiquadFilter(), swing = context.createOscillator(), depth = context.createGain(), carrier = context.createGain()
+    filter.type = 'lowpass'
+    filter.frequency.value = 420
+    swing.frequency.value = 0.45
+    depth.gain.value = 0.3
+    carrier.gain.value = 0.7
+    canopy = context.createGain()
+    canopy.gain.value = 0
+    swing.connect(depth).connect(carrier.gain)
+    swing.start()
+    looper(noiseBuffer as AudioBuffer).connect(filter).connect(carrier).connect(canopy).connect(bus('aircraft'))
+  }
+  canopy.gain.setTargetAtTime(state ? flutter(seconds, stages[stages.length - 1]?.[0] ?? 8, state.torn, down) : 0, now(), 0.3)
+}
 // The alert tones sit 7 to 10 dB over the engine at full afterburner, A-weighted
 // at the output, where the voice alerts sit (voicecheck.py measures both): the
 // caution about 7, held to the loudness the mix audit froze so the law stays
@@ -1387,13 +1545,14 @@ export function audio_eject(): void {
 // audio_caution sounds the master caution tone and returns its length in
 // seconds, so a compressed world can wait it out before sounding the next.
 export function audio_caution(): number {
+  if (!fitted) return 0
   play('caution', 3.4)
   return shots.caution?.duration ?? 0
 }
 
 // audio_voiced reports whether a voice alert's recording is ready to play.
 export function audio_voiced(message: Message): boolean {
-  return voices.has(message)
+  return fitted && voices.has(message)
 }
 
 // audio_voice plays a voice alert on the alerts bus and returns its length in
@@ -1500,7 +1659,7 @@ export function audio_ring(name: string): void {
 export function audio_departure(yawing: number, steady: boolean): void {
   if (!departure || !context || context.state !== 'running') return
   const t = now()
-  const active = steady || yawing > 0
+  const active = fitted && (steady || yawing > 0)
   departure.osc.frequency.setTargetAtTime(
     yawing > 0 ? 500 + 500 * Math.min(yawing, 1) : 600,
     t,
@@ -1635,6 +1794,7 @@ export function rwr_pitch(alarm: number, t: number): number {
 export function audio_rwr(alarm: number, level: number): void {
   if (!alr || !context || context.state !== 'running') return
   const t = now()
+  if (!fitted) alarm = 0
   if (alarm > 0) alr.osc.frequency.setTargetAtTime(rwr_pitch(alarm, t), t, 0.004)
   alr.gain.gain.setTargetAtTime(alarm > 0 ? 0.08 * level : 0, t, 0.02)
 }
@@ -1644,6 +1804,7 @@ export function audio_rwr(alarm: number, level: number): void {
 // milliseconds so the keying does not click.
 export function audio_tacan(keyed: boolean, level: number): void {
   if (!ident || !context || context.state !== 'running') return
+  if (!fitted) keyed = false
   ident.gain.gain.setTargetAtTime(keyed ? 0.05 * level : 0, now(), 0.004)
 }
 
@@ -1659,6 +1820,7 @@ export function audio_pickle(level: number): void {
 let alrAt = 0
 export function audio_rwr_paint(level: number): void {
   if (!context || context.state !== 'running' || level <= 0) return
+  if (!fitted) return
   if (now() - alrAt < 0.6) return
   alrAt = now()
   const t = now()
@@ -1679,7 +1841,7 @@ export function audio_rwr_paint(level: number): void {
 // 2.12.5.1: "continuously repeated until reset"), like the gear horn.
 let lawAt = 0
 export function audio_law(): void {
-  if (!context || context.state !== 'running') return
+  if (!fitted || !context || context.state !== 'running') return
   if (now() - lawAt > 1.6) {
     lawAt = now()
     play('law', 2.2)
@@ -1689,7 +1851,7 @@ export function audio_law(): void {
 // The gear horn repeats while the condition holds.
 let hornAt = 0
 export function audio_horn(active: boolean): void {
-  if (!active || !context || context.state !== 'running') return
+  if (!active || !fitted || !context || context.state !== 'running') return
   if (now() - hornAt > 1.1) {
     hornAt = now()
     play('horn', 8.0) // 9 dB over the engine at full afterburner, A-weighted: a 250 Hz sine gives up 8.6 dB to the weighting, and at 5.0 it stood 5 dB clear
@@ -1706,6 +1868,8 @@ interface Distant {
   mix: GainNode
   panner: PannerNode
   gain: GainNode
+  piston?: Piston // in place of the roar
+  rotors?: Voiced // the same
 }
 const distants = new Map<string, Distant>()
 
@@ -1754,7 +1918,9 @@ export function audio_remote(
   y: number,
   z: number,
   closure: number,
-  reheat: boolean
+  reheat: boolean,
+  piston?: Sound | null,
+  rotors?: Rotorcraft | null
 ): void {
   heat.set(key, reheat) // the ledger a probe can read: which contacts are audibly in reheat
   if (!context || !master || context.state !== 'running') return
@@ -1783,6 +1949,11 @@ export function audio_remote(
   d.panner.positionY.setTargetAtTime(y, t, smooth)
   d.panner.positionZ.setTargetAtTime(z, t, smooth)
   const doppler = Math.max(0.7, Math.min(1.3, 1 + closure / 343))
+  if (piston && !d.piston) d.piston = airscrew(piston.blades, d.panner)
+  if (d.piston) airscrew_mix(d.piston, piston ?? null, true, doppler)
+  if (rotors && !d.rotors) d.rotors = voiced(context, H125, d.panner, false)
+  d.rotors?.set(rotors ?? null, true, t, doppler)
+  d.mix.gain.setTargetAtTime(piston || rotors ? 0 : 0.5, t, smooth)
   d.filter.frequency.setTargetAtTime((reheat ? 900 : 600) * doppler, t, smooth) // Doppler bends the roar's colour — noise has no pitch to bend
   d.gain.gain.setTargetAtTime(reheat ? 0.75 : 0.5, t, smooth)
 }
@@ -1794,6 +1965,8 @@ export function audio_remote_drop(key: string): void {
   if (!d) return
   distants.delete(key)
   d.gain.gain.value = 0
+  if (d.piston) airscrew_drop(d.piston)
+  d.rotors?.drop()
   d.source.stop()
   for (const node of [d.source, d.filter, d.mix, d.panner, d.gain]) node.disconnect()
 }
@@ -1811,11 +1984,16 @@ export function audio_reset(): void {
     gunLoop.disconnect()
     gunLoop = null
   }
+  if (tone) tone.gain.gain.value = 0
+  rotors?.set(null, false, now()) // and forgets whether it stood
   gunFiring = false
   for (const { tail } of streams.values()) tail?.stop()
   streams.clear()
   servoAt = -1
   pumpAt = -1
+  pulled = 0
+  canopy?.gain.setTargetAtTime(0, now(), 0.05)
+  if (motors) motor_mix(null, false)
 }
 
 // The listener rides the camera.

@@ -147,6 +147,7 @@ export function letter(root: THREE.Object3D, text: string): boolean {
     before?.dispose()
     lettered.set(face, paint)
     face.material = paint
+    face.userData.lettered = true // the jet's own to dispose (engine.ts jet_owned)
     any = true
   })
   return any

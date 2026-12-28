@@ -16,7 +16,9 @@
 // the nose; a compass reads each less Flight.variation.
 
 import type { MessageDescriptor } from '@lingui/core'
+import type { Heard } from './cabin'
 import type { Points } from './cockpit'
+import type { Alarm, Cabin } from './rotorcraft'
 
 // ---- the language ----
 
@@ -226,7 +228,7 @@ export interface Flight {
 export interface Wire {
   read?: () => number
   set?: (value: number) => void
-  press?: () => void
+  press?: (value?: number) => void // the position it is pushed to, of one that goes two ways
   release?: () => void
   pull?: () => void
   act?: (way: number) => void
@@ -309,16 +311,20 @@ export interface Pen {
   ring: (x: number, y: number, radius: number) => void
   dot: (x: number, y: number, radius: number) => void
   text: (words: string, x: number, y: number, size: number, align: 'left' | 'center' | 'right', turn: number, wide?: number) => void
+  ink?: (colour?: string) => void // what follows is in this colour, or without one in the display's own again
 }
 
 export interface Symbols {
   field: Field
   colour?: string // green without it
+  font?: string // its letters', the F/A-18C's without it
+  combiner?: false // the aircraft has none, and only the plain forward view draws it
   bright?: (flight: Flight) => number // 0 dark to 1; 1 without it. A dark one is not drawn
   // How the HUD view draws it larger than life, so that it reads there: about middle, a
   // tangent up its line, till its capitals, letter high, are large enough (seat.ts enlarged).
-  // draw is told how many times, and brings what lies on the world in by as much.
-  legible?: { letter: number; middle: number }
+  // draw is told how many times, and brings what lies on the world in by as much. One that
+  // fills the picture stands as high as it at every size and zoom.
+  legible?: { letter: number; middle: number; fills?: boolean }
   draw: (on: Pen, flight: Flight, scale: number) => void
 }
 
@@ -331,12 +337,16 @@ export interface Hands {
   roll: number
   yaw: number
   whole: boolean
+  engaged: boolean // its autopilot flies, for a view that shows none of its displays
   lever: number | null
   flap: number | null
   brake: number | null
   mixture: number | null // a piston engine's, 0 full rich to 1 cut off
   crank: boolean // the starter turns the first engine, with nothing asked of an auxiliary power unit or bleed air
   stop: boolean // holds the engines shut down, and leaves them free again once it is false
+  idle?: boolean // a helicopter's twist grip or engine switch at idle: the governor lets go
+  isolated?: boolean // its servos cut off from the pressure, as by the switch on the collective
+  released?: boolean // its yaw load compensator let out: the pedals bear their whole load
 }
 
 // Station is a cockpit in use, from the moment the pilot sits in it.
@@ -347,9 +357,14 @@ export interface Station {
   visor?: Symbols // its helmet's, wherever the head turns
   lamps?: (flight: Flight) => Iterable<string> // those lit now, by their names in the points file
   step?: (flight: Flight, seconds: number) => void // once a frame before anything is drawn
+  trim?: (pitch: number, roll: number) => { pitch: number; roll: number } // how its trim motors run for the pilot's switches, -1 to 1, nose up and right wing down positive; without it, as the switches say
+  trimmed?: (flight: Flight) => { pitch: number; roll: number } // the trim it has set, where the F/A-18C's own words do not say: degrees nose up, and the roll's share of its travel
   safe?: () => boolean // true while a switch of its own keeps its gun from firing
+  alarm?: () => Alarm | null // a tone that goes on for as long as its cause does (rotorcraft.ts), read after step
+  cabin?: () => Cabin | null // what is heard inside it beside, the same
   hands?: () => Hands | null // read after step; a cockpit that has this flies by its own autopilot, and the game's stands aside
   hidden?: readonly string[] // nodes of its model that this aircraft has not
+  heard?: () => Heard | null // read after step: what its motors and fans are heard doing, in a propeller's aircraft, in place of the F/A-18C's flap motors
   through?: () => boolean // read each frame: true while the helmet shows the pilot the world through the jet, when none of the jet is drawn in the cockpit view, only the symbols
 }
 
@@ -361,6 +376,7 @@ export interface Cockpit {
   languages: readonly Language[]
   sounds?: Readonly<Record<string, string>> // its own recordings, each address by the name Game.say or ring gives
   start: (game: Game) => Station
+  warnings?: { fuel: number } // it gives its own, so the F/A-18C's tones, voices and BINGO stay silent: the fuel aboard, kg, at which its own says the tanks are low, for the views that show none of its displays
   names?: (control: string) => MessageDescriptor | undefined // what a control is called, by joint name, in the player's language, shown as the pointer rests on it; nothing is shown without it
 }
 
@@ -409,6 +425,7 @@ export function pen(on: Canvas, field: Field, sheet: Sheet | Place, font: string
     const c = Math.cos(turn) * scale, s = Math.sin(turn) * scale
     place = (x, y) => [left + x * c - y * s, top - x * s - y * c]
   }
+  const own = on.strokeStyle
   const inside = (x: number, y: number) => x >= field.left && x <= field.right && y >= field.bottom && y <= field.top
   const line = (x0: number, y0: number, x1: number, y1: number) => {
     const cut = trimmed(field, x0, y0, x1, y1)
@@ -458,6 +475,9 @@ export function pen(on: Canvas, field: Field, sheet: Sheet | Place, font: string
       if (wide !== 1) on.scale(wide, 1)
       on.fillText(words, 0, 0)
       on.restore()
+    },
+    ink: (colour) => {
+      on.strokeStyle = on.fillStyle = colour ?? own
     },
   }
 }

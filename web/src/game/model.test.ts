@@ -246,12 +246,22 @@ describe('glaze', () => {
     expect(shader.fragmentShader).not.toContain('fogColor, fogFactor')
   })
 
-  it('knows the canopy and the windscreen, nothing else', () => {
-    expect([...GLASS].sort()).toEqual(['glass', 'windscreen'])
+  it("knows the canopy, the windscreen and a targeting pod's infrared window, nothing else", () => {
+    expect([...GLASS].sort()).toEqual(['glass', 'infrared', 'windscreen'])
   })
 })
 
 describe('glass', () => {
+  it("finishes a targeting pod's two windows as glass, each its own pane and reflection", () => {
+    const root = new THREE.Group()
+    const windows = ['glass', 'infrared'].map((name) => new THREE.Mesh(new THREE.BufferGeometry(), material(name)))
+    root.add(...windows)
+    glass(root)
+    const panes = windows.map((w) => w.material as THREE.Material)
+    expect(panes.map((p) => p.userData.pane)).toEqual([true, true])
+    expect(panes[0]).not.toBe(panes[1])
+    expect(windows.map((w) => w.children.length)).toEqual([1, 1])
+  })
   it('gives a glass mesh its pane and a child reflecting over the same faces, drawn next', () => {
     const root = new THREE.Group()
     const shared = material('glass')

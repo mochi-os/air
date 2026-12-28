@@ -125,6 +125,55 @@ describe('what is left of it', () => {
   })
 })
 
+describe('a tanker, whose own model comes apart', () => {
+  const build = () => {
+    const group = new THREE.Group(), box = (name: string, x: number, y: number, z: number, long: number, tall: number, wide: number) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(long, tall, wide).translate(x, y, z), new THREE.MeshBasicMaterial())
+      mesh.name = name
+      return mesh
+    }
+    const body = new THREE.Group().add(box('body', 0, 0, 0, 58, 6, 6), box('left', -6, 1, -24, 10, 1, 14), box('right', -6, 1, 24, 10, 1, 14), box('fin', -26, 8, 0, 8, 8, 1), box('gear', 0, -4, 0, 2, 2, 2))
+    body.children[4].visible = false
+    group.add(body)
+    group.position.set(500, 3000, -200)
+    group.quaternion.setFromEuler(new THREE.Euler(0.2, 1.1, -0.3))
+    group.updateMatrixWorld(true)
+    return { group, body, named: (name: string) => body.getObjectByName(name)! }
+  }
+  const names = (root: THREE.Object3D) => { const found: string[] = []; root.traverse((o) => { if ((o as THREE.Mesh).isMesh) found.push(o.name) }); return found.sort() }
+  const apart = (lost: string[] = []) => {
+    const { group, body, named } = build(), { wreck } = wreckage()
+    for (const name of lost) named(name).visible = false
+    body.visible = false // as it is while its far model is drawn
+    const list = (['left', 'right', 'fin'] as const).filter((name) => !lost.includes(name)).map((name) => ({ role: name === 'fin' ? 'fin' as const : 'wing' as const, node: named(name) }))
+    wreck.parts([...list, { role: 'whole', node: body }], { position: group.position, quaternion: group.quaternion, velocity: still })
+    return { group, named, wreck }
+  }
+  it('shows each piece once, and none it had lost or stowed', () => {
+    expect(apart().wreck.pieces.map((p) => names(p.root))).toEqual([['left'], ['right'], ['fin'], ['body']])
+    expect(apart(['left']).wreck.pieces.map((p) => names(p.root))).toEqual([['right'], ['fin'], ['body']])
+  })
+  it('lets each go where it stood, to turn over about its own middle', () => {
+    const { group, named, wreck } = apart()
+    ;['left', 'right', 'fin', 'body'].forEach((name, k) => {
+      const { root } = wreck.pieces[k], mesh = root.getObjectByName(name)!, stood = new THREE.Box3().setFromObject(named(name)).getCenter(new THREE.Vector3())
+      root.updateMatrixWorld(true)
+      expect(root.children[0].visible).toBe(true)
+      expect(root.position.distanceTo(stood)).toBeLessThan(1e-6)
+      expect(new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).distanceTo(stood)).toBeLessThan(1e-6)
+      expect(root.quaternion.angleTo(group.quaternion)).toBeLessThan(1e-6)
+    })
+  })
+  it('lies on its belly or its back where it comes down on land', () => {
+    const { wreck } = apart()
+    for (let t = 0; t < 90; t += 0.05) wreck.step(0.05, still, land)
+    const { root, lies } = wreck.pieces.find((p) => p.role === 'whole')!
+    expect(lies).toBe(true)
+    expect(root.position.y).toBeLessThan(3)
+    expect(Math.abs(new THREE.Vector3(0, 1, 0).applyQuaternion(root.quaternion).y)).toBeGreaterThan(0.98)
+  })
+})
+
 describe('a missile', () => {
   it('loses its warhead\'s length, and leaves its nose and its motor', () => {
     const { wreck } = wreckage()

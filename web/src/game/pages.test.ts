@@ -998,9 +998,9 @@ describe('the FPAS display', () => {
   })
 
   it('holds the HOME FUEL caution off with the refuelling probe out, and for 5 s after the home waypoint is changed', () => {
-    const section = /\n\t\{ const home=fpas_home\(\); if\(home&&home\.arrive<=2000[^\n]*push\("HOME FUEL"\); \}/.exec(source)?.[0] ?? ''
+    const section = /\n\t\{ const home=pit_module\?\.warnings\?null:fpas_home\(\); if\(home&&home\.arrive<=2000[^\n]*push\("HOME FUEL"\); \}/.exec(source)?.[0] ?? ''
     expect(section).not.toBe('')
-    const run = (probe: number, target: number, since = 100) => new Function(`const rows=[], push=(k)=>rows.push(k), fpas_home=()=>({ arrive:1800 }), fpas={ changed:${100 - since} }, sim_time=100, ownship={ probe:${probe}, probeTarget:${target} }; ${section} return rows;`)() as string[]
+    const run = (probe: number, target: number, since = 100) => new Function(`const rows=[], push=(k)=>rows.push(k), pit_module=null, fpas_home=()=>({ arrive:1800 }), fpas={ changed:${100 - since} }, sim_time=100, ownship={ probe:${probe}, probeTarget:${target} }; ${section} return rows;`)() as string[]
     expect(run(0, 0)).toEqual(['HOME FUEL'])
     expect(run(1, 1)).toEqual([])
     expect(run(0.3, 1)).toEqual([]) // extending

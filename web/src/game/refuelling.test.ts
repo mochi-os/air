@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { blank, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
+import { blank, carried, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
 import PHRASES from './tanker-calls.json'
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
@@ -195,6 +195,41 @@ describe('a tanker drawn', () => {
     })
   })
 
+  it('has its lamps lost with range, by day long before night', () => {
+    const near = carried(200, 100, 0), far = carried(200, 1500, 0)
+    expect(near).toEqual({ level: 1, wide: 3 })
+    expect(far.level).toBe(0)
+    expect(carried(400, 800, 0).level).toBeGreaterThan(0) // a beacon carries further than a pod's lamp does
+    expect(carried(200, 800, 0).level).toBe(0)
+    const night = [1000, 5000, 20000, 60000].map((range) => carried(200, range, 1).level)
+    expect(night[0]).toBeGreaterThan(night[1])
+    expect(night[1]).toBeGreaterThan(night[2])
+    expect(night[2]).toBeGreaterThan(0.1)
+    expect(night[3]).toBeLessThan(0.05)
+    const tanker = whole()
+    const s = told()
+    const lit = (range: number, dark: number) => {
+      tanker.draw(s, 0, 0.01, new THREE.Vector3(range, 0, 0).add(s.position), 0.001, dark)
+      return tanker.group.children.filter((o) => (o as THREE.Sprite).isSprite && o.visible).length
+    }
+    expect(lit(5000, 1)).toBe(2) // both position lights
+    expect(lit(60000, 1)).toBe(0)
+  })
+
+  it('draws lamps that run into one far off as one, and not as their sum', () => {
+    const tanker = whole() // its two lamps stand at one place
+    const s = told()
+    const drawn = (lost: number) => {
+      s.lost = lost
+      tanker.draw(s, 0, 0.01, new THREE.Vector3(12000, 0, 0).add(s.position), 0.001, 1)
+      return tanker.group.children.filter((o) => (o as THREE.Sprite).isSprite && o.visible).map((o) => (o as THREE.Sprite).material.opacity)
+    }
+    const [alone] = drawn(1 << PIECES.indexOf('left')) // the wing tip's gone with its wing
+    const both = drawn(0)
+    expect(both.length).toBe(2)
+    expect((both[0] + both[1]) / alone).toBeCloseTo(2 ** 0.3, 3)
+  })
+
   it('has a wing fall with the hose that was out of its pod, and nothing else', () => {
     const tanker = whole()
     const s = told()
@@ -294,12 +329,12 @@ describe('a tanker drawn', () => {
     draw(tanker, s)
     const at = (size: number) => {
       // where an eye has 2.3 m cover so many pixels, each 1 mm at a metre
-      tanker.draw(s, 0, 0.01, end().add(new THREE.Vector3(0, 2300 / size, 0)), 0.002, 1, 0.001)
+      tanker.draw(s, 0, 0.01, end().add(new THREE.Vector3(0, 2300 / size, 0)), 0.001, 1)
       return shown(tanker).filter((name) => name.includes('drogue'))
     }
     expect([31, 29, 31, 34, 35].map(at)).toEqual([['whole_drogue'], ['drogue'], ['drogue'], ['drogue'], ['whole_drogue']])
     const never = distant({ tanker: 40, drogue: 0 })
-    never.draw(s, 0, 0.01, new THREE.Vector3(1e6, 0, 0), 0.002, 1, 0.001)
+    never.draw(s, 0, 0.01, new THREE.Vector3(1e6, 0, 0), 0.001, 1)
     expect(shown(never)).toContain('whole_drogue') // none measured
   })
 

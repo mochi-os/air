@@ -107,6 +107,8 @@ export interface Controls {
   reset: boolean // one-shot: zero the trim datums, re-datum the hold
   onspeed: boolean // one-shot: the pitch trim alone back to on-speed (NATOPS 2.9.2.1: the autopilot disengaged in the landing configuration)
   reverted: boolean // mission computer 1 lost: the g limiter at 7.5 g whatever the weight, and no roll rate limiting for stores (NATOPS 2.8.2.2, 25.1)
+  mixture?: number // a piston engine's mixture lever, 0 full rich to 1 cut off
+  eject?: boolean // the eject control, held from the pull: it pulls an aircraft's own parachute, and the core ignores it on a jet
   held: number // internal wing fuel the INTR WING switch at INHIBIT holds out of the feed, kg (NATOPS 2.2.3.3)
   flap: number // flap switch: 0 AUTO, 1 HALF, 2 FULL
   unlocked: boolean // the wing fold handle out of LOCK: the ailerons faired at neutral, the roll on the differential stabilators (NATOPS 2.11)
@@ -129,6 +131,7 @@ export interface Controls {
   crank?: 'port' | 'starboard' // the ENG CRANK switch at L or R while the APU's air turns that engine (#133); a match's jets start running, so their samples leave it out
   fire: boolean // the trigger while rounds leave: the core kicks back with the gun's recoil
   transfer: [number, number] // the EXT TANKS switches, WING and CTR: -1 STOP, 0 NORM, +1 ORIDE (NATOPS 2.2.4.1)
+  idle?: boolean // a helicopter's twist grip at idle: its governor holds the rotor's speed no more
   steering: number // nosewheel steering: -1 off (the nosewheel castors), 0 LOW (±16°), +1 HI (±75°) (NATOPS 2.10.2)
   sequence: number
 }
@@ -275,7 +278,7 @@ const racks_mounted = new Map<number, string>()
 
 // Preallocated boundary buffers: the same memory every frame, viewed as
 // bytes for the copy and floats for access.
-const input = new Float64Array(16)
+const input = new Float64Array(17)
 const input_bytes = new Uint8Array(input.buffer)
 const output = new Float64Array(SIZE + EXTRA)
 const output_bytes = new Uint8Array(output.buffer)
@@ -390,6 +393,7 @@ function fill(controls: Controls, count: number): void {
     (controls.mechanical ? 8192 : 0) |
     (controls.spin ? 131072 : 0) |
     (controls.unlocked ? 1048576 : 0) |
+    (controls.eject ? 2097152 : 0) |
     (controls.hook ? 8 : 0) |
     (controls.launch ? 16 : 0) |
     (controls.retract ? 65536 : 0) |
@@ -404,6 +408,7 @@ function fill(controls: Controls, count: number): void {
     (controls.port ? 256 : 0) |
     (controls.starboard ? 512 : 0) |
     (controls.fire ? 1024 : 0) |
+    (controls.idle ? 4194304 : 0) |
     (controls.crank === 'port' ? 262144 : 0) |
     (controls.crank === 'starboard' ? 524288 : 0)
   input[6] = controls.sequence
@@ -416,6 +421,7 @@ function fill(controls: Controls, count: number): void {
   input[13] = controls.transfer[1]
   input[14] = controls.steering
   input[15] = controls.held
+  input[16] = controls.mixture ?? 0
 }
 
 let accumulator = 0

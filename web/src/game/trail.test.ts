@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
+import { Billows } from './billow'
 import { type Mark, Trail } from './trail'
 
 const WORDS = 16
@@ -155,5 +158,58 @@ describe('the strips', () => {
     expect(g.groups.map((p) => [p.start, p.count])).toEqual([[0, 6], [6, 6]])
     for (const [k, p] of g.groups.entries()) for (let i = p.start; i < p.start + p.count; i++) expect(corner.getX(index.getX(i))).toBe(k ? 1 : -1)
     expect([t.material.depthWrite, t.material.transparent, t.mesh.frustumCulled]).toEqual([false, true, false])
+  })
+
+  // The view begins 3 m off. A thin trail passing the eye has not faded there, and ended along a straight line.
+  it('and every puff are drawn right up to the eye, before all that stands where the view begins', () => {
+    const camera = new THREE.PerspectiveCamera(60, 2, 3, 130000)
+    for (const material of [new Trail('thread', new THREE.Color(), 2, 1).material, new Billows(1).mesh.material]) {
+      const rule = /gl_Position\.z=(max\(.*\));\n\s*#include <fog_vertex>/.exec(material.vertexShader)![1]
+      const shown = (off: number) => { const p = new THREE.Vector4(0, 0, -off, 1).applyMatrix4(camera.projectionMatrix); return new Function('gl_Position', 'max', `return ${rule}`)(p, Math.max) / p.w as number }
+      for (const off of [0.3, 1, 2.9]) expect(shown(off)).toBeCloseTo(-0.9999, 9)
+      for (const off of [3.1, 50, 100000]) expect(shown(off)).toBeCloseTo(new THREE.Vector3(0, 0, -off).applyMatrix4(camera.projectionMatrix).z, 9)
+      expect(shown(3.01)).toBeGreaterThan(shown(2.9))
+    }
+  })
+
+  it('end just before the eye where they run on behind it, along themselves', () => {
+    const slid = /slid=(.*?);/.exec(new Trail('thread', new THREE.Color(), 2, 1).material.vertexShader)![1]
+    const share = new Function('ahead', 'beyond', `return ${slid}`) as (ahead: number, beyond: number) => number
+    expect(-2 + share(-2, 4) * 6).toBeCloseTo(0.3, 9)
+    expect([share(4, -2), share(4, 10), share(-8, -2)]).toEqual([0, 0, 0]) // before the eye already, or all behind it
+  })
+
+  it('run on past the marks they meet at, each going as the next comes, so that together they are one smoke', () => {
+    const part = /float part=(.*?);/.exec(new Trail('thread', new THREE.Color(), 2, 1).material.fragmentShader)![1]
+    const share = new Function('smoothstep', 'vPart', `return ${part}`) as (step: unknown, past: { x: number; y: number }) => number
+    const step = (low: number, high: number, x: number) => THREE.MathUtils.smoothstep(x, low, high)
+    const marks = [-20, 0, 5, 30], reach = [3, 2, 4, 1] // m along the trail, and how far the strips run on at each
+    for (let at = -8; at <= 24; at += 0.5) {
+      const strips = [0, 1, 2].map((k) => share(step, { x: (at - marks[k]) / reach[k], y: (at - marks[k + 1]) / reach[k + 1] }))
+      expect(strips[0] + strips[1] + strips[2]).toBeCloseTo(1, 9)
+    }
+  })
+})
+
+describe("a motor's smoke", () => {
+  // Its first mark once followed the round for a step, as the newest does: the trail then began ten metres on, at a square end.
+  it('starts from nothing where it is lit, widest there, and settles to the size of its motor', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const code = /\nfunction round_smoke\([^]*?\n(?=\S)/.exec(engine)![0]
+    const clock = { now: 5 }, round: { smoke?: Trail } = {}
+    const lay = new Function(
+      'Trail', 'clock',
+      `const MOTORS={}, SMOKE_EVERY=.04, smoke_light=null, trails=new Set(), air_scene={ add(){} }, presenting=true, trail_wind=()=>({ x:0, y:0, z:0 }), fires={ glow(){} }; ${code.replace(/sim_time/g, 'clock.now')} return round_smoke;`
+    )(Trail, clock) as (round: object, burning: boolean, ...at: unknown[]) => void
+    const motor = { size: 1, thick: 0.4, life: 12, flame: 2, room: 64 }
+    for (let i = 0; i <= 60; i++) { clock.now = 5 + i / 60; lay(round, true, 1.7 + (200 * i) / 60, 0, 0, 200, 0, 0, motor) }
+    const w = words(round.smoke!).array, marks = Array.from({ length: 20 }, (_, k) => w.subarray((k + 1) * WORDS, (k + 2) * WORDS))
+    expect(marks[0][0]).toBeCloseTo(0, 6)
+    expect(Math.floor(marks[0][15])).toBe(0) // no smoke at its very start
+    expect(marks[1][0]).toBeGreaterThan(5)
+    expect(Math.floor(marks[1][15])).toBeGreaterThan(0)
+    expect(marks[1][4]).toBeGreaterThan(1.7)
+    expect(marks[6][4]).toBeLessThan(1.2)
+    expect(marks[19][4]).toBeCloseTo(1, 2)
   })
 })

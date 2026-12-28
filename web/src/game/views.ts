@@ -256,6 +256,16 @@ export function vantage(watch: Watch): { eye: Point; look: Point; anchor: Point 
   return { eye, look, anchor: watch.position }
 }
 
+// foreground is how far ahead, m, a view from a cockpit starts to be drawn: `least`,
+// which holds the depth of what is far, or just short of the nearest ground the view
+// takes in, `height` m under an eye that sits low. fall is how far a metre along the
+// view, up it and to its right each goes down or up; field is the view's height,
+// radians, and aspect its width over that.
+export function foreground(height: number, fall: { along: number; up: number; right: number }, field: number, aspect: number, least: number): number {
+  const steep = fall.along + Math.tan(field / 2) * (Math.abs(fall.up) + aspect * Math.abs(fall.right))
+  return steep <= 0 ? least : Math.min(least, Math.max(0.3, (0.9 * height) / steep))
+}
+
 // anchored is the point to look at from eye so that a zoom of magnification
 // (the image's scale against 1x) holds anchor where it sits on the screen at
 // 1x looking at look (#308): the scene grows about the weapon rather than

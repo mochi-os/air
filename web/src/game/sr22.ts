@@ -7,7 +7,7 @@
 // carry.
 import type { Object3D } from 'three'
 
-import { type Layout, row as filling } from './deployment'
+import { type Fixing, type Layout, row as filling } from './deployment'
 import { STATE } from './flight'
 import type { Sound } from './piston'
 import type { Jet } from './raptor'
@@ -67,14 +67,15 @@ export interface Moving {
 const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
 // advance moves them on by dt from the flight core's state, or, for an aircraft
-// flown elsewhere, which sends none, as one in a cruise.
-export function advance(kind: string, moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number): Moving {
+// flown elsewhere, which sends none, as one in a cruise. pulled is the seconds
+// since its parachute's pull.
+export function advance(kind: string, moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, pulled = 0): Moving {
   const m = moving ?? { angle: 0, speed: 0, pitch: 0, castor: 0, pulled: 0 }
   const engine = ENGINES[kind]
   m.speed = (words ? words[STATE.engine] : 0.93) * engine.speed
   m.pitch = words ? Math.max(words[STATE.rundown] - engine.low, 0) : CRUISE
   m.angle = (m.angle + m.speed * dt) % (2 * Math.PI)
-  m.pulled = words ? words[STATE.engine + 4] : 0
+  m.pulled = pulled
   // the nosewheel is free: rolling, it trails the way its foot goes, and in the
   // air its spring holds it straight
   if (!words || words[STATE.wow] < 0.5) m.castor = 0
@@ -145,14 +146,13 @@ export const CONTACTS = {
   right: { attach: [-0.28702, -1.00838, 1.3589], radius: 0.1905, travel: 0.2, strut: 8.8e4, tyre: 1e6, limit: 0 },
 }
 
-// PANELS is each wing outboard of its flap, by the node that goes when the
-// battle tears it off, with the aileron, tip and lamps on it, and the first of
-// the four elements it is in the flight core: eight strips a wing, then the
-// tailplane's three, the port side first (sr22.go surfaces).
-export const PANELS = [
-  { node: 'wing_outer_left', first: 4 },
-  { node: 'wing_outer_right', first: 15 },
-]
+// SHEDS is each wing outboard of its flap, by the node that goes when the
+// battle tears it off, with the aileron, tip and lamps on it. STRIPS is where
+// it lies in the flight core, the first of its elements and how many: eight
+// strips a wing, then the tailplane's three, the port side first (sr22.go
+// surfaces).
+export const SHEDS = { left: 'wing_outer_left', right: 'wing_outer_right' }
+export const STRIPS = { left: [4, 4], right: [15, 4] }
 
 type Document = { points: Record<string, unknown>; joints: unknown; stages?: Record<string, number> }
 const documents = Object.fromEntries(
@@ -164,16 +164,17 @@ const documents = Object.fromEntries(
 
 function row(kind: string) {
   const document = documents[kind]
-  const url = built[`${kind}-new.glb`]
+  const url = built[`${kind}-new.glb`], canopy = built['sr22-parachute-new.glb']
   if (!document?.points || !url) return null
   const exhaust = document.points.exhaust as Record<string, number[]>
   return {
     far: built[`${kind}-far-new.glb`], // its distant stages, drawn below the sizes measured for them
     stages: document.stages,
+    shine: { roughness: 0.27, metalness: 0 }, // of those stages: the outside paint's own (tools/sr22 paint.py), most of the skin by area
     length: 7.92, // 26.0 ft (flight manual, figure 1-1)
     // no vapour is drawn for it, too slow for any: it gives no wing's weight
     // and area. Its exhausts stand for a jet's nozzles.
-    exterior: { url, points: { ...document, points: { ...document.points, nozzles: { left: { exit: exhaust.left }, right: { exit: exhaust.right } } } } },
+    exterior: { url, points: { ...document, points: { ...document.points, nozzles: { left: { exit: exhaust.left }, right: { exit: exhaust.right } }, sheds: SHEDS, strips: STRIPS } } },
     nose: CONTACTS.nose.attach[0],
     stance: 0.945, // where the core stands it with full tanks and a pilot
     flames: true, // it has none: no burner's cones
@@ -181,9 +182,10 @@ function row(kind: string) {
     whole: true, // value is asked first
     fixed: true, // its gear never retracts
     value,
-    advance: (moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number) => advance(kind, moving, words, dt),
+    advance: (moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, pulled?: number) => advance(kind, moving, words, dt, pulled),
     sound: (words: ArrayLike<number> | null | undefined) => sound(kind, words),
-    panels: PANELS,
+    parachute: canopy && layouts.length ? { url: canopy, layout: layouts[0], fixing: document.points.parachute as Fixing } : undefined, // drawn once it is pulled (deployment.ts)
+    cockpit: () => import('./cirrus-station').then((m) => m.cockpit), // both aircraft's, loaded for the pilot's own alone (station.ts)
     // by the pilot's lights' order (engine.ts exterior_lights)
     lights: {
       position: ['position_tip_left', 'position_tip_right', 'position_aft_left', 'position_aft_right'],

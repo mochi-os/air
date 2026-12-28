@@ -9654,6 +9654,7 @@ function watching(ch){ if(ch===key_of("pause")){ playback_hold(!playback_held); 
 	return ["view.cockpit","view.hud","view.displays","view.chase","view.flypast","view.weapon","option.cockpit","option.hud","option.displays","view","view.reset","look.target","zoom.in","zoom.out","range.up","range.down","map","menu"].some(action=>ch===key_of(action)); }   // the range keys for their zoom outside the cockpit and HUD views: the radar's step stays the recording's (#329)
 addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement) return;   // the chat box owns the keyboard while focused (#84) — no flares while typing f
 	if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","PageUp","PageDown","Home","End","/","'"].includes(e.key)) e.preventDefault();   // the page must not scroll, and / and ' open Firefox's quick find
+	if(e.key==="Tab"&&running&&!loading&&!playback) e.preventDefault();   // weapon select, or nothing: the browser's own Tab leaves the game's frame, and Firefox then hears every later key outside it
 	audio_gesture();   // the first gesture unlocks the audio context (browser policy)
 	const k=e.code; if(!keys.has(k)){ // edge-triggered actions
 		const ch=(e.shiftKey?"Shift+":"")+k, source=e.isTrusted?"key":"stick";   // the source a view change records: a stick button arrives here as a synthetic key — remappable actions match this, so a shift-chord never fires the bare-key action and vice versa
@@ -12908,7 +12909,7 @@ function verdict(out){   // judge the core's touchdown record: crash conditions 
 	} else {
 		const arrived=sim_time-ownship.borne>=1;                      // off the wheels for a second: a skip on the take-off run is no landing, and its speed is not judged
 		if(bank>0.17) return die();                                   // wingtip strike (~10°)
-		if(pitch>0.26) return die();                                  // tail strike (~15° nose-up)
+		if(pitch*180/Math.PI>(airframe(own_aircraft()).tail??14.9)) return die();   // tail strike
 		const firm=soft?4:9;                                          // structural sink limit; soft ground digs in sooner
 		if(sink>firm*1.6) return die();
 		if(arrived && soft && ownship.speed>55) return die();         // fast touchdown off-pavement digs the wheels in
@@ -16731,9 +16732,9 @@ if(DEV_MODE) (dev_global as any).dev_tankers=()=>({ hands:tanker_hands, near:tan
 // tankers_frame draws them, once the camera stands where it will look from.
 function tankers_frame(){ for(const drawn of tanker_spare) drawn.group.visible=false;
 	if(MULTIPLAYER) tankers_eased();
-	const reference=2*Math.tan(camera.fov*Math.PI/360)/1080, pixel=reference*1080/frame_height(), dark=cfg.tod==="day"?0:1;
-	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark,reference); }
-	for(const w of wrecks) if(w.told){ tanker_wear(w); if(w.drawn){ tanker_carry(w.told,_tanker_at.copy(w.group.position),_tanker_turn.copy(w.group.quaternion)); w.drawn.draw(w.told,glance,0,camera.position,pixel,dark,reference); } } }
+	const pixel=2*Math.tan(camera.fov*Math.PI/360)/1080, dark=cfg.tod==="day"?0:1;
+	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark); }
+	for(const w of wrecks) if(w.told){ tanker_wear(w); if(w.drawn){ tanker_carry(w.told,_tanker_at.copy(w.group.position),_tanker_turn.copy(w.group.quaternion)); w.drawn.draw(w.told,glance,0,camera.position,pixel,dark); } } }
 // apply_own_state adopts an authoritative state. reset=true (spawn/respawn)
 // also restores the clean control configuration; a mid-flight snap correction
 // (e.g. after a background tab wakes far off the prediction) must keep the

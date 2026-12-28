@@ -12,7 +12,7 @@
 // first: what they hide and what they give off are blended together, so that
 // flames shine through thin smoke and are lost behind thick.
 import * as THREE from 'three'
-import { VEIL, air } from './trail'
+import { NEARBY, VEIL, air } from './trail'
 import sheets from './billow.json'
 
 export interface Sheet {
@@ -66,7 +66,7 @@ void main(){
 		vec2 way=reach>1e-4?run/reach:vec2(0.0,1.0);
 		mvPosition.xy+=way*((position.y-0.5)*reach+position.y*wide)+vec2(way.y,-way.x)*position.x*wide;
 	} else if(show.x<-0.5){
-		vShow.x=1.0; wide=max(wide,far*lamp.x); vShow.z=0.5*wide; float own=place.w/wide; vTint.a=tint.a*(lamp.y>0.5?own*own:1.0); mvPosition.xy+=position.xy*wide;   // a light the eye cannot take spans as much of the view as it does however far off it is
+		vShow.x=1.0; wide=max(wide,far*lamp.x); vShow.z=0.5*wide; vTint.a=tint.a*(lamp.y>0.5?place.w/wide:1.0); mvPosition.xy+=position.xy*wide;   // a light the eye cannot take spans as much of the view as it does however far off it is
 	} else {
 		vec4 sheet=uSheet[int(show.x+0.5)];
 		vec2 up=vec2(-sin(show.z),cos(show.z)); float high=wide*sheet.z;
@@ -84,6 +84,7 @@ void main(){
 		vLamp=vec4(strong>1e-4?vec3(dot(near.xy,side),dot(near.xy,up),near.z)/strong:vec3(0.0,0.0,1.0),strong); vTint.rgb=tint.rgb; vShow.w=vShow.w*0.5+(lamp.w>0.5?0.5:0.0);
 	}
 	gl_Position=projectionMatrix*mvPosition;
+	${NEARBY}
 	#include <fog_vertex>
 }`
 

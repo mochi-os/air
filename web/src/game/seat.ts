@@ -202,7 +202,7 @@ export function write(on: Canvas, symbols: Symbols, flight: Flight, worn: boolea
   on.strokeStyle = on.fillStyle = symbols.colour ?? colour
   on.lineWidth = 1.5
   on.setLineDash([])
-  symbols.draw(pen(on, symbols.field, place, font), flight, scale)
+  symbols.draw(pen(on, symbols.field, place, symbols.font ?? font), flight, scale)
   on.restore()
 }
 
@@ -214,6 +214,7 @@ const READ = 12 // css px, a capital's height
 const ROOM = 0.85 // of the picture's half height
 export function enlarged(symbols: Symbols, high: number, focal: number): number {
   if (!symbols.legible) return 1
+  if (symbols.legible.fills) return high / 2 / focal / symbols.field.top
   const { letter, middle } = symbols.legible, { bottom, top } = symbols.field, room = (ROOM * high) / 2 / focal
   return Math.max(1, Math.min(READ / (letter * focal), (room + middle) / (middle - bottom), (room - middle) / (top - middle)))
 }

@@ -470,15 +470,15 @@ const idle = (c: Context) => {
   text(c, 'NOT SOI', 500, 908, TEXT, C.back, 'center')
 }
 
-// pod is the targeting pod's page.
+// pod is the targeting pod's page: off without one aboard or with its switch off.
 function pod(c: Context, s: State, plain: boolean): void {
-  const p = s.pod, on = C.bright
+  const p = s.pod, on = C.bright, working = !!s.working.TGP
   if (!plain) {
     label(c, 'top', 2, 'A-G', !!p && !p.air)
-    label(c, 'top', 3, 'STBY', !p)
+    label(c, 'top', 3, 'STBY', working && !p)
     label(c, 'top', 4, 'A-A', !!p?.air)
   }
-  if (!p) return text(c, 'STANDBY', 500, 500, 48, C.yellow, 'center')
+  if (!working || !p) return text(c, working ? 'STANDBY' : 'OFF', 500, 500, 48, C.yellow, 'center')
   plate(c, p.narrow ? 'NARO' : 'WIDE', 20, 78, TEXT, on)
   plate(c, `${p.zoom}Z`, 20, 120, TEXT, on)
   plate(c, p.polarity, 980, 78, TEXT, on, 'right')

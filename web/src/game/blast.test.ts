@@ -323,6 +323,26 @@ describe("a damaged engine's smoke", () => {
   })
 })
 
+describe('a fire on a jet', () => {
+  // Black billows drawn thin show each its own outline: a small fire smokes in one trail, as a gun and an engine do.
+  it('smokes in one thin trail while it is small, wider as it grows, and in black billows once it has taken hold', () => {
+    const billows: boolean[] = [], threads: number[] = []
+    const burn = new Function(
+      'fires', 'round_smoke',
+      `const FLARE_TRAILS=160, trails={ size:0 }, soot_light='soot', smokes_held=new WeakMap(), flight_wind=()=>({ x:0, y:0, z:0 }); ${lift('smoke_held')} ${/\nconst FIRE_SMOKE=[^\n]*\n/.exec(source)![0]} ${lift('burn_trail')} return burn_trail;`
+    )({ trail: (...a: unknown[]) => billows.push(a[11] as boolean) }, (held: { motor: { size: number } }) => threads.push(held.motor.size)) as (...a: unknown[]) => void
+    const jet = {}, fire = (strong: number, dt = 0.02) => burn({ x: 0, y: 500, z: 0 }, strong, 200, 0, 0, dt, jet)
+    fire(0.01); fire(0.5, 0)
+    expect([billows, threads]).toEqual([[], []])
+    fire(0.09); fire(0.3)
+    expect(billows).toEqual([false, false])
+    expect(threads[1]).toBeGreaterThan(1.3 * threads[0])
+    fire(0.35); fire(1)
+    expect(billows.slice(2)).toEqual([true, true])
+    expect(threads).toHaveLength(2)
+  })
+})
+
 describe('the pieces a burst throws', () => {
   const ballistic = new Function('smoke', 'round_length', `const STILL={ x:0, y:0, z:0 }; ${lift('update_pool_ballistic')} return update_pool_ballistic;`)(null, () => 1) as (
     p: unknown,

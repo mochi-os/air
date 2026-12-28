@@ -25,6 +25,8 @@ const SHOWN: Record<string, readonly Part[]> = {
   j15t: ['alpha', 'climb', 'autopilot', 'autothrottle'],
   j35: ['alpha', 'climb', 'autopilot', 'autothrottle'],
   rafale: ['alpha', 'autothrottle'],
+  sr22: ['climb', 'autopilot'],
+  sr22t: ['climb', 'autopilot'],
   su57: ['alpha', 'climb'],
 }
 

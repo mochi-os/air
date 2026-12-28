@@ -408,10 +408,12 @@ function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number
 const PODS: Record<string, string> = { sniper: 'AN/AAQ-33 · Sniper' }
 
 // piloted is the config with the player in another aircraft: the bandit's follows
-// while the page shows the two the same, and stays once they differ (#362).
+// while the page shows the two the same, and stays once they differ (#362), or
+// where the player's has nothing to fight with.
 function piloted(config: MissionConfig, aircraft: string): MissionConfig {
   const shown = (kind: string) => fleet.suited(kind, weapons_of(config))
-  return { ...config, aircraft, opponent: shown(config.opponent) === shown(config.aircraft) ? aircraft : config.opponent }
+  const follows = fleet.fights(aircraft) && shown(config.opponent) === shown(config.aircraft)
+  return { ...config, aircraft, opponent: follows ? aircraft : config.opponent }
 }
 
 // Portrait is an aircraft wearing a loadout. A wide one takes the width it is
@@ -514,6 +516,7 @@ function Armament({
   const label = (id: string): ReactNode => {
     const pod = podded(id)
     if (pod) return pod
+    if (id === 'sling:') return <Trans>Sling hook</Trans>
     if (id.includes(':')) {
       // stores.ts hung: a fixture and the stores it holds, each kind once with its count
       const held = id.slice(id.indexOf(':') + 1).split('@')[0].split('+').filter(Boolean)
@@ -521,6 +524,7 @@ function Armament({
       if (pod) return pod
       const jammer = JAMMERS[id.split(':')[0]]
       if (jammer) return `${jammer} · ${t`Jammer`}`
+      if (id.startsWith('litening:')) return label('litening')
       if (id.startsWith('conformal:')) return <Trans>Conformal fuel tanks</Trans>
       if (held.length === 0) return <Trans>Empty pylon</Trans>
       return [...new Set(held)].map((store, at) => {
@@ -589,6 +593,8 @@ function Armament({
         const held = `${Math.round(fuel / MASS[units.fuel] / 10) * 10}${units.fuel}`
         return fuel ? `${t`Fuel tank`} · ${held}` : t`Fuel tank`
       }
+      case 'litening':
+        return <Trans>Litening targeting pod</Trans>
       case 'pylon':
         return <Trans>Empty pylon</Trans>
       case 'twin1':
@@ -671,8 +677,8 @@ function Armament({
             const slot = loadout[String(station)]
             const open = outcomes(station, available(), aircraft).filter((o) => permitted(put(loadout, station, o.slot, aircraft), weapons, aircraft))
             const current = outcome(station, slot, aircraft)
-            // a fight of guns alone has no use for a bomb or an empty pylon: neither is offered in one (#358)
-            const useless = (id: string) => weapons === 'guns' && ['bombs', 'other'].includes(family(id))
+            // a fight of guns alone has no use for a bomb, a targeting pod or an empty pylon: none is offered in one (#358)
+            const useless = (id: string) => weapons === 'guns' && ['bombs', 'pods', 'other'].includes(family(id))
             const usable = open.filter((o) => o.id === current || (!o.hidden && !useless(o.id)))
             // the choices by kind, in FAMILIES' order, each kind set off by a
             // rule where the station mixes kinds
@@ -1100,6 +1106,22 @@ function CreditsDialog() {
             >
               {/* jsx-text-ok: licence name */}
               SIL OFL 1.1
+            </a>
+          </p>
+          <p className='leading-relaxed'>
+            <Trans>
+              Helicopter tail rotor figures from{' '}
+              <b>heli-archive Bazzani - Sementina/Switzerland</b>, for
+              non-commercial use.
+            </Trans>{' '}
+            <a
+              className='text-primary hover:underline'
+              href='https://www.heli-archive.ch/'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {/* jsx-text-ok: brand name */}
+              heli-archive.ch
             </a>
           </p>
           <p className='leading-relaxed'>
@@ -1646,7 +1668,7 @@ function MissionPanel({
   const offered = fleet.offered().filter((a) => weapons !== 'guns' || fleet.armed(a.kind))
   const planned = fleet.planned().filter((a) => weapons !== 'guns' || a.gun)
 
-  const opponent = fleet.suited(config.opponent, weapons)
+  const opponent = fleet.rival(config.opponent, weapons)
   const free = config.task === 'free'
 
   // The player's own aircraft and its loadout on the left, the wider column;
@@ -1688,8 +1710,8 @@ function MissionPanel({
                   label={<Trans>Bandit aircraft</Trans>}
                   value={config.opponent}
                   onChange={(v) => set('opponent', v)}
-                  offered={offered}
-                  planned={planned}
+                  offered={offered.filter((a) => fleet.fights(a.kind))}
+                  planned={planned.filter((a) => a.gun)}
                 />
                 <div className='space-y-1'>
                   <Label className='text-muted-foreground text-xs font-medium'>

@@ -449,7 +449,7 @@ describe('the seat and the canopy\'s emergency controls', () => {
   const pull = (state: { armed?: boolean; waiting?: boolean; multiplayer?: boolean; dialing?: boolean }) => {
     expect(chord).not.toBe('')
     return new Function('state', `let seat_armed=state.armed??true, net_waiting=!!state.waiting, ejected=false, canopy_gone=false, eject_flag=false; const notices=[], crashes=[];
-      const ch="E", MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
+      const own_aircraft=()=>"fa18c", control=()=>"seat", ch="E", MULTIPLAYER=state.multiplayer??true, net=state.dialing?null:{ slot:0 }; const key_of=()=>"E", lost=()=>false, notice=n=>notices.push(n), translate=s=>s, audio_eject=()=>{}, crash_ownship=(...a)=>crashes.push(a);
       ${chord}
       return { canopy_gone, ejected, eject_flag, notices, crashes };`)(state)
   }
@@ -556,8 +556,8 @@ type Sample = [number, number[]] | [number, number[], true]
 interface Worked { worked: string[]; fired: number[]; levels: { at: number; fire: boolean; release: boolean; looks: Record<string, boolean> }[] }
 // The radio menu (#323) is stubbed: the radio action's press opens or shuts it, a send shuts it, and both are recorded.
 let harness: ((...args: unknown[]) => Worked) | undefined // compiled once: lifting reads the whole engine source
-function buttons(bindings: Record<string, string>, samples: Sample[], master = 'nav', changes: Record<number, string> = {}): Worked {
-  harness ??= new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'PAD_CHATTER', 'PAD_PHANTOM', 'bindings', 'samples', 'changes', 'start', `let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
+function buttons(bindings: Record<string, string>, samples: Sample[], master = 'nav', changes: Record<number, string> = {}, fights = true): Worked {
+  harness ??= new Function('pad_slot', 'PAD_HOLD', 'PAD_LEVELS', 'PAD_CHATTER', 'PAD_PHANTOM', 'bindings', 'samples', 'changes', 'start', 'fighting', `const own_fights=()=>fighting; let master=start, pad_fire=false, pad_release=false, now=0, radio_open=false; const pad_buttons={}, pad_looks={}, worked=[], fired=[], levels=[];
     const trigger_missile=()=>fired.push(now), pad_act=(action,down)=>{ worked.push(now+" "+action+" "+(down?"down":"up")); if(action==="radio"&&down) radio_open=!radio_open; };
     const radio_shown=()=>radio_open, radio_move=(step)=>worked.push(now+" move "+step), radio_send=()=>{ worked.push(now+" send"); radio_open=false; };
     ${[lift('PAD_POLL'), lift('pad_switches'), lift('pad_framed'), lift('pad_state'), lift('pad_sample'), lift('pad_frame'), lift('pad_holding'), lift('pad_layout'), lift('pad_trims'), lift('pad_slots'), lift('pad_press')].join('\n')}
@@ -567,7 +567,7 @@ function buttons(bindings: Record<string, string>, samples: Sample[], master = '
       now=at; if(changes[at]) master=changes[at]; pad_fire=false; pad_release=false; for(const k in pad_looks) pad_looks[k]=false;
       pad_frame(pad,at); pad_press(pad,bind,at); levels.push({ at, fire:pad_fire, release:pad_release, looks:{ ...pad_looks } }); }
     return { worked, fired, levels };`) as (...args: unknown[]) => Worked
-  return harness(slot, HOLD, LEVELS, CHATTER, PHANTOM, bindings, samples, changes, master)
+  return harness(slot, HOLD, LEVELS, CHATTER, PHANTOM, bindings, samples, changes, master, fights)
 }
 const VELOCITYONE = 'Turtle Beach VelocityOne Flightstick (Vendor: 10f5 Product: 7055)'
 const POLL = Number(/\bPAD_POLL=(\d+)/.exec(source)?.[1]) // ms between the engine's reads of the stick between frames
@@ -683,6 +683,14 @@ describe("the stick's buttons: a press, a click or a hold (#322), debounced (#31
     expect(buttons(stick, [[0, [15, 16]], [460, [15, 16]], [700, []]], 'gun').worked).toEqual(['460 acquire down', '460 radar.undesignate down', '700 acquire up', '700 radar.undesignate up'])
     expect(buttons(stick, [[0, [14]], [100, []]], 'gun').worked).toEqual(['100 radar.bars down', '100 radar.bars up']) // a click now, its hold the radio menu's (#323)
     expect(buttons(stick, [[0, [0, 1, 2, 3]], [100, []]]).worked).toEqual(['0 override down', '0 atc down', '0 chaff down', '0 flares down', '100 override up', '100 atc up', '100 chaff up', '100 flares up']) // labels 1-4 (#328)
+  })
+
+  it("trims nose down on the VelocityOne's 16 and nose up on its 17 while held, in an aircraft with nothing to fight with, and works no radar there", () => {
+    const stick = deviceDefaults(VELOCITYONE).buttons
+    const pressed: Sample[] = [[0, [15]], [200, []], [300, [16]], [900, [16]], [1000, []]]
+    for (const master of ['nav', 'gun']) expect(buttons(stick, pressed, master, {}, false).worked, master).toEqual(['0 trim.down down', '200 trim.down up', '300 trim.up down', '1000 trim.up up'])
+    expect(buttons(stick, pressed, 'nav').worked).toEqual(['200 look.target down', '200 look.target up', '750 radar.undesignate down', '1000 radar.undesignate up'].map((w) => w.replace('750', '900'))) // one that fights: the radar's alone
+    expect(buttons({ ...stick, 'trim.down': '12', 'trim.up': '13' }, pressed, 'nav', {}, false).worked).toContain('200 look.target down') // a button the trim is not on keeps its own
   })
 
   it("opens the radio menu on a hold of the VelocityOne's 15, moves its selection on the wheel, forward down, and sends on 15's click (#323)", () => {

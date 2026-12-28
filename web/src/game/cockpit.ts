@@ -26,6 +26,7 @@ export interface Control extends Joint {
   parent?: string
   positions?: number
   smooth?: boolean
+  endless?: boolean // a knob without stops: its drive's 0 to 1 is one turn, and goes round
   momentary?: boolean
   flown?: boolean
   rest?: number
@@ -46,6 +47,7 @@ export interface Lamp {
   colour: string
   joint: string
   round?: boolean // a round lens, size its diameter
+  outline?: number[][] // its corners across and up from its middle, metres, for one that is neither round nor a rectangle
   lit?: { drive: string; value: number }
 }
 
@@ -176,6 +178,9 @@ export function pick(
 // that the wheel turns it smoothly.
 export const CLICK = 0.2
 export const NOTCH = 0.025
+// what a detent of a knob without stops turns it, as a share of a turn
+export const DETENT = 1 / 24
+const round = (value: number, detents: number): number => (((value + detents * DETENT) % 1) + 1) % 1
 
 // step is a control's drive after a click: direction +1 to its next position
 // or -1 to the one before (press turns the buttons' up, forward, right or
@@ -186,6 +191,7 @@ export const NOTCH = 0.025
 // between its two ways) is pressed to -1 by direction -1.
 export function step(control: Control, value: number, direction: number): number {
   if (control.momentary) return direction < 0 && (control.keys?.[0]?.[0] ?? 0) < 0 ? -1 : 1
+  if (control.endless) return round(value, Math.sign(direction))
   if (control.smooth) return Math.min(1, Math.max(0, value + direction * CLICK))
   const n = control.positions || 2
   if (n === 2) return value >= 0.5 ? 0 : 1
@@ -197,10 +203,19 @@ export function step(control: Control, value: number, direction: number): number
 // one a little; anything else ignores the wheel.
 export function turn(control: Control, value: number, notches: number): number {
   if (control.motion !== 'rotate' || control.momentary) return value
+  if (control.endless) return round(value, notches)
   if (control.smooth) return Math.min(1, Math.max(0, value + notches * NOTCH))
   const n = control.positions || 2
   if (n <= 2) return value
   return Math.min(n - 1, Math.max(0, Math.round(value) + Math.round(notches)))
+}
+
+// shaft is the knob the wheel turns with the pointer on a push: the one it is
+// the middle of, where that turns without stops, else the push itself.
+export function shaft(points: Points, name: string): string {
+  const joints = points.joints
+  const near = [joints[name]?.parent ?? '', name.replace(/_push$/, ''), ...Object.keys(joints).filter((other) => joints[other].parent === name)]
+  return near.find((other) => joints[other]?.endless) ?? name
 }
 
 // sight says whether the pilot at eye sees a ring's grip: one sight line to
@@ -430,7 +445,7 @@ function lens(root: THREE.Object3D, nodes: Map<string, THREE.Object3D>, name: st
   const up = new THREE.Vector3().fromArray(lamp.up).normalize()
   const normal = new THREE.Vector3().crossVectors(right, up).normalize()
   if (normal.dot(new THREE.Vector3().fromArray(lamp.normal)) < 0) normal.negate()
-  const mesh = new THREE.Mesh(lamp.round ? new THREE.CircleGeometry(lamp.size[0] / 2, 24) : new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
+  const mesh = new THREE.Mesh(lamp.outline ? new THREE.ShapeGeometry(new THREE.Shape(lamp.outline.map(([x, y]) => new THREE.Vector2(x, y)))) : lamp.round ? new THREE.CircleGeometry(lamp.size[0] / 2, 24) : new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
   mesh.name = `lamp_${name}`
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(normal, right), normal))
   mesh.position.fromArray(lamp.at).addScaledVector(normal, LAMP_LIFT)
@@ -523,7 +538,7 @@ export function release(f: Fitted): boolean {
 // can keep the wheel's other use (a zoom) from it.
 export function wheel(f: Fitted, ring: Ring | null, notches: number): boolean {
   const c = ring ? f.points.joints[ring.name] : undefined
-  if (!c?.drive || c.flown || c.motion !== 'rotate' || c.momentary || (!c.smooth && (c.positions ?? 2) <= 2)) return false
+  if (!c?.drive || c.flown || c.motion !== 'rotate' || c.momentary || (!c.smooth && !c.endless && (c.positions ?? 2) <= 2)) return false
   f.values[c.drive] = turn(c, f.values[c.drive] ?? 0, notches * (f.sense[ring!.name] ?? 1))
   settle(f)
   return true

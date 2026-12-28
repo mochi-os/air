@@ -45,7 +45,7 @@ function flying(more: Partial<Flight> = {}): Flight {
 const SWITCHES = {
   master_arm: 1, gear_handle: 0, fuel_dump: 1, fuel_probe: 1, lights_landing: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, engine_crank: 1, sensor_radar: 2, sensor_infrared: 2, jammer_mode: 3, canopy_switch: 1, lights_mode: 1, lights_test: 1,
   lights_warning: 1, lights_instrument: 0.5, lights_flood: 0, lights_console: 0.5, lights_position: 0, symbology_brightness: 1, upfront_brightness: 1, display_left_brightness: 0.8, display_right_brightness: 0.8, upfront_volume_1: 0.5, upfront_volume_2: 0.5,
-  stick_trim_longitudinal: 0, throttle_speedbrake: 1, throttle_dispense: 1, stick_weapon: 1, seat_bucket: 0.25,
+  stick_trim_longitudinal: 0, throttle_speedbrake: 1, throttle_dispense: 1, stick_weapon: 1, seat_height: 0, seat_bucket: 0.25,
 }
 type Held = Record<keyof typeof SWITCHES, number>
 interface Desk { game: Game; held: Held; done: string[]; refuse: { now: boolean } }
@@ -236,6 +236,16 @@ describe('the switches', () => {
     expect([0, 1, 2].map((stands) => pressed(stands, 'parachute_deploy'))).toEqual([1, 0, 0]) // in, called for, gone
     expect([0, 1, 2].map((stands) => pressed(stands, 'parachute_release'))).toEqual([0, 1, 0])
   })
+  it('runs the seat up and down by its switch, which stands thrown while the motor runs', () => {
+    const at = seat(), wires = at.game.wires as Record<string, Wire>, runs: number[] = []
+    wires.seat_height = { read: () => at.held.seat_height, act: (way) => void runs.push(way) }
+    const made = station.wired(at.game, at.own, () => flying())
+    made.seat_height.act!(1)
+    made.seat_height.act!(-1)
+    expect(runs).toEqual([1, -1])
+    expect([-1, 0, 1].map((way) => { at.held.seat_height = way; return made.seat_height.read!() })).toEqual([0, 1, 2])
+    expect(made.seat_bucket.read!()).toBe(0.25)
+  })
   it('shuts an engine down and lets its bottle go with one key, and opens it again without', () => {
     const at = seat()
     at.press('fire_left', 'fire_left')
@@ -279,6 +289,17 @@ describe.skipIf(!there)('with its points file', () => {
       const keys = points.joints[name].keys!, value = wire.read()
       expect(value >= keys[0][0] && value <= keys[keys.length - 1][0], `${name} reads ${value}`).toBe(true)
     }
+  })
+  it("stands the seat on rails the engine lifts the eye by, with all that rides it", () => {
+    const { seat_bucket: bucket, seat_height: lever } = points.joints as unknown as Record<string, { motion: string; axis: number[]; drive: string; flown?: boolean; keys: number[][]; positions?: number; springs?: number[] }>
+    expect(bucket).toMatchObject({ motion: 'slide', drive: 'cockpit.seat_bucket', flown: true }) // what engine.ts reads in seat_rise
+    expect(bucket.axis[1]).toBeGreaterThan(0.9)
+    const low = bucket.keys[0], high = bucket.keys[bucket.keys.length - 1]
+    expect([low[0], high[0]]).toEqual([-1, 1])
+    expect(high[1]).toBeGreaterThan(0.03)
+    expect(low[1]).toBeCloseTo(-high[1], 6)
+    expect([lever.positions, lever.springs, lever.flown]).toEqual([3, [0, 2], undefined])
+    expect(Object.entries(points.joints).filter(([, one]) => (one as { parent?: string }).parent === 'seat_bucket').map(([name]) => name).sort()).toEqual(['eject', 'harness_lock', 'seat_height'])
   })
   it('lights the lamps the file names', () => {
     const { made, f } = begin()

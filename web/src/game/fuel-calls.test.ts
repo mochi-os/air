@@ -18,7 +18,7 @@ const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url
 const block = /\n\t\{ const read=fuel_read, beforeInternal=[\s\S]*?notice\(translate\("FUEL LO"\)\); \} \}/.exec(source)?.[0] ?? ''
 // FUEL LO's condition, either feed tank down to 800 lb in the tanks' apportionment (NATOPS 2.2.8), with what it reads.
 const feeds = [/\nconst FUEL_TANKS=[^\n]*\n/, /\nfunction fuel_tanks\(internal,external,aboard,held=null\)\{[\s\S]*?\n(?=\S)/, /\nconst FEED_LOW=[^\n]*\n/, /\nfunction feed_low\(kg\)\{[^\n]*\n/]
-  .map((pattern) => pattern.exec(source)?.[0] ?? '').join('') + 'const THREE={ MathUtils:{ clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)) } }, wing_held=null;'
+  .map((pattern) => pattern.exec(source)?.[0] ?? '').join('') + 'const THREE={ MathUtils:{ clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)) } }, wing_held=null;const pit_module=globalThis.fitting??null;'
 
 // Feeds the core's tank readings [internal, external] in kg frame by frame and
 // returns the calls made; reset() starts a fresh mission on the same jet.
@@ -31,6 +31,31 @@ function tank() {
   const reset = Symbol('reset')
   return { reset, feed: (...readings: (number[] | symbol)[]) => (run(readings, reset) as (string[] | null)[]).filter((c) => c !== null).flat() }
 }
+
+// What each aircraft starts on, and which has the F/A-18C's warnings at all.
+describe("an aircraft's own tank", () => {
+  const line = (name: RegExp) => name.exec(source)?.[0] ?? ''
+  const least = line(/\nfunction fuel_least\(\)\{[^\n]*\n/), spawn = line(/\nconst FUEL=[^\n]*\n/), warned = line(/\nfunction own_warned\(\)\{[^\n]*\n/)
+  it('bounds the fuel a flight starts on, and is filled again only from nearly empty', () => {
+    const start = (whole: number, pounds?: number) =>
+      new Function('whole', 'cfg', `const airframe=()=>({ fuel:whole }), own_aircraft=()=>'', THREE={ MathUtils:{ clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)) } }; ${least}${spawn} return [FUEL(), fuel_least()];`)(whole, { fuel: pounds }) as number[]
+    expect(start(4900, 9000)[0]).toBeCloseTo(4082.4, 1)
+    expect(start(4900, 10800)[0]).toBeCloseTo(4898.8, 1)
+    expect(start(4900, 100)).toEqual([500, 500])
+    expect(start(8165)[0]).toBe(8165)
+    const [half, low] = start(250.4, 280)
+    expect(half).toBeCloseTo(127, 1)
+    expect(low).toBeCloseTo(31.3, 1)
+    expect(start(250.4, 10800)[0]).toBe(250.4)
+  })
+
+  it("leaves the F/A-18C's warnings out of one that gives its own", () => {
+    const fit = (module: unknown) => new Function('pit_module', `let BINGO=1, heard=null; const fuel_state={ bingo:3000 }, audio_fitted=(on)=>{ heard=on; }; ${warned} own_warned(); return [heard, Math.round(BINGO)];`)(module)
+    expect(fit(null)).toEqual([true, 1361])
+    expect(fit({ sounds: {} })).toEqual([true, 1361])
+    expect(fit({ warnings: { fuel: 38 } })).toEqual([false, 0])
+  })
+})
 
 describe('the fuel calls', () => {
   it('say nothing while a joined match runs on the unread tank, then reads the real load', () => {
@@ -45,6 +70,16 @@ describe('the fuel calls', () => {
     const { feed } = tank()
     expect(feed([2450, 0], [1300, 0], [900, 0], [700, 0])).toEqual(['BINGO FUEL', 'FUEL LO'])
     expect(tank().feed([1300, 0], [900, 0])).toEqual(['FUEL LO']) // 900 kg is 1,984 lb: the right feed tank is down to 800 lb
+  })
+
+  it('follow the tanks of an aircraft that gives its own warnings, with no BINGO (station.ts)', () => {
+    const held = globalThis as { fitting?: unknown }
+    held.fitting = { warnings: { fuel: 38 } }
+    try {
+      expect(tank().feed([250, 0], [100, 0], [39, 0], [37, 0], [10, 0])).toEqual(['FUEL LO'])
+    } finally {
+      delete held.fitting
+    }
   })
 
   it('judge BINGO FUEL and FUEL LO on the internal tanks alone (NATOPS 2.2.10.4)', () => {

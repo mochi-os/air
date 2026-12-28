@@ -422,6 +422,14 @@ describe('the STORES page in A/G', () => {
     expect(at(page({ surface: false }), 112, 352)).toEqual(['82LD']) // the A/A format names the bomb at its station too
     expect(page({ surface: false, presses: [6] }).state.selected).toBe('') // and has no options
   })
+  it('writes FLIR at the station of the targeting pod in either format, and PYL at a bare pylon there', () => {
+    for (const surface of [false, true])
+      for (const [fixture, stores, word] of [['litening', [], 'FLIR'], ['pylon', [''], 'PYL']] as const) {
+        const d = page({ surface, loadout: { 2: { fixture: 'pylon', stores: ['blu111'] }, 5: { fixture, stores } } })
+        expect(d.text.filter((t) => t[1] === 256 && ['FLIR', 'PYL'].includes(t[0])).map((t) => t[0]), `${surface} ${fixture}`).toEqual([word])
+        expect(has(d, 'FLIR')).toBe(word === 'FLIR')
+      }
+  })
   it('selects the weapon: boxed, RDY below it, its program options and data, SEL at the station releasing next and RDY at the rest', () => {
     const d = page({ presses: [6] })
     expect(d.pressed).toEqual([true])

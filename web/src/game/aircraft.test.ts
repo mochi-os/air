@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { develop } from '../lib/developer'
-import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, identify, offered, planned, recorded, spoken, suited, symbol, title, type Aircraft } from './aircraft'
+import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, fights, identify, offered, planned, recorded, rival, spoken, suited, symbol, title, type Aircraft } from './aircraft'
 
 // second is a catalogue with an aircraft players do not have yet.
 const second: Aircraft[] = [...CATALOGUE.filter((a) => a.kind === STANDARD), { kind: 'second', name: 'Second', recorded: 'SECOND', released: false, symbol: '2' }]
@@ -26,12 +26,12 @@ describe('the aircraft', () => {
 
   it('lists the ones still being made with Development features alone, each until it is in the catalogue (#369)', () => {
     expect(planned(false)).toEqual([])
-    const listed = planned(true).map((a) => a.kind)
+    const few = CATALOGUE.filter((a) => a.kind === STANDARD), listed = planned(true, few).map((a) => a.kind)
     expect(listed.length).toBeGreaterThan(0)
-    expect(listed.filter((kind) => CATALOGUE.some((a) => a.kind === kind))).toEqual([])
+    expect(planned(true).filter((p) => CATALOGUE.some((a) => a.kind === p.kind))).toEqual([])
     const [first, ...rest] = listed
-    expect(planned(true, [...CATALOGUE, { ...second[1], kind: first }]).map((a) => a.kind)).toEqual(rest)
-    expect(choose(first, true)).toBe(STANDARD) // and none can be flown before then
+    expect(planned(true, [...few, { ...second[1], kind: first }]).map((a) => a.kind)).toEqual(rest)
+    expect(choose(first, true, few)).toBe(STANDARD) // and none can be flown before then
   })
 
   it('flies a saved choice only where the page is offered it', () => {
@@ -59,10 +59,20 @@ describe('the aircraft', () => {
 
   it('flies the standard aircraft for one with no gun in a joust of guns alone (#358)', () => {
     const gunless = CATALOGUE.filter((a) => !armed(a.kind)).map((a) => a.kind)
-    expect(gunless).toEqual(['j20', 'j35'])
+    expect(gunless).toEqual(['j20', 'j35', 'sr22', 'sr22t', 'h125'])
     for (const kind of gunless) expect(['guns', 'fox2', 'open'].map((weapons) => suited(kind, weapons, true)), kind).toEqual([STANDARD, kind, kind])
     expect(suited('f22', 'guns', true)).toBe('f22')
     expect([suited('f22', 'open', false), suited(undefined, 'guns', false)]).toEqual([choose('f22', false), STANDARD]) // and only what the page is offered
+  })
+
+  it('never flies the bandit in an aircraft with nothing to fight with', () => {
+    const unarmed = CATALOGUE.filter((a) => !fights(a.kind)).map((a) => a.kind)
+    expect(unarmed).toEqual(['sr22', 'sr22t', 'h125']) // the H125's one station holds its sling hook
+    for (const kind of unarmed) {
+      expect(['guns', 'fox2', 'open'].map((weapons) => rival(kind, weapons, true)), kind).toEqual([STANDARD, STANDARD, STANDARD])
+      expect(suited(kind, 'fox2', true)).toBe(kind) // the player may
+    }
+    expect([rival('f22', 'guns', true), rival('j35', 'guns', true), rival('j35', 'fox2', true)]).toEqual(['f22', STANDARD, 'j35'])
   })
 
   it('asks a match for the one chosen where it is allowed, else for its first', () => {

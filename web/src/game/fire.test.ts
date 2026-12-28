@@ -47,43 +47,6 @@ describe('the pictures of the bursts', () => {
   })
 })
 
-describe('the cloud a motor leaves as it lights', () => {
-  const lit = (size?: number) => {
-    const fires = fresh()
-    fires.lights(0, 0, 0, { x: 200, y: 0, z: 0 }, still, size)
-    const puffs = (after: number) => (run(fires, after), drawn(fires))
-    return { early: puffs(0.05), late: puffs(0.6) }
-  }
-  const reach = (puffs: number[][]) => puffs.map(([x, , , wide]) => [x - wide / 2, x + wide / 2]).sort((a, b) => a[0] - b[0])
-  it('is a few thin metres drawn out along its way, whole, never a ball that would hide the jet', () => {
-    const { early, late } = lit()
-    const along = reach(early)
-    expect(Math.max(...along.map((s) => s[1])) - along[0][0]).toBeGreaterThan(6)
-    along.reduce((end, [from, to]) => (expect(from).toBeLessThan(end), Math.max(end, to)), along[0][1])
-    for (const [, , , wide, , , , hides] of late) {
-      expect(wide).toBeLessThan(6)
-      expect(hides).toBeLessThan(0.5)
-    }
-  })
-  it('is as much smaller for a smaller motor', () => {
-    const wide = (size?: number) => Math.max(...lit(size).late.map((p) => p[3]))
-    expect(wide(0.3)).toBeLessThan(0.5 * wide())
-  })
-})
-
-describe('the smoke of a fire on a jet', () => {
-  it('is thin when the fire is small, and hides what is behind it when it is great', () => {
-    const solid = (smokes: number) => {
-      const fires = fresh()
-      fires.trail(0, 500, 0, { x: 200, y: 0, z: 0 }, 2, 0.5, still, 0, 0, undefined, undefined, smokes)
-      run(fires, 0.3)
-      return Math.max(...drawn(fires).map((p) => p[7]))
-    }
-    expect(solid(1)).toBeGreaterThan(0.4)
-    expect(solid(0.2)).toBeCloseTo(0.2 * solid(1), 5)
-  })
-})
-
 describe('what draws them', () => {
   // WebGL2 promises sixteen vertex attributes, and Chrome counts the three that three.js declares though they go
   // unused: with one more, nothing at all is drawn on some cards.
@@ -263,7 +226,7 @@ describe('what burns', () => {
     }
     expect(fades((fires) => { fires.chaff(0, 500, 0, still, 3); run(fires, 1) })).toEqual([1])
     expect(fades((fires) => fires.once(0, 0, 0, { wide: 1, least: 0.001, strong: 2, tint: [1, 1, 1] }))).toEqual([0])
-    expect(new Billows(1).mesh.material.vertexShader).toContain('float own=place.w/wide; vTint.a=tint.a*(lamp.y>0.5?own*own:1.0);')
+    expect(new Billows(1).mesh.material.vertexShader).toContain('vTint.a=tint.a*(lamp.y>0.5?place.w/wide:1.0);')
   })
 
   it("goes with the game's frame when that is moved", () => {

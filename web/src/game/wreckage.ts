@@ -54,7 +54,7 @@ const FALLS: Record<Role, Fall> = {
   whole: { speed: 140, edge: 0.6, turn: 0.7, burns: 1, fire: 3 },
 }
 const FLAT: Partial<Record<Role, THREE.Vector3>> = { wing: new THREE.Vector3(0, 1, 0), tip: new THREE.Vector3(0, 1, 0), fin: new THREE.Vector3(0, 0, 1) }
-const LONG = new THREE.Vector3(1, 0, 0)
+const LONG = new THREE.Vector3(1, 0, 0), UP = new THREE.Vector3(0, 1, 0)
 const GRAVITY = 9.81
 const THIN = 8800 // m over which the air thins by e
 const CUTS = 6 // planes a piece may break along
@@ -287,6 +287,16 @@ export interface Pose {
   velocity: Way
 }
 
+// measured is the room a thing takes up as it is drawn now, its shapes that move,
+// such as a hose, measured afresh.
+export function measured(thing: THREE.Object3D): THREE.Box3 {
+  thing.traverse((o) => {
+    const { geometry } = o as THREE.Mesh
+    if ((geometry?.attributes.position as THREE.BufferAttribute | undefined)?.usage === THREE.DynamicDrawUsage) geometry.boundingBox = null
+  })
+  return new THREE.Box3().setFromObject(thing)
+}
+
 export class Wreckage {
   readonly pieces: Piece[] = []
   readonly shards: Shard[] = []
@@ -349,17 +359,29 @@ export class Wreckage {
   }
 
   // parts lets go of pieces that are drawn already, each where it stands: those
-  // an aircraft's own full model comes apart into.
-  parts(list: { role: Role; node: THREE.Object3D; reach: number }[], pose: Pose, force = 20): void {
-    for (const { role, node, reach } of list) {
+  // an aircraft's own full model comes apart into. Each goes without the others
+  // that hang on it, and turns over about its own middle.
+  parts(list: { role: Role; node: THREE.Object3D }[], pose: Pose, force = 20): void {
+    const apart = new Set(list.map(({ node }) => node))
+    const strip = (from: THREE.Object3D, to: THREE.Object3D): void => {
+      const own = [...to.children]
+      from.children.forEach((child, k) => { if (!child.visible || apart.has(child)) to.remove(own[k]); else strip(child, own[k]) })
+    }
+    for (const { role, node } of list) {
       node.updateWorldMatrix(true, false)
-      const at = _v.setFromMatrixPosition(node.matrixWorld).sub(pose.position).applyQuaternion(_q.copy(pose.quaternion).invert()).clone(), copy = node.clone(true)
-      copy.visible = true
+      const copy = node.clone(true)
+      strip(node, copy)
+      copy.visible = copy.matrixAutoUpdate = true
       copy.traverse((o) => o.layers.enable(0))
       node.matrixWorld.decompose(copy.position, copy.quaternion, copy.scale)
-      copy.position.set(0, 0, 0)
+      copy.position.sub(pose.position).applyQuaternion(_q.copy(pose.quaternion).invert())
       copy.quaternion.premultiply(_q)
-      this.throw(role, copy, at, reach, pose, new THREE.Vector3(), force, 1.6, false, null, null)
+      const box = measured(copy)
+      if (box.isEmpty()) continue
+      const at = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3())
+      copy.position.sub(at)
+      const piece = this.throw(role, copy, at, size.length() / 2, pose, new THREE.Vector3(), force, 1.6, false, null, null)
+      if (piece && !FLAT[role]) piece.sits = Math.min(size.x, size.y, size.z) / 2
     }
     this.scatter(pose.position, pose.velocity, 110, 1, 40, null, false)
   }
@@ -438,7 +460,7 @@ export class Wreckage {
         const lit = p.burn > 0, thin = !!this.thread && (!lit || p.fall.fire < 0.7)
         if (lit) p.burn -= dt; else p.smoke -= dt
         if (thin) this.thread!(p, at)
-        if (lit || !thin) p.owing = this.fires.trail(at.x, at.y, at.z, { x: p.vx, y: p.vy, z: p.vz }, p.fall.fire * (lit ? 0.6 + 0.4 * Math.min(1, p.burn / 6) : 0.55), dt, air, p.owing, lit ? Math.min(1, p.burn / 2) : 0, lit ? undefined : HAZE, GRAVITY * Math.hypot(p.vx - air.x, p.vy - air.y, p.vz - air.z) / (p.fall.speed * p.fall.speed), thin ? 0 : 1)
+        if (lit || !thin) p.owing = this.fires.trail(at.x, at.y, at.z, { x: p.vx, y: p.vy, z: p.vz }, p.fall.fire * (lit ? 0.6 + 0.4 * Math.min(1, p.burn / 6) : 0.55), dt, air, p.owing, lit ? Math.min(1, p.burn / 2) : 0, lit ? undefined : HAZE, GRAVITY * Math.hypot(p.vx - air.x, p.vy - air.y, p.vz - air.z) / (p.fall.speed * p.fall.speed), !thin)
       }
       const below = under(at.x, at.z)
       if (at.y - p.sits > below.level) continue
@@ -478,7 +500,7 @@ export class Wreckage {
 
   // lay leaves a piece where it came down, a flat one on its side.
   private lay(p: Piece, level: number): void {
-    const flat = FLAT[p.role], up = _n.copy(flat ?? LONG).applyQuaternion(p.root.quaternion)
+    const flat = FLAT[p.role] ?? (p.role === 'whole' ? UP : undefined), up = _n.copy(flat ?? LONG).applyQuaternion(p.root.quaternion) // a whole body has its wings to lie on
     if (flat) { if (up.y < 0) up.negate(); p.root.quaternion.premultiply(_q.setFromUnitVectors(up, _v.set(up.x * 0.12, 1, up.z * 0.12).normalize())) }
     else p.root.quaternion.premultiply(_q.setFromUnitVectors(up, _v.set(up.x, up.y * 0.12, up.z).normalize()))
     p.root.position.y = level + p.sits * 0.6

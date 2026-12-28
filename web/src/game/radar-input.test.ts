@@ -2112,7 +2112,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'round_launch',
       'radar_fixes',
       `let sim_time=${clock}, radar_stamp=10;
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }), search_target=()=>null; // the nose east, toward him
        ${lift('filed')}
        const stores_laden=()=>0;
@@ -2140,7 +2140,7 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
       'missiles',
       'RADAR',
       `let sim_time=10, radar_stamp=10;
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' }), round_launch=()=>{}, radar_fixes=()=>null;
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:280, y:0, z:0 } }), store_position=()=>null, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' }), round_launch=()=>{}, radar_fixes=()=>null;
        const radar_own=()=>({ x:0, y:3000, z:0, heading:Math.PI/2 }), search_target=()=>null;
        ${lift('filed')}
        const stores_laden=()=>0;

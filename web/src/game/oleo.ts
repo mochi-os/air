@@ -73,6 +73,24 @@ function ease(current: number, target: number, dt: number, rate: number): number
 export const REACH = 0.25
 export const PACE = 3
 
+// Rise is how high, in metres, a wheel stands over where it hangs with its leg
+// driven this far.
+export type Rise = { drive: number; height: number }
+
+// stroke returns the drive that stands a wheel at a height over where it hangs,
+// read off its leg's own curve, lowest first. The offset oleo returns is the
+// wheel's own: read at one rate for the whole travel, a trailing arm moves its
+// wheel twice as far as asked near level, and the loop hunts about the surface.
+export function stroke(rises: Rise[], height: number): number {
+  const last = rises.length - 1
+  if (last < 1 || !(height > 0)) return 0
+  if (height >= rises[last].height) return rises[last].drive
+  const next = rises.findIndex((r) => r.height >= height)
+  const from = rises[next - 1]
+  const to = rises[next]
+  return from.drive + ((to.drive - from.drive) * (height - from.height)) / (to.height - from.height)
+}
+
 // oleo returns the next vertical offset, in metres, for one drawn wheel.
 //
 // `bottom` is the tyre's lowest point in world y WITH the current offset

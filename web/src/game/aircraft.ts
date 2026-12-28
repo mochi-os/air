@@ -40,6 +40,9 @@ export const CATALOGUE: readonly Aircraft[] = [
   { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
   { kind: 'typhoon', name: 'Typhoon FGR4', recorded: 'Typhoon', released: airframe('typhoon').released, symbol: 'EF' },
   { kind: 'a10c', name: 'A-10C Thunderbolt II', recorded: 'A-10C', released: airframe('a10c').released, symbol: 'A10' },
+  { kind: 'sr22', name: 'SR22', recorded: 'SR22', released: airframe('sr22').released, symbol: 'U' }, // no radar: a warning receiver never hears one
+  { kind: 'sr22t', name: 'SR22T', recorded: 'SR22T', released: airframe('sr22t').released, symbol: 'U' },
+  { kind: 'h125', name: 'H125', recorded: 'H125', released: airframe('h125').released, symbol: 'U' }, // no radar either
 ]
 
 // developer reports whether this page may fly the aircraft not yet released:
@@ -102,6 +105,22 @@ export function armed(kind: string): boolean {
 export function suited(kind: unknown, weapons: string, open: boolean = developer(), catalogue = CATALOGUE): string {
   const chosen = choose(kind, open, catalogue)
   return weapons === 'guns' && !armed(chosen) ? STANDARD : chosen
+}
+
+// fights reports whether an aircraft has anything to fight another with, a gun
+// or a station that fires a missile, as the server reads it (aircraft.go
+// Fights). One with neither is flown by players alone, never by the bandit or a
+// match's bots.
+export function fights(kind: string): boolean {
+  const { gun, stores } = airframe(kind)
+  return gun !== null || stores.heaters.length + stores.radars.length > 0
+}
+
+// rival is the aircraft single player's bandit flies for the one asked for: as
+// the player's (suited), or the standard one for one that cannot fight.
+export function rival(kind: unknown, weapons: string, open: boolean = developer(), catalogue = CATALOGUE): string {
+  const flown = suited(kind, weapons, open, catalogue)
+  return fights(flown) ? flown : STANDARD
 }
 
 // ruled is the weapons class a match's parameters set, as the server's Create

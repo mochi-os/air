@@ -97,6 +97,8 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'AIRCRAFT NOT ALLOWED': msg`Aircraft not allowed in this match`,
   FLAMEOUT: msg`FLAMEOUT`,
   'FUEL FIRE': msg`FUEL FIRE`,
+  'ENG FIRE': msg`ENG FIRE`,
+  ENG: msg`ENG`,
   'L ENG FIRE': msg`L ENG FIRE`,
   'R ENG FIRE': msg`R ENG FIRE`,
   'L ENG': msg`L ENG`,
@@ -189,6 +191,13 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   'MUTUAL KILL': msg`Mutual kill`,
   KILL: msg`Kill`,
   EJECTED: msg`Ejected`,
+  // An aircraft's own parachute, which lets the whole aircraft down with its
+  // pilot aboard: the notice as it is pulled, the refusal while the handle's
+  // safety pin is in, and how the flight ended
+  'PARACHUTE OUT': msg`Parachute`,
+  'PARACHUTE PINNED': msg`Parachute safety pin in`,
+  'DOWN BY PARACHUTE': msg`Down by parachute`,
+  '{victim} came down by parachute': msg({ message: '{victim} came down by parachute' }),
   'JETTISON: GEAR': msg`Jettison: gear`,
   'NO TANKS': msg`No tanks`,
   'EMERG JETT': msg`Emergency jettison`,
@@ -791,6 +800,8 @@ export function GameCanvas({
                     <Trans>Pilot killed</Trans>
                   ) : over.fate === 'eject' ? (
                     <Trans>Ejected</Trans>
+                  ) : over.fate === 'parachute' ? (
+                    <Trans>Down by parachute</Trans>
                   ) : over.fate === 'fire' ? (
                     <Trans>Destroyed by fire</Trans>
                   ) : over.fate === 'sea' ? (

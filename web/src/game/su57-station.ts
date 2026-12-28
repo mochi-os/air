@@ -234,7 +234,8 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   w.throttle_paddle_1 = { read: () => ((theirs.throttle_speedbrake?.read?.() ?? 1) !== 1 ? 1 : 0) }
   w.throttle_button_1 = { read: () => ((theirs.throttle_dispense?.read?.() ?? 1) !== 1 ? 1 : 0) }
   push('autopilot_off', () => game.hold(''))
-  w.seat_height = { read: () => other('seat_bucket'), act: (way) => theirs.seat_height?.act?.(way) }
+  w.seat_height = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, still, up: thrown while the motor runs
+  w.seat_bucket = { read: () => other('seat_bucket') } // the seat on its rails, where the motor has it
 
   // the pillars: the gear, the lamps, the dump and the probe
   turned('gear', 'gear_handle', [1, 0]) // down, up

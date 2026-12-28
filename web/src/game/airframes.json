@@ -120,6 +120,14 @@
 									}
 								],
 								"ground": true
+							},
+							{
+								"name": "litening",
+								"hardware": [
+									"litening2"
+								],
+								"ground": true,
+								"sole": true
 							}
 						]
 					},
@@ -1025,6 +1033,14 @@
 									}
 								],
 								"ground": true
+							},
+							{
+								"name": "litening",
+								"hardware": [
+									"litening10"
+								],
+								"ground": true,
+								"sole": true
 							}
 						]
 					},
@@ -3880,6 +3896,27 @@
 								],
 								"ground": true,
 								"leaves": "pylon"
+							},
+							{
+								"name": "bru55",
+								"hardware": [
+									"pylon2",
+									"bru552"
+								],
+								"places": [
+									{
+										"gbu38": [
+											"gbu382c"
+										]
+									},
+									{
+										"gbu38": [
+											"gbu382d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -4016,6 +4053,27 @@
 								],
 								"ground": true,
 								"leaves": "pylon"
+							},
+							{
+								"name": "bru55",
+								"hardware": [
+									"pylon3",
+									"bru553"
+								],
+								"places": [
+									{
+										"gbu38": [
+											"gbu383c"
+										]
+									},
+									{
+										"gbu38": [
+											"gbu383d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -4037,6 +4095,15 @@
 									}
 								],
 								"ejector": true
+							},
+							{
+								"name": "litening",
+								"hardware": [
+									"adapter4",
+									"litening4"
+								],
+								"ground": true,
+								"sole": true
 							}
 						]
 					},
@@ -4057,6 +4124,16 @@
 										]
 									}
 								]
+							},
+							{
+								"name": "litening",
+								"hardware": [
+									"centreline5",
+									"litening5"
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"sole": true
 							}
 						]
 					},
@@ -4214,6 +4291,27 @@
 								],
 								"ground": true,
 								"leaves": "pylon"
+							},
+							{
+								"name": "bru55",
+								"hardware": [
+									"pylon7",
+									"bru557"
+								],
+								"places": [
+									{
+										"gbu38": [
+											"gbu387c"
+										]
+									},
+									{
+										"gbu38": [
+											"gbu387d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -4352,6 +4450,27 @@
 										],
 										"lau61": [
 											"lau618d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
+							},
+							{
+								"name": "bru55",
+								"hardware": [
+									"pylon8",
+									"bru558"
+								],
+								"places": [
+									{
+										"gbu38": [
+											"gbu388c"
+										]
+									},
+									{
+										"gbu38": [
+											"gbu388d"
 										]
 									}
 								],
@@ -4543,6 +4662,65 @@
 			},
 			"echoes": {}
 		},
+		"h125": {
+			"released": false,
+			"fuel": 425,
+			"units": {
+				"fuel": "kg",
+				"weight": "kg",
+				"distance": "nm"
+			},
+			"gun": null,
+			"cartridges": 0,
+			"start": {
+				"altitude": 600,
+				"speed": 60
+			},
+			"carrier": false,
+			"hook": false,
+			"refuel": "",
+			"seat": false,
+			"engines": 1,
+			"dry": true,
+			"stores": {
+				"stations": [
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "sling",
+								"hardware": [
+									"sling1"
+								]
+							}
+						],
+						"fixed": true
+					}
+				],
+				"heaters": [],
+				"radars": [],
+				"fits": {},
+				"standard": {}
+			},
+			"breaks": {},
+			"radar": {
+				"range": 0,
+				"gimbal": 0,
+				"tilt": 0,
+				"beam": 0,
+				"sweep": 0
+			},
+			"infrared": [],
+			"signature": {
+				"beam": 1.0809601238456275,
+				"nose": 0.25991719550771475,
+				"tail": 0.20472927123294937,
+				"still": 0.8926110105084695
+			},
+			"echoes": {}
+		},
 		"j15t": {
 			"released": false,
 			"fuel": 9500,
@@ -4577,6 +4755,7 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.48,
+			"load": true,
 			"stores": {
 				"stations": [
 					{
@@ -5115,7 +5294,7 @@
 			"carrier": false,
 			"hook": false,
 			"approach": {
-				"alpha": 9.5,
+				"alpha": 9,
 				"flap": 13.5
 			},
 			"refuel": "probe",
@@ -5592,6 +5771,7 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.605,
+			"load": true,
 			"bays": [
 				{
 					"name": "left",
@@ -6650,6 +6830,7 @@
 				"cut": 8,
 				"drop": 1
 			},
+			"elevator": true,
 			"stores": {
 				"stations": [],
 				"heaters": [],
@@ -6723,6 +6904,7 @@
 				"cut": 8,
 				"drop": 1
 			},
+			"elevator": true,
 			"stores": {
 				"stations": [],
 				"heaters": [],
@@ -6787,6 +6969,7 @@
 			"seat": true,
 			"boost": 0.61,
 			"rollout": true,
+			"tail": 16,
 			"bays": [
 				{
 					"name": "main.forward",

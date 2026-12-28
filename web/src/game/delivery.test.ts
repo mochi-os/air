@@ -190,6 +190,12 @@ describe('the release order from twin racks', () => {
     expect(delivery.next(state, PAIRS)).toEqual({ station: 2, name: 'blu1112c' })
     expect(delivery.next(delivery.fresh(), PAIRS)).toBeNull()
   })
+  it('takes GBU-38s from BRU-55s in the same order', () => {
+    const smart = normalize({ 2: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }, 3: { fixture: 'pylon', stores: ['gbu38'] }, 8: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] } })
+    expect(delivery.order(smart, 'gbu38').map((e) => e.name)).toEqual(['gbu382c', 'gbu388c', 'gbu382d', 'gbu388d', 'gbu383'])
+    expect([delivery.stations(smart, 'gbu38'), delivery.count(smart, 'gbu38')]).toEqual([[2, 8, 3], 5])
+    expect(delivery.order(emptied(smart, 2, 'gbu382c'), 'gbu38')[0].name).toBe('gbu388c')
+  })
   it('lets a station go once in a salvo', () => {
     expect(delivery.salvo(paired(), PAIRS, 5)).toEqual([2, 8, 3])
   })

@@ -22,7 +22,7 @@ export interface StickBindings {
 // button then waits, working its click on a release inside HOLD and its hold
 // the moment HOLD passes (engine.ts pad_press). A level (LEVELS) reads its
 // button as it stands, so it takes no hold, and a button a hold is bound to
-// carries none.
+// carries none but the hold's partner (PARTNERS).
 export const HOLD = 450 // ms
 // The VelocityOne's thumbwheel click chatters for 10 ms on the press and sends
 // a phantom press of 4-22 ms from 2 ms after the release (#318): a release
@@ -120,21 +120,28 @@ export function detector(
 
 // PARTNERS pairs the controls a default puts on one stick button on purpose:
 // the trigger brakes the wheels on the ground, and the thumbwheel works the
-// antenna under an air-to-air master and pitch trim otherwise (engine.ts
-// pad_press). A binding leaves its partner on the button they share.
+// antenna under an air-to-air master and pitch trim otherwise, and the two
+// thumb buttons work the radar, or pitch trim in an aircraft with nothing to
+// fight with (engine.ts pad_press). A binding leaves its partner on the button
+// they share.
 export const PARTNERS: readonly (readonly [string, string])[] = [
   ['fire', 'brake.wheel'],
   ['trim.up', 'antenna.up'],
   ['trim.up', 'antenna.down'],
   ['trim.down', 'antenna.up'],
   ['trim.down', 'antenna.down'],
+  ['trim.down', 'look.target'],
+  ['trim.down', 'acquire'],
+  ['trim.up', 'radar.mode'],
+  ['trim.up', 'radar.undesignate'],
 ]
 
 // assign binds a button to an action in a stick's button map, taking that
 // button from every other action holding it but the action's partner. A
 // button's click and its hold are two bindings. A hold takes its button from
 // the levels on it, and a level takes a button from the holds on it; a level
-// given a hold takes the button's press.
+// given a hold takes the button's press. Partners share a button's press and
+// its hold alike.
 export function assign(
   buttons: Record<string, string>,
   action: string,
@@ -160,6 +167,7 @@ export function assign(
       .filter((part) => {
         const { index, hold } = slot(part)
         if (!partner && parts.includes(part.trim())) return false
+        if (partner) return true
         if (LEVELS.has(other) && held.has(index)) return false
         return !(hold && read.has(index))
       })
@@ -235,8 +243,10 @@ export const PROFILES: StickProfile[] = [
     // (#318) and its hold opens the radio menu, where the wheel's roll moves
     // the selection and a click sends (#323). The wheel's roll trims in NAV
     // and steps the antenna under an air-to-air master, forward down for both
-    // (PARTNERS). The view cycle keeps no stick binding and stays on the
-    // keyboard.
+    // (PARTNERS). 16 and 17 trim an aircraft with nothing to fight with, held,
+    // nose down and nose up: a notch of the wheel is over before a light
+    // aircraft's trim motor has moved (the user, 2026-12-27). The view cycle
+    // keeps no stick binding and stays on the keyboard.
     buttons: {
       fire: '17',
       'brake.wheel': '17',
@@ -255,8 +265,8 @@ export const PROFILES: StickProfile[] = [
       'flaps.extend': '4',
       'flaps.retract': '5',
       'view.reset': '18',
-      'trim.down': '12',
-      'trim.up': '13',
+      'trim.down': '12,15',
+      'trim.up': '13,16',
       'antenna.down': '12',
       'antenna.up': '13',
       // The base's front-centre diamond: displayed 20-23 in the Joystick tab,

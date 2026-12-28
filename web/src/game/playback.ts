@@ -48,6 +48,7 @@ export interface Pose {
   vz: number
   properties: Record<string, string>
   over: boolean // the last sample of one of its lives: the recording's next is without it
+  since: number // s since that sample, 0 while there is a next: how long ago it was last seen
   final: boolean // the object's last sample: it is gone after this one
 }
 
@@ -347,6 +348,8 @@ const CONTINUOUS = [
   'Surfaces',
   'Hoses',
   'Boom',
+  'Parachute',
+  'Propeller',
 ]
 
 // blend is a frame's properties with its continuous channels carried the
@@ -415,6 +418,7 @@ export function scene(p: Playback, time: number): Pose[] {
       vz: va[2] + (vb[2] - va[2]) * f,
       properties,
       over: !next,
+      since: next ? 0 : Math.max(0, time - a.time),
       final: !next && i === track.frames.length - 1,
     })
   }

@@ -412,8 +412,10 @@ export function lined(m: THREE.MeshStandardMaterial): boolean {
 }
 
 // The glass finishes (claude/plans/air-fa18c.md, decision 8 Glass): the
-// canopy's clear acrylic (glass) and the windscreen's gold (windscreen).
-export const GLASS = new Set(['glass', 'windscreen'])
+// canopy's clear acrylic (glass) and the windscreen's gold (windscreen); and a
+// targeting pod's windows, the laser's (glass) and the infrared camera's
+// (infrared), each with a tint and a coat of its own.
+export const GLASS = new Set(['glass', 'windscreen', 'infrared'])
 
 // The glass over the cockpit's displays and instruments. The engine draws each
 // display's picture and each dial unlit on a face of its own; cover lays the

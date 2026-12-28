@@ -64,6 +64,7 @@ export interface Recorded {
   kind: string // TacView type tag, e.g. Air+FixedWing
   mode?: string // bot doctrine state — developer builds only
   skill?: string // a bot's tier (novice / intermediate / expert / superhuman) — shipped: the context that decides whether a play was reasonable
+  registration?: string // the registration painted on it, where its model carries one
   data?: Flight // per-sample flight data: TacView graphs these natively
   condition?: string // a ship's, where it has changed since the last sample that carried it (condition.ts written)
   arms?: string // what a ship's weapons have done since then (arms.ts written)
@@ -163,7 +164,7 @@ interface Flight {
   wing?: number // wing loss the aero flies: what a performance claim rests on
   leak?: number // fuel loss, kg/s
   cooking?: string // the rounds whose motors burn on the rails, catalog names joined by '+', empty when none
-  fate?: string // how this life ended: pilot / eject / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface / self (its own weapon); a wreck's own, shatter
+  fate?: string // how this life ended: pilot / eject / parachute / fire / sea / midair / wreck / building / post / island / verdict / probe / battle / surface / self (its own weapon); a wreck's own, shatter
   intact?: boolean // with the fate: the pilot alone was lost, and the airframe flew on as a wreck, so a replay draws no fireball
   // Who ended it, when anyone is credited: the debrief keeps the mechanism in
   // Fate and gains the attribution here, the way a missile carries Parent.
@@ -214,6 +215,8 @@ interface Flight {
   // inference off alpha into a recorded fact.
   throttle?: number
   burner?: number
+  parachute?: { seconds: number; torn: number } | null // the aircraft's own, once pulled: how long ago, and the share torn away
+  propeller?: number[] // a propeller's engine: its speed and manifold pressure as shares, and the blades' angle, radians; or a helicopter's whole drive (rotorcraft.ts told)
   // The sensor picture: radar mode (rws / tws / stt / sil), the L&S target's
   // recorded id, whether the RWR held a hard-lock warning and a MISSILE call,
   // the ECM knob and whether the jammer radiated, the DISPENSER switch and the
@@ -507,12 +510,13 @@ export function channels(
     beta?: number // sideslip, degrees, off the pose wire
     cooking?: string[] // the rounds burning on his rails, from the store events
     drogue?: string // his braking parachute, as the player's
+    parachute?: { seconds: number; torn: number } | null // his aircraft's own, once pulled
   },
   emitter?: { mode: number; target: number },
   mine?: number
-): Record<string, string | number | boolean> {
+): Record<string, string | number | boolean | { seconds: number; torn: number }> {
   const burn = remote.burn ?? [0, 0]
-  const out: Record<string, string | number | boolean> = {
+  const out: Record<string, string | number | boolean | { seconds: number; torn: number }> = {
     rounds: remote.spent ?? 0,
     struck: remote.struck ?? 0,
     tas: remote.speed ?? 0,
@@ -544,6 +548,7 @@ export function channels(
   // claiming his lock on someone else would be a guess about a fight we cannot
   // see.
   if (emitter && mine !== undefined && emitter.target === mine) out.lock = 1
+  if (remote.parachute) out.parachute = { ...remote.parachute }
   return out
 }
 
@@ -682,6 +687,7 @@ function writer(): (sample: Sample, out: string[]) => void {
   const countered = new Map<number, number>() // last written flares, per object
   const bloomed = new Map<number, number>() // last written chaff, per object
   const trailed = new Map<number, string>() // and braking parachute
+  const slung = new Set<number>() // whose parachutes were last written out
   const sensed_last = new Map<number, string>() // last written sensor group, per object
   const heard_last = new Map<number, string>() // last written RWR contacts, per object
   const guided = new Map<number, string>() // last written seeker channels, per missile object
@@ -924,6 +930,10 @@ function writer(): (sample: Sample, out: string[]) => void {
           line += `,Throttle=${round(d.throttle, 2)}`
         if (d.burner !== undefined) line += `,Afterburner=${round(d.burner, 2)}`
         if (d.spool !== undefined) line += `,Spool=${round(d.spool, 2)}`
+        if (d.parachute) slung.add(o.id)
+        if (slung.has(o.id)) line += `,Parachute=${round(d.parachute?.seconds ?? 0, 2)}|${round(d.parachute?.torn ?? 0, 2)}`
+        if (!d.parachute) slung.delete(o.id) // a property holds until it is written again: the next life's starts packed
+        if (d.propeller) line += `,Propeller=${d.propeller.map((v) => round(v, 3)).join('|')}`
         // The sensor picture is delta-suppressed as one group: it holds for
         // seconds and steps at exactly the moments a debrief cares about.
         {
@@ -997,11 +1007,12 @@ function writer(): (sample: Sample, out: string[]) => void {
       }
       if (o.condition) line += `,Condition=${text(o.condition)}`
       if (o.arms) line += `,Arms=${text(o.arms)}`
-      const properties = `${o.name}|${o.label}|${o.colour}|${o.kind}|${o.mode ?? ''}|${o.skill ?? ''}|${r ? `${r.shooter}>${r.target ?? ''}` : ''}`
+      const properties = `${o.name}|${o.label}|${o.colour}|${o.kind}|${o.mode ?? ''}|${o.skill ?? ''}|${o.registration ?? ''}|${r ? `${r.shooter}>${r.target ?? ''}` : ''}`
       if (declared.get(o.id) !== properties) {
         declared.set(o.id, properties)
         line += `,Name=${field(o.name)},Pilot=${field(o.label)},Color=${field(o.colour)},Type=${field(o.kind)}`
         if (o.skill) line += `,Skill=${field(o.skill)}` // the bot's tier, on the object itself: the mission title named it only for jousts, and only in the header
+        if (o.registration) line += `,Registration=${field(o.registration)}`
         if (o.mode) line += `,Doctrine=${field(o.mode)}` // the bot's chosen manoeuvre, left out of the player's own download (conceal)
         if (r) {
           // ACMI's own parent/target linkage, in the object ids the file uses.

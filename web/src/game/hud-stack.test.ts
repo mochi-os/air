@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import { airframe } from './airframes'
 import * as stores from './stores'
 
 // The bottom-left legend is one column read as one thing: the stores counters
@@ -33,11 +34,11 @@ const ROWS = /\n\tconst lift=stores_lift\(\);\n[\s\S]*?(?=\n\tif\(cheat\("fuel"\
 type Jet = { aircraft?: string; loadout: stores.Loadout; msl: number; amraam: number }
 const counters = (jet: Jet) => {
   expect(ROWS, 'the counters in engine.ts').not.toBe('')
-  const drawn = new Function('stores', 'ownship', `const STACK_PITCH=${pitch()}, HH=0, GR='', AM='', input={}, drawn=[], hctx={ fillText:(text,x,y)=>drawn.push([text,-y]) };
+  const drawn = new Function('stores', 'ownship', 'airframe', 'own_aircraft', `const STACK_PITCH=${pitch()}, HH=0, GR='', AM='', input={}, drawn=[], hctx={ fillText:(text,x,y)=>drawn.push([text,-y]) };
     const translate=(t)=>t, cheat=()=>false, stores_amraams=stores.amraams, sequence=stores.sequence, stores_magazine=stores.magazine;
     ${named('stores_lift')} ${named('stores_rows')}
     ${ROWS}
-    return drawn;`)(stores, { rounds: 578, flares: 60, chaff: 60, ...jet }) as [string, number][]
+    return drawn;`)(stores, { rounds: 578, flares: 60, chaff: 60, ...jet }, airframe, () => jet.aircraft) as [string, number][]
   const fuel = /translate\("FUEL"\)[^\n]*,40,HH-(\d+)\)/.exec(source)
   return [...drawn.map(([text, offset]) => ({ label: text.split('  ')[0], count: Number(text.split('  ')[1]), offset })), { label: 'FUEL', count: 0, offset: Number(fuel?.[1]) }].sort((a, b) => b.offset - a.offset)
 }
@@ -80,6 +81,10 @@ describe('the bottom-left legend steps evenly', () => {
     const rows = (preset: string, amraam: number) => counters({ aircraft: 'su57', loadout: stores.setup('su57').presets[preset], msl: 2, amraam }).slice(1, 3).map((c) => [c.label, c.count])
     expect(rows('fox3', 4)).toEqual([['R-77M', 4], ['R-74M2', 2]])
     expect(rows('fox2', 0)).toEqual([['R-74M2', 2], ['FLARES', 60]])
+  })
+
+  it('counts nothing but fuel for an aircraft that carries no weapons', () => {
+    for (const aircraft of ['sr22', 'sr22t']) expect(counters({ aircraft, loadout: {}, msl: 0, amraam: 0 }).map((c) => c.label), aircraft).toEqual(['FUEL'])
   })
 
   it('starts the caution stack one pitch above the top counter', () => {

@@ -510,7 +510,7 @@ describe("the engine's book", () => {
         const out=[0, 1, 4.4, 0, 3, 1], c=Math.cos(${pitch}), s=Math.sin(${pitch});
         const AIRCRAFT_MODELS={ fa18c:{ contacts:{ left:{ attach:[${left}] }, right:{ attach:[${right}] } } } }, own_aircraft=()=>"fa18c";
         const ownship={ pos:{ x:at-(${aft}), y:20, z:0 }, fwd:{ x:c, y:s, z:0 }, up:{ x:-s, y:c, z:0 }, right:{ x:0, y:0, z:1 }, speed:64, group:{ position:{ copy:()=>{} } } };
-        const carrier_fore_aft=(x,z)=>x, sim_time=0, datum=()=>({}), touch_record=()=>{}, hand={ SHIP }, ship_under=()=>hand, with_ship=(b,f)=>f(b), abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        const carrier_fore_aft=(x,z)=>x, airframe=()=>({}), gentle=()=>false, sim_time=0, datum=()=>({}), touch_record=()=>{}, hand={ SHIP }, ship_under=()=>hand, with_ship=(b,f)=>f(b), abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
         ${mains}${verdict}
         verdict(out); return { crashes, fa:ownship.touch.fa };`
       )(ship, at) as { crashes: string[]; fa: number }
@@ -523,13 +523,30 @@ describe("the engine's book", () => {
     expect(lands(-165).crashes).toEqual(['verdict']) // the stern met from below, at the deck's edge
   })
 
+  // The Su-57 sits higher at the tail: flared to 15.1 degrees it landed whole, and was destroyed for the F/A-18C's 14.9.
+  it('strikes a tail at the angle its own jet meets the runway', () => {
+    const verdict = line(/\nfunction verdict\(out\)\{[\s\S]*?\n\}\n/)
+    const struck = (kind: string, pitch: number) =>
+      new Function(
+        'airframe',
+        'pitch',
+        `const crashes=[], THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ touch:1, extension:5 }, TYRES=100;
+        const ownship={ borne:0, pos:{}, fwd:{ x:0, y:Math.sin(pitch*Math.PI/180), z:0 }, speed:64, group:{ position:{ copy:()=>{} } } }, own_aircraft=()=>'', sim_time=9;
+        const gentle=()=>false, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why), tyres_burst=()=>{};
+        ${verdict}
+        verdict([0, 1, 2, 0, 1, 1]); return crashes.length>0;`
+      )(() => airframe(kind), pitch) as boolean
+    expect([14.8, 15.1].map((pitch) => struck('fa18c', pitch))).toEqual([false, true])
+    expect([15.1, 15.9, 16.1].map((pitch) => struck('su57', pitch))).toEqual([false, false, true])
+  })
+
   // A touchdown is a landing once the wheels have been off the runway for a second. A Typhoon taking off at 230 kt
   // skipped on it at 0.05 m/s, and was destroyed as a jet that had landed too fast for its tyres.
   it('bursts the main tyres of a jet that lands too fast, and lets a skip on the take-off run be', () => {
     const verdict = line(/\nconst TYRES=[^\n]*\n[\s\S]*?\nfunction verdict\(out\)\{[\s\S]*?\n\}\n/)
     const touches = (o: { speed: number; off: number; sink?: number; kind?: number }) =>
       new Function('o', `const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ touch:1, extension:5, gear_harm:6 }, crashes=[]; let words=[0,1,o.sink??0.05,0,o.kind??1,1,0,0,0.6];
-        const flight_get=()=>[...words], flight_set=(w)=>{ words=w; }, sim_time=100, ownship={ borne:100-o.off, pos:{}, fwd:{ x:1, y:0.09, z:0 }, speed:o.speed, group:{ position:{ copy:()=>{} } } }, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
+        const flight_get=()=>[...words], flight_set=(w)=>{ words=w; }, sim_time=100, ownship={ borne:100-o.off, pos:{}, fwd:{ x:1, y:0.09, z:0 }, speed:o.speed, group:{ position:{ copy:()=>{} } } }, own_aircraft=()=>'fa18c', airframe=()=>({}), gentle=()=>false, datum=()=>({}), touch_record=()=>{}, abandoned=()=>false, crash_ownship=(why)=>crashes.push(why);
         ${verdict}
         verdict(words); return { crashes, harm:words.slice(6) };`)(o) as { crashes: string[]; harm: number[] }
     const whole = [0, 0, 0.6], lost = ['verdict'] // the right leg wounded already

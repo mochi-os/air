@@ -83,7 +83,7 @@ interface World {
   puffs: number[][]
   stars_lit: number[][] // where each flare's glare is
   smoke: { activeList: number[] }
-  launches: number[][] // the puffs at the rail
+  launches: string[] // the sound of each motor as it lights
   lights: { intensity: number; distance: number; position: THREE.Vector3 }[] // the scene's three
   blast_lights: unknown[] // those of them free
   sea: THREE.Vector4[]
@@ -163,7 +163,7 @@ function world(setting: Setting = {}): World {
      const blast_lights=[0,1,2].map(()=>({ color:new THREE.Color(), intensity:0, distance:75, position:new THREE.Vector3() })), lights=[...blast_lights], flare_lamps=illumination.fresh().map(lamp=>({ ...lamp, light:null }));
      const missile_protos={ luu2:new THREE.Group() }, fetched=[], init_missile_model=(kind)=>{ fetched.push(kind); }, MOTOR_EXIT={ hydra70:-0.761, zuni:-1.359 };
      { const rocket=new THREE.Group(); for(const name of ['body','seal']){ const part=new THREE.Mesh(); part.name=name; rocket.add(part); } if(!setting.unfetched) missile_protos.hydra70=missile_protos.zuni=rocket; }
-     const flames=[], round_smoke=(b,burning,x,y,z,vx,vy,vz,motor)=>flames.push({ round:[...bombs].find(([,held])=>held===b)?.[0], burning, at:[x,y,z], motor }), judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launches=[], launch_puff=(...a)=>{ launches.push(a.slice(0,4)); }, audio_launch=()=>{}; ${/\nconst MOTORS=[^\n]*\n/.exec(source)?.[0]}
+     const flames=[], round_smoke=(b,burning,x,y,z,vx,vy,vz,motor)=>flames.push({ round:[...bombs].find(([,held])=>held===b)?.[0], burning, at:[x,y,z], motor }), judged=[], round_judge=(group,exit,burning)=>judged.push([group,exit,burning]), launches=[], audio_launch=()=>{ launches.push('heard'); }; ${/\nconst MOTORS=[^\n]*\n/.exec(source)?.[0]}
      const flight_bomb_drop=(...a)=>{ drops.push(a); return !setting.refuse; }, flight_bomb_copy=(...a)=>{ copies.push(a); return ['blu111','luu2','hydra70'].includes(a[5]); };
      let told=[]; const flight_bomb_fall=()=>told;
      let loadout_rev=0, ufc_dirty=false; const bomb_asked=[], BOMB_ASKED=2, ufc={ func:'', option:-1, entry:'', error:false }, ufc_update=()=>{};
@@ -310,7 +310,7 @@ describe('rockets', () => {
     const rocket = piece.userData.burns as { size: number; life: number }
     expect([rocket.size, rocket.life].every((v) => v > 0)).toBe(true)
     expect(rocket.size).toBeLessThan(0.5) // of a missile's
-    expect(w.launches).toEqual([[50, 2990, 20, 0.3]])
+    expect(w.launches).toEqual(['heard'])
     w.tell([{ number: 1, position: { x: 50, y: 2990, z: 80 }, velocity: { x: 0, y: 0, z: 800 }, fate: 0, open: 0, burning: false }])
     w.bombs_update(0.1)
     expect(w.flames).toEqual([{ round: 1, burning: true, at: [50, 2990, 20], motor: rocket }, { round: 1, burning: false, at: [50, 2990, 80], motor: rocket }]) // its smoke, and the end of it
@@ -327,7 +327,7 @@ describe('rockets', () => {
     w.bombs_update(0.1)
     const [{ motor }] = w.flames as unknown as { motor: { size: number } }[]
     expect([motor.size > 0.5, motor.size < 1]).toEqual([true, true])
-    expect(w.launches).toEqual([[50, 2990, 20, 0.55]])
+    expect(w.launches).toEqual(['heard'])
     w.tell([{ number: 1, position: { x: 900, y: 5, z: 20 }, velocity: { x: 300, y: -20, z: 0 }, fate: 1 }])
     w.bombs_update(1)
     expect(w.explosions[0].slice(3, 5)).toEqual(['ground', 4.31])

@@ -75,8 +75,12 @@ describe('a lever that lost its control takes it back softly', () => {
 // afterburner zones over the last, so MIL and MAX no longer look the same.
 describe('the throttle levers', () => {
   const body = /\nfunction throttle_travel\(\)\{[^\n]*\}\n/.exec(source)?.[0] ?? ''
-  const travel = (throttle: number, burner: number) =>
-    new Function('ownship', `${body} return throttle_travel();`)({ throttle, burner }) as number
+  const travel = (throttle: number, burner: number, dry = false) =>
+    new Function('ownship', 'throttle_dry', 'THREE', `${body} return throttle_travel();`)({ throttle, burner }, () => dry, { MathUtils: { clamp: (v: number, a: number, b: number) => Math.min(Math.max(v, a), b) } }) as number
+
+  it('run the whole of their travel to full power with no afterburner', () => {
+    expect([0, 0.5, 1].map((throttle) => travel(throttle, 0, true))).toEqual([0, 0.5, 1])
+  })
 
   it('run from IDLE through the MIL detent into MAX', () => {
     expect(body).not.toBe('')
@@ -112,7 +116,7 @@ describe('the afterburner lockout', () => {
   const throttle = (w: { bar?: number; hook?: number; ground?: boolean }) => {
     if (!state || !keys) throw new Error('the lockout not found in engine.ts')
     return new Function('w', `const keys=new Set(), key_of=(a)=>a, ownship={ throttle:1, burner:0, bar:w.bar??0, hook:w.hook??0 }; let sim_time=0, glance=0;
-      const on_ground=()=>w.ground??true, throttle_ramp=(key,held,dt)=>held?dt:0; ${state}
+      const on_ground=()=>w.ground??true, throttle_ramp=(key,held,dt)=>held?dt:0, throttle_dry=()=>false; ${state}
       return { frame(held,dt){ if(held) keys.add("throttle.up"); else keys.delete("throttle.up"); sim_time+=dt; glance+=dt; ${keys} return ownship.burner; }, pull(){ ownship.burner=0; } };`)(w) as Throttle
   }
   const hold = (t: Throttle, seconds: number, held = true) => { let b = 0; for (let i = 0; i < seconds * 10; i++) b = t.frame(held, 0.1); return b }
@@ -143,7 +147,7 @@ describe('the afterburner lockout', () => {
   })
 
   it('takes a physical lever into the burner range only at its forward stop while the lockout is out', () => {
-    expect(source).toMatch(/ownship\.burner=locked_out\(\)&&lever<0\.99\?0:THREE\.MathUtils\.clamp\(\(lever-0\.75\)\/0\.25,0,1\);/)
+    expect(source).toMatch(/\n\t\t\t\tthrottle_lever\(lever\);/) // by the same rule as the touch slider's
     expect(source).toMatch(/ownship\.burner=locked_out\(\)&&power<0\.99\?0:THREE\.MathUtils\.clamp\(\(power-0\.75\)\/0\.25,0,1\);/)
     const out = (w: { bar?: number; burner?: number; ground?: boolean }) => new Function('w', `const ownship={ bar:w.bar??0, hook:0, burner:w.burner??0 }, on_ground=()=>w.ground??true; ${state} return locked_out();`)(w) as boolean
     expect(out({ bar: 1 })).toBe(true)
@@ -173,7 +177,8 @@ describe('the throttle at OFF', () => {
 // control back after ATC or the keys.
 describe('an approach start keeps its trimmed power until the lever meets it', () => {
   const lever = /\nfunction pad_lever\([\s\S]*?\n\treturn travel; \}[^\n]*\n/.exec(source)?.[0] ?? ''
-  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\township\.throttle=[^\n]*\}\n/.exec(source)?.[0] ?? ''
+  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\tthrottle_lever\(power\); \}\n/.exec(source)?.[0] ?? ''
+  const set = /\nfunction throttle_lever\([\s\S]*?\n\t[^\n]*\}[^\n]*\n/.exec(source)?.[0] ?? ''
   type Start = { lever_wait: boolean; armed: boolean; throttle: number; step(travel: number): number | null }
   // The spawn at `start` with the lever at `travel` (raw, 1 = idle) and the
   // trim's power `trimmed`, of MIL; step moves the lever and returns the power
@@ -183,6 +188,8 @@ describe('an approach start keeps its trimmed power until the lever meets it', (
     return new Function('start', 'travel', 'trimmed', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
       const pad={axes:[travel*2-1]}, read_gamepad=()=>pad, pad_bindings=()=>({axes:{throttle:"0"}}), mission_start=()=>start, locked_out=()=>false;
       const ownship={ throttle:trimmed, burner:0 };
+      const throttle_dry=()=>false;
+      ${set}
       ${seed}
       ${lever}
       throttle_from_lever();
@@ -238,8 +245,9 @@ describe('an approach start keeps its trimmed power until the lever meets it', (
 // sets the power as a reading at the spawn would have.
 describe('an untouched lever at the start', () => {
   const lever = /\nfunction pad_lever\([\s\S]*?\n\treturn travel; \}[^\n]*\n/.exec(source)?.[0] ?? ''
-  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\township\.throttle=[^\n]*\}\n/.exec(source)?.[0] ?? ''
-  const frame = /\n\t\t\{ const yielded=test_active\|\|sim_time<test_idle[\s\S]*?\n\t\t\t\township\.throttle=[^\n]*\n/.exec(source)?.[0] ?? ''
+  const seed = /\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\tthrottle_lever\(power\); \}\n/.exec(source)?.[0] ?? ''
+  const set = /\nfunction throttle_lever\([\s\S]*?\n\t[^\n]*\}[^\n]*\n/.exec(source)?.[0] ?? ''
+  const frame = /\n\t\t\{ const yielded=test_active\|\|sim_time<test_idle[\s\S]*?\n\t\t\t\tthrottle_lever\(lever\);[^\n]*\n/.exec(source)?.[0] ?? ''
   const keys = /\n\tif\(throttling&&pad_levers\.throttle\)\{[^\n]*\n/.exec(source)?.[0] ?? ''
   type Start = { armed: boolean; seed: boolean; throttle: number; burner: number; step(axis: number): void; keyboard(): void }
   // A joust spawned at `spawned` of MIL with the throttle lever's raw axis at
@@ -250,6 +258,8 @@ describe('an untouched lever at the start', () => {
       const pad={axes:[axis]}, bind={axes:{throttle:"0"}}, read_gamepad=()=>pad, pad_bindings=()=>bind, mission_start=()=>"joust", locked_out=()=>false;
       const test_active=false, sim_time=10, test_idle=0, ownship={ throttle:spawned, burner:0 };
       const throttle_travel=()=>(ownship.burner??0)>0?0.75+0.25*ownship.burner:Math.min(1,ownship.throttle??0)*0.75;
+      const throttle_dry=()=>false;
+      ${set}
       ${seed}
       ${lever}
       throttle_from_lever();
@@ -326,7 +336,7 @@ describe('the throttle keys landing', () => {
   type Keys = { frame(key: '' | 'up' | 'down', dt: number): number }
   const levers = (landing: boolean, throttle = 0.3) => {
     if (!ramp || !drive) throw new Error('the throttle keys not found in engine.ts')
-    return new Function('landing', 'throttle', `const keys=new Set(), key_of=(a)=>a, lockout={ lifted:false }, locked_out=()=>false, landing_configured=()=>landing, ownship={ throttle, burner:0 }; let glance=0;
+    return new Function('landing', 'throttle', `const keys=new Set(), key_of=(a)=>a, lockout={ lifted:false }, locked_out=()=>false, landing_configured=()=>landing, throttle_dry=()=>false, ownship={ throttle, burner:0 }; let glance=0;
       ${ramp}
       return { frame(key,dt){ keys.clear(); if(key) keys.add("throttle."+key); glance+=dt; const advancing=keys.has("throttle.up"); ${drive} return ownship.throttle; } };`)(landing, throttle) as Keys
   }

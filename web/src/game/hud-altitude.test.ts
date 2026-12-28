@@ -68,10 +68,10 @@ describe('the instrument cluster rides the nose', () => {
     if (start < 0 || end < 0) throw new Error(`${from} not found in engine.ts`)
     return source.slice(start, end)
   }
-  interface Canvas { hctx: object; point: (x: number, y: number) => number[]; moves: number[][]; rects: number[][]; words: [string, number, number][] }
+  interface Canvas { hctx: object; point: (x: number, y: number) => number[]; moves: number[][]; rects: number[][]; fills: number[][]; words: [string, number, number][] }
   const canvas = (start = [1, 0, 0, 1, 0, 0]): Canvas => {
     let m = [...start]
-    const stack: number[][] = [], moves: number[][] = [], rects: number[][] = [], words: [string, number, number][] = []
+    const stack: number[][] = [], moves: number[][] = [], rects: number[][] = [], fills: number[][] = [], words: [string, number, number][] = []
     const point = (x: number, y: number) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
     const hctx = new Proxy({}, { get: (_, k) => {
       if (k === 'save') return () => stack.push([...m])
@@ -82,11 +82,12 @@ describe('the instrument cluster rides the nose', () => {
       if (k === 'setTransform') return (t: { a: number; b: number; c: number; d: number; e: number; f: number }) => { m = [t.a, t.b, t.c, t.d, t.e, t.f] }
       if (k === 'moveTo') return (x: number, y: number) => moves.push(point(x, y))
       if (k === 'strokeRect') return (x: number, y: number) => rects.push(point(x, y))
+      if (k === 'fillRect') return (x: number, y: number, w: number, h: number) => fills.push([...point(x, y), w, h])
       if (k === 'fillText') return (s: string, x: number, y: number) => words.push([s, ...(point(x, y) as [number, number])])
       if (k === 'measureText') return (s: string) => ({ width: 7 * String(s).length })
       return () => {}
     }, set: () => true })
-    return { hctx, point: (x, y) => point(x, y), moves, rects, words }
+    return { hctx, point: (x, y) => point(x, y), moves, rects, fills, words }
   }
   const THREE = { MathUtils: { clamp: (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v)) } }
 
@@ -114,11 +115,11 @@ describe('the instrument cluster rides the nose', () => {
 
   it('keeps the HUD view\'s throttle gauge at the window\'s edge', () => {
     const gauge = section('\t// ---- throttle gauge:', '\t// ---- gear / hook status')
-    const draw = (furnished: boolean, own: string | null = null, o: { ground?: boolean; waiting?: boolean; load?: number } = {}) => {
+    const draw = (furnished: boolean, own: string | null = null, o: { travel?: number; power?: number; ground?: boolean; waiting?: boolean; load?: number } = {}) => {
       const c = canvas()
-      new Function('hctx', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', 'own_aircraft', 'pit_station', 'airframe', 'edge_figures', 'path_turn', 'on_ground', 'lever_wait', 'hud_lever', `const sim_time=0, peak_g=7, test_active=false; ${gauge}`)(
-        c.hctx, furnished, cy, 'g', { throttle: 1, burner: 1, spool: 1, stage: 1, speed: 200, aoa: 5, gload: o.load ?? 6, vel_dir: { x: 0, y: 0.1, z: -1 } }, { throttle: { armed: false, rest: 0.4 } },
-        () => own ?? 'fa18c', own ? {} : null, airframe, figures, new Turning(), () => !!o.ground, !!o.waiting, (x: number, y: number) => c.words.push(['lever', x, y]))
+      new Function('hctx', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', 'own_aircraft', 'pit_station', 'airframe', 'edge_figures', 'path_turn', 'on_ground', 'lever_wait', 'hud_lever', 'throttle_travel', `const last_out=null, sim_time=0, peak_g=7, test_active=false; ${gauge}`)(
+        c.hctx, furnished, cy, 'g', { throttle: 1, burner: 1, spool: 1, stage: 1, speed: 200, aoa: 5, gload: o.load ?? 6, vel_dir: { x: 0, y: 0.1, z: -1 }, ...(o.power === undefined ? {} : { group: { userData: { exterior: { sound: () => ({ power: o.power }) } } } }) }, { throttle: { armed: false, rest: 0.4 } },
+        () => own ?? 'fa18c', own ? {} : null, airframe, figures, new Turning(), () => !!o.ground, !!o.waiting, (x: number, y: number) => c.words.push(['lever', x, y]), () => o.travel ?? 1)
       return c
     }
     for (const own of [null, 'typhoon', 'rafale']) { // whichever aircraft's own display stands in the middle
@@ -131,6 +132,9 @@ describe('the instrument cluster rides the nose', () => {
     expect(said(true, null, { load: 1 })).toEqual(['THR', '161%', 'AB 5'])
     expect(said(true, 'typhoon')).toEqual(['THR', '150%', 'AB 5', 'α 5.0', 'VS 3940', 'MAX G 7.0', '0.0°/s'])
     expect(said(true, 'a10c').slice(0, 2)).toEqual(['THR', '100%']) // no reheat, whatever the lever's last quarter asks
+    expect(said(true, 'sr22', { power: 0.62 })).toEqual(['THR', '62%', 'α 5.0', 'MAX G 7.0', '0.0°/s']) // its engine's power, whatever its propeller's speed; its own display shows its climb
+    expect([draw(true, 'typhoon').moves.length, draw(true, 'sr22').moves.length]).toEqual([1, 0]) // no detent short of full power without an afterburner
+    expect(draw(true, 'sr22', { travel: 0.5 }).fills).toEqual([[25, cy, 10, 70]]) // its lever half way, half the bar
     expect(said(true, 'typhoon', { ground: true })).toEqual(['THR', '150%', 'AB 5'])
     expect(said(true, 'typhoon', { waiting: true })[0]).toBe('lever') // the approach start's lever to be met, which the F/A-18C's own display says
     expect(said(true, null, { waiting: true })[0]).toBe('THR')

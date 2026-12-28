@@ -480,9 +480,10 @@ describe('key bindings', () => {
     expect(stick.buttons['radar.bars']).toBe('14')
     expect(stick.buttons.fire).toBe('17')
     // The wheel's roll, forward down: pitch trim, and the antenna under an
-    // air-to-air master (engine.ts pad_press).
-    expect(stick.buttons['trim.down']).toBe('12')
-    expect(stick.buttons['trim.up']).toBe('13')
+    // air-to-air master (engine.ts pad_press). 16 and 17 trim too, in an
+    // aircraft with nothing to fight with.
+    expect(stick.buttons['trim.down']).toBe('12,15')
+    expect(stick.buttons['trim.up']).toBe('13,16')
     expect(stick.buttons['antenna.down']).toBe('12')
     expect(stick.buttons['antenna.up']).toBe('13')
     // The base's front-centre diamond (measured 2026-08-16): deliberate
@@ -837,6 +838,17 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
     const replay = presser('cockpit', { playback: true })
     replay.press('Minus')
     expect([replay.RADAR.scale, replay.zoomed]).toEqual([40, []])
+  })
+
+  it('keeps Tab from the browser while flying, however it is bound, and leaves it be on the loading page and in a replay', () => {
+    const tab = keydown(/if\(e\.key==="Tab"[^\n]*?;/)
+    const kept = (running: boolean, loading: boolean, playback: object | null, key = 'Tab') => {
+      let prevented = false
+      new Function('e', 'running', 'loading', 'playback', tab)({ key, preventDefault: () => (prevented = true) }, running, loading, playback)
+      return prevented
+    }
+    expect(kept(true, false, null)).toBe(true)
+    expect([kept(true, true, null), kept(true, false, {}), kept(false, false, null), kept(true, false, null, 'a')]).toEqual([false, false, false, false])
   })
 
   it('steps the RWS/TWS and the bars on their own keys, as the attack format\'s pushbuttons 6 and 13 (#318, #330)', () => {

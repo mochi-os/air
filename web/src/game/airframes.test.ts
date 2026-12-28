@@ -28,6 +28,7 @@ const wing = (station: number) => ({
 })
 const BAY: Airframe = {
   released: false,
+  seat: true,
   fuel: 12000,
   units: { fuel: 'lb', weight: 'lb', distance: 'nm' },
   gun: null,

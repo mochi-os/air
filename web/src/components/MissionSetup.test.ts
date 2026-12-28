@@ -186,7 +186,7 @@ describe('the main menu', () => {
     const choice = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'AircraftChoice'))!
     const listed = (offered: unknown, value: string) => elements(probe(choice.type, { ...choice.props, offered, value })[0]).find((e) => named(e, 'Picker'))!.props as { value: string; options: { value: string; label: string }[] }
     const every = listed(CATALOGUE, 'su57')
-    expect(every.options.map((o) => o.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'Su-57 Felon', 'Typhoon FGR4'])
+    expect(every.options.map((o) => o.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
     expect(every.value).toBe('su57')
     expect(listed(CATALOGUE, 'no such jet').value).toBe(STANDARD) // the one flown for it (aircraft.ts asked), not the list's first
   })
@@ -206,7 +206,7 @@ describe('the main menu', () => {
       const [armament] = probe(armed.type, armed.props)
       const editor = probe(armament.type, armament.props)[0]
       const offered = new Set(elements(editor).filter((e) => e.type === SelectItem).map((e) => String(e.props.value)))
-      return { flown, parts, engagement, armed, offered, choices: [armed.props.choice as Element, parts.find((e) => named(e, 'AircraftChoice') && e.props.value === whole.opponent)!] }
+      return { flown, parts, engagement, armed, offered, choices: [armed.props.choice as Element, parts.filter((e) => named(e, 'AircraftChoice')).slice(-1)[0]] }
     }
     const { flown, engagement } = joust({ duel: 'merge' })
     expect(engagement.props.value).toBe('merge')
@@ -235,6 +235,9 @@ describe('the main menu', () => {
       expect((['guns', 'merge', 'bvr'] as const).map(bandit)).toEqual([[[STANDARD, bots('guns')]], [['j35', bots('fox2', 'j35')]], [['j35', bots('open', 'j35')]]])
       for (const [duel, gunless] of [['guns', false], ['merge', true], ['bvr', true]] as const)
         for (const choice of joust({ duel }).choices) expect((choice.props.offered as { kind: string }[]).some((a) => a.kind === 'j35'), duel).toBe(gunless)
+      // one with nothing to fight with is the player's alone
+      expect(joust({ duel: 'merge' }).choices.map((choice) => (choice.props.offered as { kind: string }[]).some((a) => a.kind === 'h125'))).toEqual([true, false])
+      expect(joust({ duel: 'merge', opponent: 'h125', developer: true }).parts.find((e) => named(e, 'Portrait'))!.props.aircraft).toBe(STANDARD)
     } finally {
       vi.restoreAllMocks()
     }
@@ -260,6 +263,9 @@ describe('the main menu', () => {
     expect(chosen({ task: 'joust' }, 'Bandit aircraft', 'su57')).toEqual(['fa18c', 'su57'])
     // one with no gun is shown, and flown, as the standard one in a fight of guns alone
     expect(chosen({ task: 'joust', duel: 'guns', aircraft: 'j35' }, 'Aircraft', 'f22')).toEqual(['f22', 'f22'])
+    // one with nothing to fight with takes the player alone, and the bandit stays in what it had
+    expect(chosen({ task: 'joust' }, 'Aircraft', 'h125')).toEqual(['h125', 'fa18c'])
+    expect(chosen({ task: 'joust', aircraft: 'su57', opponent: 'su57' }, 'Aircraft', 'h125')).toEqual(['h125', 'su57'])
   })
 
   // A match is created on a page laid out as the joust's (#359): the creator's own aircraft and loadout, then the
@@ -293,7 +299,7 @@ describe('the main menu', () => {
       expect(String(columns.props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')
       expect((columns.props.children as Element[]).map((column) => elements(column).some((e) => named(e, 'Armed')))).toEqual([true, false])
       // each aircraft by name, those released on
-      expect(page.switches.map((e) => e.props.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'Su-57 Felon', 'Typhoon FGR4'])
+      expect(page.switches.map((e) => e.props.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
       expect(page.on).toEqual(CATALOGUE.filter((a) => a.released).map((a) => a.name))
       expect(page.switches.filter((e) => e.props.disabled).map((e) => e.props.label)).toEqual(['F/A-18C Hornet']) // the last one on stays on
       const two = drawn(flip('J-35'))
@@ -302,6 +308,9 @@ describe('the main menu', () => {
       expect([one.on, one.switches.filter((e) => e.props.disabled).map((e) => e.props.label)]).toEqual([['J-35'], ['J-35']])
       const own = one.parts.find((e) => named(e, 'Armed'))!
       expect(own.props.aircraft).toBe('j35') // the creator flies one the match allows
+      // its bots fly those with something to fight with, chosen among where there are two
+      const flies = (page: { parts: Element[] }) => page.parts.filter((e) => named(e, 'Picker')).map((e) => (e.props.options as { value: string }[]).map((o) => o.value)).filter((values) => values.includes('mixed'))
+      expect([flies(drawn(flip('H125'))), flies(drawn(flip('H125'), flip('J-35')))]).toEqual([[], [['mixed', STANDARD, 'j35']]])
       // guns alone: none without a gun is offered, and the match falls to the released ones
       const guns = drawn(flip('J-35'), flip('F/A-18C Hornet'), engage('guns'))
       expect([guns.on, guns.switches.some((e) => e.props.label === 'J-35'), guns.parts.find((e) => named(e, 'Armed'))!.props.weapons]).toEqual([['F/A-18C Hornet'], false, 'guns'])

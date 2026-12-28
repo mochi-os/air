@@ -11,6 +11,7 @@
 // last, the standard aircraft where none is given.
 import { developing } from '../lib/developer'
 import { airframe, CLASS, known, STANDARD, type Class, type Fixture, type Loadout, type Slot } from './airframes'
+import { MISSILES as RECORDS } from './missiles'
 import { pounds, tank } from './units'
 
 export type { Loadout, Slot }
@@ -178,6 +179,14 @@ export const MISSILES: Record<string, { name: string; label: string }> = {
   pl15: { name: 'PL-15', label: 'PL-15' },
   r74m2: { name: 'R-74M2', label: 'R-74M2' },
   r77m: { name: 'R-77M', label: 'R-77M' },
+  // The ships' own, which hang on no jet: a recording names each as it names a
+  // jet's, and a replay reads which it was back from that.
+  rim162: { name: 'RIM-162', label: 'ESSM' },
+  rim116: { name: 'RIM-116', label: 'RAM' },
+  aster30: { name: 'Aster 30', label: 'ASTER 30' },
+  ceptor: { name: 'Sea Ceptor', label: 'CEPTOR' },
+  hhq9: { name: 'HHQ-9', label: 'HHQ-9' },
+  hq10: { name: 'HQ-10', label: 'HQ-10' },
 }
 export type Guidance = 'heater' | 'radar'
 const PLAIN: Record<Guidance, string> = { heater: '9m', radar: '120c' }
@@ -186,11 +195,19 @@ function called(id: string | undefined, wanted: Guidance): { name: string; label
 }
 
 // guidance is the class of a missile by its name in full, as a recording gives
-// it back; undefined for a name no missile here goes by.
+// it back; undefined for a name no missile here goes by. A ship's is in no jet's
+// catalogue, so its own record says (missiles.json).
 export function guidance(name: unknown): Guidance | undefined {
   const id = identity(name)
-  const its = id && CLASS[id]
-  return its === 'heater' || its === 'radar' ? its : undefined
+  if (!id) return undefined
+  const its = CLASS[id]
+  if (its === 'heater' || its === 'radar') return its
+  return RECORDS[id]?.radar ? 'radar' : 'heater'
+}
+
+// written is how a ship's missile is written, by its store id.
+export function written(id: string): { name: string; label: string } {
+  return called(id, 'radar')
 }
 
 // identity is the store id of a missile by its name in full.
@@ -211,7 +228,7 @@ const RANK: string[] = (() => {
 // only), its centreline never carries a missile, and every rail or twin point is
 // a LAU-127 carrying both families. A bomb hangs on a wing pylon's BRU-32,
 // stations 2, 3, 7 and 8, and some of them in a pair on a BRU-33 hung there,
-// which alone carries rocket pods.
+// which alone carries rocket pods, or the GBU-38 on a BRU-55.
 export function options(station: number, fixture: string, kind: string = STANDARD, place = 0): string[] {
   const held = fixture_of(station, fixture, kind)
   return ['', ...RANK.filter((id) => attached(held, place, id))]
@@ -310,17 +327,19 @@ export function jams(loadout: Loadout, kind: string = STANDARD): boolean {
 }
 
 // put is a loadout with one station's slot changed, as the setup changes it:
-// where two stations leave each other no room, the one just chosen keeps its
-// stores and the other gives them up.
+// where two stations leave each other no room, or both ask for what a jet
+// carries one of, the one just chosen keeps its stores and the other gives them up.
 export function put(loadout: Loadout, station: number, slot: Slot, kind: string = STANDARD): Loadout {
   const out = { ...loadout, [String(station)]: structuredClone(slot) }
   if (entries(station, slot, kind).length) for (const other of stations(kind)) if (station_of(other, kind).blocks?.includes(station)) out[String(other)] = bare(other, kind)
+  if (fixture_of(station, slot.fixture, kind)?.sole) for (const other of stations(kind)) if (other !== station && out[String(other)]?.fixture === slot.fixture) out[String(other)] = bare(other, kind)
   return normalize(out, kind)
 }
 
 // normalize coerces arbitrary persisted or wire data into a legal loadout: all
 // the aircraft's stations present, unknown fixtures and stores dropped, a store
-// for each of the fixture's places, and none beside one that leaves no room.
+// for each of the fixture's places, none beside one that leaves no room, and
+// what a jet carries one of on the first station that asks for it alone.
 export function normalize(raw: unknown, kind: string = STANDARD): Loadout {
   const source = (raw && typeof raw === 'object' ? raw : {}) as Record<
     string,
@@ -354,6 +373,13 @@ export function normalize(raw: unknown, kind: string = STANDARD): Loadout {
   for (const station of stations(kind)) {
     const { blocks } = station_of(station, kind)
     if (blocks && entries(station, out[String(station)], kind).length) for (const other of blocks) out[String(other)] = bare(other, kind)
+  }
+  const sole = new Set<string>()
+  for (const station of stations(kind)) {
+    const { fixture } = out[String(station)]
+    if (!fixture_of(station, fixture, kind)?.sole) continue
+    if (sole.has(fixture)) out[String(station)] = bare(station, kind)
+    sole.add(fixture)
   }
   return out
 }
@@ -413,8 +439,9 @@ export const SHOWCASE: Loadout = normalize({
 // starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
 // twin fit, the ten-heater fit (#27), and the JDAMs on the wing pylons, GBU-38s
 // outboard and GBU-32s inboard, pairs on BRU-33 racks, BLU-111s outboard and
-// GBU-12s inboard, and pairs of rocket pods outboard of BLU-111s, all flown only
-// where air-to-ground is open (#20).
+// GBU-12s inboard, pairs of GBU-38s on BRU-55s, pairs of rocket pods outboard of BLU-111s, and the targeting
+// pod on the left cheek and on the centreline, all flown only where
+// air-to-ground is open (#20).
 const FITS: Record<string, Loadout> = {
   tanks: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
@@ -458,12 +485,33 @@ const FITS: Record<string, Loadout> = {
     8: { fixture: 'bru33', stores: ['blu111', 'blu111'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
+  smart: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] },
+    3: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] },
+    7: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] },
+    8: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
   rockets: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
     2: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
     3: { fixture: 'pylon', stores: ['blu111'] },
     7: { fixture: 'pylon', stores: ['blu111'] },
     8: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  cheek: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    4: { fixture: 'litening', stores: [] },
+    6: { fixture: 'rail', stores: ['120c'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
+  centreline: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    4: { fixture: 'rail', stores: ['120c'] },
+    5: { fixture: 'litening', stores: [] },
+    6: { fixture: 'rail', stores: ['120c'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
 }
@@ -782,6 +830,18 @@ export interface Magazine {
   next: boolean
 }
 
+// usual is an aircraft's own missile of a class: its standard loadout's, or with
+// none there the first its stations take (the F-35's standard is radar missiles
+// alone, and its outer pylons take the AIM-9X).
+function usual(wanted: Guidance, kind: string): string | undefined {
+  return (
+    fired(standard(kind), wanted, kind)[0]?.store ??
+    stations(kind)
+      .flatMap((station) => fixtures(station, kind).flatMap((fixture) => options(station, fixture, kind)))
+      .find((id) => CLASS[id] === wanted)
+  )
+}
+
 // magazine lists the kinds of missile a loadout carries of a class, by the order
 // they leave in: list is that class's launch order (sequence) and left how many
 // of it remain. One kind alone, or none, takes left itself, which a match's
@@ -801,7 +861,7 @@ export function magazine(loadout: Loadout, wanted: Guidance, list: string[], lef
     if (at >= gone) row.count++
     if (at === Math.min(gone, list.length - 1)) row.next = true
   })
-  if (!rows.length) rows.push({ ...called(fired(standard(kind), wanted, kind)[0]?.store, wanted), count: 0, next: true })
+  if (!rows.length) rows.push({ ...called(usual(wanted, kind), wanted), count: 0, next: true })
   if (rows.length === 1) rows[0].count = Math.max(0, left | 0)
   magazines.set(list, { loadout, left, rows })
   return rows
@@ -822,9 +882,13 @@ export const PODS: Record<string, string> = { gpu8: 'GPU-8/A · 25mm', gpu9: 'GP
 
 // FAMILIES orders a station's choices in the setup by kind, each under its
 // own heading where a station mixes kinds: the empty station first, then the
-// gun pods, the missiles, the air-to-ground stores and the fuel tanks, and last the rarely
-// wanted empty pylons ('other').
-export const FAMILIES = ['', 'guns', 'missiles', 'bombs', 'tanks', 'other']
+// gun pods, the missiles, the air-to-ground stores, the targeting pod and the fuel tanks,
+// and last the rarely wanted empty pylons ('other'). Equipment, a fixture of use by itself,
+// comes after the stores.
+export const FAMILIES = ['', 'guns', 'missiles', 'bombs', 'pods', 'tanks', 'equipment', 'other']
+
+// EQUIPMENT names the fixtures that are of use with no store on them, by their outcomes.
+export const EQUIPMENT = ['sling:']
 
 // JAMMERS names the pods a jet's jammer comes in, by their fixtures.
 export const JAMMERS: Record<string, string> = { alq184: 'ALQ-184' }
@@ -840,6 +904,8 @@ export function podded(id: string): string | undefined {
 export function family(id: string): string {
   if (id === '') return ''
   if (podded(id)) return 'guns'
+  if (id.split(':', 1)[0] === 'litening') return 'pods'
+  if (EQUIPMENT.includes(id)) return 'equipment'
   if (id === 'pylon' || id === 'twin0' || id.endsWith(':')) return 'other'
   const wanted = CLASS[id.slice(id.indexOf(':') + 1).split(/[+@]/)[0]]
   if (wanted === 'ground') return 'bombs'
@@ -847,13 +913,17 @@ export function family(id: string): string {
   return 'missiles'
 }
 
+// TWINS are the F/A-18C's canted twin racks, which hang from a wing pylon's
+// BRU-32: the BRU-33, and the BRU-55, which takes the GBU-38.
+export const TWINS = ['bru33', 'bru55']
+
 // bombs are the air-to-ground choices of a wing station: each store alone, on
-// the pylon's own BRU-32 where that hangs it and else on a BRU-33, and then
-// its pair on a BRU-33 where that takes it. They are hidden but where
+// the pylon's own BRU-32 where that hangs it and else on a twin rack, and then
+// its pair on the twin rack that takes it. They are hidden but where
 // air-to-ground is open (ground), so a loadout that carries one still reads as
-// its outcome, as does every other mix a BRU-33 can be left with, always hidden.
+// its outcome, as does every other mix a twin rack can be left with, always hidden.
 function bombs(station: number, ground: boolean): Outcome[] {
-  const racked = hung(station, ground, STANDARD).filter((o) => o.slot.fixture === 'bru33')
+  const racked = hung(station, ground, STANDARD).filter((o) => TWINS.includes(o.slot.fixture))
   const single = options(station, 'pylon')
   const offered = Object.keys(ORDNANCE).flatMap((id): Outcome[] => {
     const alone = racked.filter((o) => !single.includes(id) && o.slot.stores[0] === id && !o.slot.stores[1])
@@ -870,8 +940,9 @@ function bombs(station: number, ground: boolean): Outcome[] {
 // hung are the outcomes of a station of an aircraft without its own table
 // (CHOICES): each of its fixtures empty, with every place holding the same
 // store, and in every other mix, which is hidden but where it is what a loadout
-// carries, as an air-to-ground fixture is empty. An id is '' for the station as
-// it stands empty, else the fixture, a colon and the stores it holds.
+// carries, as an air-to-ground fixture is empty, and a targeting pod where
+// air-to-ground is not open. An id is '' for the station as it stands empty, else
+// the fixture, a colon and the stores it holds.
 function hung(station: number, ground: boolean, kind: string): Outcome[] {
   return (station_of(station, kind)?.fixtures ?? []).flatMap((fixture, at) => {
     let mixes: string[][] = [[]]
@@ -881,7 +952,7 @@ function hung(station: number, ground: boolean, kind: string): Outcome[] {
     if (fixture.alike) mixes = mixes.filter((mix) => new Set(mix.filter(Boolean)).size < 2)
     return mixes.map((stores) => {
       const same = stores.every((id) => id === stores[0])
-      const hidden = !same || (fixture.ground && !stores.some(Boolean)) || (!ground && stores.some((id) => CLASS[id] === 'ground'))
+      const hidden = !same || (fixture.ground && (fixture.sole ? !ground : !stores.some(Boolean))) || (!ground && stores.some((id) => CLASS[id] === 'ground'))
       const held = stores.filter(Boolean).join('+') + (same ? '' : `@${stores.map((id) => (id ? 1 : 0)).join('')}`) // which places hold them, where not all do or not the same
       return { id: at === 0 && !held ? '' : `${fixture.name}:${held}`, slot: { fixture: fixture.name, stores }, ...(hidden ? { hidden: true } : {}) }
     })
@@ -896,6 +967,7 @@ export function outcomes(station: number, ground = false, kind: string = STANDAR
 }
 
 function hornet(station: number, ground: boolean): Outcome[] {
+  const litening: Outcome = { id: 'litening', slot: { fixture: 'litening', stores: [] }, ...(ground ? {} : { hidden: true }) } // the targeting pod, offered as the bombs are
   if (station === 1 || station === 9) {
     return [
       { id: '', slot: { fixture: 'rail', stores: [''] } },
@@ -951,6 +1023,7 @@ function hornet(station: number, ground: boolean): Outcome[] {
     return [
       { id: '', slot: { fixture: '', stores: [] } },
       { id: '120c', slot: { fixture: 'rail', stores: ['120c'] } },
+      ...(station === 4 ? [litening] : []),
     ]
   }
   if (station === 3 || station === 7) {
@@ -1004,6 +1077,7 @@ function hornet(station: number, ground: boolean): Outcome[] {
       { id: '', slot: { fixture: '', stores: [] } },
       { id: 'tank', slot: { fixture: 'pylon', stores: ['tank'] } },
       { id: 'pylon', slot: { fixture: 'pylon', stores: [''] } },
+      litening,
     ]
   }
   return [{ id: '', slot: { fixture: '', stores: [] } }]

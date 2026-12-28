@@ -91,6 +91,13 @@ describe('the speeds reference', () => {
     }
   })
 
+  it("reads the J-20's own table, in km/h, metres and kilograms", () => {
+    const shown = table({ aircraft: 'j20', mass: 24000, altitude: 30 })
+    expect(shown).toMatch(/<th[^>]*>30 m AMSL · 24,000 kg<\/th>/)
+    expect(cells(shown)).toHaveLength(26)
+    expect(cells(shown).slice(-2)).toEqual(['Never exceed (Vne)', '1,404']) // 758 knots
+  })
+
   it('reads high up, where the landing configuration was not flown', () => {
     const read = cells(table({ aircraft: 'fa18c', mass: 11200, altitude: 9144 }))
     expect(table({ aircraft: 'fa18c', mass: 11200, altitude: 9144 })).toMatch(/<th[^>]*>30,000 AMSL · 24,690 lb<\/th>/)
@@ -104,6 +111,13 @@ describe('the speeds reference', () => {
     const source = readFileSync(fileURLToPath(new URL('./Reference.tsx', import.meta.url)), 'utf8')
     expect(source).toContain('const aircraft = title(flown.aircraft)')
     expect(source).toContain('<Trans>{aircraft} reference</Trans>')
+  })
+
+  it("shows a helicopter's own rows, its limits by altitude and its hover ceiling by weight in feet", () => {
+    const shown = table({ aircraft: 'h125', mass: 1657, altitude: 3048 })
+    expect(shown).toMatch(/<th[^>]*>10,000 AMSL · 1,660 kg<\/th>/)
+    expect(cells(shown)).toEqual(['Best climb (Vy)', '46', 'Best glide (engine out)', '85', 'Slowest descent (engine out)', '48', 'Never exceed (Vne)', '125', 'Never exceed (engine out)', '95', 'Hover ceiling', '22,700 ft'])
+    expect(referable({ aircraft: 'h125', mass: 1657, altitude: 30 })).toBe(true)
   })
 
   it('offers a reference only for an aircraft the survey has flown, and none in a replay', () => {

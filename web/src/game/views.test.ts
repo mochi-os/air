@@ -17,6 +17,7 @@ import {
   declutter_load,
   spent,
   follow,
+  foreground,
   foremost,
   newer,
   overlay_kept,
@@ -278,6 +279,28 @@ describe("the weapon view's countdown", () => {
 
 // A round that has flown its whole endurance is spent (#310): its battery or
 // life gone, it falls harmless, and the pilot knows it from the clock alone.
+describe("a cockpit's view of the ground close by", () => {
+  const D = Math.PI / 180
+  // how far off the ground is, along the view's middle, at the foot of a view so far down: what must not be cut
+  const foot = (height: number, down: number, field: number) => (height / Math.sin((down + field / 2) * D)) * Math.cos((field / 2) * D)
+  const start = (height: number, down: number, field = 58, aspect = 1.7) => foreground(height, { along: Math.sin(down * D), up: Math.cos(down * D), right: 0 }, field * D, aspect, 3)
+  it('starts short of the ground a low eye looks down on, however far it looks down', () => {
+    for (const height of [1.5, 2, 3]) for (const down of [0, 15, 40, 60]) {
+      expect(start(height, down), `${height} m up, ${down} down`).toBeLessThan(foot(height, down, 58))
+      expect(start(height, down)).toBeGreaterThan(0.5 * height)
+    }
+    expect(foot(2, 15, 58)).toBeLessThan(3) // which the usual start cuts away
+  })
+  it('starts where it does for every other view once the eye is high, or looks up', () => {
+    for (const down of [0, 15, 40, 60]) expect(start(5, down)).toBe(3)
+    expect(start(2, -60)).toBe(3)
+  })
+  it('sees the ground nearer still with its head on one side, and never starts behind the eye', () => {
+    expect(foreground(2, { along: 0.26, up: 0.68, right: 0.68 }, 58 * D, 1.7, 3)).toBeLessThan(start(2, 15))
+    for (const height of [0, -5]) expect(start(height, 40)).toBe(0.3)
+  })
+})
+
 describe('a spent round', () => {
   it('is one that has flown its whole battery or life, by its time of flight', () => {
     expect(spent({ name: 'AIM-120C', age: 99.9 })).toBe(false)

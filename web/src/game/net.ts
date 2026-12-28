@@ -1073,6 +1073,7 @@ export interface InputSample {
   uncooled: boolean // the IR COOL switch at OFF (#141): the heater's seeker has nothing, and a round leaves unguided; a sample without it keeps the seeker cooled
   wing: number // the EXT TANKS switches (#18): -1 STOP, 0 NORM, +1 ORIDE; a sample without them keeps the normal transfer
   centre: number
+  idle?: boolean // a helicopter's twist grip at idle; a sample without it governs
   steering: number // nosewheel steering (#36): -1 off, 0 LOW, +1 HI; a sample without it keeps LOW
   trim: number // the trim switch held: pitch, + nose up
   lean: number // and roll, + right wing down
@@ -1100,6 +1101,7 @@ export interface InputSample {
   extinguish: boolean // the FIRE EXTGH pushbutton, an edge: the bottle into the secured engine's bay
   crank: boolean // a propeller's starter held: a jet's own is its client's affair, and the server turns none
   parachute: boolean // the braking parachute's handle, held out while it is wanted
+  mixture: number // a piston engine's mixture lever, 0 full rich to 1 cut off
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
   reverted: boolean // mission computer 1 lost: false in a match, where the server models no such failure and ignores it (#30) - it dropped the limiter's weight schedule and the stores' roll limit for free
   held: number // wing fuel held at INHIBIT, kg; a server that predates it burns the wings' fuel with the rest

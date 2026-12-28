@@ -1,0 +1,846 @@
+{
+ "origin": "Federal Aviation Administration, NASR subscription and terminal procedures",
+ "effective": "2026-11-26",
+ "airports": [
+  {
+   "kind": "airport",
+   "identifier": "PMDY",
+   "region": "PM",
+   "name": "HENDERSON FLD",
+   "city": "MIDWAY ATOLL",
+   "latitude": 28.20148388,
+   "longitude": -177.38130888,
+   "elevation": 3.66,
+   "variation": 10.0,
+   "private": false,
+   "runways": [
+    {
+     "length": 2377.44,
+     "width": 45.72,
+     "surface": "ASPH",
+     "lit": true,
+     "ends": [
+      {
+       "name": "06",
+       "latitude": 28.19757397,
+       "longitude": -177.39258327,
+       "elevation": 3.66,
+       "bearing": 68.6199,
+       "displaced": 0.0,
+       "crossing": 24.38,
+       "slope": 3.0
+      },
+      {
+       "name": "24",
+       "latitude": 28.20539263,
+       "longitude": -177.37003369,
+       "elevation": 1.92,
+       "bearing": 248.6306,
+       "displaced": 0.0,
+       "crossing": 24.38,
+       "slope": 3.0
+      }
+     ]
+    }
+   ],
+   "pads": [],
+   "frequencies": [
+    {
+     "use": "CTAF",
+     "value": 122.9,
+     "name": "HENDERSON FLD"
+    },
+    {
+     "use": "AWOS",
+     "value": 118.325,
+     "name": ""
+    },
+    {
+     "use": "RADIO",
+     "value": 126.2,
+     "name": "MIDWAY RADIO"
+    }
+   ],
+   "procedures": [
+    {
+     "kind": "approach",
+     "name": "RNAV (GPS) RWY 6",
+     "runway": "06",
+     "guidance": "gps",
+     "slope": 3.0,
+     "crossing": 16.76,
+     "vertical": false,
+     "minimum": 140.21,
+     "transitions": [
+      {
+       "name": "OWODY",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "HF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "course": 69,
+         "distance": 7408.0,
+         "turn": "right",
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "ADLEC",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "ADLEC",
+         "latitude": 28.46002222,
+         "longitude": -178.00259722,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "TF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "IMAXE",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "IMAXE",
+         "latitude": 28.02676388,
+         "longitude": -177.52249166,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "TF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "IDOCA",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "IDOCA",
+         "latitude": 29.91666666,
+         "longitude": 180.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "ADLEC",
+         "latitude": 28.46002222,
+         "longitude": -178.00259722,
+         "elevation": 0.0,
+         "role": "initial",
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        },
+        {
+         "path": "TF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "UJIXO",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "UJIXO",
+         "latitude": 28.16666666,
+         "longitude": -175.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "IMAXE",
+         "latitude": 28.02676388,
+         "longitude": -177.52249166,
+         "elevation": 0.0,
+         "role": "initial",
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        },
+        {
+         "path": "TF",
+         "name": "OWODY",
+         "latitude": 28.13564444,
+         "longitude": -177.57072222,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      }
+     ],
+     "parts": [
+      {
+       "path": "IF",
+       "name": "OWODY",
+       "latitude": 28.13564444,
+       "longitude": -177.57072222,
+       "elevation": 0.0,
+       "role": "intermediate"
+      },
+      {
+       "path": "TF",
+       "name": "EKUZY",
+       "latitude": 28.16619166,
+       "longitude": -177.48297222,
+       "elevation": 0.0,
+       "role": "final",
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      },
+      {
+       "path": "TF",
+       "name": "RW06",
+       "latitude": 28.19757397,
+       "longitude": -177.39258327,
+       "elevation": 3.66,
+       "role": "missed",
+       "overfly": true
+      }
+     ],
+     "missed": [
+      {
+       "path": "DF",
+       "name": "ESOVY",
+       "latitude": 28.26702777,
+       "longitude": -177.19180833,
+       "elevation": 0.0,
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      },
+      {
+       "path": "HM",
+       "name": "ESOVY",
+       "latitude": 28.26702777,
+       "longitude": -177.19180833,
+       "elevation": 0.0,
+       "course": 249,
+       "distance": 7408.0,
+       "turn": "right",
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      }
+     ]
+    },
+    {
+     "kind": "approach",
+     "name": "RNAV (GPS) RWY 24",
+     "runway": "24",
+     "guidance": "gps",
+     "slope": 3.0,
+     "crossing": 16.76,
+     "vertical": false,
+     "minimum": 140.21,
+     "transitions": [
+      {
+       "name": "ESOVY",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "HF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "course": 249,
+         "distance": 7408.0,
+         "turn": "right",
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "UVIHU",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "UVIHU",
+         "latitude": 28.34487777,
+         "longitude": -177.2261,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "TF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "OKEZO",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "OKEZO",
+         "latitude": 28.24451388,
+         "longitude": -176.62618333,
+         "elevation": 0.0,
+         "role": "initial"
+        },
+        {
+         "path": "TF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "UJIXO",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "UJIXO",
+         "latitude": 28.16666666,
+         "longitude": -175.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "OKEZO",
+         "latitude": 28.24451388,
+         "longitude": -176.62618333,
+         "elevation": 0.0,
+         "role": "initial",
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        },
+        {
+         "path": "TF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      },
+      {
+       "name": "IDOCA",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "IDOCA",
+         "latitude": 29.91666666,
+         "longitude": 180.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "UVIHU",
+         "latitude": 28.34487777,
+         "longitude": -177.2261,
+         "elevation": 0.0,
+         "role": "initial",
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        },
+        {
+         "path": "TF",
+         "name": "ESOVY",
+         "latitude": 28.26702777,
+         "longitude": -177.19180833,
+         "elevation": 0.0,
+         "limit": {
+          "rule": "above",
+          "altitude": 518.16
+         }
+        }
+       ]
+      }
+     ],
+     "parts": [
+      {
+       "path": "IF",
+       "name": "ESOVY",
+       "latitude": 28.26702777,
+       "longitude": -177.19180833,
+       "elevation": 0.0,
+       "role": "intermediate"
+      },
+      {
+       "path": "TF",
+       "name": "AVIKY",
+       "latitude": 28.23666666,
+       "longitude": -177.27972222,
+       "elevation": 0.0,
+       "role": "final",
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      },
+      {
+       "path": "TF",
+       "name": "RW24",
+       "latitude": 28.20539263,
+       "longitude": -177.37003369,
+       "elevation": 1.92,
+       "role": "missed",
+       "overfly": true
+      }
+     ],
+     "missed": [
+      {
+       "path": "DF",
+       "name": "OWODY",
+       "latitude": 28.13564444,
+       "longitude": -177.57072222,
+       "elevation": 0.0,
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      },
+      {
+       "path": "HM",
+       "name": "OWODY",
+       "latitude": 28.13564444,
+       "longitude": -177.57072222,
+       "elevation": 0.0,
+       "course": 69,
+       "distance": 7408.0,
+       "turn": "right",
+       "limit": {
+        "rule": "above",
+        "altitude": 518.16
+       }
+      }
+     ]
+    },
+    {
+     "kind": "approach",
+     "name": "NDB RWY 6",
+     "runway": "06",
+     "guidance": "ndb",
+     "slope": null,
+     "crossing": null,
+     "vertical": false,
+     "minimum": 170.69,
+     "transitions": [
+      {
+       "name": "IDOCA",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "IDOCA",
+         "latitude": 29.91666666,
+         "longitude": 180.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "MDY",
+         "latitude": 28.20413888,
+         "longitude": -177.37919444,
+         "elevation": 4.88,
+         "role": "initial",
+         "overfly": true,
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        }
+       ]
+      },
+      {
+       "name": "UJIXO",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "UJIXO",
+         "latitude": 28.16666666,
+         "longitude": -175.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "MDY",
+         "latitude": 28.20413888,
+         "longitude": -177.37919444,
+         "elevation": 4.88,
+         "role": "initial",
+         "overfly": true,
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        }
+       ]
+      }
+     ],
+     "parts": [
+      {
+       "path": "IF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "role": "initial",
+       "overfly": true
+      },
+      {
+       "path": "PI",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 245,
+       "distance": 18520.0,
+       "turn": "left",
+       "limit": {
+        "rule": "above",
+        "altitude": 365.76
+       }
+      },
+      {
+       "path": "CF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 65,
+       "role": "missed",
+       "overfly": true
+      }
+     ],
+     "missed": [
+      {
+       "path": "FA",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 65,
+       "limit": {
+        "rule": "above",
+        "altitude": 609.6
+       }
+      },
+      {
+       "path": "DF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "turn": "left"
+      },
+      {
+       "path": "HM",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 65,
+       "time": 60,
+       "turn": "right",
+       "limit": {
+        "rule": "above",
+        "altitude": 609.6
+       }
+      }
+     ]
+    },
+    {
+     "kind": "approach",
+     "name": "NDB RWY 24",
+     "runway": "24",
+     "guidance": "ndb",
+     "slope": null,
+     "crossing": null,
+     "vertical": false,
+     "minimum": 170.69,
+     "transitions": [
+      {
+       "name": "IDOCA",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "IDOCA",
+         "latitude": 29.91666666,
+         "longitude": 180.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "MDY",
+         "latitude": 28.20413888,
+         "longitude": -177.37919444,
+         "elevation": 4.88,
+         "role": "initial",
+         "overfly": true,
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        }
+       ]
+      },
+      {
+       "name": "UJIXO",
+       "parts": [
+        {
+         "path": "IF",
+         "name": "UJIXO",
+         "latitude": 28.16666666,
+         "longitude": -175.0,
+         "elevation": 0.0
+        },
+        {
+         "path": "TF",
+         "name": "MDY",
+         "latitude": 28.20413888,
+         "longitude": -177.37919444,
+         "elevation": 4.88,
+         "role": "initial",
+         "overfly": true,
+         "limit": {
+          "rule": "above",
+          "altitude": 609.6
+         }
+        }
+       ]
+      }
+     ],
+     "parts": [
+      {
+       "path": "IF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "role": "initial",
+       "overfly": true
+      },
+      {
+       "path": "PI",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 73,
+       "distance": 18520.0,
+       "turn": "left",
+       "limit": {
+        "rule": "above",
+        "altitude": 365.76
+       }
+      },
+      {
+       "path": "CF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 253,
+       "role": "missed",
+       "overfly": true
+      }
+     ],
+     "missed": [
+      {
+       "path": "FA",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 253,
+       "limit": {
+        "rule": "above",
+        "altitude": 609.6
+       }
+      },
+      {
+       "path": "DF",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "turn": "left"
+      },
+      {
+       "path": "HM",
+       "name": "MDY",
+       "latitude": 28.20413888,
+       "longitude": -177.37919444,
+       "elevation": 4.88,
+       "course": 253,
+       "time": 60,
+       "turn": "right",
+       "limit": {
+        "rule": "above",
+        "altitude": 609.6
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "beacons": [
+  {
+   "kind": "ndb",
+   "identifier": "MDY",
+   "region": "AWP",
+   "name": "MIDWAY",
+   "latitude": 28.20413888,
+   "longitude": -177.37919444,
+   "elevation": 4.88,
+   "frequency": 400.0,
+   "variation": 10.0,
+   "ranging": false
+  }
+ ],
+ "fixes": [
+  {
+   "identifier": "ADLEC",
+   "region": "P",
+   "latitude": 28.46002222,
+   "longitude": -178.00259722
+  },
+  {
+   "identifier": "AVIKY",
+   "region": "P",
+   "latitude": 28.23666666,
+   "longitude": -177.27972222
+  },
+  {
+   "identifier": "EKUZY",
+   "region": "P",
+   "latitude": 28.16619166,
+   "longitude": -177.48297222
+  },
+  {
+   "identifier": "ESOVY",
+   "region": "P",
+   "latitude": 28.26702777,
+   "longitude": -177.19180833
+  },
+  {
+   "identifier": "IDOCA",
+   "region": "P",
+   "latitude": 29.91666666,
+   "longitude": 180.0
+  },
+  {
+   "identifier": "IFUPO",
+   "region": "P",
+   "latitude": 28.24533888,
+   "longitude": -177.61676111
+  },
+  {
+   "identifier": "IMAXE",
+   "region": "P",
+   "latitude": 28.02676388,
+   "longitude": -177.52249166
+  },
+  {
+   "identifier": "OKEZO",
+   "region": "P",
+   "latitude": 28.24451388,
+   "longitude": -176.62618333
+  },
+  {
+   "identifier": "OWODY",
+   "region": "P",
+   "latitude": 28.13564444,
+   "longitude": -177.57072222
+  },
+  {
+   "identifier": "UJIXO",
+   "region": "P",
+   "latitude": 28.16666666,
+   "longitude": -175.0
+  },
+  {
+   "identifier": "UVIHU",
+   "region": "P",
+   "latitude": 28.34487777,
+   "longitude": -177.2261
+  }
+ ]
+}

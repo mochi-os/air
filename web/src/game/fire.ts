@@ -314,16 +314,16 @@ export class Fires {
   // gone since its last puff, or anything where nothing kept count; it answers
   // what that is now. slows is how much of its speed what it burns on loses each
   // second, so that its flames neither run ahead of it nor fall behind.
-  trail(x: number, y: number, z: number, moving: Way, size: number, dt: number, air: Way = { x: 0, y: 0, z: 0 }, owing = -1, flame = 1, soot: readonly [number, number, number] = SOOT, slows?: number, smokes = 1): number {
+  trail(x: number, y: number, z: number, moving: Way, size: number, dt: number, air: Way = { x: 0, y: 0, z: 0 }, owing = -1, flame = 1, soot: readonly [number, number, number] = SOOT, slows?: number, smokes = true): number {
     const vx = moving.x - air.x, vy = moving.y - air.y, vz = moving.z - air.z, speed = Math.hypot(vx, vy, vz)
     const gap = Math.max(0.75 * size, speed * 0.008), back = speed > 1 ? { x: -vx / speed, y: -vy / speed + 0.02, z: -vz / speed } : { x: 0, y: 1, z: 0 }
     let gone = (owing < 0 ? this.random() * gap : owing) + speed * dt
     this.burning.push({ x, y, z, reach: 6 * size, strong: 2.6 * flame * (0.75 + 0.25 * this.random()), white: 0, steady: true })
     while (gone >= gap) {
       gone -= gap
-      if (smokes <= 0) continue
+      if (!smokes) continue
       const s = speed > 0.01 ? (gone + this.random() * 0.6 * gap) / speed : 0, px = x - moving.x * s, py = y - moving.y * s, pz = z - moving.z * s, k = 0.7 + 0.6 * this.random()
-      this.puff({ x: px + this.spread(0.5) * size, y: py + this.spread(0.5) * size, z: pz + this.spread(0.5) * size, vx: air.x + vx * 0.12, vy: air.y + vy * 0.12 + 0.6, vz: air.z + vz * 0.12, drag: 2.5, lift: 0.5, cool: 0.4, wide: Math.max(2.4 * size, 2.6 * gap) * k, grown: Math.max(8.5 * size, 3.4 * gap) * k, swell: 0.7, creep: 0.8 * Math.sqrt(size), life: (3 + 9 * this.random()) * Math.sqrt(size), tint: soot, hides: (0.4 + 0.35 * this.random()) * smokes, rise: 0.08, tail: 0.95, sway: 1.1 })
+      this.puff({ x: px + this.spread(0.5) * size, y: py + this.spread(0.5) * size, z: pz + this.spread(0.5) * size, vx: air.x + vx * 0.12, vy: air.y + vy * 0.12 + 0.6, vz: air.z + vz * 0.12, drag: 2.5, lift: 0.5, cool: 0.4, wide: Math.max(2.4 * size, 2.6 * gap) * k, grown: Math.max(8.5 * size, 3.4 * gap) * k, swell: 0.7, creep: 0.8 * Math.sqrt(size), life: (3 + 9 * this.random()) * Math.sqrt(size), tint: soot, hides: 0.4 + 0.35 * this.random(), rise: 0.08, tail: 0.95, sway: 1.1 })
     }
     if (flame > 0.01 && this.random() < dt * 24) {
       const long = size * (2.4 + 1.4 * this.random()) * flame
@@ -383,18 +383,6 @@ export class Fires {
     this.puff({ x: x + this.spread(0.7), y: y + 0.6 + this.random(), z: z + this.spread(0.7), vx: way.x * speed + this.spread(wide), vy: way.y * speed + this.spread(wide * 0.4), vz: way.z * speed + this.spread(wide), drag: 1.3, wide: (cell ? 2.6 : 1.6) * k, grown: (cell ? 15 : 8) * k, swell: 2.2, creep: cell ? 0.7 : 0.5, life: (cell ? 9 : 5) + 9 * this.random(), tint: WHITE, hides: 0.85, lift: 0.5, rise: 0.05, tail: 0.85, sway: 0.5 + 0.02 * Math.hypot(air.x, air.z) })
   }
 
-  // lights is the cloud a round's motor leaves where it lights: thin, and drawn
-  // out along its way from a little behind it until its trail takes over. For a
-  // missile it is a metre across and swells to three; size is a smaller one's
-  // share of that, though its smoke lasts nearly as long.
-  lights(x: number, y: number, z: number, moving: Way, air: Way, size = 1): void {
-    const speed = Math.hypot(moving.x, moving.y, moving.z) || 1, way = { x: moving.x / speed, y: moving.y / speed, z: moving.z / speed }
-    for (let i = 0; i < 10; i++) {
-      const on = (i * 0.8 - 1.5 + 0.3 * this.random()) * size, k = (0.75 + 0.5 * this.random()) * size, out = 2.5 * size, slip = 0.03 * speed * this.random()
-      this.puff({ x: x + way.x * on, y: y + way.y * on, z: z + way.z * on, vx: air.x + way.x * slip + this.spread(out), vy: air.y + way.y * slip + this.spread(out), vz: air.z + way.z * slip + this.spread(out), drag: 2, lift: 0.4, wide: 1.3 * k, grown: 3 * k, swell: 0.5, creep: 0.6 * size, life: (1.3 + 1.2 * this.random()) * Math.sqrt(size), tint: WHITE, hides: 0.3, rise: 0.03, tail: 0.95, sway: 0.5 })
-    }
-  }
-
   // struck is a cannon shell bursting on a skin: a wink of cloud a metre or two
   // across, and two thin wisps left behind.
   struck(x: number, y: number, z: number, moving: Way): void {
@@ -409,7 +397,7 @@ export class Fires {
     if (this.foil.length >= 24) this.foil.shift()
     this.foil.push({ x, y, z, vx: moving.x, vy: moving.y, vz: moving.z, size, age, life: 3.2 + 3 * size, seed: Math.floor(1e6 * this.random()) })
     for (let i = 0; size > 1 && i < 6; i++)
-      this.puff({ x, y, z, vx: moving.x + this.spread(26), vy: moving.y + this.spread(26), vz: moving.z + this.spread(26), drag: 4, wide: 1.2 * size, grown: 9 * size, swell: 0.7, creep: 0.8, life: 2.4 + size, tint: [0.72, 0.72, 0.74], hides: 0.11, rise: 0.1, tail: 0.95 })
+      this.puff({ x, y, z, vx: moving.x + this.spread(26), vy: moving.y + this.spread(26), vz: moving.z + this.spread(26), drag: 4, wide: 1.2 * size, grown: 9 * size, swell: 0.7, creep: 0.8, life: 2.4 + size, tint: [0.72, 0.72, 0.74], hides: 0.2, rise: 0.1, tail: 0.95 })
   }
 
   // step moves everything on. level answers where the sea or the ground lies.
@@ -449,7 +437,7 @@ export class Fires {
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt
       const left = 1 - p.age / p.life, landed = p.y < level(p.x, p.z)
       if (left <= 0 || landed) { this.pieces.splice(i, 1); continue }
-      p.due = this.trail(p.x, p.y, p.z, { x: p.vx, y: p.vy, z: p.vz }, p.size * (0.55 + 0.45 * left), dt, air, p.due, Math.min(1, 2.5 * left), SOOT, undefined, this.thread ? 0 : 1)
+      p.due = this.trail(p.x, p.y, p.z, { x: p.vx, y: p.vy, z: p.vz }, p.size * (0.55 + 0.45 * left), dt, air, p.due, Math.min(1, 2.5 * left), SOOT, undefined, !this.thread)
       this.thread?.(p)
     }
     this.stepping = false

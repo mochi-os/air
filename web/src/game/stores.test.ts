@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { develop } from '../lib/developer'
+import { MISSILES as RECORDS } from './missiles'
 import {
   LIMITS,
   RELEASE,
@@ -55,8 +56,10 @@ import {
   shear,
   strip,
   weight,
+  written,
   order,
   promote,
+  put,
   kept,
   sequence,
   rearm,
@@ -72,6 +75,7 @@ import {
   type Loadout,
   type Rails,
   guidance,
+  identity,
   magazine,
   missile,
   setup,
@@ -565,9 +569,42 @@ describe('outcomes', () => {
     }
     for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru33')).toBe(false)
   })
-  it('sorts each choice into its kind, the kinds listed missiles, then bombs, then fuel tanks', () => {
-    expect(['', 'pylon', 'twin0', '9m', '120c2', 'mixed', 'tank', 'blu111'].map(family)).toEqual(['', 'other', 'other', 'missiles', 'missiles', 'missiles', 'tanks', 'bombs'])
-    expect(FAMILIES).toEqual(['', 'guns', 'missiles', 'bombs', 'tanks', 'other'])
+  it('offers a pair of GBU-38s on a BRU-55 after the single, and nothing else on that rack', () => {
+    const pair = { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }
+    for (const station of [2, 3, 7, 8]) {
+      const shown = outcomes(station, true).filter((o) => !o.hidden).map((o) => o.id)
+      expect(shown.filter((id) => id.startsWith('bru55')), String(station)).toEqual(['bru55:gbu38+gbu38'])
+      expect(shown.indexOf('bru55:gbu38+gbu38')).toBe(shown.indexOf('gbu38') + 1)
+      expect(outcomes(station, true).find((o) => o.id === 'bru55:gbu38+gbu38')?.slot).toEqual(pair)
+      expect(family('bru55:gbu38+gbu38')).toBe('bombs')
+      expect(outcomes(station).filter((o) => o.slot.fixture === 'bru55' && !o.hidden)).toEqual([]) // hidden where air-to-ground is closed
+      expect(outcome(station, pair)).toBe('bru55:gbu38+gbu38') // and still read
+      expect(outcomes(station, true).find((o) => o.id === outcome(station, { fixture: 'bru55', stores: ['', 'gbu38'] }))?.hidden).toBe(true) // one left aboard is read, not offered
+      expect(options(station, 'bru55')).toEqual(['', 'gbu38'])
+      expect(options(station, 'bru33')).not.toContain('gbu38')
+      expect(entries(station, pair)).toEqual([`pylon${station}`, `bru55${station}`, `gbu38${station}c`, `gbu38${station}d`])
+      expect(jettison(normalize({ [station]: pair }), station, 'rack')[station]).toEqual({ fixture: 'pylon', stores: [''] })
+    }
+    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru55')).toBe(false)
+  })
+  it('offers the targeting pod under the left cheek and the centreline where air-to-ground is open, and reads one carried where it is not', () => {
+    for (const station of [4, 5]) {
+      expect(outcomes(station, true).find((o) => o.id === 'litening')).toEqual({ id: 'litening', slot: { fixture: 'litening', stores: [] } })
+      expect(outcomes(station).find((o) => o.id === 'litening')?.hidden).toBe(true)
+      expect(outcome(station, { fixture: 'litening', stores: [] })).toBe('litening')
+    }
+    for (const station of [1, 2, 3, 6, 7, 8, 9]) expect(outcomes(station, true).some((o) => o.id === 'litening'), String(station)).toBe(false)
+  })
+  it('sorts each choice into its kind, the kinds listed missiles, then bombs, then pods, then fuel tanks', () => {
+    expect(['', 'pylon', 'twin0', '9m', '120c2', 'mixed', 'tank', 'blu111', 'litening', 'litening:', 'pylon:'].map(family)).toEqual(['', 'other', 'other', 'missiles', 'missiles', 'missiles', 'tanks', 'bombs', 'pods', 'pods', 'other'])
+    expect(FAMILIES).toEqual(['', 'guns', 'missiles', 'bombs', 'pods', 'tanks', 'equipment', 'other'])
+  })
+  it("offers the H125's sling hook, off until chosen and in a fight of guns alone too", () => {
+    expect(outcomes(1, false, 'h125').map((o) => [o.id, family(o.id), !!o.hidden])).toEqual([['', '', false], ['sling:', 'equipment', false]])
+    const fitted = { '1': { fixture: 'sling', stores: [] } }
+    expect(normalize({}, 'h125')['1'].fixture).toBe('')
+    expect(entries(1, fitted['1'], 'h125')).toEqual(['sling1'])
+    for (const weapons of ['guns', 'fox2', 'open'] as const) expect(permitted(fitted, weapons, 'h125')).toBe(true)
   })
   it('presets are expressible as outcomes', () => {
     for (const preset of Object.values(PRESETS)) {
@@ -895,12 +932,44 @@ describe('air-to-ground stores', () => {
     expect(guns['1'].stores).toEqual(['']) // the class still takes the missiles
   })
 
+  it('takes a twin rack off its station where air-to-ground is shut, empty or not', () => {
+    for (const [fixture, id] of [['bru33', 'blu111'], ['bru55', 'gbu38']]) for (const stores of [[id, id], ['', '']]) {
+      const lo = normalize({ 2: { fixture, stores } })
+      expect(granted(lo, 'open', true)['2']).toEqual({ fixture, stores })
+      expect(granted(lo, 'open', false)['2'], fixture).toEqual({ fixture: '', stores: [] })
+    }
+  })
+
   it('jettisons a pair off its BRU-33, or the rack with its pair, down to the pylon', () => {
     const pairs = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
     expect(jettison(pairs, 2, 'stores')['2']).toEqual({ fixture: 'bru33', stores: ['', ''] })
     expect(jettison(pairs, 2, 'rack')['2']).toEqual({ fixture: 'pylon', stores: [''] })
     expect(entries(2, pairs['2'])).toEqual(['pylon2', 'bru332', 'blu1112c', 'blu1112d'])
     expect(hardware('bru332')).toBe(true)
+  })
+  it('carries one targeting pod, at the station just chosen, or the first that asks', () => {
+    const pod = { fixture: 'litening', stores: [] }
+    const cheek = normalize({ 4: pod }), empty = { fixture: '', stores: [] }
+    expect(cheek['4']).toEqual(pod)
+    expect(put(cheek, 5, pod)).toMatchObject({ 4: empty, 5: pod })
+    expect(put(put(cheek, 5, pod), 4, pod)).toMatchObject({ 4: pod, 5: empty })
+    expect(normalize({ 4: pod, 5: pod })).toMatchObject({ 4: pod, 5: empty })
+    const pair = { fixture: 'bru33', stores: ['blu111', 'blu111'] }
+    expect(put(normalize({ 2: pair }), 8, pair)).toMatchObject({ 2: pair, 8: pair }) // no other fixture is carried once
+    expect(normalize({ 6: pod })['6']).toEqual(empty)
+  })
+  it('names the targeting pod and what holds it as hardware, and leaves both behind the air-to-ground gate', () => {
+    const at = (station: number) => normalize({ [station]: { fixture: 'litening', stores: [] } })
+    expect(entries(5, at(5)['5'])).toEqual(['centreline5', 'litening5'])
+    expect(entries(4, at(4)['4'])).toEqual(['adapter4', 'litening4'])
+    expect(['litening5', 'adapter4', 'litening4'].map((name) => hardware(name))).toEqual([true, true, true])
+    expect(granted(at(4), 'open', true)['4'].fixture).toBe('litening')
+    for (const station of [4, 5]) expect(granted(at(station), 'open', false)[String(station)].fixture, String(station)).not.toBe('litening')
+  })
+  it('keeps the targeting pod through a stores jettison, and throws it off the centreline with the rack', () => {
+    const pod = normalize({ 5: { fixture: 'litening', stores: [] } })
+    expect(jettison(pod, 5, 'stores')['5']).toEqual({ fixture: 'litening', stores: [] })
+    expect(jettison(pod, 5, 'rack')['5']).toEqual({ fixture: 'pylon', stores: [''] })
   })
   it('empties the one place an entry names, and nothing for a name not there', () => {
     const pairs = normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] } })
@@ -1128,6 +1197,8 @@ describe('the flown loadout is wired to the class', () => {
     expect(developer('?stores=fox3')).toEqual(PRESETS.fox3)
     expect(developer('?stores=right')!['7'].stores).toEqual(['tank'])
     expect(stocked(8, developer('?stores=rockets')!['8'])).toHaveLength(38)
+    for (const station of ['2', '3', '7', '8']) expect(developer('?stores=smart')![station]).toEqual({ fixture: 'bru55', stores: ['gbu38', 'gbu38'] })
+    for (const [fit, station] of [['cheek', '4'], ['centreline', '5']]) expect(developer(`?stores=${fit}`)![station].fixture, fit).toBe('litening')
     expect(developer('?stores=constructor')).toBeNull()
     expect(developer('')).toBeNull()
   })
@@ -1278,6 +1349,19 @@ describe('the names of the missiles', () => {
     expect(['AIM-9M', 'MICA IR'].map(guidance)).toEqual(['heater', 'heater'])
     expect(['GBU-12', '', undefined].map(guidance)).toEqual([undefined, undefined, undefined])
   })
+  // A missile without a name of its own is written as the F/A-18C's, and a replay
+  // then flies that: the ships' missiles hang on no jet, so nothing else asks for
+  // theirs. The AGM-88 flies and is recorded as a bomb.
+  it("names every missile the game flies, the ships' own too, and gives each back", () => {
+    for (const [id, record] of Object.entries(RECORDS)) {
+      if (id === 'agm88') continue
+      const { name } = written(id)
+      expect(identity(name), id).toBe(id)
+      expect(guidance(name), id).toBe(record.radar ? 'radar' : 'heater')
+    }
+    expect(written('rim162')).toEqual({ name: 'RIM-162', label: 'ESSM' })
+    expect(written('rim116')).toEqual({ name: 'RIM-116', label: 'RAM' })
+  })
   it('count each kind aboard, and tell which leaves next', () => {
     const list = order(open, 'rafale').amraams
     const told = (left: number) => magazine(open, 'radar', list, left, 'rafale').map((row) => [row.label, row.count, row.next])
@@ -1292,6 +1376,7 @@ describe('the names of the missiles', () => {
     expect(magazine({}, 'radar', [], 2)).toEqual([{ name: 'AIM-120C', label: '120C', count: 2, next: true }])
     expect(magazine({}, 'heater', [])).toEqual([{ name: 'AIM-9M', label: '9M', count: 0, next: true }])
     expect(magazine({}, 'heater', [], 0, 'j15t')).toEqual([{ name: 'PL-10', label: 'PL-10', count: 0, next: true }]) // by the aircraft's own missile
+    for (const kind of ['f35a', 'f35b', 'f35c']) expect(magazine({}, 'heater', [], 0, kind)).toEqual([{ name: 'AIM-9X', label: '9X', count: 0, next: true }]) // its standard loadout has none: the one its pylons take
   })
 })
 

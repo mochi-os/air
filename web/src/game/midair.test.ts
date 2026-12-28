@@ -114,7 +114,7 @@ describe('an ejection in a match', () => {
     return new Function('steps', `let crash_t=0, ejected=false, canopy_gone=false, eject_flag=false, seat_armed=true, net_waiting=false, own_deaths=0, own_kills=0, end=null;
       let flare_flag=false, solo_flag=false, chaff_flag=false, missile_flag=false, fox3_flag=false, fox3_visual=false, extinguish_flag=false, onspeed_owed=false, reset_owed=false;
       let own_killer="", own_wreck=0, cranked=false, seat_lift=0, seat_aim=0;
-      const SEAT_START=1/3, ch="E", MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
+      const own_aircraft=()=>"fa18c", control=()=>"seat", SEAT_START=1/3, ch="E", MULTIPLAYER=true, net={ slot:0, names:new Map([[0,'Alpha'],[1,'Bravo']]) };
       const key_of=()=>"E", lost=()=>crash_t>0, notice=()=>{}, translate=(t)=>t, audio_eject=()=>{};
       const remotes=new Map(), fallen=new Map(), explosion_at=()=>{}, feed=()=>{}, wreck_look=()=>({});
       const ownship={ group:{ visible:true }, msl:2 }, hmd={}, helmet={ fresh:()=>({}) };
@@ -200,7 +200,7 @@ describe('an ejection in a match', () => {
   // asked, and answers the crashes it called
   function met(o: { multiplayer: boolean; ejected: boolean; contact?: boolean; ramp?: boolean }): string[] {
     for (const [name, text] of [['abandoned', abandoned], ['the verdict', verdict], ['the crash probe', probe]]) expect(text, name).not.toBe('')
-    return new Function('o', `const MULTIPLAYER=o.multiplayer, ejected=o.ejected, crashes=[];
+    return new Function('o', `const own_aircraft=()=>'fa18c', airframe=()=>({}), gentle=()=>false, MULTIPLAYER=o.multiplayer, ejected=o.ejected, crashes=[];
       const THREE={ MathUtils:{ clamp:(v,a,b)=>Math.min(b,Math.max(a,v)) } }, STATE={ contact:0, touch:1, extension:5 };
       const out=[o.contact?0:-1, 1, 0, 0, 3, 1];   // the probe's contact; a touchdown, its sink, bank and kind (3, the deck); the gear down
       const ownship={ fwd:{ y:0 }, pos:{ x:0, z:0 }, speed:70, group:{ position:{ copy:()=>{} } } }, sim_time=0, datum=()=>({});

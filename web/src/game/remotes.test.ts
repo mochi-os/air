@@ -13,6 +13,7 @@ import { identify, recorded as aircraft_recorded } from './aircraft'
 import { attitude, HOME, placed, point, settle, theatre } from './earth'
 import { deaths, items, number, parse, scene } from './playback'
 import * as views from './views'
+import { measured } from './wreckage'
 
 // Another player's jet in a match: what it is drawn with, and what it takes
 // with it when it goes. engine.ts cannot be imported (WebGL at module scope),
@@ -720,7 +721,7 @@ describe('the sea', () => {
       'height',
       'multiplayer',
       'deaths',
-      `const MULTIPLAYER = multiplayer, crash_t = 0, has_enemy = false, ownship = { pos: {} }, drones_up = []
+      `const MULTIPLAYER = multiplayer, crash_t = 0, has_enemy = false, ownship = { pos: {} }, drones_up = [], last_out = null
        const theatre = { frame: { altitude: () => height } }, ground_height = () => -1e9
        const crash_ownship = (why) => deaths.push(why)
        ${/\nconst SEA=[^\n]*\n/.exec(engine)?.[0] ?? ''}${whole('check_collisions')} check_collisions(1 / 60)`
@@ -765,10 +766,9 @@ describe('a round low over the sea, far from the frame’s anchor', () => {
     expect([sunk(40000, -50, 0), sunk(40000, -130, 0)]).toEqual([false, true])
     expect([sunk(0, 1, 0), sunk(0, -1, 0)]).toEqual([false, true])
   })
-  it('is how the AMRAAM, the 9M and a falling store meet the sea', () => {
+  it('is how the AMRAAM and the 9M meet the sea', () => {
     expect(engine).toMatch(/\n\tconst wet=sunk\(m\.px,m\.py,m\.pz\);/) // step_guided
     expect(engine).toMatch(/\n\tif\(sunk\(m\.px,m\.py,m\.pz\)\)\{ m\.active=false; m\.mesh\.visible=false; post\("ocean"\); continue; \}/) // step_missiles
-    expect(engine).toMatch(/if\(f\.age>15\|\|sunk\(f\.piece\.position\.x,f\.piece\.position\.y,f\.piece\.position\.z\)\)/) // falling_update
     expect(engine).not.toMatch(/m\.py<=0|f\.piece\.position\.y<0/)
   })
 })
@@ -829,6 +829,24 @@ describe("another jet's jettisoned stores", () => {
     expect(drop(['bru332', 'blu1112c'])).toEqual(['rack'])
     expect(drop(['blu1112c'])).toEqual(['store'])
   })
+  it('turn over about their own middle, wherever they hung from, until that is in the sea', () => {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(10, 1, 14).translate(-6, 1, 24)), scene = new THREE.Scene().add(wing)
+    wing.position.set(100, 2000, 50)
+    wing.quaternion.setFromEuler(new THREE.Euler(0.3, 1.2, -0.4))
+    const falling = [{ piece: wing, vel: new THREE.Vector3(150, 0, 0), spin: new THREE.Vector3(1, -0.7, 2), age: 0 }], middle = () => new THREE.Box3().setFromObject(wing, true).getCenter(new THREE.Vector3())
+    const update = new Function('THREE', 'scene', 'falling', 'measured', 'sunk', `const _fall_middle=new THREE.Vector3(); ${lift('falling_update')} return falling_update`)(THREE, scene, falling, measured, (_x: number, y: number) => y < 0) as (dt: number) => void
+    const at = middle(), was = wing.quaternion.clone()
+    for (let k = 0; k < 120; k++) { update(1 / 60); at.addScaledVector(falling[0].vel, 1 / 60) }
+    expect(wing.quaternion.angleTo(was)).toBeGreaterThan(0.5)
+    expect(middle().distanceTo(at)).toBeLessThan(1e-6)
+    wing.position.y += 0.5 - middle().y
+    falling[0].vel.set(0, 0.1, 0)
+    update(1e-3)
+    expect(falling).toHaveLength(1)
+    wing.position.y -= 1
+    update(1e-3)
+    expect([falling.length, scene.children.length]).toEqual([0, 0])
+  })
   it('leave the pylon a rack hung on, and nothing the slot keeps', () => {
     const names = (station: number, slot: unknown, what: string) =>
       new Function('ownship', 'stores_throws', 'stores_entries', 'stores_jettison', 'stores_hardware', 'station', 'slot', 'what', `${lift('departure_names')}
@@ -862,7 +880,7 @@ describe('the wrecks', () => {
       `const model_active=true, scene={ add:(g)=>made.push(g), remove:(g)=>removed.push(g) };
        let crash_t=0, ejected=false;
        const stores_normalize=(r)=>({ ...r, normal:true }), stores_rounds=()=>[1,2,3], lenses_update=(g,own)=>lit.push([g,own]), worldward=(p)=>({ x:p.x+1, y:p.y, z:p.z });
-       const STANDARD='fa18c', make_jet=()=>new THREE.Group(), own_aircraft=()=>'fa18c';
+       const STANDARD='fa18c', cfg={ registration:'M-OCHI' }, make_jet=()=>new THREE.Group(), own_aircraft=()=>'fa18c';
        const jet_dress=(g,named,worn)=>{ applied.push(['model',named]); worn(); }, apply_livery=(g,team)=>applied.push(['livery',team]);
        const apply_stores=(w)=>applied.push(['stores',w.loadout,w.order,w.msl]), apply_anim=(w)=>applied.push(['pose',w.gear,w.hook]);
        const owned={ disposed:0, dispose(){ owned.disposed++; } }, jet_owned=()=>[owned];
@@ -1171,7 +1189,7 @@ describe('our own radar round', () => {
     const fired = (shooter: 'own' | 'bandit' | 'remote', radar: { stt?: number | null; ls?: number | null }, before?: unknown) =>
       new Function('THREE', 'radar', 'shooter', 'before', `const ownship={ fwd:{ x:1, y:0, z:0 }, pos:{ x:0, y:3000, z:0 }, speed:250 }, other={ fwd:{ x:-1, y:0, z:0 }, pos:{ x:5000, y:3000, z:0 }, speed:250 };
          const MULTIPLAYER=shooter==="remote", bandit=MULTIPLAYER?null:other, remotes=new Map([[9,other]]), RADAR={ stt:radar.stt??null, ls:radar.ls??null, silent:()=>false };
-         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'9m', simple:{ boost:3 }, infrared:{}, battery:20 }), missile_reach=()=>Infinity, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed }), designated=-1, search_target=()=>null;
+         const missiles=[{ active:false, mesh:{ visible:false }, track:before }], local_offset=()=>({ x:0, y:3000, z:0 }), dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'9m', simple:{ boost:3 }, infrared:{}, battery:20 }), missile_reach=()=>Infinity, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed }), designated=-1, search_target=()=>null;
          ${lift('contact_jet')}
          ${lift('aimed')}${lift('fired_on')}
          ${lift('launch_missile')}
@@ -1461,6 +1479,7 @@ function replay(text: string, view = 'chase') {
   const jets = new Map<number, unknown>(), blasts: { clock: number; lane: number; kind: unknown }[] = [], drawn: { clock: number; ids: number[] }[] = []
   const ownship = { group: { visible: true, position: new THREE.Vector3(), quaternion: inert }, pos: new THREE.Vector3(), fate: undefined as unknown }
   const jet = () => ({ group: { visible: false, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }, pos: new THREE.Vector3(), fwd: new THREE.Vector3() })
+  const rounds: { clock: number; darts: { number: number; store: string; radar: boolean; ship: number; burning?: boolean; position: number[]; velocity: number[] }[] }[] = []
   const home = point(theatre.outward, { x: 0, y: 3000, z: 0 }), side = point(theatre.outward, { x: 0, y: 3000, z: 500 })
   // + 0: lane 0's projection can fall a hair below zero, and rounds to -0, which toEqual tells from 0
   const lane = (p: THREE.Vector3) => Math.round(p.clone().sub(new THREE.Vector3(home.x, home.y, home.z)).dot(new THREE.Vector3(side.x - home.x, side.y - home.y, side.z - home.z)) / 250000) + 0
@@ -1469,12 +1488,13 @@ function replay(text: string, view = 'chase') {
     theatre: { inward: { plain: true } }, cfg: { view }, STATE: new Proxy({}, { get: (_, k) => ({ position: 0, velocity: 3, attitude: 6 } as Record<string, number>)[String(k)] ?? 100 }), playback_out: new Float64Array(200),
     playback: null, playback_held: false, playback_ends: [], playback_ended: 0, playback_absent: false, playback_gone: new Set(), playback_jets: new Map(), playback_rounds: new Map(), playback_fired: new Map(), playback_counts: new Map(), playback_words: new Map(), wrecks: [],
     crash_t: 0, mission_done: false, own_killer: '', ejected: false, sim_time: 0,
-    playback_fired_on: new WeakMap(), forecasts: new Map(), launched: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, stores_guidance: stores.guidance, round_predict: () => ({ active: 5, impact: 20 }),
+    playback_fired_on: new WeakMap(), forecasts: new Map(), launched: new Map(), FORECAST: 0.5, forecast_turn: 0, forecast_made: -1, stores_guidance: stores.guidance, stores_identity: stores.identity, playback_ships: new Map([[3, 0]]), round_predict: () => ({ active: 5, impact: 20 }),
     PLAYBACK_ASTRAY: new Function(`${/\nconst PLAYBACK_ASTRAY=[^;]*;/.exec(engine)![0]}\nreturn PLAYBACK_ASTRAY;`)(),
     sync_core: (o: Float64Array) => ownship.pos.set(o[0], o[1], o[2]),
     datum: (st: { pos: THREE.Vector3 }) => st.pos,
     remote_for: (id: number) => (jets.has(id) ? jets.get(id) : jets.set(id, jet()).get(id)),
     explosion_at: (x: number, y: number, z: number, kind: unknown) => blasts.push({ clock: vars.playback_clock as number, lane: lane(new THREE.Vector3(x, y, z)), kind }),
+    draw_darts: (darts: (typeof rounds)[number]['darts']) => rounds.push({ clock: vars.playback_clock as number, darts }),
     out: {} as Record<string, (n: number) => void>,
   }
   const scope = new Proxy(vars, { has: (_, k) => typeof k === 'string' && !real.has(k), get: (t, k) => (k === Symbol.unscopables ? undefined : k in t ? t[k as string] : inert), set: (t, k, v) => ((t[k as string] = v), true) })
@@ -1497,9 +1517,52 @@ function replay(text: string, view = 'chase') {
     out.seek(t)
     vars.playback_held = false // the end holds it
   }
-  return { step, through, blasts, drawn, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; name: string; track: unknown; forecast: { active: number; impact: number } | null }[], jet: (id: number) => (vars.playback_jets as Map<number, { pos: THREE.Vector3 }>).get(id)! }
+  return { step, through, blasts, drawn, rounds, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; name: string; track: unknown; forecast: { active: number; impact: number } | null }[], jet: (id: number) => (vars.playback_jets as Map<number, { pos: THREE.Vector3 }>).get(id)! }
 }
 const many = (n: number, data: Life): Life[] => Array.from({ length: n }, () => data)
+
+// The ships' missiles are in a recording as a jet's are, and a replay draws each
+// as the missile it was, smoking as a ship's does. Its end is not written, only
+// her burst among her weapons' rows: it flies on until the sample it is gone from.
+describe("a replay of the ships' missiles", () => {
+  const at = (x: number, lane: number) => point(theatre.outward, { x, y: 3000, z: 500 * lane })
+  const text = acmi(
+    Array.from({ length: 6 }, (_, k) => ({
+      time: k / 10,
+      objects: [
+        { id: 1, ...at(20 * k, 0), roll: 0, pitch: 0, yaw: 90, name: 'FA-18C', label: 'P1', colour: 'Blue', kind: 'Air+FixedWing' },
+        ...(k <= 3 ? [{ id: 4194304 + 5, ...at(60 * k, 1), roll: 0, pitch: 0, yaw: 90, name: 'RIM-116', label: 'RAM', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 3, target: 1, seeker: 'pitbull', motor: k < 2 } }] : []),
+        ...(k <= 3 ? [{ id: 300, ...at(60 * k, 2), roll: 0, pitch: 0, yaw: 90, name: 'AIM-120C', label: '120C', colour: 'Blue', kind: 'Weapon+Missile', round: { shooter: 1, motor: true, ...(k === 3 ? { fate: 'life' } : {}) } }] : []),
+      ] as Recorded[],
+    })),
+    new Date(0),
+    't'
+  )
+  const r = replay(text)
+  r.through(0.5, 0.03) // no frame falls on a sample
+  const drawn = (id: number) => r.rounds.map(({ clock, darts }) => ({ clock, dart: darts.find((d) => d.number === id) }))
+  const along = (p: number[]) => {
+    const from = at(0, 0), to = at(1, 0)
+    return (p[0] - from.x) * (to.x - from.x) + (p[1] - from.y) * (to.y - from.y) + (p[2] - from.z) * (to.z - from.z)
+  }
+  it('draws hers as what it was, from where it was, with her smoke', () => {
+    const hers = drawn(4194304 + 5).filter(({ dart }) => dart)
+    expect(hers.length).toBeGreaterThan(10)
+    for (const { clock, dart } of hers) {
+      expect(dart).toMatchObject({ store: 'rim116', radar: true, ship: 0, burning: clock < 0.2 })
+      expect(along(dart!.position)).toBeCloseTo(600 * clock, 0)
+    }
+    expect(drawn(300).every(({ dart }) => !dart || dart.ship === -1)).toBe(true) // a jet's is no ship's
+  })
+  it('flies one whose end was not written on until the sample it is gone from, and holds one that ended where it did', () => {
+    const last = (id: number) => drawn(id).filter(({ dart }) => dart).slice(-1)[0]
+    expect(last(4194304 + 5).clock).toBeGreaterThan(0.37)
+    expect(last(4194304 + 5).clock).toBeLessThan(0.4)
+    expect(along(last(4194304 + 5).dart!.position)).toBeGreaterThan(220)
+    expect(along(last(300).dart!.position)).toBeCloseTo(180, 0)
+    expect(engine).toMatch(/if\(t\) playback_ships\.set\(t\.id,b\.number\);/)
+  })
+})
 
 // A replay's weapon view (#298) reads each of the pilot's rounds from the
 // recording: its name for the caption, the jet it is locked to, which it looks
@@ -1735,7 +1798,7 @@ describe('the deaths in a replay', () => {
        let net={ slot:2, names:new Map([[7,'VIPER'],[4,'HORNET']]), teams:new Map([[7,'red']]), emitters:new Map(), leave:()=>{} };
        let own_deaths=0, own_kills=0, list=[], session_over=false, eject_flag=false, match_mode='furball';
        const match_started=0, lounge_stop=()=>{}, net_record=()=>{}, scene={ remove:()=>{} }, jet_owned=()=>[];
-       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{}, drogue_text=()=>undefined;
+       const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], parachute_state=()=>null, alighted_none=()=>{}, explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{}, drogue_text=()=>undefined;
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
        wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });

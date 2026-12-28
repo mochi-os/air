@@ -425,7 +425,7 @@ describe("the engine's loading gate", () => {
         `const cfg = { opponent: 'fa18c' }, bandit_flown = () => true, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, PIT_NEW_URL = 'fa18c-cockpit.glb';
          const AIRCRAFT_MODELS = { fa18c: { cockpit: true, exterior: { url: 'fa18c.glb' } } }, said = [];
          let model_active = false, pit_new_stock = null, pit_module = null;
-         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {};
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), own_warned = () => {}, init_far_model = async () => {};
          const model_stock = (url) => url === PIT_NEW_URL ? cockpit() : Promise.resolve({});
          const apply_model_all = () => said.push(['applied', model_active, !!pit_new_stock]);
          ${body}
@@ -448,7 +448,7 @@ describe("the engine's loading gate", () => {
         `const cfg = { opponent: 'j20', task: '${task}' }, MULTIPLAYER = ${match}, own_aircraft = () => 'fa18c', jet_kind = (kind) => kind, fleet = {}, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = false;
          const AIRCRAFT_MODELS = { fa18c: { exterior: { url: 'fa18c.glb' } }, j20: { exterior: { url: 'j20.glb' } } };
          let model_active = false, pit_new_stock = null, pit_module = null, PIT_NEW_URL = '';
-         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {}, model_stock = async () => ({}), dressed = [];
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), own_warned = () => {}, init_far_model = async () => {}, model_stock = async () => ({}), dressed = [];
          const ownship = { group: 'own' }, bandit = { group: 'bandit' }, jet_dress = (group, kind) => dressed.push([group, kind]), jet_named = () => 'j20', jet_worn = () => {}, position_aircraft_lights = () => {}, airframe_show = () => {}, assign_loadout = () => {}, loadout = () => {}, bandit_fit = () => {}, update_rails = () => {}, bandit_remaining = () => 0;
          ${line('function bandit_flown(')}
          ${engine.slice(engine.indexOf('function apply_model_all('), engine.indexOf('// own_mask: the core attach'))}
@@ -471,7 +471,7 @@ describe("the engine's loading gate", () => {
         `const cfg = { opponent: 'fa18c' }, bandit_flown = () => true, own_aircraft = () => 'j20', jet_kind = (kind) => kind, fleet = { fa18c: {} }, fleet_loading = {}, fleet_exterior = {}, renderer = {}, PIT_NEW = true, loaded = [];
          const AIRCRAFT_MODELS = { j20: { cockpit: module, exterior: { url: 'j20.glb' } } };
          let model_active = false, pit_new_stock = null, pit_module = null, PIT_NEW_URL = 'fa18c-cockpit.glb', PIT_NEW_POINTS = 'fa18c points';
-         const exterior_load = async () => ({}), exterior_profile = () => ({}), init_far_model = async () => {}, apply_model_all = () => {}, sounds = [], audio_sounds = (set) => sounds.push(set);
+         const exterior_load = async () => ({}), exterior_profile = () => ({}), own_warned = () => {}, init_far_model = async () => {}, apply_model_all = () => {}, sounds = [], audio_sounds = (set) => sounds.push(set);
          const model_stock = async (url) => { loaded.push(url); return {} };
          ${body}
          return init_external_model('j20').then(() => ({ loaded, sounds, points: PIT_NEW_POINTS, fitted: !!AIRCRAFT_MODELS.j20.cockpit, active: model_active }));`

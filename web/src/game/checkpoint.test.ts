@@ -88,7 +88,7 @@ function engine(setup: string) {
      let net=null, match_started=0, session_over=false, match_mode='furball', rendered=''; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
      const saves=[], rows=[];
      const checkpoint_save=(row,replay)=>{ saves.push([row,replay]); }, net_record=(row)=>rows.push(row);
-     const timers=[]; let deferred=false; const setTimeout=(f)=>deferred?timers.push(f):f(), lounge_stop=()=>{}, wrecks_clear=()=>{};
+     const timers=[]; let deferred=false; const setTimeout=(f)=>deferred?timers.push(f):f(), lounge_stop=()=>{}, wrecks_clear=()=>{}, alighted_none=()=>{};
      const notice=()=>{}, translate=(m)=>m, settle=()=>{ while(timers.length) timers.shift()(); };
      const CHECKPOINT_FLYING='flying', CHECKPOINT_SORTIE=5;
      const recording_file=()=>{ rendered=MULTIPLAYER?welcome_mode():cfg.task; // the mode the real one stamps its header with

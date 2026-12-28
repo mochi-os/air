@@ -7,6 +7,8 @@
 // exception is the never-exceed speed, which is not flown: it is the flight
 // model's own limit, the same at either weight.
 
+import { LIMITS } from './h125-profile'
+
 // A cell: the speed at the light and the heavy weight, KCAS; a climb that goes
 // vertical at any speed above the stall; or nothing, where the survey could not
 // fly it (the landing configuration high up)
@@ -16,6 +18,8 @@ export type Table = {
   weights: readonly [number, number] // kg: the light jet and the heavy one the survey flew
   altitudes: readonly [number, number, number] // m above the sea: sea level, 15,000 ft and 30,000 ft
   rows: readonly { id: string; cells: readonly [Cell, Cell, Cell] }[]
+  // what follows them, worked out for a mass in kg and an altitude in m: a speed in KCAS, or a height in feet
+  worked?: readonly { id: string; unit?: 'ft'; figure: (mass: number, altitude: number) => number }[]
 }
 
 // The F/A-18C, light at minimum fuel and heavy at the most it may be launched
@@ -28,11 +32,11 @@ const fa18c: Table = {
     { id: 'vx-ab', cells: [[414, 408], [457, 462], [344, 350]] },
     { id: 'vy-mil', cells: [[415, 414], [439, 444], [330, 333]] },
     { id: 'vy-ab', cells: [[549, 550], [485, 486], [363, 365]] },
-    { id: 'vyse', cells: [[417, 433], [446, 448], [333, 338]] },
-    { id: 'glide', cells: [[197, 272], [198, 277], [202, 280]] },
+    { id: 'vyse', cells: [[415, 421], [446, 449], [333, 337]] },
+    { id: 'glide', cells: [[197, 272], [199, 277], [202, 280]] },
     { id: 'corner', cells: [[317, 383], [335, 391], [332, 359]] },
     { id: 'sustained', cells: [[326, 377], [410, 470], [351, 351]] },
-    { id: 'tightest', cells: [[141, 158], [121, 184], [136, 206]] },
+    { id: 'tightest', cells: [[141, 150], [115, 181], [134, 202]] },
     { id: 'vs1', cells: [[94, 133], [96, 156], [109, 180]] },
     { id: 'vs0', cells: [[98, 136], [101, 160], null] },
     { id: 'vapp', cells: [[121, 167], [122, 167], null] },
@@ -52,7 +56,7 @@ const typhoon: Table = {
     { id: 'vx-ab', cells: [[522, 513], [445, 445], [331, 334]] },
     { id: 'vy-mil', cells: [[535, 532], [449, 448], [333, 332]] },
     { id: 'vy-ab', cells: [[559, 558], [468, 466], [348, 348]] },
-    { id: 'vyse', cells: [[455, 458], [425, 423], [318, 319]] },
+    { id: 'vyse', cells: [[512, 511], [430, 429], [320, 319]] },
     { id: 'glide', cells: [[194, 273], [196, 277], [199, 276]] },
     { id: 'corner', cells: [[293, 409], [312, 418], [321, 432]] },
     { id: 'sustained', cells: [[363, 505], [403, 403], [314, 319]] },
@@ -71,14 +75,14 @@ const f35a: Table = {
   altitudes: [30, 4572, 9144],
   rows: [
     { id: 'vx-mil', cells: [[187, 270], [222, 311], [277, 299]] },
-    { id: 'vx-ab', cells: [[143, 257], [205, 409], [313, 319]] },
+    { id: 'vx-ab', cells: [[129, 257], [205, 409], [313, 319]] },
     { id: 'vy-mil', cells: [[534, 532], [423, 423], [322, 321]] },
     { id: 'vy-ab', cells: [[571, 571], [450, 450], [339, 338]] },
-    { id: 'glide', cells: [[224, 281], [227, 285], [232, 283]] },
-    { id: 'corner', cells: [[406, 553], [440, 390], [334, 362]] },
-    { id: 'sustained', cells: [[206, 210], [170, 313], [251, 319]] },
-    { id: 'tightest', cells: [[144, 151], [131, 177], [138, 233]] },
-    { id: 'vs1', cells: [[100, 127], [102, 142], [116, 167]] },
+    { id: 'glide', cells: [[224, 282], [227, 285], [231, 283]] },
+    { id: 'corner', cells: [[406, 554], [440, 390], [333, 362]] },
+    { id: 'sustained', cells: [[206, 210], [173, 310], [251, 317]] },
+    { id: 'tightest', cells: [[144, 155], [123, 174], [134, 177]] },
+    { id: 'vs1', cells: [[101, 127], [103, 142], [117, 167]] },
     { id: 'vs0', cells: [[119, 150], [120, 151], null] },
     { id: 'vapp', cells: [[142, 177], [142, 178], null] },
     { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
@@ -93,11 +97,11 @@ const f35b: Table = {
     { id: 'vx-ab', cells: [[232, 231], [238, 404], [312, 318]] },
     { id: 'vy-mil', cells: [[530, 528], [422, 421], [320, 321]] },
     { id: 'vy-ab', cells: [[569, 569], [449, 448], [338, 338]] },
-    { id: 'glide', cells: [[235, 277], [238, 280], [242, 280]] },
+    { id: 'glide', cells: [[236, 276], [239, 280], [242, 280]] },
     { id: 'corner', cells: [[371, 447], [396, 448], [289, 351]] },
-    { id: 'sustained', cells: [[203, 206], [304, 307], [248, 312]] },
-    { id: 'tightest', cells: [[143, 148], [127, 173], [140, 231]] },
-    { id: 'vs1', cells: [[106, 125], [107, 137], [126, 162]] },
+    { id: 'sustained', cells: [[203, 366], [298, 304], [251, 309]] },
+    { id: 'tightest', cells: [[131, 157], [135, 170], [140, 175]] },
+    { id: 'vs1', cells: [[106, 125], [109, 137], [126, 162]] },
     { id: 'vs0', cells: [[125, 147], [126, 148], null] },
     { id: 'vapp', cells: [[149, 174], [149, 174], null] },
     { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
@@ -108,15 +112,15 @@ const f35c: Table = {
   weights: [16285, 24743],
   altitudes: [30, 4572, 9144],
   rows: [
-    { id: 'vx-mil', cells: [[179, 253], [210, 286], [258, 294]] },
-    { id: 'vx-ab', cells: [[193, 236], [201, 400], [309, 316]] },
-    { id: 'vy-mil', cells: [[523, 521], [417, 417], [318, 319]] },
-    { id: 'vy-ab', cells: [[567, 567], [447, 447], [338, 337]] },
-    { id: 'glide', cells: [[215, 264], [217, 267], [218, 268]] },
-    { id: 'corner', cells: [[342, 432], [359, 451], [342, 328]] },
-    { id: 'sustained', cells: [[181, 334], [274, 277], [226, 317]] },
-    { id: 'tightest', cells: [[149, 130], [123, 149], [107, 212]] },
-    { id: 'vs1', cells: [[95, 118], [96, 122], [97, 140]] },
+    { id: 'vx-mil', cells: [[179, 253], [210, 284], [259, 294]] },
+    { id: 'vx-ab', cells: [[193, 236], [201, 399], [308, 316]] },
+    { id: 'vy-mil', cells: [[523, 521], [417, 417], [317, 319]] },
+    { id: 'vy-ab', cells: [[567, 567], [447, 448], [338, 337]] },
+    { id: 'glide', cells: [[215, 264], [217, 266], [218, 268]] },
+    { id: 'corner', cells: [[342, 432], [359, 451], [343, 328]] },
+    { id: 'sustained', cells: [[337, 334], [280, 283], [314, 312]] },
+    { id: 'tightest', cells: [[142, 146], [123, 150], [115, 212]] },
+    { id: 'vs1', cells: [[95, 118], [96, 122], [101, 140]] },
     { id: 'vs0', cells: [[109, 135], [110, 136], null] },
     { id: 'vapp', cells: [[130, 160], [130, 160], null] },
     { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
@@ -172,7 +176,7 @@ const rafale: Table = {
     { id: 'vx-ab', cells: [[341, 337], [473, 471], [356, 367]] },
     { id: 'vy-mil', cells: [[498, 504], [475, 473], [359, 365]] },
     { id: 'vy-ab', cells: [[550, 548], [482, 479], [380, 378]] },
-    { id: 'vyse', cells: [[384, 405], [449, 453], [340, 350]] },
+    { id: 'vyse', cells: [[404, 409], [458, 458], [343, 350]] },
     { id: 'glide', cells: [[197, 305], [198, 310], [203, 312]] },
     { id: 'corner', cells: [[280, 459], [298, 468], [308, 439]] },
     { id: 'sustained', cells: [[334, 352], [464, 473], [346, 367]] },
@@ -198,8 +202,8 @@ const f16c52: Table = {
     { id: 'vy-ab', cells: [[566, 568], [483, 484], [361, 363]] },
     { id: 'glide', cells: [[187, 260], [187, 261], [188, 262]] },
     { id: 'corner', cells: [[379, 471], [363, 479], [369, 550]] },
-    { id: 'sustained', cells: [[450, 570], [483, 489], [364, 370]] },
-    { id: 'tightest', cells: [[253, 247], [189, 194], [145, 351]] },
+    { id: 'sustained', cells: [[447, 570], [486, 492], [362, 364]] },
+    { id: 'tightest', cells: [[253, 247], [183, 194], [141, 353]] },
     { id: 'vs1', cells: [[114, 161], [113, 181], [125, 208]] },
     { id: 'vs0', cells: [[117, 165], [118, 183], null] },
     { id: 'vapp', cells: [[147, 208], [148, 210], null] },
@@ -217,8 +221,8 @@ const f16c52plus: Table = {
     { id: 'vy-ab', cells: [[567, 568], [482, 484], [361, 363]] },
     { id: 'glide', cells: [[190, 260], [191, 261], [191, 262]] },
     { id: 'corner', cells: [[382, 470], [368, 479], [380, 550]] },
-    { id: 'sustained', cells: [[465, 570], [483, 489], [364, 370]] },
-    { id: 'tightest', cells: [[251, 247], [190, 194], [164, 351]] },
+    { id: 'sustained', cells: [[465, 570], [486, 492], [367, 364]] },
+    { id: 'tightest', cells: [[255, 247], [184, 194], [147, 351]] },
     { id: 'vs1', cells: [[116, 161], [116, 181], [129, 208]] },
     { id: 'vs0', cells: [[119, 165], [120, 183], null] },
     { id: 'vapp', cells: [[150, 208], [151, 210], null] },
@@ -236,11 +240,11 @@ const su57: Table = {
     { id: 'vx-ab', cells: [[523, 519], [497, 496], [370, 368]] },
     { id: 'vy-mil', cells: [[523, 520], [474, 476], [355, 357]] },
     { id: 'vy-ab', cells: [[601, 602], [540, 510], [381, 381]] },
-    { id: 'vyse', cells: [[377, 373], [341, 340], [337, 327]] },
+    { id: 'vyse', cells: [[402, 399], [473, 423], [363, 364]] },
     { id: 'glide', cells: [[212, 258], [215, 259], [218, 268]] },
     { id: 'corner', cells: [[276, 280], [303, 295], [262, 306]] },
-    { id: 'sustained', cells: [[308, 396], [394, 486], [351, 362]] },
-    { id: 'tightest', cells: [[116, 117], [172, 173], [137, 179]] },
+    { id: 'sustained', cells: [[286, 392], [384, 489], [351, 364]] },
+    { id: 'tightest', cells: [[108, 121], [167, 170], [133, 176]] },
     { id: 'vs1', cells: [[92, 110], [95, 114], [97, 121]] },
     { id: 'vs0', cells: [[89, 108], [92, 110], null] },
     { id: 'vapp', cells: [[146, 173], [146, 173], null] },
@@ -249,7 +253,71 @@ const su57: Table = {
   ],
 }
 
-export const SPEEDS: Readonly<Record<string, Table>> = { f35a, f35b, f35c, fa18c, typhoon, sr22, sr22t, rafale, f16c52, f16c52plus, su57 }
+// The J-20, light at minimum fuel and heavy with its tanks full, both clean with
+// nothing in its bays
+const j20: Table = {
+  weights: [18610, 30110],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[515, 512], [419, 420], [313, 315]] },
+    { id: 'vx-ab', cells: [[522, 517], [435, 436], [325, 328]] },
+    { id: 'vy-mil', cells: [[536, 536], [441, 443], [328, 327]] },
+    { id: 'vy-ab', cells: [[553, 554], [457, 458], [341, 342]] },
+    { id: 'vyse', cells: [[515, 514], [429, 429], [320, 320]] },
+    { id: 'glide', cells: [[222, 282], [225, 288], [235, 279]] },
+    { id: 'corner', cells: [[300, 376], [320, 373], [344, 449]] },
+    { id: 'sustained', cells: [[366, 483], [384, 375], [286, 291]] },
+    { id: 'tightest', cells: [[234, 224], [173, 169], [128, 193]] },
+    { id: 'vs1', cells: [[99, 121], [98, 122], [97, 129]] },
+    { id: 'vs0', cells: [[94, 121], [95, 122], null] },
+    { id: 'vapp', cells: [[162, 216], [163, 216], null] },
+    // its law accrues overstress past 390 m/s equivalent (flight/carefree.go)
+    { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
+  ],
+}
+
+// The H125, light with 50 kg of fuel and heavy with full tanks, its glides with
+// the engine off and the rotor held at 410 rpm: world games/air/aircraft/h125/speeds_test.go
+const h125: Table = {
+  weights: [1470, 1844],
+  altitudes: [30, 3048, 6096],
+  rows: [
+    { id: 'vy', cells: [[37, 49], [42, 49], [43, 47]] },
+    { id: 'glide-one', cells: [[84, 92], [82, 87], [76, 80]] },
+    { id: 'descent-off', cells: [[46, 51], [45, 50], [45, 50]] },
+  ],
+  worked: [
+    { id: 'vne', figure: (_, altitude) => LIMITS.on(altitude) },
+    { id: 'vne-off', figure: (_, altitude) => LIMITS.off(altitude) },
+    // out of ground effect at takeoff power, to the hundred feet
+    { id: 'hover', unit: 'ft', figure: (mass) => Math.round(between(255.69, 199.2, (mass - 1470) / (1844 - 1470))) * 100 },
+  ],
+}
+
+// The A-10C, light on 500 kg of fuel and heavy at its greatest take-off weight,
+// 51,000 lb. Heavy it holds no turn at 30,000 ft, so the top is 25,000 ft. It has
+// no reheat, and nothing in its controls stops at a limit: its corner speed is
+// the fastest turn within its placard's g. Its never-exceed speed is a guess, the
+// highest flown in service (ASD-TR-81-5004)
+const a10c: Table = {
+  weights: [14584, 23133],
+  altitudes: [30, 4572, 7620],
+  rows: [
+    { id: 'vx', cells: [[137, 173], [136, 175], [132, 176]] },
+    { id: 'vy', cells: [[209, 223], [182, 175], [152, 176]] },
+    { id: 'vyse-mil', cells: [[175, 173], [162, 175], [132, 176]] },
+    { id: 'glide', cells: [[126, 159], [127, 162], [129, 168]] },
+    { id: 'corner', cells: [[310, 303], [326, 331], [271, 271]] },
+    { id: 'sustained', cells: [[228, 232], [193, 199], [174, 177]] },
+    { id: 'tightest', cells: [[227, 229], [193, 197], [172, 176]] },
+    { id: 'vs1', cells: [[119, 151], [119, 152], [115, 153]] },
+    { id: 'vs0', cells: [[105, 133], [105, 135], null] },
+    { id: 'vapp', cells: [[137, 173], [138, 173], null] },
+    { id: 'vne', cells: [[450, 450], [468, 468], [488, 488]] },
+  ],
+}
+
+export const SPEEDS: Readonly<Record<string, Table>> = { f35a, f35b, f35c, fa18c, typhoon, sr22, sr22t, rafale, f16c52, f16c52plus, su57, j20, h125, a10c }
 // A row's reading: the speed at the jet's weight, and the light and heavy
 // speeds around it, all at its altitude, in a unit a knot is `knot` of; or the
 // cell as it stands

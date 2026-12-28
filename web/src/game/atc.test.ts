@@ -19,13 +19,11 @@ function simulate(
   const dt = 1 / 60
   let speed = 70 - (alpha0 - ATC_ONSPEED) * 2.5 // slow when alpha high
   let throttle = 0.4
+  let carried = throttle
   let alpha = alpha0
-  let previous = alpha0
   let overshoot = 0
   for (let t = 0; t < seconds; t += dt) {
-    const rate = (alpha - previous) / dt
-    previous = alpha
-    throttle = atc_step(throttle, alpha, rate, dt)
+    ;[throttle, carried] = atc_step(throttle, carried, alpha, 1, dt)
     const accel = (throttle - 0.55) * 3.5 - (speed - 70) * 0.05 // thrust minus speed-stable drag trim
     speed += accel * dt
     alpha = ATC_ONSPEED - (speed - 70) / 2.5 // level-flight alpha falls with speed
@@ -35,26 +33,36 @@ function simulate(
 }
 
 describe('atc_step', () => {
+  // the levers a moment after engaging at half power
+  const lever = (alpha: number, load = 1, dt = 1 / 60, onspeed = ATC_ONSPEED) =>
+    atc_step(0.5, 0.5, alpha, load, dt, onspeed)[0]
+
   it('adds power when slow (alpha above on-speed) — the backside sign', () => {
-    expect(atc_step(0.5, ATC_ONSPEED + 2, 0, 1 / 60)).toBeGreaterThan(0.5)
+    expect(lever(ATC_ONSPEED + 2)).toBeGreaterThan(0.5)
   })
 
   it('reduces power when fast (alpha below on-speed)', () => {
-    expect(atc_step(0.5, ATC_ONSPEED - 2, 0, 1 / 60)).toBeLessThan(0.5)
-    expect(atc_step(0.5, 12.3, 0, 1 / 60, 12.3)).toBe(0.5) // another jet's own angle
-    expect(atc_step(0.5, 11, 0, 1 / 60, 12.3)).toBeLessThan(0.5)
+    expect(lever(ATC_ONSPEED - 2)).toBeLessThan(0.5)
+    expect(lever(12.3, 1, 1 / 60, 12.3)).toBe(0.5) // another jet's own angle
+    expect(lever(11, 1, 1 / 60, 12.3)).toBeLessThan(0.5)
   })
 
-  it('damps against a rising alpha it is already correcting', () => {
-    // alpha above on-speed but falling fast: the rate term backs the correction off
-    const withRate = atc_step(0.5, ATC_ONSPEED + 1, -4, 1 / 60)
-    const withoutRate = atc_step(0.5, ATC_ONSPEED + 1, 0, 1 / 60)
-    expect(withRate).toBeLessThan(withoutRate)
+  it('takes power off as the jet curves up, and adds it as it curves down', () => {
+    expect(lever(ATC_ONSPEED, 1.2)).toBeLessThan(0.5)
+    expect(lever(ATC_ONSPEED, 0.8)).toBeGreaterThan(0.5)
+  })
+
+  // Engaged fast, the alpha 5 degrees low and coming up to on-speed in 5 s as the jet slows.
+  it('brings the levers back from the idle stop to the power carried, not past it', () => {
+    let throttle = 0.4, carried = 0.4, idle = 1
+    for (let t = 0; t < 5; t += 1 / 60) { [throttle, carried] = atc_step(throttle, carried, ATC_ONSPEED - 5 + t, 1, 1 / 60); idle = Math.min(idle, throttle) }
+    expect(idle).toBe(ATC_LEAST)
+    expect(throttle).toBeLessThan(0.4)
   })
 
   it('clamps to the spool floor and the MIL ceiling — never afterburner', () => {
-    expect(atc_step(1.0, ATC_ONSPEED + 5, 0, 1)).toBe(ATC_MOST)
-    expect(atc_step(0.0, ATC_ONSPEED - 5, 0, 1)).toBe(ATC_LEAST)
+    expect(atc_step(1.0, 1.0, ATC_ONSPEED + 5, 1, 1)).toEqual([ATC_MOST, ATC_MOST])
+    expect(atc_step(0.0, 0.0, ATC_ONSPEED - 5, 1, 1)).toEqual([ATC_LEAST, ATC_LEAST])
   })
 
   it('converges a slow entry onto on-speed without divergent oscillation', () => {
@@ -67,10 +75,10 @@ describe('atc_step', () => {
     expect(Math.abs(r.alpha - ATC_ONSPEED)).toBeLessThan(0.3)
   })
 
-  it('spike-limits the rate input so a gust cannot slam the levers', () => {
-    const calm = atc_step(0.5, ATC_ONSPEED, 10, 1 / 60)
-    const spike = atc_step(0.5, ATC_ONSPEED, 500, 1 / 60)
-    expect(spike).toBe(calm)
+  it('moves the levers only so fast, so that a gust cannot slam them', () => {
+    expect(lever(ATC_ONSPEED + 5)).toBeCloseTo(0.6, 9)
+    expect(lever(ATC_ONSPEED + 50)).toBeCloseTo(0.6, 9)
+    expect(lever(ATC_ONSPEED - 50)).toBeCloseTo(0.4, 9)
   })
 })
 
@@ -131,9 +139,9 @@ describe('the ATC advisory', () => {
   // 45 at FULL and 30 at HALF.
   interface Jet { on?: boolean; flap?: number; tef?: number; grounded?: boolean; speed?: number; gearTarget?: number; approach?: { alpha: number; flap: number } }
   const switched = (j: Jet) =>
-    new Function('j', `let atc_on=!!j.on, atc_flash=5, atc_alpha=0, atc_speed=null, atc_last=0, atc_seen=0; const glance=50, sim_time=50, D2R=Math.PI/180, STATE={ flap:0 }, last_out=[(j.tef??45)*D2R];
-      const flap_select=j.flap??1, ownship={ gearTarget:j.gearTarget??0, aoa:8, speed:j.speed??150 }, on_ground=()=>!!j.grounded, pad_levers={}, own_aircraft=()=>"own", airframe=()=>({ approach:j.approach });
-      ${engage} switch("atc"){ ${press} } return { on:atc_on, flash:atc_flash, speed:atc_speed };`)(j) as { on: boolean; flash: number; speed: number | null }
+    new Function('j', `let atc_on=!!j.on, atc_flash=5, atc_carried=0, atc_speed=null, atc_last=0, atc_seen=0; const glance=50, sim_time=50, D2R=Math.PI/180, STATE={ flap:0 }, last_out=[(j.tef??45)*D2R];
+      const flap_select=j.flap??1, ownship={ gearTarget:j.gearTarget??0, aoa:8, speed:j.speed??150, throttle:0.35 }, on_ground=()=>!!j.grounded, pad_levers={}, own_aircraft=()=>"own", airframe=()=>({ approach:j.approach });
+      ${engage} switch("atc"){ ${press} } return { on:atc_on, flash:atc_flash, speed:atc_speed, carried:atc_carried };`)(j) as { on: boolean; flash: number; speed: number | null; carried: number }
 
   it('is silent when the switch disengages it, and clears on engage', () => {
     expect(press).not.toBe('')
@@ -142,7 +150,7 @@ describe('the ATC advisory', () => {
   })
 
   it('engages approach mode with the FLAP switch at HALF or FULL and the flaps down 27°, gear up or down (2.1.2.1)', () => {
-    for (const [flap, tef] of [[1, 30], [2, 45]]) expect(switched({ flap, tef }), `${flap}`).toEqual({ on: true, flash: -Infinity, speed: null }) // HALF and FULL
+    for (const [flap, tef] of [[1, 30], [2, 45]]) expect(switched({ flap, tef }), `${flap}`).toEqual({ on: true, flash: -Infinity, speed: null, carried: 0.35 }) // HALF and FULL
     expect(switched({ flap: 1, tef: 30, gearTarget: 1 })).toMatchObject({ on: true, speed: null }) // the gear is no condition
     expect(switched({ flap: 2, tef: 27.1 })).toMatchObject({ on: true }); expect(switched({ flap: 2, tef: 26.9 })).toMatchObject({ on: false }) // down 27° or more
     const { approach } = airframe('f35c') // whose flaps never go down that far: its own sheet's
@@ -164,10 +172,10 @@ describe('the ATC advisory', () => {
   // The drop-outs, run against a jet in either mode: approach (speed null) or cruise.
   interface Flight { cruise?: boolean; flap?: number; tef?: number; bank?: number; grounded?: boolean; throttling?: boolean; gearTarget?: number }
   const flown = (f: Flight) =>
-    new Function('f', `let atc_on=true, atc_flash=-Infinity, atc_alpha=8, atc_speed=f.cruise?300:null, atc_last=300, atc_seen=0; const glance=70, sim_time=70, dt=1/60, D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=()=>27*D2R, onspeed=()=>8.1;
+    new Function('f', `let atc_on=true, atc_flash=-Infinity, atc_carried=0.5, atc_speed=f.cruise?300:null, atc_last=300, atc_seen=0; const glance=70, sim_time=70, dt=1/60, D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=()=>27*D2R, onspeed=()=>8.1;
       const last_out=[(f.tef??45)*D2R], flap_select=f.flap??(f.cruise?0:1), throttling=!!f.throttling;
       const ownship={ gearTarget:f.gearTarget??0, aoa:8, throttle:0.5, speed:300/1.944, gauges:{ bank:(f.bank??0)*D2R } }, on_ground=()=>!!f.grounded, pad_levers={};
-      let stepped=""; const atc_step=(t)=>{ stepped="approach"; return t; }, cruise_step=(t)=>{ stepped="cruise"; return t; };
+      let stepped=""; const atc_step=(t,c)=>{ stepped="approach"; return [t,c]; }, cruise_step=(t)=>{ stepped="cruise"; return t; };
       ${drop} return { on:atc_on, flash:atc_flash, stepped };`)(f) as { on: boolean; flash: number; stepped: string }
 
   it('flies each mode with its own law while nothing drops it out, the gear up included', () => {
@@ -198,11 +206,11 @@ describe('the ATC advisory', () => {
     }
   })
 
-  // Slow motion runs world steps shorter than the core's: the alpha moves on one
-  // world step in several. The law is flown the same way however the core's
-  // steps fall among the world's.
+  // Slow motion runs world steps shorter than the core's: the alpha and the speed
+  // move on one world step in several. The law is flown the same way however the
+  // core's steps fall among the world's.
   const slowed = (alphas: number[], chunk: number, every: number) =>
-    new Function('alphas', 'chunk', 'every', 'atc_step', 'cruise_step', `let atc_on=true, atc_flash=-Infinity, atc_alpha=alphas[0], atc_speed=null, atc_last=0, atc_seen=0, sim_time=0, glance=0, dt=chunk;
+    new Function('alphas', 'chunk', 'every', 'atc_step', 'cruise_step', `let atc_on=true, atc_flash=-Infinity, atc_carried=0.5, atc_speed=null, atc_last=0, atc_seen=0, sim_time=0, glance=0, dt=chunk;
       const D2R=Math.PI/180, STATE={ flap:0 }, TEF_DOWN=()=>26*D2R*27/45, onspeed=()=>8.1, last_out=[26*D2R], flap_select=1, throttling=false, on_ground=()=>false, pad_levers={};
       const ownship={ gearTarget:1, aoa:alphas[0], throttle:0.5, speed:70, gauges:{ bank:0 } };
       for(let k=1;k<alphas.length*every;k++){ sim_time+=chunk; if(k%every===0) ownship.aoa=alphas[k/every];

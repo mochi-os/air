@@ -30,7 +30,7 @@ export const BUDGET = 1024
 // (-1 none) a byte each; then the SWITCHES a bit each, in their order. The world
 // server's air.go record, axes and switches must match, in the same release.
 export const AXES = ['pitch', 'roll', 'yaw', 'throttle', 'speedbrake', 'reheat', 'trim', 'lean', 'held'] as const
-export const SWITCHES = ['brake', 'bypass', 'retract', 'emergency', 'mechanical', 'spin', 'uncooled', 'reset', 'onspeed', 'reverted', 'unlocked', 'gear', 'hook', 'probe', 'eject', 'override', 'dump', 'port', 'starboard', 'fire', 'flare', 'chaff', 'missile', 'radar', 'visual', 'jammer', 'solo', 'extinguish', 'crank', 'parachute'] as const
+export const SWITCHES = ['brake', 'bypass', 'retract', 'emergency', 'mechanical', 'spin', 'uncooled', 'reset', 'onspeed', 'reverted', 'unlocked', 'gear', 'hook', 'probe', 'eject', 'override', 'dump', 'port', 'starboard', 'fire', 'flare', 'chaff', 'missile', 'radar', 'visual', 'jammer', 'solo', 'extinguish', 'crank', 'parachute', 'idle'] as const
 export const CONTROLS = AXES.length * 8 + 5 + 4
 
 // controls packs a sample's controls as that record.
@@ -54,7 +54,8 @@ export function controls(sample: InputSample): Uint8Array {
 }
 
 // queue adds a sample to the batch: its sequence, the steps the core flew it
-// for and its packed controls, the bay doors' switch where it is off AUTO, and a
+// for and its packed controls, the bay doors' switch where it is off AUTO, a
+// piston engine's mixture where it is off full rich, and a
 // bomb release it carries (#36), which stays on every copy, as its controls do,
 // since the server takes it once with its sample; and on the newest sample alone, which is the one the server reads
 // them from, the status packed, the seeker's line while the helmet slaves it
@@ -67,8 +68,8 @@ export function queue(batch: Queued[], sample: InputSample, sequence: number): v
     delete earlier.seeker
     delete earlier.watched
   }
-  const { status, seeker, watched, steps, release, bays } = sample
-  batch.push({ sequence, steps, controls: controls(sample), ...(bays ? { bays } : {}), ...(release ? { release } : {}), status: pack(status), ...(seeker ? { seeker } : {}), watched })
+  const { status, seeker, watched, steps, release, bays, mixture } = sample
+  batch.push({ sequence, steps, controls: controls(sample), ...(bays ? { bays } : {}), ...(release ? { release } : {}), ...(mixture > 0 ? { mixture } : {}), status: pack(status), ...(seeker ? { seeker } : {}), watched })
   if (batch.length > DEPTH) batch.shift()
 }
 

@@ -118,9 +118,9 @@ describe("a heater fired at the pilot judges the plume its shooter fired on", ()
     const missiles = [{ active: false, mesh: { visible: false } } as Record<string, unknown>]
     const bandit = { pos: { x: 0, y: 3000, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, speed: 250 }
     const launch_missile = new Function(
-      'THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', 'round_record', 'missile_reach',
+      'THREE', 'missiles', 'local_offset', 'wrap_axis', 'airflow', 'dress_round', 'ownship', 'round_record', 'missile_reach',
       `const round_words=()=>undefined; ${launch}; return launch_missile`
-    )(THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, (st: { speed: number }) => ({ wind: { x: 0, y: 0, z: 0 }, speed: st.speed }), () => {}, ownship, () => MISSILES['9m'], reach) // still air; drawing the round is not this test's
+    )(THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), (v: number) => v, (st: { speed: number }) => ({ wind: { x: 0, y: 0, z: 0 }, speed: st.speed }), () => {}, ownship, () => MISSILES['9m'], reach) // still air; drawing the round is not this test's
     expect(launch_missile(bandit, ownship)).toBe(true)
     return missiles[0]
   }

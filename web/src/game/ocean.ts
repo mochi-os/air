@@ -7,6 +7,7 @@
 // variance of those it cannot (out of Cox and Munk's whole) widens the reflection, turns it to the
 // facets the eye can see and spreads the sun's glint, so the near sea becomes the far one without a
 // line between them. All of it is in the scene's linear light, as the land's materials are lit.
+import { SEA as WASH } from './rotorcraft-wash'
 import { CASCADES, ROUGH } from './spectrum'
 
 // Every pattern of the sea is laid from the eye: u_laid holds, for each cascade, where the eye stands on its tile,
@@ -68,6 +69,7 @@ export const FRAGMENT = (chunks: {
 		${chunks.sky}
 		${chunks.clock}
 		${chunks.wake}
+		${WASH}
 		${LAID}
 		const float OCTAVE[${OCTAVES.length}]=float[${OCTAVES.length}](${OCTAVES.map((octave) => real(octave.length)).join(',')}); const mat2 TURNED[${OCTAVES.length}]=mat2[${OCTAVES.length}](${OCTAVES.map(({ turn }) => `mat2(${real(Math.cos(turn), 6)},${real(Math.sin(turn), 6)},${real(-Math.sin(turn), 6)},${real(Math.cos(turn), 6)})`).join(',')});
 		uniform sampler2D u_derivative0,u_derivative1,u_derivative2,u_derivative3;
@@ -95,6 +97,7 @@ export const FRAGMENT = (chunks: {
 			vec2 wx=dFdx(v_world.xz), wy=dFdy(v_world.xz), ox=dFdx(v_flat), oy=dFdy(v_flat);
 			float wake_foam,wake_air,wake_slick; vec2 wake_lean;
 			wakes_at(v_world.xz,max(length(wx),length(wy)),wake_foam,wake_air,wake_slick,wake_lean);
+			float wash_foam,wash_ruffled; vec2 wash_lean; wash_at(v_world.xz,wx,wy,wash_foam,wash_ruffled,wash_lean);
 			if(u_foam_debug>3.5){ gl_FragColor=vec4(clamp(wake_foam,0.0,1.0),clamp(wake_slick,0.0,1.0),clamp(length(wake_lean)*8.0,0.0,1.0),clamp(wake_air,0.0,1.0)); return; }
 			// Gusts: the wind lies in patches and streaks kilometres long, and roughens the sea under each
 			vec2 windward=winded(v_flat), blown=(windward+u_gust_laid)/vec2(${real(GUST[0])},${real(GUST[1])});
@@ -110,14 +113,14 @@ export const FRAGMENT = (chunks: {
 				vec2 longest=steep.z>0.0?octave(2,windward,lx,ly):vec2(0.0), long_part=octave(0,windward+wander*45.0+longest*8.0,lx,ly); fine_part=octave(1,windward+wander*34.0+long_part*5.0,lx,ly)*steep.y;
 				rolled=long_part*steep.x+longest*steep.z+fine_part; kept+=vec2(0.0912,0.0418)*dot(steep*steep,vec3(octave_kept(0,print),octave_kept(1,print),octave_kept(2,print)))*share.y*share.y; }
 			vec2 drawn=(leaning(d)*share.x+unwinded(rolled)*share.y)*(1.0+0.6*smoothstep(400.0,2400.0,dist)), lean=drawn;   // from the air waves show by more than their own lean, as the ripples gather on their crests: they are drawn steeper with distance
-			vec2 hidden=max(u_mean_square-kept,vec2(0.0012))*(1.0+0.45*gust)*glassy*glassy;
+			vec2 hidden=max(u_mean_square-kept,vec2(0.0012))*(1.0+0.45*gust)*glassy*glassy+wash_ruffled;
 			vec2 eye=V.xz/max(length(V.xz),1.0e-4), over=winded(eye); over*=over;
 			float variance=dot(hidden,over), shown_too=dot(kept,over)*calm*calm;
 			// Far off the mesh is flat under slopes that would hide behind one another: a patch turned from the eye there
 			// shows what stands before it, so the slopes are biased to the facing ones as the hidden ones are
 			float a=V.y+dot(lean,V.xz), reach=max(length(V.xz),1.0e-4), flat_off=smoothstep(60.0,600.0,dist);
 			lean+=eye*(0.5*(a+sqrt(a*a+4.0*reach*reach*shown_too*0.5))-a)/reach*flat_off*reach*reach;
-			lean+=wake_lean-v_sag;
+			lean+=wake_lean-v_sag; lean+=wash_lean; wake_foam=max(wake_foam,wash_foam);
 			float shows; vec3 N=facets(V,lean,variance,shows);
 			vec3 R=reflect(-V,N); float up=max(R.y,0.0), aloft=clear_of(up,length(R.xz),sqrt(0.5*(u_mean_square.x+u_mean_square.y))*calm);
 			// The light falling on the sea, and what comes back out of the water
@@ -156,7 +159,7 @@ export const FRAGMENT = (chunks: {
 			float density=leaned(winded(aim-lean),hidden+0.0006), tilt=1.0+dot(aim,aim);
 			// In the glint a few of the pixel's facets stand for it, each at a finer footprint: its light gathers on the
 			// facets that mirror the sun, as glitter does, and still averages the pixel's own share of it
-			if(u_facets>0&&density>0.02){ float facet_print=print*mix(0.06,0.35,smoothstep(0.1,1.6,print)); vec2 finer=max(u_mean_square-held(facet_print)*share.x*share.x-vec2(0.0912,0.0418)*dot(steep*steep,vec3(octave_kept(0,print),octave_kept(1,facet_print),octave_kept(2,print)))*share.y*share.y,vec2(0.0012))*(1.0+0.45*gust)*glassy*glassy*(1.0-0.7*smoothstep(400.0,3000.0,dist))+0.0006, own=aim-(lean-drawn); float steeper=1.0+0.25*smoothstep(400.0,2400.0,dist); density=0.0;
+			if(u_facets>0&&density>0.02){ float facet_print=print*mix(0.06,0.35,smoothstep(0.1,1.6,print)); vec2 finer=max(u_mean_square-held(facet_print)*share.x*share.x-vec2(0.0912,0.0418)*dot(steep*steep,vec3(octave_kept(0,print),octave_kept(1,facet_print),octave_kept(2,print)))*share.y*share.y,vec2(0.0012))*(1.0+0.45*gust)*glassy*glassy*(1.0-0.7*smoothstep(400.0,3000.0,dist))+0.0006+wash_ruffled, own=aim-(lean-drawn); float steeper=1.0+0.25*smoothstep(400.0,2400.0,dist); density=0.0;
 				for(int i=0;i<u_facets;i++){ vec2 o=vec2(i<2?-0.125:0.125,i%2==0?-0.375:0.375), leant=vec2(0.0); if(i%3!=0) o=o.yx; vec2 at=v_flat+ox*o.x+oy*o.y;
 					if(rolling<1.0){ vec4 e=longer+(print>0.5?facet(u_derivative1,1,at,facet_print)*swells:middling); if(facet_print<LENGTHS[2]*0.25) e+=facet(u_derivative2,2,at,facet_print)*calm; if(facet_print<LENGTHS[3]*0.25) e+=facet(u_derivative3,3,at,facet_print)*calm; leant+=leaning(e)*share.x; }
 					if(rolling>0.0) leant+=unwinded(rolled-fine_part+(textureLod(u_detail,likeliest+TURNED[1]*winded(at-v_flat)/OCTAVE[1],log2(max(512.0*facet_print/OCTAVE[1],1.0))).rg-0.5)*2.0*TURNED[1]*steep.y)*share.y;   // the shortest of the far sea's waves alone, read finer

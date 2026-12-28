@@ -124,8 +124,9 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'bare pylons', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [''] }]))) },
   { name: 'strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu110' : 'blu111'] }]))) },
   { name: 'heavy strike', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'pylon', stores: [station === 3 || station === 7 ? 'blu117' : 'blu110'] }]))) },
-  // pairs on their BRU-33s
+  // pairs on their BRU-33s, and on BRU-55s
   { name: 'pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: Array(2).fill(station === 3 || station === 7 ? 'gbu12' : 'blu111') }]))) },
+  { name: 'smart pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }]))) },
   { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau10', 'lau61'] : ['lau61', 'lau61'] }]))) },
   // the targeting pod, on the left cheek's own pylon and on the centreline's
   { name: 'cheek pod', stores: normalize({ 4: { fixture: 'litening', stores: [] } }) },

@@ -7,6 +7,7 @@
 // build has no model of it: what the setup pages picture (LoadoutPreview.tsx)
 // and the menu downloads (library.ts wanted).
 import { row as a10c } from './a10c'
+import { row as h125 } from './h125'
 import { rows as falcons } from './falcon'
 import { row as j15t } from './j15t'
 import { row as j20 } from './j20'
@@ -14,6 +15,7 @@ import { row as j35 } from './j35'
 import { rows as lightnings } from './lightning'
 import { row as rafale } from './rafale'
 import { row as f22 } from './raptor'
+import { rows as cirrus } from './sr22'
 import type { Cockpit } from './station'
 import { row as su57 } from './su57'
 import { row as typhoon } from './typhoon'
@@ -23,4 +25,4 @@ export interface Row {
   cockpit?: () => Promise<Cockpit | null> // null where it is not built
 }
 
-export const ROWS: Record<string, Row | null> = { ...lightnings, ...falcons, f22, j15t, j20, j35, rafale, su57, a10c, typhoon }
+export const ROWS: Record<string, Row | null> = { ...lightnings, ...cirrus, ...falcons, f22, j15t, j20, j35, rafale, su57, a10c, h125, typhoon }

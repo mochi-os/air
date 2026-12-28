@@ -22,7 +22,9 @@ import {
 } from './acmi'
 import { EARTH, HOME, between, point } from './earth'
 import { SHIPS } from './fleet'
+import { parse, scene } from './playback'
 import { glide, HOOK } from './ship'
+import { guidance, identity, written } from './stores'
 
 // engine.ts cannot be imported (WebGL at module scope): the recorder's engine
 // half is read from its source, and lift cuts one top-level function out of it.
@@ -1334,6 +1336,7 @@ describe('field escaping', () => {
       { kind: 'a,b' },
       { mode: 'a,b' },
       { skill: 'a,b' },
+      { registration: 'a,b' },
     ] as Partial<Recorded>[]) {
       const line =
         emit(over)
@@ -2102,6 +2105,63 @@ describe("a match's own AIM-120s", () => {
   })
 })
 
+// The ships fire missiles of their own, and a recording holds each as it holds a
+// jet's, so that a replay flies it from her launch smoke to its burst: single
+// player's as its core tells them, a match's by the darts its server sends.
+describe("the ships' missiles", () => {
+  const recorded = (sent: Record<string, unknown>[], match = false, late = 0) =>
+    new Function(
+      'sent',
+      'MULTIPLAYER',
+      'late',
+      'stores_written',
+      `const list=[], theatre={ inward:null }, net=MULTIPLAYER?{ darts:sent, dartsAt:performance.now()-late }:null, ship_sent=MULTIPLAYER?[]:sent;
+       const earth_point=(r,p)=>({ x:p.x+10000, y:p.y, z:p.z }), earth_vector=(r,v)=>v;   // the server's frame lies ten kilometres along from the engine's
+       const FLEET=[{ key:'stevens' },{ key:'ford' },{ key:'zhuhai' }], sailing=[{ number:0, SHIP:{ key:'ford', side:'west' } },{ number:1, SHIP:{ key:'stevens', side:'west' } },{ number:2, SHIP:{ key:'zhuhai', side:'east' } }], home=sailing[0];
+       let SHIP=home.SHIP; const with_ship=(b,f)=>{ const was=SHIP; SHIP=b.SHIP; try{ return f(b); } finally{ SHIP=was; } };
+       ${/\nconst SHIP_OBJECT=[^\n]*\n/.exec(source)![0]}
+       ${lift('ship_object')}
+       ${lift('DART_SEEKERS')}
+       ${/\nconst SHOT_OBJECT=[^\n]*\n/.exec(source)![0]}
+       ${lift('shots_record')}
+       shots_record(list); return list;`
+    )(sent, match, late, written) as Recorded[]
+  const shot = (over: Record<string, unknown> = {}) => ({ ship: 0, number: 0x8005, store: 'rim162', position: [1000, 300, 0], velocity: [300, 0, 0], burning: true, seeker: 0, target: 0, ...over })
+  it('are each written under her number and their own, as hers, and name the jet they go for', () => {
+    const list = recorded([shot(), shot({ ship: 1, number: 0x8001, store: 'rim116', seeker: 2, target: 1, burning: false }), shot({ ship: 2, number: 0x8002, store: 'hhq9', seeker: 3, target: 4 }), shot({ ship: 9 })])
+    expect(list.map((o) => o.id)).toEqual([4194304 + 5, 4194304 + 32768 + 1, 4194304 + 65536 + 2]) // and none of a ship that is not at sea
+    expect(list[0]).toMatchObject({ kind: 'Weapon+Missile', name: 'RIM-162', label: 'ESSM', colour: 'Blue', x: 1000, y: 300, z: 0, yaw: 90, pitch: 0 })
+    expect(list[1]).toMatchObject({ name: 'RIM-116', colour: 'Blue' })
+    expect(list[2]).toMatchObject({ name: 'HHQ-9', colour: 'Red' })
+    const ship = Number(/\bSHIP_OBJECT=(\d+)/.exec(source)![1])
+    expect(list.map((o) => o.round)).toEqual([
+      { shooter: 3, motor: true, seeker: 'midcourse', target: 1 }, // the Ford keeps the 3 she had as the only ship
+      { shooter: ship, motor: false, seeker: 'pitbull', target: 2 },
+      { shooter: ship + 2, motor: true, seeker: 'loose' }, // after a drone, which no recording holds
+    ])
+  })
+  it("are a match's darts from a ship, carried on to now, until the set is a second old", () => {
+    const dart = (over: Record<string, unknown> = {}) => ({ ...shot(), shooter: -1, target: -1, ...over })
+    const list = recorded([dart(), dart({ shooter: 3, ship: -1, number: 7 })], true, 500)
+    expect(list.map((o) => o.id)).toEqual([4194304 + 5]) // a jet's is not hers
+    expect(list[0].round).toEqual({ shooter: 3, motor: true }) // its seeker and its target are not sent
+    expect(list[0].x).toBeGreaterThan(11000 + 140)
+    expect(list[0].x).toBeLessThan(11000 + 200)
+    expect(recorded([dart()], true, 1500)).toEqual([])
+  })
+  it('come back from a recording as the missiles they were', () => {
+    const at = (x: number) => chart({ x, y: 300, z: 0 })
+    const text = acmi([0, 0.1].map((time, k) => ({ time, objects: recorded([shot()]).map((o) => ({ ...o, ...at(1000 + 30 * k) })) })), new Date(0), 't')
+    const [pose] = scene(parse(text), 0.05)
+    expect(pose.id).toBe(4194304 + 5)
+    expect(pose.properties).toMatchObject({ Type: 'Weapon+Missile', Parent: '3', LockedTarget: '1', Motor: '1', Seeker: 'midcourse' })
+    expect([identity(pose.properties.Name), guidance(pose.properties.Name)]).toEqual(['rim162', 'radar'])
+  })
+  it('are written on every sample, in a match and alone', () => {
+    expect(lift('recording_sample')).toMatch(/\n\tshots_record\(list\);/)
+  })
+})
+
 // Two objects under one id are one object to a replay and to Tacview, so each
 // kind a match's recording carries has a range of its own: the ownship, the
 // bandit and the Ford below 10, every other ship SHIP_OBJECT past her place in the
@@ -2116,9 +2176,11 @@ describe('the recorded ids', () => {
     expect(source).toContain('recorded:WRECK_OBJECT+(wreck_count++%4096)')
     expect(source).toContain('id:SPLASH_OBJECT+splash_count++')
     expect(source).toContain('list.push({ id:DART_OBJECT+d.number, ')
+    expect(source).toContain('list.push({ id:SHOT_OBJECT+one.ship*SHOTS+one.number%SHOTS, ')
     const pool = constant('MSL_MAX'), ship = constant('SHIP_OBJECT'), missile = constant('MISSILE_OBJECT'), wreck = constant('WRECK_OBJECT'), splash = constant('SPLASH_OBJECT'), dart = constant('DART_OBJECT')
-    for (const value of [pool, ship, missile, wreck, splash, dart]) expect(Number.isInteger(value)).toBe(true)
-    const ranges = [[1, 3], [10, 10 + 127], [ship, ship + SHIPS.length - 1], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535]] // a match's splashes stay far short of a million
+    const bomb = constant('BOMB_OBJECT'), shot = constant('SHOT_OBJECT'), shots = constant('SHOTS')
+    for (const value of [pool, ship, missile, wreck, splash, dart, bomb, shot, shots]) expect(Number.isInteger(value)).toBe(true)
+    const ranges = [[1, 3], [10, 10 + 127], [ship, ship + SHIPS.length - 1], [missile, missile + (pool - 1) * 64 + 63], [wreck, wreck + 4095], [splash, dart - 1], [dart, dart + 65535], [bomb, shot - 1], [shot, shot + 128 * shots - 1]] // a match's splashes stay far short of a million
     for (let k = 1; k < ranges.length; k++) expect(ranges[k][0], `range ${k}`).toBeGreaterThan(ranges[k - 1][1])
   })
 })

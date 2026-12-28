@@ -301,8 +301,8 @@ describe('the weapons fly through the air', () => {
       const missiles = [{ active: false, mesh: { visible: false } } as Record<string, number | object | boolean>]
       const dressed: unknown[][] = []
       const shooter = jet(wind)
-      const launch = new Function('THREE', 'missiles', 'local_offset', 'launch_puff', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `const round_words=()=>undefined, round_record=()=>(${JSON.stringify(MISSILES['9m'])}), missile_reach=()=>Infinity;\n${lift('launch_missile')}\nreturn launch_missile;`)(
-        THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), () => {}, (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a), shooter)
+      const launch = new Function('THREE', 'missiles', 'local_offset', 'wrap_axis', 'airflow', 'dress_round', 'ownship', `const round_words=()=>undefined, round_record=()=>(${JSON.stringify(MISSILES['9m'])}), missile_reach=()=>Infinity;\n${lift('launch_missile')}\nreturn launch_missile;`)(
+        THREE, missiles, () => ({ x: 0, y: 3000, z: 0 }), (v: number) => v, airflow(wind), (...a: unknown[]) => dressed.push(a), shooter)
       expect(launch(shooter, null)).toBe(true)
       expect(dressed).toEqual([[missiles[0].mesh, '9m', shooter, undefined]]) // drawn as the 9M's own model, or as the round his stations carry
       const m = missiles[0] as unknown as { vx: number; vy: number; vz: number }
@@ -348,9 +348,9 @@ describe('the weapons fly through the air', () => {
     let launched: W | null = null, estimate: Estimate | null = null, seeker: boolean | null = null, boresight: boolean | null = null
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
-    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'launch_puff', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim', 'hunting',
+    new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim', 'hunting',
       `const amraam_departure=()=>({ name:'120c5' }), round_words=()=>undefined, round_record=()=>({ name:'120c' });\n${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
-      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), () => {}, airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean, hunted?: boolean) => { launched = velocity; estimate = given; seeker = !estimated; boresight = hunted ?? false }, () => {}, () => 2, bandit,
+      missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean, hunted?: boolean) => { launched = velocity; estimate = given; seeker = !estimated; boresight = hunted ?? false }, () => {}, () => 2, bandit,
       { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim, hunting)
     return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, boresight: boresight as boolean | null, dressed, bandit }
   }
@@ -845,7 +845,7 @@ describe('the rounds read the jets at their own time', () => {
       'target',
       'track',
       `const missiles=[{ active:false, mesh:{ visible:false } }];
-       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, launch_puff=()=>{}, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
+       const local_offset=()=>({ x:0, y:3000, z:0 }), amraam_departure=()=>({ name:null, velocity:{ x:300, y:0, z:0 } }), store_position=()=>null, dress_round=()=>{}, round_words=()=>undefined, round_record=()=>({ name:'120c' });
        const filed=(id)=>id===7?{ position:{ x:20000, y:3000, z:0 }, velocity:{ x:-250, y:0, z:0 } }:null, sighted=()=>null, search_target=()=>null;
        const round_launch=(...args)=>calls.push(args);
        ${lift('launch_amraam')}

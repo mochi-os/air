@@ -614,6 +614,83 @@
     "far": 150000,
     "warhead": 1.4
   },
+  "hq10": {
+    "name": "hq10",
+    "number": 18,
+    "body": {
+      "empty": 105.74,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 16700,
+          "fuel": 51.26,
+          "flow": 6.614193548387097
+        }
+      ],
+      "reference": 0.4,
+      "drag": [
+        [
+          0,
+          0.016
+        ],
+        [
+          0.85,
+          0.016
+        ],
+        [
+          1,
+          0.045
+        ],
+        [
+          1.5,
+          0.036
+        ],
+        [
+          2,
+          0.03
+        ],
+        [
+          3,
+          0.025
+        ],
+        [
+          4,
+          0.022
+        ],
+        [
+          6,
+          0.02
+        ]
+      ],
+      "lift": 0.173,
+      "induced": 0.45,
+      "structure": 294.1995,
+      "vector": 0,
+      "thrusters": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4886921905584123,
+      "climb": 0.7853981633974483,
+      "full": 20000,
+      "fade": 12000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 18000,
+      "terminal": 9000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 100,
+    "fuse": 20,
+    "arming": 1.5,
+    "turn": 2.3,
+    "far": 150000,
+    "warhead": 1.4
+  },
   "meteor": {
     "name": "meteor",
     "number": 8,

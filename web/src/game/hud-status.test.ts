@@ -60,13 +60,13 @@ const cautionCode = /\n\tif\(fold_handle!=="lock"\) push\("WING UNLK"\);[\s\S]*?
 
 const statusCode = /\nfunction radar_status\(\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''
 
-interface Jet { hook?: number; lifted?: { converted: number }; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
-interface World { kind?: string; engaged?: boolean; throttle?: boolean; dropped?: number; parachute?: boolean; jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
+interface Jet { group?: { userData: { exterior: { fixed: boolean } } }; hook?: number; lifted?: { converted: number }; gear?: number; speedbrake?: number; fold?: number; foldTarget?: number; canopy?: number; canopyTarget?: number; probe?: number; probeTarget?: number; gauges?: { rpmL: number; rpmR: number } }
+interface World { kind?: string; engaged?: boolean; throttle?: boolean; dropped?: number; parachute?: boolean; hands?: boolean; jet?: Jet; handle?: string; parking?: boolean; gone?: boolean; dump?: boolean; secured?: [boolean, boolean]; sil?: boolean; acm?: string | null; jammer?: 'off' | 'armed' | 'loud'; declutter?: number; authentic?: boolean; ai?: 0 | 1 | 2; lit?: boolean; overlay?: 'full' | 'edge' | 'clean' | 'bare'; master?: string; radar?: (radar: Radar) => void }
 
 // The rows the stack draws for a world, as [colour, text] with GR/AM as names.
 function stack(world: World): string[] {
   if (!stackCode) throw new Error('status stack not found in engine.ts')
-  const run = new Function('w', 'Radar', 'airframe', 'edge_lacks', `const kind=w.kind||"fa18c", other=w.kind||null, hold={ engaged:!!w.engaged }, atc_on=!!w.throttle, glance=100, atc_flash=w.dropped===undefined?-Infinity:glance-w.dropped, drogue_called=()=>!!w.parachute;
+  const run = new Function('w', 'Radar', 'airframe', 'edge_lacks', `const kind=w.kind||"fa18c", other=w.kind||null, pit_station=w.hands===undefined?null:{ hands:()=>null }, station_work={ engaged:!!w.hands }, hold={ engaged:!!w.engaged }, atc_on=!!w.throttle, glance=100, atc_flash=w.dropped===undefined?-Infinity:glance-w.dropped, drogue_called=()=>!!w.parachute;
     const ownship={gear:1,hook:0,...w.jet}, authentic=!!w.authentic, furnished=!w.authentic&&!["clean","bare"].includes(w.overlay), GR="GR", AM="AM", STATE={datum:0,bank:1}, last_out=null, pitch_trim=()=>0, trim_manual=false, stab_cycle=0, flap_select=0;
     const parking=!!w.parking, fuel_dump=!!w.dump, secured=w.secured||[false,false], declutter=w.declutter||0, fold_handle=w.handle||"lock", master=w.master||"nav", D2R=Math.PI/180;
     const RADAR=Object.assign(new Radar(),{sil:!!w.sil, auto:!!w.acm, acm:w.acm||"bst"}), jammer_armed=()=>(w.jammer||"off")!=="off", jammer_loud=()=>w.jammer==="loud"; if(w.radar) w.radar(RADAR);
@@ -171,6 +171,11 @@ describe('switch states sit on the status stack', () => {
     expect(stack({ kind: 'j35', engaged: true, throttle: true })).toEqual([])
     expect(stack({ engaged: true, throttle: true })).toEqual([]) // the F/A-18C's shows them itself
   })
+  it("shows an autopilot that is the cockpit's own", () => {
+    expect(stack({ kind: 'rafale', hands: true })).toEqual(['GR:A/P'])
+    expect(stack({ kind: 'rafale', hands: false })).toEqual([])
+    expect(stack({ kind: 'sr22', hands: true })).toEqual([]) // its own display does
+  })
   it('flashes the automatic throttle for ten seconds after it drops out, its row kept', () => {
     const at = [0, 0.3, 9.9, 10.1].map((dropped) => stack({ kind: 'typhoon', dropped }))
     expect(at).toEqual([['GR:A/T'], ['GR:A/T'], ['GR:A/T'], []])
@@ -249,6 +254,9 @@ describe('the gear and hook legends', () => {
   const jet = { gear: 0.5, hook: 1 }
   it('show in the HUD view', () => {
     expect(stack({ jet })).toEqual(expect.arrayContaining(['AM:GEAR', 'GR:HOOK']))
+  })
+  it('says nothing of gear that never moves', () => {
+    expect(stack({ jet: { gear: 0, group: { userData: { exterior: { fixed: true } } } } })).toEqual([])
   })
   // the F-35B has no hook: that lever converts it (lift.ts)
   it('name the lift fan on a jet that has one, amber until it is converted', () => {

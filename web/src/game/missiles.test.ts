@@ -91,7 +91,7 @@ function world(): World {
      const jet=(x,east)=>({ pos:new THREE.Vector3(x,3000,0), fwd:new THREE.Vector3(east,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,east), speed:250, velx:250*east, vely:0, velz:0, reheat:0, aircraft:'j15t', loadout:{}, msl:1,
        group:{ visible:true, position:new THREE.Vector3(x,3000,0), quaternion:new THREE.Quaternion() } });
      const ownship=jet(0,1), bandit=jet(4000,-1), missiles=[0,1].map(()=>({ active:false, mesh:{ visible:false, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } }));
-     const local_offset=(st)=>({ x:st.pos.x, y:st.pos.y-1, z:st.pos.z }), launch_puff=()=>{}, airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed }), dress_round=(mesh,name)=>{ mesh.dressed=name; }, round_words=()=>undefined;
+     const local_offset=(st)=>({ x:st.pos.x, y:st.pos.y-1, z:st.pos.z }), airflow=(st)=>({ wind:{ x:0, y:0, z:0 }, speed:st.speed }), dress_round=(mesh,name)=>{ mesh.dressed=name; }, round_words=()=>undefined;
      const sequence=()=>({ heaters:['1'], amraams:['1'] }), departed=()=>0, store_position=()=>null, fired_on=()=>7;
      const round_launch=(...a)=>calls.launch.push(a), round_step=(_slot,_dt,support,truth)=>{ calls.step.push({ support, truth }); return next; };
      const round_dazzle=(...a)=>{ calls.dazzle.push(a); return true; }, round_distract=()=>{ calls.distract++; return false; }, round_drop=()=>{};

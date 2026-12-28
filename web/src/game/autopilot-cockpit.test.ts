@@ -36,7 +36,7 @@ const world = `const D2R=Math.PI/180, hook_ride=()=>({ below:4, aft:9 }); let MU
   const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); nav.gps.error={ x:0, z:0 }; nav.ins.error={ x:0, z:0 }; nav.steer="tcn";
   const nav_sense=()=>({ dt:0, x:ownship.pos.x, z:ownship.pos.z, east:0, south:-70, tas:70, heading:60*D2R, pitch:0, bank:0, airborne:true, brake:false, power:true, radar:false, deck:false, tacan:null });`
 const state = /\nconst hold=autopilot\.fresh\(\), link=datalink\.fresh\(\); let coupled="";\nlet hold_was=false, onspeed_flag=false, onspeed_owed=false;[^\n]*\n/.exec(source)?.[0] ?? ''
-const functions = ['link_picture', 'couple_now', 'autopilot_sense', 'acl_select', 'panel_seen', 'panel_take', 'panel_moved', 'autopilot_frame', 'LINK_PAGE', 'LINK_PANEL', 'link_draw', 'hud_link', 'hud_coupled'].map(lift).join('\n')
+const functions = ['link_picture', 'couple_now', 'autopilot_sense', 'acl_select', 'panel_seen', 'panel_take', 'panel_moved', 'hands_own', 'hands_taken', 'autopilot_frame', 'LINK_PAGE', 'LINK_PANEL', 'link_draw', 'hud_link', 'hud_coupled'].map(lift).join('\n')
 function cockpit<T>(body: string): T {
   if (!state) throw new Error('the autopilot state not found in engine.ts')
   return new Function('navigate', 'autopilot', 'datalink', `${world} ${state} ${functions}
@@ -136,7 +136,7 @@ describe('the ACL option', () => {
 describe('the frame', () => {
   it('leaves the pilot\'s controls alone while the autopilot is off, and runs the data link', () => {
     const s = cockpit<unknown[]>('boxed(); link.five=null; input.pitch=0.3; input.roll=0.2; input.trim=1; input.lean=1; autopilot_frame(1/60); return [input, !!link.five];')
-    expect(s).toEqual([{ pitch: 0.3, roll: 0.2, trim: 1, lean: 1 }, true])
+    expect(s).toEqual([{ pitch: 0.3, roll: 0.2, yaw: 0, trim: 1, lean: 1 }, true])
   })
   it('gives the flight controls the autopilot\'s stick on the axes it holds, and keeps the trim switch from the control law', () => {
     const s = cockpit<{ input: Record<string, number>; pitch: number }>(`autopilot.select(hold,"barometric",autopilot_sense(null)); picture.altitude-=20; picture.heading=50; input.trim=1; input.lean=1;
@@ -147,6 +147,12 @@ describe('the frame', () => {
   it('leaves an axis the pilot flies through the stick to him, trim and all', () => {
     const s = cockpit<Record<string, number>>('autopilot.engage(hold,autopilot_sense(null)); input.roll=0.4; input.lean=1; input.trim=1; autopilot_frame(1/60); return input;')
     expect([s.roll, s.lean, s.trim]).toEqual([0.4, 1, 0]); expect(s.pitch).not.toBe(0)
+  })
+  it('flies every step of a frame on the hands read for it, never on the stick it gave the step before', () => {
+    const s = cockpit<number[][]>(`autopilot.engage(hold,autopilot_sense(null)); picture.heading=50; input.trim=1; const before=hold.pitch, seen=[];
+      for(let k=0;k<3;k++){ autopilot_frame(1/60); seen.push([hold.pitch-before, input.trim]); } return seen;`)
+    expect(s.map((k) => k[1])).toEqual([0, 0, 0]); expect(s[0][0]).not.toBe(0)
+    expect(s[1][0] / s[0][0]).toBeCloseTo(2, 6); expect(s[2][0] / s[0][0]).toBeCloseTo(3, 6) // the switch held moves the reference in every step
   })
   it('takes every mode off with the paddle switch', () => {
     const s = cockpit<unknown[]>('autopilot.select(hold,"barometric",autopilot_sense(null)); hold.caution=200; hotas.paddle=true; input.pitch=0.1; autopilot_frame(1/60); return [hold.engaged, hold.modes.barometric, hold.caution, input.pitch];')
@@ -181,7 +187,7 @@ describe('the frame', () => {
   })
   it('packs the reset, the reversion and the held fuel as the core reads them: flags 32768 and 16384, and word 15', () => {
     const bridge = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(bridge).toMatch(/\nconst input = new Float64Array\(16\)\n/)
+    expect(bridge).toMatch(/\nconst input = new Float64Array\(17\)\n/)
     expect(bridge).toMatch(/\n {4}\(controls\.onspeed \? 32768 : 0\) \|\n {4}\(controls\.reverted \? 16384 : 0\) \|\n/)
     expect(bridge).toMatch(/\n {2}input\[15\] = controls\.held\n/)
   })

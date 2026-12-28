@@ -9,7 +9,9 @@
 // (world wasm/tanker.go tanker_state).
 import * as THREE from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
+import { blended, type Seen, shows } from './drones'
 import { bays, type Joint, pose, type Posed, rig, stow } from './joints'
+import { light as star } from './sky'
 import { MASS, type Units } from './units'
 
 // NODES places at most to a hose, REEL words to a hose, WORDS to a tanker, and
@@ -641,37 +643,70 @@ function glow(): THREE.Texture {
 
 const REACH: Record<string, number> = { position: 0.35, strobe: 0.8, beacon: 0.5, pod: 0.16, director: 0.3 } // m across: guesses, by how each looks in photos
 
-// Lamp is one light: bright from the way it faces, and never smaller than a
-// pixel or two, as a point of light carries.
+// CANDELA is how strongly each kind shines: the least a position light and an
+// anti-collision light must (14 CFR 25.1391, 25.1401). A pod's and a director's
+// are guesses: no figure for either was found.
+const CANDELA: Record<string, number> = { position: 40, strobe: 400, beacon: 400, pod: 200, director: 200 }
+// DAY is the magnitude of the faintest light the eye finds against a day sky of
+// 5,000 cd/m2 (a guess), by the rule runway lights are judged by, log E = -5.7 +
+// 0.64 log B in lux; one ten times as strong looks its brightest.
+const DAY = -5.7
+
+// carried is how a light of so many candela looks from a range, m: how brightly,
+// 1 being white, and how wide, in pixels of a screen 1080 high. By night it is
+// as a star of its magnitude, as the drones' lights are.
+export function carried(candela: number, range: number, dark: number): { level: number; wide: number } {
+  const { share, magnitude } = shows({ place: UP, colour: 'white', glow: 0, candela, flash: false }, UP, range) // with no arc it shines alike every way
+  if (!dark) return { level: Math.min(1, Math.max(0, (DAY - magnitude) / 2.5)), wide: 3 }
+  const { brightness, size } = star(magnitude)
+  return { level: share * brightness, wide: size }
+}
+
+// Lamp is one light: bright from the way it faces, and drawn a few pixels wide
+// however far off it is, as a point of light is seen, but fainter with range
+// until the eye loses it.
 class Lamp {
   readonly sprite: THREE.Sprite
   private readonly facing: THREE.Vector3
-  constructor(
-    light: Light,
-    private readonly size: number
-  ) {
+  private readonly size: number
+  private readonly candela: number
+  constructor(light: Light) {
+    this.size = REACH[light.kind] ?? 0.3
+    this.candela = CANDELA[light.kind] ?? 40
     this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: COLOUR[light.colour] ?? 0xffffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
     this.sprite.position.set(...light.position)
     this.facing = new THREE.Vector3(...light.direction).normalize()
     this.sprite.visible = false
   }
 
-  // draw lights it at a level, seen from an eye in its own axes, where a pixel is
-  // so much of a metre at a metre's range.
-  draw(level: number, eye: THREE.Vector3, pixel: number) {
-    _point.copy(eye).sub(this.sprite.position)
-    const range = _point.length() || 1
-    const square = _point.dot(this.facing) / range
-    const seen = level * Math.max(0, Math.min(1, (square + 0.1) / 0.35))
-    this.sprite.visible = seen > 0.01
-    if (!this.sprite.visible) return
-    this.sprite.material.opacity = Math.min(1, seen)
-    this.sprite.scale.setScalar(Math.max(this.size, 3 * pixel * range))
+  // draw lights it at a level, seen from an eye in its own axes, where a pixel of
+  // a screen 1080 high is so much of a metre at a metre's range. One the eye sees
+  // joins those seen with it, for blend.
+  draw(level: number, eye: THREE.Vector3, pixel: number, dark: number, all: Shone[]) {
+    this.sprite.visible = false
+    if (level <= 0) return
+    const toward = new THREE.Vector3().copy(eye).sub(this.sprite.position)
+    const range = toward.length() || 1
+    const square = toward.dot(this.facing) / range
+    const look = carried(this.candela, range, dark)
+    const seen = level * look.level * Math.max(0, Math.min(1, (square + 0.1) / 0.35))
+    if (seen <= 0.01) return
+    const width = Math.max(this.size, look.wide * pixel * range)
+    this.sprite.visible = true
+    this.sprite.scale.setScalar(width)
+    all.push({ sprite: this.sprite, lamp: { place: this.sprite.position }, toward, level: seen, width })
   }
 
   dispose() {
     this.sprite.material.dispose()
   }
+}
+
+// Shone is a lamp the eye sees, and blend sets how brightly each is drawn: far
+// off they run into one, which is to look as one light giving all of theirs.
+type Shone = Seen & { sprite: THREE.Sprite }
+function blend(all: Shone[]) {
+  for (const one of all) one.sprite.material.opacity = Math.min(1, one.level * blended(one, all))
 }
 
 const FLASH = 2.5 // Hz, a flashing row or pod: a guess
@@ -742,7 +777,7 @@ export class Tanker {
         this.rows[name === 'director_left' ? 0 : 1] = this.row(light)
         continue
       }
-      const lamp = new Lamp(light, REACH[light.kind] ?? 0.3)
+      const lamp = new Lamp(light)
       this.group.add(lamp.sprite)
       if (light.kind !== 'pod') {
         this.fixed.push({ lamp, kind: light.kind, piece: this.piece(airframe.getObjectByName(light.node)) })
@@ -798,17 +833,17 @@ export class Tanker {
     const spread = 6.2 // m from the first to the last, in housings 6.985 m long
     return CUE.map((colour, k) => {
       const [x, y, z] = light.position
-      const lamp = new Lamp({ ...light, colour, position: [x + spread * (0.5 - k / (CUES - 1)), y, z] }, REACH.director)
+      const lamp = new Lamp({ ...light, colour, position: [x + spread * (0.5 - k / (CUES - 1)), y, z] })
       this.group.add(lamp.sprite)
       return lamp
     })
   }
 
   // draw poses it as the core has it. eye is where it is seen from, pixel how
-  // much of a metre a pixel covers at a metre's range, and dark how far from day
-  // it is, 0 to 1, which its lamps stand out by. reference is pixel on a screen
-  // 1080 pixels high, which sizes are judged on.
-  draw(s: State, seconds: number, dt: number, eye: THREE.Vector3, pixel: number, dark: number, reference = pixel) {
+  // much of a metre a pixel of a screen 1080 high covers at a metre's range, which
+  // sizes are judged on, and dark how far from day it is, 0 to 1, which its lamps
+  // stand out by.
+  draw(s: State, seconds: number, dt: number, eye: THREE.Vector3, pixel: number, dark: number) {
     if (s.lost && this.stage) this.show(0) // its far model has every piece on
     this.group.position.copy(s.position)
     this.group.quaternion.copy(s.attitude)
@@ -850,7 +885,7 @@ export class Tanker {
     this.lines.forEach((line, side) => {
       if (gone(side) || this.stage === 3) line.group.visible = false
       else {
-        line.afar(this.stage > 0 || line.small(this.eye, reference))
+        line.afar(this.stage > 0 || line.small(this.eye, pixel))
         line.draw(s.hoses[side], s.position, this.inverse, range < 80)
       }
     })
@@ -866,22 +901,24 @@ export class Tanker {
 
     this.flood.value = dark
     const level = 0.55 + 0.45 * dark
+    const shone: Shone[] = []
     for (const { lamp, kind, piece } of this.fixed) {
       const on = gone(piece) ? 0 : kind === 'position' ? dark : kind === 'beacon' ? (lit(seconds, 0.75, 0.12) ? level : 0) : 0 // its strobes are put out for the receivers
-      lamp.draw(on, this.eye, pixel)
+      lamp.draw(on, this.eye, pixel, dark, shone)
     }
     const flashing = lit(seconds, FLASH, 0.5)
     for (const p of this.pods) {
       const state = gone(p.side) || s.falling ? LAMP.out : s.hoses[p.side].lamp
       const on = state === LAMP.flashing ? p.colour === 'red' && flashing : (state === LAMP.red && p.colour === 'red') || (state === LAMP.amber && p.colour === 'amber') || (state === LAMP.green && p.colour === 'green')
-      p.lamp.draw(on ? 1 : 0, this.eye, pixel)
+      p.lamp.draw(on ? 1 : 0, this.eye, pixel, dark, shone)
     }
     this.rows.forEach((row, side) => {
       const { high, forward } = s.director
       const state = s.falling ? 0 : s.director.state
       const at = cue(side === 0 ? high : -forward)
-      row.forEach((lamp, k) => lamp.draw(state === 2 ? (flashing ? 1 : 0) : state === 1 && k === at ? 1 : 0, this.eye, pixel))
+      row.forEach((lamp, k) => lamp.draw(state === 2 ? (flashing ? 1 : 0) : state === 1 && k === at ? 1 : 0, this.eye, pixel, dark, shone))
     })
+    blend(shone)
   }
 
   dispose() {

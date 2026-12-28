@@ -16,7 +16,7 @@ export const built: Record<string, string> = Object.fromEntries(Object.entries(f
 // The flight core's own figures (world/games/air/aircraft/a10c a10c.go): the flaps' whole
 // travel, and the gun's rate over its seven barrels.
 export const FLAP = 20 * (Math.PI / 180)
-const FIRING = { turn: ((3900 / 60) * 2 * Math.PI) / 7, rise: 0.55, stop: 0.5 } // rad/s; s to its full rate, and to stand still again (both guessed)
+const FIRING = { turn: ((3900 / 60) * 2 * Math.PI) / 7, rise: 0.55, stop: 0.5, gap: 0.1 } // rad/s; s to its full rate, and to stand still again (both guessed); s without a round that end a burst, since a quick screen draws frames between two
 // A tab turns against its elevator, so much of its angle (guessed)
 export const TAB = 0.6
 // The fans turn far faster than a frame is drawn. Turned by hand's pace on the ground
@@ -29,22 +29,24 @@ export interface Moving {
   fans: [number, number] // rad
   barrels: number // rad
   turning: number // rad/s, the barrels'
-  rounds: number // what was left a frame ago
+  spent: number // the rounds it had fired a frame ago
+  since: number // s since the last
 }
 
 const whole = 2 * Math.PI
 const about = (angle: number) => (angle > Math.PI ? angle - whole : angle)
 
 // advance moves them on by dt from the flight core's state, or, for a jet flown
-// elsewhere, which sends none, as one in a cruise. The barrels turn while rounds go. Its
-// fourth argument is the SR22's, the seconds since a parachute was pulled.
-export function advance(moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, _pulled?: number, rounds?: number): Moving {
-  const m = moving ?? { fans: [0, 0], barrels: 0, turning: 0, rounds: rounds ?? 0 }
+// elsewhere, which sends none, as one in a cruise. The barrels turn while the count of
+// rounds it has fired goes up. Its fourth argument is the SR22's, the seconds since a
+// parachute was pulled.
+export function advance(moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, _pulled?: number, spent = 0): Moving {
+  const m = moving ?? { fans: [0, 0], barrels: 0, turning: 0, spent, since: FIRING.gap }
   for (const k of [0, 1] as const) m.fans[k] = (m.fans[k] + FAN * Math.max(0, words ? words[STATE.engine + 2 * k] * (1 - Math.min(1, words[STATE.engine_harm + k])) : 0.8) * dt) % whole
-  if (rounds !== undefined && dt > 0) {
-    const fires = rounds < m.rounds
-    m.turning = fires ? Math.min(FIRING.turn, m.turning + (FIRING.turn * dt) / FIRING.rise) : Math.max(0, m.turning - (FIRING.turn * dt) / FIRING.stop)
-    m.rounds = rounds
+  if (dt > 0) {
+    m.since = spent > m.spent ? 0 : m.since + dt
+    m.turning = m.since < FIRING.gap ? Math.min(FIRING.turn, m.turning + (FIRING.turn * dt) / FIRING.rise) : Math.max(0, m.turning - (FIRING.turn * dt) / FIRING.stop)
+    m.spent = spent
   }
   m.barrels = (m.barrels + m.turning * dt) % whole
   return m
@@ -100,8 +102,8 @@ export const CONTACTS = {
 
 // MODELS are the stores that hang here as another model than their code's own
 // (KINDS): the Air Force's guided bombs, on bodies without the Navy's coat, the
-// 600 gallon tank and the Sidewinders' twin launcher.
-const MODELS: Record<string, Kind> = { gbu12: 'gbu12_plain', gbu38: 'gbu38_plain', gbu54: 'gbu54_plain', gbu10: 'gbu10_plain', gbu31: 'gbu31_plain', tank: 'tank600', twin: 'lau105' }
+// 600 gallon tank, the Sidewinders' twin launcher and the targeting pod.
+const MODELS: Record<string, Kind> = { gbu12: 'gbu12_plain', gbu38: 'gbu38_plain', gbu54: 'gbu54_plain', gbu10: 'gbu10_plain', gbu31: 'gbu31_plain', tank: 'tank600', twin: 'lau105', litening: 'litening-right' }
 // SIDES is where on its rack or launcher each place the stations name by a letter is:
 // the triple rack's, the Mavericks' single launcher's, and their triple one's.
 const SIDES: Record<string, Side> = { a: 'centre', b: 'left', c: 'right', d: 'centre', e: 'centre', f: 'left', g: 'right' }

@@ -23,7 +23,7 @@ const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_ex
 interface Core { init(world: string): string; level(x: number, y: number, z: number, dx: number, dz: number, speed: number, fuel: number): string; frame(input: Uint8Array, output: Uint8Array): string; approach(x: number, y: number, z: number, dx: number, dz: number, slope: number, fuel: number): number; power?(altitude: number, slope: number): [number, number]; climb(altitude: number): [number, number, number] }
 let core: Core
 // The core's frame: sixteen input words and the state with its instrument tail (flight.ts).
-const SIZE = 134, TAIL = 8, ALPHA = 134, CAS = 138 // flight.ts SIZE and STATE.alpha, STATE.cas: that module pulls in the interface's message macros, which this suite cannot load
+const SIZE = 134, TAIL = 8, ALPHA = 134, NZ = 136, CAS = 138, FLAP = 28 // flight.ts SIZE and STATE.alpha, STATE.nz, STATE.cas, STATE.flap: that module pulls in the interface's message macros, which this suite cannot load
 const input = new Float64Array(16), out = new Float64Array(SIZE + TAIL), sent = new Uint8Array(input.buffer), read = new Uint8Array(out.buffer)
 const D = Math.PI / 180, FOOT = 0.3048, DT = 1 / 60
 function turned(q: number[], v: number[]): number[] {
@@ -43,13 +43,14 @@ function sense(time: number, approach: boolean): P.Sense {
 interface Start { altitude: number; speed: number; landing?: boolean }
 type Script = (ap: P.Autopilot, s: P.Sense, time: number) => Partial<P.Sense> | void | 'stop'
 // fly: a jet started level, the script saying each frame what the pilot does and what there is to
-// couple to; the throttle holds the speed up and away and the angle of attack in the landing
-// configuration, as the ATC does. Returns the autopilot and what the jet did, a sample a frame.
+// couple to; the throttle holds the speed up and away and, once the flaps are down 27 degrees, the
+// angle of attack in the landing configuration, as the ATC does. Returns the autopilot and what the
+// jet did, a sample a frame.
 function fly(start: Start, seconds: number, script: Script): { ap: P.Autopilot; log: P.Sense[] } {
   core.init(JSON.stringify({ aircraft: 'fa18c', environment: { seed: 1 }, world: { sea: 3 } }))
   core.level(0, start.altitude, 0, 0, -1, start.speed, 3000)
   const ap = P.fresh(), log: P.Sense[] = []
-  let throttle = 0.5, sequence = 0, speed = 0, alpha = 0
+  let throttle = 0.5, carried = NaN, sequence = 0, speed = 0
   input.fill(0); input[3] = throttle; input[7] = 4
   core.frame(sent, read)
   const held = Math.hypot(out[3], out[4], out[5]) / 0.514444
@@ -59,9 +60,13 @@ function fly(start: Start, seconds: number, script: Script): { ap: P.Autopilot; 
     if (said === 'stop') break
     if (said) s = { ...s, ...said }
     const stick = P.step(ap, s, DT)
-    const knots = Math.hypot(out[3], out[4], out[5]) / 0.514444, angle = out[ALPHA] / D
-    throttle = start.landing ? atc_step(throttle, angle, (angle - alpha) / DT, DT) : cruise_step(throttle, knots, held, (knots - speed) / DT, DT)
-    speed = knots; alpha = angle
+    const knots = Math.hypot(out[3], out[4], out[5]) / 0.514444
+    if (!start.landing) throttle = cruise_step(throttle, knots, held, (knots - speed) / DT, DT)
+    else if (out[FLAP] >= 27 * D) {
+      if (isNaN(carried)) carried = throttle
+      ;[throttle, carried] = atc_step(throttle, carried, out[ALPHA] / D, out[NZ] * Math.cos(s.bank * D), DT)
+    }
+    speed = knots
     input[0] = stick.pitch ?? s.stick.pitch; input[1] = stick.roll ?? s.stick.roll; input[3] = throttle; input[5] = start.landing ? 4 : 0; input[6] = ++sequence; input[7] = 4; input[10] = start.landing ? 2 : 0
     core.frame(sent, read)
     log.push(s)

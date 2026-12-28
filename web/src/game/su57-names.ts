@@ -50,7 +50,7 @@ const NAMES: Record<string, MessageDescriptor> = {
   port_oxygen: msg`Oxygen mixture`, port_console_1: msg`Oxygen supply`, port_console_2: msg`G-suit`, port_console_4: msg`Start left engine`, port_console_5: msg`Start right engine`, port_console_6: msg`Auxiliary power unit`, oxygen_emergency: msg`Emergency oxygen`,
 
   // the canopy, the seat and the hands
-  canopy_lever: msg`Canopy`, canopy_jettison: msg`Jettison canopy`, eject: msg`Eject`, harness_lock: msg`Harness lock`,
+  canopy_lever: msg`Canopy`, canopy_jettison: msg`Jettison canopy`, eject: msg`Eject`, harness_lock: msg`Harness lock`, seat_height: msg`Seat height`,
   trigger: msg`Fire weapon`, weapon_release: msg`Release weapon`, stick_button: msg`Select weapon`, trim_vertical: msg`Trim hat`, sensor_control_vertical: msg`Sensor control`, stick_paddle: msg`Autopilot and nosewheel steering release`,
   stick_view: msg`Look around`, throttle_view_vertical: msg`Look around`, throttle_cursor_vertical: msg`Move radar cursor`, throttle_top: msg`Designate`, throttle_paddle_1: msg`Speed brake`, throttle_button_1: msg`Release countermeasures`,
 }

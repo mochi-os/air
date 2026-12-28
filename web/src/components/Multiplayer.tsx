@@ -400,6 +400,7 @@ export function Multiplayer({
     .filter((a) => duel !== 'guns' || fleet.armed(a.kind))
     .sort((a, b) => naturalCompare(a.name, b.name))
   const flown = fleet.allowed({ ...parameters, aircraft: kinds }).map((a) => a.kind)
+  const fighters = flown.filter(fleet.fights) // those its bots may fly
   const allow = (kind: string, on: boolean) =>
     setKinds((held) => {
       const others = [...new Set([...held, ...flown])].filter((k) => k !== kind)
@@ -635,14 +636,14 @@ export function Multiplayer({
                         </div>
                       ))}
                     </div>
-                    {flown.length > 1 && (
+                    {fighters.length > 1 && (
                       <div className='space-y-1 pt-1'>
                         <Label className='text-muted-foreground text-xs font-normal'>
                           <Trans>Bot aircraft</Trans>
                         </Label>
                         <Picker
                           value={
-                            flown.includes(flies[colour])
+                            fighters.includes(flies[colour])
                               ? flies[colour]
                               : 'mixed'
                           }
@@ -657,7 +658,7 @@ export function Multiplayer({
                               ),
                             },
                             ...offered
-                              .filter((a) => flown.includes(a.kind))
+                              .filter((a) => fighters.includes(a.kind))
                               .map((a) => ({ value: a.kind, label: a.name })),
                           ]}
                         />

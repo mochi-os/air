@@ -51,6 +51,8 @@ describe('carriage', () => {
 describe.skipIf(!row)('the built model', () => {
   const points = row?.exterior.points.points as unknown as {
     gear: Record<'nose' | 'left' | 'right', { axle: number[]; radius: number }>
+    hook: { pivot: number[]; point: number[] }
+    ground: number
     lights: Record<string, unknown>
     carriage: ReturnType<typeof carriage>
   }
@@ -60,6 +62,15 @@ describe.skipIf(!row)('the built model', () => {
       expect(points.gear[leg].axle[2], leg).toBeCloseTo(CONTACTS[leg].attach[2], 3)
       expect(points.gear[leg].radius, leg).toBeCloseTo(CONTACTS[leg].radius, 3)
     }
+  })
+  it('lets its hook down to a deck: its point as it lies stowed, and one height for the ground', () => {
+    const { hook, ground } = points
+    const { axis, keys } = (row!.exterior.points as unknown as { joints: { hook: { axis: number[]; keys: number[][] } } }).joints.hook
+    const lowered = (turn: number) => hook.pivot[1] + (hook.point[0] - hook.pivot[0]) * Math.sin(turn) + (hook.point[1] - hook.pivot[1]) * Math.cos(turn)
+    expect([typeof ground, axis]).toEqual(['number', [0, 0, 1]])
+    expect(hook.point[0]).toBeLessThan(hook.pivot[0] - 1)
+    expect(Math.abs(lowered(0) - hook.pivot[1])).toBeLessThan(0.6)
+    expect(Math.abs(lowered(keys[keys.length - 1][1]) - ground)).toBeLessThan(0.1)
   })
   it('hides each pylon, launcher and rack until a load shows it', () => {
     const { joints } = row!.exterior.points as unknown as { joints: Record<string, { motion: string; drive?: string }> }

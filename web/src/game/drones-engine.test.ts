@@ -75,7 +75,7 @@ const WIDE = 10 // m, the span of the stand-in models
 function distant(): THREE.Group {
   const far = new THREE.Group()
   far.userData.albedo = new THREE.Color(0.3, 0.3, 0.3)
-  for (const name of ['airframe', 'up', 'down', 'burner', 'far', 'pylon']) {
+  for (const name of ['airframe', 'up', 'down', 'burner', 'far', 'blades', 'disc', 'pylon']) {
     const mesh = new THREE.Mesh(name === 'airframe' ? new THREE.PlaneGeometry(1, 1, 1, 10).rotateX(Math.PI / 2) : new THREE.BufferGeometry(), new THREE.MeshBasicMaterial())
     mesh.name = name
     if (name === 'airframe') mesh.scale.set(4, 1, WIDE)
@@ -408,6 +408,7 @@ describe('a drone that is hit', () => {
       w.beside(st, ranges.full)
       w.look([st])
       expect(stages.airframe.visible).toBe(true) // no full model on: its medium one, however near
+      expect([st.group.userData.exterior ?? null, stages.disc.visible, stages.blades.visible]).toEqual([null, true, false]) // a helicopter's rotors turn
       const before = stages.airframe.geometry.index.count
       w.wounds.set(6, { wings: [...wings] })
       w.drones_harm()
@@ -420,6 +421,7 @@ describe('a drone that is hit', () => {
       const pieces = w.scope.falling as { piece: THREE.Mesh }[]
       expect(pieces).toHaveLength(1)
       expect(stages.airframe.geometry.index.count + pieces[0].piece.geometry.index!.count).toBe(before)
+      expect(sign * pieces[0].piece.geometry.boundingBox!.getCenter(new THREE.Vector3()).z * WIDE).toBeGreaterThan(2.5) // it turns over about its own middle, not the drone's
       expect((w.far.f22 as THREE.Group).getObjectByName('airframe')).toHaveProperty('geometry.index.count', before) // the stock is untouched
       expect(st.fell).toBeGreaterThan(0)
       // it is drawn with the cut medium model at any distance, never the far one, which has both wings

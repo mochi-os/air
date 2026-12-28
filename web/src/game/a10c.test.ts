@@ -78,14 +78,16 @@ describe('the A-10C’s own drives', () => {
     }
   })
   it('turn the fans with their engines, and the barrels while rounds go', () => {
-    let m = advance(undefined, words(0.5), 0.01, undefined, 100)
+    let m = advance(undefined, words(0.5), 0.01, undefined, 1174)
     expect(m.fans[0]).toBeGreaterThan(0)
     expect(m.barrels).toBe(0)
-    for (let k = 0; k < 200; k++) m = advance(m, words(0), 0.01, undefined, 100 - k)
+    // 65 rounds a second on a 240 Hz screen: most frames see none go
+    let spent = 1174
+    for (let k = 0; k < 480; k++) m = advance(m, words(0), 1 / 240, undefined, (spent = 1174 + Math.floor((k * 65) / 240)))
     const full = m.turning
     expect(full).toBeCloseTo((65 * 2 * Math.PI) / 7)
     const fan = m.fans[0]
-    for (let k = 0; k < 100; k++) m = advance(m, words(0), 0.01, undefined, 0)
+    for (let k = 0; k < 100; k++) m = advance(m, words(0), 0.01, undefined, spent)
     expect(m.turning).toBe(0)
     expect(m.fans[0]).toBe(fan)
   })
@@ -134,6 +136,16 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10C�
     const pod = normalize({ 1: { fixture: 'alq184', stores: [] } }, 'a10c')
     expect([jams(pod, 'a10c'), jams(normalize({}, 'a10c'), 'a10c'), jams(normalize({}))]).toEqual([true, false, true])
     expect(hung(1, pod[1]).map((round) => round.kind)).toEqual(['alq184'])
+  })
+  it('take one targeting pod, on 2 or 10, offered where air-to-ground is open', () => {
+    const slot = { fixture: 'litening', stores: [] }, offered = (station: number, ground: boolean) => outcomes(station, ground, 'a10c').filter((o) => o.id === 'litening:').map((o) => !o.hidden)
+    for (const station of [2, 10]) {
+      expect([offered(station, true), offered(station, false)]).toEqual([[true], [false]])
+      expect(hung(station, slot).map((round) => round.kind)).toEqual(['litening-right'])
+    }
+    for (const station of [1, 3, 4, 5, 6, 7, 8, 9, 11]) expect(offered(station, true), String(station)).toEqual([])
+    const moved = put(normalize({ 10: slot }, 'a10c'), 2, slot, 'a10c')
+    expect([moved[2].fixture, moved[10].fixture]).toEqual(['litening', ''])
   })
   it('close each brace of the rack on its own store, the middle one’s too', () => {
     const rack = new THREE.Group(), turned = (name: string) => rack.getObjectByName(name)!.quaternion.angleTo(new THREE.Quaternion())

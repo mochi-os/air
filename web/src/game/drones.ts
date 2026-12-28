@@ -409,7 +409,7 @@ export function shows(lamp: Lamp, toward: Vec, away: number): { share: number; m
 // A light the eye sees on a drone: which way the eye lies from it, on the drone's own axes, how brightly it is drawn
 // (sky.ts light, 1 being white) and how wide that looks, in metres at the drone.
 export interface Seen {
-  lamp: Lamp
+  lamp: Pick<Lamp, 'place'>
   toward: Vec
   level: number
   width: number
