@@ -98,8 +98,9 @@ def expanded(name):
 	layout["fittings"]["value"] = [shaped(f) for f in layout["fittings"]["value"]]
 	for kind, _ in KINDS:
 		given = layout.get(kind, {}).get("value", {})
-		if "parts" in given:
-			given["parts"] = [shaped(p) for p in given["parts"]]
+		for some in (given, given.get("fold", {})):
+			if "parts" in some:
+				some["parts"] = [shaped(p) for p in some["parts"]]
 	marks = layout["markings"]["value"]
 	for given in marks.pop("panels", []):
 		marks["stencils"] += panel(given, layout["profile"]["value"])
@@ -186,6 +187,9 @@ def build():
 		shared["node"] = node
 		outline = cut(given["outline"], fold["radius"], True)
 		blade = shared["chamfer"](*shared["slab"](outline, roll, fold["thickness"]), given["bevel"])
+		for part in fold.get("parts", []):      # what the folded half carries, given for a fin standing up
+			v, f = loft(part["loft"]) if "loft" in part else shared["post"](**part["post"])
+			blade = joined(blade, ([shared["turned"](p, roll) for p in v], f))
 		middle = sum(s for s, _ in outline) / len(outline)
 		tip = f"{name}_tip"
 		node(tip, parent=name if "hinge" in given else None, hinge=point(middle, fold["radius"], roll), mesh=joined(blade, *[tube(span, axis, fold["barrel"]) for span in fold["tip"]]), paint=given.get("paint", "paint"))

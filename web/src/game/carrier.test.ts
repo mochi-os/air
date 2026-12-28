@@ -907,7 +907,7 @@ describe('the deck aids, drawn from the model and the file alone', () => {
     expect(aids).toMatch(/if\(name==="flood"\) for\(const \[q,t\] of g\.wash\?\.map\(w=>\[w\.from,carrier_world\(w\.aim\[0\],w\.aim\[2\]\)\]\)\?\?\[\[high,ld\],\[low,bw\]\]\)\{[^\n]*ship_floods\.push\(/)
     expect(aids.match(/ship_floods\.push\(/g)).toHaveLength(1)
     expect(aids).toContain('spread:g.wash?.[ship_floods.length]?.spread')
-    for (const ship of ['ford', 'fujian', 'fujian-new', 'wales', 'wales-new']) {
+    for (const ship of ['ford', 'fujian', 'fujian-new', 'wales']) {
       const file = fileURLToPath(new URL(`../assets/${ship}.json`, import.meta.url))
       if (!existsSync(file)) continue // a model in progress is not in the repository
       const { deck, lights } = JSON.parse(readFileSync(file, 'utf8')) as Pick<Contract, 'deck' | 'lights'>

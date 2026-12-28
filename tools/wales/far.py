@@ -69,7 +69,7 @@ def main():
 	(work / "decked.glb").write_bytes(fujian.mine.decked(source.read_bytes()))
 	parts, deck = (ford.gather(work / "decked.glb", points, whole=True, deck=d) for d in (False, True))
 	names = [m["name"] for m in fujian.pack.read((work / "decked.glb").read_bytes())[0]["materials"]]
-	order = ford.drawn(fujian.pack.read(Path(given("--game", fujian.SHIPPED.with_name("wales-new.glb"))).read_bytes())[0])
+	order = ford.drawn(fujian.pack.read(Path(given("--game", fujian.installed())).read_bytes())[0])
 	made = ford.ordered(parts, deck, names, order, work, float(given("--ratio", RATIO)))
 	plain = fujian.pack.plain(work / "far.glb")
 	problems = ford.check(parts, plain, spans, deck)

@@ -484,7 +484,7 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 // shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e}.json'], { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
   const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]

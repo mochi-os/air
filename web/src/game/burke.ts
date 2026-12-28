@@ -11,20 +11,24 @@ import * as THREE from 'three'
 import { shared } from './model'
 
 // built is each model tools/burke has built, by its file's name, to its url.
-// A build sits beside the game as <name>-new.glb until it ships, kept out of
-// git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/burke-new.glb', '../assets/burke-far-new.glb'], {
+const files = import.meta.glob<string>('../assets/burke{,-far}{,-new}.glb', {
   query: '?url',
   import: 'default',
   eager: true,
 })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
+// missiles is her long-range missile as tools/burke/missiles has built it, the
+// Standard Missile 2, by its file's name, to its url, for the model viewer. Her
+// Sea Sparrow is the Ford's (ford.ts).
+const rounds = import.meta.glob<string>('../assets/sm2{,-far}{,-new}.glb', { query: '?url', import: 'default', eager: true })
+export const missiles: Record<string, string> = Object.fromEntries(Object.entries(rounds).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
 // marks is what another ship of her class wears instead: the picture of the
 // model's marks sheet, which carries the hull number, the name, the badge and
 // the gun house's back, by its file's name, to its url. The model wears Ted
 // Stevens' own.
-const sheets = import.meta.glob<string>('../assets/burke-*-new.{ktx2,jpg}', { query: '?url', import: 'default', eager: true })
+const sheets = import.meta.glob<string>('../assets/burke-*.{ktx2,jpg}', { query: '?url', import: 'default', eager: true })
 export const marks: Record<string, string> = Object.fromEntries(Object.entries(sheets).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // wear dresses a clone of the model in another ship's marks, and is done once

@@ -1,0 +1,129 @@
+{
+	"about": "The RIM-66M-5 Standard Missile 2 Medium Range, Block IIIB, as the Arleigh Burkes fire it from their Mk 41 cells, in millimetres, its stations aft of the nose. Rolls run from the top toward the missile's right; its top is the side of its cable channel and forward windows, and its infrared seeker's fairing stands on its right. `source` names an entry of references.json. Its shape is measured from four photos whose cameras were solved together with 436 marks on them (launch, top, pima9642, assembled: 1.6, 0.8, 0.7 and 1.3 px), so that a station is good to about 5 mm and a distance off the axis to 2",
+	"sm2": {
+		"length": {"value": 4720, "unit": "mm", "source": "designation66", "note": "4.72 m, 15 ft 6 in, without the Extended Range's booster"},
+		"diameter": {"value": 342.9, "unit": "mm", "source": "designation66", "note": "13.5 in, given there as 0.34 m; the screw rows' stations and the wings' 4 in screw pitch agree with the solve's scale to 1 mm"},
+		"fins": {"value": 1070, "unit": "mm", "source": "designation66", "note": "the tail fins open, tip to tip, 42 in; 534.5 off the axis in pima9642"},
+		"weight": {"value": 708, "unit": "kg", "source": "designation66", "note": "1,558 lb, of the Medium Range blocks"}
+	},
+	"whole": {
+		"sm2": {"value": 600, "unit": "mm", "guessed": "how wide the inside of its canister is, square: a Mk 13 canister is 635 mm outside, less its walls"},
+		"fairing": {"value": [[698, 186], [760, 209], [830, 239], [858, 246], [902, 232], [961, 206]], "unit": "mm", "source": "photo match", "note": "the infrared seeker's fairing, seen against the smoke in top: stations, and how far off the axis its ridge stands (3 mm)"},
+		"fittings": {"value": [
+			["a wing's foot", [45, 135, 225, 315], 2700, 8, 208], ["a wing's foot, its other side", [45, 135, 225, 315], 2700, -8, 208], ["a strake", [45, 135, 225, 315], 3900, 12, 200], ["a strake's block", [45, 135, 225, 315], 4360, 14, 190],
+			["a forward shoe", [0, 180], 2160, 39, 195], ["a forward shoe, its other half", [0, 180], 2160, -39, 195], ["between the forward shoes", [0, 180], 2160, 6, 184], ["an aft shoe", [0, 180], 4122, 0, 207],
+			["the channel along the top", [0], 3000, 0, 173.5], ["no channel along the bottom", [180], 3000, 0, 171.45], ["the skin beside a wing", [45, 135, 225, 315], 2700, 40, 171.45], ["the seeker's fairing toward its side", [90], 858, 25, 236.6]
+		], "unit": "mm", "source": "photo match", "note": "what stands on the body: the rolls it stands at, a station, how far beside that roll toward the larger, and how far out it reaches there, square to that roll's side (the skin's own as its radius)"},
+		"faces": {"value": [
+			["a strake's screw", 3798, 189, -17.6, 17.6], ["a strake between its screws", 3870, 189, -16.25, 16.25], ["the plate on the folding half", 4505, 270, -10, 5], ["the lock's housing", 4600, 259, -13.5, 5], ["the blade past them", 4560, 400, -5, 5], ["the round boss", 4508, 212, -10, 8.5]
+		], "unit": "mm", "source": "photo match", "note": "the tail fins standing open and the strakes ahead of them: a station, how far off the axis, and how far its two faces lie from its middle there, the smaller roll's side negative"},
+		"breaks": {"value": [[1563, 1590.5, -11, 11]], "source": "photo match", "note": "where the yellow band is broken at the top, a degree and a half more either side: between two stations and two rolls, no edge to read; `colours` reads the white there"},
+		"colours": {"value": [
+			["radome", 300, [0, 90, 180, 270]], ["paint", 1200, [0, 90, 180, 270]], ["explosive", 1577, [30, 130, 180, 230]], ["paint", 1577, [354]], ["bare", 1720, [0, 90, 180, 270]], ["propellant", 3580, [0, 90, 180, 270]],
+			["window", 840, [350, 170]], ["strip", 840, [11.5, 191.5]], ["paint", 1850, [286]], ["bare", 1850, [106]], ["paint", 840, [35, 215]]
+		], "source": "photo match", "note": "the paint at a station and rolls"},
+		"lettering": {"value": [
+			["the radome's warning", [658, 698], [-87, -40], 0.12, 0.5], ["the radome's warning, its other half", [658, 698], [43, 90], 0.12, 0.5], ["the warhead's mark", [1570, 1583.5], [-100, -76], 0.12, 0.5], ["the warhead's mark opposite", [1570, 1583.5], [80, 104], 0.12, 0.5],
+			["the motor's lettering", [2771, 2915], [250, 302], 0.04, 0.4], ["no lettering on the motor's other side", [2771, 2915], [70, 122], 0, 0.01]
+		], "source": "photo match", "note": "how much of a patch, by its stations and rolls, is darker than the paint round it, least and most"}
+	},
+	"layout": {
+		"wear": {"value": {"sections": 0.015, "mottle": 0.02, "grain": 0.008, "seams": 0.04, "smudges": 0.0, "scuffs": 0.0, "edges": 0.0, "edge": 0.3, "fade": 0.02, "bare": [150, 152, 156]}, "guessed": "as the J-15T's missiles: rounds out of sealed cells, clean in every photo"},
+		"sm2": {
+			"sides": 48,
+			"even": true,
+			"gravity": {"value": 2600, "guessed": "from its sections' shares of its weight: the motor's 2.5 m behind 1863, and the guidance, warhead and steering ahead of it"},
+			"profile": {"value": [[0, 0], [2, 5.6], [7, 10], [16, 14.2], [30, 19.2], [50, 27.4], [80, 39.3], [110, 50.7], [150, 64.9], [190, 77.3], [230, 88.7], [270, 99.7], [320, 112.4], [370, 123.8], [420, 134], [470, 143.4], [530, 153.1], [590, 160.9], [650, 166.4], [700, 168.7], [740, 170.1], [780, 171.45], [4390, 171.45], [4430, 170.2], [4500, 165.2], [4600, 157.8], [4697, 150.6], [4720, 149]],
+				"measured": "the nose is one curve through its outlines in launch, top and assembled, 2 mm rms; the tail draws in behind the joint at 4390 to 149 at its end (pima9642)"},
+			"radome": {"value": {"end": 625.7, "colour": [184, 182, 175]}, "measured": "the satin grey nose's edge in launch, top and assembled; 0.6 of the light the white behind it gives back in launch"},
+			"bands": {"value": [[1564, 1589.5, "explosive"], [1631.1, 1863.4, "bare"], [3544, 3618.8, "propellant"]], "measured": "the yellow and the brown band, and the steering section left dark between two white ones (launch, assembled, pima9644)"},
+			"wings": {"value": {"outline": [[1763, 160], [1763, 174], [1849, 227], [2138, 225], [2285, 307], [3377, 304.5], [3539, 200], [3539, 160]], "thickness": 9, "bevel": 2.5,
+				"parts": [{"ridge": [[1764, [[1.5, 165], [1.5, 172], [1, 173.5], [0.5, 174]]], [1800, [[14, 165], [14, 171.5], [6, 188], [4.6, 195]]], [1849, [[19, 165], [19, 171.5], [8, 208], [4.6, 222]]], [3440, [[19, 165], [19, 171.5], [8, 208], [4.6, 222]]], [3537, [[19, 165], [19, 171.5], [15.5, 194], [4.6, 200]]]]}]},
+				"measured": "its outline in launch and pima9642 (4 mm), and the foot that spreads it on the body, 19 to either side at the skin and 8 where its edge shows; the blade's thickness, 9, is guessed from its edges in corinne3754"},
+			"fins": {"value": {"outline": [[4352, 197], [4481, 534.5], [4609, 439], [4697, 180]], "thickness": 12, "hinge": 4508, "bevel": 3,
+				"parts": [{"post": {"centre": 4508, "radius": 17, "bottom": -14, "top": 34}},
+					{"sheet": [[4482, 194, 220.5], [4488, 174, 220.5], [4497, 165, 220.5], [4519, 165, 220.5], [4528, 174, 220.5], [4535, 194, 220.5]], "across": [-10, -4]},
+					{"sheet": [[4482, 187, 205], [4490, 177, 215], [4500, 172, 220.5], [4516, 172, 220.5], [4526, 177, 215], [4534, 187, 205]], "across": [4, 8.5]}],
+				"fold": {"radius": 222, "thickness": 10, "barrel": 6.5, "turn": 115, "root": [[4374, 4440], [4562, 4652]], "tip": [[4442, 4560]],
+					"parts": [{"sheet": [[4464, 254, 290], [4473, 232, 308], [4484, 223.5, 316], [4498, 223.5, 319], [4518, 223.5, 319], [4533, 223.5, 307], [4543, 230, 294], [4549, 246, 280]], "across": [-10, -4]},
+						{"pipe": [[4545, -5, 259, 8], [4640, -5, 259, 8.5], [4652, -5, 259, 7.5], [4660, -5, 259, 4.5], [4664, -5, 259, 1.2]]}]}},
+				"measured": "pima9642: the outline (4 mm), the fold's line 222 off the axis, the shield over the shaft on the face toward the smaller roll with the lock's housing behind it, and the round boss on the other; corinne3752 shows the same. Which way the outer half folds, how far, and both thicknesses are guessed: away from the face that carries the lock, far enough to clear the canister"},
+			"nozzle": {"value": {"exit": 106, "throat": 62, "depth": 330, "liner": [50, 44, 40], "bottom": "soot"}, "measured": "the bore's edge in pima9642 (4 mm); how deep it runs and narrows is guessed"},
+			"lugs": {"value": [], "measured": "none: its shoes ride in its canister's rails"},
+			"mount": {"value": 2600, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [224, 224, 221], "measured": "white, as the Sea Sparrow's beside it on the same ships"},
+			"atlas": {"value": 3072},
+			"finishes": {"value": {"bare": [66, 61, 56], "window": [56, 57, 56], "strip": [88, 44, 27], "copper": [134, 82, 50], "rim": [58, 58, 60], "soot": [20, 19, 18], "black": [28, 28, 30], "metal": [120, 120, 118], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye, between assembled's workshop light, where the dark section shines, and launch and pima9642, where it gives back a fiftieth of the white's light"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "radome": [0.5, 0.0], "bare": [0.42, 0.35], "explosive": [0.45, 0.0], "propellant": [0.4, 0.0], "rim": [0.55, 0.2], "window": [0.35, 0.0], "soot": [0.9, 0.0], "liner": [0.85, 0.0], "black": [0.6, 0.0], "metal": [0.42, 0.4]}, "bare": [0.45, 0.45], "mottle": 0.04}, "guessed": "no photo gives a sheen without its lighting, so by eye"},
+			"fittings": {"value": [
+				{"name": "strake", "rolls": [45, 135, 225, 315], "paint": "paint", "bevel": 1.2, "ridge": [[3530, [[19, 162], [19, 171.5], [15, 197], [12, 200]]], [4277, [[19, 162], [19, 171.5], [15, 197], [12, 200]]]]},
+				{"name": "strake_end", "rolls": [45, 135, 225, 315], "paint": "paint", "ridge": [[4279, [[21, 158], [21, 171.5], [17, 187], [14, 190]]], [4430, [[21, 158], [21, 170.5], [17, 187], [14, 190]]], [4448, [[19, 158], [19, 169], [15.5, 184], [12.5, 187]]], [4458, [[13, 158], [13, 168.5], [10.5, 178], [8, 180]]], [4462, [[6, 158], [6, 168], [5, 171], [4, 172]]]]},
+				{"name": "flange", "rolls": [45, 135, 225, 315], "paint": "paint", "height": 1, "outline": [[1830, -8.5], [1834, -11], [1870, -11.5], [1870, 11.5], [1834, 11], [1830, 8.5]]},
+				{"name": "seat", "rolls": [45, 135, 225, 315], "paint": "paint", "post": {"centre": 4508, "radius": 42, "bottom": -30, "top": -2.5}},
+				{"name": "seeker", "roll": 90, "paint": "paint", "fairing": [[652, 9, 158, 172, 2], [657, 14, 158, 178, 2], [698, 24, 160, 186, 2.2], [732, 29, 161, 198, 2.4], [760, 31, 161, 209, 2.6], [787, 33, 162, 221, 2.8], [806, 34, 162, 229, 3], [830, 34, 162, 239, 3.2], [858, 34, 162, 246, 3.5], [880, 34, 162, 242, 3.6], [902, 34, 162, 232, 3.6], [927, 34, 162, 221, 3.6], [961, 34, 162, 206, 3.6], [966, 33, 162, 184, 3.6]]},
+				{"name": "seeker_base", "roll": 90, "paint": "paint", "cover": [[646, 12.5, 158, 168.5], [652, 14, 158, 176], [700, 14, 160, 180], [780, 14, 162, 182], [967, 14, 162, 182], [973, 13.5, 162, 173.5]]},
+				{"name": "seeker_side", "roll": 90, "paint": "window", "sheet": [[854, 187, 208], [868, 187, 220], [893, 187, 220], [924, 187, 212], [959, 187, 198]], "across": [28, 35]},
+				{"name": "seeker_side", "roll": 90, "paint": "window", "sheet": [[854, 187, 208], [868, 187, 220], [893, 187, 220], [924, 187, 212], [959, 187, 198]], "across": [-35, -28]},
+				{"name": "channel", "roll": 0, "paint": "black", "box": [[1962, 4096], [-3.5, 3.5], [166, 173.5]]},
+				{"name": "shoe", "rolls": [0, 180], "paint": "black", "bevel": 1.5, "box": [[2137, 2183], [21, 57], [155, 195]]},
+				{"name": "shoe", "rolls": [0, 180], "paint": "black", "bevel": 1.5, "box": [[2137, 2183], [-57, -21], [155, 195]]},
+				{"name": "shoe_block", "rolls": [0, 180], "paint": "metal", "bevel": 1.5, "box": [[2142, 2177], [-11, 11], [165, 184]]},
+				{"name": "shoe_foot", "rolls": [0, 180], "paint": "black", "bevel": 1, "box": [[4097, 4148], [-9, 9], [165, 199]]},
+				{"name": "shoe_aft", "rolls": [0, 180], "paint": "black", "bevel": 1.5, "box": [[4090, 4155], [-17, 17], [196, 207]]},
+				{"name": "rim", "paint": "rim", "ring": [[4696, 147], [4696, 152], [4714, 151.2], [4720.4, 149.6], [4720.4, 105.4], [4712, 105.4], [4712, 147]]},
+				{"name": "stud", "rolls": [45, 135, 225, 315], "paint": "black", "studs": [3648, 150, 5], "height": 189, "radius": 3.2, "sides": [14.8, 17.6]}
+			], "measured": "the strakes behind the wings, their blocks round the tail's joint and the seats the fins turn on from pima9642; the forward shoes from launch and assembled together, which see their tops shifted opposite ways (24 mm proud), and at the bottom too in pima9644; the aft ones in pima9642, a head on a foot; the channel along its top in launch. The seeker's fairing is seen in outline alone (top): its width, how its sides curve and the dark panel's reach on the far side are guessed, and so is that the channel runs along its top only"},
+			"markings": {"value": {"seam": 1.2, "seams": [763.6, 978.4, 4389.7, 4463.6],
+				"screws": [{"station": 1607.5, "count": 16, "phase": 20, "radius": 5}, {"station": 4381.3, "count": 24, "phase": 7.5, "radius": 5.5}],
+				"stencils": [],
+				"round": [
+					{"dots": [[747.5, -88], [747.5, -73], [747.5, -58], [747.5, -43], [747.5, -28], [747.5, 2], [747.5, 17], [747.5, 32], [747.5, 47], [747.5, 62]], "at": [0, 180], "radius": 6.5, "colour": "black"},
+					{"dots": [[1937, -35], [1937, -21.5], [1937, -7.5], [1937, 7.5], [1937, 21.5], [1937, 35], [1886, 0.5]], "at": [90, 270], "radius": 5.5, "colour": "black"},
+					{"dots": [[1937, -23], [1937, -13], [1937, 18], [1937, 28], [2160, -24], [2160, 25]], "at": [0, 180], "radius": 5, "colour": "black"},
+					{"station": [793, 891], "rolls": [-20.3, 1.1], "kind": "label", "line": 0.8, "fill": "window", "colour": "black", "at": [0, 180]},
+					{"station": [780, 898], "rolls": [6.3, 16.6], "kind": "label", "line": 0.8, "fill": "strip", "colour": "black", "at": [0, 180]},
+					{"station": [760, 908], "rolls": [-43.5, 27], "kind": "box", "line": 1.6, "opacity": 0.35, "at": [0, 180]},
+					{"dots": [[769, -41.7], [820.5, -41.7], [846.5, -41.7], [899, -41.7], [768, -22], [898, -22], [770, 0], [899.5, 0], [769, 25], [820.5, 25], [846.5, 25], [899, 25], [887, 4], [874, 4], [795.5, 4], [783, 4]], "at": [0, 180], "radius": 2.4, "colour": "black"},
+					{"station": [838, 888], "rolls": [-71, -56], "kind": "box", "line": 1.6, "opacity": 0.35, "at": [0, 180]},
+					{"dots": [[847, -68.7], [878.5, -68.7], [847, -58.5], [878.5, -58.5], [842, -79], [826, -71], [793, -81], [775, -69.5]], "at": [0, 180], "radius": 2.4, "colour": "black"},
+					{"dots": [[941.5, -35]], "at": [0, 180], "radius": 8, "colour": "black"},
+					{"dots": [[972, -97.6], [972, -6], [972, 14]], "radius": 3, "colour": "black"},
+					{"station": [684, 697.5], "rolls": [-88.5, -38], "text": ["DO NOT USE RADOME"], "reads": "back"},
+					{"station": [659.5, 672.5], "rolls": [-87.5, -39], "text": ["TO SUPPORT OR LIFT"], "reads": "back"},
+					{"station": [634.5, 647], "rolls": [-72, -54], "text": ["MISSILE"], "reads": "back"},
+					{"station": [684, 697.5], "rolls": [41.5, 92], "text": ["DO NOT USE RADOME"], "reads": "back"},
+					{"station": [659.5, 672.5], "rolls": [42.5, 91], "text": ["TO SUPPORT OR LIFT"], "reads": "back"},
+					{"station": [634.5, 647], "rolls": [58, 76], "text": ["MISSILE"], "reads": "back"},
+					{"station": [905, 962], "rolls": [-48, -33], "text": ["TARGET DETECTING", "DEVICE MK 45", "SER 10442"], "opacity": 0.55, "at": [0, 180]},
+					{"station": [944.5, 968.5], "rolls": [-1, 2.6], "kind": "label", "line": 0, "fill": "black"},
+					{"station": [982, 1008], "rolls": [1.2, 4.2], "kind": "label", "line": 0, "fill": "black"},
+					{"station": [1563, 1590.5], "rolls": [-9, 9], "kind": "label", "line": 0, "fill": "paint"},
+					{"station": [1569.5, 1590], "rolls": [0.7, 2.5], "kind": "label", "line": 0, "fill": "black"},
+					{"station": [1584, 1590], "rolls": [-3, 0.7], "kind": "label", "line": 0, "fill": "black"},
+					{"station": [1570, 1583.5], "rolls": [-101, -75], "text": ["WARHEAD MK 125"], "reads": "back", "at": [0, 180]},
+					{"dots": [[1639, -48], [1702, -48], [1759, -48], [1639, -40], [1702, -40], [1759, -40]], "at": [0, 180], "radius": 3.5, "colour": "copper"},
+					{"station": [1826, 1865], "rolls": [-78, -70], "kind": "label", "line": 0, "fill": "paint"},
+					{"dots": [[1837, -74]], "radius": 4, "colour": "black"},
+					{"station": [2339, 2495], "rolls": [257, 274], "text": ["ROCKET MOTOR", "MK 104", "DUAL THRUST"], "opacity": 0.8},
+					{"station": [2771, 2915], "rolls": [246, 306], "text": ["CONTRACT", "N00024", "LOT 031", "DATE OF", "MANUFACTURE", "06/11", "SERIAL NO", "104722"], "opacity": 0.8},
+					{"station": [2942, 3086], "rolls": [246, 306], "text": ["WARNING", "EXPLOSIVE", "DO NOT DROP", "OR TUMBLE", "KEEP FIRE", "AND SPARKS", "AWAY", "NET 360 KG"], "opacity": 0.8},
+					{"station": [3219, 3301], "rolls": [264, 292], "kind": "box", "line": 2, "inset": 9, "text": ["NO", "LIFT"], "align": "middle"},
+					{"station": [3666, 3850], "rolls": [268, 290], "text": ["GUIDED MISSILE", "INTERCEPT-AERIAL", "RIM-66M-5"], "opacity": 0.8},
+					{"station": [4521.2, 4522.6], "rolls": [-117, -63], "kind": "label", "line": 0, "fill": "black", "at": [0, 90, 180, 270]},
+					{"station": [4463.6, 4521.9], "rolls": [-92.5, -88], "kind": "box", "line": 1.8, "opacity": 0.5, "at": [0, 180]},
+					{"station": [4401, 4463.6], "rolls": [-93.5, -86], "kind": "box", "line": 1.8, "opacity": 0.5, "at": [0, 180]},
+					{"dots": [[4437, -90], [4416, -90]], "at": [0, 180], "radius": 4, "colour": "black"},
+					{"dots": [[4533.5, -101], [4533.5, -79]], "at": [0, 90, 180, 270], "radius": 4, "colour": "black"},
+					{"dots": [[4688, -122], [4688, -66]], "at": [0, 90, 180, 270], "radius": 4, "colour": "black"},
+					{"station": [4347, 4357], "rolls": [-70.5, -60.5], "kind": "label", "line": 0, "fill": "black", "at": [0, 180]}
+				],
+				"plates": [
+					{"on": "fins", "rolls": [45, 135, 225, 315], "row": [1886, 101.6, 17], "width": 7, "across": 191.5, "kind": "disc", "opacity": 0.85},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4305.5, 4570.5], "across": [354.6, 356.4], "turn": 69.7, "kind": "label", "line": 0, "fill": [60, 60, 60]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4552, 4649], "across": [288.1, 289.9], "kind": "label", "line": 0, "fill": [90, 90, 90]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4504, 4512], "across": [181, 189], "kind": "disc", "opacity": 0.9},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4500.5, 4515.5], "across": [205, 219], "kind": "disc", "opacity": 0.55}
+				]}, "measured": "joints, screws, panels, windows and the radome's warning cast from the four solved photos: launch and top see its top and left, pima9642 its left side and pima9644 its underside, where the windows and shoes are the same half a turn on; the motor's blocks of lettering placed from launch3. That the sides no photo shows carry the same is guessed, and so is what the smaller lettering says"}
+		}
+	}
+}

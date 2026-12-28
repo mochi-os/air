@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Packs a build of the Arleigh Burke for the game as HMS Defender's tool packs her (../type45/pack.py), and each other ship's marks that the
-# build wrote beside it (OUT-SHIP.jpg) in the same KTX2: beside GAME.glb as burke-new.glb, burke-SHIP-new.ktx2.
+# build wrote beside it (OUT-SHIP.jpg) in the same KTX2: beside GAME.glb as burke.glb, burke-SHIP.ktx2.
 #
 # usage: python3 -I pack.py OUT.glb OUT.json GAME.glb [--work DIR]
 import importlib.util

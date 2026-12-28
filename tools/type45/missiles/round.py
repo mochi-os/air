@@ -299,8 +299,9 @@ def folded(name, posed, document, about):
 		(f"{about}: folding brings them in", 1, float(np.hypot(opened[:, 1], opened[:, 2]).max() > np.hypot(turned[:, 1], turned[:, 2]).max() + 50), 0)]
 
 
-def banded(name, glb):
-	# How far each band's painted edge strays from its station round the body, read off the model's own sheet as the eye meets it
+def banded(name, glb, breaks=()):
+	# How far each band's painted edge strays from its station round the body, read off the model's own sheet as the eye meets it, but
+	# where the band is broken: from and to which station (mm), and between which rolls
 	import io
 	import numpy as np
 	from PIL import Image
@@ -336,6 +337,8 @@ def banded(name, glb):
 		across, up, uv, station = places[near, :, 2], places[near, :, 1], sheet[near], station[near]
 		strays = []
 		for roll in turns:
+			if any(first <= edge <= last and (math.degrees(roll) - low) % 360 <= high - low for first, last, low, high in breaks):
+				continue
 			side, off = across * math.cos(roll) - up * math.sin(roll), across * math.sin(roll) + up * math.cos(roll)
 			a, b, c, d = station[:, 1] - station[:, 0], station[:, 2] - station[:, 0], side[:, 1] - side[:, 0], side[:, 2] - side[:, 0]
 			size = a * d - b * c

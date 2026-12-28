@@ -6,9 +6,7 @@
 // HMS Prince of Wales, the F-35B's carrier (claude/plans/air-wales.md).
 
 // built is each model tools/wales has built, by its file's name, to its url.
-// A build sits beside the game as <name>-new.glb until it ships, kept out of
-// git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/wales-new.glb', '../assets/wales-far-new.glb'], {
+const files = import.meta.glob<string>('../assets/wales{,-far}{,-new}.glb', {
   query: '?url',
   import: 'default',
   eager: true,
