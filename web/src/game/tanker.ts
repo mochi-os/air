@@ -33,9 +33,9 @@ export function starts<T extends string>(start: T, kind?: string): T | 'air' {
 }
 
 // built is each model tools/kc30a has built, by its file's name, to its url. A
-// build sits beside the game as <name>-new.glb until it ships, kept out of git,
-// so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/kc30a-new.glb', '../assets/kc30a-far-new.glb', '../assets/drogue-new.glb'], {
+// rebuild sits beside the game's as <name>-new.glb, out of git, for the model
+// viewer alone.
+const files = import.meta.glob<string>('../assets/{kc30a,kc30a-far,drogue}{,-new}.glb', {
   query: '?url',
   import: 'default',
   eager: true,
@@ -43,5 +43,5 @@ const files = import.meta.glob<string>(['../assets/kc30a-new.glb', '../assets/kc
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // data is each one's points file, by its name in the same way.
-const beside = import.meta.glob<unknown>(['../assets/kc30a-new.json', '../assets/drogue-new.json'], { import: 'default', eager: true })
+const beside = import.meta.glob<unknown>('../assets/{kc30a,drogue}.json', { import: 'default', eager: true })
 export const data: Record<string, unknown> = Object.fromEntries(Object.entries(beside).map(([path, points]) => [path.slice(path.lastIndexOf('/') + 1), points]))

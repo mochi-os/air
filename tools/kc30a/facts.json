@@ -1,0 +1,6401 @@
+{
+	"about": "Every dimension the KC-30A build uses, with its source (an id in references.json) and where in it. Values are in the source's own units; the build converts. Distances 'from the nose' are aft of the radome's tip. The airframe is the A330-200's; what the tanker conversion adds (pods, boom, receptacle, antennas) is cited or measured apart. Placements no source states go in layout, each saying what it was fitted to.",
+	"overall": {
+		"length": {
+			"value": 58.82,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "nose to the fin tip's trailing edge with the shorter fin. uktcdsA330 III.4 gives 58.82 m too. 59.00 m with the earlier, taller fin (page 4). The KC-30A has the shorter one (layout.fin)."
+		},
+		"span": {
+			"value": 60.3,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "over the winglets, on the ground"
+		},
+		"fuselage": {
+			"value": 5.64,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "diameter of the constant section"
+		},
+		"datum": {
+			"value": 6.382,
+			"unit": "m",
+			"source": "uktcdsA330",
+			"where": "Section 2, III.14: station 0.0 lies this far forward of the nose",
+			"note": "an Airbus station is the distance from the nose plus this"
+		},
+		"chord": {
+			"value": 7.27,
+			"unit": "m",
+			"source": "uktcdsA330",
+			"where": "Section 2, III.14: mean aerodynamic chord"
+		},
+		"height": {
+			"value": 17.38,
+			"unit": "m",
+			"source": "uktcdsA330",
+			"where": "Section 2, III.4: passenger models",
+			"note": "a height over the ground at an unstated weight"
+		},
+		"tail": {
+			"value": 57.51,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "nose to the tail cone's end"
+		}
+	},
+	"fin": {
+		"root": {
+			"value": 47.09,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "nose to the fin's root leading edge"
+		},
+		"short": {
+			"height": {
+				"value": 8.8,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)"
+			},
+			"tip": {
+				"value": 3.1,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+				"note": "tip chord"
+			},
+			"sweep": {
+				"value": 8.63,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+				"note": "root leading edge to tip leading edge, along the fuselage"
+			}
+		},
+		"tall": {
+			"height": {
+				"value": 9.3,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 4 (pre mod 48979)"
+			},
+			"tip": {
+				"value": 2.79,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 4"
+			},
+			"sweep": {
+				"value": 9.12,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 4"
+			}
+		},
+		"chord": {
+			"value": 8.58,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "root chord to the trailing edge"
+		}
+	},
+	"tailplane": {
+		"span": {
+			"value": 19.4,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)"
+		},
+		"tip": {
+			"leading": {
+				"value": 56.36,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+				"note": "nose to the tip's leading edge"
+			},
+			"trailing": {
+				"value": 58.37,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+				"note": "nose to the tip's trailing edge"
+			},
+			"chord": {
+				"value": 2.01,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)"
+			}
+		}
+	},
+	"wing": {
+		"tip": {
+			"leading": {
+				"value": 35.96,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+				"note": "nose to the wing tip's leading edge, at the winglet's root"
+			},
+			"chord": {
+				"value": 2.46,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)"
+			}
+		},
+		"winglet": {
+			"value": 39.04,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+			"note": "nose to the winglet tip's trailing edge"
+		},
+		"root": {
+			"value": 10.56,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+			"note": "chord at the fuselage's side"
+		},
+		"tracks": {
+			"value": [
+				7.46,
+				10.88,
+				14.21,
+				17.65
+			],
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+			"note": "the flap track fairings' distances from the centreline"
+		}
+	},
+	"gear": {
+		"nose": {
+			"station": {
+				"value": 6.67,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)"
+			},
+			"track": {
+				"value": 0.71,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)"
+			},
+			"tyre": {
+				"value": "1050x395R16",
+				"unit": "",
+				"source": "acA330",
+				"where": "7-2-0 page for the A330-200"
+			}
+		},
+		"main": {
+			"station": {
+				"value": 28.85,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+				"note": "nose to the bogie's middle"
+			},
+			"track": {
+				"value": 10.68,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)"
+			},
+			"outer": {
+				"value": 12.61,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+				"note": "over the outer tyres"
+			},
+			"tyre": {
+				"value": "1400x530R23",
+				"unit": "",
+				"source": "acA330",
+				"where": "7-2-0 page for the A330-200"
+			}
+		}
+	},
+	"engine": {
+		"station": {
+			"value": 17.94,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 6 (F_AC_020200_1_0020102_01_00)",
+			"note": "nose to the inlet's front, CF6-80E1"
+		},
+		"spacing": {
+			"value": 18.74,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-2-0 page 5 (F_AC_020200_1_0020103_01_00, post mod 48979)",
+			"note": "between the two engines' axes"
+		},
+		"length": {
+			"value": 7.95,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+		},
+		"inlet": {
+			"length": {
+				"value": 1.53,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+			},
+			"bottom": {
+				"value": 1.45,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+			},
+			"height": {
+				"value": 2.6,
+				"unit": "m",
+				"source": "acA330",
+				"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+			},
+			"rake": {
+				"value": 4,
+				"unit": "deg",
+				"source": "acA330",
+				"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+			}
+		},
+		"fan": {
+			"value": 1.54,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+		},
+		"reverser": {
+			"value": 1.69,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+		},
+		"core": {
+			"value": 1.08,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+		},
+		"nozzle": {
+			"value": 0.44,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions"
+		},
+		"plug": {
+			"value": 1.67,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16 (F_AC_021200_1_0100101_01_00), approximate dimensions",
+			"note": "from the nozzle's end to the plug's tip"
+		},
+		"sections": {
+			"value": {
+				"a": [
+					1.51,
+					1.59,
+					3.08
+				],
+				"b": [
+					1.41,
+					1.41,
+					2.82
+				],
+				"c": [
+					1.25,
+					1.25,
+					2.49
+				]
+			},
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-12-0 page 16, the CF6-80E1's cowl: above and below the engine's axis, and width, at its two joints and its end"
+		}
+	},
+	"doors": {
+		"left": {
+			"value": [
+				5.85,
+				14.56,
+				32.77,
+				45.63
+			],
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-7-0 page 3 (F_AC_020700_1_0060102_01_01)",
+			"note": "nose to doors 1 to 4"
+		},
+		"cargo": {
+			"value": [
+				9.53,
+				38.98,
+				42.01
+			],
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-7-0 page 3",
+			"note": "nose to the forward, aft and bulk cargo doors, starboard side"
+		}
+	},
+	"clearances": {
+		"fin": {
+			"value": 17.73,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"tailplane": {
+			"value": 8.3,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"tailcone": {
+			"value": 7.47,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"crown_aft": {
+			"value": 8.54,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"crown_forward": {
+			"value": 7.75,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"belly_forward": {
+			"value": 2.23,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"belly_aft": {
+			"value": 2.7,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"belly_fairing": {
+			"value": 2.02,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"flight_deck": {
+			"value": 5.41,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"wing_outer": {
+			"value": 8.08,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"wing_inner": {
+			"value": 6.48,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"nacelle": {
+			"value": 0.94,
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04), 176,000 kg, mid centre of gravity"
+		},
+		"level": {
+			"value": {
+				"datum": 6.5,
+				"points": {
+					"D1": [
+						5500,
+						6.32,
+						4.63,
+						4.44,
+						4.63
+					],
+					"D2": [
+						14200,
+						6.36,
+						4.86,
+						4.66,
+						4.78
+					],
+					"D3": [
+						32300,
+						6.46,
+						5.36,
+						5.15,
+						5.1
+					],
+					"D4": [
+						45500,
+						6.53,
+						5.74,
+						5.51,
+						5.35
+					],
+					"C1": [
+						9100,
+						4.14,
+						2.78,
+						2.58,
+						2.74
+					],
+					"C2": [
+						38200,
+						4.24,
+						3.5,
+						3.27,
+						3.16
+					],
+					"C3": [
+						41200,
+						4.39,
+						3.66,
+						3.43,
+						3.3
+					],
+					"F1": [
+						10800,
+						3.68,
+						2.23,
+						2.03,
+						2.12
+					],
+					"F2": [
+						45000,
+						3.68,
+						2.7,
+						2.48,
+						2.4
+					],
+					"F3": [
+						12400,
+						9.32,
+						7.75,
+						7.56,
+						7.69
+					],
+					"F4": [
+						47600,
+						9.32,
+						8.54,
+						8.31,
+						8.16
+					],
+					"BF1": [
+						23800,
+						3.26,
+						2.02,
+						1.81,
+						1.83
+					],
+					"CP1": [
+						1500,
+						7.1,
+						5.41,
+						5.22,
+						5.43
+					],
+					"AP": [
+						57350,
+						8.1,
+						7.47,
+						7.23,
+						6.97
+					],
+					"VT1": [
+						58000,
+						18.12,
+						17.73,
+						17.48,
+						17.21
+					]
+				}
+			},
+			"unit": "m",
+			"source": "acA330",
+			"where": "2-3-0 page 3 (F_AC_020300_1_0010202_01_04): each point's height jacked level, the fuselage datum at `datum`, then standing at 176,000 kg, mid centre of gravity, and at its greatest weight on the ramp, its centre of gravity forward and aft; before them its station in mm, read off the page's own figure within about 500, worth 10 mm of the ground's height. The tailplane's height is left out, its trim not being given, and the wing's points, which bend with the weight on the wheels"
+		}
+	},
+	"coupling": {
+		"mouth": {
+			"value": 8.5,
+			"unit": "in",
+			"source": "atp33346",
+			"where": "annex A figure 1"
+		},
+		"cone": {
+			"value": 60,
+			"unit": "deg",
+			"source": "atp33346",
+			"where": "annex A figure 1: included angle"
+		},
+		"throat": {
+			"value": 4.118,
+			"unit": "in",
+			"source": "atp33346",
+			"where": "annex A figure 1"
+		},
+		"rollers": {
+			"value": 3,
+			"unit": "",
+			"source": "atp33346",
+			"where": "annex A figure 3: locking rollers, 120 degrees apart"
+		}
+	},
+	"drogue": {
+		"envelope": {
+			"outer": {
+				"value": 34,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, A: every part of the drogue lies inside this diameter"
+			},
+			"length": {
+				"value": 31,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, C: from the seated nozzle's tip to the drogue's aft end at most"
+			},
+			"opening": {
+				"value": 22,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, B: the clear diameter at the aft end at least"
+			},
+			"straight": {
+				"value": 11,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, D"
+			},
+			"flare": {
+				"value": 20,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, E"
+			},
+			"inner": {
+				"value": 8.5,
+				"unit": "in",
+				"source": "atp33346",
+				"where": "annex C figure 6, F"
+			}
+		},
+		"note": "limits every drogue meets, not this drogue's size, which the photos give",
+		"trail": {
+			"about": "How far the hose runs out, as published; the three disagree by 10% and no photo settles it, since none shows a whole hose with a known pod and drogue. The game takes the RAAF's own 27 m, which the 90 ft agrees with.",
+			"chosen": {
+				"value": 27,
+				"unit": "m",
+				"source": "https://airforce.gov.au/sites/default/files/2023-02/A39-%20Airbus%20KC-30A%20%E2%80%93%20pp549-553.pdf",
+				"where": "the RAAF's history of the A39, seen as quoted by a search, its host refusing automated fetches"
+			},
+			"airbus": {
+				"value": 90,
+				"unit": "ft",
+				"source": "https://www.airframer.com/news_story.html?release=4847",
+				"where": "Airbus's 2009 release, seen as quoted by a search"
+			},
+			"defence": {
+				"value": 30,
+				"unit": "m",
+				"source": "https://www.defence.gov.au/news-events/news/2020-09-10/collaboration-fuels-maintenance-breakthrough",
+				"where": "an Australian Defence article of 2020, a round figure in passing"
+			}
+		}
+	},
+	"layout": {
+		"drogue": {
+			"about": "The drogue, coupling, guard and hose as eight photos fit them together (references/research/drogue-2026-12-21): stations in mm aft of the white body's aft edge along the drogue's axis, radii in mm. The scale is fixed twice, by the F/A-18A (dvids2059949) and the F/A-18D (dvids8879595) whose probes are seated in it, their cameras solved from the F/A-18C model's own landmarks; the two agree within 4%, and the bands of the hose come out at 302 mm long every 3042 mm (1 ft every 10 ft).",
+			"rings": {
+				"value": {
+					"cream_fore": [
+						-297,
+						83
+					],
+					"body_fore": [
+						-207.5,
+						112.5
+					],
+					"body_aft": [
+						0,
+						143
+					],
+					"collar_aft": [
+						45,
+						138
+					],
+					"rib_tip": [
+						303,
+						401
+					],
+					"rim_aft": [
+						442,
+						351
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "dvids2059836, 2059949, 2043479, 2043482, 2043488, 8422254, 8422268, 8879595; 1-3 px rms, +/- 3 to 5 mm beside the scale's 2%"
+			},
+			"greatest_radius": {
+				"value": 404,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the outline's top and bottom in all eight",
+				"note": "808 mm across, inside atp33346's 34 in (864 mm) envelope"
+			},
+			"ribs": {
+				"value": 32,
+				"unit": "",
+				"source": "photo match",
+				"where": "14 tips in dvids2043488 (pitch 11.28 deg) and 8 in dvids2043479 (11.14 deg); 32 drawn round the whole rim meets every tip"
+			},
+			"rib_outer": {
+				"value": [
+					[
+						20,
+						131
+					],
+					[
+						50,
+						135
+					],
+					[
+						83,
+						155
+					],
+					[
+						112,
+						170
+					],
+					[
+						143,
+						199
+					],
+					[
+						173,
+						232
+					],
+					[
+						205,
+						266
+					],
+					[
+						237,
+						303
+					],
+					[
+						266,
+						339
+					],
+					[
+						283,
+						393
+					],
+					[
+						303,
+						404
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the mean of five ribs traced apart in dvids2043488 and the outline of defence-20180917adf8439709_068 (solved apart, its rings 2-3 px), which stands 7 to 18 mm wider; +/- 9 mm"
+			},
+			"rib_inner": {
+				"value": [
+					[
+						20,
+						123
+					],
+					[
+						50,
+						125
+					],
+					[
+						129,
+						157
+					],
+					[
+						163,
+						172
+					],
+					[
+						232,
+						207
+					],
+					[
+						303,
+						240
+					],
+					[
+						339,
+						252
+					],
+					[
+						379,
+						262
+					],
+					[
+						405,
+						277
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "two ribs in dvids2043488 from station 129; narrower ahead of it, seen in defence-20180917adf8439709_068",
+				"note": "ends at 277 mm radius: atp33346's 22 in (559 mm) clear opening"
+			},
+			"net": {
+				"value": {
+					"front": 134,
+					"cells": 3
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "wire net between the ribs from this station to the rim, crossed wires, dvids2043479, 2043488, 2059836"
+			},
+			"canopy": {
+				"value": {
+					"outer": [
+						[
+							303,
+							402
+						],
+						[
+							325,
+							398
+						],
+						[
+							350,
+							386
+						],
+						[
+							380,
+							371
+						],
+						[
+							410,
+							360
+						],
+						[
+							442,
+							351
+						]
+					],
+					"tab": 7.0,
+					"webbing": 4.25,
+					"holes": [
+						372,
+						404,
+						430
+					],
+					"hole": 19,
+					"strap": [
+						340,
+						352
+					]
+				},
+				"unit": "deg, mm",
+				"source": "photo match",
+				"where": "outline and near tabs of defence-20180917adf8439709_068, dvids2043488 unrolled: 32 white tabs puffed out between the ribs, at each rib a white hem over its tip, a dark clip, a black strap and olive webbing; three holes down each tab"
+			},
+			"seat": {
+				"value": -343,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the seated nozzle's tip on the drogue's axis: -372 (dvids2059949) and -337 (dvids8879595), and -328 from atp33346's 31 in from the tip to the drogue's aft end; +/- 25 mm"
+			},
+			"guard": {
+				"value": {
+					"start": -516,
+					"length": 1240,
+					"radius": 50,
+					"turns": 37,
+					"close": 3,
+					"wire": 3.5,
+					"collar_length": 97,
+					"collar_radius": 68
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "length 1242 in dvids2059949 (on the vertical plane through the probe) and 1236 in defence-20180917adf8439709_068; start -535 and -513; turns by the wires' spacing in dvids2043479 and counted in defence-20180917adf8439709_068",
+				"note": "start is along the axis with the swivel straight"
+			},
+			"stem": {
+				"value": {
+					"swivel": -238,
+					"ball": 105,
+					"profile": [
+						[
+							98,
+							48
+						],
+						[
+							106,
+							48
+						],
+						[
+							110,
+							43
+						],
+						[
+							144,
+							54
+						],
+						[
+							174,
+							60
+						],
+						[
+							201,
+							60
+						],
+						[
+							216,
+							61
+						],
+						[
+							224,
+							65
+						],
+						[
+							262,
+							66
+						],
+						[
+							275,
+							53
+						]
+					],
+					"red": [
+						201,
+						216
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "defence-20180917adf8439709_068, through its solved pose: the ball's radius about the swivel (its outline at stations -305, -316 and -329 lies 105, 105 and 100 mm from it), the stem's profile in mm ahead of the swivel along its own axis, which leaned 7 deg from the drogue's; swivel where the two axes cross, +/- 20 mm"
+			},
+			"mouth": {
+				"value": -64,
+				"unit": "mm",
+				"source": "atp33346",
+				"where": "annex C figure 6: 11 in (D) aft of the seated tip",
+				"note": "the 20 in (E) from there to the aft end then lands at 444, and the photos put it at 442"
+			},
+			"rib_thickness": {
+				"value": 3.3,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the lit edges of near ribs in dvids2043488, 1.8 px at 1.84 mm a pixel"
+			},
+			"hose": {
+				"value": {
+					"radius": 36.5,
+					"band": 305,
+					"pitch": 3048,
+					"first": 1657,
+					"stripe": {
+						"width": 13,
+						"roll": 95
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "dvids2059949 and 2059836; first is from the guard's start to band 1's near end; band and pitch rounded to 1 ft and 10 ft from 302 and 3042; the stripe runs straight along the right side in dvids2059836 and defence-20180917adf8439709_068, both seen from the right (roll in degrees from up)"
+			},
+			"colours": {
+				"value": {
+					"coupling": "white, cream forward ring lettered MA-4 three times round it, 120 deg apart, 50 mm tall, tops forward",
+					"hose": "black, a red stripe along it, tan bands",
+					"guard": "bare steel wire, polished end collar and ferrule, a red ring at the stem",
+					"ribs": "dark bronze"
+				},
+				"unit": "",
+				"source": "photo match",
+				"where": "dvids2059836, 2043479"
+			}
+		},
+		"door_3": {
+			"value": {
+				"fore": 32400,
+				"aft": 33090,
+				"top": 1605,
+				"bottom": -155
+			},
+			"unit": "mm",
+			"source": "photo match",
+			"where": "dvids8474270 (9 mm a pixel) and dvids8353077 (36), cast on the fuselage's skin, agreeing within 30 mm; research/photos-2026-12-21/door3.py",
+			"note": "A small exit 0.69 m wide with one round window, both sides (A39-005). cadA330vtp88 draws the wide door, 1.23 m, at 31950 to 33184."
+		},
+		"fin": {
+			"value": "short",
+			"source": "photo match",
+			"where": "dvids8353079 (A39-005, level from starboard), its camera solved from 21 of the CAD's windows, doors and flight deck corners at 1.4 px rms (38 mm at the aircraft); research/photos-2026-12-21/fin.py",
+			"note": "The fin's tip casts at z 11.54 m on the plane of symmetry, against the CAD's 11.62 (short) and 12.12 (tall).",
+			"drop": {
+				"value": [
+					[
+						45400,
+						0
+					],
+					[
+						48500,
+						25
+					],
+					[
+						51000,
+						45
+					],
+					[
+						53000,
+						64
+					],
+					[
+						55500,
+						82
+					],
+					[
+						58900,
+						82
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "how far the fin stands under the CAD's, by station: its top 76 lower (36 to 112) and its edges in seven side views, with the 90 that the same cameras read everything on the tail short along the body, which the cited length rules out (finedge.py)",
+				"slack": 30
+			},
+			"nose": {
+				"value": [
+					[
+						0,
+						0
+					],
+					[
+						0.065,
+						0.115
+					],
+					[
+						0.136,
+						0.21
+					],
+					[
+						0.254,
+						0.335
+					],
+					[
+						0.372,
+						0.43
+					],
+					[
+						0.443,
+						0.49
+					],
+					[
+						0.61,
+						0.63
+					],
+					[
+						0.84,
+						0.86
+					],
+					[
+						1,
+						1
+					]
+				],
+				"unit": "share",
+				"source": "photo match",
+				"where": "the fin's half breadth at its root, ahead of where it is widest, as a share of its greatest: dvids8353080, defence-20231002raaf8667582_0007 and edwards2016overhead, its port edge (strake.py)",
+				"slack": 0.06
+			}
+		},
+		"pod": {
+			"about": "The port pod, parked: millimetres in the working frame for its two ends, else its own frame: along from the turbine's nose, out from its axis away from the fuselage, up from its axis.",
+			"nose": {
+				"value": [
+					28577,
+					19657,
+					-722
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "parked: the ends of the pod in 12 flight and ground photos, each photo's own load solved with them (references/research/cameras-2026-12-21/placed.py); 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py) has both ends and the pylon's feet within 16 mm",
+				"slack": 40
+			},
+			"tail": {
+				"value": [
+					34784,
+					19528,
+					-680
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "parked, the axis at the tail dome's station, not the dome's own middle, which stands 172 above it: as the nose's",
+				"slack": 40
+			},
+			"nose_outline": {
+				"value": [
+					[
+						0,
+						4
+					],
+					[
+						12,
+						42
+					],
+					[
+						40,
+						66
+					],
+					[
+						70,
+						72
+					],
+					[
+						140,
+						72
+					],
+					[
+						141,
+						81
+					],
+					[
+						243,
+						114
+					],
+					[
+						406,
+						185
+					],
+					[
+						573,
+						259
+					],
+					[
+						739,
+						319
+					],
+					[
+						905,
+						367
+					],
+					[
+						1071,
+						401
+					],
+					[
+						1235,
+						423
+					],
+					[
+						1400,
+						428
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "20171119raaf8144078_016's outline, scaled by the solved ends and the body's thickness, top and bottom averaged; six solved photos give the body 855 across (810 to 885)",
+				"slack": 25
+			},
+			"tail_outline": {
+				"value": [
+					[
+						4650,
+						428,
+						-428
+					],
+					[
+						4694,
+						427,
+						-421
+					],
+					[
+						4847,
+						424,
+						-372
+					],
+					[
+						5041,
+						420,
+						-309
+					],
+					[
+						5204,
+						413,
+						-256
+					],
+					[
+						5357,
+						401,
+						-206
+					],
+					[
+						5510,
+						388,
+						-157
+					],
+					[
+						5663,
+						370,
+						-108
+					],
+					[
+						5816,
+						349,
+						-59
+					],
+					[
+						5969,
+						325,
+						-10
+					],
+					[
+						6173,
+						294,
+						46
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "20171119raaf8144078_016's outline, scaled by the solved ends and the body's thickness: along, top, bottom, drawn out by 2% to where its dome's joint stands through that photo's solved camera (references/research/pods-2026-12-24/dome016.py)",
+				"slack": 30
+			},
+			"dome": {
+				"value": 34,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "20171119raaf8144078_016's outline, scaled by the solved ends and the body's thickness"
+			},
+			"tunnel": {
+				"value": {
+					"mouth": 4585,
+					"radius": 288,
+					"height": -135,
+					"slope": -0.185
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "fitted to its opening in A39_002_..._11536831686 and 20121016raaf8494074_0011 through cameras of their own (tunnel.py)",
+				"slack": 30
+			},
+			"turbine": {
+				"value": {
+					"at": [
+						118,
+						212
+					],
+					"root": 70,
+					"tip": 300,
+					"chord": [
+						62,
+						86
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "two blades, square tipped: 20171119raaf8144078_016, 20250711raaf8691356_0083",
+				"slack": 20
+			},
+			"signals": {
+				"value": {
+					"at": [
+						5117,
+						5425
+					],
+					"fore": [
+						-5,
+						243
+					],
+					"aft": [
+						55,
+						220
+					],
+					"depth": 75,
+					"frame": {
+						"at": [
+							5033,
+							5086
+						],
+						"fore": [
+							-24,
+							224
+						],
+						"aft": [
+							-38,
+							273
+						]
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "stations along the pod, and the heights over its axis at the recess's forward and after edges, the frame the plate standing ahead of it: 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py); three lamps on the recess's forward wall, 20121016raaf8494074_0011",
+				"slack": 30
+			},
+			"strake": {
+				"value": {
+					"root": [
+						3035,
+						3725
+					],
+					"tip": [
+						3190,
+						3700
+					],
+					"span": 190,
+					"height": 10,
+					"thick": 16
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "outboard side only: dvids8429070 and dvids7378968 on the axis's plane, span from 20121016raaf8494074_0011",
+				"slack": 40
+			},
+			"blisters": {
+				"value": [
+					{
+						"along": [
+							2219,
+							2678
+						],
+						"turn": -109,
+						"half": 90,
+						"proud": 42
+					},
+					{
+						"along": [
+							2490,
+							2815
+						],
+						"turn": -157,
+						"half": 85,
+						"proud": 38
+					},
+					{
+						"along": [
+							2490,
+							2815
+						],
+						"turn": 157,
+						"half": 85,
+						"proud": 38
+					}
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "turn from up, outboard positive, degrees: 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py); 20121016raaf8494074_0011, commons 11536831686",
+				"slack": 40
+			},
+			"pylon": {
+				"value": {
+					"levels": [
+						[
+							330,
+							1290,
+							4235
+						],
+						[
+							400,
+							1335,
+							4285
+						],
+						[
+							450,
+							1392,
+							4321
+						],
+						[
+							500,
+							1553,
+							4377
+						],
+						[
+							549,
+							1622,
+							4426
+						],
+						[
+							600,
+							1682,
+							4484
+						],
+						[
+							666,
+							1770,
+							4558
+						],
+						[
+							750,
+							1850,
+							4652
+						],
+						[
+							857,
+							1921,
+							4765
+						],
+						[
+							950,
+							1925,
+							4860
+						],
+						[
+							1060,
+							1900,
+							4950
+						]
+					],
+					"half": 131
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "up, leading edge, trailing edge: 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py); width from 20181014adf8547344_081",
+				"slack": 50
+			},
+			"fairing": {
+				"value": {
+					"at": [
+						1960,
+						6554
+					],
+					"bottom": [
+						[
+							1960,
+							1045
+						],
+						[
+							2240,
+							1000
+						],
+						[
+							2470,
+							962
+						],
+						[
+							3107,
+							893
+						],
+						[
+							3600,
+							866
+						],
+						[
+							4000,
+							836
+						],
+						[
+							4400,
+							800
+						],
+						[
+							4800,
+							776
+						],
+						[
+							5300,
+							772
+						],
+						[
+							5740,
+							768
+						],
+						[
+							6173,
+							767
+						],
+						[
+							6388,
+							774
+						],
+						[
+							6475,
+							788
+						],
+						[
+							6554,
+							812
+						]
+					],
+					"half": [
+						[
+							1960,
+							60
+						],
+						[
+							2400,
+							128
+						],
+						[
+							4200,
+							120
+						],
+						[
+							5200,
+							95
+						],
+						[
+							6200,
+							75
+						],
+						[
+							6554,
+							50
+						]
+					],
+					"end": 150
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the fairing over the pylon, running on past the pod's tail: along, height above the pod's axis, its blunt end's height: 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py), width from commons 11536831686",
+				"slack": 50
+			},
+			"stowed": {
+				"value": {
+					"at": 4660,
+					"radius": 215
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the drogue folded in the tunnel's mouth: 185 of the tunnel ring's 247 pixels across in 20121016raaf8494074_0011, lying on the tunnel's floor, its face just behind the lower lip there and in commons 11536831686",
+				"slack": 40
+			}
+		},
+		"boom": {
+			"about": "The refuelling boom. Its own frame, millimetres: a along it, aft positive, b up from it, both from its mouth's top corner; y to port. Stowed it lies in the working frame at the slope below.",
+			"frame": {
+				"value": {
+					"origin": [
+						57560,
+						1318
+					],
+					"slope": 0.237
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the stowed tube's top edge: dvids8429070, dvids7034085 and dvids6090317 resampled onto the centre plane (centre.py), then 27 mm down: the underside against the belly's own edge in those three and dvids8474270 (gap.py, gap2.py)",
+				"slack": 15
+			},
+			"pivot": {
+				"value": [
+					46051,
+					0,
+					-1791
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "solved with the pitch and roll of dvids7378968, dvids8605722 and dvids8353079 (pivot.py), 16 mm along and 6 mm in height",
+				"slack": 16
+			},
+			"top": {
+				"value": [
+					[
+						-11600,
+						-226
+					],
+					[
+						-11000,
+						-222
+					],
+					[
+						-10750,
+						-219
+					],
+					[
+						-10500,
+						-220
+					],
+					[
+						-10250,
+						-228
+					],
+					[
+						-10000,
+						-230
+					],
+					[
+						-9500,
+						-219
+					],
+					[
+						-9000,
+						-208
+					],
+					[
+						-8500,
+						-200
+					],
+					[
+						-8000,
+						-183
+					],
+					[
+						-7750,
+						-174
+					],
+					[
+						-7500,
+						-150
+					],
+					[
+						-7250,
+						-119
+					],
+					[
+						-7000,
+						-93
+					],
+					[
+						-6750,
+						-104
+					],
+					[
+						-6500,
+						-133
+					],
+					[
+						-6250,
+						-135
+					],
+					[
+						-6000,
+						-114
+					],
+					[
+						-5750,
+						-86
+					],
+					[
+						-5500,
+						-57
+					],
+					[
+						-5250,
+						-30
+					],
+					[
+						-5000,
+						-2
+					],
+					[
+						-4750,
+						26
+					],
+					[
+						-4500,
+						50
+					],
+					[
+						-4250,
+						66
+					],
+					[
+						-4000,
+						72
+					],
+					[
+						-3500,
+						76
+					],
+					[
+						-3000,
+						85
+					],
+					[
+						-2500,
+						97
+					],
+					[
+						-2000,
+						103
+					],
+					[
+						-1500,
+						117
+					],
+					[
+						-1000,
+						112
+					],
+					[
+						-750,
+						102
+					],
+					[
+						-400,
+						62
+					],
+					[
+						-150,
+						30
+					],
+					[
+						28,
+						13
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "outlines read in the boom's own frame in dvids7378968, dvids8605722 and dvids8353079, through each camera and the pitch and roll solved with the pivot (pivot.py, profile.py), the back then lowered up to 30 mm to the gap under the belly in dvids6090317, dvids7034085 and dvids8429070 (gap.py), and its root, which no photo sees stowed, 46 mm to clear the belly it closes under (rootgap.py)",
+				"slack": 20
+			},
+			"bottom": {
+				"value": [
+					[
+						-11600,
+						-790
+					],
+					[
+						-11000,
+						-777
+					],
+					[
+						-10500,
+						-762
+					],
+					[
+						-9500,
+						-756
+					],
+					[
+						-8500,
+						-748
+					],
+					[
+						-8000,
+						-736
+					],
+					[
+						-7000,
+						-729
+					],
+					[
+						-6000,
+						-726
+					],
+					[
+						-5000,
+						-721
+					],
+					[
+						-3000,
+						-723
+					],
+					[
+						-2500,
+						-730
+					],
+					[
+						-2000,
+						-753
+					],
+					[
+						-1500,
+						-779
+					],
+					[
+						-1250,
+						-787
+					],
+					[
+						-1000,
+						-789
+					],
+					[
+						-750,
+						-769
+					],
+					[
+						-500,
+						-716
+					],
+					[
+						-277,
+						-649
+					],
+					[
+						43,
+						-478
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "outlines read in the boom's own frame in dvids7378968, dvids8605722 and dvids8353079, through each camera and the pitch and roll solved with the pivot (pivot.py, profile.py)",
+				"slack": 20
+			},
+			"half": {
+				"value": [
+					[
+						-11600,
+						405
+					],
+					[
+						-11000,
+						403
+					],
+					[
+						-10850,
+						392
+					],
+					[
+						-10700,
+						362
+					],
+					[
+						-10550,
+						300
+					],
+					[
+						-10450,
+						235
+					],
+					[
+						-10380,
+						178
+					],
+					[
+						-10200,
+						166
+					],
+					[
+						-9900,
+						158
+					],
+					[
+						-9300,
+						140
+					],
+					[
+						-8400,
+						136
+					],
+					[
+						-3700,
+						140
+					],
+					[
+						-3150,
+						163
+					],
+					[
+						-2800,
+						200
+					],
+					[
+						-2150,
+						270
+					],
+					[
+						-1800,
+						325
+					],
+					[
+						-1400,
+						366
+					],
+					[
+						-1100,
+						370
+					],
+					[
+						-780,
+						345
+					],
+					[
+						-400,
+						298
+					],
+					[
+						-200,
+						255
+					],
+					[
+						43,
+						186
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "20220223raaf8668866_0031 through its solved camera (cam31.py), the aft part's mean with dvids8500954 (grid.py); the shoulder's stations from the shading of the side views",
+				"slack": 30
+			},
+			"flat": {
+				"value": {
+					"top": [
+						[
+							-11560,
+							385
+						],
+						[
+							-11350,
+							260
+						],
+						[
+							-11200,
+							150
+						],
+						[
+							-11000,
+							122
+						],
+						[
+							-10380,
+							116
+						],
+						[
+							-10000,
+							112
+						],
+						[
+							-3700,
+							108
+						],
+						[
+							-2800,
+							120
+						],
+						[
+							-2150,
+							140
+						],
+						[
+							-1400,
+							170
+						],
+						[
+							-780,
+							165
+						],
+						[
+							-200,
+							160
+						],
+						[
+							43,
+							150
+						]
+					],
+					"bottom": [
+						[
+							-11560,
+							270
+						],
+						[
+							-11350,
+							250
+						],
+						[
+							-11200,
+							200
+						],
+						[
+							-11000,
+							150
+						],
+						[
+							-10700,
+							120
+						],
+						[
+							-10380,
+							112
+						],
+						[
+							-3700,
+							112
+						],
+						[
+							-2800,
+							120
+						],
+						[
+							-2150,
+							140
+						],
+						[
+							-1400,
+							170
+						],
+						[
+							-780,
+							160
+						],
+						[
+							-200,
+							110
+						],
+						[
+							43,
+							70
+						]
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "half widths of the flat of its top, dvids7518878 and dvids8500954, and of its underside, 20230810raaf8668866_0005 through its solved camera (under4.py)",
+				"slack": 40
+			},
+			"bevel": {
+				"value": {
+					"top": [
+						[
+							-11560,
+							60
+						],
+						[
+							-11350,
+							110
+						],
+						[
+							-11200,
+							130
+						],
+						[
+							-10700,
+							130
+						],
+						[
+							-10380,
+							60
+						],
+						[
+							-10000,
+							40
+						],
+						[
+							-3700,
+							36
+						],
+						[
+							-2800,
+							110
+						],
+						[
+							-2150,
+							200
+						],
+						[
+							-1400,
+							270
+						],
+						[
+							-780,
+							230
+						],
+						[
+							-200,
+							120
+						],
+						[
+							43,
+							60
+						]
+					],
+					"bottom": [
+						[
+							-11560,
+							170
+						],
+						[
+							-11350,
+							190
+						],
+						[
+							-11000,
+							215
+						],
+						[
+							-10700,
+							200
+						],
+						[
+							-10380,
+							60
+						],
+						[
+							-10000,
+							45
+						],
+						[
+							-3700,
+							30
+						],
+						[
+							-2800,
+							110
+						],
+						[
+							-2150,
+							220
+						],
+						[
+							-1400,
+							290
+						],
+						[
+							-780,
+							260
+						],
+						[
+							-200,
+							240
+						],
+						[
+							43,
+							230
+						]
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "how far its corners turn down from the top and up from the underside: the shaded bands of the side views, 20220223raaf8668866_0031 through its solved camera (cam31.py) and 20230810raaf8668866_0005 through its solved camera (under4.py)",
+				"slack": 40
+			},
+			"rim": {
+				"value": {
+					"top": -11480,
+					"bottom": -11640,
+					"hollow": 90
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the root's fore edge, stowed: dvids8474270 flat on the port side (rootzoom.py); hollow behind it by as much as the housing's lip needs with the boom at its lowest, a guess: no photo looks up into it, and the edge stands 17 mm outside the lip there",
+				"slack": 20
+			},
+			"cheek": {
+				"value": {
+					"radius": 464,
+					"half": 374,
+					"corner": 90,
+					"fore": -46.7
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the round shell ahead of the root, turning with it: its outline round the pivot and its fore edge, a line from the pivot, dvids8474270",
+				"slack": 15
+			},
+			"ball": {
+				"value": {
+					"radius": 456,
+					"half": 364,
+					"corner": 85
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the round shell under the cheek, rolling with the boom: dvids8474270, 20220223raaf8668866_0031 through its solved camera (cam31.py)",
+				"slack": 20
+			},
+			"housing": {
+				"value": {
+					"at": [
+						43400,
+						46475
+					],
+					"half": 420,
+					"flare": 502,
+					"bottom": -2275,
+					"edge": [
+						[
+							-2275,
+							46055
+						],
+						[
+							-2160,
+							46012
+						],
+						[
+							-2050,
+							46008
+						],
+						[
+							-1950,
+							46042
+						],
+						[
+							-1880,
+							46130
+						],
+						[
+							-1840,
+							46250
+						],
+						[
+							-1790,
+							46400
+						],
+						[
+							-1450,
+							46475
+						]
+					],
+					"back": 45560
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the fixed housing: fore end from the firm camera solve (references/research/cameras-2026-12-21), its aft edge, height against station, dvids8474270 flat on the port side, breadth from 20230810raaf8668866_0005 through its solved camera (under4.py) and 20220223raaf8668866_0031 through its solved camera (cam31.py); its foremost stretch 10 mm further forward, as that photo reads it, clear of the root rolled over at its lowest",
+				"slack": 40
+			},
+			"mouth": {
+				"value": {
+					"half": 158,
+					"top": -52,
+					"bottom": -412,
+					"depth": 2450
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the tunnel the tube slides in, wide enough for the fairing it swallows; its lip 20220223raaf8668866_0031 through its solved camera (cam31.py)",
+				"slack": 40
+			},
+			"tube": {
+				"value": {
+					"centre": -248,
+					"half": 120,
+					"tall": 106,
+					"red": -2892,
+					"inner": -7350,
+					"extension": 6400
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the sliding tube: its middle and sides from dvids7378968, dvids8605722 and dvids8353079 (tubebody.py), its top at the lowest of the three, so it lies inside the mast's back; red, where its red band starts, stowed, from the nozzle's tip in the mouth, 20220223raaf8668866_0031 through its solved camera (cam31.py) (tip31.py); the length it slides, 21 ft: icas0586",
+				"slack": 15
+			},
+			"rails": {
+				"value": {
+					"top": [
+						-2945,
+						1250
+					],
+					"bottom": [
+						-2945,
+						1300
+					],
+					"half": 16,
+					"tall": 12,
+					"pitch": 310,
+					"lump": [
+						45,
+						22
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "dark strips along the tube's top and underside, from the red's start, and the lumps along the top one: dvids8353078 (tube.py)",
+				"slack": 15
+			},
+			"bands": {
+				"value": {
+					"half": 58,
+					"drop": 14,
+					"chevrons_in": [
+						-2945,
+						-2680
+					],
+					"lime_in": [
+						-2680,
+						-2274
+					],
+					"guide_in": [
+						-2274,
+						-1895
+					],
+					"green": [
+						-1895,
+						-1186
+					],
+					"diamond": -1526,
+					"guide_out": [
+						-1186,
+						-770
+					],
+					"lime_out": [
+						-770,
+						-369
+					],
+					"chevrons_out": [
+						-369,
+						0
+					],
+					"red": [
+						0,
+						727
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the extension marks on the tube's sides, from the red's start: dvids8353078, dvids7378968, dvids8605722 and dvids8353079 (tube.py, tubebody.py)",
+				"slack": 20
+			},
+			"fairing": {
+				"value": {
+					"profile": [
+						[
+							1345,
+							128,
+							4
+						],
+						[
+							1372,
+							139,
+							8
+						],
+						[
+							1462,
+							144,
+							20
+						],
+						[
+							1560,
+							136,
+							28
+						],
+						[
+							1654,
+							124,
+							34
+						],
+						[
+							1742,
+							116,
+							40
+						],
+						[
+							1825,
+							113,
+							44
+						],
+						[
+							1874,
+							112,
+							45
+						],
+						[
+							1891,
+							106,
+							45
+						]
+					],
+					"seam": [
+						1369,
+						1874
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the shell between the tube and the nozzle: from the red's start, half height, how far its middle stands over the tube's; 20160710raaf8485160_0378 through its solved camera (nozprof.py)",
+				"slack": 12
+			},
+			"nozzle": {
+				"value": {
+					"at": 2124,
+					"length": 490,
+					"rise": 45,
+					"joint": -0.067,
+					"collar": [
+						-0.351,
+						-0.185,
+						0.205
+					],
+					"neck": 0.13,
+					"hose": 0.12,
+					"profile": [
+						[
+							0.0,
+							0.164,
+							"white"
+						],
+						[
+							0.067,
+							0.164,
+							"white"
+						],
+						[
+							0.071,
+							0.171,
+							"steel"
+						],
+						[
+							0.086,
+							0.171,
+							"steel"
+						],
+						[
+							0.091,
+							0.143,
+							"white"
+						],
+						[
+							0.337,
+							0.143,
+							"white"
+						],
+						[
+							0.342,
+							0.182,
+							"steel"
+						],
+						[
+							0.361,
+							0.182,
+							"steel"
+						],
+						[
+							0.366,
+							0.155,
+							"seal"
+						],
+						[
+							0.391,
+							0.155,
+							"seal"
+						],
+						[
+							0.396,
+							0.157,
+							"steel"
+						],
+						[
+							0.426,
+							0.165,
+							"steel"
+						],
+						[
+							0.491,
+							0.188,
+							"steel"
+						],
+						[
+							0.524,
+							0.178,
+							"steel"
+						],
+						[
+							0.564,
+							0.164,
+							"steel"
+						],
+						[
+							0.604,
+							0.152,
+							"steel"
+						],
+						[
+							0.646,
+							0.143,
+							"steel"
+						],
+						[
+							0.684,
+							0.135,
+							"steel"
+						],
+						[
+							0.716,
+							0.128,
+							"steel"
+						],
+						[
+							0.895,
+							0.128,
+							"steel"
+						],
+						[
+							0.931,
+							0.117,
+							"steel"
+						],
+						[
+							1.0,
+							0.117,
+							"steel"
+						],
+						[
+							1.043,
+							0.115,
+							"steel"
+						]
+					],
+					"latch": [
+						0.658,
+						0.843
+					],
+					"bore": [
+						0.085,
+						0.14
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "stations along it from its white collar and radii, as shares of its length to the land behind the tip: 20160710raaf8485160_0378 through its solved camera (nozsolve.py, nozprof.py); 490 mm, 20 either way",
+				"slack": 20
+			},
+			"strakes": {
+				"value": {
+					"at": [
+						-8380,
+						-1180
+					],
+					"half": [
+						[
+							-8380,
+							125
+						],
+						[
+							-3700,
+							128
+						],
+						[
+							-2800,
+							182
+						],
+						[
+							-2150,
+							246
+						],
+						[
+							-1450,
+							328
+						],
+						[
+							-1300,
+							302
+						],
+						[
+							-1180,
+							250
+						]
+					],
+					"wide": [
+						[
+							-8380,
+							64
+						],
+						[
+							-3700,
+							64
+						],
+						[
+							-2800,
+							78
+						],
+						[
+							-1450,
+							85
+						],
+						[
+							-1180,
+							40
+						]
+					],
+					"proud": 12,
+					"thick": 9,
+					"hole": 14,
+					"pitch": 22
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the two perforated strips under it (light shows through the aft ones' holes), outer edge and breadth: 20230810raaf8668866_0005 through its solved camera (under4.py), their fore ends 20220223raaf8668866_0031 through its solved camera (cam31.py) and the side views, their aft ends the same photo laid on the mast (mastaft.py)",
+				"slack": 40
+			},
+			"saddle": {
+				"value": {
+					"at": [
+						-3840,
+						-3480
+					],
+					"proud": 16,
+					"low": -560
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the raised strap over it: dvids8353078, dvids8353079",
+				"slack": 25
+			},
+			"vents": {
+				"value": {
+					"at": -5030,
+					"heights": [
+						-143,
+						-445
+					],
+					"size": [
+						195,
+						95,
+						22
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "a pair of small covers each side: dvids8353078 (tube.py)",
+				"slack": 50
+			},
+			"strut": {
+				"value": {
+					"foot": [
+						50711,
+						-369
+					],
+					"top": [
+						50503,
+						242
+					],
+					"radius": [
+						46,
+						30,
+						36
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the sprung strut on its back, which meets the belly's pocket when stowed: dvids7378968, dvids8605722, dvids8353078 (pivot.py)",
+				"slack": 30
+			},
+			"cable": {
+				"value": {
+					"fitting": [
+						51814,
+						-109
+					],
+					"anchor": 51830,
+					"length": 5900,
+					"radius": 8
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the hoist's cable: its fitting and its way out of the belly, and its length from the arc it hangs in, dvids7378968, dvids8605722, dvids8353079",
+				"slack": 150
+			},
+			"uplock": {
+				"value": {
+					"block": [
+						52295,
+						29
+					],
+					"size": [
+						160,
+						110,
+						72
+					],
+					"lug": [
+						52547,
+						130
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the uplock's block and lug on its back: dvids8605722, dvids8353078",
+				"slack": 30
+			},
+			"rudder": {
+				"value": {
+					"root": [
+						[
+							56093,
+							530,
+							782
+						],
+						[
+							56829,
+							530,
+							957
+						]
+					],
+					"tip": [
+						[
+							55870,
+							1655,
+							1906
+						],
+						[
+							56592,
+							1664,
+							2086
+						]
+					],
+					"thick": 0.13,
+					"axis": 0.45
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "its corners in line with the boom, leading then trailing, working frame, and its axis as a share of the chord: solved with each photo's deflection, 21 to 25 degrees leading edge down with the boom lowered, 4 to 6 up stowed, over dvids8605722, dvids8353079, dvids8474270, dvids7378968 and both sides of 20220223raaf8668866_0031 (blade.py); the axis 125 mm either way",
+				"slack": 60
+			},
+			"hub": {
+				"value": {
+					"long": 620,
+					"tall": 250,
+					"half": 120,
+					"spindle": 70
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the dark fairing at each ruddevator's root: 20220223raaf8668866_0031 through its solved camera (cam31.py), dvids7518878, dvids8353078",
+				"slack": 50
+			},
+			"limits": {
+				"value": {
+					"pitch": [
+						0,
+						0.96
+					],
+					"roll": [
+						-0.3,
+						0.3
+					],
+					"rudder": [
+						-1.047,
+						0.349
+					],
+					"nozzle": 0.3
+				},
+				"unit": "rad",
+				"source": "photo match",
+				"where": "the ruddevators' -60 to +20 degrees: icas0586. No source publishes this boom's own limits. Pitch: 41.7 degrees below the tanker's level, just past the 40 to which atp33345 (annex F, paragraphs 1.6.3 to 1.6.5) has every boom work; the deepest seen is 34.1 (defence-20231002raaf8667582_0008, the other eight 26 to 33). Roll the widest seen (17 degrees; atp33345 asks for 15), within which the root clears its housing (rootfit.py), the nozzle's ball joint past the 10 degrees seen in contact",
+				"slack": 0.1
+			}
+		},
+		"fittings": {
+			"teardrops": {
+				"value": [
+					{
+						"at": [
+							46494,
+							47596
+						],
+						"height": -509,
+						"half": 180,
+						"proud": 215
+					},
+					{
+						"at": [
+							43088,
+							43998
+						],
+						"height": -1460,
+						"half": 145,
+						"proud": 170
+					}
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the rear camera and lamp fairings, a pair of each: dvids8429070, dvids7034085 and dvids6090317 resampled onto the centre plane (centre.py) taken to the skin, proud from 20230810raaf8668866_0005",
+				"slack": 60
+			},
+			"side_cameras": {
+				"value": {
+					"at": 41526,
+					"height": -437,
+					"proud": 270,
+					"radius": 120
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "a pair on stalks: dvids7034085, 20230810raaf8668866_0005",
+				"slack": 80
+			},
+			"crown": {
+				"value": [
+					{
+						"at": 6190,
+						"kind": "box",
+						"size": [
+							260,
+							60,
+							30
+						],
+						"finish": "white"
+					},
+					{
+						"at": 6560,
+						"kind": "box",
+						"size": [
+							260,
+							60,
+							30
+						],
+						"finish": "white"
+					},
+					{
+						"at": 7640,
+						"kind": "dome",
+						"size": [
+							300,
+							300,
+							35
+						],
+						"finish": "white"
+					},
+					{
+						"at": 9430,
+						"kind": "blade",
+						"height": 250,
+						"chord": 240,
+						"finish": "aerial"
+					},
+					{
+						"at": 12880,
+						"kind": "dome",
+						"size": [
+							1250,
+							560,
+							75
+						],
+						"finish": "skin"
+					},
+					{
+						"at": 17612,
+						"kind": "dome",
+						"size": [
+							150,
+							150,
+							110
+						],
+						"finish": "amber"
+					},
+					{
+						"at": 26240,
+						"kind": "blade",
+						"height": 250,
+						"chord": 240,
+						"finish": "aerial"
+					},
+					{
+						"at": 31550,
+						"kind": "dome",
+						"size": [
+							170,
+							170,
+							60
+						],
+						"finish": "white"
+					},
+					{
+						"at": 36360,
+						"kind": "blade",
+						"height": 250,
+						"chord": 240,
+						"finish": "white"
+					},
+					{
+						"at": 41160,
+						"kind": "blade",
+						"height": 250,
+						"chord": 240,
+						"finish": "white"
+					}
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "stations of the crown's blade antennas, 8 to 10 photos each, the firm camera solve (references/research/cameras-2026-12-21). Kinds and sizes: dvids8429072 (3.75 mm a pixel on the middle line), dvids8560549 and commons photos, to about a third of each size.",
+				"slack": 50
+			},
+			"belly": {
+				"value": [
+					{
+						"at": 8450,
+						"kind": "box",
+						"size": [
+							300,
+							260,
+							25
+						],
+						"finish": "skin"
+					},
+					{
+						"at": 9400,
+						"off": 430,
+						"kind": "probe",
+						"height": 80,
+						"finish": "primer"
+					},
+					{
+						"at": 9400,
+						"off": -430,
+						"kind": "probe",
+						"height": 80,
+						"finish": "primer"
+					},
+					{
+						"at": 9900,
+						"kind": "blade",
+						"height": 330,
+						"chord": 265,
+						"finish": "aerial"
+					},
+					{
+						"at": 10650,
+						"off": -425,
+						"kind": "probe",
+						"height": 80,
+						"finish": "aerial"
+					},
+					{
+						"at": 11580,
+						"off": 425,
+						"kind": "probe",
+						"height": 80,
+						"finish": "primer"
+					},
+					{
+						"at": 11580,
+						"off": -425,
+						"kind": "probe",
+						"height": 80,
+						"finish": "primer"
+					},
+					{
+						"at": 13090,
+						"kind": "dome",
+						"size": [
+							820,
+							290,
+							42
+						],
+						"finish": "white"
+					},
+					{
+						"at": 14735,
+						"kind": "dome",
+						"size": [
+							560,
+							260,
+							45
+						],
+						"finish": "aerial"
+					},
+					{
+						"at": 14630,
+						"kind": "dome",
+						"size": [
+							320,
+							230,
+							105
+						],
+						"finish": "aerial"
+					},
+					{
+						"at": 16260,
+						"off": 200,
+						"kind": "blade",
+						"height": 190,
+						"chord": 250,
+						"finish": "skin"
+					},
+					{
+						"at": 30870,
+						"kind": "dome",
+						"size": [
+							290,
+							230,
+							130
+						],
+						"finish": "skin"
+					},
+					{
+						"at": 32090,
+						"kind": "blade",
+						"height": 125,
+						"chord": 280,
+						"rake": 180,
+						"finish": "skin"
+					},
+					{
+						"at": 34880,
+						"kind": "blade",
+						"height": 330,
+						"chord": 265,
+						"finish": "aerial"
+					},
+					{
+						"at": 36010,
+						"off": 600,
+						"kind": "blade",
+						"height": 190,
+						"chord": 250,
+						"finish": "skin"
+					},
+					{
+						"at": 41140,
+						"kind": "blade",
+						"height": 250,
+						"chord": 230,
+						"rake": 240,
+						"finish": "aerial"
+					},
+					{
+						"at": 48950,
+						"kind": "blade",
+						"height": 26,
+						"chord": 70,
+						"rake": 45,
+						"finish": "aerial"
+					},
+					{
+						"at": 54230,
+						"kind": "blade",
+						"height": 105,
+						"chord": 110,
+						"rake": 120,
+						"finish": "aerial"
+					}
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "dvids7778416 flat on the belly (camera solved from the fairing, stripe, doors and refuelling ports, belly4.py) for places and breadths; dvids8429072, dvids8429070, dvids7034085, dvids6090317 and dvids8353079 on the centre plane (bellyside.py) for heights, triangulated between them (bellytri.py); the two aft of 45,000 dvids6090317, dvids7378968, dvids8429070 and dvids8474270 (bellyzoom.py), the fore one drawn no longer than the stowed boom leaves room for (bellyedge.py)",
+				"slack": 60
+			},
+			"rail": {
+				"value": {
+					"at": [
+						19543,
+						23484
+					],
+					"height": 3095
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the long wire antenna on five posts, the firm camera solve (references/research/cameras-2026-12-21)",
+				"slack": 40
+			},
+			"receptacle": {
+				"value": {
+					"at": 3583
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "receptacle of the firm camera solve (references/research/cameras-2026-12-21)",
+				"slack": 40
+			},
+			"beacon": {
+				"value": {
+					"at": 17612,
+					"height": 2824
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "beacon_top of the firm camera solve (references/research/cameras-2026-12-21)",
+				"slack": 50
+			},
+			"nose_cameras": {
+				"value": {
+					"at": [
+						3460,
+						4490
+					],
+					"height": 530,
+					"tail": 655,
+					"half": 180,
+					"proud": 250,
+					"eye": [
+						3590,
+						2027,
+						546
+					],
+					"lens": 47
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "a pair, one each side: stations and heights from dvids8429072 cast on the plane 1.9 m out, breadth and the lens from dvids8500955 cast on the plane at s 3700 (read1.py)",
+				"slack": 50
+			},
+			"director_lights": {
+				"value": {
+					"at": [
+						8315,
+						15300
+					],
+					"off": 933,
+					"wide": 272,
+					"proud": 70
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the two long black lamp housings under the forward fuselage: edges 805 to 1,080 and 845 to 1,115 mm round the skin from the keel, dvids7778416 flat on the belly; ends from it and defence-20220602raaf8659002_0011",
+				"slack": 60
+			},
+			"cameras": {
+				"value": {
+					"at": 33780,
+					"off": 1070,
+					"radius": 170,
+					"centre": -2865,
+					"skirt": {
+						"radius": 250,
+						"bottom": -2815
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the pair of clear camera domes under the fairing's aft end: ball centres and skirts' lower rims triangulated from dvids7778416, dvids7034085, dvids6090317 and dvids8429070 (domes2.py), port and starboard within 40 mm",
+				"slack": 40
+			},
+			"vision": {
+				"value": {
+					"bottom": [
+						[
+							36115,
+							-2860
+						],
+						[
+							36200,
+							-2930
+						],
+						[
+							36300,
+							-3020
+						],
+						[
+							36460,
+							-3088
+						],
+						[
+							37060,
+							-3090
+						],
+						[
+							37315,
+							-3028
+						],
+						[
+							37375,
+							-2800
+						]
+					],
+					"half": 420,
+					"side": {
+						"at": [
+							37000,
+							37220
+						],
+						"height": [
+							-2960,
+							-2845
+						]
+					},
+					"panes": {
+						"at": [
+							37130,
+							37280
+						],
+						"across": [
+							[
+								215,
+								275
+							],
+							[
+								290,
+								350
+							]
+						]
+					},
+					"recess": {
+						"at": [
+							37100,
+							37290
+						],
+						"half": 75
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the boom's vision system's camera housing: its lower edge on the centre plane in dvids7034085 and dvids6090317, breadth and windows from dvids7778416 (bellyside.py, bchart.py)",
+				"slack": 50
+			},
+			"uplock": {
+				"value": {
+					"at": [
+						51900,
+						52840
+					],
+					"half": 480,
+					"proud": 62,
+					"end": 0.6
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the shallow fairing under the belly that the boom's uplock closes into: length and depth dvids8474270, dvids7034085 and dvids6090317 (blister.py, bellyedge.py); its breadth from its upper edge in dvids8474270, 100 either way",
+				"slack": 60
+			},
+			"wicks": {
+				"value": {
+					"fin": [
+						11540,
+						11158,
+						10772,
+						10395,
+						10014
+					],
+					"crown": [
+						58450,
+						57267,
+						56573
+					],
+					"winglet": [
+						1.0,
+						0.577,
+						0.18,
+						0.02
+					],
+					"wing": [
+						27690,
+						27220,
+						26750,
+						26280,
+						25810
+					],
+					"tailplane": [
+						9690,
+						9250,
+						8650,
+						8290
+					],
+					"long": 165,
+					"foot": 8,
+					"end": 3,
+					"track": {
+						"ahead": 65,
+						"below": 45,
+						"fall": 0.25
+					},
+					"pod": {
+						"ahead": 85,
+						"fall": 0.22
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the static wicks on the trailing edges: the fin's heights and the stations along its top dvids7034085 cast on the middle plane (wicks.py); the winglet's, as shares of its height, dvids7034085 and dvids8474270; the ailerons', 470 apart from 150 inside the aileron's end, and the tailplane's, two on its fixed tip and two from the elevator's end, dvids8474270; 147 to 181 long; one on each flap track fairing's outer side, by how far ahead of its end and under its top it stands, and one on top of the pod's fairing: dvids8474270 and 20171119raaf8144078_016",
+				"slack": 60
+			},
+			"pipe": {
+				"value": {
+					"track": 3,
+					"stub": [
+						34215,
+						30
+					],
+					"sleeve": [
+						34427,
+						41
+					],
+					"height": -436
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the pipe behind the third flap track fairing on either side, a pale stub in a black sleeve, stations of their after ends and their radii: dvids8474270, dvids8605722; both wings in dvids8560549; what it is no source found says",
+				"slack": 30
+			},
+			"aileron": {
+				"value": {
+					"at": [
+						20920,
+						24120,
+						24530
+					],
+					"half": 78,
+					"depth": [
+						35,
+						50,
+						50
+					],
+					"ahead": 320,
+					"behind": 500,
+					"gap": 24
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the fairings over the ailerons' actuators, boat-shaped, split at the hinge: their spans dvids7518878, dvids8500954 and dvids8474270 flat on the underside; their length ahead of and behind the hinge the same three; how far they hang at the hinge and their width dvids8560549, from ahead and level (hull.py), where the innermost's hardly clears the wing",
+				"slack": 20
+			}
+		},
+		"flex": {
+			"rise": {
+				"value": 1644,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "at the winglet's foot, 1 g over the CAD's shape: the wing's traced leading and trailing edges, winglets, flap track ends and pods in 12 flight and ground photos, each photo's own load solved with them (references/research/cameras-2026-12-21/flexfit.py)",
+				"slack": 40
+			},
+			"power": {
+				"value": 1.94,
+				"unit": "of the distance out from 2,800 mm, a share of 26,200",
+				"source": "photo match",
+				"where": "the wing's traced leading and trailing edges, winglets, flap track ends and pods in 12 flight and ground photos, each photo's own load solved with them (references/research/cameras-2026-12-21/flexfit.py)",
+				"slack": 0.05
+			},
+			"twist": {
+				"value": 46.7,
+				"unit": "mm a metre, the nose down",
+				"source": "photo match",
+				"where": "at the winglet's foot: the wing's traced leading and trailing edges, winglets, flap track ends and pods in 12 flight and ground photos, each photo's own load solved with them (references/research/cameras-2026-12-21/flexfit.py)",
+				"slack": 5
+			},
+			"twist_power": {
+				"value": 0.99,
+				"unit": "as power's",
+				"source": "photo match",
+				"where": "the wing's traced leading and trailing edges, winglets, flap track ends and pods in 12 flight and ground photos, each photo's own load solved with them (references/research/cameras-2026-12-21/flexfit.py)",
+				"slack": 0.2
+			},
+			"lean": {
+				"value": 61,
+				"unit": "mm",
+				"source": "photo match",
+				"where": "how far forward the winglet's tip stands at 1 g beyond what the bend and twist give it, none at its foot: 102 marks of its four corners in 18 photos through the final match's cameras, each photo's own small shift solved with them, 61 +-10 (references/research/match-2026-12-24/tiptwist.py). Tried as more twist toward the wing's tip, it comes to nothing: the foot's corners do not move with it. Parked photos are too few and too weak to say whether it is there at rest, so the CAD's shape is kept there",
+				"slack": 20
+			}
+		},
+		"tracks": {
+			"value": {
+				"1": {
+					"at": 32119,
+					"middle": -1127,
+					"half": 137,
+					"top": 275
+				},
+				"2": {
+					"at": 32993,
+					"middle": -591,
+					"half": 103,
+					"top": 258
+				},
+				"3": {
+					"at": 34107,
+					"middle": -321,
+					"half": 140,
+					"top": 258
+				},
+				"4": {
+					"at": 35090,
+					"middle": -124,
+					"half": 167,
+					"top": 250,
+					"keel": [
+						[
+							32512,
+							-276
+						],
+						[
+							32858,
+							-311
+						],
+						[
+							33201,
+							-341
+						],
+						[
+							33541,
+							-372
+						],
+						[
+							33878,
+							-391
+						],
+						[
+							34047,
+							-390
+						],
+						[
+							34215,
+							-381
+						],
+						[
+							34383,
+							-365
+						],
+						[
+							34551,
+							-347
+						],
+						[
+							34719,
+							-330
+						],
+						[
+							34887,
+							-311
+						]
+					]
+				},
+				"end": 25,
+				"stern": 700
+			},
+			"unit": "mm",
+			"source": "photo match",
+			"where": "the flap track fairings' ends, narrow and upright: their stations and middles 8 to 13 photos each (1 to 3 run 134 past the CAD airliner's, 4 stops 123 short), half their heights dvids8474270 (6 to 8 mm a pixel, 60 degrees off astern) and flexfit.py; half their width where they leave the trailing edge and at the end, and how far ahead of it the body is full, dvids7518878 from astern; track 4's keel, lower than the CAD airliner's aft of 33,000, 20171119raaf8144078_016 through the camera solved on the winglet, the pod's ends and feet and track 4's end (references/research/pods-2026-12-24/cam016d.py, read016.py)",
+			"slack": 30
+		},
+		"exhaust": {
+			"face": {
+				"value": {
+					"at": 57489,
+					"height": 2170,
+					"lean": 0.142,
+					"half": 318,
+					"crown": 2366,
+					"keel": 1746,
+					"round": [
+						40,
+						80
+					]
+				},
+				"unit": "mm",
+				"source": "Airbus CAD",
+				"where": "its lean from the CAD's face line, (57525, 1996) to (57489, 2250), and its breadth from the plan's end; its top and bottom, 80 and 122 under the CAD's, against the sky in dvids8474270, dvids7378968 and dvids8353079 (stern.py); its edge's rounding from the plan's last 90 mm",
+				"slack": 40
+			},
+			"hole": {
+				"value": {
+					"height": 2140,
+					"radius": 186
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "0.57 of the cone's height across, its rim 35 to 45 mm below the top: commons-Refuelling_boom_on_RAAF_A330_MRTT_033a12, defence-20220223raaf8668866_0031, dvids8879449",
+				"slack": 40
+			},
+			"lamp": {
+				"value": {
+					"height": 1838,
+					"half": 115,
+					"tall": 30
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "a slot of two lamps under the hole: the same photos",
+				"slack": 40
+			},
+			"outlet": {
+				"value": {
+					"at": [
+						55990,
+						56650
+					],
+					"peak": 56400,
+					"proud": 200,
+					"half": 135,
+					"louvres": {
+						"along": [
+							56215,
+							56245,
+							56275,
+							56305,
+							56335
+						],
+						"rows": [
+							0.45,
+							0.78
+						],
+						"long": 14,
+						"tall": 34
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the pointed air outlet on the crown behind the fin, two rows of louvres on each side: its outline in dvids7034085, dvids8353079 and edwards2015f16, its breadth in dvids8353080 and defence-20231002raaf8667582_0007 (dome.py), its form and louvres in commons-Refuelling_boom_on_RAAF_A330_MRTT_033a12",
+				"slack": 40
+			}
+		},
+		"fillet": {
+			"value": {
+				"top": [
+					[
+						47350,
+						2800
+					],
+					[
+						47700,
+						2893
+					],
+					[
+						48000,
+						2965
+					],
+					[
+						48300,
+						3045
+					],
+					[
+						48600,
+						3105
+					],
+					[
+						48900,
+						3160
+					],
+					[
+						49200,
+						3214
+					],
+					[
+						49500,
+						3262
+					],
+					[
+						49800,
+						3292
+					],
+					[
+						50100,
+						3300
+					],
+					[
+						51700,
+						3300
+					],
+					[
+						51950,
+						3289
+					],
+					[
+						52120,
+						3262
+					],
+					[
+						52235,
+						3228
+					],
+					[
+						52315,
+						3182
+					],
+					[
+						52420,
+						3120
+					],
+					[
+						52500,
+						3062
+					],
+					[
+						52615,
+						3000
+					],
+					[
+						52735,
+						2940
+					],
+					[
+						52875,
+						2880
+					],
+					[
+						52980,
+						2832
+					],
+					[
+						53400,
+						2803
+					],
+					[
+						54000,
+						2768
+					],
+					[
+						54600,
+						2738
+					],
+					[
+						55000,
+						2718
+					],
+					[
+						55640,
+						2672
+					]
+				],
+				"foot": [
+					[
+						47350,
+						250
+					],
+					[
+						47500,
+						297
+					],
+					[
+						47800,
+						392
+					],
+					[
+						48100,
+						472
+					],
+					[
+						48400,
+						538
+					],
+					[
+						48700,
+						585
+					],
+					[
+						49000,
+						616
+					],
+					[
+						49300,
+						634
+					],
+					[
+						49600,
+						646
+					],
+					[
+						49900,
+						658
+					],
+					[
+						50200,
+						666
+					],
+					[
+						50500,
+						664
+					],
+					[
+						50800,
+						653
+					],
+					[
+						51100,
+						638
+					],
+					[
+						51400,
+						614
+					],
+					[
+						51700,
+						584
+					],
+					[
+						52000,
+						537
+					],
+					[
+						52300,
+						469
+					],
+					[
+						52600,
+						392
+					],
+					[
+						52900,
+						328
+					],
+					[
+						52980,
+						316
+					]
+				],
+				"section": [
+					[
+						0,
+						0
+					],
+					[
+						0.1,
+						0.01
+					],
+					[
+						0.2,
+						0.06
+					],
+					[
+						0.3,
+						0.17
+					],
+					[
+						0.4,
+						0.31
+					],
+					[
+						0.5,
+						0.47
+					],
+					[
+						0.6,
+						0.6
+					],
+					[
+						0.7,
+						0.71
+					],
+					[
+						0.8,
+						0.8
+					],
+					[
+						0.9,
+						0.89
+					],
+					[
+						1,
+						1
+					]
+				],
+				"strip": 0.8
+			},
+			"unit": "mm",
+			"source": "photo match",
+			"where": "the fairing over the fin's root: its top line on the fin (station, height) in dvids8474270, edwards2015f16, dvids7034085 and dvids8353079 (fillettop.py), its foot (station, half breadth) traced from above on both sides in dvids8353080, defence-20231002raaf8667582_0007 and edwards2016overhead (filletwide.py); its section, how far out by how far down, from its shading in dvids7034085 and dvids8353079 against the crown's own (filletfit.py). Aft of 52,980 a strip carries on along the root: its height is measured, its breadth, 0.8 of that, a guess",
+			"slack": 30
+		},
+		"keel": {
+			"value": [
+				[
+					49400,
+					0
+				],
+				[
+					50200,
+					12
+				],
+				[
+					50800,
+					33
+				],
+				[
+					51400,
+					55
+				],
+				[
+					51800,
+					73
+				],
+				[
+					52600,
+					88
+				],
+				[
+					53200,
+					104
+				],
+				[
+					53600,
+					104
+				],
+				[
+					54200,
+					85
+				],
+				[
+					54800,
+					76
+				],
+				[
+					55200,
+					62
+				],
+				[
+					55600,
+					32
+				],
+				[
+					56000,
+					12
+				],
+				[
+					56400,
+					0
+				],
+				[
+					56950,
+					0
+				],
+				[
+					57150,
+					-22
+				],
+				[
+					57350,
+					-92
+				],
+				[
+					57460,
+					-100
+				]
+			],
+			"unit": "mm",
+			"source": "photo match",
+			"where": "how far the belly stands above the CAD's keel, by station: its edge against the sky in dvids6090317, dvids7034085, dvids7378968, dvids8429070, dvids8474270 and dvids8605722, their median (bellyedge.py); bridged from 51,900 to 52,840, where the uplock's fairing hides it; aft of 56,950 it runs on straight, dvids7378968, dvids8353079 and dvids8474270 (stern.py)",
+			"slack": 25
+		},
+		"engine": {
+			"about": "The CF6-80E1 behind its fan nozzle, where the CAD draws another, shorter exhaust, and how far out the engine stands, which the CAD draws 87 mm short of acA330 and of the photos.",
+			"side": {
+				"value": 9370,
+				"unit": "mm",
+				"source": "acA330",
+				"where": "half of its 18.74 m between the engines (engine.spacing); the photos read 9,348 to 9,390 at the inlet and the plug (references/research/cameras-2026-12-21/solved.json)",
+				"slack": 30
+			},
+			"core": {
+				"value": [
+					24260,
+					640
+				],
+				"unit": "mm",
+				"source": "acA330",
+				"where": "the core nozzle's end, station and radius: section d of 2-12-0 page 16, 1.28 m across at 24,240; the photos read 24,289 and 636",
+				"slack": 30
+			},
+			"plug": {
+				"value": [
+					[
+						23800,
+						480
+					],
+					[
+						24260,
+						455
+					],
+					[
+						25870,
+						69
+					],
+					[
+						25930,
+						55
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "a straight cone, dvids7378968 and dvids8353079 from the side, its tip open and dark (dvids8474270); its tip 25,950 in six photos and 25,890 by acA330 (engine.length), its length 1.67 m by acA330",
+				"slack": 40
+			},
+			"cowl": {
+				"value": {
+					"front": 17985,
+					"wide": 0.996,
+					"top": [
+						[
+							0,
+							1176
+						],
+						[
+							3,
+							1200
+						],
+						[
+							12,
+							1219
+						],
+						[
+							30,
+							1241
+						],
+						[
+							59,
+							1263
+						],
+						[
+							90,
+							1284
+						],
+						[
+							122,
+							1302
+						],
+						[
+							155,
+							1318
+						],
+						[
+							189,
+							1332
+						],
+						[
+							224,
+							1343
+						],
+						[
+							260,
+							1352
+						],
+						[
+							302,
+							1360
+						],
+						[
+							378,
+							1380
+						],
+						[
+							459,
+							1399
+						],
+						[
+							541,
+							1417
+						],
+						[
+							622,
+							1434
+						],
+						[
+							705,
+							1449
+						],
+						[
+							788,
+							1463
+						],
+						[
+							871,
+							1475
+						],
+						[
+							954,
+							1485
+						],
+						[
+							1036,
+							1495
+						],
+						[
+							1120,
+							1502
+						],
+						[
+							1203,
+							1508
+						],
+						[
+							1286,
+							1514
+						],
+						[
+							1370,
+							1516
+						],
+						[
+							1453,
+							1519
+						],
+						[
+							1537,
+							1519
+						],
+						[
+							1942,
+							1493
+						],
+						[
+							3069,
+							1404
+						],
+						[
+							4444,
+							1245
+						]
+					],
+					"bottom": [
+						[
+							177,
+							1403
+						],
+						[
+							180,
+							1419
+						],
+						[
+							187,
+							1436
+						],
+						[
+							210,
+							1456
+						],
+						[
+							268,
+							1480
+						],
+						[
+							323,
+							1498
+						],
+						[
+							379,
+							1512
+						],
+						[
+							435,
+							1523
+						],
+						[
+							522,
+							1534
+						],
+						[
+							622,
+							1545
+						],
+						[
+							753,
+							1556
+						],
+						[
+							884,
+							1565
+						],
+						[
+							1014,
+							1571
+						],
+						[
+							1145,
+							1575
+						],
+						[
+							1275,
+							1578
+						],
+						[
+							1406,
+							1578
+						],
+						[
+							1537,
+							1575
+						],
+						[
+							1844,
+							1558
+						],
+						[
+							2150,
+							1536
+						],
+						[
+							2456,
+							1509
+						],
+						[
+							2761,
+							1475
+						],
+						[
+							3020,
+							1442
+						],
+						[
+							4444,
+							1243
+						]
+					]
+				},
+				"unit": "mm",
+				"source": "acA330",
+				"where": "2-12-0 page 16's drawing of the CF6-80E1's cowl, true to scale by its own sections (a to c within 30): aft of the lip's foremost point, and up or down from the engine's axis; as wide as it is tall but for 'wide', its sections' mean. The CAD draws another engine's, 110 taller and 100 narrower. Where it stands along: between the 17,940 cited and the photos' 18,018 at the lip, the joints 19,495 and 21,060 and the exit 22,373 to 22,429",
+				"slack": 45
+			},
+			"throat": {
+				"value": [
+					18420,
+					1130,
+					-38
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "where the inlet is narrowest: its radius and how far its middle lies under the axis from its lining's front edge, 110 ahead of it, in both engines in defence-20250717raaf8165233_064, its camera solved from 20 marks the length of the aircraft and each engine let hang off its place by its cowl's joint and bare lip (inletcam.py, inletrest.py); its station as the CAD's front view has another engine's",
+				"slack": 40
+			},
+			"nose": {
+				"value": {
+					"crest": [
+						[
+							19640,
+							-1085
+						],
+						[
+							19780,
+							-1056
+						],
+						[
+							19950,
+							-1031
+						],
+						[
+							20150,
+							-982
+						],
+						[
+							20500,
+							-924
+						],
+						[
+							21000,
+							-883
+						],
+						[
+							21600,
+							-837
+						],
+						[
+							22200,
+							-790
+						],
+						[
+							23100,
+							-735
+						],
+						[
+							23800,
+							-463
+						]
+					],
+					"half": [
+						[
+							19640,
+							2
+						],
+						[
+							19658,
+							40
+						],
+						[
+							19723,
+							140
+						],
+						[
+							19873,
+							218
+						],
+						[
+							20125,
+							245
+						],
+						[
+							20454,
+							250
+						],
+						[
+							21600,
+							250
+						],
+						[
+							23000,
+							225
+						]
+					],
+					"power": 2.5,
+					"flange": [
+						[
+							19535,
+							245
+						],
+						[
+							19560,
+							262
+						],
+						[
+							19700,
+							276
+						],
+						[
+							19950,
+							290
+						],
+						[
+							22400,
+							290
+						]
+					],
+					"ledge": {
+						"foot": [
+							[
+								21100,
+								390
+							],
+							[
+								21380,
+								408
+							],
+							[
+								21680,
+								429
+							],
+							[
+								22000,
+								455
+							],
+							[
+								22480,
+								485
+							]
+						],
+						"rise": [
+							[
+								21100,
+								0
+							],
+							[
+								21500,
+								14
+							],
+							[
+								22000,
+								45
+							],
+							[
+								22480,
+								62
+							]
+						],
+						"flat": 350
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the bare metal fairing the pylon runs forward in over the cowl: its crest on the engine's middle plane from dvids8474270, dvids8429070 and dvids7034085, each against the cowl's own outline there, and half its breadth, its section's power, the flat flange under it and the ledge either side of it at the cowl's end from dvids8474271 (humpfit3.py, hump.py, hump2.py): all four photos within 27 of the crest but the last's aft end, 50",
+				"slack": 40
+			},
+			"casing": {
+				"value": {
+					"seams": [
+						22700,
+						23780
+					],
+					"radii": [
+						905,
+						868,
+						706
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the core's cowl ahead of its nozzle: the seams between its grey fore band, its bare middle one and the dark nozzle, and its radius at the fan's exit and at each seam, on its lower outline in dvids8429070, dvids8605722 and dvids7378968 laid on the plane through its axis (aftengine.py)",
+				"slack": 40
+			},
+			"pylon": {
+				"value": {
+					"floor": [
+						[
+							24360,
+							-2060
+						],
+						[
+							25000,
+							-2092
+						],
+						[
+							25400,
+							-2108
+						],
+						[
+							25700,
+							-2080
+						],
+						[
+							25800,
+							-2052
+						],
+						[
+							26000,
+							-2012
+						],
+						[
+							26200,
+							-1912
+						],
+						[
+							26400,
+							-1848
+						],
+						[
+							26600,
+							-1820
+						],
+						[
+							26660,
+							-1716
+						],
+						[
+							27000,
+							-1600
+						],
+						[
+							27400,
+							-1456
+						],
+						[
+							27800,
+							-1324
+						],
+						[
+							28200,
+							-1176
+						],
+						[
+							28600,
+							-1032
+						],
+						[
+							28840,
+							-1015
+						],
+						[
+							29200,
+							-832
+						],
+						[
+							29700,
+							-560
+						]
+					],
+					"chine": [
+						[
+							24280,
+							-1808
+						],
+						[
+							25200,
+							-1770
+						],
+						[
+							26040,
+							-1722
+						],
+						[
+							26600,
+							-1524
+						],
+						[
+							27400,
+							-1332
+						],
+						[
+							28200,
+							-1148
+						],
+						[
+							28720,
+							-1010
+						],
+						[
+							28840,
+							-990
+						],
+						[
+							29200,
+							-810
+						],
+						[
+							29700,
+							-540
+						]
+					],
+					"fairing": {
+						"top": [
+							[
+								22700,
+								-1590
+							],
+							[
+								22760,
+								-1572
+							],
+							[
+								23120,
+								-1500
+							],
+							[
+								23400,
+								-1488
+							],
+							[
+								23600,
+								-1500
+							],
+							[
+								23760,
+								-1580
+							],
+							[
+								24020,
+								-1620
+							],
+							[
+								24200,
+								-1700
+							],
+							[
+								24290,
+								-1790
+							]
+						],
+						"bottom": [
+							[
+								22700,
+								-1712
+							],
+							[
+								22760,
+								-1720
+							],
+							[
+								23200,
+								-1772
+							],
+							[
+								23560,
+								-1808
+							],
+							[
+								23760,
+								-1840
+							],
+							[
+								24290,
+								-1840
+							]
+						],
+						"proud": [
+							[
+								22700,
+								0
+							],
+							[
+								23000,
+								70
+							],
+							[
+								23500,
+								90
+							],
+							[
+								23800,
+								80
+							],
+							[
+								24100,
+								50
+							],
+							[
+								24290,
+								4
+							]
+						]
+					}
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "its underside, the corner its sides lean in from and the fairing over the engine's aft mount, where the CAD draws another engine's pylon up to 340 mm shallower: dvids8474270, dvids8605722, dvids8429070, dvids7378968, dvids7034085 and dvids6090317 laid on its near face (pylonside.py), taken to rest by the 95 mm the engine rises in flight; how far the fairing stands proud judged from its shading, 40 either way",
+				"slack": 40
+			},
+			"inlet": {
+				"value": {
+					"front": 18310,
+					"flange": [
+						19495,
+						1214
+					],
+					"rim": [
+						19770,
+						1228
+					],
+					"back": 20160,
+					"strips": [
+						0,
+						115,
+						-115
+					],
+					"strip": 60,
+					"lip_joints": [
+						0,
+						72,
+						144,
+						-144,
+						-72
+					],
+					"bolts": 60
+				},
+				"unit": "mm, deg",
+				"source": "photo match",
+				"where": "the black lining's front edge (18,280 to 18,340) and the orange band's round the fan (19,620 to 19,960) in both engines in defence-20250717raaf8165233_064, its camera solved from 20 marks the length of the aircraft and each engine let hang off its place by its cowl's joint and bare lip (inletcam.py, inletrest.py); the lining's radius at the cowl's joint, its three pale strips, the bolts there and the bare lip's five joints from commons-A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11537328156, looking in along the axis (inletrings.py), whose rings agree: front edge to band 1,460; the back, behind the blades, is dark and its place a choice",
+				"slack": 60
+			},
+			"fan": {
+				"value": {
+					"axis": -2605,
+					"count": 34,
+					"tip": [
+						19900,
+						1222
+					],
+					"root": [
+						19750,
+						395
+					],
+					"spinner": [
+						[
+							19380,
+							0
+						],
+						[
+							19392,
+							70
+						],
+						[
+							19440,
+							168
+						],
+						[
+							19540,
+							246
+						],
+						[
+							19685,
+							340
+						],
+						[
+							19800,
+							401
+						]
+					],
+					"rings": [
+						19440,
+						19685
+					],
+					"shroud": [
+						19920,
+						965
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the spinner's base (19,713 to 19,978, radius 397 to 403), its joint (radius 333 to 346, 117 ahead) and its grey cap's rim (radius 153 to 184, 360 ahead) in both engines in defence-20250717raaf8165233_064, its camera solved from 20 marks the length of the aircraft and each engine let hang off its place by its cowl's joint and bare lip (inletcam.py, inletrest.py); the blades' leading edges at tip and root and the shroud along their middles from the photo along the axis, by each ring's size against the band's; the tip's radius is half the CF6-80E1's 96 in; the axis is the core's; how far the cap stands out is judged",
+				"slack": 60
+			},
+			"reverser": {
+				"value": {
+					"start": 21060,
+					"stroke": 590,
+					"edge": 490,
+					"beam": 150,
+					"depths": [
+						55,
+						85,
+						115,
+						135
+					],
+					"vanes": 11,
+					"boxes": 20,
+					"bar": 95
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "Airbus's acA330 2-12-0 gives the CF6-80E1's reverser as a cowl of two halves with translating doors, blocker doors and cascades. start: the cowl's joint, dvids7034085 and dvids8474270; beam: half the latches' cover under it, dvids7518878; edge: the outer edge of the ledges by the pylon, 485 at their end, off the pylon's middle. stroke, vanes, boxes, bar: defence-20260720raaf8700656_1396, open on the landing roll: the gap 557 to 605 over eight rows, mean 589; the cascades dark, their vanes some 57 apart, their shade changing every 8 degrees or so round the engine, and one pale bar across them, bar degrees round from the crown. A guess: how deep the cascades, their lining and the halves' inner wall lie under the skin. The blocker doors, inside the dark duct, are left out",
+				"slack": 40
+			}
+		},
+		"crown": {
+			"value": {
+				"line": [
+					[
+						46177,
+						2812
+					],
+					[
+						49000,
+						2800
+					],
+					[
+						50000,
+						2799
+					],
+					[
+						51000,
+						2795
+					],
+					[
+						52000,
+						2784
+					],
+					[
+						53000,
+						2764
+					],
+					[
+						54000,
+						2726
+					],
+					[
+						54650,
+						2696
+					],
+					[
+						55200,
+						2662
+					],
+					[
+						55650,
+						2626
+					],
+					[
+						56000,
+						2597
+					],
+					[
+						56600,
+						2530
+					],
+					[
+						57000,
+						2461
+					],
+					[
+						57350,
+						2390
+					],
+					[
+						57460,
+						2366
+					]
+				],
+				"square": [
+					[
+						49000,
+						2.0
+					],
+					[
+						50200,
+						2.16
+					],
+					[
+						51100,
+						2.28
+					],
+					[
+						52000,
+						2.4
+					],
+					[
+						52600,
+						2.42
+					],
+					[
+						54000,
+						2.3
+					],
+					[
+						55500,
+						2.1
+					],
+					[
+						56700,
+						2.0
+					]
+				]
+			},
+			"unit": "mm",
+			"source": "photo match",
+			"where": "the crown aft of 46,177, where the CAD's own line follows the seal under the fin: its height along the fairing's foot and the fin's root in dvids8474270, edwards2015f16, dvids7034085, dvids7378968 and dvids8353079 (filletwide.py, rootline.py), and against the sky aft of the fin (stern.py); how square the upper section is, from that foot's height at its breadth seen from above",
+			"slack": 25
+		},
+		"wing": {
+			"trailing": {
+				"value": {
+					"height": [
+						[
+							3300,
+							-1715
+						],
+						[
+							4200,
+							-1457
+						],
+						[
+							5200,
+							-1195
+						],
+						[
+							6400,
+							-917
+						],
+						[
+							7600,
+							-681
+						],
+						[
+							8800,
+							-486
+						],
+						[
+							10000,
+							-328
+						],
+						[
+							11500,
+							-170
+						],
+						[
+							13000,
+							-36
+						],
+						[
+							14500,
+							89
+						],
+						[
+							16000,
+							211
+						],
+						[
+							17500,
+							331
+						],
+						[
+							19000,
+							452
+						],
+						[
+							20500,
+							581
+						],
+						[
+							22000,
+							723
+						],
+						[
+							23500,
+							873
+						],
+						[
+							25000,
+							1021
+						],
+						[
+							26500,
+							1161
+						],
+						[
+							28000,
+							1297
+						],
+						[
+							28839,
+							1378
+						]
+					],
+					"aft": [
+						[
+							3300,
+							112
+						],
+						[
+							14000,
+							112
+						],
+						[
+							17000,
+							102
+						],
+						[
+							19000,
+							88
+						],
+						[
+							21000,
+							50
+						],
+						[
+							23000,
+							16
+						],
+						[
+							24500,
+							0
+						],
+						[
+							28839,
+							0
+						]
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"slack": 40,
+				"where": "each knot: the span, then the edge's height parked, or how far aft of the CAD's plan line it stands; triangulated at 29 stations from the edge traced in 12 photos on both wings (heights +-20 inboard, plan +-20), their bend errors solved with them; the final solve of the same cameras reads the heights 30 to 55 lower inboard of 14 m, so they hold to 50 there; outboard of 17.9 m the heights are the CAD's side view",
+				"note": "the CAD's side view hides the edge inboard of 17.9 m; the airliner's CAD has the flaps' edge about 110 mm further forward, as it has the ends of the inner three flap track fairings 134 mm forward"
+			},
+			"section": {
+				"value": {
+					"stations": [
+						3300,
+						5500,
+						8500,
+						11500,
+						14500,
+						18000,
+						22500,
+						28839
+					],
+					"upper": [
+						[
+							0.195,
+							0.0651,
+							0.1876,
+							0.166,
+							0.2055,
+							0.1812,
+							0.1936,
+							0.1874
+						],
+						[
+							0.1847,
+							0.1384,
+							0.1527,
+							0.13,
+							0.1947,
+							0.1731,
+							0.1947,
+							0.207
+						],
+						[
+							0.1652,
+							0.2011,
+							0.1356,
+							0.1122,
+							0.1883,
+							0.166,
+							0.1961,
+							0.2279
+						],
+						[
+							0.1481,
+							0.2438,
+							0.1443,
+							0.1182,
+							0.1882,
+							0.1616,
+							0.1977,
+							0.2472
+						],
+						[
+							0.1465,
+							0.2603,
+							0.1608,
+							0.1242,
+							0.1898,
+							0.1611,
+							0.2015,
+							0.2624
+						],
+						[
+							0.1534,
+							0.2452,
+							0.1686,
+							0.1236,
+							0.1872,
+							0.1633,
+							0.208,
+							0.2717
+						],
+						[
+							0.169,
+							0.2159,
+							0.1749,
+							0.1223,
+							0.1817,
+							0.1668,
+							0.2163,
+							0.277
+						],
+						[
+							0.1897,
+							0.1611,
+							0.1588,
+							0.1095,
+							0.1707,
+							0.1692,
+							0.2249,
+							0.2818
+						]
+					],
+					"lower": [
+						[
+							0.1837,
+							0.1089,
+							0.1743,
+							0.2251,
+							0.3096,
+							0.1631,
+							0.2061,
+							0.1901
+						],
+						[
+							0.1308,
+							0.1077,
+							0.1719,
+							0.2759,
+							0.2944,
+							0.1437,
+							0.199,
+							0.151
+						],
+						[
+							0.1004,
+							0.1257,
+							0.2085,
+							0.3407,
+							0.2915,
+							0.1408,
+							0.1935,
+							0.1056
+						],
+						[
+							0.086,
+							0.1212,
+							0.2368,
+							0.319,
+							0.2186,
+							0.1169,
+							0.1702,
+							0.0449
+						],
+						[
+							0.1008,
+							0.123,
+							0.2636,
+							0.2504,
+							0.1116,
+							0.0685,
+							0.115,
+							-0.0282
+						],
+						[
+							0.1391,
+							0.1106,
+							0.2625,
+							0.1628,
+							0.0603,
+							0.0409,
+							0.0576,
+							-0.0872
+						],
+						[
+							0.1707,
+							0.0947,
+							0.2044,
+							0.0946,
+							0.079,
+							0.0676,
+							0.0543,
+							-0.092
+						],
+						[
+							0.1923,
+							0.1509,
+							0.1634,
+							0.0594,
+							0.1384,
+							0.1212,
+							0.0777,
+							-0.0707
+						]
+					],
+					"nose": [
+						[
+							-70,
+							159
+						],
+						[
+							-18,
+							92
+						],
+						[
+							14,
+							35
+						],
+						[
+							32,
+							-1
+						],
+						[
+							40,
+							-25
+						],
+						[
+							40,
+							-21
+						],
+						[
+							26,
+							-6
+						],
+						[
+							0,
+							0
+						]
+					]
+				},
+				"unit": "mm; shares of the chord",
+				"source": "photo match",
+				"slack": 50,
+				"where": "at each span station: the upper and lower sides' weights, each side's distance from the chord being sqrt(x)(1-x) times their eight Bernstein terms, and how far aft of and above the CAD's leading edge the nose stands; fitted together to the CAD's front view outline (within 18, but over the engine, which hides it), its side view's upper outline (within 21 outboard of the root), the flap track fairings' joints with the underside (within 23), the tip's own section (within 12) and to the wing's edges in 25 photo wings, each edge point as a line the section must touch",
+				"note": "both sides held convex to mid chord and the nose round; the underside behind the nose is far flatter than NASA SC(2)-0714's, which stood in for it before and stood up to 480 outside dvids8500954 and dvids7518878, the two photos that look along it; those two still miss by up to 90 and 165 there, in opposite wings, and disagree with each other by 60 to 80"
+			},
+			"bend": {
+				"value": {
+					"from": 28570,
+					"corner": [
+						28834,
+						35927,
+						1375
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "past slat 7 the leading edge turns aft round the tip's glazed nose to the winglet's foot (cadA330): where it leaves its straight line, and the corner (out, station, height) of the curve between: the glass's inner end and its bulge in dvids8353080 and edwards2016overhead (references/research/flaps-2026-12-25/fixed.py), its outer end at the winglet's foot in those, dvids7034085 and dvids6090317",
+				"slack": 60
+			}
+		},
+		"gear": {
+			"about": "The landing gear, millimetres in the working frame (s, y, z), the port side's, as it hangs with its legs at full stretch unless a value says otherwise; scripts and marks in references/research/gear-2026-12-25",
+			"main": {
+				"swing": {
+					"value": {
+						"axis": [
+							1,
+							-0.09,
+							0.032
+						],
+						"at": [
+							28400,
+							5351,
+							-1272
+						],
+						"angle": 81.0
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the pin the leg turns on and how far it turns (degrees), stowing inboard: fitted to the leg door's corners, down in dvids6090317 and dvids7034085 and closed on the wing's underside (axis3.py), the axis to +-0.03, its height +-86, the turn +-3.3 degrees; within that, turned toward taking the wheels, the torque links and the leg through the belly's opening, whose edges are the CAD's (thread.py): the hanging door stands some 90 aft of its photographed corners for it",
+					"slack": 90
+				},
+				"pivot": {
+					"value": {
+						"hanging": [
+							28960,
+							5342,
+							-5089
+						],
+						"rake": 0.158,
+						"pitch": 26.7
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the pin the bogie turns on, the leg's lean (mm aft for each mm down) and the bogie's angle, nose up, in degrees: dvids6090317 and dvids7034085, both sides within 30 (pins.py); y the CAD's (cadA330vtp93)",
+					"slack": 30
+				},
+				"closure": {
+					"value": {
+						"static": 490,
+						"stowed": 490,
+						"full": 600,
+						"drawn": [
+							0.1,
+							0.8
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "how far the leg is closed: parked, from the hubs and pins in dvids8429070 (parked.py). Stowed is a guess: the leg is known to be drawn up to fit its bay (Safran), and 490 is what levels the bogie, sets the tyres in the middle of the door's opening and keeps them inside the fairing; the full travel is a guess too; drawn: from which share of the turn to which it is drawn up, a guess, the one that takes the tyres through the opening clear of its after edge and the keel (thread.py)",
+					"slack": 60
+				},
+				"wheels": {
+					"value": {
+						"apart": 1981,
+						"twin": 1397,
+						"radius": 700,
+						"width": 530,
+						"loaded": 625,
+						"cap": 170
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the bogie's wheelbase, its wheels' spacing and the tyre: acA330 7-2-0 (1400x530R23); loaded: the axle's height over the ground parked, dvids8429070 and dvids8500955; cap: how far the hub cap's face stands out from its tyre's middle, 42 inside the flange (the hanging bogies' photos)",
+					"slack": 30
+				},
+				"trimmer": {
+					"value": {
+						"knee": [
+							27917,
+							-3840
+						],
+						"upper": [
+							27904,
+							-3681
+						],
+						"arm": [
+							28399,
+							-3478
+						],
+						"root": [
+							28458,
+							-3895
+						],
+						"reach": 1110
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the fore bracket's pins (station, height) and the link from it to the bogie's fore end: dvids6090317 and dvids7034085 (pins.py); reach, from the pivot to where the link's one length holds the bogie 26.7 degrees nose up hanging and 1.4 parked",
+					"slack": 40
+				},
+				"torque": {
+					"value": {
+						"upper": [
+							29050,
+							-3812
+						],
+						"apex": [
+							29480,
+							-4190
+						],
+						"lower": [
+							29185,
+							-4745
+						],
+						"half": 290,
+						"waist": 170
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the torque links' pins behind the leg (station, height): dvids6090317 and dvids7034085, and parked in dvids8429070 (pins.py, parked.py); their breadths in A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763",
+					"slack": 40
+				},
+				"stay": {
+					"value": {
+						"foot": [
+							28360,
+							5170,
+							-3205
+						],
+						"knee": [
+							27385,
+							4235,
+							-2063
+						],
+						"top": [
+							26860,
+							3730,
+							-1447
+						],
+						"fold": [
+							0.35,
+							0.9,
+							0.25
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the side stay: foot from dvids6090317 and dvids7034085 (pins.py) and dvids8500955; its knee and top along their lines of sight in A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763, whose camera is solved from 11 points (w2cam.py), straight on from the foot, the knee also in dvids6090317. The way it folds is a guess: toward the lock, inside the wing and clear of the stowed leg",
+					"slack": 120
+				},
+				"lock": {
+					"value": {
+						"hinge": [
+							27500,
+							4741,
+							-1841
+						],
+						"top": [
+							27810,
+							5168,
+							-1466
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the lock links: their hinge along its line of sight in A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763, just behind the opening's fore edge; the leg hides their top, a guess straight on from there, as far as it has to go to clear the wing's underside shut. They fold on the way they stand bent",
+					"slack": 200
+				},
+				"actuator": {
+					"value": {
+						"foot": [
+							28420,
+							5165,
+							-2560
+						],
+						"top": [
+							28420,
+							4900,
+							-975
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the retraction actuator, on the leg's inner side: its form and which way up in A39_002's 20140715raaf8526970_0050 (no camera); both ends are guesses that let it draw in from 1,538 to 880 as the leg stows",
+					"slack": 200
+				},
+				"bay": {
+					"value": {
+						"fore": 455,
+						"aft": 60,
+						"out": 90,
+						"roof": 45,
+						"roof_belly": -640,
+						"keel": 1050,
+						"ends": [
+							26300,
+							30580
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the room round the opening: how far the bay runs on inside the skin ahead of the opening, to the wing's rear spar, and behind and outboard of it, and under the wing's upper skin; the belly bay's roof, its wall by the keel and its ends. The front wall in A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763; the belly bay is a guess, the least that clears the stowed wheels",
+					"slack": 150
+				}
+			},
+			"nose": {
+				"swing": {
+					"value": {
+						"at": [
+							6572,
+							-2150
+						],
+						"angle": 104.6
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the pin the leg turns on (station, height) and how far, forward, in degrees: a guess, the room in the bay (nose.py): the stowed hub at 4,307, -1,690 clears its fore wall, its doors and its roof",
+					"slack": 150
+				},
+				"line": {
+					"value": 6572,
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the leg's own line, upright: cadA330vtp93 and dvids8500955",
+					"slack": 15
+				},
+				"hub": {
+					"value": {
+						"hanging": [
+							6668,
+							-4505
+						],
+						"static": -4348,
+						"half": 571
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the axle (station, height), hanging in dvids6090317 and dvids7034085, parked in the CAD",
+					"slack": 30
+				},
+				"wheels": {
+					"value": {
+						"twin": 710,
+						"radius": 525,
+						"width": 395,
+						"loaded": 480,
+						"cap": 170
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "acA330 2-2-0 and 7-2-0 (1050x395R16); loaded: the axle over the ground, dvids8500955; cap: how far the hub cap's face stands out from its tyre's middle, level with the flange: dvids8500955 head on, the wheels steered 0.17, reads 172, and dvids2059948 centres it on the flange",
+					"slack": 30
+				},
+				"closure": {
+					"value": {
+						"static": 157,
+						"full": 420
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "parked, the CAD's axle against the hanging one; the full travel is a guess",
+					"slack": 60
+				},
+				"torque": {
+					"value": {
+						"upper": [
+							6722,
+							-3425
+						],
+						"apex": [
+							6900,
+							-3695
+						],
+						"lower": [
+							6760,
+							-4330
+						],
+						"half": 150
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the torque links' pins behind the leg (station, height): dvids6090317 (pins.py); the lower one at the fork, a guess of 60",
+					"slack": 60
+				},
+				"stay": {
+					"value": {
+						"foot": [
+							6440,
+							-3113
+						],
+						"knee": [
+							5954,
+							-2727
+						],
+						"top": [
+							5159,
+							-2087
+						],
+						"half": 146,
+						"spread": 560
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the drag stay ahead of the leg: foot and knee in dvids8500955 (stay.py); its top is taken straight on by 1,000, a guess. half: how far out each prong of its fork stands through the doors' notch (20110530raaf8540677_0004); spread: at its top, hidden in the bay, a guess that passes the leg between them stowed",
+					"slack": 120
+				},
+				"bay": {
+					"value": {
+						"roof": [
+							[
+								3420,
+								-2060
+							],
+							[
+								3640,
+								-1500
+							],
+							[
+								3850,
+								-1160
+							],
+							[
+								4200,
+								-980
+							],
+							[
+								4660,
+								-560
+							],
+							[
+								7190,
+								-1570
+							]
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the bay's roof (station, height): acA330 2-3-0's door drawing, p. 138; ahead of 4660 raised to clear the stowed tyres",
+					"slack": 80
+				},
+				"steering": {
+					"value": {
+						"trunnion": [
+							6340,
+							250,
+							-3455
+						],
+						"pin": [
+							6454,
+							220
+						],
+						"barrel": 400,
+						"range": 78
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the two steering jacks, each swinging on a trunnion the leg holds, its rod on the steered collar (station, out, height; the pin at the trunnion's height; barrel: ahead of the trunnion; range: degrees either way). dvids8500955 head on, the wheels steered 0.17, shows the barrels' ends 275 and 483 out and the trunnions 250 out: only a pin 250 from the leg's line, 62 degrees round from ahead, gives both; dvids2059948 from the side reads the trunnion 232 ahead of the leg, the pin 79 (straight or nearly), the barrel's end 400 ahead of the trunnion",
+					"slack": 40
+				}
+			},
+			"doors": {
+				"main": {
+					"value": {
+						"hinge": 1200,
+						"swing": 81,
+						"thick": 70,
+						"fore": [
+							[
+								26345,
+								-3258
+							],
+							[
+								26360,
+								-3160
+							],
+							[
+								26560,
+								-2990
+							],
+							[
+								26860,
+								-2760
+							],
+							[
+								27020,
+								-2600
+							],
+							[
+								27030,
+								-2139
+							]
+						],
+						"aft": [
+							[
+								28870,
+								-2050
+							],
+							[
+								28860,
+								-2480
+							],
+							[
+								29000,
+								-2540
+							],
+							[
+								29300,
+								-2590
+							],
+							[
+								29650,
+								-2700
+							],
+							[
+								30060,
+								-2910
+							],
+							[
+								30312,
+								-3120
+							],
+							[
+								30335,
+								-3200
+							]
+						]
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the belly door: the hinge's distance from the middle and the shut door's fore and aft edges (station, height), up to the wing. Its side view is the CAD's (cadA330vtp93); hinge and ends cast from dvids7778416 (bellycast.py), the swing (degrees) from acA330 2-3-0's door drawing, p. 136. The CAD's aft line ends at (28565, -2380), 500 short of the wing, where the leg has to pass: carried up to the leg door's corner there, a guess, and its lower part moved up to 60 aft for the tyres",
+					"slack": 60
+				},
+				"leg": {
+					"value": [
+						[
+							27725,
+							3179
+						],
+						[
+							27770,
+							3380
+						],
+						[
+							27790,
+							3568
+						],
+						[
+							27700,
+							3640
+						],
+						[
+							27380,
+							3720
+						],
+						[
+							27120,
+							3790
+						],
+						[
+							27045,
+							3850
+						],
+						[
+							27020,
+							4022
+						],
+						[
+							27040,
+							4200
+						],
+						[
+							27125,
+							4660
+						],
+						[
+							27185,
+							4950
+						],
+						[
+							27250,
+							5180
+						],
+						[
+							28860,
+							4870
+						],
+						[
+							28830,
+							4200
+						],
+						[
+							28853,
+							3348
+						]
+					],
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the panel carried by the leg, shut, as (station, distance out) on the wing's underside: its corners in dvids6090317 and dvids7034085, folded up about the leg's own swing: every corner lands within 9 of the wing's underside (stowdoor.py), its fore edge along the same two photos (closed.py, zoom.py). The closed door in dvids7778416 gives its shape but not its place: that camera is 700 off at the first flap track (bellycheck.py)",
+					"slack": 60
+				},
+				"upper": {
+					"value": {
+						"outline": [
+							[
+								27250,
+								5180
+							],
+							[
+								27400,
+								5440
+							],
+							[
+								27520,
+								5600
+							],
+							[
+								27700,
+								5672
+							],
+							[
+								27860,
+								5660
+							],
+							[
+								28150,
+								5575
+							],
+							[
+								28300,
+								5470
+							],
+							[
+								28400,
+								5350
+							],
+							[
+								28480,
+								5400
+							],
+							[
+								28580,
+								5480
+							],
+							[
+								28680,
+								5480
+							],
+							[
+								28760,
+								5380
+							],
+							[
+								28880,
+								5240
+							],
+							[
+								28860,
+								4870
+							]
+						],
+						"hinge": [
+							[
+								28000,
+								5590,
+								-1405
+							],
+							[
+								1,
+								-0.071,
+								0.076
+							]
+						],
+						"swing": 90
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the panel hinged on the wing outboard of the leg: its split from the leg's in both open photos (1,638 long hanging, 1,646 shut), the rest its outline in dvids7778416 moved with it; the hinge and turn (degrees) are what carry the split from shut to hanging, within 150 along it (upper.py)",
+					"slack": 150
+				},
+				"nose": {
+					"value": {
+						"half": 680,
+						"fore": [
+							3420,
+							6085
+						],
+						"aft": [
+							6085,
+							6750
+						],
+						"rear": [
+							6750,
+							7190
+						],
+						"open": 88,
+						"lean": 64,
+						"panel": [
+							[
+								7190,
+								-2712
+							],
+							[
+								6990,
+								-2780
+							],
+							[
+								7106,
+								-3203
+							]
+						],
+						"thick": 34,
+						"notch": [
+							5540,
+							225
+						],
+						"flap": 100,
+						"corner": 165
+					},
+					"unit": "mm",
+					"source": "photo match",
+					"where": "the nose bay's doors: their stations and half width from acA330 2-3-0 p. 138 and cadA330vtp93; the aft pair hang leaning in (degrees) as dvids6090317 and dvids8500955 show them; the rear panel's shut aft end and its two ends hanging (dvids6090317). How far the fore pair open (degrees) is a guess, as is which end of the rear panel is its foot. The drag stay comes down through a notch in the fore pair's after edge (20110530raaf8540677_0004, n955: 450 wide against the opening's 1360, its front end where the stay meets the skin); what shuts it with the gear up shows in no photo: a flap either side hinged at the notch's side and turned up beside the stay is a guess. The aft pair's corner by the hinge and the rear panel is rounded, its radius against the door's own length (dvids8429072 to port, dvids8353317 to starboard)",
+					"slack": 80
+				}
+			},
+			"motion": {
+				"stroke": {
+					"value": {
+						"seconds": 14,
+						"legs": [
+							0.2,
+							0.8
+						]
+					},
+					"unit": "s and shares of it",
+					"source": "photo match",
+					"where": "how long the gear takes each way, a guess: no source gives it, only that the crew is warned of legs not locked 30 s after the lever moves; the big doors open, the legs run, the doors shut again behind them (Lufthansa's A330 ATA 32 course), the shares a guess",
+					"slack": 4
+				}
+			}
+		},
+		"surfaces": {
+			"slats": {
+				"value": {
+					"lip": 0.089,
+					"root": [
+						3473,
+						3725,
+						3950
+					],
+					"gap": [
+						[
+							8930,
+							0.43
+						],
+						[
+							9530,
+							0.24
+						]
+					],
+					"tip": [
+						28570,
+						0.43
+					],
+					"edge": 4,
+					"room": 8,
+					"inner": {
+						"at": 6000,
+						"axis": [
+							0.61,
+							1,
+							0.094
+						],
+						"forward": 410,
+						"down": 541,
+						"turn": 23.0,
+						"taper": 0
+					},
+					"outer": {
+						"at": 15000,
+						"axis": [
+							0.622,
+							1,
+							0.088
+						],
+						"forward": 253,
+						"down": 406,
+						"turn": 23.1,
+						"taper": -0.18
+					}
+				},
+				"unit": "mm, degrees",
+				"source": "photo match",
+				"where": "slat 1 (inner) and 2 to 7 (outer), from parked to fully out: how far the nose at span `at` goes forward, square to its own line, and down, and how far it turns nose down, its axis along (aft, out, up); the outer ones' travel grows inboard and shrinks outboard of 18,000 by `taper` for each 10,000. Fitted to their slanted ends in dvids7034085 (A39-003, starboard) and dvids6090317 (A39-005, port), both landing with everything down, the wing bent to 0.7 g, each photo's own miss at the pods and the winglet's foot taken out, to 1.4 px (inner) and 3 px (outer), and to the heights of acA330 2-3-0 p. 88 within 150 (references/research/flaps-2026-12-25/slatfit6.py). Their turn, 23 degrees, is a guess those fits held near: forward and turn trade off, 19 to 27 fitting nearly as well. lip: how far aft the closed lower edge lies, a share of the chord, and root: slat 1's inner end at its upper aft edge, nose and lower edge, dvids8500955 (lip.py); gap and tip: where slat 1 ends, slat 2 begins and slat 7 ends at the nose, and how much further in each end stands for each 1 behind it: dvids8353080 and edwards2016overhead, both wings, slats in, each photo's bias across the wing measured at the flap tracks and winglets and taken out (references/research/flaps-2026-12-25/fixed.py), which agree within 60; edge and room, the slat's thickness at its edges and how far it stands off the wing's own nose, guesses",
+				"slack": 60
+			},
+			"flaps": {
+				"value": {
+					"inner": {
+						"ends": [
+							3339,
+							9125
+						],
+						"at": 6000,
+						"aft": 298,
+						"drop": 829,
+						"slope": 0.0935,
+						"rise": [
+							3400,
+							8300
+						],
+						"chord": 1538,
+						"taper": 0
+					},
+					"outer": {
+						"ends": [
+							9235,
+							null
+						],
+						"at": 14000,
+						"aft": 305,
+						"drop": 799,
+						"slope": 0.3681,
+						"rise": [
+							9500,
+							19400
+						],
+						"chord": 1521,
+						"taper": -0.05
+					},
+					"turn": 32,
+					"thick": 0.18,
+					"share": [
+						[
+							0,
+							0
+						],
+						[
+							8,
+							0.45
+						],
+						[
+							14,
+							0.7
+						],
+						[
+							22,
+							0.9
+						],
+						[
+							32,
+							1
+						]
+					],
+					"wall": 28975
+				},
+				"unit": "mm, degrees",
+				"source": "photo match",
+				"where": "from up to fully down: how far the trailing edge at span `at` goes aft and drops, the turn's axis along (slope aft for each 1 out, rising with the edge between the spans `rise`), and the chord from the hidden nose to the edge, less `taper` for each 1 further out. Fitted to the edges, corners and upper surfaces in dvids7034085 (A39-003, starboard) and dvids6090317 (A39-005, port), both landing with everything down, the wing bent to 0.7 g: 1.0 px inner, 0.9 px outer, the inner's best at 32 degrees, the outer's turn free between 24 and 36 (references/research/flaps-2026-12-25/rigid.py). acA330 2-3-0 p. 91 has the edges drop 894, 902, 916 and 620. ends: the inner end by the fuselage's side, the slot between the two at the kink; the outer's end is cadA330's flap_end. thick: the nose's depth, a share of the chord, share: how much of the way it has slid at each angle, and wall: how far forward the inner flap's nose may reach, short of the gear bay, are guesses",
+				"slack": 40
+			},
+			"spoilers": {
+				"value": {
+					"spans": [
+						[
+							5440,
+							7930
+						],
+						[
+							9250,
+							19400
+						]
+					],
+					"turn": [
+						35,
+						60
+					],
+					"thick": [
+						8,
+						38
+					]
+				},
+				"unit": "mm, degrees",
+				"source": "photo match",
+				"where": "spoiler 1, and 2 to 6 as one. spans and hinge line: dvids8353080, edwards2016overhead (both wings) and defence-20231002raaf8667582_0007 laid flat on the wing, bent as it flies (strip.py, strip1.py). turn, 2 to 6, between two sources: defence-20260720raaf8700656_1396, everything open on the landing roll, gives 64 within 4 by their upper edge and outer corner over the wing beside them (turnfit.py, sp5.py), though the outer end's own slope reads 43, unexplained (endedge.py); Airbus's heights for the edges, acA330 2-3-0 p. 85, on that page's own ground and less the 117 mm by which all its flaps and tracks stand lower than ours, give 51 to 60 (air2.py). At 60 the edge is within 50 mm of the photo's and 90 of Airbus's. Spoiler 1 is behind the rest in the photo; the same heights give it 32 at its inner end and 39 at its outer. Scripts in references/research/spoilers-2026-12-26. thick: at the trailing edge and the hinge, a guess",
+				"slack": 60
+			},
+			"lines": {
+				"value": {
+					"spoiler_front": [
+						[
+							3340,
+							0
+						],
+						[
+							5000,
+							0
+						],
+						[
+							5250,
+							158
+						],
+						[
+							5440,
+							155
+						],
+						[
+							6000,
+							133
+						],
+						[
+							7000,
+							95
+						],
+						[
+							7930,
+							78
+						],
+						[
+							9250,
+							-18
+						],
+						[
+							19400,
+							-50
+						]
+					],
+					"flap_inner": [
+						[
+							3340,
+							225
+						],
+						[
+							5000,
+							225
+						],
+						[
+							5400,
+							205
+						],
+						[
+							6000,
+							170
+						],
+						[
+							6500,
+							145
+						],
+						[
+							7000,
+							115
+						],
+						[
+							7930,
+							92
+						],
+						[
+							8010,
+							8
+						],
+						[
+							8500,
+							12
+						],
+						[
+							8900,
+							40
+						],
+						[
+							9340,
+							45
+						]
+					]
+				},
+				"unit": "mm",
+				"source": "photo match",
+				"where": "[out, how much further aft]: what the spoilers' hinge line and the inner flap's edge of the upper skin lie from the lines of Airbus's CAD, which draws both simply: dark lines read in dvids8353080, edwards2016overhead (both wings) and defence-20231002raaf8667582_0007 laid flat on the wing, bent as it flies (strip.py, strip1.py in references/research/spoilers-2026-12-26). The outer flap's edge agrees with the CAD within 40",
+				"slack": 40
+			},
+			"ailerons": {
+				"value": {
+					"split": 23850,
+					"outer": [
+						[
+							37310,
+							27816
+						],
+						[
+							37945,
+							27845
+						]
+					],
+					"turn": 25,
+					"droop": 12,
+					"hinge": 0.15,
+					"gap": [
+						8,
+						30
+					],
+					"clear": {
+						"inner": [
+							48,
+							10
+						],
+						"outer": [
+							14,
+							48
+						]
+					}
+				},
+				"unit": "mm, degrees",
+				"source": "derived",
+				"where": "how far they turn each way, from their trailing edges' heights up and down, acA330 2-3-0 p. 81 and 83: 24 at the inner end; the outer ends' heights give 27 to 32 for half the travel (references/research/flaps-2026-12-25/angles.py). droop: with the flaps down, 11 to 12 degrees at the inner one, 11 to 16 at the outer, dvids7034085 (A39-003, starboard) and dvids6090317 (A39-005, port), both landing with everything down, the wing bent to 0.7 g (droop.py). The small wedge between the flap and the first aileron droops with it. hinge: how far up from the lower skin they turn, a share of their depth there, a guess: the fairings over their actuators, split by 24 at the hinge line, leave room for no higher. gap: the upper and lower joints. clear: how far their ends stand off the flap and the wing's tip, at their front edge and the trailing one: what a turn of 25 degrees about their swept hinge takes, a guess",
+				"slack": 30
+			},
+			"tracks": {
+				"value": {
+					"1": {
+						"hinge": [
+							28536,
+							-975
+						],
+						"turn": 18.6
+					},
+					"2": {
+						"hinge": [
+							29160,
+							-570
+						],
+						"turn": 17.6
+					},
+					"3": {
+						"hinge": [
+							30430,
+							-140
+						],
+						"turn": 16.7
+					},
+					"4": {
+						"hinge": [
+							31424,
+							176
+						],
+						"turn": 16.8
+					}
+				},
+				"unit": "mm, degrees",
+				"source": "photo match",
+				"where": "the flap track fairings' aft parts, which tilt down with the flaps: the joint painted round each, the place it turns about there and how far, from its end's drop, 1,133, 1,156, 1,059 and 1,042: dvids7034085 (A39-003, starboard) and dvids6090317 (A39-005, port), both landing with everything down, the wing bent to 0.7 g (references/research/flaps-2026-12-25/joints.py, tracks4.py). 1 and 2 turn about a point 62 above the wing's underside, which is taken for 3 and 4 too; 4's joint is hidden by the pod and set at the others' mean share of its length, a guess",
+				"slack": 60
+			},
+			"motion": {
+				"value": {
+					"slat": 12,
+					"flap": 12,
+					"spoiler.left": 2,
+					"spoiler.right": 2,
+					"aileron.left": 1.5,
+					"aileron.right": 1.5,
+					"elevator": 2,
+					"rudder": 2.5,
+					"trim": 15,
+					"reverser.left": 2,
+					"reverser.right": 2
+				},
+				"unit": "s",
+				"source": "derived",
+				"where": "a guess: how long each takes from one end of its travel to the other, for the model viewer alone. No source found gives an A330's rates",
+				"slack": 0
+			}
+		},
+		"tail": {
+			"trim": {
+				"value": {
+					"pivot": [
+						54500,
+						1450
+					],
+					"travel": [
+						-0.2,
+						0.035
+					]
+				},
+				"unit": "mm, radians",
+				"source": "derived",
+				"where": "how far the tailplane tilts, its leading edge up positive, from where the CAD draws it, about the CAD's 54.5 m station. The scale painted ahead of its opening (dvids8474270, dvids8429070) runs from 169 over its 0 mark to 775 under it, 0.043 and 0.196 radians at the plate's nose, and the plate then runs under the opening's edge by 100 at the top and 110 at the bottom: the travel is read off these. No source found gives it. The five photos of the opening stand between -0.041 and -0.086 (research/tail-2026-12-25)",
+				"slack": 0.02
+			},
+			"opening": {
+				"value": [
+					[
+						50611,
+						1470
+					],
+					[
+						50629,
+						1237
+					],
+					[
+						50690,
+						1011
+					],
+					[
+						50831,
+						824
+					],
+					[
+						51034,
+						702
+					],
+					[
+						51234,
+						616
+					],
+					[
+						51417,
+						547
+					],
+					[
+						51601,
+						510
+					],
+					[
+						51779,
+						499
+					],
+					[
+						51950,
+						507
+					],
+					[
+						52115,
+						537
+					],
+					[
+						52355,
+						602
+					],
+					[
+						52610,
+						684
+					],
+					[
+						52879,
+						820
+					],
+					[
+						53138,
+						916
+					],
+					[
+						53270,
+						1010
+					],
+					[
+						53310,
+						1120
+					],
+					[
+						53310,
+						1900
+					],
+					[
+						53270,
+						2020
+					],
+					[
+						53071,
+						2117
+					],
+					[
+						52833,
+						2211
+					],
+					[
+						52553,
+						2331
+					],
+					[
+						52289,
+						2400
+					],
+					[
+						52035,
+						2438
+					],
+					[
+						51865,
+						2445
+					],
+					[
+						51692,
+						2433
+					],
+					[
+						51515,
+						2403
+					],
+					[
+						51335,
+						2348
+					],
+					[
+						51153,
+						2267
+					],
+					[
+						50963,
+						2161
+					],
+					[
+						50773,
+						2019
+					],
+					[
+						50698,
+						1926
+					],
+					[
+						50650,
+						1818
+					],
+					[
+						50625,
+						1704
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the shallow recess in the body's side round the tailplane's root, station and height: its edge cast onto the skin in dvids8474270, dvids7034085, dvids6090317, dvids8429070 and dvids7378968, 26 rms apart (tail12.py). It dies out aft, where the plate runs out over the skin",
+				"slack": 60
+			},
+			"plate": {
+				"value": [
+					[
+						50662,
+						1690
+					],
+					[
+						50687,
+						1575
+					],
+					[
+						50755,
+						1470
+					],
+					[
+						50844,
+						1380
+					],
+					[
+						51017,
+						1232
+					],
+					[
+						51173,
+						1111
+					],
+					[
+						51327,
+						1017
+					],
+					[
+						51480,
+						947
+					],
+					[
+						51633,
+						903
+					],
+					[
+						51783,
+						882
+					],
+					[
+						51929,
+						879
+					],
+					[
+						52069,
+						896
+					],
+					[
+						52275,
+						934
+					],
+					[
+						52495,
+						984
+					],
+					[
+						52762,
+						1051
+					],
+					[
+						53000,
+						1113
+					],
+					[
+						53190,
+						1160
+					],
+					[
+						53360,
+						1220
+					],
+					[
+						53490,
+						1300
+					],
+					[
+						53560,
+						1415
+					],
+					[
+						53598,
+						1553
+					],
+					[
+						53610,
+						1690
+					],
+					[
+						53585,
+						1828
+					],
+					[
+						53520,
+						1950
+					],
+					[
+						53380,
+						2045
+					],
+					[
+						53175,
+						2117
+					],
+					[
+						52891,
+						2205
+					],
+					[
+						52600,
+						2290
+					],
+					[
+						52383,
+						2354
+					],
+					[
+						52191,
+						2404
+					],
+					[
+						52000,
+						2440
+					],
+					[
+						51866,
+						2449
+					],
+					[
+						51725,
+						2446
+					],
+					[
+						51576,
+						2425
+					],
+					[
+						51426,
+						2374
+					],
+					[
+						51274,
+						2299
+					],
+					[
+						51122,
+						2197
+					],
+					[
+						50956,
+						2070
+					],
+					[
+						50861,
+						1995
+					],
+					[
+						50764,
+						1908
+					],
+					[
+						50689,
+						1805
+					]
+				],
+				"unit": "mm",
+				"source": "photo match",
+				"where": "the plate that turns with the tailplane over the opening, its beaded edge in the same five photos turned back to the CAD's trim, 26 rms apart; its end aft of 53,570 is a guess. It lies within 30 of the skin's own surface: sunk 100 deeper the photos part company. The skin's curve changes under it as it turns, so it is a sheet that bends to lie on it",
+				"slack": 60
+			},
+			"recess": {
+				"value": {
+					"depth": 40,
+					"fade": [
+						52300,
+						53250
+					],
+					"plate": [
+						12,
+						-8
+					],
+					"bead": [
+						22,
+						9
+					]
+				},
+				"unit": "mm",
+				"source": "derived",
+				"where": "a guess: how deep the recess is, the stations it dies out between, how far under the skin the plate lies in it and (less than none) over the skin behind it, and its bead's width, 18 to 20 in dvids8474270, and height. No photo gives a depth beyond the plate's within 30 of the skin",
+				"slack": 30
+			},
+			"elevator": {
+				"value": {
+					"turn": [
+						-0.524,
+						0.349
+					],
+					"gap": 16,
+					"end": [
+						12,
+						76
+					],
+					"inner": 30
+				},
+				"unit": "mm, radians",
+				"source": "photo match",
+				"where": "turn: the trailing edge down positive. Down, where A39-001's hangs parked, taken as its stop: 0.34 by its outer corner against the fixed tip beside it, 0.36 (0.33 to 0.42) by its trailing edge, dvids8429070, the tailplane at the trim its opening shows (research/tail-2026-12-25/tailfit.py, droop.py). Up is a guess, 30 degrees: the two landing photos show 0.13 to 0.23. No source found gives an A330's elevator travel. gap: across the hinge line; end: across its outer end, at the hinge and at the trailing edge, what the turn about a swept hinge asks; inner: how far its root and the tailplane's stand off the body",
+				"slack": 0.09
+			},
+			"rudder": {
+				"value": {
+					"turn": 0.524,
+					"gap": 16,
+					"foot": [
+						22,
+						1
+					]
+				},
+				"unit": "mm, radians",
+				"source": "derived",
+				"where": "a guess: 30 degrees each way, the trailing edge to port positive. No source found gives an A330's rudder travel. Its hinge line is markings.json's (fin), its foot the fairing's top line on the fin (fillet), 22 over it, the fixed fin 1 over it, so that what lies between closes over the fairing's own edge: the dark gap there is 20 to 30 in dvids6090317 and dvids7034085 (tail15.py)",
+				"slack": 0.09
+			}
+		},
+		"tailplane": {
+			"section": {
+				"value": {
+					"lift": 85,
+					"bow": 0.028,
+					"thick": 0.94
+				},
+				"unit": "mm, share of the chord, share of the CAD's thickness",
+				"source": "photo match",
+				"where": "the tailplane's section bows downward: its leading and trailing edges stand this far over the middle of the band the CAD's front view gives, its middle sinks by this share of the chord. Read twice apart: the band's top and bottom traced every 400 mm on both sides in dvids8500955, head-on (7 rms, camber fit: lift 80 to 90, bow 0.026 to 0.032, thickness 0.92 to 0.96), and the edges' heights in 16 photos solved together, each allowed its own trim and small error (lift 96 +-21 leading, 71 +-29 trailing; ground and flight photos alone agree). A symmetrical section leaves the tips 80 to 150 low (research/tail-2026-12-25/bandtrace.py, camberfit.py, tailfit2.py)",
+				"slack": 25
+			}
+		},
+		"breaks": {
+			"value": {
+				"wing": {
+					"at": 17000,
+					"tooth": [
+						140,
+						330
+					],
+					"deep": 150
+				},
+				"tailplane": {
+					"at": 2180,
+					"tooth": [
+						90,
+						210
+					],
+					"deep": 80
+				},
+				"fin": {
+					"at": 3720,
+					"tooth": [
+						110,
+						260
+					],
+					"deep": 110
+				},
+				"pylon": {
+					"at": [
+						24440,
+						260
+					],
+					"tooth": [
+						90,
+						200
+					],
+					"deep": 60
+				},
+				"boom": {
+					"at": -9300,
+					"tooth": [
+						50,
+						110
+					],
+					"deep": 70
+				}
+			},
+			"unit": "mm",
+			"source": "the user's choice of what comes away (2026-12-26)",
+			"where": "a guess: where each part breaks and how raggedly. The wing's across the span, as the user was told; the tailplane's outside the plate at its root; the fin's over the fairing at its root; the pylon's from the first station it is left at, so far under the wing; the boom's along its own axis, ahead of the strakes, a tooth every so far along the break",
+			"slack": 0
+		}
+	}
+}

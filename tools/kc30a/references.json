@@ -1,0 +1,3501 @@
+{
+	"about": "Every source the KC-30A build draws on (claude/plans/air-kc30a.md). use: trace = published by the manufacturer, a government, a military or a standards body, and used completely (the user, 2026-12-21); facts = its facts may be cited, its figures are never traced into the repository; measure = copyrighted, numbers read through a solved camera or against a known size, the image kept out of the repository; look = looked at only. Fetched and checked by ../fa18c/fetch.py --catalogue.",
+	"references": [
+		{
+			"id": "acA330",
+			"title": "A330 Aircraft Characteristics - Airport and Maintenance Planning",
+			"authors": "Airbus S.A.S.",
+			"date": "2026-12-01",
+			"url": "https://mediaassets.airbus.com/pm_38_947_947445-4pkcw1ooov.pdf?fileName=ac-a330-dec-2026.pdf",
+			"page": "https://aircraft.airbus.com/en/customer-care/fleet-wide-care/airport-operations-and-aircraft-characteristics/aircraft-characteristics",
+			"licence": "Copyright Airbus S.A.S. Published by Airbus for airport planning; no licence to reproduce.",
+			"use": "trace",
+			"file": "documents/airbus-ac-a330-2026-12.pdf",
+			"note": "654 pages, revised 1 December 2026. A330-200 dimensions (2-2-0), ground clearances by weight (2-3-0), doors (2-7-0), landing gear (2-9-0), antennas (2-11-0), CF6-80E1 nacelle (2-12-0). It draws the airliner: the KC-30A's pods, boom and antennas are not in it.",
+			"sha256": "69c7960ccd6d59e03e9fe447bf9f4565b980afb31033ca3a4fc03dbf8c89561b",
+			"bytes": 21415221
+		},
+		{
+			"id": "cadA330vtp88",
+			"title": "Airbus A330-200 AutoCAD three-view, VTP88 fin",
+			"authors": "Airbus S.A.S.",
+			"date": "2012-05-09",
+			"url": "https://www.aircraft.airbus.com/sites/default/files/2023-02/Airbus_A330_200_VTP88-May-2012.zip",
+			"page": "https://aircraft.airbus.com/en/customer-care/fleet-wide-care/airport-operations-and-aircraft-characteristics/autocad-3-view-aircraft-drawings",
+			"licence": "Copyright Airbus S.A.S. Published by Airbus for airport planning; no licence to reproduce.",
+			"use": "trace",
+			"file": "documents/airbus-a330-200-vtp88.zip",
+			"note": "DWG, AutoCAD 2000. 1:1 in millimetres, titled A330-200 VTP88 - GE CF6-80E1, Drawing for information only. The user ruled that it may be used completely, outlines included (2026-12-21, air-kc30a.md #9); the file stays out of git. Which of the two fins the KC-30A carries is for the photos to settle.",
+			"sha256": "514f4193f0beffe661a128ee77f9ec1c70fa4213cc7c61a537a6c5aebb226b47",
+			"bytes": 846616
+		},
+		{
+			"id": "cadA330vtp93",
+			"title": "Airbus A330-200 AutoCAD three-view, VTP93 fin",
+			"authors": "Airbus S.A.S.",
+			"date": "2012-05-09",
+			"url": "https://www.aircraft.airbus.com/sites/default/files/2023-02/Airbus_A330_200_VTP93-May-2012.zip",
+			"page": "https://aircraft.airbus.com/en/customer-care/fleet-wide-care/airport-operations-and-aircraft-characteristics/autocad-3-view-aircraft-drawings",
+			"licence": "Copyright Airbus S.A.S. Published by Airbus for airport planning; no licence to reproduce.",
+			"use": "trace",
+			"file": "documents/airbus-a330-200-vtp93.zip",
+			"note": "DWG, AutoCAD 2000, as cadA330vtp88 with the other fin.",
+			"sha256": "480fa0632492aea4c99bf129564511976053aa633381e2f5fad397a45b33c93b",
+			"bytes": 852065
+		},
+		{
+			"id": "atp33346",
+			"number": "ATP-3.3.4.6 Edition A Version 1 (STANAG 3447)",
+			"title": "Air-to-Air (Aerial) Refueling Equipment: Probe-Drogue Interface Characteristics",
+			"authors": "NATO Standardization Office",
+			"date": "2016-06-28",
+			"url": "https://afwerxchallenge.com/media/download/0a81b5046c8fbbde4ed119e7cb271ed1",
+			"licence": "Copyright NATO/OTAN; to be handled in accordance with C-M(2002)60; posted publicly by the US Air Force's AFWERX.",
+			"use": "facts",
+			"file": "documents/atp-3.3.4.6.pdf",
+			"note": "Reception coupling (Annex A), probe nozzle (Annex B) and the envelope every drogue must fit (Annex C). It fixes the coupling exactly and only bounds the drogue: this one's own size is for the photos.",
+			"sha256": "50aeed2c388a9e330b82fe48a5dc157aabcb9707eec823df7af194c78708356d",
+			"bytes": 876276
+		},
+		{
+			"id": "atp33345",
+			"number": "ATP-3.3.4.5 Edition B Version 1 (STANAG 7191)",
+			"title": "Air-to-Air (Aerial) Refuelling Equipment: Boom-Receptacle System and Interface Requirements",
+			"authors": "NATO Standardization Office",
+			"date": "2022-06",
+			"url": "https://afwerxchallenge.com/media/download/303d097876348381d7db57cd07166d01",
+			"licence": "Copyright NATO/OTAN; to be handled in accordance with C-M(2002)60; posted publicly by the US Air Force's AFWERX.",
+			"use": "facts",
+			"file": "documents/atp-3.3.4.5.pdf",
+			"note": "The boom's nozzle, the receptacle it enters, and what each must do and withstand. For the boom's contact in the refuelling feature.",
+			"sha256": "3571ab11e065c63f8e15f7fdbdf8ac94927754d0039211993bc83038fc341a00",
+			"bytes": 1542233
+		},
+		{
+			"id": "atp3342",
+			"number": "ATP-3.3.4.2 (ATP-56) Edition C Version 1 (STANAG 3971)",
+			"title": "Air-to-Air Refuelling",
+			"authors": "NATO Standardization Agency",
+			"date": "2013-11",
+			"url": "https://bloximages.chicago2.vip.townnews.com/militarynews.com/content/tncms/assets/v3/editorial/5/ca/5ca69442-c74c-11e8-97a8-fff1004e63f5/5bb528e613e83.pdf.pdf",
+			"licence": "Copyright NATO/OTAN; to be handled in accordance with C-M(2002)60; posted publicly by militarynews.com.",
+			"use": "facts",
+			"file": "documents/atp-3.3.4.2.pdf",
+			"note": "The procedures tanker and receiver fly: positions, calls, signal lights, hose travel, flow rates, the anchor pattern and breakaway. NATO's copyright: facts only, never committed.",
+			"sha256": "5d6fa7077fe0fc40b8c4ca2465204db1c097fc65483c7da60119f116eaf8c5d1",
+			"bytes": 7962820
+		},
+		{
+			"id": "uktcdsA330",
+			"number": "UK.TC.A.00044 Issue 2",
+			"title": "Type Certificate Data Sheet: Airbus A330",
+			"authors": "UK Civil Aviation Authority",
+			"date": "2025-12-18",
+			"url": "https://www.caa.co.uk/Documents/Download/3934/ca692457-336e-4190-840e-cd26cf498935/3855",
+			"licence": "OFFICIAL - Public. This information has been cleared for unrestricted distribution.",
+			"use": "trace",
+			"file": "documents/uk-tcds-a330.pdf",
+			"note": "Section 2, A330-200 series: dimensions, the A330-203's CF6-80E1A3 engines, the datum and the mean chord.",
+			"sha256": "ff1a575d9085baa4c3dd1ed2554db4ade1ae10f7ff012c3ca47894dd1ba406ed",
+			"bytes": 707571
+		},
+		{
+			"id": "icas0819",
+			"number": "ICAS 2024 0819",
+			"title": "Assisted and Automated Aerial Refuelling - Overview of the Conducted Research at the German Aerospace Center (DLR)",
+			"authors": "T. Jann, N. Fezans, A. Koloschin, S. O. Schmidt et al.",
+			"date": "2024",
+			"url": "https://elib.dlr.de/209260/1/ICAS2024_0819_paper.pdf",
+			"licence": "Copyright the authors and DLR",
+			"use": "facts",
+			"file": "documents/icas2024-0819.pdf",
+			"note": "For the refuelling feature: the hose as lumped masses, the drogue, bow wave, tanker wake, and contact models.",
+			"sha256": "42e9f95105f3995e084f10304251e66f5a7c8158bf067a2b5f195ec24b256115",
+			"bytes": 2738091
+		},
+		{
+			"id": "icas0586",
+			"title": "Advanced Refueling Boom System (ARBS) Development and Handling Qualities Evaluation",
+			"authors": "Antonio Antón Diez, Francisco Asensio Nieto, Airbus Defence and Space",
+			"date": "2016-09-25",
+			"url": "https://www.icas.org/icas_archive/ICAS2016/data/papers/2016_0586_paper.pdf",
+			"page": "https://www.icas.org/icas_archive/ICAS2016/data/papers/2016_0586_paper.pdf",
+			"licence": "Published by the International Council of the Aeronautical Sciences; copyright of the authors' company or ICAS, no licence to reproduce.",
+			"use": "trace",
+			"file": "documents/icas2016-0586.pdf",
+			"note": "The maker's own paper on this boom: its parts (figure 2.1-1), its axes (figure 2.1-2: a roll axis fixed in the aircraft, the pitch axis carried by it), ruddervators at 45 degrees of dihedral turning -60 to +20 degrees, tube tested at 6, 12 and 21 ft, control rates 2 to 6 degrees a second, contacts in turns of up to 30 degrees of bank, a receiver's approach at 1 to 2 ft/s from 25 ft astern. Tested with RAAF KC-30As and Portuguese F-16s.",
+			"sha256": "3087bd4422431973559e93f87d08418a54edc200c0da21d361cc6884e3bbbc92",
+			"bytes": 4181181
+		},
+		{
+			"id": "nasaTM212043",
+			"number": "AIAA-2004-0381, NASA/TM-2004-212043",
+			"title": "Calculated Drag of an Aerial Refueling Assembly Through Airplane Performance Analysis",
+			"authors": "Michael Jacob Vachon, Ronald J. Ray, Carl Calianno",
+			"date": "2004-01",
+			"url": "https://ntrs.nasa.gov/api/citations/20040013408/downloads/20040013408.pdf",
+			"page": "https://ntrs.nasa.gov/citations/20040013408",
+			"licence": "NASA report, unclassified, unlimited",
+			"use": "trace",
+			"file": "documents/nasa-20040013408.pdf",
+			"note": "The drag of a hose and drogue flown from an F/A-18's store: 200 lbf at 170 KIAS to 450 lbf at 250, its hose 60 to 100 of it, 35 to 270 of it taken off a drogue by a receiver on it.",
+			"sha256": "54d5a67b5c0af85d08b83693b03bf0b160abcb44d346f9fdecde8de97769e840",
+			"bytes": 446811
+		},
+		{
+			"id": "nasaTM212859",
+			"number": "NASA/TM-2005-212859",
+			"title": "The NASA Dryden Flight Test Approach to an Aerial Refueling System",
+			"authors": "Jennifer L. Hansen, James E. Murray, Norma V. Campos",
+			"date": "2005-02",
+			"url": "https://ntrs.nasa.gov/api/citations/20050071533/downloads/20050071533.pdf",
+			"page": "https://ntrs.nasa.gov/citations/20050071533",
+			"licence": "NASA report, unclassified, unlimited",
+			"use": "trace",
+			"file": "documents/nasa-20050071533.pdf",
+			"note": "How a drogue hangs and moves behind an F/A-18 tanker by speed, height and its receiver.",
+			"sha256": "aa6ab14cbc82c7e0daceebe1a4e061a9bf3a6e540a363f587e50f70df78383cc",
+			"bytes": 690960
+		},
+		{
+			"id": "nasaTM214632",
+			"number": "NASA/TM-2007-214632",
+			"title": "Autonomous Airborne Refueling Demonstration, Phase I Flight-Test Results",
+			"authors": "Ryan P. Dibley, Michael J. Allen, Nassib Nabaa",
+			"date": "2007-12",
+			"url": "https://ntrs.nasa.gov/api/citations/20080003275/downloads/20080003275.pdf",
+			"page": "https://ntrs.nasa.gov/citations/20080003275",
+			"licence": "NASA report, unclassified, unlimited",
+			"use": "trace",
+			"file": "documents/nasa-20080003275.pdf",
+			"note": "An F/A-18 closing on a drogue at 1.5 ft/s by itself: the speed a coupling latches at (Capture mode).",
+			"sha256": "a2aa8bcc34c6fbad5cb3c946435050c68e1695e8f460d4ebf1e56966d3cb0cc7",
+			"bytes": 18197201
+		},
+		{
+			"id": "uiucSc20714",
+			"title": "NASA SC(2)-0714 airfoil coordinates",
+			"authors": "C. D. Harris, NASA (TP-2969, 1990); file by the UIUC Applied Aerodynamics Group",
+			"date": "1990-03-01",
+			"url": "https://m-selig.ae.illinois.edu/ads/coord/sc20714.dat",
+			"page": "https://m-selig.ae.illinois.edu/ads/coord_database.html",
+			"licence": "The section is a US government work; the file is from the UIUC Airfoil Coordinates Database",
+			"use": "facts",
+			"file": "sections/sc20714.dat",
+			"note": "A 14% supercritical section, scaled to the CAD's own thickness: it stands in for the winglet's, which no source gives (aerofoil.txt). The wing's own is fitted to the CAD and the photos (facts layout.wing.section).",
+			"sha256": "5f55b2b94fff01bc3d30553875d66b464b2d03607c2b58b5df4e4df7b37e4582",
+			"bytes": 4377
+		},
+		{
+			"id": "dvids2043474",
+			"title": "Coalition forces refuel over Iraq between airstrikes against ISIL [Image 1 of 6]",
+			"authors": "Tech. Sgt. Christopher Boitz; 380th Air Expeditionary Wing; caption credit: \"U.S. Air Force photo/Tech. Sgt. Christopher Boitz\"",
+			"date": "2015-07-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2043474.jpg",
+			"page": "https://www.dvidshub.net/image/2043474",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2043474.jpg",
+			"sha256": "43a32ed1996e7d86fdebbea1873211e816bd2ae1aa9cb4c5df500bab5161e92b",
+			"bytes": 1400630,
+			"size": [
+				2346,
+				1564
+			],
+			"focal": "10.5 mm, 15 mm equivalent, NIKON D610; file is 2346 px on its long side against the camera's 6016, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				1,
+				3,
+				10
+			],
+			"shows": "The whole port hose from the pod to the empty drogue, against pale haze: the pod tail with its lit white tail light, the hose leaving the tunnel, every tan band along the hose, the coil spring and the drogue. The port winglet and flap track fairings are in frame and a Rafale waits beyond. Even light, sharp at the hose, softer at the frame edges.",
+			"note": "10.5 mm fisheye: straight lines bow strongly, so undistort it before measuring. Best single view of the band pattern over the whole hose.",
+			"reference": false
+		},
+		{
+			"id": "dvids2043479",
+			"title": "Coalition forces refuel over Iraq between airstrikes against ISIL [Image 2 of 6]",
+			"authors": "Tech. Sgt. Christopher Boitz; 380th Air Expeditionary Wing; caption credit: \"U.S. Air Force photo/Tech. Sgt. Christopher Boitz\"",
+			"date": "2015-07-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2043479.jpg",
+			"page": "https://www.dvidshub.net/image/2043479",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2043479.jpg",
+			"sha256": "c32e6c73f4653274b65f2bdc7daac8aa086769392379cffbc698cd143da889df",
+			"bytes": 5403001,
+			"size": [
+				4653,
+				3106
+			],
+			"focal": "85 mm, 85 mm equivalent, NIKON D610; file is 4653 px on its long side against the camera's 6016, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "starboard",
+			"views": [
+				2,
+				4
+			],
+			"shows": "Super Hornet 304 on the starboard drogue with its probe seated, seen from the cabin in line with the canopy. Coupling, ribs, canopy segments, coil-spring hose end and the first tan bands are all sharp in soft light against blue sky.",
+			"note": "Caption says F/A-18F; the jet is single-seat, so an F/A-18E.",
+			"reference": false
+		},
+		{
+			"id": "dvids2043482",
+			"title": "Coalition forces refuel over Iraq between airstrikes against ISIL [Image 3 of 6]",
+			"authors": "Tech. Sgt. Christopher Boitz; 380th Air Expeditionary Wing; caption credit: \"U.S. Air Force photo/Tech. Sgt. Christopher Boitz\"",
+			"date": "2015-07-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2043482.jpg",
+			"page": "https://www.dvidshub.net/image/2043482",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2043482.jpg",
+			"sha256": "97f88f1eaadfbd59ea985ee9fa3e3a8ef869de59809c3b126809a8dab7adbf6e",
+			"bytes": 5299509,
+			"size": [
+				4832,
+				3225
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON D610; file is 4832 px on its long side against the camera's 6016, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "starboard",
+			"views": [
+				2,
+				3
+			],
+			"shows": "The empty starboard drogue nearly side on, trailing below Super Hornet 304. Drogue profile, coupling body, coil spring and the tan bands of the hose end are sharp in soft light against pale haze.",
+			"note": "Best side view of the free drogue in the set.",
+			"reference": false
+		},
+		{
+			"id": "dvids2043488",
+			"title": "Coalition forces refuel over Iraq between airstrikes against ISIL [Image 6 of 6]",
+			"authors": "Tech. Sgt. Christopher Boitz; 380th Air Expeditionary Wing; caption credit: \"U.S. Air Force photo/Tech. Sgt. Christopher Boitz\"",
+			"date": "2015-07-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2043488.jpg",
+			"page": "https://www.dvidshub.net/image/2043488",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2043488.jpg",
+			"sha256": "35dada6ac7e3543cd27bb84647ba4f87ef8778440a25bbce95f85cc042d7bd53",
+			"bytes": 8367225,
+			"size": [
+				5219,
+				3484
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON D610; file is 5219 px on its long side against the camera's 6016, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "starboard",
+			"views": [
+				2,
+				4
+			],
+			"shows": "F/A-18F 204 of VFA-211 with its probe in the starboard drogue, from slightly above. Front half of the jet, drogue canopy and hose end are sharp in soft light, with ground behind.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids2059836",
+			"title": "RAAF conducts mid-air refueling [Image 2 of 4]",
+			"authors": "Courtesy Photo; 19th Public Affairs Detachment; caption credit: \"Photo by U.S. Army Sgt. Christopher Prows, Combined Joint Information Bureau /Released\"",
+			"date": "2015-07-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2059836.jpg",
+			"page": "https://www.dvidshub.net/image/2059836",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2059836.jpg",
+			"sha256": "c9cbbbd66f33a2b226ea5efeae980f1d6cb04e1a845174974e55c69a3f006839",
+			"bytes": 11312252,
+			"size": [
+				4941,
+				3294
+			],
+			"focal": "105 mm, 168 mm equivalent (computed from the sensor size), Canon EOS 70D, EF24-105mm f/4L IS USM; file is 4941 px on its long side against the camera's 5472, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				4
+			],
+			"shows": "Closest view of the whole drogue and coupling: the canopy segments and ribs seen from the front quarter, the white canister with its lettering, the coil spring and the red-lined black hose with a tan band, trailing beside the nose of a RAAF F/A-18A whose probe is part extended. Very sharp, bright sun. The two are not connected.",
+			"note": "Best drogue photo in the set.",
+			"reference": false
+		},
+		{
+			"id": "dvids2059838",
+			"title": "RAAF conducts mid-air refueling [Image 3 of 4]",
+			"authors": "Courtesy Photo; 19th Public Affairs Detachment; caption credit: \"Photo by U.S. Army Sgt. Christopher Prows, Combined Joint Information Bureau /Released\"",
+			"date": "2015-07-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2059838.jpg",
+			"page": "https://www.dvidshub.net/image/2059838",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2059838.jpg",
+			"sha256": "afd880c2271675548b22dfc93a9789d59fa58db1de778ebe0d59c6c0e7e09248",
+			"bytes": 19491213,
+			"size": [
+				5472,
+				3648
+			],
+			"focal": "24 mm, 38 mm equivalent (computed from the sensor size), Canon EOS 70D, EF24-105mm f/4L IS USM",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "starboard",
+			"views": [
+				2,
+				3,
+				4
+			],
+			"shows": "About the last third of the starboard hose sagging to Super Hornet 501, which is on the drogue, with two RAAF F/A-18A waiting beyond. The tan bands show clearly against dark blue sky; the far jets are sharp, the hose slightly soft. Hard sun, faint window reflections.",
+			"note": "Useful for the sag of a loaded hose.",
+			"reference": false
+		},
+		{
+			"id": "dvids2059949",
+			"title": "US, Aussies conduct joint refueling for Talisman Sabre 2015 [Image 2 of 6]",
+			"authors": "Staff Sgt. Alexander Martinez; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Staff Sgt. Alexander Martinez/Released\"",
+			"date": "2015-07-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2059949.jpg",
+			"page": "https://www.dvidshub.net/image/2059949",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2059949.jpg",
+			"sha256": "556a359e4f9c5c4078f2fab213adb3b507ff26e4a57faba642c6fc1d1c0fd818",
+			"bytes": 4056285,
+			"size": [
+				3600,
+				2358
+			],
+			"focal": "42 mm, 42 mm equivalent, NIKON D3S, 24.0-70.0 mm f/2.8; file is 3600 px on its long side against the camera's 4256, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				3,
+				4
+			],
+			"shows": "A RAAF F/A-18A nearly whole on the port drogue, with a long run of banded hose to its probe. Side on from the cabin, moderately sharp, backlit so the jet is dark.",
+			"note": "Shows how the Hornet sits against the hose line.",
+			"reference": false
+		},
+		{
+			"id": "dvids2059956",
+			"title": "US, Aussies conduct joint refueling for Talisman Sabre 2015 [Image 5 of 6]",
+			"authors": "Staff Sgt. Alexander Martinez; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Staff Sgt. Alexander Martinez/Released\"",
+			"date": "2015-07-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2059956.jpg",
+			"page": "https://www.dvidshub.net/image/2059956",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2059956.jpg",
+			"sha256": "4071a2fbff6892b3daefd2e8a65757d4bfcd63e76c1e77886145b8d1a5eaa621",
+			"bytes": 3721709,
+			"size": [
+				3600,
+				2313
+			],
+			"focal": "58 mm, 58 mm equivalent, NIKON D3S, 24.0-70.0 mm f/2.8; file is 3600 px on its long side against the camera's 4256, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				4
+			],
+			"shows": "An EA-18G of the Shadowhawks on the port drogue with the hose end and bands beside the nose. Moderately sharp, side light, some haze through the window.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8422254",
+			"title": "U.S.-AUS Aerial Refueling Across the Pacific [Image 13 of 19]",
+			"authors": "Cpl. Nicholas Johnson; 3rd Marine Aircraft Wing; caption credit: \"U.S. Marine Corps photo by Cpl. Nicholas Johnson\"",
+			"date": "2024-05-19",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2405/8422254.jpg",
+			"page": "https://www.dvidshub.net/image/8422254",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8422254.jpg",
+			"sha256": "90e4f25a6a9611df0ebdf09ba7dfffd25d70a0454052665d5f21e7027165ba72",
+			"bytes": 1299691,
+			"size": [
+				3840,
+				2560
+			],
+			"focal": "95 mm, 95 mm equivalent (computed from the sensor size), Canon EOS 5D Mark III, EF24-105mm f/4L IS USM; file is 3840 px on its long side against the camera's 5760, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				3
+			],
+			"shows": "The free port drogue and a long run of hose, with a Marine F-35B closing on it. Drogue canopy, coupling and tan bands are sharp in good daylight. The newest free-drogue view in the set (May 2024).",
+			"note": "EXIF date is one day before the catalogue date.",
+			"reference": false
+		},
+		{
+			"id": "dvids8422268",
+			"title": "U.S.-AUS Aerial Refueling Across the Pacific [Image 15 of 19]",
+			"authors": "Cpl. Nicholas Johnson; 3rd Marine Aircraft Wing; caption credit: \"U.S. Marine Corps photo by Cpl. Nicholas Johnson\"",
+			"date": "2024-05-19",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2405/8422268.jpg",
+			"page": "https://www.dvidshub.net/image/8422268",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8422268.jpg",
+			"sha256": "44211597ff3b4b035cdc6b44f20be117ad59ee28ba5e101c97a9c68fa32c54be",
+			"bytes": 1333840,
+			"size": [
+				3840,
+				2560
+			],
+			"focal": "80 mm, 80 mm equivalent (computed from the sensor size), Canon EOS 5D Mark III, EF24-105mm f/4L IS USM; file is 3840 px on its long side against the camera's 5760, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2
+			],
+			"shows": "The port drogue seated on an F-35B probe, side on and close: canopy segments, ribs, coupling, coil spring and first band all sharp in good daylight (May 2024).",
+			"note": "Compare with the 2015 drogue in 2043479 and 2059836. EXIF date is one day before the catalogue date.",
+			"reference": false
+		},
+		{
+			"id": "dvids8879595",
+			"title": "RAAF and JASDF aircrew fly together to support CN25 [Image 5 of 8]",
+			"authors": "Airman 1st Class Thomas Hansford; 1st Combat Camera Squadron; caption credit: \"U.S. Air Force photo by Airman 1st Class Thomas Hansford\"",
+			"date": "2025-02-17",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2502/8879595.jpg",
+			"page": "https://www.dvidshub.net/image/8879595",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8879595.jpg",
+			"sha256": "5a9c52928de8eab24a3173b953f5e958a83c7b88197e936dc5b1db808c5eb4ed",
+			"bytes": 5468465,
+			"size": [
+				8256,
+				5504
+			],
+			"focal": "24 mm, 24 mm equivalent, NIKON Z 9, NIKKOR Z 24-70mm f/2.8 S",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "starboard",
+			"views": [
+				3,
+				4
+			],
+			"shows": "A Marine F/A-18D of VMFA-312 on the starboard drogue with a second Hornet beyond and a long run of banded hose, framed by the cabin window (February 2025). Soft, through a scratched window, in full sun.",
+			"note": "The only 2020s photo here of a legacy Hornet on the hose.",
+			"reference": false
+		},
+		{
+			"id": "dvids7951694",
+			"title": "USAF KC-46A Pegasus Refuels RAAF F-35 Lightning [Image 3 of 17]",
+			"authors": "1st Lt. Robert Dabbs; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Senior Airman J. Michael Peña\"",
+			"date": "2023-07-31",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2308/7951694.jpg",
+			"page": "https://www.dvidshub.net/image/7951694",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7951694.jpg",
+			"sha256": "80b84d86bb2e31e0f4f620d465acbec9e933959e1d3ff0e198ec82a21f3ba09f",
+			"bytes": 4136514,
+			"size": [
+				4122,
+				2748
+			],
+			"focal": "300 mm, 300 mm equivalent, ILCE-7M3, FE 70-300mm F4.5-5.6 G OSS; file is 4122 px on its long side against the camera's 6000, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "Characters at the fin base are about 8 px high and blurred: a serial is there but the digits cannot be told.",
+			"side": "starboard, behind and above",
+			"views": [
+				3,
+				4,
+				5
+			],
+			"shows": "The whole tanker with both hoses out and a RAAF EA-18G on each, a third waiting: pods, hoses from tunnel to probe, sag, and both receivers whole. Tanker about 1,200 px long, fairly sharp but dark and hazy.",
+			"note": "The only photo in the set with tanker, hoses and two receivers all whole. DVIDS lists 1st Lt. Robert Dabbs, the caption credits Senior Airman J. Michael Pena; DVIDS date 31 July, caption and EXIF 1 August.",
+			"reference": false
+		},
+		{
+			"id": "navy150709",
+			"title": "US Navy Super Hornets refuel from an RAAF tanker US Navy picture 150709-N-ZZZ99-001 (19372196149).jpg",
+			"authors": "Lt. David Robinson, U.S. Navy (VFA-102)",
+			"date": "2015-07-09",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/0/05/US_Navy_Super_Hornets_refuel_from_an_RAAF_tanker_US_Navy_picture_150709-N-ZZZ99-001_%2819372196149%29.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:US_Navy_Super_Hornets_refuel_from_an_RAAF_tanker_US_Navy_picture_150709-N-ZZZ99-001_(19372196149).jpg",
+			"licence": "Commons licence tag {{PD-USGov-Military-Navy}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/navy150709.jpg",
+			"sha256": "32809bd039f587db43d69e88601d4bf53e92e2a7f561a970814d622c267d4b01",
+			"bytes": 1044103,
+			"size": [
+				4649,
+				3320
+			],
+			"focal": "60 mm, 60 mm equivalent (computed from the sensor size), Canon EOS 5D Mark III, EF24-70mm f/2.8L USM; file is 4649 px on its long side against the camera's 5760, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "Fin-base marking is about 12 px high; the last character looks narrow, which fits 001, but it is too blurred to call. Commons files it under A39-001.",
+			"side": "starboard, below and behind",
+			"views": [
+				3,
+				4,
+				5,
+				6
+			],
+			"shows": "The whole tanker with both hoses at full trail and both drogues empty, boom stowed, with two F/A-18F of VFA-102 stacked below. Hose angle, sag and the drogue positions relative to the wing and tail can all be read. Sharp, hard sun, heavily processed colour with a strong vignette.",
+			"note": "Best view of both hoses trailing free. Colour is not usable. The page carries two spellings of the image number (N-ZZZ99 and N-ZZ999).",
+			"reference": false
+		},
+		{
+			"id": "navy150715",
+			"title": "150705-N-XE158-064 (19724275338).jpg",
+			"authors": "Mass Communication Specialist 1st Class Louis Rojas, U.S. Navy",
+			"date": "2015-07-15",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/150705-N-XE158-064_%2819724275338%29.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:150705-N-XE158-064_(19724275338).jpg",
+			"licence": "Commons licence tag {{PD-USGov-DOD}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/navy150715.jpg",
+			"sha256": "688497f59bfd9dd4a0268f7f88ad3a5ecdf475c3ef6642d33603f8a1abfc75e9",
+			"bytes": 4634434,
+			"size": [
+				4256,
+				2832
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON D700, 24.0-70.0 mm f/2.8",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				4
+			],
+			"shows": "EA-18G 500 of VAQ-141 on the port drogue: canopy segments, coupling, coil spring and first bands are sharp in front of the canopy, with an F/A-18 beyond. Hard sun with highlights lifted.",
+			"note": "Dates disagree: image number 5 July, caption 15 July 2015. Photographer is from the caption.",
+			"reference": false
+		},
+		{
+			"id": "ts13approach",
+			"title": "Two Royal Australian Air Force F-18 Super Hornet aircraft approach a KC-30A Multi-Role Tanker Transport aircraft in preparation for refueling during Talisman Saber 2013 off the coast of Queensland, Australia 130715-F-QH302-078.jpg",
+			"authors": "Staff Sgt. Rachelle Coleman, U.S. Air Force",
+			"date": "2013-07-15",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Two_Royal_Australian_Air_Force_F-18_Super_Hornet_aircraft_approach_a_KC-30A_Multi-Role_Tanker_Transport_aircraft_in_preparation_for_refueling_during_Talisman_Saber_2013_off_the_coast_of_Queensland%2C_Australia_130715-F-QH302-078.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:Two_Royal_Australian_Air_Force_F-18_Super_Hornet_aircraft_approach_a_KC-30A_Multi-Role_Tanker_Transport_aircraft_in_preparation_for_refueling_during_Talisman_Saber_2013_off_the_coast_of_Queensland,_Australia_130715-F-QH302-078.jpg",
+			"licence": "Commons licence tag {{PD-USGov-Military}}, \"Public domain photograph from defenseimagery.mil.\"",
+			"use": "trace",
+			"file": "photos/ts13approach.jpg",
+			"sha256": "0230cc94cdb5a8d36dbbe8a306a5ff6290d47fa9b7315e0f14feead13974c730",
+			"bytes": 727265,
+			"size": [
+				3600,
+				2400
+			],
+			"focal": "24 mm, 24 mm equivalent, NIKON D700; file is 3600 px on its long side against the camera's 4256, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				2,
+				3,
+				10
+			],
+			"shows": "The port hose at full trail from the drogue at one side of the frame to the wing at the other, every band visible, with two RAAF F/A-18F waiting and the port winglet in view. Sharp, sun behind the camera.",
+			"note": "2013, early fit. File lacks its last few bytes on Commons too (its checksum matches), so load it with a tolerant decoder; no visible damage except the bottom pixel rows.",
+			"reference": false
+		},
+		{
+			"id": "dvids8353077",
+			"title": "Expanding air-to-air refuelling support [Image 3 of 6]",
+			"authors": "Todd Schannuth; 412th Test Wing; caption credit: \"Photo: US Air Force by Todd Schannuth\"",
+			"date": "2023-10-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2404/8353077.jpg",
+			"page": "https://www.dvidshub.net/image/8353077",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8353077.jpg",
+			"sha256": "99d5be0b7b129451986a83fc6b576bc2b566decfeff69191827687919cb30d93",
+			"bytes": 3330340,
+			"size": [
+				2978,
+				2098
+			],
+			"focal": "50 mm, 50 mm equivalent (computed from the sensor size), Canon EOS-1D X Mark II, EF24-105mm f/4L IS USM; file is 2978 px on its long side against the camera's 5472, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, above",
+			"views": [
+				5,
+				6
+			],
+			"shows": "Whole tanker from the port side and above with the boom on an RC-135: upper wing surfaces, control surface lines, roundels, port pod nose and tail, crown markings and boom. Tanker about 1,500 px long, sharp, clear sun.",
+			"note": "Receiver test sortie from Edwards, 2 October 2023.",
+			"reference": true
+		},
+		{
+			"id": "dvids8353078",
+			"title": "Expanding air-to-air refuelling support [Image 1 of 6]",
+			"authors": "Todd Schannuth; 412th Test Wing; caption credit: \"Photo: US Air Force by Todd Schannuth\"",
+			"date": "2023-10-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2404/8353078.jpg",
+			"page": "https://www.dvidshub.net/image/8353078",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8353078.jpg",
+			"sha256": "c3cd08fc3d60e865380dd7e98ccff15612de2e0741d71aeffe55c25c5eb6a3c2",
+			"bytes": 4503389,
+			"size": [
+				3875,
+				2583
+			],
+			"focal": "105 mm, 105 mm equivalent (computed from the sensor size), Canon EOS-1D X Mark II, EF24-105mm f/4L IS USM; file is 3875 px on its long side against the camera's 5472, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame; same sortie and photographer as 8353077 (A39-005), 28 minutes earlier.",
+			"side": "port",
+			"views": [
+				6
+			],
+			"shows": "The outer boom, ruddevator, hoist line and extended telescoping tube with its colour bands, meeting the RC-135 receptacle. Close and sharp, side light.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8353079",
+			"title": "Expanding air-to-air refuelling support [Image 2 of 6]",
+			"authors": "Todd Schannuth; 412th Test Wing; caption credit: \"Photo: US Air Force by Todd Schannuth\"",
+			"date": "2023-10-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2404/8353079.jpg",
+			"page": "https://www.dvidshub.net/image/8353079",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8353079.jpg",
+			"sha256": "5778d52962a0116c6636077946973123daa840770243b11dca3d8d6135d280cf",
+			"bytes": 5428122,
+			"size": [
+				4092,
+				2480
+			],
+			"focal": "47 mm, 47 mm equivalent (computed from the sensor size), Canon EOS-1D X Mark II, EF24-105mm f/4L IS USM; file is 4092 px on its long side against the camera's 5472, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, starboard side, at full size.",
+			"side": "starboard, near level",
+			"views": [
+				5,
+				6
+			],
+			"shows": "Whole tanker nearly level from starboard with the boom down: fuselage profile, doors and windows, crown antennas, receptacle area, starboard engine and pod, belly antennas. Tanker about 2,100 px long, sharp, soft sun.",
+			"note": "Best starboard profile that is free to trace.",
+			"reference": true
+		},
+		{
+			"id": "dvids8353080",
+			"title": "Expanding air-to-air refuelling support [Image 4 of 6]",
+			"authors": "Todd Schannuth; 412th Test Wing; caption credit: \"Photo: US Air Force by Todd Schannuth\"",
+			"date": "2023-10-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2404/8353080.jpg",
+			"page": "https://www.dvidshub.net/image/8353080",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8353080.jpg",
+			"sha256": "80a2e6515709d581c34b19efbf22312439d7cbeb1a35ae26895d909da2a40770",
+			"bytes": 4028743,
+			"size": [
+				2101,
+				3152
+			],
+			"focal": "50 mm, 50 mm equivalent (computed from the sensor size), Canon EOS-1D X Mark II, EF24-105mm f/4L IS USM; file is 3152 px on its long side against the camera's 5472, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in this view; same sortie as 8353077 (A39-005), 35 seconds later.",
+			"side": "directly above",
+			"views": [
+				5,
+				6
+			],
+			"shows": "Tanker from directly above with the boom on an RC-135: true planform of wing, tailplane and flap track fairings, with wing roundels, nose to tail. Tanker about 1,300 px long, sharp, clear sun.",
+			"note": "One of two complete planform views; the other is edwards2016overhead.",
+			"reference": false
+		},
+		{
+			"id": "dvids7378968",
+			"title": "USAF, RAAF aircraft perform bilateral training [Image 7 of 7]",
+			"authors": "Tech. Sgt. Nick Wilson; Pacific Air Forces; caption credit: \"U.S. Air Force courtesy photo\"",
+			"date": "2022-08-05",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2208/7378968.jpg",
+			"page": "https://www.dvidshub.net/image/7378968",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7378968.jpg",
+			"sha256": "2ca5aeaef631a681d83ddaef539407befb38175364461f1021ec4c31acea6196",
+			"bytes": 6002257,
+			"size": [
+				6109,
+				4073
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON D850, 24.0-70.0 mm f/2.8; file is 6109 px on its long side against the camera's 8256, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, starboard side, at full size.",
+			"side": "starboard, slightly below",
+			"views": [
+				1,
+				5,
+				6
+			],
+			"shows": "Whole tanker from starboard with the boom on a B-2: winglet, underwing with the pod, flap track fairings, engine rear, belly fairing and antennas, tail cone, tailplane seal and fin. Tanker about 3,700 px long, sharp with some noise, flat bright light.",
+			"note": "The most detailed whole-aircraft view of A39-005. Credited only \"U.S. Air Force courtesy photo\", photographer unnamed, posted by Tech. Sgt. Nick Wilson: marked \"measure\" because a courtesy photo is not clearly a government work.",
+			"reference": true
+		},
+		{
+			"id": "dvids7951677",
+			"title": "USAF KC-46A Pegasus Refuels RAAF F-35 Lightning [Image 3 of 9]",
+			"authors": "Tech. Sgt. Eric Summers; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Tech. Sgt. Eric Summers Jr.\"",
+			"date": "2023-07-25",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2308/7951677.jpg",
+			"page": "https://www.dvidshub.net/image/7951677",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7951677.jpg",
+			"sha256": "27e4222b8ad19ed3296d74a5ffb3c33fb2b4d669ba261453a4cfe125833a84b3",
+			"bytes": 19618008,
+			"size": [
+				7360,
+				4912
+			],
+			"focal": "290 mm, 290 mm equivalent, NIKON D810, 80.0-400.0 mm f/4.5-5.6",
+			"serial": "unread",
+			"read": "No serial in this view.",
+			"side": "head on, from above",
+			"views": [
+				5
+			],
+			"shows": "Whole tanker head on from above with both pods, both engines and the wing upper surfaces, and the darker panels on the crown. Soft from motion and haze.",
+			"note": "The only head-on view in flight. Dates disagree: DVIDS 25 July, image number and EXIF 26 July, caption 1 August 2023.",
+			"reference": false
+		},
+		{
+			"id": "dvids8500954",
+			"title": "B-52H Stratofortress refuels with Royal Australian Air Force KC-30 [Image 1 of 8]",
+			"authors": "Senior Master Sgt. Theodore Daigle; 307th Bomb Wing; caption credit: \"courtesy photo\"",
+			"date": "2024-06-21",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8500954.jpg",
+			"page": "https://www.dvidshub.net/image/8500954",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8500954.jpg",
+			"sha256": "aa257c1d3d15d3a6938ad2005772ded8682b34f310c6d3d0c3a70d8550bcb4ee",
+			"bytes": 562022,
+			"size": [
+				5472,
+				3648
+			],
+			"focal": "72 mm, 200 mm equivalent, DSC-RX100M7, 9.0-72.0 mm f/2.8-4.5",
+			"serial": "unread",
+			"read": "No serial in this view. The tanker photographed on arrival the same day (8500955, 8500956) is A39-006.",
+			"side": "astern, below",
+			"views": [
+				1,
+				5,
+				6,
+				10
+			],
+			"shows": "Whole tanker centred from dead astern and below: both pods with open tunnels, boom and folded ruddevators, belly fairing, flap track fairings, engine nozzles, pilot director lights and belly antennas. Reasonably sharp, front lit, blue cast.",
+			"note": "No hose unit on the centreline. Credited \"courtesy photo\", posted by Senior Master Sgt. Theodore Daigle: marked \"measure\" for that reason.",
+			"reference": false
+		},
+		{
+			"id": "dvids7518878",
+			"title": "U.S. Air Force, Hawaii Air National Guard, Royal Australian Air Force participate in bilateral exercise [Image 8 of 9]",
+			"authors": "Staff Sgt. Alan Ricker; 15th Wing; caption credit: \"U.S. Air Force photo by Staff Sgt. Alan Ricker\"",
+			"date": "2022-11-12",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2211/7518878.jpg",
+			"page": "https://www.dvidshub.net/image/7518878",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7518878.jpg",
+			"sha256": "7d2a1f6dc652838af2551e563e81f7cdb7595aab0b7ff995cef659a879db8363",
+			"bytes": 11419157,
+			"size": [
+				6048,
+				4024
+			],
+			"focal": "none in the file",
+			"serial": "unread",
+			"read": "No serial in this view.",
+			"side": "astern, below",
+			"views": [
+				1,
+				5,
+				6
+			],
+			"shows": "Whole tanker from astern and below, rolled in the frame, seen through a cockpit window: pods from below with the open tunnels, boom, director lights and yellow centreline. Slightly soft, blue cast, dark window frame in one corner.",
+			"note": "The traceable partner of 8500954. No hose unit on the centreline.",
+			"reference": false
+		},
+		{
+			"id": "edwards2015f16",
+			"title": "KC-30 A39-002 refuelling an USAF F-16 in 2015.jpg",
+			"authors": "Christian Turner, U.S. Air Force (Edwards Air Force Base)",
+			"date": "2015-12-03",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/8/85/KC-30_A39-002_refuelling_an_USAF_F-16_in_2015.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:KC-30_A39-002_refuelling_an_USAF_F-16_in_2015.jpg",
+			"licence": "Commons licence tag {{PD-USAF}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/edwards2015f16.jpg",
+			"sha256": "7c1573b26e7be69d0b4f79568a13f7202b80ae5405a43a51316271e1d8b3c63b",
+			"bytes": 902252,
+			"size": [
+				1770,
+				1180
+			],
+			"focal": "35 mm, 35 mm equivalent (computed from the sensor size), Canon EOS-1D X, EF24-105mm f/4L IS USM; file is 1770 px on its long side against the camera's 5184, so it has been cropped or reduced",
+			"serial": "A39-002",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, near level",
+			"views": [
+				5,
+				6,
+				10
+			],
+			"shows": "Whole tanker level from the port side with the boom out behind and an F-16 below: fuselage profile, doors, port winglet from outboard, engine side, tail cone. Tanker about 1,450 px long, sharp, low warm sun.",
+			"note": "Early low-contrast markings. The largest copy found is 1770 px wide.",
+			"reference": false
+		},
+		{
+			"id": "edwards2016c17",
+			"title": "RAAF KC-30 refueling a USAF Globemaster.jpg",
+			"authors": "Christian Turner, U.S. Air Force (Edwards Air Force Base)",
+			"date": "2016-02-10",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/7/76/RAAF_KC-30_refueling_a_USAF_Globemaster.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:RAAF_KC-30_refueling_a_USAF_Globemaster.jpg",
+			"licence": "Commons licence tag {{PD-USAF}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/edwards2016c17.jpg",
+			"sha256": "5476d73650c1be07bf0e3fcbf6e02de2453e758b5983ffe7490bc9a143e095bf",
+			"bytes": 688370,
+			"size": [
+				4655,
+				3103
+			],
+			"focal": "82 mm, 82 mm equivalent (computed from the sensor size), Canon EOS-1D X, EF24-105mm f/4L IS USM; file is 4655 px on its long side against the camera's 5184, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "Fin-base marking is about 15 px high: it starts A39 but the last digits blur. Commons files it under A39-002.",
+			"side": "starboard, near level",
+			"views": [
+				5,
+				6
+			],
+			"shows": "Whole tanker nearly level from starboard with the boom on a C-17: profile, crown antennas including the long rail antenna, engine side, winglet. Tanker about 2,100 px long, sharp, side on to a low sun.",
+			"note": "Early low-contrast markings.",
+			"reference": false
+		},
+		{
+			"id": "edwards2016overhead",
+			"title": "Overhead view of a Royal Australian Air Force KC-30A multirole tanker connecting with a U.S. Air Force C-17 Globemaster III.jpg",
+			"authors": "Christian Turner, U.S. Air Force (Edwards Air Force Base)",
+			"date": "2016-02-10",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Overhead_view_of_a_Royal_Australian_Air_Force_KC-30A_multirole_tanker_connecting_with_a_U.S._Air_Force_C-17_Globemaster_III.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:Overhead_view_of_a_Royal_Australian_Air_Force_KC-30A_multirole_tanker_connecting_with_a_U.S._Air_Force_C-17_Globemaster_III.jpg",
+			"licence": "Commons licence tag {{PD-USAF}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/edwards2016overhead.jpg",
+			"sha256": "6dc81adae777c7909440d83c49470381d412f3d4181774b91640ed0ad8909f5e",
+			"bytes": 1646733,
+			"size": [
+				4230,
+				2379
+			],
+			"focal": "40 mm, 40 mm equivalent (computed from the sensor size), Canon EOS-1D X, EF24-105mm f/4L IS USM; file is 4230 px on its long side against the camera's 5184, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in this view.",
+			"side": "directly above",
+			"views": [
+				5
+			],
+			"shows": "Tanker whole from directly above, refuelling a C-17: complete planform with nose, wing, engine and tailplane positions. Tanker about 1,300 px long, sharp, even sun.",
+			"note": "The other planform view is 8353080, of a 2020s aircraft.",
+			"reference": false
+		},
+		{
+			"id": "dvids3660323",
+			"title": "Mobility Guardian [Image 6 of 6]",
+			"authors": "Tech. Sgt. Larry Reid Jr.; 1st Combat Camera Squadron; caption credit: \"U.S. Air Force photo by Tech. Sgt. Larry E. Reid Jr.\"",
+			"date": "2017-08-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1708/3660323.jpg",
+			"page": "https://www.dvidshub.net/image/3660323",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids3660323.jpg",
+			"sha256": "b1149b0f02f53844dcf556123855af281666a79c2843b3308344407ac95b064d",
+			"bytes": 2080982,
+			"size": [
+				4233,
+				2817
+			],
+			"focal": "220 mm, 220 mm equivalent, NIKON D4, 70.0-200.0 mm f/2.8; file is 4233 px on its long side against the camera's 4928, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "Fin base is overexposed; nothing legible.",
+			"side": "port, below",
+			"views": [
+				1,
+				5,
+				6
+			],
+			"shows": "Whole tanker from the port side and below with the boom extended: underside of both wings, one pod in clear profile below the wing, belly fairing, both engines, boom fairing. Tanker about 1,700 px long, sharp, strong light against dark sky.",
+			"note": "Early low-contrast markings. The caption calls it a \"KC-30A Voyager\"; the markings are RAAF.",
+			"reference": false
+		},
+		{
+			"id": "dvids8605722",
+			"title": "RAAF & USAF Air-to-Air [Image 9 of 14]",
+			"authors": "Courtesy Photo; 509th Bomb Wing; caption credit: \"Royal Australian Air Force photo by FSGT Christopher Dickson\"",
+			"date": "2024-08-19",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2408/8605722.jpg",
+			"page": "https://www.dvidshub.net/image/8605722",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8605722.jpg",
+			"sha256": "8f6b80ec1d44908cc31705ff64fb3e36530a1dd290371cc7d5fd7f3bd4ec5012",
+			"bytes": 7295088,
+			"size": [
+				6483,
+				4322
+			],
+			"focal": "70 mm, 70 mm equivalent (computed from the sensor size), Canon EOS 5D Mark IV, EF24-105mm f/4L IS II USM; file is 6483 px on its long side against the camera's 6720, so it has been cropped or reduced",
+			"serial": "A39-001",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, level",
+			"views": [
+				1,
+				5,
+				6
+			],
+			"shows": "Whole tanker level from the port side with the boom out and a B-2 behind: complete profile, doors, windows, port pod in side view, engine, crown and belly antennas. Tanker about 4,000 px long, very sharp, bright front light.",
+			"note": "Best port profile in the set. The caption credits the Royal Australian Air Force, so \"measure\" although DVIDS stamps the page public domain.",
+			"reference": false
+		},
+		{
+			"id": "dvids7034085",
+			"title": "RAAF aircraft arrive to Cope North 22 [Image 4 of 12]",
+			"authors": "Tech. Sgt. Micaiah Anthony; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Tech. Sgt. Micaiah Anthony\"",
+			"date": "2022-01-29",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2202/7034085.jpg",
+			"page": "https://www.dvidshub.net/image/7034085",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7034085.jpg",
+			"sha256": "8eb766a7bb90fda50675af79c5885235a36035fe8d24838fd9f6d434a32c52f6",
+			"bytes": 22304400,
+			"size": [
+				8256,
+				5504
+			],
+			"focal": "none in the file",
+			"serial": "A39-003",
+			"read": "Read at the fin base, starboard side, at full size.",
+			"side": "starboard, slightly below",
+			"views": [
+				5,
+				7,
+				8
+			],
+			"shows": "Whole tanker on approach from starboard with gear, flaps and slats down: main bogies hanging toe-up, nose gear, flap track fairings lowered, stowed boom. Tanker about 6,300 px long, sharp, flat overcast light.",
+			"note": "Best view of the landing configuration, and the largest whole-aircraft image in the set.",
+			"reference": false
+		},
+		{
+			"id": "dvids6090317",
+			"title": "U.S., Japan and Australian forces kick off COPE NORTH 2020 [Image 1 of 6]",
+			"authors": "Master Sgt. Richard Ebensberger; Pacific Air Forces; caption credit: \"Royal Australian air force photo by CPL David Said\"",
+			"date": "2020-02-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2002/6090317.jpg",
+			"page": "https://www.dvidshub.net/image/6090317",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids6090317.jpg",
+			"sha256": "b195267dde430397cc6841e83fa209f18b5e41da7340b7eba26fdcd10c9901bc",
+			"bytes": 3402506,
+			"size": [
+				4800,
+				3267
+			],
+			"focal": "none in the file",
+			"serial": "A39-005",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, slightly below",
+			"views": [
+				1,
+				5,
+				7,
+				8
+			],
+			"shows": "Whole tanker on approach from the port side with gear, flaps and slats down and the port pod in clear side view with its open tunnel. Very large in frame and sharp, noisy, lit from behind.",
+			"note": "Early low-contrast markings on A39-005 in February 2020. The caption credits CPL David Said, Royal Australian Air Force, so \"measure\".",
+			"reference": true
+		},
+		{
+			"id": "dvids7778416",
+			"title": "Exercise Global Dexterity 23-1 kicks off at RAAF Base Amberley [Image 8 of 8]",
+			"authors": "Senior Airman Makensie Cooper; 15th Wing; caption credit: \"U.S. Air Force photo by Senior Airman Makensie Cooper\"",
+			"date": "2023-04-26",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2305/7778416.jpg",
+			"page": "https://www.dvidshub.net/image/7778416",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids7778416.jpg",
+			"sha256": "1b9a3526e830d40eb8663f73e11c2ef556dc9c11e5fc872ec8b5d13481da3d5e",
+			"bytes": 3928191,
+			"size": [
+				8256,
+				5504
+			],
+			"focal": "24 mm, 24 mm equivalent, NIKON Z 7_2, NIKKOR Z 24-70mm f/2.8 S",
+			"serial": "unread",
+			"read": "No serial in this view.",
+			"side": "astern, below",
+			"views": [
+				6,
+				10
+			],
+			"shows": "Rear and mid belly close up from a C-17 cockpit: boom fairing, yellow and black centreline stripe, director lights, belly antennas, belly fairing edges, port engine at the edge. Sharp, bright, with window reflections over part of the belly.",
+			"note": "Best belly detail. No hose unit on the centreline. Belly stencils can be read at full size.",
+			"reference": false
+		},
+		{
+			"id": "dvids9771572",
+			"title": "B-2 Spirit demonstrates long-range strike capabilities in Indo-Pacific [Image 1 of 20]",
+			"authors": "Staff Sgt. Joshua Hastings; 509th Bomb Wing; caption credit: \"U.S. Air Force photo by Staff Sgt. Joshua Hastings\"",
+			"date": "2026-06-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2606/9771572.jpg",
+			"page": "https://www.dvidshub.net/image/9771572",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids9771572.jpg",
+			"sha256": "3a83c37b13611e665a7986ef2a443afb4e1cd7beda64769d21f38aba0ae23816",
+			"bytes": 5555051,
+			"size": [
+				6946,
+				4631
+			],
+			"focal": "24 mm, 24 mm equivalent, ILCE-7M4, 24-70mm F2.8 DG DN | Art 019; file is 6946 px on its long side against the camera's 7008, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, rear quarter",
+			"views": [
+				1,
+				7,
+				8,
+				9
+			],
+			"shows": "Whole tanker parked at night from the port rear quarter, floodlit: port pod in side view with tunnel, underside of the winglet and outer wing, stowed boom, engine rear, both main bogies with hubs, gear doors, steps at door 2. Sharp, hard floodlight.",
+			"note": "June 2026: the newest photos of A39-005.",
+			"reference": true
+		},
+		{
+			"id": "dvids9771584",
+			"title": "B-2 Spirit demonstrates long-range strike capabilities in Indo-Pacific [Image 2 of 20]",
+			"authors": "Staff Sgt. Joshua Hastings; 509th Bomb Wing; caption credit: \"U.S. Air Force photo by Staff Sgt. Joshua Hastings\"",
+			"date": "2026-06-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2606/9771584.jpg",
+			"page": "https://www.dvidshub.net/image/9771584",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids9771584.jpg",
+			"sha256": "4ea4c6f9861dcd25547e80909cc55bc34a5182ccad81faa816a3eb859bebfd56",
+			"bytes": 7573710,
+			"size": [
+				6798,
+				4532
+			],
+			"focal": "51.9 mm, 51 mm equivalent, ILCE-7M4, 24-70mm F2.8 DG DN | Art 019; file is 6798 px on its long side against the camera's 7008, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame; same photographer and night as 9771572 (A39-005).",
+			"side": "port",
+			"views": [
+				10
+			],
+			"shows": "The fuselage kangaroo roundel square on and filling the frame, with a lap joint and rain streaks. Sharp and even: good for tracing the marking.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids9771589",
+			"title": "B-2 Spirit demonstrates long-range strike capabilities in Indo-Pacific [Image 4 of 20]",
+			"authors": "Staff Sgt. Joshua Hastings; 509th Bomb Wing; caption credit: \"U.S. Air Force photo by Staff Sgt. Joshua Hastings\"",
+			"date": "2026-06-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2606/9771589.jpg",
+			"page": "https://www.dvidshub.net/image/9771589",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids9771589.jpg",
+			"sha256": "3568966f96381789367370d3f5fa1cc460fbf04e43986aad0a1ff45aaa031a92",
+			"bytes": 5905210,
+			"size": [
+				6721,
+				4481
+			],
+			"focal": "24 mm, 24 mm equivalent, ILCE-7M4, 24-70mm F2.8 DG DN | Art 019; file is 6721 px on its long side against the camera's 7008, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port",
+			"views": [
+				6,
+				10
+			],
+			"shows": "Rear fuselage, fin, tailplane and the stowed boom at night, floodlit: the rear door, two teardrop fairings below it, tailplane seal, boom fairing and cradle, instruction stencils. Sharp where lit.",
+			"note": "9771586 on the same gallery is the same scene in black and white.",
+			"reference": true
+		},
+		{
+			"id": "dvids9771590",
+			"title": "B-2 Spirit demonstrates long-range strike capabilities in Indo-Pacific [Image 5 of 20]",
+			"authors": "Staff Sgt. Joshua Hastings; 509th Bomb Wing; caption credit: \"U.S. Air Force photo by Staff Sgt. Joshua Hastings\"",
+			"date": "2026-06-10",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2606/9771590.jpg",
+			"page": "https://www.dvidshub.net/image/9771590",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids9771590.jpg",
+			"sha256": "acb5351ba588678c559734f141c0600c2da77d95936fe687bdc2dd121a6a58ae",
+			"bytes": 6252042,
+			"size": [
+				6896,
+				4597
+			],
+			"focal": "24 mm, 24 mm equivalent, ILCE-7M4, 24-70mm F2.8 DG DN | Art 019; file is 6896 px on its long side against the camera's 7008, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame; same photographer and night as 9771572 (A39-005).",
+			"side": "unsettled",
+			"views": [
+				8,
+				9
+			],
+			"shows": "One main bogie from low and close: leg, side stay, torque links, tyres, open leg bay and door, with the flap track fairings, pylon and engine nozzle beyond. Sharp, wide angle, harsh mixed light.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8474268",
+			"title": "MRF-D 24.3: Fox Co., 2nd Bn., 5th Marines (Rein.) arrives in Townsville for Jungle Warfare Training [Image 3 of 4]",
+			"authors": "Cpl. Juan Torres; Marine Rotational Force - Darwin; caption credit: \"U.S. Marine Corps photo by Cpl. Juan Torres\"",
+			"date": "2024-06-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8474268.jpg",
+			"page": "https://www.dvidshub.net/image/8474268",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8474268.jpg",
+			"sha256": "e3ccf54bc6edb791f6fbcc875678fc2251697cecafd4c13af03aa77c14df81fb",
+			"bytes": 15988170,
+			"size": [
+				6445,
+				4299
+			],
+			"focal": "46 mm, 46 mm equivalent (computed from the sensor size), Canon EOS R5, RF28-70mm F2 L USM; file is 6445 px on its long side against the camera's 8192, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame; same photographer and place as 8474270, within a minute (A39-005).",
+			"side": "port, front quarter",
+			"views": [
+				7,
+				9,
+				10
+			],
+			"shows": "Nose, cockpit windows, forward doors, roundel and the port nacelle close up in side view, with steps at door 2. Very sharp, bright sun with flare.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8474270",
+			"title": "MRF-D 24.3: Fox Co., 2nd Bn., 5th Marines (Rein.) arrives in Townsville for Jungle Warfare Training [Image 4 of 4]",
+			"authors": "Cpl. Juan Torres; Marine Rotational Force - Darwin; caption credit: \"U.S. Marine Corps photo by Cpl. Juan Torres\"",
+			"date": "2024-06-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8474270.jpg",
+			"page": "https://www.dvidshub.net/image/8474270",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8474270.jpg",
+			"sha256": "4eb65a385f0fd43df40c921e312784b05721da46538380d74856eab20d069270",
+			"bytes": 18778355,
+			"size": [
+				6902,
+				4604
+			],
+			"focal": "28 mm, 28 mm equivalent (computed from the sensor size), Canon EOS R5, RF28-70mm F2 L USM; file is 6902 px on its long side against the camera's 8192, so it has been cropped or reduced",
+			"serial": "A39-005",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, rear quarter",
+			"views": [
+				1,
+				6,
+				7,
+				10
+			],
+			"shows": "Whole tanker parked from the port rear quarter: underside of the winglet and outer wing, port pod from outboard with its black tunnel, stowed boom with ruddevators, tail cone, tailplane. Sharp, sun behind the camera.",
+			"note": "Best daylight view of the stowed boom.",
+			"reference": true
+		},
+		{
+			"id": "dvids8474271",
+			"title": "MRF-D 24.3: Fox Co., 2nd Bn., 5th Marines (Rein.) arrives in Townsville for Jungle Warfare Training [Image 1 of 4]",
+			"authors": "Cpl. Juan Torres; Marine Rotational Force - Darwin; caption credit: \"U.S. Marine Corps photo by Cpl. Juan Torres\"",
+			"date": "2024-06-02",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8474271.jpg",
+			"page": "https://www.dvidshub.net/image/8474271",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8474271.jpg",
+			"sha256": "4f9f3d1731acf2c2ac185740bd39db2ac7a4575646fa12b08ea8da730dce5f5a",
+			"bytes": 25901474,
+			"size": [
+				8192,
+				5464
+			],
+			"focal": "28 mm, 28 mm equivalent (computed from the sensor size), Canon EOS R5, RF28-70mm F2 L USM",
+			"serial": "unread",
+			"read": "No serial in frame; same photographer and place as 8474270, within a minute (A39-005).",
+			"side": "port",
+			"views": [
+				1,
+				9,
+				10
+			],
+			"shows": "From door 2 along the port wing: the port pod close up with its two-blade ram air turbine, intake, pylon, blister and stencils, the wing upper surface and slat line, and the nacelle, pylon and intake from above. Very sharp, bright sun.",
+			"note": "Best pod view in the set, and the only one showing the turbine and pylon in detail. The stencil with the pod serial number is legible at full size.",
+			"reference": false
+		},
+		{
+			"id": "dvids8429070",
+			"title": "MRF-D 24.3: Marines, Sailors load up for exercise Southern Jackaroo 24 [Image 1 of 4]",
+			"authors": "Cpl. Earik Barton; Marine Rotational Force - Darwin; caption credit: \"U.S. Marine Corps photo by Cpl. Earik Barton\"",
+			"date": "2024-05-23",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2405/8429070.jpg",
+			"page": "https://www.dvidshub.net/image/8429070",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8429070.jpg",
+			"sha256": "491d60a4686fbedc980fcdd29149919a3ce773eae990864758c27b94208edd0c",
+			"bytes": 4263247,
+			"size": [
+				6571,
+				3696
+			],
+			"focal": "38 mm, 38 mm equivalent (computed from the sensor size), Canon EOS R5; file is 6571 px on its long side against the camera's 8192, so it has been cropped or reduced",
+			"serial": "A39-001",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, near level",
+			"views": [
+				6,
+				7,
+				8
+			],
+			"shows": "Whole tanker parked from the port side: full profile, port pod, stowed boom, main bogie, crown antennas. Tanker about 4,500 px long, very sharp, lit from behind so the side is shaded.",
+			"note": "Best level ground view.",
+			"reference": false
+		},
+		{
+			"id": "dvids8429072",
+			"title": "MRF-D 24.3: Marines, Sailors load up for exercise Southern Jackaroo 24 [Image 4 of 4]",
+			"authors": "Cpl. Earik Barton; Marine Rotational Force - Darwin; caption credit: \"U.S. Marine Corps photo by Cpl. Earik Barton\"",
+			"date": "2024-05-23",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2405/8429072.jpg",
+			"page": "https://www.dvidshub.net/image/8429072",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8429072.jpg",
+			"sha256": "5afe0120a4845819a5920ebd56533cfe85b970454e3b93bdc476afe125a005fa",
+			"bytes": 9510418,
+			"size": [
+				7075,
+				4719
+			],
+			"focal": "31 mm, 31 mm equivalent (computed from the sensor size), Canon EOS R5, RF28-70mm F2 L USM; file is 7075 px on its long side against the camera's 8192, so it has been cropped or reduced",
+			"serial": "A39-001",
+			"read": "\"001\" read on the nose gear door; A39-001 is read on the fin in 8429070, same photographer, under two minutes earlier.",
+			"side": "port",
+			"views": [
+				8,
+				10
+			],
+			"shows": "Forward fuselage close up from the port side: cockpit windows, probes, doors, roundel, mission markings, crown antennas, nose gear with its numbered door, front of the port nacelle. Very sharp, overcast.",
+			"note": "Best nose view.",
+			"reference": false
+		},
+		{
+			"id": "dvids8879449",
+			"title": "U.S. and Ally refuelers take off for CN25 [Image 1 of 11]",
+			"authors": "Senior Airman Johnny Diaz; Joint Base Elmendorf-Richardson; caption credit: \"U.S. Air Force photo by Senior Airman Johnny Diaz\"",
+			"date": "2025-02-20",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2502/8879449.jpg",
+			"page": "https://www.dvidshub.net/image/8879449",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8879449.jpg",
+			"sha256": "7486a2f5a4afe0ee573add460d84a68095bc81371bada3ac1ead91d9657a44ba",
+			"bytes": 14832105,
+			"size": [
+				6779,
+				4524
+			],
+			"focal": "72 mm, 72 mm equivalent, NIKON D810, 70.0-200.0 mm f/2.8; file is 6779 px on its long side against the camera's 7360, so it has been cropped or reduced",
+			"serial": "A39-003",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, rear quarter",
+			"views": [
+				1,
+				6,
+				7,
+				8
+			],
+			"shows": "Whole tanker taxiing from behind and to port: tail cone with the APU outlet, stowed boom and ruddevators, both main bogies, flaps part down, both pods. Sharp, bright cloud.",
+			"note": "A KC-46 of the USAF and one of Japan are also in frame.",
+			"reference": false
+		},
+		{
+			"id": "dvids8879465",
+			"title": "U.S. and Ally refuelers take off for CN25 [Image 10 of 11]",
+			"authors": "Senior Airman Johnny Diaz; Joint Base Elmendorf-Richardson; caption credit: \"U.S. Air Force photo by Senior Airman Johnny Diaz\"",
+			"date": "2025-02-20",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2502/8879465.jpg",
+			"page": "https://www.dvidshub.net/image/8879465",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8879465.jpg",
+			"sha256": "f01fca43e34ed0c218b548e6218e8360fa79e76595757ea26bb81c72b8701bab",
+			"bytes": 3677407,
+			"size": [
+				3263,
+				2171
+			],
+			"focal": "80 mm, 80 mm equivalent, NIKON Z 6, 80.0-400.0 mm f/4.5-5.6; file is 3263 px on its long side against the camera's 6048, so it has been cropped or reduced",
+			"serial": "A39-003",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, rear quarter",
+			"views": [
+				1,
+				6,
+				7,
+				8
+			],
+			"shows": "Closer view of the same aircraft: underside of the rear fuselage, boom, fairing, both main bogies and leg doors, port pod from behind. Sharp with noise, blue cast.",
+			"note": "The Japanese KC-46 beyond is not the subject.",
+			"reference": false
+		},
+		{
+			"id": "dvids8560549",
+			"title": "USAF; RAAF demonstrate show of force during Elephant Walk [Image 5 of 7]",
+			"authors": "Staff Sgt. Spencer Tobler; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Staff Sgt. Spencer Tobler\"",
+			"date": "2024-07-31",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2407/8560549.jpg",
+			"page": "https://www.dvidshub.net/image/8560549",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8560549.jpg",
+			"sha256": "b21618fe8df1bce207a7744355461d301cde122d8f3e8f9082bd518b397d00d8",
+			"bytes": 8464177,
+			"size": [
+				4961,
+				3301
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON Z 6, NIKKOR Z 24-70mm f/2.8 S; file is 4961 px on its long side against the camera's 6048, so it has been cropped or reduced",
+			"serial": "A39-002",
+			"read": "Read at the fin base, port side, at full size.",
+			"side": "port, rear quarter, above",
+			"views": [
+				5,
+				7
+			],
+			"shows": "Whole tanker lined up on the runway, from the air and behind to port: upper wing, spoiler and flap lines, tail cone, APU outlet, both pods. Tanker about 3,100 px across the wing, sharp, high sun.",
+			"note": "The only elevated view on the ground.",
+			"reference": false
+		},
+		{
+			"id": "dvids869993",
+			"title": "Cope North 2013 [Image 3 of 18]",
+			"authors": "Matthew Bruch; Defense Imagery Management Operations Center; caption credit: \"U.S. Air Force photo by Senior Airman Matthew Bruch/Released\"",
+			"date": "2013-02-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1302/869993.jpg",
+			"page": "https://www.dvidshub.net/image/869993",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids869993.jpg",
+			"sha256": "8f1347d5730c6227eaa9943ca73e0d8f537c61862e8b3b2ec4f58505997249e1",
+			"bytes": 8785056,
+			"size": [
+				4928,
+				3280
+			],
+			"focal": "24 mm, 24 mm equivalent, NIKON D4, 24.0-70.0 mm f/2.8",
+			"serial": "unread",
+			"read": "No legible number; the nose gear door is edge on.",
+			"side": "head on",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Whole tanker head on at ground level: fuselage section, wing dihedral, engine and pod spacing across the full span, nose gear bay and ladder. Sharp, soft overcast light. Wide angle and close, so the nose is exaggerated.",
+			"note": "2013, early fit.",
+			"reference": false
+		},
+		{
+			"id": "dvids8500955",
+			"title": "B-52 Stratofortress refuels with Royal Australian Air Force KC-30 [Image 2 of 8]",
+			"authors": "Senior Master Sgt. Theodore Daigle; 307th Bomb Wing; caption credit: \"U.S. Air Force by Senior Master Sgt. Ted Daigle\"",
+			"date": "2024-06-21",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8500955.jpg",
+			"page": "https://www.dvidshub.net/image/8500955",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8500955.jpg",
+			"sha256": "3808506e77ec98d3ed5b18e3ad6ff7ed93b673c37bd0e416d4c9cdf453e91110",
+			"bytes": 913663,
+			"size": [
+				6048,
+				4024
+			],
+			"focal": "250 mm, 250 mm equivalent, NIKON Z 6, 28.0-300.0 mm f/3.5-5.6",
+			"serial": "A39-006",
+			"read": "\"006\" read on the crown above the windscreen at full size.",
+			"side": "head on",
+			"views": [
+				7,
+				8,
+				10
+			],
+			"shows": "Taxiing head on: nose, windscreen, crown markings with the boom receptacle, nose gear with doors, main legs with side stays. Long lens, sharp on the nose; a marshaller hides part of the port side.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8500956",
+			"title": "B-52 Stratofortress refuels with Royal Australian Air Force KC-30 [Image 4 of 8]",
+			"authors": "Senior Master Sgt. Theodore Daigle; 307th Bomb Wing; caption credit: \"U.S. Air Force by Senior Master Sgt. Ted Daigle\"",
+			"date": "2024-06-21",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8500956.jpg",
+			"page": "https://www.dvidshub.net/image/8500956",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8500956.jpg",
+			"sha256": "50fc1c377930f96cb3f26431f90ef5e7265bd8a4b71c5c7cabeac198f0dfe30e",
+			"bytes": 742260,
+			"size": [
+				6048,
+				4024
+			],
+			"focal": "300 mm, 300 mm equivalent, NIKON Z 6, 28.0-300.0 mm f/3.5-5.6",
+			"serial": "A39-006",
+			"read": "\"006\" read on the crown above the windscreen at full size.",
+			"side": "head on",
+			"views": [
+				10
+			],
+			"shows": "Nose close up: windscreen panes and wipers, radome lightning strips, probes, the round-fronted sensor housing beside the cockpit, crown markings. Very sharp, soft sun.",
+			"note": "Best cockpit window view.",
+			"reference": false
+		},
+		{
+			"id": "dvids8500961",
+			"title": "B-52 Stratofortress refuels behind Royal Australian Air Force KC-30 [Image 8 of 8]",
+			"authors": "Senior Master Sgt. Theodore Daigle; 307th Bomb Wing; caption credit: \"U.S. Air Force by Senior Master Sgt. Ted Daigle\"",
+			"date": "2024-06-21",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2406/8500961.jpg",
+			"page": "https://www.dvidshub.net/image/8500961",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8500961.jpg",
+			"sha256": "7f89356883f8c7f7d4a87435ef93a7b33921cfb6e3547973747b9c0dcdb44d39",
+			"bytes": 1406684,
+			"size": [
+				6048,
+				4024
+			],
+			"focal": "28 mm, 28 mm equivalent, NIKON Z 6, 28.0-300.0 mm f/3.5-5.6",
+			"serial": "unread",
+			"read": "No legible number; same visit as 8500955 (A39-006).",
+			"side": "starboard, front quarter",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Starboard forward fuselage: cockpit windows, side sensor housing, doors, mission markings, roundel, wing root and crown antennas. Sharp, bright sun; a crew line hides the lower fuselage.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8012631",
+			"title": "Thunder Over New Hampshire Royal Australian Air Force [Image 1 of 5]",
+			"authors": "Staff Sgt. Timothy Hayden; 157th Air Refueling Wing; caption credit: \"U.S. Air National Guard photo by Staff Sgt. Timothy Hayden\"",
+			"date": "2023-09-09",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2309/8012631.jpg",
+			"page": "https://www.dvidshub.net/image/8012631",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8012631.jpg",
+			"sha256": "d538a17b8aa85adaf0b28952d9695352286e5bd802d58274c64d8215beb138c0",
+			"bytes": 8306824,
+			"size": [
+				5134,
+				3416
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON Z 6_2, VR 70-200mm f/2.8G; file is 5134 px on its long side against the camera's 6048, so it has been cropped or reduced",
+			"serial": "A39-006",
+			"read": "\"006\" read on the nose gear door at full size.",
+			"side": "starboard, front quarter",
+			"views": [
+				7,
+				9,
+				10
+			],
+			"shows": "Tanker parked from the starboard front quarter: crown markings, cockpit windows, side sensor housing, doors, wing root and fairing, starboard engine intake. Sharp, dark overcast; vehicles hide the gear.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids8020718",
+			"title": "Thunder Over New Hampshire Royal Australian Air Force [Image 5 of 19]",
+			"authors": "Tech. Sgt. Victoria Nelson; 157th Air Refueling Wing; caption credit: \"Courtesy photo by Ryan Raby\"",
+			"date": "2023-09-08",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2309/8020718.jpg",
+			"page": "https://www.dvidshub.net/image/8020718",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8020718.jpg",
+			"sha256": "8fd8cf020e514fd80cfb6b99f62dd857ba524ad21baca76721b4e6486cc5c694",
+			"bytes": 6537342,
+			"size": [
+				6428,
+				4287
+			],
+			"focal": "50 mm, 50 mm equivalent (computed from the sensor size), Canon EOS R5, EF50mm f/1.8 STM; file is 6428 px on its long side against the camera's 8192, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame; same air show as 8012631 (A39-006).",
+			"side": "port",
+			"views": [
+				10
+			],
+			"shows": "Crown antennas in profile against white sky: the long rail antenna on its posts, blades and a flat disc, above the ROYAL AUSTRALIAN AIR FORCE lettering and window line. Very sharp.",
+			"note": "Best view of the crown antennas and lettering. \"Courtesy photo by Ryan Raby\", not clearly a government work, so \"measure\".",
+			"reference": false
+		},
+		{
+			"id": "dvids5910550",
+			"title": "Australian tanker refuels U.S. F-22 for first time in Middle East [Image 8 of 9]",
+			"authors": "Tech. Sgt. Katie Justen; U.S. Central Command Public Affairs; caption credit: \"U.S. Air Force photo by Tech. Sgt. Kat Justen\"",
+			"date": "2019-11-01",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1911/5910550.jpg",
+			"page": "https://www.dvidshub.net/image/5910550",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids5910550.jpg",
+			"sha256": "50d3069407b915f2e92734f714512f8282e492ead3873f02beaf0d6c228467db",
+			"bytes": 1365179,
+			"size": [
+				2250,
+				1500
+			],
+			"focal": "72 mm, 72 mm equivalent, NIKON D850, 28.0-300.0 mm f/3.5-5.6; file is 2250 px on its long side against the camera's 8256, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				10
+			],
+			"shows": "Along the top of the port wing to the winglet, past two F-22s: slat joints, access panels, wing roundel, static wicks. Sharp, soft sun.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "dvids5910562",
+			"title": "Australian tanker refuels U.S. F-22 for first time in Middle East [Image 7 of 9]",
+			"authors": "Tech. Sgt. Katie Justen; U.S. Central Command Public Affairs; caption credit: \"U.S. Air Force photo by Tech. Sgt. Kat Justen\"",
+			"date": "2019-11-01",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1911/5910562.jpg",
+			"page": "https://www.dvidshub.net/image/5910562",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids5910562.jpg",
+			"sha256": "fd0d53b7aa519cadfde142a28589625017994ca1cd6ada1247312b0f4a99999f",
+			"bytes": 1892490,
+			"size": [
+				2250,
+				1500
+			],
+			"focal": "28 mm, 28 mm equivalent, NIKON D850, 28.0-300.0 mm f/3.5-5.6; file is 2250 px on its long side against the camera's 8256, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				10
+			],
+			"shows": "Port side by door 2 from low and close: open door and frame, roundel, mission markings, belly panels and lights, wing root fairing. Sharp, shaded side.",
+			"note": "Early low-contrast markings, November 2019. Another large jet is parked behind.",
+			"reference": false
+		},
+		{
+			"id": "dvids8422270",
+			"title": "U.S.-AUS Aerial Refueling Across the Pacific [Image 17 of 19]",
+			"authors": "Cpl. Nicholas Johnson; 3rd Marine Aircraft Wing; caption credit: \"U.S. Marine Corps photo by Cpl. Nicholas Johnson\"",
+			"date": "2024-05-19",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/2405/8422270.jpg",
+			"page": "https://www.dvidshub.net/image/8422270",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids8422270.jpg",
+			"sha256": "ad11a8c0aaebfd757f88fd46c70e7f9ea621a813cf2eaf1c7a905c4e88a3d0c7",
+			"bytes": 1249664,
+			"size": [
+				3840,
+				2560
+			],
+			"focal": "50 mm, 50 mm equivalent (computed from the sensor size), Canon EOS 5D Mark III, EF24-105mm f/4L IS USM; file is 3840 px on its long side against the camera's 5760, so it has been cropped or reduced",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				10
+			],
+			"shows": "The port winglet and outer wing from the cabin: winglet outline, static wicks, wing roundel, aileron line and the tail of the pod at the frame edge. Sharp, good daylight.",
+			"note": "EXIF date is one day before the catalogue date.",
+			"reference": false
+		},
+		{
+			"id": "dvids2059948",
+			"title": "US, Aussies conduct joint refueling for Talisman Sabre 2015 [Image 1 of 6]",
+			"authors": "Staff Sgt. Alexander Martinez; Pacific Air Forces; caption credit: \"U.S. Air Force photo by Staff Sgt. Alexander Martinez/Released\"",
+			"date": "2015-07-13",
+			"url": "https://d34w7g4gy10iej.cloudfront.net/photos/1507/2059948.jpg",
+			"page": "https://www.dvidshub.net/image/2059948",
+			"licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+			"use": "trace",
+			"file": "photos/dvids2059948.jpg",
+			"sha256": "66257d4109f51468cce16a595d1f37c2f53e11f591b453b83224770c5a203967",
+			"bytes": 4221881,
+			"size": [
+				3600,
+				2342
+			],
+			"focal": "70 mm, 70 mm equivalent, NIKON D3S, 24.0-70.0 mm f/2.8; file is 3600 px on its long side against the camera's 4256, so it has been cropped or reduced",
+			"serial": "A39-001",
+			"read": "\"001\" read on the nose gear door at full size.",
+			"side": "port",
+			"views": [
+				8
+			],
+			"shows": "Nose gear close up in side view: door with number and NO TOW stencil, leg, lights, steering and torque links, tyre and hub. Sharp, wheel in sun and leg in shade.",
+			"note": "Best nose gear view.",
+			"reference": false
+		},
+		{
+			"id": "hickam2013",
+			"title": "Royal Australian Air Force airmen arrive at JB Pearl Harbor-Hickam 130712-F-YN203-067.jpg",
+			"authors": "Staff Sgt. Nathan Allen, U.S. Air Force",
+			"date": "2013-07-12",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Royal_Australian_Air_Force_airmen_arrive_at_JB_Pearl_Harbor-Hickam_130712-F-YN203-067.jpg",
+			"page": "https://commons.wikimedia.org/wiki/File:Royal_Australian_Air_Force_airmen_arrive_at_JB_Pearl_Harbor-Hickam_130712-F-YN203-067.jpg",
+			"licence": "Commons licence tag {{PD-USGov-Military-Air Force}}, shown as \"Public domain\"",
+			"use": "trace",
+			"file": "photos/hickam2013.jpg",
+			"sha256": "7ae0d33e9905bec3475045ae20c07a682d7db270d860c8e6ac190b6ecd761988",
+			"bytes": 4618342,
+			"size": [
+				4256,
+				2364
+			],
+			"focal": "98 mm, 98 mm equivalent, NIKON D3S, 70.0-200.0 mm f/2.8",
+			"serial": "unread",
+			"read": "No serial in frame.",
+			"side": "port",
+			"views": [
+				8,
+				9,
+				10
+			],
+			"shows": "The port engine square on: nacelle outline, reverser joint, bare metal nozzle and cone, pylon, with windows and lettering above and a main bogie behind. Sharp but underexposed; people hide the lower front.",
+			"note": "Best side view of the nacelle. Commons takes it from dvidshub.net/image/974947. Early low-contrast markings.",
+			"reference": false
+		},
+		{
+			"id": "defence-20171119raaf8144078_016",
+			"title": "Operation OKRA",
+			"authors": "SGT Christopher Dickson; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-11-19",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/F/q/defenceimagery/2017/S20172937/20171119raaf8144078_016.jpg.iCfZ3auKMjWxYQNjwCUA.ypWNub54E5.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20171119raaf8144078_016.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Two KC-30A Multi Role Tanker Transport aircraft sit together at the main air operating base in the Middle East Region on Operation OKRA.",
+			"file": "photos/20171119raaf8144078_016.jpg",
+			"sha256": "34321fefbd12e0003b586fab9677793c01cd7eb9171b679952a8b6f4010b0e98",
+			"bytes": 284333,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "inner side of the port pod, from below, 20 degrees up",
+			"views": [
+				1
+			],
+			"shows": "The whole pod from its side facing the fuselage, the camera inboard and below at dusk: ram air turbine, nose cone, two dark rings, blister, side opening near the tail, tail dome, tunnel cut-out, pylon and the flap track fairings above. A second KC-30A stands behind.",
+			"note": "Very dark as delivered; brightening three times brings every line out cleanly. The best side profile of the pod. Library original 3600 x 2400, image series S20172937; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20121016raaf8494074_0011",
+			"title": "Guidance Assembly fix gets KC-30A back air-to-air refuelling",
+			"authors": "LAC Dan Pinhorn; Australian Department of Defence (Defence Imagery)",
+			"date": "2012-10-16",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/q/j/defenceimagery/2012/12131413/20121016raaf8494074_0011.jpg.iCfhis-KMkMRbWlhwCUA.GHvMliDFRP.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20121016raaf8494074_0011.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A refuelling pod on the KC-30A without the guidance assembly attached.",
+			"file": "photos/20121016raaf8494074_0011.jpg",
+			"sha256": "4f790d3de8e9bd6b9717d14ab7d7fa95ac27ba6804639464352bdb27a572d050",
+			"bytes": 383259,
+			"size": [
+				1601,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "behind and below",
+			"views": [
+				1,
+				2
+			],
+			"shows": "Pod tail from close below and behind: white tail dome, three signal lights a side in dark housings, the round tunnel mouth with its fastener ring, the drogue stowed, the single side strake and the black, white and black belly stripe. Every rivet row reads.",
+			"note": "The caption says the pod is 'without the guidance assembly attached', so this is the flying condition. The best view of the pod's tail. Library original 2400 x 3600, image series 12131413; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20181014adf8547344_081",
+			"title": "Exercise Bersama Lima 2018",
+			"authors": "CPL Matthew Bickerton; Australian Department of Defence (Defence Imagery)",
+			"date": "2018-10-14",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/M/w/defenceimagery/2018/S20183284/20181014adf8547344_081.jpg.iCfIwoSLMhkn-R1jwCUA.OhbZV9OoOB.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20181014adf8547344_081.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force ground crew inspect a KC-30A Multi Role Tanker Transport after it lands during Exercise Bersama Lima 2018.",
+			"file": "photos/20181014adf8547344_081.jpg",
+			"sha256": "ed4789c61aed20a9f1401ad936d8b1e8b6c9b43d9532106c6b8e257f78986dc1",
+			"bytes": 368260,
+			"size": [
+				1600,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame; another frame of the series shows 001 on the nose gear door",
+			"side": "head on",
+			"views": [
+				1
+			],
+			"shows": "Pod head on under the wing, with a technician beside it for scale: circular section, two-blade ram air turbine and yellow hub, four small nose inlets, pylon width, strake and the approach stripes under the wing.",
+			"note": "The best frontal view of the pod and pylon. Library original 2399 x 3600, image series S20183226; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20120808raaf8540589_0005",
+			"title": "Exercise Pitch Black 2012",
+			"authors": "Australian Defence; Australian Department of Defence (Defence Imagery)",
+			"date": "2012-08-08",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/I/p/defenceimagery/2012/S20131710/20120808raaf8540589_0005.jpg.iCeJ1oaKMs-rkWNhwCUA.negfKOV6yv.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20120808raaf8540589_0005.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "No. 33 Squadron Avionics Technicians, Corporal Tim Thomas (L) and Corporal Mark Caesar performing maintenance on a KC-30A Multi-Role Tanker Transport before its flight out of RAAF Base Townsville. Mid-Caption: The KC-30A Multi-Role Tanker Transport is making its debut at a multi-national exercise during Exercise Pitch Black 12. Operated by No. 33 Squadron, the aircraft will fly from bases in Queensland to the exercise area in the Northern Territory to refuel aircraft using its hose-and-drogue refuelling pods, demonstrating its ability as a strategic tanker. The first two of five aircraft were delivered in mid-2011, and its participation in Pitch Black 12 will assist bringing the aircraft to Initial Operational Capability (IOC) in late 2012.",
+			"file": "photos/20120808raaf8540589_0005.jpg",
+			"sha256": "64d03a518a2499b804555bfbf7ed83e60c198698f5586faeb3fa2d44c8cade6e",
+			"bytes": 345471,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "below, side of the pod",
+			"views": [
+				1
+			],
+			"shows": "Whole pod in side view from just below: turbine nose, dark rings, belly stripe, the long tunnel cut-out, tail dome, pylon and the fairing above.",
+			"note": "2012 photo. Sun flare at right does not reach the pod. Library original 3743 x 2495, image series S20131710; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20170201raaf8198167_0043",
+			"title": "Air Force avionics technician Leading Aircraftman Chris Giles (right) of No. 33 Squadron, ",
+			"authors": "CPL Ben Dempster; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-02-01",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/S/u/defenceimagery/2017/S20170146/20170201raaf8198167_0043.jpg.iCeXjLOKMlMvI-thwCUA.Pn19zTSimt.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20170201raaf8198167_0043.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Air Force avionics technician Leading Aircraftman Chris Giles (right) of No. 33 Squadron, along with field service reps, Dr Julian Pace from Cobham (left) and Mr John Daley from Northrop Gunman Integrated Defence Services, inspect the air to air refuelling drogue from a KC-30A Multi-Role Tanker Transport aircraft at RAAF Base Amberley.",
+			"file": "photos/20170201raaf8198167_0043.jpg",
+			"sha256": "7244e7536991ac8a4459a3eacdbb06afd5119865250812542a86bf5264e692dd",
+			"bytes": 709605,
+			"size": [
+				2400,
+				1594
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial; the drogue is in a workshop",
+			"side": "into the basket",
+			"views": [
+				2
+			],
+			"shows": "Drogue held by three men in a workshop, seen obliquely into the mouth: spokes, spring links between them, the pierced white canopy ring and the coupling.",
+			"note": "The hands give a rough scale. Library original 3600 x 2389, image series S20170146; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20180223raaf8194170_0021",
+			"title": "No 33 Squadron Aircraft Technician, Leading Aircraftman Richard Harrison, performs routine",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2018-02-23",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/8/D/defenceimagery/2018/S20180288/20180223raaf8194170_0021.jpg.iCfJ1_iKMpOhHwtjwCUA.kP-hr-IQui.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20180223raaf8194170_0021.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "No 33 Squadron Aircraft Technician, Leading Aircraftman Richard Harrison, performs routine maintenance on an air-to-air refuelling drogue.",
+			"file": "photos/20180223raaf8194170_0021.jpg",
+			"sha256": "e4c7f0645a0eb014a641d65bb573a9b184a792cb1de78f0985d0edfb1718d7c0",
+			"bytes": 492528,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial; the drogue is in a workshop",
+			"side": "side, on a bench",
+			"views": [
+				2
+			],
+			"shows": "Rim of the drogue close up from the side on a bench: canopy segments with their cut-outs, spoke tips, hinge clips and wires.",
+			"note": "Library original 3600 x 2400, image series S20180288; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20130227raaf8540618_0123",
+			"title": "Australian International Airshow (AIA 2013)",
+			"authors": "LAC David Cotton; Australian Department of Defence (Defence Imagery)",
+			"date": "2013-02-27",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/Z/F/defenceimagery/2013/12132893/20130227raaf8540618_0123.jpg.iCeSoMKKMuFV-3NhwCUA.uAWXWiwK0-.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20130227raaf8540618_0123.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A F-A/18 Hornet refuels from the KC-30A Multi-Role Tanker Transport aircraft. Initial Operational Capability (IOC) was declared for the KC-30A at the Australian International Airshow. IOC will allow the fleet to conduct air-to-air refuelling of Air Force's fleet of Hornets and Super Hornets, as well as conduct strategic transport of cargo and personnel.",
+			"file": "photos/20130227raaf8540618_0123.jpg",
+			"sha256": "e78f544860f5a40c2c10c6e59c449ed1a9364ead5c5b93c88c67c4241b80f954",
+			"bytes": 287019,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no tanker in frame; the caption names the KC-30A",
+			"side": "side",
+			"views": [
+				2,
+				4
+			],
+			"shows": "Drogue in full side view on a Hornet's probe: open basket, white coupling body, collar and the coiled hose guard, sharp enough to count spokes and coils. The Hornet's nose gives the scale.",
+			"note": "Best side view of the inflated drogue in flight. An official print of an earlier flight, hence the caption's date; the Hornet wears the 70th anniversary scheme. Library original 5244 x 3496, image series 12132893; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20130718raaf00000000_0001",
+			"title": "Talisman Saber 2013",
+			"authors": "Aircrew; Australian Department of Defence (Defence Imagery)",
+			"date": "2013-07-18",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/c/_/defenceimagery/2013/S20130959/20130718raaf00000000_0001.jpg.iCfd_MaKMmnLUYFhwCUA.t397yblbjH.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20130718raaf00000000_0001.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A No. 1 Squadron F/A-18F Super Hornet is refuelled in mid air by a No. 33 Squadron KC-30 Multi Role Tanker Transport during Exercise Talisman Saber 2013.",
+			"file": "photos/20130718raaf00000000_0001.jpg",
+			"sha256": "b30083db0f006fb8e9266fed70a4031289e4209aef74a7bf39c69f09588ea0e9",
+			"bytes": 496858,
+			"size": [
+				2400,
+				1350
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "tanker too small and soft",
+			"side": "from the receiver's cockpit, starboard hose",
+			"views": [
+				2,
+				4
+			],
+			"shows": "From a Super Hornet's cockpit in contact on the starboard hose: the drogue square on from behind with every spoke, and the tanker's wing, pod and hose arc beyond.",
+			"note": "1920 px video frame with a strong colour cast and a wide lens; use for the drogue's rim and spoke count, not for tanker proportions. Library original 1920 x 1080, image series S20130959; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20111018raaf8166071_002",
+			"title": "AOSG Task E3187",
+			"authors": "FLTLT Timothy Spackman; Australian Department of Defence (Defence Imagery)",
+			"date": "2011-10-18",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/3/6/defenceimagery/2011/11121424/20111018raaf8166071_002.jpg.iCekmNSKMnGja0thwCUA.X9Tl0vYUt5.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20111018raaf8166071_002.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Aircraft Research and Development Unit (ARDU) Hornet (A21-101) connected to the left hand fuel drogue of No 33 Squadrons KC-30A (A39-003) for the first time during the air to air refuelling trial.",
+			"file": "photos/20111018raaf8166071_002.jpg",
+			"sha256": "8802fdb8b5dbcdef816712d4ca2f37201fb84264eda199d8ba226fabfad18546",
+			"bytes": 387050,
+			"size": [
+				2400,
+				1801
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "fin foot shows A39-00 and a last digit that could be 2 or 3; the caption says A39-003",
+			"side": "port, level",
+			"views": [
+				3,
+				4,
+				5
+			],
+			"shows": "Whole tanker level from port with both hoses trailed and a Hornet in contact, both aircraft whole. Hose lengths, sag and the receiver's position can be measured directly.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 3648 x 2736, image series 11121424; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20170304raaf8227810_0860",
+			"title": "AIA17",
+			"authors": "CPL Nicci Freeman; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-03-04",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/6/a/defenceimagery/2017/AIA17_031/20170304raaf8227810_0860.jpg.iCeE_q6KMtfHY-thwCUA.BAgOHLuu1J.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20170304raaf8227810_0860.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A KC-30A Multi-Role Tanker Transport and two F/A-18A Hornets fly in formation over the Avalon International Airshow.",
+			"file": "photos/20170304raaf8227810_0860.jpg",
+			"sha256": "3e76da7b7216de3a62d16b959142ba2765dbd60369b57fe364ef6ab58c678001",
+			"bytes": 253274,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "nose gear door digits not readable",
+			"side": "almost directly below",
+			"views": [
+				3,
+				4,
+				5
+			],
+			"shows": "Whole aircraft from almost directly below with two Hornets on the wing hoses. Plan shape of wing, pods, engines and tailplane, the boom stowed and the belly line.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. No centreline hose is fitted. Library original 3600 x 2400, image series AIA17/031; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20231118raaf8185016_1117",
+			"title": "NWAS23",
+			"authors": "FSGT Ricky Fuller; Australian Department of Defence (Defence Imagery)",
+			"date": "2023-11-18",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/Y/2/defenceimagery/2023/S20233565/20231118raaf8185016_1117.jpg.iCewjvmJMhXLT7djwCUA.fOQFIbMDUn.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20231118raaf8185016_1117.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "An Air Force KC-30A Multi-Role Tanker Transport aircraft performs a handling display at Nobby's Beach during the Newcastle Williamtown Air Show 2023.",
+			"file": "photos/20231118raaf8185016_1117.jpg",
+			"sha256": "254c357e5d7f162a74893e5738c47786407008d90292160f53fde0ecd40d2935",
+			"bytes": 259608,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-005",
+			"read": "\"005\" painted on both nose gear doors, read at full size",
+			"side": "directly below",
+			"views": [
+				5,
+				10
+			],
+			"shows": "Whole aircraft directly from below in 2023: dark roundel, three-digit number on the nose gear doors, director lights, orange and black belly line, gear doors, pods and boom.",
+			"note": "The best plan view from below in current markings. Library original 4800 x 3200, image series S20233565; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": true
+		},
+		{
+			"id": "defence-20160710raaf8485160_0378",
+			"title": "Royal International Air Tattoo 2016",
+			"authors": "CPL Brenton Kwaterski; Australian Department of Defence (Defence Imagery)",
+			"date": "2016-07-10",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/u/1/defenceimagery/2016/S20161720/20160710raaf8485160_0378.jpg.iCeX0pWKMp9hmdlhwCUA.kAjRUKgTql.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20160710raaf8485160_0378.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Leading Aircraftman William Holland carries out an interity check of the boom nozzle on the KC-30A during the Royal International Air Tattoo at RAF Fairford.",
+			"file": "photos/20160710raaf8485160_0378.jpg",
+			"sha256": "81ca04f66cae3a29158bbf8bc18b1df631612650375f86a945b3031ee734629e",
+			"bytes": 669854,
+			"size": [
+				2400,
+				2001
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "side",
+			"views": [
+				6
+			],
+			"shows": "Boom nozzle and the end of the extending tube in sharp side view, with a person below for scale.",
+			"note": "Royal International Air Tattoo 2016. Library original 2880 x 2400, image series S20161720; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20230810raaf8668866_0005",
+			"title": "Pilot perspective from an Indonesian Air Force F-16 Fighting Falcon aircraft during an air",
+			"authors": "Unknown; Australian Department of Defence (Defence Imagery)",
+			"date": "2023-08-10",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/4/M/defenceimagery/2023/S20232369/20230810raaf8668866_0005.jpg.iCfCwpWKMlFZZ69jwCUA._LQ21SA3Dw.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20230810raaf8668866_0005.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Pilot perspective from an Indonesian Air Force F-16 Fighting Falcon aircraft during an air-to-air refuelling training activity with a Royal Australian Air Force (RAAF) KC-30A Multi-Role Tanker Transport (MRTT) from No. 33 Squadron.",
+			"file": "photos/20230810raaf8668866_0005.jpg",
+			"sha256": "2cf523d33c9bffdd48f272e25bab3c2532bb67279356933a5dabcce5121e1fa3",
+			"bytes": 351562,
+			"size": [
+				2400,
+				1948
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame; another frame of the series reads A39-003",
+			"side": "directly below, from the receiver",
+			"views": [
+				6,
+				10
+			],
+			"shows": "The rear fuselage directly from below, tapering tail underside with its two pierced strips, the boom hinge fairing, blisters, the rear cameras standing off each side, and the end of the belly line.",
+			"note": "Strong blue cast. The best plan view of the tail underside. Library original 3729 x 3024, image series S20232369; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20170605raaf8194170_0438",
+			"title": "Exercise Diamond Storm 2017",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-06-05",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/x/6/defenceimagery/2017/S20171257/20170605raaf8194170_0438.jpg.iCe3rJuKMqnPQfVhwCUA.MqOb6iJhnj.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20170605raaf8194170_0438.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A No 33 Squadron KC-30A Multi Role Tanker Transport aircraft taxis out for another sortie during Exercise Diamond Storm.",
+			"file": "photos/20170605raaf8194170_0438.jpg",
+			"sha256": "a5181f83c1be403df5912b7798fb7224d0a1886fd92a78ae9f8167bac48c8743",
+			"bytes": 287278,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-005",
+			"read": "\"005\" painted under the receptacle marking above the flight deck",
+			"side": "head on",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Head on on the ground: flight deck windows, receptacle door and its white lead-in marks, both engines, pods and gear.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 3600 x 2400, image series S20171257; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": true
+		},
+		{
+			"id": "defence-20160727raaf8165233_116",
+			"title": "Exercise Pitch Black 2016",
+			"authors": "CPL David Gibbs; Australian Department of Defence (Defence Imagery)",
+			"date": "2016-07-27",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/r/5/defenceimagery/2016/NoImageSeries/20160727raaf8165233_116.jpg.iCeil8aKMmnDWdthwCUA.YaIYjCw3rC.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20160727raaf8165233_116.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A KC-30A Multi Role Tanker Transport, from No 33 Squadron, Royal Australian Air Force lands at RAAF Base Darwin during Exercise Pitch Black 2016.",
+			"file": "photos/20160727raaf8165233_116.jpg",
+			"sha256": "f4f7ecdc6942c70392984a688d9aed4246d977cbc58a087b40d09cd09002871c",
+			"bytes": 294094,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "fin foot not readable",
+			"side": "rear quarter",
+			"views": [
+				7,
+				8
+			],
+			"shows": "From behind on touchdown: flaps, spoilers, flap track fairings, main bogies, tail cone and boom.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 3600 x 2400, image series None; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20250717raaf8165233_064",
+			"title": "Exercise Talisman Sabre 2025",
+			"authors": "SGT David Gibbs; Australian Department of Defence (Defence Imagery)",
+			"date": "2025-07-17",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/E/r/defenceimagery/2025/TS250109/20250717raaf8165233_064.jpg.iCemieSKMtO7deljwCUA.IS5o4gPjAn.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20250717raaf8165233_064.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi Role Tanker Transport prepares to take off from RAAF Base Darwin during Exercise Talisman Sabre 25.",
+			"file": "photos/20250717raaf8165233_064.jpg",
+			"sha256": "7b1fafda4669cb23c66b19c4db261dfdc8ecb2c5b9267a5192130a0a6f24a8e3",
+			"bytes": 304170,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-006",
+			"read": "\"006\" above the flight deck; the fin foot agrees",
+			"side": "starboard, front quarter",
+			"views": [
+				7,
+				8,
+				9,
+				10
+			],
+			"shows": "Starboard front quarter on the ground in 2025: dark markings, receptacle door and marks, probes, landing lights, both engines, nose and main gear.",
+			"note": "The clearest front quarter of the current fit. Library original 5695 x 3797, image series TS250109; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200130raaf8194170_0026",
+			"title": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac sho",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-01-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/x/O/defenceimagery/2020/S20200709/20200130raaf8194170_0026.jpg.iCfgx9mKMoXhdUVjwCUA.yQOBGBNN1o.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200130raaf8194170_0026.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac showing off its black markings.",
+			"file": "photos/20200130raaf8194170_0026.jpg",
+			"sha256": "c1572d3c0ea5194fdf981de370401ee41ab56cdaaf862769a3c9014f3f0dc038",
+			"bytes": 475149,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot reads A39-004 clearly",
+			"side": "starboard, level",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Whole aircraft level from starboard, parked. Title, roundel, serial, doors, windows, tail, stowed boom and pod.",
+			"note": "Black markings newly applied; the caption names A39-004. This series is one airframe on one day and is the best basis for the exterior. Library original 4800 x 3200, image series S20200709; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200130raaf8194170_0044",
+			"title": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac sho",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-01-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/U/N/defenceimagery/2020/S20200709/20200130raaf8194170_0044.jpg.iCeEjcqKMoXhdUVjwCUA.1WruilNu2w.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200130raaf8194170_0044.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac showing off its new black markings.",
+			"file": "photos/20200130raaf8194170_0044.jpg",
+			"sha256": "475a008641997c1b2ff11677afc5d46f66c70c458aaa8d532c430eacf0e2d480",
+			"bytes": 365345,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "\"004\" on the nose gear door",
+			"side": "port, front quarter",
+			"views": [
+				7,
+				8,
+				10
+			],
+			"shows": "Port front quarter, parked: nose shape, probes, flag, formation light strips, roundel, engine intakes and nose gear.",
+			"note": "Black markings newly applied; the caption names A39-004. This series is one airframe on one day and is the best basis for the exterior. Library original 4800 x 3200, image series S20200709; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200130raaf8194170_0065",
+			"title": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac sho",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-01-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/d/q/defenceimagery/2020/S20200709/20200130raaf8194170_0065.jpg.iCe9qu2JMoXhdUVjwCUA._GDwacww0S.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200130raaf8194170_0065.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac showing off its new black markings.",
+			"file": "photos/20200130raaf8194170_0065.jpg",
+			"sha256": "159b0487a7211d902fe7998054a8c2626a859124a39fd1779d73a8deb4db98f7",
+			"bytes": 304590,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot, small; other frames of the series agree",
+			"side": "port, from below the wing tip",
+			"views": [
+				1,
+				7,
+				10
+			],
+			"shows": "Port side past the wing tip: winglet, wing underside with its roundel and formation strips, pod and pylon from the side, engine, main gear, stowed boom and fin badge.",
+			"note": "Black markings newly applied; the caption names A39-004. This series is one airframe on one day and is the best basis for the exterior. Library original 4800 x 3200, image series S20200709; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200130raaf8194170_0067",
+			"title": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac sho",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-01-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/7/Z/defenceimagery/2020/S20200709/20200130raaf8194170_0067.jpg.iCfS7tuKMoXhdUVjwCUA.M3EcVdCzkO.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200130raaf8194170_0067.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "KC-30A Multi Role Tanker Transport aircraft A39-004 sits on the No. 33 Squadron tarmac showing off its new black markings.",
+			"file": "photos/20200130raaf8194170_0067.jpg",
+			"sha256": "354e528a7b24f88cb048a19a77741bd465a9d9d4e25c8f050a41c07b7b85c18d",
+			"bytes": 350167,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "\"004\" on the nose gear door",
+			"side": "port, from behind the engine",
+			"views": [
+				1,
+				9,
+				10
+			],
+			"shows": "Port engine from the side and rear: nacelle joints, fan nozzle, core nozzle, plug and pylon, with the pod nose and turbine above.",
+			"note": "Black markings newly applied; the caption names A39-004. This series is one airframe on one day and is the best basis for the exterior. Library original 4800 x 3200, image series S20200709; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20181203raaf8494074_034",
+			"title": "Australia’s First F-35A Joint Strike Fighter Aircraft Commence their Journey Home",
+			"authors": "CPL Dan Pinhorn; Australian Department of Defence (Defence Imagery)",
+			"date": "2018-12-03",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/s/M/defenceimagery/2018/S20184668/20181203raaf8494074_034.jpg.iCfas-uKMmeL8yFjwCUA.s5AOucMOC1.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20181203raaf8494074_034.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A KC-30A crew member conducts a pre flight walk around before its journey home from Luke Air Base, Arizona on 3 December, 2018.",
+			"file": "photos/20181203raaf8494074_034.jpg",
+			"sha256": "f7ef9615e8c5caed1587d9bb323248d2b2855ab9335190b627753556cdb14aae",
+			"bytes": 451931,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "\"002\" on the nose gear door",
+			"side": "port, nose gear",
+			"views": [
+				8
+			],
+			"shows": "Nose gear upper leg close up: steering cylinders, torque link, lights, door linkage and the numbered door with its NO TOW mark.",
+			"note": "Library original 4800 x 3200, image series S20184668; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20140715raaf8526970_0050",
+			"title": "No. 33 Squadron Aircraft Technician, Corporal Cliff Brown, conducts pre-flight checks on a",
+			"authors": "CPL Mark Friend; Australian Department of Defence (Defence Imagery)",
+			"date": "2014-07-15",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/2/-/defenceimagery/2014/S20142138/20140715raaf8526970_0050.jpg.iCfRypKKMmk1qZ1hwCUA.hP-K2r9Dzg.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20140715raaf8526970_0050.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "No. 33 Squadron Aircraft Technician, Corporal Cliff Brown, conducts pre-flight checks on a KC-30A Multi-Role Tanker Transport aircraft at Andersen Air Base in Guam.",
+			"file": "photos/20140715raaf8526970_0050.jpg",
+			"sha256": "d0bc350bad65b6858bc872a16853cee0551bb90c01f4692aaf5dbad19d9cefbf",
+			"bytes": 445431,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no digits in frame",
+			"side": "ahead, nose gear",
+			"views": [
+				8
+			],
+			"shows": "Nose gear from straight ahead: drag brace, bay sides, lights, steering collar, axle and both wheels, with a person for scale.",
+			"note": "Library original 3000 x 2000, image series S20142138; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20141001adf8248214_027",
+			"title": "Royal Australian Air Force (RAAF) ground crewman Leading Aircraftman William Holland inspe",
+			"authors": "Sergeant Hamish Paterson; Australian Department of Defence (Defence Imagery)",
+			"date": "2014-10-01",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/d/W/defenceimagery/2014/S20142945/20141001adf8248214_027.jpg.iCe46biKMuc55aNhwCUA.Eqg2ADZUyL.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20141001adf8248214_027.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force (RAAF) ground crewman Leading Aircraftman William Holland inspects the landing gear of a RAAF KC-30A Multi Role Tanker Transport.",
+			"file": "photos/20141001adf8248214_027.jpg",
+			"sha256": "2ca21133248319d8c00f4fac5af6d6d834454ed514ec9e3c401f3840f0c87024",
+			"bytes": 487639,
+			"size": [
+				1599,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no digits in frame",
+			"side": "main gear bay",
+			"views": [
+				8
+			],
+			"shows": "Up into the main gear bay: retraction actuator, side stay, pipes and the wing's lower skin at the leg.",
+			"note": "Library original 2396 x 3600, image series S20142945; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "commons-Landing_gear_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_on_display_at_the_2013_Avalon_Airs_ac1e21",
+			"title": "Landing gear on RAAF (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow",
+			"authors": "Bidgee (Own work)",
+			"date": "2013-03-03",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Landing_gear_on_RAAF_%28A39-002%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_2013_Avalon_Airshow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:Landing_gear_on_RAAF_(A39-002)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_2013_Avalon_Airshow.jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "Landing gear on Royal Australian Air Force (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow.",
+			"file": "photos/Landing_gear_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_on_display_at_the_2013_Avalon_Airs_ac1e21.jpg",
+			"sha256": "8c5faf1ee69d35d14d2b1067bbca39b8cbfe9faf070cec1777db3036ecaece8e",
+			"bytes": 2234271,
+			"size": [
+				2000,
+				1333
+			],
+			"focal": "23 mm, Canon Canon EOS 60D, EF-S18-55mm f/3.5-5.6 IS II",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "port, main gear",
+			"views": [
+				8
+			],
+			"shows": "Main gear bogie square from the side: both wheels and hub caps, bogie beam, leg, torque links, leg door and the inner bay door hanging down.",
+			"note": "Best single view for the bogie and doors.",
+			"taken": "2013:03:03 10:16:50",
+			"reference": false
+		},
+		{
+			"id": "commons-Refuelling_boom_on_RAAF_A330_MRTT_033a12",
+			"title": "Refuelling boom on RAAF A330 MRTT",
+			"authors": "YSSYguy at English Wikipedia (Transferred from en.wikipedia to Commons.)",
+			"date": "30 October 2016 (original upload date)",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Refuelling_boom_on_RAAF_A330_MRTT.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:Refuelling_boom_on_RAAF_A330_MRTT.JPG",
+			"licence": "CC BY-SA 4.0 (Creative Commons Attribution-Share Alike 4.0) https://creativecommons.org/licenses/by-sa/4.0",
+			"use": "measure",
+			"caption": "The aerial refuelling boom of a Royal Australian Air Force Airbus A330 MRTT, in its stowed position under the aircraft's tail. Image of the tail of A330 MRTT RAAF serial A39-005 taken by YSSYguy on 26 February 2015 at Avalon Airport in Victoria and uploaded for use in the Airbus A330 MRTT article. YSSYguy (talk) 09:52, 30 October 2016 (UTC)",
+			"file": "photos/Refuelling_boom_on_RAAF_A330_MRTT_033a12.jpg",
+			"sha256": "75ac24eb735a9af6952644ebff87ae3f77636393753c4b249f03cc8737f7940f",
+			"bytes": 4288449,
+			"size": [
+				5184,
+				3456
+			],
+			"focal": "27 mm, Canon Canon EOS 600D, 18-270mm",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "port, below",
+			"views": [
+				6,
+				10
+			],
+			"shows": "The stowed boom for its whole length from the port side: hinge fairing, boom tube, ruddevators, end, plus tail cone, APU outlet and tailplane root.",
+			"note": "Best single view of the stowed boom.",
+			"taken": "2015:02:26 13:57:30",
+			"reference": false
+		},
+		{
+			"id": "commons-Boom_Enhanced_Vision_System_BEVS_cameras_fitted_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_00c745",
+			"title": "Boom Enhanced Vision System (BEVS) cameras fitted on RAAF (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow (1)",
+			"authors": "Bidgee (Own work)",
+			"date": "2013-03-03",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Boom_Enhanced_Vision_System_%28BEVS%29_cameras_fitted_on_RAAF_%28A39-002%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_2013_Avalon_Airshow_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:Boom_Enhanced_Vision_System_(BEVS)_cameras_fitted_on_RAAF_(A39-002)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_2013_Avalon_Airshow_(1).jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "Boom Enhanced Vision System (BEVS) cameras fitted on Royal Australian Air Force (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow.",
+			"file": "photos/Boom_Enhanced_Vision_System_BEVS_cameras_fitted_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_00c745.jpg",
+			"sha256": "4282c4ab729dbf889fb97f70a1399eb657e0c4885cdbd331bde09c10418968ca",
+			"bytes": 1479038,
+			"size": [
+				2000,
+				1333
+			],
+			"focal": "27 mm, Canon Canon EOS 60D, EF-S18-55mm f/3.5-5.6 IS II",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "below, belly",
+			"views": [
+				6,
+				10
+			],
+			"shows": "The camera box under the belly from close below: its lens windows (one on the side, three on the faces), brackets, the orange and black centreline, a clear dome camera, blade antennas and drain mast beyond.",
+			"note": "2013 fit. Check against a 2020s photo before copying: the boom vision system has been upgraded since.",
+			"taken": "2013:03:03 10:17:24",
+			"reference": false
+		},
+		{
+			"id": "commons-Boom_Enhanced_Vision_System_BEVS_cameras_fitted_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_d42be2",
+			"title": "Boom Enhanced Vision System (BEVS) cameras fitted on RAAF (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow",
+			"authors": "Bidgee (Own work)",
+			"date": "2013-03-03",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Boom_Enhanced_Vision_System_%28BEVS%29_cameras_fitted_on_RAAF_%28A39-002%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_2013_Avalon_Airshow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:Boom_Enhanced_Vision_System_(BEVS)_cameras_fitted_on_RAAF_(A39-002)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_2013_Avalon_Airshow.jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "Boom Enhanced Vision System (BEVS) cameras fitted on Royal Australian Air Force (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow.",
+			"file": "photos/Boom_Enhanced_Vision_System_BEVS_cameras_fitted_on_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_d42be2.jpg",
+			"sha256": "0a6ca59d20934e272ebfa7303c0eabe55c2a162d921e74d797261b239cf2199f",
+			"bytes": 1610704,
+			"size": [
+				2000,
+				1333
+			],
+			"focal": "55 mm, Canon Canon EOS 60D, EF-S18-55mm f/3.5-5.6 IS II",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "below, belly",
+			"views": [
+				10
+			],
+			"shows": "A clear camera dome on the belly from close below, with its ring, twin lenses, panel lines and rivets, the director light strips and centreline.",
+			"note": "2013 fit, as above.",
+			"taken": "2013:03:03 10:17:16",
+			"reference": false
+		},
+		{
+			"id": "commons-General_Electric_CF6_80E1A3_fitted_to_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_on_display_a_57ee92",
+			"title": "General Electric CF6-80E1A3 fitted to RAAF (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow",
+			"authors": "Bidgee (Own work)",
+			"date": "2013-03-03",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/General_Electric_CF6-80E1A3_fitted_to_RAAF_%28A39-002%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_2013_Avalon_Airshow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:General_Electric_CF6-80E1A3_fitted_to_RAAF_(A39-002)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_2013_Avalon_Airshow.jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "General Electric CF6-80E1A3 fitted to Royal Australian Air Force (A39-002) Airbus KC-30A (A330-203MRTT) on display at the 2013 Avalon Airshow.",
+			"file": "photos/General_Electric_CF6_80E1A3_fitted_to_RAAF_A39_002_Airbus_KC_30A_A330_203MRTT_on_display_a_57ee92.jpg",
+			"sha256": "892f2bf06480f13f3b712ccd9b5c4348d4ab9c31f58c3ddd5903399b22dc2077",
+			"bytes": 2018235,
+			"size": [
+				2000,
+				1333
+			],
+			"focal": "18 mm, Canon Canon EOS 60D, EF-S18-55mm f/3.5-5.6 IS II",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "rear, starboard of the engine",
+			"views": [
+				9,
+				10
+			],
+			"shows": "Engine from the rear quarter: fan nozzle edge and outlet vanes, core cowl, core nozzle, plug, pylon and wing underside, all sharp.",
+			"note": "The best rear view of the engine.",
+			"taken": "2013:03:03 10:17:47",
+			"reference": false
+		},
+		{
+			"id": "commons-A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11537328156_7eed11",
+			"title": "A39-002 Airbus KC-30A (A330-203MRTT) RAAF (11537328156)",
+			"authors": "Robert Frola (Flickr)",
+			"date": "2013-02-26 00:02:02",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/9/93/A39-002_Airbus_KC-30A_%28A330-203MRTT%29_RAAF_%2811537328156%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:A39-002_Airbus_KC-30A_(A330-203MRTT)_RAAF_(11537328156).jpg",
+			"licence": "GFDL (GNU Free Documentation License) http://www.gnu.org/copyleft/fdl.html",
+			"use": "measure",
+			"caption": "RAAF A39-002 Airbus KC-30A (A330-203MRTT) c/n 951. Close-up of a General Electric CF6-80E engine - Day 1 Avalon 2013 Australian International Airshow. File: A39-002_YMAV_20130226_7898",
+			"file": "photos/A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11537328156_7eed11.jpg",
+			"sha256": "580f065ea3298f423afbfdc5d458177852252df6c947cb16594f57bc0b9eeb69",
+			"bytes": 3044522,
+			"size": [
+				2000,
+				1948
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "front",
+			"views": [
+				9
+			],
+			"shows": "Fan face square on: blade count and shape, mid-span shrouds, spinner, intake lining and the probe in the duct.",
+			"note": "The best view of the fan.",
+			"reference": false
+		},
+		{
+			"id": "commons-A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536831686_58931e",
+			"title": "A39-002 Airbus KC-30A (A330-203MRTT) RAAF (11536831686)",
+			"authors": "Robert Frola (Flickr)",
+			"date": "2013-02-26 00:01:53",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/9/93/A39-002_Airbus_KC-30A_%28A330-203MRTT%29_RAAF_%2811536831686%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:A39-002_Airbus_KC-30A_(A330-203MRTT)_RAAF_(11536831686).jpg",
+			"licence": "GFDL (GNU Free Documentation License) http://www.gnu.org/copyleft/fdl.html",
+			"use": "measure",
+			"caption": "RAAF A39-002 Airbus KC-30A (A330-203MRTT) c/n 951. Cobham 905E under-wing refuelling pods for probe-equipped receiver aircraft - Day 1 Avalon 2013 Australian International Airshow. File: A39-002_YMAV_20130226_7887",
+			"file": "photos/A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536831686_58931e.jpg",
+			"sha256": "0cd66b9b4127dd62babc98fa406f8d74f2a40eb03434903731ee4f0359162dd7",
+			"bytes": 2251098,
+			"size": [
+				1600,
+				2409
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "below, along the pod",
+			"views": [
+				1,
+				2
+			],
+			"shows": "Pod from almost directly below: plan outline, tail dome, signal lights, tunnel cut-out with the stowed drogue, belly stripe, inlets, strake, and both approach stripes under the wing.",
+			"note": "The best plan view of the pod from below.",
+			"reference": false
+		},
+		{
+			"id": "commons-A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763_fd1529",
+			"title": "A39-002 Airbus KC-30A (A330-203MRTT) RAAF (11536905763)",
+			"authors": "Robert Frola (Flickr)",
+			"date": "2013-02-26 00:01:54",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/A39-002_Airbus_KC-30A_%28A330-203MRTT%29_RAAF_%2811536905763%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:A39-002_Airbus_KC-30A_(A330-203MRTT)_RAAF_(11536905763).jpg",
+			"licence": "GFDL (GNU Free Documentation License) http://www.gnu.org/copyleft/fdl.html",
+			"use": "measure",
+			"caption": "RAAF A39-002 Airbus KC-30A (A330-203MRTT) c/n 951. Close-up detail of the main undercarriage - Day 1 Avalon 2013 Australian International Airshow. File: A39-002_YMAV_20130226_7888",
+			"file": "photos/A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536905763_fd1529.jpg",
+			"sha256": "478eb6d43a84aa8423be54f9838dc9e8e6c3f9977c11af47884ddf38fbc7bba0",
+			"bytes": 3239009,
+			"size": [
+				1600,
+				2409
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "ahead, main gear",
+			"views": [
+				8
+			],
+			"shows": "Main gear from straight ahead at full height: leg, side stay, open bay with its pipes and structure, leg door edge on, bogie and tyres.",
+			"note": "The best view of the main gear bay on the ground.",
+			"reference": false
+		},
+		{
+			"id": "commons-RAAF_A39_006_Airbus_KC_30A_A330_203MRTT_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_921cd8",
+			"title": "RAAF (A39-006) Airbus KC-30A (A330-203MRTT) on display at the RAAF Base Richmond Air Show 2025",
+			"authors": "Bidgee (Own work)",
+			"date": "2025-09-27 09:52:17",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/e/e8/RAAF_%28A39-006%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:RAAF_(A39-006)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025.jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "RAAF (A39-006) Airbus KC-30A (A330-203MRTT) on display at the RAAF Base Richmond Air Show 2025.",
+			"file": "photos/RAAF_A39_006_Airbus_KC_30A_A330_203MRTT_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_921cd8.jpg",
+			"sha256": "d7b278cbecb5f615a54783124def14fb1e467b09728ab4636386f5fd07715e23",
+			"bytes": 4015204,
+			"size": [
+				5712,
+				4284
+			],
+			"focal": "6.765 mm, 24 mm equivalent, Apple iPhone 17 Pro, iPhone 17 Pro back triple camera 6.765mm f/1.78",
+			"serial": "A39-006",
+			"read": "from the title; the fin foot reads A39-006 in the companion frame",
+			"side": "port, rear quarter",
+			"views": [
+				3,
+				5,
+				6,
+				7,
+				9,
+				10
+			],
+			"shows": "Port rear quarter on static display in September 2025 with the boom lowered to the ground and the port hose run out over the tarmac: boom tube, ruddevators, hoist cable, hinge fairing, tailplane seal, tail cone, pod with hose, engine nozzle, dark fin badge.",
+			"note": "Phone photo with its own sharpening, 24 megapixels. The best current photo of the lowered boom.",
+			"taken": "2025:09:27 09:52:17",
+			"reference": false
+		},
+		{
+			"id": "commons-RAAF_A39_006_Airbus_KC_30A_A330_203MRTT_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_ebafb5",
+			"title": "RAAF (A39-006) Airbus KC-30A (A330-203MRTT) on display at the RAAF Base Richmond Air Show 2025 (1)",
+			"authors": "Bidgee (Own work)",
+			"date": "2025-09-27 16:11:50",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/1/18/RAAF_%28A39-006%29_Airbus_KC-30A_%28A330-203MRTT%29_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:RAAF_(A39-006)_Airbus_KC-30A_(A330-203MRTT)_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_(1).jpg",
+			"licence": "CC BY-SA 3.0 au (Creative Commons Attribution-Share Alike 3.0 au) https://creativecommons.org/licenses/by-sa/3.0/au/deed.en",
+			"use": "measure",
+			"caption": "RAAF (A39-006) Airbus KC-30A (A330-203MRTT) on display at the RAAF Base Richmond Air Show 2025.",
+			"file": "photos/RAAF_A39_006_Airbus_KC_30A_A330_203MRTT_on_display_at_the_RAAF_Base_Richmond_Air_Show_2025_ebafb5.jpg",
+			"sha256": "648a48dccb4997c1d142e91704131732a12e4eb91a80576b6455e93b0b3c8aa5",
+			"bytes": 21889593,
+			"size": [
+				8064,
+				6048
+			],
+			"focal": "6.765 mm, 24 mm equivalent, Apple iPhone 17 Pro, iPhone 17 Pro back triple camera 6.765mm f/1.78",
+			"serial": "A39-006",
+			"read": "fin foot reads A39-006 at full size",
+			"side": "port, level",
+			"views": [
+				6,
+				7,
+				10
+			],
+			"shows": "Port side in September 2025: nose, crew door, flag, formation strips, stairs at the open second door, title, top antennas, winglet, fin badge and the lowered boom.",
+			"note": "Phone photo, 48 megapixels; the aircraft fills about 60 per cent of the width.",
+			"taken": "2025:09:27 16:11:50",
+			"reference": false
+		},
+		{
+			"id": "defence-20260720raaf8700656_1396",
+			"title": "Ex Pitch Black 26",
+			"authors": "LAC Jakob Reid; Australian Department of Defence (Defence Imagery)",
+			"date": "2026-07-20",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/p/-/defenceimagery/2026/20260720raaf8700656_1396.jpg.iCfmytyKMjUFewdlwCUA.UnAAjmgsDK.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20260720raaf8700656_1396.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft lands at RAAF Base Darwin, during Exercise Pitch Black 26.",
+			"file": "photos/20260720raaf8700656_1396.jpg",
+			"sha256": "7ab9a86616d8eccf1adfafb195e0aac0c8482eef263e295acdc8da47ca3fb5ff",
+			"bytes": 360781,
+			"size": [
+				2400,
+				1351
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "fin foot reads A39-002, nose gear door 002",
+			"side": "starboard, level",
+			"views": [
+				7,
+				9,
+				10
+			],
+			"shows": "Level starboard side rolling out in July 2026 with flaps down, spoilers up and the reverser open. Whole aircraft, current markings.",
+			"note": "The newest photo in the set. Library original 5760 x 3240, image series None; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20231018adf8604025_0001",
+			"title": "Operation Beech",
+			"authors": "CPL Robert Whitmore; Australian Department of Defence (Defence Imagery)",
+			"date": "2023-10-18",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/k/U/defenceimagery/2023/S20233151/20231018adf8604025_0001.jpg.iCfD_emKMrHXB7VjwCUA.Xsd3IxSolE.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20231018adf8604025_0001.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Maintenance crew from a Royal Australian Air Force KC-30A conduct checks on the tarmac at Ben Gurion Airport, Tel Aviv, prior to an assisted-departure flight from Tel Aviv Israel to Dubai on 18 October 2023 as part of Operation BEECH.",
+			"file": "photos/20231018adf8604025_0001.jpg",
+			"sha256": "c1fd974ade1d4c5b31d3aca25ca13d2f7f04094fb4dbb040e838d625c0bae672",
+			"bytes": 502881,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-003",
+			"read": "\"003\" on the nose gear door",
+			"side": "starboard, nose from below",
+			"views": [
+				8,
+				10
+			],
+			"shows": "Starboard forward fuselage close up in 2023: cargo door outline, dark roundel, formation strips, static ports, nose gear with its numbered door.",
+			"note": "Library original 7008 x 4672, image series S20233151; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20240615raaf8677648_301",
+			"title": "RAAF Base Amberley Open Day",
+			"authors": "AC Campbell Latch; Australian Department of Defence (Defence Imagery)",
+			"date": "2024-06-15",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/F/m/defenceimagery/2024/S20241753/20240615raaf8677648_301.jpg.iCfo6KuKMnfNFcljwCUA.YdOFuJYXGH.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20240615raaf8677648_301.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi-Role Tanker Transport (MRTT) aircraft on display at the RAAF Base Amberley Open Day in Queensland.",
+			"file": "photos/20240615raaf8677648_301.jpg",
+			"sha256": "090e2effb584738da852db2ca8974154de071aac7fbf7d9b29176b466c2ca5b9",
+			"bytes": 493233,
+			"size": [
+				2400,
+				1473
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "\"004\" above the flight deck",
+			"side": "port, front quarter",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Port front quarter at an open day in June 2024: nose, windows, probes, flag, title, top antennas, and the name \"Scenic Rim\" below the flight deck side window.",
+			"note": "The name is on the aircraft by June 2022 (20220602raaf8659002_0011) and absent in February 2021. Library original 4800 x 2942, image series S20241753; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20110530raaf8540677_0004",
+			"title": "RAAF’s first new generation tanker arrives at RAAF Base Amberley",
+			"authors": "LACW Kylie Gibson; Australian Department of Defence (Defence Imagery)",
+			"date": "2011-05-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/c/K/defenceimagery/2011/20112924/20110530raaf8540677_0004.jpg.iCeaio-KMv3FnT9hwCUA.Ig8gEBBKNZ.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20110530raaf8540677_0004.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "The KC-30A lands for the first time on Australian soil at its new home, RAAF Base Amberley. The KC-30A Multi Role Tanker Transport (MRTT) aircraft arrived at RAAF Base Amberley, Queensland on 30 May 2011 after departing Madrid, Spain on Friday 27 May. The arrival of the first aircraft, A39-003, at RAAF Amberley follows an extensive development and test program by Airbus military in Spain for the world’s most advanced tanker aircraft.",
+			"file": "photos/20110530raaf8540677_0004.jpg",
+			"sha256": "5366b8a24b8bc4240466951b4e6a1326a9deadc40586809906608748e3be6478",
+			"bytes": 362651,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "nose gear door digits not readable; the caption's series is A39-003's delivery",
+			"side": "starboard, level",
+			"views": [
+				7,
+				8,
+				9
+			],
+			"shows": "Starboard side at touchdown: main bogies hanging at their trail angle, flaps down, flap track fairings, pod and engine.",
+			"note": "The only close view of the bogie's trail angle. Library original 3600 x 2400, image series 20112924; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200225raaf8540638_0105",
+			"title": "Exercise Cope North 20",
+			"authors": "CPL David Said; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-02-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/Y/g/defenceimagery/2020/S20200978/20200225raaf8540638_0105.jpg.iCeE996KMlXZj0djwCUA.POrHYOTlhA.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200225raaf8540638_0105.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A No 33 Squadron KC-30A Multi-Role Tanker Transport leaves contrails as it takes off from Andersen Air Force Base, Guam during Exercise Cope North 20.",
+			"file": "photos/20200225raaf8540638_0105.jpg",
+			"sha256": "f3bfe912557f748e9a4de27cff063255a9dd46c866e31153e0ace4fc87dcbfef",
+			"bytes": 520787,
+			"size": [
+				2400,
+				1661
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no digits readable",
+			"side": "starboard, from below behind",
+			"views": [
+				7,
+				8,
+				9
+			],
+			"shows": "Climbing out seen from below and behind the starboard wing: flaps at take-off, slats, flap track fairings, main gear with the bay open, engine rear, pod.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 3210 x 2220, image series S20200978; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20230427jasdf0000000_6791",
+			"title": "F-15J Eagle Refuelling Trials",
+			"authors": "Supplied; Australian Department of Defence (Defence Imagery)",
+			"date": "2023-04-27",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/_/y/defenceimagery/2023/S20231136/20230427jasdf0000000_6791.jpg.iCfnh5mKMs_H1aVjwCUA.muFdNXtGNM.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20230427jasdf0000000_6791.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force (RAAF) KC-30A Multi-Role Tanker Transport conducting refuelling trials with Japan Air Self-Defense Force (JASDF) F-15DJ Eagle.",
+			"file": "photos/20230427jasdf0000000_6791.jpg",
+			"sha256": "d72dfbfd46aebb1aa0768f4141d216d73bcbd887c29926ed992ca4270360db11",
+			"bytes": 274905,
+			"size": [
+				2400,
+				1801
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-003",
+			"read": "fin foot reads A39-003 clearly",
+			"side": "port, rear half",
+			"views": [
+				5,
+				6
+			],
+			"shows": "Rear half from port, close and level: fin badge, light strip, serial, tailplane seal, tail cone, boom lowered with its full length and hoist cable, F-15DJ in contact.",
+			"note": "The best flying view of the lowered boom. Library original 5152 x 3864, image series S20231136; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20150704raaf8198167_043",
+			"title": "Talisman Sabre 2015",
+			"authors": "CPL Ben Dempster; Australian Department of Defence (Defence Imagery)",
+			"date": "2015-07-04",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/w/y/defenceimagery/2015/ExTS15_006/20150704raaf8198167_043.jpg.iCfWnZ-KMkfZP7thwCUA.OV1JV9HP2K.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20150704raaf8198167_043.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Equipment from 2nd Battalion Royal Australian Regiment is unloaded from a KC-30A Multi Role Tanker Transport aircraft by RAAF Base Darwin Air Movements Section personnel and No. 33 Squadron members ahead of Exercise Talisman Sabre 2015.",
+			"file": "photos/20150704raaf8198167_043.jpg",
+			"sha256": "e4b4943dbfcf21e108c9cf6e7979dcc7f0df08e2bb1d0e180cfe17d164cdda36",
+			"bytes": 711391,
+			"size": [
+				2400,
+				1645
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no digits in frame",
+			"side": "starboard, forward",
+			"views": [
+				10
+			],
+			"shows": "Forward lower cargo door open: door thickness, frame, sill, hinge line, static ports and formation strips.",
+			"note": "Library original 3604 x 2469, image series ExTS15_006; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20200930raaf8185068_0019",
+			"title": "Royal Australian Air Force KC-30A multi-role tanker transport aircraft from No. 33 Squadro",
+			"authors": "CPL Craig Barrett; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-09-30",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/t/x/defenceimagery/2020/S20203227/20200930raaf8185068_0019.jpg.iCeb3ISLMq1R91ljwCUA.mJh3ra50RH.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20200930raaf8185068_0019.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force KC-30A multi-role tanker transport aircraft from No. 33 Squadron refuels P-8A Poseidon from No. 11 Squadron for the first time in the airspace off the coast of Queensland.",
+			"file": "photos/20200930raaf8185068_0019.jpg",
+			"sha256": "14a95b1fe65e017ee314e331af28a20b1e1358ce6c6df43272c474644fe772bc",
+			"bytes": 298843,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "fin foot not readable",
+			"side": "starboard, from above",
+			"views": [
+				5
+			],
+			"shows": "Whole tanker from above on the starboard side with a P-8A on the boom: wing plan, spoiler and flap lines, top of the fuselage with its antennas.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 4377 x 2918, image series S20203227; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20180917adf8439709_068",
+			"title": "Operation OKRA",
+			"authors": "SGT Mark Doran; Australian Department of Defence (Defence Imagery)",
+			"date": "2018-09-17",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/x/W/defenceimagery/2018/S20183297/20180917adf8439709_068.jpg.iCf5pPuJMvvD7x1jwCUA.ydeK0AH2Hk.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20180917adf8439709_068.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A United States Marine Corps F/A-18 Hornet aircraft waits off the wing of a Royal Australian Air Force KC-30A Multi Role Tanker Transport aircraft prior to air-to-air refuelling while on operations in the Middle East.",
+			"file": "photos/20180917adf8439709_068.jpg",
+			"sha256": "ce21f6ee674a3e4f0a69ccb9c78183a742e80d41e1841b5cced1e0b028fa7921",
+			"bytes": 287475,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "tanker not in frame",
+			"side": "side, level",
+			"views": [
+				2,
+				3
+			],
+			"shows": "Drogue, coupling, collar, the whole coiled hose guard with its end stop, and the first light band, almost exactly side on and filling most of the frame, with a US Marine Corps Hornet beyond.",
+			"note": "The best single photo of the drogue: canopy holes, spokes and coils can all be counted. Library original 3600 x 2400, image series S20183297; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20170419raaf8540618_0029",
+			"title": "Operation OKRA",
+			"authors": "CPL David Cotton; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-04-19",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/g/0/defenceimagery/2017/S20170904/20170419raaf8540618_0029.jpg.iCeEm4-KMlmL4_FhwCUA.bbf-04_hrG.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20170419raaf8540618_0029.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Dassault M Rafale fighter aircraft from the Marine Nationale (French Navy) refuels from a Royal Australian Air Force KC-30A Multi Role Tanker Transport aircraft over the skies of Iraq during an Operation OKRA mission.",
+			"file": "photos/20170419raaf8540618_0029.jpg",
+			"sha256": "a901d4612f9af862ec8a425747cb274da3a95b59677247c03c78b16c06a7ec58",
+			"bytes": 228528,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "only the wing and pod tail in frame",
+			"side": "side, from the cabin",
+			"views": [
+				2,
+				3,
+				4
+			],
+			"shows": "One hose for its whole length from the pod tail to a Rafale's probe, with every light band, the triple band near the pod, the curve under load and the wing tip.",
+			"note": "The best view of the full hose run. The band spacing is foreshortened toward the right. Library original 3600 x 2400, image series S20170904; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20171009raaf8485160_086",
+			"title": "Operation OKRA",
+			"authors": "CPL Brenton Kwaterski; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-10-09",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/_/O/defenceimagery/2017/S20172807/20171009raaf8485160_086.jpg.iCfC8MeKMqcBzwFjwCUA.Ie4FPXEODf.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20171009raaf8485160_086.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A RAAF KC-30A Multi Role Tanker Transport and two F/A-18F Super Hornets taxi out prior to a mission at the main air operating base in the Middle East Region during Operation OKRA.",
+			"file": "photos/20171009raaf8485160_086.jpg",
+			"sha256": "34d8eb3285412f2ca86a28cf6c738128fcfaad5d6cf5d04ce4f30d6393a23f42",
+			"bytes": 202304,
+			"size": [
+				2400,
+				1201
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "not readable",
+			"side": "astern, level",
+			"views": [
+				7,
+				8
+			],
+			"shows": "Square from astern at ground level: wing dihedral and bend, flaps part down, pods, engines, gear track, tailplane.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Heat haze. Library original 4430 x 2215, image series S20172807; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20171225raaf8485160_054",
+			"title": "Operation OKRA",
+			"authors": "CPL Brenton Kwaterski; Australian Department of Defence (Defence Imagery)",
+			"date": "2017-12-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/o/w/defenceimagery/2017/S20173157/20171225raaf8485160_054.jpg.iCfmg-GKMt-RiwVjwCUA.UANCPcNwxI.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20171225raaf8485160_054.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A KC-30A Multi Role Tanker Transport prepares to launch for a mission on Christmas Day at the main air operating base in the Middle East Region.",
+			"file": "photos/20171225raaf8485160_054.jpg",
+			"sha256": "a54e2c9f765b3148ede8ef9a31f31a86045c45a320f91e0c12ea66f7bbb109ae",
+			"bytes": 383222,
+			"size": [
+				2400,
+				1841
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-001",
+			"read": "\"001\" on the nose gear door",
+			"side": "port, nose, level",
+			"views": [
+				8,
+				10
+			],
+			"shows": "Nose level from port at close range: radome joint, flight deck windows, probe fairing, crew door and nose gear.",
+			"note": "Pale low-visibility markings, the scheme before the change of 2020. Library original 4522 x 3467, image series S20173157; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220223raaf8668866_0031",
+			"title": "Exercise Diamond Seas 2022",
+			"authors": "LACW Kate Czerny; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-02-23",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/X/0/defenceimagery/2022/S20220635/20220223raaf8668866_0031.jpg.iCfCv72KMvUTx4NjwCUA.PHLMd2o95l.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220223raaf8668866_0031.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "United States Air Force exchange pilot Major Mike Warzinski conducts pre-flight checks on a Royal Australian Air Force KC-30A multi-role tanker transport aircraft from No.33 Squadron before departing RAAF Base Amberley, Queensland, on a mission as part of Exercise Diamond Seas 2022.",
+			"file": "photos/20220223raaf8668866_0031.jpg",
+			"sha256": "2ff2ee41cafd28e93817816bf37d4d4fba27979cf78a83bb1f8eb8ef5274d8b2",
+			"bytes": 309076,
+			"size": [
+				1601,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "astern, on the ground",
+			"views": [
+				6,
+				7,
+				10
+			],
+			"shows": "Dead astern at ground level in 2022 with the boom stowed: boom tube and its housing, end opening, ruddevator angle, hinge fairing, blisters, rear camera housings, APU outlet, tailplane roots, engines and gear beyond.",
+			"note": "The best view of the stowed boom from behind. Library original 3200 x 4800, image series S20220635; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220425jasdf0000000_0025",
+			"title": "F-2 refuelling test program",
+			"authors": "not named; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-04-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/0/p/defenceimagery/2022/V20221349/20220425jasdf0000000_0025.jpg.iCeUi-2KMl-f34djwCUA.8FDxiEp2wt.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220425jasdf0000000_0025.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Flight Lieutenant Kevin Baker (left), a Royal Australian Air Force (RAAF) KC-30A aircraft pilot with No. 33 Squadron, speaks to RAAF and Japan Air Self-Defense Force personnel during air-to-air refuelling trials for the Mitsubishi F-2A aircraft in Japan.",
+			"file": "photos/20220425jasdf0000000_0025.jpg",
+			"sha256": "7f7bf6a2070951fdf5004cf740e5585ee9b8c23b561388a44363c8b52c3e0479",
+			"bytes": 376621,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "no serial in frame",
+			"side": "side, boom tube",
+			"views": [
+				6
+			],
+			"shows": "The extended boom tube on the ground in 2022: red, orange, yellow and green bands with their arrows, the tube's section and the ruddevators.",
+			"note": "Supplied by the Japan Air Self-Defense Force. Library original 5472 x 3648, image series V20221349; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220425jasdf0000000_6319",
+			"title": "JASDF F-2 refuelling tests",
+			"authors": "not named; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-04-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/C/2/defenceimagery/2022/V20221349/20220425jasdf0000000_6319.jpg.iCfatNqKMmOf34djwCUA.xCn_IjKC8J.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220425jasdf0000000_6319.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "An air-to-air refuelling flight test between Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft from No. 33 Squadron and Japan Air Self-Defense Force (JASDF or Koku-Jieitai) Mitsubishi F-2A over Japan.",
+			"file": "photos/20220425jasdf0000000_6319.jpg",
+			"sha256": "38eb3575a0e6f836caa8f92c150e7f800bdf9403dd4519be560e90994c9c7b50",
+			"bytes": 287163,
+			"size": [
+				2400,
+				1801
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot reads A39-004",
+			"side": "port, level",
+			"views": [
+				5,
+				6,
+				10
+			],
+			"shows": "Whole tanker level from port in flight in 2022 with the boom lowered to an F-2: outline, title, roundel, fin badge.",
+			"note": "Current dark markings, with the temporary RAAF centenary \"100\" on the fin (seen February 2021 to April 2022). Leave the \"100\" off a mid-2020s jet. Supplied by the Japan Air Self-Defense Force. Library original 5152 x 3864, image series V20221349; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220425jasdf0000000_0749",
+			"title": "F-2 refuelling test program",
+			"authors": "not named; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-04-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/J/v/defenceimagery/2022/V20221349/20220425jasdf0000000_0749.jpg.iCeIyemKMmOf34djwCUA.iasBmeN2d8.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220425jasdf0000000_0749.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "An air-to-air refuelling flight test between Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft from No. 33 Squadron and Japan Air Self-Defense Force (JASDF or Koku-Jieitai) Mitsubishi F-2A over Japan.",
+			"file": "photos/20220425jasdf0000000_0749.jpg",
+			"sha256": "da26fbc9f5472c1812b1dd68f6d09dde63aa62de878b888e848fff6db54a7040",
+			"bytes": 331911,
+			"size": [
+				2400,
+				1801
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot reads A39-004",
+			"side": "starboard, level",
+			"views": [
+				5,
+				6,
+				10
+			],
+			"shows": "The same aircraft level from starboard with the boom lowered.",
+			"note": "Current dark markings, with the temporary RAAF centenary \"100\" on the fin (seen February 2021 to April 2022). Leave the \"100\" off a mid-2020s jet. Shot through a window, a little soft. Supplied by the Japan Air Self-Defense Force. Library original 4160 x 3120, image series V20221349; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220425jasdf0000000_6375",
+			"title": "F-2 refuelling test program",
+			"authors": "not named; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-04-25",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/W/h/defenceimagery/2022/V20221349/20220425jasdf0000000_6375.jpg.iCf92IWKMmOf34djwCUA.iaB2Wm2-7Q.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220425jasdf0000000_6375.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "An air-to-air refuelling flight test between Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft from No. 33 Squadron and Japan Air Self-Defense Force (JASDF or Koku-Jieitai) Mitsubishi F-2A over Japan.",
+			"file": "photos/20220425jasdf0000000_6375.jpg",
+			"sha256": "a821ba2ef791d552d71bdc4a91db6ff0ac8076dd6facabc1beff15ecf73e93d4",
+			"bytes": 365470,
+			"size": [
+				2400,
+				1801
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "not readable; other frames of the series read A39-004",
+			"side": "below, front quarter",
+			"views": [
+				5,
+				10
+			],
+			"shows": "Whole tanker from below in a bank: belly fairing, centreline, roundels under both wings, pods, flap track fairings, engine nacelles.",
+			"note": "Current markings. Supplied by the Japan Air Self-Defense Force. Library original 5152 x 3864, image series V20221349; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220602raaf8659002_0011",
+			"title": "Exercise Diamond Storm 2022",
+			"authors": "LAC Sam Price; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-06-02",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/z/G/defenceimagery/2022/S20221829/20220602raaf8659002_0011.jpg.iCe31OqKMmWhm4tjwCUA.2zZ7Vtzweg.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220602raaf8659002_0011.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft departs RAAF Base Darwin during Exercise Diamond Storm 2022.",
+			"file": "photos/20220602raaf8659002_0011.jpg",
+			"sha256": "0f86a71104ffcc700870647d7be2820c589384ce64841c4c5ae5bf2264b9b10d",
+			"bytes": 259344,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "\"004\" on the nose gear door",
+			"side": "port, from below",
+			"views": [
+				8,
+				9,
+				10
+			],
+			"shows": "Forward half climbing out in 2022: nose gear and its long doors open, roundel, formation strips, director light panel, both engines in side view with nozzles and pylons, belly fairing.",
+			"note": "Original is 12192 pixels wide, the largest found. The best view of the engine side and the nose gear doors in current markings. Library original 12192 x 8128, image series S20221829; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20220321raaf8586550_0091",
+			"title": "EXERCISE DIAMOND SHIELD CONCLUDES",
+			"authors": "CPL Kieren Whiteley; Australian Department of Defence (Defence Imagery)",
+			"date": "2022-03-21",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/R/Q/defenceimagery/2022/S20221125/20220321raaf8586550_0091.jpg.iCfQpf2KMoWhbYVjwCUA._u4vVg_s5D.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20220321raaf8586550_0091.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force F/A-18F Super Hornets A44-207 and A44-216 from No. 1 Squadron conduct air to air refuelling operations with a Royal Australian Air Force KC-30A Multi-Role Tanker Transport (MRTT) from No.33 Squadron during Exercise Diamond Shield.",
+			"file": "photos/20220321raaf8586550_0091.jpg",
+			"sha256": "d1c0b160c4a9bcf3650f642fa2d1da378b6e8ee6dc58cd9f067146e7584d1c18",
+			"bytes": 279554,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "only the wing in frame",
+			"side": "from the cabin",
+			"views": [
+				1,
+				2,
+				3
+			],
+			"shows": "Pod tail with the hose out: hose leaving the tunnel, the first band, guard and drogue, with the winglet, wing roundel and flap track fairings above.",
+			"note": "2022, current fit. The best view of the drogue close behind the pod. Library original 5048 x 3366, image series S20221125; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20210219raaf8200818_018",
+			"title": "RAAF KC-30A visits Canberra",
+			"authors": "SGT Rob Hack; Australian Department of Defence (Defence Imagery)",
+			"date": "2021-02-19",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/J/N/defenceimagery/2021/S20210563/20210219raaf8200818_018.jpg.iCe7nv-JMj3vX2tjwCUA.W-_NinhdXb.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20210219raaf8200818_018.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Tail art commemorating the Centenary of the Royal Australian Air Force, on a KC-30A Multi-Role Tanker Transport aircraft at Defence Establishment Fairbairn, Canberra.",
+			"file": "photos/20210219raaf8200818_018.jpg",
+			"sha256": "ff51142524475ecc1c377b9285074fe1c5b42b101011542c0983b3e9812a17c8",
+			"bytes": 296831,
+			"size": [
+				2400,
+				1591
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot reads A39-004, nose gear door 004",
+			"side": "port, level",
+			"views": [
+				7,
+				10
+			],
+			"shows": "Whole aircraft level from port, parked, in February 2021, with the second door open and stairs.",
+			"note": "Current dark markings, with the temporary RAAF centenary \"100\" on the fin (seen February 2021 to April 2022). Leave the \"100\" off a mid-2020s jet. Library original 4800 x 3180, image series S20210563; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20210219raaf8200818_016",
+			"title": "RAAF KC-30A visits Canberra",
+			"authors": "SGT Rob Hack; Australian Department of Defence (Defence Imagery)",
+			"date": "2021-02-19",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/U/b/defenceimagery/2021/S20210563/20210219raaf8200818_016.jpg.iCfFyK-KMj3vX2tjwCUA.aGeHVSrUDO.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20210219raaf8200818_016.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Tail art commemorating the Centenary of the Royal Australian Air Force, on a KC-30A Multi-Role Tanker Transport aircraft at Defence Establishment Fairbairn, Canberra.",
+			"file": "photos/20210219raaf8200818_016.jpg",
+			"sha256": "53bd8e7cf01932c810973d0842826ba0540fed94498e3465afb9b86995afb470",
+			"bytes": 197194,
+			"size": [
+				2400,
+				1591
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-004",
+			"read": "fin foot reads A39-004",
+			"side": "port, fin",
+			"views": [
+				10
+			],
+			"shows": "Fin close up: 33 Squadron badge, formation strip, serial lettering, rudder hinge line, static wicks.",
+			"note": "Current dark markings, with the temporary RAAF centenary \"100\" on the fin (seen February 2021 to April 2022). Leave the \"100\" off a mid-2020s jet. Library original 4800 x 3180, image series S20210563; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20201028raaf8194170_0003",
+			"title": "KC-30A Aircraft Naming",
+			"authors": "CPL Colin Dadd; Australian Department of Defence (Defence Imagery)",
+			"date": "2020-10-28",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/j/5/defenceimagery/2020/S20203391/20201028raaf8194170_0003.jpg.iCe51bSKMlf3lVtjwCUA.hXu2akotSQ.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20201028raaf8194170_0003.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "No. 33 Squadron's KC-30A A39-002 after it was christened “City of Brisbane” at RAAF Base Amberley.",
+			"file": "photos/20201028raaf8194170_0003.jpg",
+			"sha256": "ab28c17850436149c86d8a7c35e5c78ae4f0046a18b61106f3e8ec01b91e023f",
+			"bytes": 299794,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "from the caption; a frame of the same series shows 002 above the flight deck",
+			"side": "port, flight deck",
+			"views": [
+				10
+			],
+			"shows": "Port flight deck windows close up, with the frames, screws and wiper, and the name \"City of Brisbane\" just painted below.",
+			"note": "The caption says A39-002 was named in October 2020. A39-004 carries \"Scenic Rim\" by June 2022, so the names are part of the current scheme. Library original 4800 x 3200, image series S20203391; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20210211raaf8636424_002",
+			"title": "A United States F-16 Fighting Falcon flies alongside a Royal Australian Air Force KC-30A M",
+			"authors": "Leading Aircraftwoman Sim Lovett; Australian Department of Defence (Defence Imagery)",
+			"date": "2021-02-11",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/-/s/defenceimagery/2021/S20210325/20210211raaf8636424_002.jpg.iCf9mPiKMpM38WNjwCUA.kqtHUnmxjq.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20210211raaf8636424_002.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A United States F-16 Fighting Falcon flies alongside a Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft from No. 33 Squadron, during Exercise Cope North 2021 in Guam. (RAAF photo by Leading Aircraftwoman Sim Lovett).",
+			"file": "photos/20210211raaf8636424_002.jpg",
+			"sha256": "cbe78f7c323f89b9cb11ee56279a66afa267df90f32d620c770d24d5116bffbc",
+			"bytes": 326542,
+			"size": [
+				1801,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "unread",
+			"read": "only the wing in frame",
+			"side": "from the cabin, along the wing",
+			"views": [
+				5,
+				10
+			],
+			"shows": "Outer wing upper surface and winglet: slat, aileron and flap lines, wing roundel, static wicks, flap track fairings.",
+			"note": "Library original 3024 x 4032, image series S20210325; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "commons-A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536862376_b5712d",
+			"title": "A39-002 Airbus KC-30A (A330-203MRTT) RAAF (11536862376)",
+			"authors": "Robert Frola (Flickr)",
+			"date": "2013-02-26 00:01:55",
+			"url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/A39-002_Airbus_KC-30A_%28A330-203MRTT%29_RAAF_%2811536862376%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+			"page": "https://commons.wikimedia.org/wiki/File:A39-002_Airbus_KC-30A_(A330-203MRTT)_RAAF_(11536862376).jpg",
+			"licence": "GFDL (GNU Free Documentation License) http://www.gnu.org/copyleft/fdl.html",
+			"use": "measure",
+			"caption": "RAAF A39-002 Airbus KC-30A (A330-203MRTT) c/n 951. Each General Electric CF6-80E engine produces 320 kN (72,000 lbf) 320 kN of thrust - Day 1 Avalon 2013 Australian International Airshow. File: A39-002_YMAV_20130226_7889",
+			"file": "photos/A39_002_Airbus_KC_30A_A330_203MRTT_RAAF_11536862376_b5712d.jpg",
+			"sha256": "150981372c7d48d8a2822c7a9146c99fa280a0e94ecd9b0bf5cd625e11fdd714",
+			"bytes": 2609018,
+			"size": [
+				1600,
+				2409
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-002",
+			"read": "from the title; no digits in frame",
+			"side": "rear, square",
+			"views": [
+				9
+			],
+			"shows": "Engine square from behind: fan nozzle, core nozzle, plug, outlet vanes, lower strut and the pylon's rear end.",
+			"note": "",
+			"reference": false
+		},
+		{
+			"id": "defence-20250711raaf8691356_0083",
+			"title": "Exercise Talisman Sabre 2025",
+			"authors": "LACW Nell Bradbury; Australian Department of Defence (Defence Imagery)",
+			"date": "2025-07-11",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/A/A/defenceimagery/2025/TS250037/20250711raaf8691356_0083.jpg.iCfN-PeJMicRR-ljwCUA.R3eTeQ8_cT.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20250711raaf8691356_0083.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force and Royal Air Force personnel work together to refuel a Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft using Sustainable Aviation Fuel at RAAF Base Amberley, Queensland, prior to the commencement of Exercise Talisman Sabre 2025.",
+			"file": "photos/20250711raaf8691356_0083.jpg",
+			"sha256": "db0620f586fa6462c784b8efe5c764ac253baac246e031907a564340b5efc090",
+			"bytes": 407258,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-003",
+			"read": "fin foot reads A39-003 in the companion frame",
+			"side": "port, from ahead of the wing",
+			"views": [
+				1,
+				9,
+				10
+			],
+			"shows": "Port pod from ahead and below in July 2025: turbine blades and hub, nose inlets, dark rings, blister, strake, belly stripe, pylon, the wing underside with its approach stripe, and all the flap track fairings.",
+			"note": "The best photo of the pod in the current fit. Library original 5802 x 3868, image series TS250037; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20250711raaf8691356_0065",
+			"title": "Exercise Talisman Sabre 2025",
+			"authors": "LACW Nell Bradbury; Australian Department of Defence (Defence Imagery)",
+			"date": "2025-07-11",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/i/R/defenceimagery/2025/TS250037/20250711raaf8691356_0065.jpg.iCe05MKKMicRR-ljwCUA.fam5UkZzGr.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20250711raaf8691356_0065.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "Royal Australian Air Force and Royal Air Force personnel work together to refuel a Royal Australian Air Force KC-30A Multi-Role Tanker Transport aircraft using Sustainable Aviation Fuel at RAAF Base Amberley, Queensland, prior to the commencement of Exercise Talisman Sabre 2025.",
+			"file": "photos/20250711raaf8691356_0065.jpg",
+			"sha256": "ad284ed44c6bafddd7d32a084bb6e345c16cce43922b8630147e8a5acd872f7a",
+			"bytes": 391653,
+			"size": [
+				2400,
+				1601
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-003",
+			"read": "fin foot reads A39-003",
+			"side": "port, from ahead of the wing tip",
+			"views": [
+				1,
+				6,
+				7,
+				10
+			],
+			"shows": "The same aircraft from further out: whole pod and pylon in side view, side opening, wing underside with its dark roundel and both stripes, stowed boom, fin badge and serial.",
+			"note": "The sun is in the frame at left; the pod and tail are clear. Library original 5894 x 3929, image series TS250037; this file is the library's own largest open preview, because the original is behind a tick-box agreeing its terms, which was not ticked.",
+			"reference": false
+		},
+		{
+			"id": "defence-20231002raaf8667582_0007",
+			"title": "Air Force Tanker refuels American Aircraft",
+			"authors": "United States Air Force; Australian Department of Defence library",
+			"date": "2023-10-02",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/Q/L/defenceimagery/2023/S20233928/20231002raaf8667582_0007.jpg.iCfTwYiKMj3FW7djwCUA.lqiqqhux-d.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20231002raaf8667582_0007.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi-Role Tanker Transport from No 33 Squadron leads a United States Air Force Boeing RC-135 during air-to-air refuelling trials over California, USA.",
+			"file": "photos/20231002raaf8667582_0007.jpg",
+			"sha256": "552cbe36eb6c5151f102e6dd18869b60f0b8368c118cb7c7383bd20fcabcd101",
+			"bytes": 594642,
+			"size": [
+				1651,
+				2400
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-005",
+			"read": "Not read in the photo: the same sortie with the RC-135 on 2 October 2023 as dvids8353077 to 8353080, where A39-005 is read.",
+			"side": "from straight above, nose at the top",
+			"views": [
+				1
+			],
+			"shows": "Whole tanker in plan from straight above, boom lowered into an RC-135: both wings, winglets, flap track fairings, engines, tailplane, crown antennas. Tanker about 1,500 px long.",
+			"note": "The best plan view in the set; the boom is lowered. The library's preview, 2400 px.",
+			"reference": true
+		},
+		{
+			"id": "defence-20231002raaf8667582_0008",
+			"title": "Air Force Tanker refuels American Aircraft",
+			"authors": "United States Air Force; Australian Department of Defence library",
+			"date": "2023-10-02",
+			"url": "https://images.defence.gov.au/fotoweb/cache/v2/W/o/defenceimagery/2023/S20233928/20231002raaf8667582_0008.jpg.iCeL99CKMgHFW7djwCUA.rIvFIxdUk5.jpg",
+			"page": "https://images.defence.gov.au/assets/Home/Search?Query=20231002raaf8667582_0008.jpg&Type=Simple",
+			"licence": "\"Legal: I agree not to use images for any Commercial Purposes. Terms and Conditions.\" (the library's download box; the record itself carries no licence field; terms at https://www.defence.gov.au/copyright, which refuses automated reading)",
+			"use": "trace",
+			"caption": "A Royal Australian Air Force KC-30A Multi-Role Tanker Transport from No 33 Squadron (right) conducts air-to-air refuelling trials with a United States Air Force Boeing RC-135.",
+			"file": "photos/20231002raaf8667582_0008.jpg",
+			"sha256": "e337dc3a6015154d71853242b49555a172f68cdbff93b1a682f90aa363327be6",
+			"bytes": 536846,
+			"size": [
+				2400,
+				1651
+			],
+			"focal": "no EXIF in the file",
+			"serial": "A39-005",
+			"read": "Not read in the photo: the same sortie with the RC-135 on 2 October 2023 as dvids8353077 to 8353080, where A39-005 is read.",
+			"side": "from above, nose at the right",
+			"views": [
+				1
+			],
+			"shows": "Tanker in plan with its nose cut by the frame, port wing up: both wings, tailplane, fin's shadow, boom.",
+			"note": "The best plan view in the set; the boom is lowered. The library's preview, 2400 px.",
+			"reference": true
+		}
+	]
+}

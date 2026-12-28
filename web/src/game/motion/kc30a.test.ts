@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest'
 import type { Aircraft } from '../cycle'
 import { motion } from './kc30a'
 
-// The points file is built and kept out of git: without one its limits go unread.
-const [points = { joints: {} }] = Object.values(import.meta.glob<Aircraft>('../../assets/kc30a-new.json', { import: 'default', eager: true }))
+const [points = { joints: {} }] = Object.values(import.meta.glob<Aircraft>('../../assets/kc30a.json', { import: 'default', eager: true }))
 const BOOM = ['pitch', 'roll', 'extend', 'nozzle.pitch', 'nozzle.yaw', 'rudder.left', 'rudder.right'].map((name) => `boom.${name}`)
 
 describe("the KC-30A's motion in the model viewer", () => {
