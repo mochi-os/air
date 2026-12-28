@@ -1,0 +1,3473 @@
+{
+ "about": "The F-35C (Lot 14) where it differs from the A: laid over facts.json key by key (airframe.overlaid; null leaves a key out, a list replaces the whole list). Written by references/research/solve-c-2026-12-23/facts.py. Places are in the A's measuring frame: the two bodies agree within 0.5 in.",
+ "wing": {
+  "about": "As the A's. Edges and corners triangulated from dvids-8584373, 9895371 and 8006299 (solve-c-2026-12-23/fifth.json, meet.py), within 0.6 in: leading edge by the flap's inner corner (290.0, 89.9), the fold (352.8, 183.2) and the tip (403.0, 257.8), one straight line; trailing edge straight from the flap's outer corner (490.4, 175.2) to the tip (469.6, 257.9); the glove's kink (274.8, 69.7, 6.8) and its step (288.3, 89.2, 8.3). Heights are as it stands on the ground, 1.2 lower at the tip than in flight: from the underside at the leading flap's hinge (z 6.5 at the fold, 8.0 at the tip, +- 0.7), at the gap between flap and aileron (3.7, +- 0.7), the tip's upper edge (10.2) and the leading edge, whose flap hung about 4 degrees in every photo. Thickness: the A's at the root and at the tip.",
+  "stations": [
+   [
+    66,
+    272.2,
+    517.86,
+    4.9,
+    0.0395,
+    1.9,
+    -2.0,
+    0.0
+   ],
+   [
+    70,
+    275.0,
+    516.86,
+    5.1,
+    0.0395,
+    1.7,
+    -2.4,
+    0.0
+   ],
+   [
+    89.2,
+    288.3,
+    512.03,
+    6.2,
+    0.04,
+    0.4,
+    -3.2,
+    0.0
+   ],
+   [
+    92,
+    291.43,
+    511.32,
+    6.3,
+    0.0403,
+    0.2,
+    -3.2,
+    0.0
+   ],
+   [
+    140,
+    323.73,
+    499.25,
+    6.8,
+    0.042,
+    0,
+    -2.9,
+    0.1
+   ],
+   [
+    183,
+    352.67,
+    488.44,
+    7.1,
+    0.045,
+    0,
+    -2.4,
+    0.15
+   ],
+   [
+    220,
+    377.56,
+    479.13,
+    7.8,
+    0.045,
+    0,
+    1.4,
+    0.4
+   ],
+   [
+    256.4,
+    402.06,
+    469.98,
+    8.1,
+    0.045,
+    0,
+    3.4,
+    0.0
+   ],
+   [
+    257.9,
+    406.07,
+    468.6,
+    8.1,
+    0.027,
+    0,
+    3.4,
+    0.0
+   ]
+  ],
+  "swell": {
+   "about": "The fairing under the outer panel, over the aileron's drive and the outer pylon's place: [aft, inner foot, crest, outer foot, depth under the skin]. Its outline from dvids-9895371 and 8584373 laid flat on the underside, which agree within 2 in; the depth is read off dvids-8647605, about 4 in at the aileron's hinge, within an inch. Its tail rides on the aileron.",
+   "source": "photo match",
+   "stations": [
+    [
+     366,
+     184,
+     194,
+     202,
+     0.0
+    ],
+    [
+     380,
+     181,
+     193,
+     204,
+     1.6
+    ],
+    [
+     400,
+     179.5,
+     193,
+     205,
+     3.2
+    ],
+    [
+     425,
+     179,
+     193.5,
+     207,
+     4.0
+    ],
+    [
+     452,
+     178.5,
+     194,
+     208,
+     4.0
+    ],
+    [
+     463,
+     180,
+     195,
+     208.5,
+     3.2
+    ],
+    [
+     472,
+     183,
+     197,
+     209.5,
+     1.9
+    ],
+    [
+     481,
+     187,
+     200,
+     211,
+     0.6
+    ],
+    [
+     488,
+     190,
+     202,
+     212,
+     0.0
+    ]
+   ]
+  }
+ },
+ "tailplane": {
+  "about": "As the A's: tip and aft corner triangulated from the same photos (553.2, 157.7), (589, 157.7), (619, 39.8), and heights from dvids-8560932, where it lies level; the root as the A's.",
+  "stations": [
+   [
+    33.2,
+    492.6,
+    558.6,
+    4.95,
+    0.0725,
+    558
+   ],
+   [
+    35.4,
+    492.6,
+    580,
+    4.95,
+    0.0544,
+    558
+   ],
+   [
+    37.0,
+    492.6,
+    600,
+    4.95,
+    0.0441,
+    558
+   ],
+   [
+    38.4,
+    492.6,
+    619.4,
+    4.95,
+    0.0377,
+    558
+   ],
+   [
+    48,
+    492.6,
+    616.9,
+    4.95,
+    0.0385,
+    558
+   ],
+   [
+    60,
+    492.6,
+    613.9,
+    4.95,
+    0.0394,
+    556
+   ],
+   [
+    66.85,
+    492.6,
+    612.1,
+    4.95,
+    0.04,
+    556
+   ],
+   [
+    66.9,
+    492.6,
+    612.1,
+    5.0,
+    0.04,
+    0
+   ],
+   [
+    100,
+    514.7,
+    603.7,
+    8.5,
+    0.04,
+    0
+   ],
+   [
+    156.4,
+    552.3,
+    589.3,
+    14.3,
+    0.04,
+    0
+   ],
+   [
+    157.8,
+    555.3,
+    588.4,
+    14.45,
+    0.02,
+    0
+   ]
+  ],
+  "pivot": {
+   "tilt": [
+    7.2,
+    70.0
+   ]
+  }
+ },
+ "joints": {
+  "about": "As the A's, read off dvids-9895371 and 8584373 laid flat on the underside and 8006299 on top (lay.py). Leading edge hinge: one straight line, both photos within 0.7 in, split at the fold (y 183.1). Flap and aileron: the two photos' lines straddle ones parallel to the trailing edge by up to 3 in, which are taken; the aileron's stands 10 in further aft than the flap's at the fold.",
+  "flap_leading": null,
+  "flaperon": null,
+  "flap_leading_inner": {
+   "hinge": [
+    [
+     314.0,
+     90.2
+    ],
+    [
+     371.2,
+     182.6
+    ]
+   ],
+   "inner": 90.2,
+   "lip": [
+    4,
+    24
+   ]
+  },
+  "flap_leading_outer": {
+   "hinge": [
+    [
+     371.8,
+     183.5
+    ],
+    [
+     415.7,
+     254.5
+    ]
+   ],
+   "inner": 183.4,
+   "lip": [
+    4,
+    24
+   ]
+  },
+  "flap_trailing": {
+   "hinge": [
+    [
+     446.3,
+     175.2
+    ],
+    [
+     470.4,
+     83.0
+    ]
+   ],
+   "outer": 175.2,
+   "inner": [
+    [
+     467.6,
+     71.3
+    ],
+    [
+     477,
+     70.9
+    ],
+    [
+     488,
+     70.4
+    ],
+    [
+     510.6,
+     95.4
+    ]
+   ],
+   "fade": 140,
+   "lip": [
+    10,
+    14
+   ],
+   "note": "Its inner rear corner is cut off along the tailplane's leading edge: (510.6, 95.4) from the drooped flap in four photos."
+  },
+  "rudder": {
+   "hinge": [
+    [
+     524.6,
+     18.2
+    ],
+    [
+     572.3,
+     104.4
+    ]
+   ],
+   "foot": [
+    [
+     525.0,
+     20.4
+    ],
+    [
+     553.0,
+     18.8
+    ]
+   ],
+   "note": "dvids-8560932 and 8647605: its corners cast onto the fin, within 1.5 in"
+  },
+  "aileron": {
+   "hinge": [
+    [
+     459.0,
+     177.5
+    ],
+    [
+     440.0,
+     254.5
+    ]
+   ],
+   "inner": 177.3,
+   "lip": [
+    10,
+    14
+   ]
+  },
+  "fold": {
+   "about": "The wing's fold: on the underside its seam runs [aft, out] as `lower`, from the leading flaps' split back to the gap between flap and aileron; on top a strip of the outer panel laps over the inner one to `upper` (dvids-8006299, 1 in). The panel turns about the row of drums between them, which dvids-9912451 shows open: `under` is how far they lie under the skin and `open` how far the panel goes, fitted to the tips in dvids-9546011, 91 degrees within 1.3 in at four corners; the same axis fits dvids-9912450, caught at 59.5 degrees, as well (foldfit.py).",
+   "source": "photo match",
+   "unit": "in",
+   "at": 179.8,
+   "reach": 28.0,
+   "gap": 0.25,
+   "lower": [
+    [
+     366.0,
+     182.9
+    ],
+    [
+     368.8,
+     182.9
+    ],
+    [
+     372.1,
+     179.7
+    ],
+    [
+     441.4,
+     179.7
+    ],
+    [
+     445.7,
+     175.6
+    ],
+    [
+     500.0,
+     175.6
+    ]
+   ],
+   "upper": [
+    [
+     366.0,
+     182.9
+    ],
+    [
+     369.5,
+     182.9
+    ],
+    [
+     373.5,
+     177.7
+    ],
+    [
+     441.4,
+     177.7
+    ],
+    [
+     445.0,
+     175.6
+    ],
+    [
+     500.0,
+     175.6
+    ]
+   ],
+   "past": [
+    [
+     441.4,
+     0.0
+    ],
+    [
+     446.0,
+     1.3
+    ],
+    [
+     500.0,
+     1.3
+    ]
+   ],
+   "span": [
+    373.0,
+    441.0
+   ],
+   "under": 1.45,
+   "open": 91.0,
+   "skin": 0.25,
+   "deep": 4.6,
+   "drums": {
+    "about": "Rear to front in dvids-9912451, 34.6 px to the inch: an open end, a bank of eight drums each with a pair of lugs down to a pin, the gearbox between two couplings, the second bank. The lugs' depth and what the outer panel carries are guessed from the room the fold leaves.",
+    "radius": 1.1,
+    "clear": 0.85,
+    "count": 8,
+    "banks": [
+     [
+      372.6,
+      393.6
+     ],
+     [
+      411.6,
+      434.0
+     ]
+    ],
+    "gearbox": [
+     399.2,
+     405.6
+    ]
+   }
+  }
+ },
+ "trail": {
+  "about": "As the A's, its hinge line 10 in further aft and its tail ending at the flap's cut corner.",
+  "hinge": 467.0,
+  "inner": [
+   [
+    467.4,
+    71.7
+   ],
+   [
+    477,
+    71.3
+   ],
+   [
+    488,
+    70.9
+   ],
+   [
+    498,
+    82.1
+   ],
+   [
+    506,
+    91.0
+   ]
+  ],
+  "stations": [
+   [
+    467.8,
+    92.6,
+    1.0
+   ],
+   [
+    473,
+    92.4,
+    0.82
+   ],
+   [
+    480,
+    92.2,
+    0.6
+   ],
+   [
+    488,
+    92.2,
+    0.36
+   ],
+   [
+    496,
+    93.0,
+    0.16
+   ],
+   [
+    502,
+    94.2,
+    0.05
+   ],
+   [
+    506,
+    95.0,
+    0.0
+   ]
+  ]
+ },
+ "fairings": {
+  "gun": null
+ },
+ "gun": null,
+ "receptacle": null,
+ "flex": {
+  "about": "How far the wing bends, as the A's: guessed. The rise at the tip is scaled from the A's 7 in at 9 g by the square of the span outboard of the body.",
+  "variant": "f35c",
+  "tip": 257.9,
+  "rise": 9.6,
+  "at": 7.5,
+  "loads": [
+   -3.0,
+   7.5
+  ]
+ },
+ "layout": {
+  "origin": {
+   "s": 350.5
+  }
+ },
+ "fin": {
+  "about": "As the A's, taller by 12.9 in and its leading edge 4.8 further forward: corners triangulated from dvids-8647605, 8560932, 8647606 and 8584373, within 0.6 in: (448.1, 57.9, 14.6), (541.8, 90.4, 104.3), and the rudder's (596.5, 90, 103.4) and (553, 59.4, 18.9), whose set moves the last two an inch or so.",
+  "stations": [
+   [
+    9,
+    442.3,
+    548.4,
+    55.6,
+    0.045
+   ],
+   [
+    14.1,
+    447.6,
+    550.7,
+    57.7,
+    0.045
+   ],
+   [
+    103.0,
+    540.4,
+    596.4,
+    89.9,
+    0.04
+   ],
+   [
+    104.4,
+    544.2,
+    596.4,
+    90.4,
+    0.02
+   ]
+  ],
+  "foot": {
+   "aft": 550.6
+  }
+ },
+ "gear": {
+  "about": "The C's own: a nose leg with two wheels, a launch bar and one ram behind it that is its drag brace too, and upright main legs with a long stroke. As the A's: places [aft, out, up] as the jet stands. Read through solve-c-2026-12-23/sixth.json's cameras: dvids-8560932 and 9546011 (standing), 9962366 and 9912450 (off the ground), 8584373 and 8647605; within an inch or so.",
+  "main": {
+   "foot": [
+    401.2,
+    70.4,
+    -63.7
+   ],
+   "lean": 0.0,
+   "hub": [
+    401.2,
+    83.3,
+    -61.3
+   ],
+   "tyre": {
+    "radius": 17.4,
+    "width": 11.0,
+    "rim": 9.9
+   },
+   "boss": [
+    395.0,
+    66.5,
+    -20.0
+   ],
+   "clevis": [
+    394.4,
+    73.0,
+    -39.6
+   ],
+   "knee": [
+    384.0,
+    77.0,
+    -21.0
+   ],
+   "pin": [
+    371.0,
+    78.0,
+    3.8
+   ],
+   "hinge": [
+    0.51,
+    0.67,
+    0.55
+   ],
+   "links": [
+    [
+     408.0,
+     70.4,
+     -49.3
+    ],
+    [
+     405.4,
+     70.4,
+     -58.0
+    ],
+    [
+     419.2,
+     70.4,
+     -53.0
+    ]
+   ],
+   "layout": {
+    "note": "The stroke is the wheel's height standing against hanging, 18.2 in within 1, taken 0.6 short for its place in the bay. Guessed: the leg's place in its bay at full stretch, as the A's, and the trunnion, inboard of the leg's line and aft of it, where a search over the whole swing finds room (solve-c-2026-12-23/stowfast.py, climb.py; dvids-9546011 shows the leg widen inboard at its top); the brace's pin, on the line dvids-9546011 shows its upper member take, and the way its hinges lie, so that it folds clear of the shut door (brace.py); the ram that folds the leg, which no photo shows, nearly upright ahead of it, where it clears leg and brace through the swing (mainram.py).",
+    "trunnion": [
+     406.6,
+     65.8,
+     -8.3
+    ],
+    "stowed": {
+     "end": [
+      60.07,
+      -5.94
+     ],
+     "turn": -75.65
+    },
+    "extension": 17.6,
+    "anchor": [
+     397.0,
+     67.0,
+     6.0
+    ],
+    "ram": [
+     1.9,
+     0.75,
+     11.5,
+     16.4
+    ]
+   }
+  },
+  "nose": {
+   "line": 155.8,
+   "hub": [
+    158.4,
+    8.15,
+    -70.2
+   ],
+   "tyre": {
+    "radius": 10.9,
+    "width": 6.8,
+    "rim": 6.0
+   },
+   "extension": 14.1,
+   "lamp": [
+    148.0,
+    4.3,
+    -32.8
+   ],
+   "lug": [
+    166.0,
+    0.0,
+    -47.7
+   ],
+   "links": {
+    "upper": [
+     162.2,
+     -56.3
+    ],
+    "apex": [
+     173.3,
+     -64.6
+    ],
+    "lower": [
+     157.0,
+     -70.4
+    ]
+   },
+   "bar": {
+    "about": "The launch bar along the middle, [aft, up]: its pivot on the steering collar, the joint in it, its tip, and between where it is painted black. `down` is guessed to reach a shuttle, `fold` guessed to lay it between the wheels as the leg goes up.",
+    "pivot": [
+     149.3,
+     -57.6
+    ],
+    "joint": [
+     143.1,
+     -56.1
+    ],
+    "tip": [
+     120.1,
+     -50.1
+    ],
+    "band": [
+     [
+      129.6,
+      -52.6
+     ],
+     [
+      123.6,
+      -51.0
+     ]
+    ],
+    "down": 52,
+    "fold": 107.5
+   },
+   "layout": {
+    "note": "The trunnion is where the leg, swung forward at full stretch, clears the shut doors and the cockpit's floor (guessed). The ram's foot, out of sight, is guessed on the line of what shows of it; `ram`: the barrel's radius, the rod's, the barrel's reach.",
+    "trunnion": [
+     159.5,
+     -15.5
+    ],
+    "swing": 96.0,
+    "anchor": [
+     214.0,
+     0.0,
+     -21.5
+    ],
+    "ram": [
+     2.7,
+     1.5,
+     43.0
+    ]
+   }
+  }
+ },
+ "doors": {
+  "wheel_fore": [
+   [
+    303.4,
+    67.6
+   ],
+   [
+    305.2,
+    70.2
+   ],
+   [
+    313.2,
+    73.9
+   ],
+   [
+    311.0,
+    77.8
+   ],
+   [
+    318.5,
+    82.9
+   ],
+   [
+    335.0,
+    86.1
+   ],
+   [
+    349.5,
+    86.3
+   ],
+   [
+    360.4,
+    81.0
+   ],
+   [
+    364.8,
+    77.7
+   ],
+   [
+    369.3,
+    72.0
+   ],
+   [
+    371.9,
+    67.0
+   ],
+   [
+    373.3,
+    62.3
+   ],
+   [
+    316.8,
+    60.6
+   ],
+   [
+    309.4,
+    63.0
+   ],
+   [
+    304.6,
+    64.6
+   ]
+  ],
+  "wheel_aft": [
+   [
+    360.4,
+    81.0
+   ],
+   [
+    365.5,
+    86.5
+   ],
+   [
+    375.0,
+    87.3
+   ],
+   [
+    402.0,
+    87.0
+   ],
+   [
+    408.6,
+    84.7
+   ],
+   [
+    412.0,
+    80.6
+   ],
+   [
+    416.3,
+    74.6
+   ],
+   [
+    409.4,
+    69.3
+   ],
+   [
+    412.2,
+    64.7
+   ],
+   [
+    405.6,
+    62.0
+   ],
+   [
+    373.3,
+    62.3
+   ],
+   [
+    371.9,
+    67.0
+   ],
+   [
+    369.3,
+    72.0
+   ],
+   [
+    364.8,
+    77.7
+   ]
+  ],
+  "nose": [
+   [
+    80.8,
+    0
+   ],
+   [
+    76.7,
+    5.9
+   ],
+   [
+    78.3,
+    8.0
+   ],
+   [
+    76.5,
+    9.9
+   ],
+   [
+    80.8,
+    12.6
+   ],
+   [
+    83,
+    14.6
+   ],
+   [
+    103.8,
+    14.8
+   ],
+   [
+    119.2,
+    14.4
+   ],
+   [
+    131.5,
+    13.0
+   ],
+   [
+    149.2,
+    11.6
+   ],
+   [
+    166.8,
+    11.9
+   ],
+   [
+    163.5,
+    6.5
+   ],
+   [
+    168.9,
+    0
+   ]
+  ],
+  "nose_rear": [
+   [
+    168.9,
+    0
+   ],
+   [
+    163.5,
+    6.5
+   ],
+   [
+    166.8,
+    11.9
+   ],
+   [
+    168.75,
+    13.4
+   ],
+   [
+    177.8,
+    13.2
+   ],
+   [
+    180.6,
+    8.6
+   ],
+   [
+    205.2,
+    8.6
+   ],
+   [
+    211.6,
+    0
+   ]
+  ],
+  "hook": [
+   [
+    460.5,
+    0
+   ],
+   [
+    456.3,
+    6.4
+   ],
+   [
+    462.0,
+    8.7
+   ],
+   [
+    466.8,
+    8.1
+   ],
+   [
+    468.2,
+    6.3
+   ],
+   [
+    473.0,
+    0
+   ]
+  ],
+  "hook_rear": null,
+  "trough": [
+   [
+    473.0,
+    0
+   ],
+   [
+    468.2,
+    6.3
+   ],
+   [
+    472.0,
+    6.2
+   ],
+   [
+    477.5,
+    4.4
+   ],
+   [
+    510.0,
+    4.4
+   ],
+   [
+    511.5,
+    2.5
+   ],
+   [
+    511.8,
+    0
+   ]
+  ],
+  "hinges": {
+   "bay_inner": {
+    "about": "Opened less than the A's 98.7 degrees, whose reading is good to an inch at the door's edge: as far as it goes beside the gun pod (guessed; no photo of a C with both).",
+    "open": 93.0
+   },
+   "hook": {
+    "about": "One door ahead of the hook, which droops from its front edge: a turn about [aft, up] that takes its closed ends to where dvids-9556366 has them, within 1 in (hook-2026-12-23). dvids-8160782 shows it edge on.",
+    "line": null,
+    "pivot": [
+     452.0,
+     -32.0
+    ],
+    "open": 25,
+    "schedule": [
+     [
+      0,
+      0
+     ],
+     [
+      0.3,
+      1
+     ]
+    ],
+    "ribs": {
+     "across": [
+      459.5,
+      463.5
+     ],
+     "along": [
+      4.2
+     ],
+     "high": 0.3
+    },
+    "arms": [
+     [
+      [
+       463.0,
+       5.6,
+       -40.6
+      ],
+      [
+       461.2,
+       5.6,
+       -36.0
+      ],
+      [
+       452.0,
+       5.6,
+       -32.0
+      ]
+     ]
+    ]
+   },
+   "hook_rear": null,
+   "wheel_fore": {
+    "about": "Shut again with the gear down, so its opening is not seen: guessed from what the wheel needs to pass (sweep.py), and what the wing's inner leading edge flap leaves it with the gear on its way: at 106 its front corner went through the flap from 25 degrees of droop; from 101 down the wheel meets it.",
+    "line": [
+     [
+      318.5,
+      82.9
+     ],
+     [
+      349.5,
+      86.3
+     ]
+    ],
+    "open": 103
+   },
+   "wheel_aft": {
+    "about": "Hung on arms that carry it out as it opens: the line fitted to its open corners in dvids-9546011 and 8560932 (reardoor.py: 0.7 in in the mean, 1.8 at most). The arms are guessed from the one 9546011 shows, and its swing wider for the brace to pass, half way, is guessed too (sweep.py).",
+    "line": [
+     [
+      360.4,
+      90.7,
+      8.5
+     ],
+     [
+      412.0,
+      90.2,
+      -0.4
+     ]
+    ],
+    "open": 50.1,
+    "schedule": [
+     [
+      0,
+      0
+     ],
+     [
+      0.13,
+      1.2
+     ],
+     [
+      0.35,
+      1.5
+     ],
+     [
+      0.75,
+      1.5
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "arms": [
+     371.0,
+     399.0
+    ]
+   },
+   "nose_rear": {
+    "about": "One door across the body, which follows the ram it lies under: a turn about [aft, up], fitted to its corners in dvids-9962366, 9912450, 9546011 and 8560932 (1.3 in in the mean); what links it to the ram is guessed.",
+    "pivot": [
+     217.0,
+     -24.0
+    ],
+    "open": 27.5
+   },
+   "bay_outer": {
+    "about": "The A's, its centre of turn 3 in lower, so that its rear end hangs 2.3 in further in and clears the C's leg: dvids-8560920 has the open door inboard of the lowered leg, the leg's brace crossing in front of it. Within what the A's fit leaves the door's ends (3 in); the amount is guessed.",
+    "off": [
+     1.4,
+     5.1
+    ]
+   }
+  },
+  "thick": {
+   "about": "The wheel doors thinner than the A's, for the wheel stowed over them (guessed).",
+   "nose_rear": 1.1,
+   "wheel_fore": 0.6,
+   "wheel_aft": 0.6,
+   "hook": 0.6,
+   "hook_rear": null
+  }
+ },
+ "hook": {
+  "about": "The C's hook: two banded arms with a clevis between, and a toe. Its outline drooped is read off dvids-9556366 through a camera solved on the jet's own points (side.py); the pivot is the one place from which that outline swings up to lie inside the trough's lips, at full size (stow.py, 82 degrees). The lower arm stows 8 degrees straighter than it hung there, for room under the engine, and turns that far about the clevis's bolt on the way down (`knee`; that it turns is guessed from the two). `point` is the throat, stowed.",
+  "pivot": [
+   466.0,
+   -39.0
+  ],
+  "point": [
+   506.9,
+   -25.2
+  ],
+  "down": 82,
+  "swing": [
+   0.08,
+   1.0
+  ],
+  "blade": null,
+  "head": null,
+  "bracket": 3.35,
+  "arms": [
+   {
+    "from": [
+     467.6,
+     -38.9
+    ],
+    "to": [
+     486.0,
+     -31.9
+    ],
+    "wide": [
+     4.4,
+     4.0
+    ],
+    "deep": [
+     3.2,
+     4.8
+    ],
+    "bands": [
+     [
+      "white",
+      0.38
+     ],
+     [
+      "dark",
+      0.6
+     ],
+     [
+      "white",
+      0.76
+     ],
+     [
+      "dark",
+      1.0
+     ]
+    ]
+   },
+   {
+    "from": [
+     490.0,
+     -30.7
+    ],
+    "to": [
+     507.4,
+     -22.7
+    ],
+    "wide": [
+     3.4,
+     3.0
+    ],
+    "deep": [
+     3.4,
+     2.6
+    ],
+    "bands": [
+     [
+      "white",
+      0.17
+     ],
+     [
+      "dark",
+      0.42
+     ],
+     [
+      "white",
+      0.58
+     ],
+     [
+      "dark",
+      0.76
+     ],
+     [
+      "white",
+      1.0
+     ]
+    ]
+   }
+  ],
+  "knee": {
+   "pivot": [
+    488.0,
+    -30.7
+   ],
+   "turn": 8
+  },
+  "cheek": [
+   [
+    482.8,
+    -33.5
+   ],
+   [
+    484.9,
+    -33.9
+   ],
+   [
+    489.7,
+    -32.5
+   ],
+   [
+    493.1,
+    -30.9
+   ],
+   [
+    493.7,
+    -29.2
+   ],
+   [
+    491.8,
+    -27.4
+   ],
+   [
+    487.6,
+    -28.0
+   ],
+   [
+    483.6,
+    -29.8
+   ],
+   [
+    482.2,
+    -32.2
+   ]
+  ],
+  "pins": [
+   [
+    [
+     488.0,
+     -30.7
+    ],
+    3.3,
+    1.0,
+    "steel"
+   ],
+   [
+    [
+     485.0,
+     -32.2
+    ],
+    3.1,
+    0.6,
+    "steel"
+   ],
+   [
+    [
+     492.2,
+     -29.6
+    ],
+    3.1,
+    0.6,
+    "steel"
+   ],
+   [
+    [
+     485.1,
+     -28.2
+    ],
+    1.2,
+    0.8,
+    "steel"
+   ],
+   [
+    [
+     490.0,
+     -27.6
+    ],
+    1.5,
+    1.2,
+    "dark"
+   ]
+  ],
+  "damper": {
+   "from": [
+    471.4,
+    -34.0
+   ],
+   "to": [
+    484.6,
+    -28.9
+   ],
+   "radius": 1.05
+  },
+  "toe": [
+   [
+    504.2,
+    -25.5
+   ],
+   [
+    506.6,
+    -24.9
+   ],
+   [
+    507.0,
+    -26.6
+   ],
+   [
+    508.2,
+    -27.7
+   ],
+   [
+    509.7,
+    -26.8
+   ],
+   [
+    510.6,
+    -24.4
+   ],
+   [
+    510.0,
+    -22.2
+   ],
+   [
+    508.2,
+    -21.0
+   ],
+   [
+    504.6,
+    -22.7
+   ]
+  ],
+  "layout": {
+   "note": "Guessed: every width, the bracket, the pins' lengths and the springs beside them, and what of the damper the arm hides."
+  }
+ },
+ "wells": {
+  "nose": [
+   [
+    70,
+    4.2
+   ],
+   [
+    98,
+    4.2
+   ],
+   [
+    102,
+    1.2
+   ],
+   [
+    110.5,
+    1.2
+   ],
+   [
+    112.5,
+    3.4
+   ],
+   [
+    150,
+    3.4
+   ],
+   [
+    163,
+    -4.0
+   ],
+   [
+    212,
+    -12.0
+   ]
+  ],
+  "hook": [
+   [
+    456,
+    -33.0
+   ],
+   [
+    466,
+    -31.0
+   ],
+   [
+    478,
+    -28.0
+   ],
+   [
+    496,
+    -22.5
+   ],
+   [
+    512,
+    -19.8
+   ]
+  ],
+  "pocket": [
+   219.0,
+   8.6
+  ],
+  "about": "The spaces behind the doors. Guessed but for the depth the stowed gear and stores need: the weapon bay's roof lies under the wheel well, the duct and the engine. `pocket`: how far aft and out the nose bay runs on over the skin behind its third door, round the foot of the ram and what the door hangs on."
+ },
+ "fitout": {
+  "about": "The C's nose bay is deeper aft of its wheels, and its fittings are guessed as the A's are.",
+  "wheel": {
+   "wall": 410.5
+  },
+  "nose": {
+   "frames": [
+    [
+     74,
+     -10,
+     10
+    ],
+    [
+     122,
+     -11.5,
+     11.5
+    ],
+    [
+     140,
+     -10.5,
+     10.5
+    ],
+    [
+     178,
+     -11,
+     11
+    ],
+    [
+     194,
+     -7.5,
+     7.5
+    ]
+   ],
+   "hoses": [
+    [
+     [
+      [
+       82,
+       13.4,
+       -9.5
+      ],
+      [
+       100,
+       13.8,
+       -11
+      ],
+      [
+       118,
+       13.2,
+       -13
+      ],
+      [
+       136,
+       11.6,
+       -15.5
+      ],
+      [
+       150,
+       10.4,
+       -17
+      ]
+     ],
+     0.4,
+     0
+    ],
+    [
+     [
+      [
+       82,
+       13.2,
+       -7
+      ],
+      [
+       100,
+       13.6,
+       -8.5
+      ],
+      [
+       118,
+       13,
+       -10.7
+      ],
+      [
+       136,
+       11.2,
+       -13.2
+      ],
+      [
+       150,
+       10,
+       -15
+      ]
+     ],
+     0.35,
+     0
+    ]
+   ],
+   "boxes": [
+    [
+     [
+      134,
+      11.4,
+      -9.6
+     ],
+     [
+      10,
+      2.4,
+      4
+     ],
+     "dark"
+    ],
+    [
+     [
+      186,
+      7.6,
+      -13
+     ],
+     [
+      12,
+      3,
+      6
+     ],
+     "white"
+    ]
+   ]
+  }
+ },
+ "pod": {
+  "fairing": {
+   "about": "Drawn as the B's to the C's own belly. The one photo of it, dvids-7315831, from behind and to starboard, puts the prow, the fairing's side and the hull where the B's stand within its camera's 1.4 in (36 mm).",
+   "level": -34.0,
+   "lean": 0.286,
+   "prow": [
+    294.1,
+    1.182
+   ],
+   "corner": [
+    317.0,
+    0.51
+   ],
+   "side": [
+    [
+     317,
+     7.3
+    ],
+    [
+     325,
+     8.0
+    ],
+    [
+     335,
+     8.8
+    ],
+    [
+     345,
+     9.45
+    ],
+    [
+     355,
+     9.8
+    ],
+    [
+     370,
+     10.0
+    ],
+    [
+     400,
+     10.1
+    ],
+    [
+     418,
+     9.9
+    ]
+   ],
+   "bend": 418.0,
+   "rear": [
+    430.0,
+    0.0
+   ],
+   "foot": [
+    [
+     294,
+     -47.9
+    ],
+    [
+     326,
+     -47.9
+    ],
+    [
+     350,
+     -45.0
+    ],
+    [
+     400,
+     -43.4
+    ],
+    [
+     433,
+     -43.9
+    ]
+   ],
+   "sunk": 0.4
+  },
+  "tail": {
+   "about": "The B's slanted face stands open here, and the opening runs on forward round the starboard side over a ledge: its edge is cast from dvids-7315831, which also shows the port skin running on to the tip. How deep it goes and the skin's thickness are guessed.",
+   "cut": [
+    433.1,
+    -43.1,
+    0.905,
+    0.45
+   ],
+   "vent": [
+    433.1,
+    440.9
+   ],
+   "from": 420.0,
+   "edge": [
+    [
+     -44.5,
+     432.8
+    ],
+    [
+     -45.2,
+     431.4
+    ],
+    [
+     -46.3,
+     428.9
+    ],
+    [
+     -48.2,
+     428.2
+    ],
+    [
+     -49.3,
+     428.5
+    ],
+    [
+     -49.95,
+     429.0
+    ]
+   ],
+   "lip": 0.5,
+   "deep": 424.0,
+   "wall": 0.35
+  }
+ },
+ "refuelling": {
+  "about": "The probe beside the cockpit, to starboard; given to port, the real one is its mirror. Read off dvids-8006306 and 8006309, an early F-35C taking fuel, seen from ahead and above through cameras resected on the A's nose (within 0.4 in; probe-2026-12-23/solve.py), and dvids-9784763 from the side for the nozzle's line. The two look nearly the same way, so depth along their sight is the planes' the parts lie in, not measured.",
+  "outline": [
+   [
+    136.1,
+    27.9,
+    15.7
+   ],
+   [
+    132.3,
+    26.7,
+    17.3
+   ],
+   [
+    115.4,
+    24.6,
+    16.8
+   ],
+   [
+    99.4,
+    22.3,
+    16.3
+   ],
+   [
+    88.2,
+    20.2,
+    15.7
+   ],
+   [
+    80.9,
+    18.8,
+    15.3
+   ],
+   [
+    78.1,
+    20.9,
+    11.5
+   ],
+   [
+    82.8,
+    22.5,
+    9.6
+   ],
+   [
+    107.6,
+    25.6,
+    11.1
+   ],
+   [
+    121.8,
+    27.4,
+    12.1
+   ],
+   [
+    126.4,
+    27.7,
+    12.5
+   ],
+   [
+    131.5,
+    28.5,
+    12.8
+   ],
+   [
+    135.4,
+    28.9,
+    13.4
+   ]
+  ],
+  "low": [
+   7,
+   8,
+   9,
+   10
+  ],
+  "facing": [
+   0,
+   0.92,
+   0.39
+  ],
+  "pivot": [
+   147.73,
+   21.9,
+   11.89
+  ],
+  "open": [
+   -0.9171,
+   0.3559,
+   0.1798
+  ],
+  "shut": [
+   86.0,
+   15.63,
+   10.79
+  ],
+  "radius": 1.55,
+  "sleeve": 16.1,
+  "slide": 14.5,
+  "nozzle": {
+   "elbow": 69.8,
+   "bend": 5.0,
+   "tip": 11.0,
+   "way": [
+    -0.998,
+    0.033,
+    0.059
+   ]
+  },
+  "brace": {
+   "about": "Places [along the tube as it stands out, in from it toward the body], the pins' heads read 2 in above the tube's middle; `pin` as the tube lies shut. Both members are channels, open forward: shut, the tube lies in them.",
+   "eye": [
+    47.1,
+    3.0
+   ],
+   "knee": [
+    42.1,
+    8.0
+   ],
+   "pin": [
+    43.8,
+    4.2
+   ],
+   "horn": [
+    [
+     38.5,
+     14.9,
+     1.5
+    ],
+    [
+     39.0,
+     17.0,
+     1.9
+    ],
+    [
+     39.8,
+     19.0,
+     2.3
+    ],
+    [
+     41.0,
+     20.6,
+     2.5
+    ]
+   ]
+  },
+  "crank": {
+   "about": "The red casting ahead of the brace's horn and the short link between them.",
+   "pin": [
+    48.6,
+    21.7,
+    2.5
+   ],
+   "pivot": [
+    52.0,
+    4.0
+   ],
+   "casting": [
+    [
+     47.5,
+     21.4,
+     3.5
+    ],
+    [
+     48.8,
+     25.6,
+     2.5
+    ],
+    [
+     54.0,
+     26.8,
+     3.2
+    ],
+    [
+     56.0,
+     26.0,
+     3.7
+    ]
+   ]
+  },
+  "lamp": {
+   "place": [
+    40.4,
+    12.3,
+    -0.3
+   ],
+   "way": [
+    -0.82,
+    0.5,
+    0.26
+   ]
+  },
+  "door": {
+   "thick": 0.9,
+   "plate": 0.14,
+   "pan": 0.8,
+   "hinge": [
+    140.41,
+    25.38,
+    15.08
+   ],
+   "axis": [
+    0.271,
+    0.402,
+    -0.874
+   ],
+   "open": 31.3,
+   "arms": [
+    4.8
+   ],
+   "ribs": [
+    90,
+    98,
+    106,
+    114,
+    122
+   ],
+   "link": {
+    "foot": [
+     125.8,
+     4.95,
+     1.2
+    ],
+    "eye": [
+     127.6,
+     4.95,
+     3.9
+    ]
+   }
+  },
+  "bay": {
+   "ledge": 0.16,
+   "land": 0.5,
+   "upper": 0.38,
+   "close": 0.28,
+   "flange": [
+    [
+     124,
+     1.1
+    ],
+    [
+     131,
+     0.2
+    ]
+   ],
+   "under": 3.0,
+   "over": 0.3,
+   "aft": 153.0,
+   "inner": [
+    [
+     76,
+     9.4
+    ],
+    [
+     100,
+     11.8
+    ]
+   ],
+   "floor": [
+    [
+     76,
+     11.6
+    ],
+    [
+     88,
+     11.9
+    ],
+    [
+     103,
+     15
+    ],
+    [
+     118,
+     15
+    ],
+    [
+     125,
+     15.9
+    ],
+    [
+     133,
+     15.9
+    ],
+    [
+     140,
+     14
+    ],
+    [
+     155,
+     13
+    ]
+   ],
+   "frames": [
+    90,
+    98,
+    127,
+    137
+   ],
+   "pipes": [
+    [
+     [
+      [
+       102,
+       0.7,
+       0.7
+      ],
+      [
+       108,
+       0.7,
+       0.7
+      ],
+      [
+       118,
+       0.8,
+       0.7
+      ],
+      [
+       136,
+       0.8,
+       0.7
+      ],
+      [
+       150,
+       0.8,
+       0.7
+      ]
+     ],
+     0.3
+    ],
+    [
+     [
+      [
+       110,
+       5.2,
+       0.8
+      ],
+      [
+       118,
+       5.2,
+       0.8
+      ],
+      [
+       134,
+       4.6,
+       0.8
+      ],
+      [
+       150,
+       4.0,
+       0.8
+      ]
+     ],
+     0.25
+    ]
+   ]
+  },
+  "motion": {
+   "door": [
+    0.0,
+    0.4
+   ],
+   "swing": [
+    0.12,
+    0.92
+   ],
+   "slide": [
+    0.35,
+    1.0
+   ]
+  },
+  "layout": {
+   "note": "Guessed: that the grey tube slides out over a red inner one, from the red band at its rear and because an arm of this length would not lie in its bay; the slide's length, the pivots inside the bay, the bay's depth, floor and fittings, what the crank turns on and is driven by, the nozzle beyond its bend, which the drogue hides, and the order and pace of it all. The knee and lug are read within an inch or two along the photos' sight."
+  }
+ },
+ "paint": {
+  "finishes": {
+   "red": [
+    [
+     0.42,
+     0.018,
+     0.016
+    ],
+    0.35,
+    0.0
+   ],
+   "coat": [
+    [
+     0.13,
+     0.137,
+     0.14
+    ],
+    0.5,
+    0.0
+   ]
+  }
+ },
+ "motion": {
+  "seconds": {
+   "probe": 6.0
+  }
+ },
+ "vitals": {
+  "sides": [
+   [
+    [
+     340,
+     37,
+     10
+    ],
+    [
+     425,
+     35,
+     6
+    ],
+    9
+   ],
+   [
+    [
+     379,
+     74,
+     5.4
+    ],
+    [
+     404,
+     165,
+     7.2
+    ],
+    3.2
+   ]
+  ],
+  "belts": [
+   [
+    [
+     380,
+     0,
+     -51
+    ],
+    [
+     406,
+     0,
+     -51
+    ],
+    9
+   ]
+  ]
+ },
+ "pylon": {
+  "about": "As the A's, measured on the C: tips, top edge and blade from dvids-8560932 and 8584373, within 1 in; the rail 1 degree nose up. The blade's thickness and the cant from dvids-9775374, along the folded wing's rail; the missile's axis at (377, 205.9, -12.0) from dvids-9895371 (both sides) and 9962366, its nose at 322.",
+  "source": "photo match",
+  "unit": "in",
+  "rail": {
+   "tip": [
+    329.3,
+    203.65,
+    -8.5
+   ],
+   "length": 115.0,
+   "pitch": -1.05,
+   "cant": 42.0,
+   "thick": 3.3,
+   "depth": [
+    5.5,
+    6.4
+   ],
+   "foot": [
+    0.1,
+    2.3
+   ],
+   "slot": [
+    0.45,
+    0.75,
+    1.65
+   ],
+   "point": [
+    4.9,
+    1.75
+   ],
+   "wedge": {
+    "top": [
+     [
+      0,
+      4.9
+     ],
+     [
+      3.1,
+      3.1
+     ],
+     [
+      5.4,
+      2.0
+     ],
+     [
+      7.6,
+      0.7
+     ],
+     [
+      10.7,
+      0
+     ]
+    ],
+    "low": [
+     [
+      0,
+      4.9
+     ],
+     [
+      3.2,
+      5.5
+     ],
+     [
+      6,
+      6.4
+     ]
+    ],
+    "inner": [
+     [
+      0,
+      1.6
+     ],
+     [
+      6.5,
+      0
+     ]
+    ],
+    "outer": [
+     [
+      0,
+      1.9
+     ],
+     [
+      5.9,
+      3.3
+     ]
+    ]
+   }
+  },
+  "front": [
+   [
+    -8,
+    362.8
+   ],
+   [
+    -4.4,
+    368.3
+   ],
+   [
+    -1.6,
+    372.6
+   ],
+   [
+    1,
+    377.1
+   ],
+   [
+    6.8,
+    385.1
+   ],
+   [
+    8,
+    386.8
+   ]
+  ],
+  "shoulder": [
+   [
+    -8,
+    372.7
+   ],
+   [
+    -4,
+    377.1
+   ],
+   [
+    6.9,
+    389.1
+   ],
+   [
+    8,
+    390.3
+   ]
+  ],
+  "rear": [
+   [
+    -8,
+    424.0
+   ],
+   [
+    -4.8,
+    420.9
+   ],
+   [
+    -1,
+    417.6
+   ],
+   [
+    3,
+    415.2
+   ],
+   [
+    6.1,
+    414.1
+   ],
+   [
+    8,
+    413.6
+   ]
+  ],
+  "heel": [
+   [
+    -8,
+    420.2
+   ],
+   [
+    -4.2,
+    417.5
+   ],
+   [
+    0.6,
+    414.1
+   ],
+   [
+    6.3,
+    410.7
+   ],
+   [
+    8,
+    409.9
+   ]
+  ],
+  "width": {
+   "inner": [
+    [
+     0,
+     198.75
+    ],
+    [
+     0.2,
+     197.15
+    ],
+    [
+     0.45,
+     196.55
+    ],
+    [
+     0.75,
+     197.15
+    ],
+    [
+     1,
+     199.05
+    ]
+   ],
+   "outer": [
+    [
+     0,
+     201.15
+    ],
+    [
+     0.25,
+     202.55
+    ],
+    [
+     0.5,
+     202.85
+    ],
+    [
+     0.8,
+     202.05
+    ],
+    [
+     1,
+     200.25
+    ]
+   ]
+  },
+  "missile": 55.35,
+  "gap": 0.15,
+  "marks": {
+   "about": "Joints and fasteners, [aft of the tip, down the slab]: read off dvids-8029961 and 8560932 for the outboard face, dvids-9775333 and 9962366 for the inboard; the blade's in [aft, up].",
+   "outer": [
+    [
+     [
+      109.7,
+      5.0
+     ],
+     [
+      103.5,
+      0.3
+     ],
+     [
+      82.8,
+      0.3
+     ],
+     [
+      79.0,
+      3.0
+     ],
+     [
+      87.7,
+      5.2
+     ],
+     [
+      109.7,
+      5.0
+     ]
+    ],
+    [
+     [
+      47.7,
+      4.2
+     ],
+     [
+      44.8,
+      1.1
+     ],
+     [
+      30.3,
+      1.2
+     ],
+     [
+      26.7,
+      4.1
+     ],
+     [
+      47.7,
+      4.2
+     ]
+    ],
+    [
+     [
+      19.0,
+      1.3
+     ],
+     [
+      16.5,
+      3.6
+     ],
+     [
+      6.7,
+      3.4
+     ]
+    ]
+   ],
+   "inner": [
+    [
+     [
+      64.0,
+      6.2
+     ],
+     [
+      72.0,
+      3.5
+     ],
+     [
+      90.0,
+      3.5
+     ]
+    ],
+    [
+     [
+      20.0,
+      0.0
+     ],
+     [
+      20.0,
+      5.0
+     ]
+    ]
+   ],
+   "screws": [
+    [
+     17.4,
+     1.0
+    ],
+    [
+     30.3,
+     1.9
+    ],
+    [
+     32.3,
+     1.6
+    ],
+    [
+     32.5,
+     3.0
+    ],
+    [
+     35.6,
+     2.2
+    ],
+    [
+     41.0,
+     3.0
+    ],
+    [
+     47.0,
+     5.0
+    ],
+    [
+     86.5,
+     4.6
+    ],
+    [
+     84.0,
+     0.9
+    ],
+    [
+     101.0,
+     0.9
+    ],
+    [
+     106.0,
+     4.4
+    ]
+   ],
+   "joints": [
+    4.9,
+    103.8
+   ],
+   "blade": [
+    [
+     [
+      401.8,
+      8.0
+     ],
+     [
+      406.8,
+      -5.0
+     ]
+    ],
+    [
+     [
+      406.2,
+      -3.2
+     ],
+     [
+      416.2,
+      -2.6
+     ]
+    ]
+   ]
+  }
+ },
+ "lights": {
+  "about": "As the A's, but the wingtip lamp's place is under the leading edge 13 in outboard of the fold, where the green one is lit in two photos, within 2 in.",
+  "wing": [
+   376.5,
+   196.0,
+   4.0
+  ]
+ },
+ "body": {
+  "cowl": {
+   "edge": [
+    [
+     164.0,
+     56.907,
+     6.546,
+     0.0
+    ],
+    [
+     182.0,
+     65.025,
+     6.897,
+     0.0
+    ],
+    [
+     200.0,
+     66.806,
+     7.062,
+     0.0
+    ],
+    [
+     224.0,
+     67.531,
+     7.136,
+     0.0
+    ],
+    [
+     250.0,
+     68.36,
+     7.264,
+     0.0
+    ],
+    [
+     280.0,
+     69.899,
+     6.778,
+     0.0
+    ],
+    [
+     298.0,
+     72.135,
+     2.819,
+     0.079
+    ],
+    [
+     315.0,
+     74.461,
+     -0.999,
+     0.2
+    ],
+    [
+     350.0,
+     78.744,
+     -6.001,
+     0.4
+    ],
+    [
+     390.0,
+     83.152,
+     -9.624,
+     0.5
+    ],
+    [
+     430.0,
+     84.97,
+     -7.34,
+     0.5
+    ],
+    [
+     455.0,
+     85.11,
+     -4.358,
+     0.5
+    ],
+    [
+     467.0,
+     85.16,
+     -3.05,
+     0.5
+    ],
+    [
+     467.4,
+     70.52,
+     -4.891,
+     0.6
+    ],
+    [
+     480.0,
+     68.971,
+     -2.928,
+     0.6
+    ],
+    [
+     488.0,
+     67.988,
+     -1.69,
+     0.6
+    ],
+    [
+     505.0,
+     65.929,
+     0.869,
+     0.6
+    ],
+    [
+     523.0,
+     64.935,
+     2.779,
+     0.6
+    ]
+   ],
+   "root": [
+    [
+     164.0,
+     48.328,
+     9.898,
+     1.0
+    ],
+    [
+     182.0,
+     51.483,
+     10.772,
+     1.0
+    ],
+    [
+     200.0,
+     53.41,
+     11.968,
+     1.0
+    ],
+    [
+     224.0,
+     55.231,
+     13.217,
+     1.0
+    ],
+    [
+     250.0,
+     59.165,
+     12.538,
+     1.0
+    ],
+    [
+     280.0,
+     70.2,
+     7.13,
+     0.0
+    ],
+    [
+     286.0,
+     72.2,
+     6.38,
+     0.0
+    ],
+    [
+     292.0,
+     75.0,
+     5.86,
+     0.0
+    ],
+    [
+     298.0,
+     77.6,
+     5.45,
+     0.0
+    ],
+    [
+     308.0,
+     80.0,
+     4.71,
+     0.0
+    ],
+    [
+     318.0,
+     83.3,
+     4.27,
+     0.0
+    ],
+    [
+     330.0,
+     88.5,
+     4.07,
+     0.0
+    ],
+    [
+     340.0,
+     94.5,
+     4.01,
+     0.0
+    ],
+    [
+     348.0,
+     98.0,
+     3.77,
+     0.0
+    ],
+    [
+     357.0,
+     101.0,
+     3.53,
+     0.0
+    ],
+    [
+     369.0,
+     102.0,
+     3.17,
+     0.0
+    ],
+    [
+     380.0,
+     100.5,
+     2.84,
+     0.0
+    ],
+    [
+     391.0,
+     97.0,
+     2.59,
+     0.0
+    ],
+    [
+     402.0,
+     95.0,
+     2.47,
+     0.0
+    ],
+    [
+     418.0,
+     95.5,
+     2.5,
+     0.0
+    ],
+    [
+     436.0,
+     95.0,
+     2.68,
+     0.0
+    ],
+    [
+     452.0,
+     93.8,
+     2.95,
+     0.0
+    ],
+    [
+     460.0,
+     93.2,
+     3.14,
+     0.0
+    ],
+    [
+     467.0,
+     92.6,
+     3.32,
+     0.0
+    ],
+    [
+     467.4,
+     69.34,
+     1.822,
+     0.0
+    ],
+    [
+     480.0,
+     68.321,
+     2.829,
+     0.0
+    ],
+    [
+     488.0,
+     67.767,
+     3.509,
+     0.0
+    ],
+    [
+     505.0,
+     67.034,
+     4.839,
+     0.0
+    ],
+    [
+     523.0,
+     66.796,
+     5.243,
+     0.0
+    ]
+   ],
+   "keel": [
+    [
+     164.0,
+     0.0,
+     -25.506,
+     1.0
+    ],
+    [
+     182.0,
+     0.0,
+     -26.226,
+     1.0
+    ],
+    [
+     200.0,
+     0.0,
+     -27.582,
+     1.0
+    ],
+    [
+     224.0,
+     0.0,
+     -28.782,
+     1.0
+    ],
+    [
+     250.0,
+     0.0,
+     -30.434,
+     1.0
+    ],
+    [
+     280.0,
+     0.0,
+     -30.953,
+     1.0
+    ],
+    [
+     315.0,
+     0.0,
+     -32.584,
+     1.0
+    ],
+    [
+     350.0,
+     0.0,
+     -34.095,
+     1.0
+    ],
+    [
+     390.0,
+     0.0,
+     -35.359,
+     1.0
+    ],
+    [
+     410.0,
+     0.0,
+     -36.116,
+     1.0
+    ],
+    [
+     430.0,
+     0.0,
+     -40.981,
+     1.0
+    ],
+    [
+     442.0,
+     0.0,
+     -44.027,
+     1.0
+    ],
+    [
+     450.0,
+     0.0,
+     -43.4,
+     1.0
+    ],
+    [
+     456.0,
+     0.0,
+     -42.9,
+     1.0
+    ],
+    [
+     462.0,
+     0.0,
+     -42.3,
+     1.0
+    ],
+    [
+     470.0,
+     0.0,
+     -40.9,
+     1.0
+    ],
+    [
+     478.0,
+     0.0,
+     -38.5,
+     1.0
+    ],
+    [
+     492.0,
+     0.0,
+     -33.95,
+     1.0
+    ],
+    [
+     505.0,
+     0.0,
+     -29.8,
+     1.0
+    ],
+    [
+     514.0,
+     0.0,
+     -26.9,
+     1.0
+    ],
+    [
+     523.0,
+     0.0,
+     -23.849,
+     1.0
+    ]
+   ],
+   "crest": [
+    [
+     164.0,
+     4.93,
+     -25.253,
+     1.0
+    ],
+    [
+     182.0,
+     5.171,
+     -26.539,
+     1.0
+    ],
+    [
+     200.0,
+     5.455,
+     -27.825,
+     1.0
+    ],
+    [
+     224.0,
+     5.918,
+     -29.131,
+     1.0
+    ],
+    [
+     250.0,
+     6.45,
+     -30.261,
+     1.0
+    ],
+    [
+     280.0,
+     6.989,
+     -31.426,
+     1.0
+    ],
+    [
+     298.0,
+     7.234,
+     -32.21,
+     1.0
+    ],
+    [
+     315.0,
+     7.368,
+     -32.722,
+     1.0
+    ],
+    [
+     350.0,
+     7.261,
+     -34.421,
+     1.0
+    ],
+    [
+     372.0,
+     6.798,
+     -35.025,
+     1.0
+    ],
+    [
+     390.0,
+     6.347,
+     -35.069,
+     1.0
+    ],
+    [
+     402.0,
+     6.233,
+     -35.494,
+     1.0
+    ],
+    [
+     410.0,
+     6.325,
+     -35.98,
+     1.0
+    ],
+    [
+     430.0,
+     7.21,
+     -37.88,
+     0.8
+    ],
+    [
+     442.0,
+     7.6,
+     -40.4,
+     0.7
+    ],
+    [
+     450.0,
+     8.4,
+     -41.7,
+     0.6
+    ],
+    [
+     456.0,
+     9.0,
+     -41.9,
+     0.5
+    ],
+    [
+     462.0,
+     9.3,
+     -41.7,
+     0.45
+    ],
+    [
+     468.0,
+     8.9,
+     -40.9,
+     0.45
+    ],
+    [
+     474.0,
+     7.4,
+     -39.4,
+     0.45
+    ],
+    [
+     480.0,
+     6.2,
+     -37.6,
+     0.45
+    ],
+    [
+     490.0,
+     5.6,
+     -34.4,
+     0.45
+    ],
+    [
+     505.0,
+     5.3,
+     -29.6,
+     0.5
+    ],
+    [
+     514.0,
+     5.0,
+     -26.7,
+     0.6
+    ],
+    [
+     518.0,
+     3.6,
+     -25.35,
+     0.8
+    ],
+    [
+     523.0,
+     -0.071,
+     -23.632,
+     1.0
+    ]
+   ],
+   "foot": [
+    [
+     164.0,
+     9.67,
+     -25.282,
+     1.0
+    ],
+    [
+     182.0,
+     10.251,
+     -26.579,
+     1.0
+    ],
+    [
+     200.0,
+     10.87,
+     -27.739,
+     1.0
+    ],
+    [
+     224.0,
+     11.825,
+     -29.061,
+     1.0
+    ],
+    [
+     250.0,
+     12.904,
+     -30.03,
+     0.8
+    ],
+    [
+     280.0,
+     13.955,
+     -31.303,
+     0.8
+    ],
+    [
+     298.0,
+     14.437,
+     -32.1,
+     0.8
+    ],
+    [
+     315.0,
+     14.742,
+     -32.407,
+     0.8
+    ],
+    [
+     350.0,
+     14.674,
+     -33.883,
+     0.8
+    ],
+    [
+     372.0,
+     13.88,
+     -34.65,
+     0.8
+    ],
+    [
+     390.0,
+     12.883,
+     -34.767,
+     0.8
+    ],
+    [
+     402.0,
+     12.066,
+     -34.981,
+     0.8
+    ],
+    [
+     410.0,
+     11.45,
+     -35.177,
+     1.0
+    ],
+    [
+     430.0,
+     9.677,
+     -35.849,
+     0.4
+    ],
+    [
+     442.0,
+     8.65,
+     -36.2,
+     0.4
+    ],
+    [
+     450.0,
+     9.3,
+     -35.9,
+     0.4
+    ],
+    [
+     456.0,
+     9.8,
+     -35.5,
+     0.4
+    ],
+    [
+     462.0,
+     10.0,
+     -35.0,
+     0.4
+    ],
+    [
+     468.0,
+     9.6,
+     -34.4,
+     0.4
+    ],
+    [
+     474.0,
+     8.1,
+     -33.9,
+     0.4
+    ],
+    [
+     480.0,
+     6.9,
+     -33.2,
+     0.4
+    ],
+    [
+     490.0,
+     6.3,
+     -31.4,
+     0.4
+    ],
+    [
+     505.0,
+     5.9,
+     -28.0,
+     0.6
+    ],
+    [
+     514.0,
+     5.6,
+     -25.75,
+     0.8
+    ],
+    [
+     518.0,
+     4.1,
+     -24.95,
+     1.0
+    ],
+    [
+     523.0,
+     0.462,
+     -23.766,
+     1.0
+    ]
+   ],
+   "trough": [
+    [
+     164.0,
+     14.849,
+     -24.757,
+     1.0
+    ],
+    [
+     182.0,
+     15.453,
+     -26.261,
+     1.0
+    ],
+    [
+     200.0,
+     16.315,
+     -27.65,
+     1.0
+    ],
+    [
+     224.0,
+     17.732,
+     -29.214,
+     1.0
+    ],
+    [
+     250.0,
+     19.352,
+     -29.96,
+     1.0
+    ],
+    [
+     280.0,
+     20.972,
+     -32.377,
+     1.0
+    ],
+    [
+     298.0,
+     21.713,
+     -33.898,
+     1.0
+    ],
+    [
+     315.0,
+     22.156,
+     -34.501,
+     1.0
+    ],
+    [
+     350.0,
+     22.035,
+     -35.704,
+     1.0
+    ],
+    [
+     372.0,
+     20.809,
+     -35.355,
+     1.0
+    ],
+    [
+     390.0,
+     19.309,
+     -34.677,
+     1.0
+    ],
+    [
+     402.0,
+     18.149,
+     -34.491,
+     1.0
+    ],
+    [
+     410.0,
+     17.323,
+     -34.433,
+     1.0
+    ],
+    [
+     430.0,
+     15.102,
+     -34.389,
+     1.0
+    ],
+    [
+     442.0,
+     13.79,
+     -34.49,
+     1.0
+    ],
+    [
+     450.0,
+     13.2,
+     -34.5,
+     1.0
+    ],
+    [
+     456.0,
+     12.8,
+     -34.4,
+     1.0
+    ],
+    [
+     462.0,
+     12.6,
+     -34.0,
+     1.0
+    ],
+    [
+     468.0,
+     11.9,
+     -33.4,
+     1.0
+    ],
+    [
+     474.0,
+     10.6,
+     -33.0,
+     1.0
+    ],
+    [
+     480.0,
+     9.3,
+     -32.5,
+     1.0
+    ],
+    [
+     490.0,
+     8.3,
+     -30.85,
+     1.0
+    ],
+    [
+     505.0,
+     7.5,
+     -27.4,
+     1.0
+    ],
+    [
+     514.0,
+     7.0,
+     -25.2,
+     1.0
+    ],
+    [
+     518.0,
+     5.2,
+     -24.5,
+     1.0
+    ],
+    [
+     523.0,
+     0.49,
+     -23.391,
+     1.0
+    ]
+   ]
+  },
+  "root": {
+   "to": 467.2
+  }
+ }
+}

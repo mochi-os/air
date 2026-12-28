@@ -4,10 +4,14 @@
 *.png
 __pycache__
 
-# The F-35 build's sources: the manifest, the cited facts and the photos' marks are tracked; the fetched
+# The F-35 build's sources: the manifest, the cited facts, each variant's own over them, the photos' marks and
+# the crests traced from them are tracked; the fetched
 # reference files are not (fetch.py downloads them, checked by hash)
 !references.json
 !facts.json
+!f35b.json
+!f35c.json
+!stamps/*.png
 !photos.json
 !marks.json
 !interior.json
