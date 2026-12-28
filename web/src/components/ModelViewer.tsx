@@ -127,6 +127,9 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   // pairs on their BRU-33s
   { name: 'pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: Array(2).fill(station === 3 || station === 7 ? 'gbu12' : 'blu111') }]))) },
   { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau10', 'lau61'] : ['lau61', 'lau61'] }]))) },
+  // the targeting pod, on the left cheek's own pylon and on the centreline's
+  { name: 'cheek pod', stores: normalize({ 4: { fixture: 'litening', stores: [] } }) },
+  { name: 'centreline pod', stores: normalize({ 5: { fixture: 'litening', stores: [] } }) },
 ]
 
 // The detailed cockpit (tools/fa18c/cockpit.py), the pilot's in first person,
@@ -369,8 +372,12 @@ const MODELS: Entry[] = [
   ...Object.entries(type055.marks)
     .filter(() => 'type055-new.glb' in type055.built)
     .map(([name, url]) => ({ name, url: type055.built['type055-new.glb'], prepare: (gltf: GLTF, renderer: THREE.WebGLRenderer) => burke.wear(gltf.scene.clone(true), url, renderer) })),
+  // Their missile, the HHQ-9, as tools/type055/missiles builds it.
+  ...Object.entries(type055.missiles).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own Fujian as tools/fujian builds her.
   ...Object.entries(fujian.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
+  // Her missile, the HQ-10, as tools/fujian/missiles builds it.
+  ...Object.entries(fujian.missiles).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => gltf.scene.clone(true) })),
   // Our own F/A-18C as tools/fa18c/build.py builds it, at rest: gear up, every
   // surface neutral, clean (its stores hidden but the wingtip rails) until its
   // button hangs a loadout.

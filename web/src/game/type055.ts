@@ -16,6 +16,12 @@ const files = import.meta.glob<string>(['../assets/type055-new.glb', '../assets/
 })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
+// missiles is her missile as tools/type055/missiles has built it, the HHQ-9, by
+// its file's name, to its url, for the model viewer. Her HQ-10 is the Fujian's
+// (fujian.ts).
+const rounds = import.meta.glob<string>('../assets/hhq9{,-far}-new.glb', { query: '?url', import: 'default', eager: true })
+export const missiles: Record<string, string> = Object.fromEntries(Object.entries(rounds).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
 // marks is what another ship of her class wears instead, by its file's name, to
 // its url: the picture of the model's marks sheet, which carries the number on
 // her bows and flight deck (burke.ts wear). The model wears Zhuhai's own.
