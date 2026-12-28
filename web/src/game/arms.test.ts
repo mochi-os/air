@@ -25,10 +25,12 @@ import {
   shot,
   standing,
   stands,
+  thrown,
   told,
   wound,
   written,
 } from './arms'
+import { MISSILES } from './missiles'
 import { type Contract, read as ship_read } from './ship'
 
 const arms = (more: Partial<Arms>): Arms => ({
@@ -672,6 +674,17 @@ describe.each(ships)('barrel of the $key', ({ ship }) => {
   })
 })
 
+describe('a round thrown out of its cell before its motor lights', () => {
+  it('is told from one whose motor burns from the rail, by the records', () => {
+    expect(thrown(MISSILES.hhq9.number)).toBe(true)
+    expect(thrown(MISSILES.ceptor.number)).toBe(true)
+    expect(thrown(MISSILES.aster30.number)).toBe(false)
+    expect(thrown(MISSILES.rim162.number)).toBe(false)
+    expect(thrown(MISSILES['120c'].number)).toBe(false)
+    expect(thrown(0)).toBe(false)
+  })
+})
+
 // engine.ts cannot be imported (WebGL at module scope)
 const source = readFileSync(
   process.env.AIR_ENGINE_SOURCE ??
@@ -682,6 +695,13 @@ describe('in the game', () => {
   it('has every ship, so that none of this is passed over', () => {
     expect(ships.map((s) => s.key)).toContain('ford')
     expect(ships.some((s) => s.ship.mounts.length)).toBe(true)
+  })
+
+  it('draws a cold launch as gas without a flame, and every other with one', () => {
+    expect(source).toContain('lit=!arms_thrown(m.round)')
+    expect(source).toContain('if(age<0.35&&lit) muzzle_flash(l,cell?7:2.5);')
+    expect(source).toContain('if(!launch_smoke(l,cell,lit)) break;')
+    expect(source).toContain('if(lit) fires.glow(at.x,at.y+1,at.z,cell?26:12,6);')
   })
 
   it('is heard from the match and the core, given to a newcomer, drawn each frame, and kept in a recording and drawn from it', () => {

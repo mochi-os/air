@@ -9,6 +9,7 @@
 // the clock the ships steam by; angles in degrees as the joints take them, from rest.
 import { schedule } from './joints'
 import { type Cell, type Kind, named } from './lids'
+import { numbered } from './missiles'
 import type { Launcher, Mount, Ship } from './ship'
 
 type Point = [number, number, number]
@@ -470,6 +471,15 @@ export function barrel(
     at: plus(mount.pivot, about(less(lifted, mount.pivot), turns.axis, a)),
     way: about(about(way, lifts.axis, b), turns.axis, a),
   }
+}
+
+// thrown reports whether a round is thrown clear by gas before its motor lights, as a cold
+// launch from a cell is (world/games/air/round/kind.go cold): its record's motor waits. Such a
+// launch shows the gas that throws it and no flame at the cell, since the flame belongs to the
+// motor, which lights where the round has reached by then
+export function thrown(round: number): boolean {
+  const motor = (numbered(round)?.body as { motor?: { wait?: number }[] } | undefined)?.motor
+  return (motor?.[0]?.wait ?? 0) > 0
 }
 
 // leaves is where something leaves one of a ship's cells, mounts or tubes, as it is told by name

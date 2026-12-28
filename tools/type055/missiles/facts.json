@@ -1,0 +1,61 @@
+{
+	"about": "The HHQ-9 as the Type 055 destroyers fire it (its B version, the body one long cone and not a cylinder), in millimetres, stations aft of the nose. round.py builds it with the shared missile build. Sources are the ids in references.json; `photo match` is launch055, read through a camera solved from the ship behind the round and the round's own four fin tips (references/research/ship055.py, fit055b.py, roll055.py, nose055b.py). The export round, the FD-2000, has the same body, fins and tail: `display` stands for two photos of one on show in 2012 (display and displaytail in the list), solved together from its nose, its end ring and its fins, whose sight lines to one corner pass within 5 mm of each other (tail2000.py, arms2000.py, skin2000.py, body2000.py). It is scaled by the naval round's tail.",
+	"hhq9": {
+		"length": {"value": 6747, "unit": "mm", "source": "display", "note": "nose to the ends of the arms that carry its jet vanes; 6.8 m in armytechnology9 and most of the press (6.5 to 7), from which the scale of launch055 comes. There the round over her own cells comes out 6.1 to 7.0 m long, by which open cell it left"},
+		"diameter": {"value": 494, "unit": "mm", "source": "photo match", "note": "at the tail; 380 behind the nose and 440 on the mean, where the press gives 470 for the whole of it"},
+		"fins": {"value": 980, "unit": "mm", "source": "photo match", "note": "tip to tip: 981 from the four tips and their caps in launch055 (13 mm), 978 on display (4 mm)"}
+	},
+	"whole": {
+		"hhq9": {"value": 850, "unit": "mm", "guessed": "how wide the inside of her cell is, square: the 0.85 m militarywatch gives the cell, no canister's wall known. The fins stand toward its corners and need not fold: at 980 across they clear its corners by 220, and launch055 shows no fold in them"}
+	},
+	"layout": {
+		"wear": {"value": {"sections": 0.02, "mottle": 0.025, "grain": 0.008, "seams": 0.05, "smudges": 0.0, "scuffs": 0.0, "edges": 0.0, "edge": 0.3, "fade": 0.02, "bare": [150, 152, 156]}, "guessed": "as the J-15T's missiles: rounds out of sealed canisters, clean in every photo"},
+		"hhq9": {
+			"sides": 48,
+			"even": true,
+			"gravity": {"value": 3850, "guessed": "a little aft of its middle, where the motor's weight puts it"},
+			"profile": {"value": [[0, 0], [4, 5.9], [12.1, 11.3], [28.3, 19.2], [56.6, 29.6], [101.1, 43.5], [151.7, 57.1], [212.4, 71.9], [283.2, 87.7], [364.1, 105.4], [445, 123.3], [525.9, 140.7], [606.8, 156.4], [687.8, 170.2], [758.6, 180.3], [819.2, 186.8], [859.7, 190.2], [910, 190.8],
+				[1889, 202.1], [1892, 180.5], [1967, 180.5], [1970, 203.1], [2656, 211], [2659, 189], [2743, 189], [2746, 212.1], [3822, 224.5], [4906, 237.1], [5780, 247], [5783, 225], [5863, 225], [5865, 231], [5893, 231], [5895, 225], [5982, 225], [5985, 247], [6628, 247]],
+				"measured": "launch055: the nose through 16 points of its outline, 4 mm; the body widening evenly from 380 across at 860 to 494 at 5780 (0.3 px, 5 mm, over 42 rows), as the display round's does (within 3 in radius at five stations), then not at all; three grooves cut round it, about 22 deep, where the rings that centred it in its canister have dropped away (pieces of them fly from a round leaving its cell in filmlaunch, and launch2 has the same three). climb and hhq9d052 give the same taper, 0.70 to 0.77 of its tail's width behind the nose"},
+			"radome": {"value": {"end": 832, "colour": [206, 206, 200]}, "measured": "the pale nose's edge in launch055"},
+			"bands": {"value": [[918, 934, "line"], [1889, 1970, "groove"], [2656, 2746, "groove"], [5780, 5865, "groove"], [5893, 5985, "groove"]], "measured": "launch055: the thin dark ring behind the nose, and the grooves' black"},
+			"fins": {"value": {"outline": [[5989, 253], [6284, 490], [6588, 490], [6586, 253]], "section": {"leading": 4, "full": 20, "run": 95}, "hinge": 6312,
+				"parts": [{"post": {"centre": 6312, "radius": 30, "bottom": -6, "top": 8}}]},
+				"measured": "display: their outline (5 mm), 20 thick (2), square behind and brought to an edge in front over some 95, and the shaft they turn on by the round cover at each root; launch055 has the same tip, 490 off the axis (7) and ending at 6595 (30). The front edge's own thickness is guessed"},
+			"wings": {"value": {"outline": [[6566, 174], [6697, 80], [6742, 104], [6746, 199], [6710, 200], [6704, 218], [6692.7, 227], [6667.3, 227], [6656, 218], [6650, 200], [6640, 196]], "thickness": 14, "hinge": 6680, "bevel": 2.5, "paint": "steel"},
+				"measured": "the vanes in the motor's jet, one behind each fin, which the shared build calls wings and round.py renames. display: each corner but the foremost (5 mm), the round boss it turns on, 14 thick; the foremost, inside the mouth, by where the front edge runs (15). In launch055 they are near black where the display round's are painted white. That they turn with the fins is guessed, from what steers a round thrown up cold before it has any speed"},
+			"nozzle": {"value": {"exit": 200.6, "throat": 70, "depth": 560, "liner": [44, 40, 38], "bottom": "soot"}, "measured": "display: how wide the mouth is (1 mm), dark inside; how deep it runs and narrows is guessed"},
+			"lugs": {"value": [], "measured": "none: it is thrown from a canister"},
+			"mount": {"value": 3850, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [131, 152, 150], "measured": "a mid grey-green: 0.55 of the light her own grey gives back beside it in launch055, evened by a quarter for her walls' lean toward the sky, which is guessed; greener in climb's sun"},
+			"atlas": {"value": 2048},
+			"finishes": {"value": {"line": [58, 82, 80], "groove": [27, 27, 30], "white": [226, 227, 223], "pale": [151, 170, 169], "arm": [178, 188, 186], "steel": [50, 49, 48], "soot": [22, 21, 20], "brown": [83, 46, 37], "link": [96, 50, 38], "head": [126, 98, 78], "brass": [112, 88, 56], "black": [30, 30, 33], "metal": [120, 122, 122], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "each finish's colour set by eye from launch055, where the vanes give back about a fifteenth of the body's light, some of it lost to the shade they stand in; the end ring's brown, the links' and the bolts' as shares of the white paint beside them on display"},
+			"surface": {"value": {"finishes": {"paint": [0.45, 0.0], "radome": [0.4, 0.0], "line": [0.5, 0.0], "groove": [0.7, 0.0], "arm": [0.45, 0.0], "steel": [0.6, 0.3], "soot": [0.9, 0.0], "brown": [0.6, 0.0], "link": [0.6, 0.0], "head": [0.55, 0.0], "brass": [0.5, 0.3], "liner": [0.85, 0.0], "black": [0.6, 0.0], "metal": [0.42, 0.4]}, "bare": [0.45, 0.45], "mottle": 0.05}, "guessed": "no photo gives a sheen without its lighting, so by eye"},
+			"fittings": {"value": [
+				{"name": "rim", "paint": "brown", "ring": [[6620, 200.9], [6620, 246.4], [6630.5, 246.4], [6632, 245], [6632, 207], [6630, 200.9]]},
+				{"name": "bolt", "rolls": [340.5, 19.5, 70.5, 109.5, 160.5, 199.5, 250.5, 289.5], "paint": "head", "pipe": [[6631, 0, 222, 6.5], [6635, 0, 222, 6]]},
+				{"name": "hole", "rolls": [346.5, 13.5, 76.5, 103.5, 166.5, 193.5, 256.5, 283.5], "paint": "soot", "pipe": [[6631, 0, 220, 5], [6632.8, 0, 220, 5]]},
+				{"name": "pad", "rolls": [45, 135, 225, 315], "paint": "paint", "section": [[-50, 238], [-47, 250], [47, 250], [50, 238]], "stations": [5990, 6625]},
+				{"name": "arm", "rolls": [45, 135, 225, 315], "paint": "arm", "bevel": 2, "box": [[6622, 6747], [-34, 34], [234, 245]]},
+				{"name": "arm end", "rolls": [45, 135, 225, 315], "paint": "arm", "bevel": 1.5, "box": [[6736, 6747], [-34, 34], [203, 236]]},
+				{"name": "arm side", "rolls": [45, 135, 225, 315], "paint": "arm", "bevel": 1, "box": [[6634, 6738], [28, 34], [203, 214]]},
+				{"name": "arm side", "rolls": [45, 135, 225, 315], "paint": "arm", "bevel": 1, "box": [[6634, 6738], [-34, -28], [203, 214]]},
+				{"name": "works", "rolls": [45, 135, 225, 315], "paint": "soot", "box": [[6636, 6737], [18.5, 29], [206, 235]]},
+				{"name": "works", "rolls": [45, 135, 225, 315], "paint": "soot", "box": [[6636, 6737], [-29, -18.5], [206, 235]]},
+				{"name": "link", "rolls": [45, 135, 225, 315], "paint": "link", "bevel": 1, "box": [[6640, 6714], [19, 31], [200.5, 208]]},
+				{"name": "link", "rolls": [45, 135, 225, 315], "paint": "link", "bevel": 1, "box": [[6640, 6714], [-31, -19], [200.5, 208]]},
+				{"name": "hinge", "rolls": [45, 135, 225, 315], "paint": "brass", "bevel": 1.5, "box": [[6631, 6640], [-31, 31], [204, 232]]},
+				{"name": "connector", "roll": 14, "paint": "black", "bevel": 3, "box": [[3914, 3984], [-24, 24], [216, 235]]}
+			], "measured": "display: the brown ring that closes the tail, its bolts and holes (5 mm); the flat pad under each fin; and each vane's arm, a box open toward the jet, 68 wide, 42 deep, ending 119 behind the tail (3 mm, four arms), with a window down each side, the works dark inside, a red-brown link along each edge and brass at its foot. launch055 has the same arms, one lit, and the small dark box on the body at 3949. What the works are is guessed, and how the box on the body is shaped"},
+			"markings": {"value": {"seam": 1.6, "seams": [832, 3822, 4906, 6260],
+				"screws": [{"station": 852, "count": 24, "radius": 4}, {"station": 3802, "count": 24, "radius": 4}, {"station": 3842, "count": 24, "phase": 7.5, "radius": 4}, {"station": 4886, "count": 24, "radius": 4}, {"station": 4926, "count": 24, "phase": 7.5, "radius": 4}],
+				"windows": [{"station": 1625, "count": 4, "phase": 0, "radius": 36, "colour": [24, 26, 40]}, {"station": 6535, "count": 4, "phase": 0, "radius": 15, "colour": [34, 34, 38]}],
+				"quarters": [{"station": [1167, 1341], "wide": 156, "fill": "white"}, {"station": [1341, 1462], "wide": 87, "fill": "white"}, {"station": [1462, 1578], "wide": 80, "fill": "pale"},
+					{"station": [6279, 6353], "wide": 26, "turn": -27, "fill": "black"}, {"station": [6279, 6353], "wide": 26, "turn": 27, "fill": "black"}],
+				"plates": [{"on": "fins", "rolls": [45, 135, 225, 315], "station": [6380, 6464], "across": [465, 490], "kind": "label", "line": 0.0, "fill": [32, 32, 35]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [6252, 6370], "across": [255, 326], "kind": "box", "line": 1.6, "opacity": 0.55}],
+				"stencils": []},
+				"measured": "launch055: the joints; midway between two fins a white patch with a narrower one behind it, a paler one behind that and a dark round hole; the dark slot 18 degrees from each fin and the cap on its tip, which display has too (6371 to 6456, 25 deep); display's metal panel at each fin's root, drawn as a joint, for launch055 shows none. That each quarter carries the same, and the screws by the joints, which are too small to see there, are guessed"}
+		}
+	}
+}
