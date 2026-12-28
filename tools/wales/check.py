@@ -25,6 +25,7 @@ import seams  # noqa: E402
 import shape  # noqa: E402
 import sheets  # noqa: E402
 import shipcheck  # noqa: E402
+import tuck  # noqa: E402
 from shipcheck import distance, struck, within  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
@@ -38,6 +39,7 @@ LOOKS, HOLE = 232, 0.5
 CELL, SAMPLE, ROOM, WITHIN = 0.25, 40000, 10, 60   # metres a cell of the water let in, the most cells looked from, metres a side of the blocks they are counted in, and cubic metres of one that may be out of sight
 WORKERS = 4   # processes sharing those looks
 BLED = {"hull": 0.0002, "sides": 0.0005, "island": 0.002, "fittings": 0.003, "gear": 0.002}   # the most of each sheet that may take on another paint's colour at an eighth of its size
+ENDS = 55.0   # metres of plates' sides that may end on another's face: those with a corner on the skin too, which cannot be drawn in without opening it. 209 before
 SEAMS = 5   # sides another plate's corner may lie along with nothing closing the two: where one plate lies a hair over the next, no cut or filling can
 WORDS = ("bridge", "flying", "machinery", "hangar", "steering", "magazine", "fuel", "aids")
 # Every moving part and the node it rides on, None for the ship herself
@@ -51,6 +53,7 @@ GUESSES = {
 	"layout.notes.sides": (1, "small gear inside openings and between the places the photos show, the quarter launcher's kind, the crane's joints: in shadow or too few pixels"),
 	"layout.notes.stern": (1, "what lies behind the transom's openings and along the after edge: dark or too few pixels"),
 	"layout.notes.islands": (1, "the platforms' undersides to port, the navigation radars' housings, the wires over two trays: no close photo"),
+	"layout.notes.guns": (3, "which kind of gun stands at four of the six places, that all six are fitted, how they rest, the hidden half of each, the shelves' depth, and the walks' floors to starboard: no photo shows them"),
 	"layout.notes.mounts": (1, "that the after gun's base is as the others'"),
 	"layout.notes.paint": (1, "the draught marks amidships and the wear's detail: the photos are too far off"),
 	"layout.notes.joints": (1, "the navigation radars' and the propellers' rates, the rudders' and fins' travel and pace: no film or source gives them"),
@@ -168,6 +171,10 @@ def check_edges(s):
 						if (other & ((proud > 0.06) | ((off > 0.06) & (what == "corner")))).any():
 							stood.add(i)
 							continue
+						if what == "corner":   # a bracket on the wall, seen past the corner from the other side, stands outside the plates and not between them
+							past = other & (proud < -0.06) & (off > 0)
+							met[np.flatnonzero(met)[past]] = False
+							other = other[~past]
 						gap = other.sum() + (np.ptp(np.flatnonzero(met)) + 1 - met.sum() if met.any() else 0)   # or nothing there at all
 						if gap > 1:   # a line up the edge itself may pass between the two
 							odd.append((round(float(gap) * 2.5), i, *np.round(p, 2).tolist()))
@@ -184,6 +191,16 @@ def check_seams(s):
 	left = seams.gaps(places, group)
 	most = [places[t, k].round(2).tolist() for t, k in left]
 	return [("plates meet corner to corner", len(places) > 1000 and len(left) <= SEAMS, f"{len(left)} sides of {len(places)} triangles left open by another's corner, {SEAMS} let through: {most[:6]}")]
+
+
+def check_ends(s):
+	# No plate ends exactly on another's face: along its edge the two are as near as each other, and it shows through the face as a dotted line
+	names = list(s.parts)
+	places = np.concatenate([s.parts[n] for n in names]).astype(float)
+	of = np.repeat(np.arange(len(names)), [len(s.parts[n]) for n in names])
+	found = sorted({(t, k): (float(np.linalg.norm(places[t, k] - places[t, (k + 1) % 3])), names[of[t]], names[of[f]], places[t, k].round(2).tolist()) for f, t, k in tuck.ends(places).tolist()}.values(), reverse=True)
+	left = sum(f[0] for f in found)
+	return [("plates end behind the faces they meet", len(places) > 1000 and left <= ENDS, f"{len(found)} sides, {left:.1f} m, end on another plate's face, {ENDS} m let through: {found[:6]}")]
 
 
 def nearest(triangles, starts, way, reach):
@@ -570,12 +587,45 @@ def check_guns(s):
 	return [("each gun alone in its region", not shared and len(s.points["mounts"]) == 3, f"{shared}"), ("its region takes in its body and little else", not bare, f"{bare}")]
 
 
+def check_manned(s):
+	# Her machine guns, worked by hand: each stands on its sill, ends where its published length says, and points clear of her; the plate before it is cut down
+	hull, rows, facts = s.parts["hull"].astype(float), [], L["machine_guns"]
+	up = lambda p, above=0.5: top(hull, p[0], p[2], p[1] + above)
+	for g in facts["stands"]:
+		foot, along, muzzle = (np.array(g[k], float) for k in ("foot", "along", "muzzle"))
+		along /= np.linalg.norm(along)
+		off = (hull - muzzle).reshape(-1, 3)
+		far, near = off @ along, np.linalg.norm(np.cross(off, along), axis=1)
+		barrel = far[(near < 0.025) & (np.abs(far) < 0.6)]
+		middle = off - np.outer(far, along)
+		body = far[(np.abs(far + g["length"]) < 0.3) & (np.abs(middle[:, 1]) < 0.11) & (np.hypot(middle[:, 0], middle[:, 2]) < 0.075)]
+		ends = (barrel.max(), -body.min()) if len(barrel) and len(body) else (math.nan, math.nan)
+		rows.append((f"{g['name']}: as long as published", abs(ends[0]) < 0.01 and abs(ends[1] - g["length"]) < 0.01, f"its muzzle {ends[0] * 1000:.0f} mm from its place, its rear {ends[1]:.3f} m behind that, {g['length']} published"))
+		round_ = [up((foot[0] + 0.11 * math.cos(a), foot[1], foot[2] + 0.11 * math.sin(a)), 0.05) - foot[1] for a in np.arange(8) * math.pi / 4]
+		under, post = sum(abs(h) < 0.006 for h in round_), up(foot, 0.1) - foot[1]
+		rows.append((f"{g['name']}: stands on its sill", under >= 5 and post > 0.01, f"the sill under {under} of 8 places round its foot, its collar {post * 1000:.0f} mm over it"))
+		side = np.cross(along, (0, 1, 0)) / np.linalg.norm(np.cross(along, (0, 1, 0)))
+		over = np.cross(side, along)   # clear of its own sight, bipod and gas tube, all within that
+		starts = np.array([muzzle - along * 0.45 + 0.1 * (side * math.cos(a) + over * math.sin(a)) for a in np.arange(8) * math.pi / 4])
+		met = [round(float(d), 2) for d in nearest(np.concatenate(list(s.parts.values())).astype(float), starts, along, 60)[1] if d < 60]
+		rows.append((f"{g['name']}: nothing about its barrel or before it", not met, f"met after {met} m"))
+	for n in facts["notches"]:
+		sill, edge = (max(abs(up(p, 0.25) - p[1]) for p in n[k]) for k in ("sill", "top"))   # below the gun's box, which hangs over the sill
+		rows.append((f"{n['name']}: the plate is cut down before it", sill < 0.012 and edge < 0.012, f"its sill {sill * 1000:.0f} mm and its top {edge * 1000:.0f} mm from their heights"))
+	floors = [abs(up(p) - p[1]) for p in facts["floors"]]
+	rows.append(("the walks' floors", len(floors) > 7 and max(floors) < 0.02, f"{len(floors)} places, worst {max(floors) * 1000:.0f} mm"))
+	edge = [(abs(top(hull, x, z, D - 0.3) - y), x, z) for x, y, z in facts["edge"]]   # looked down on from under the lamps on the deck's edge
+	bare = [e for e in edge if not e[0] < 0.03]
+	rows.append(("the floor round the stern runs in to the wall under the deck's edge", len(edge) > 80 and not bare, f"{len(edge)} places, {len(bare)} off, the worst {max(edge)[0]:.2f} m at {max(edge)[1]:.1f}, {max(edge)[2]:.1f}"))
+	return rows
+
+
 def plan(outline):
 	x, z = np.array(outline).T
 	return abs(np.dot(x, np.roll(z, -1)) - np.dot(z, np.roll(x, -1))) / 2
 
 
-CHECKS = {**{n: c for n, c in shipcheck.CHECKS.items() if n != "arrays"}, "sizes": check_sizes, "corners": check_corners, "edges": check_edges, "seams": check_seams, "gear": check_gear, "moves": check_moves, "below": check_below, "nets": check_nets, "backs": check_backs, "open": check_open, "photos": check_photos, "halves": check_halves, "guns": check_guns, "shaded": check_shaded, "bleed": check_bleed}   # she has no fixed radar faces
+CHECKS = {**{n: c for n, c in shipcheck.CHECKS.items() if n != "arrays"}, "sizes": check_sizes, "corners": check_corners, "edges": check_edges, "seams": check_seams, "ends": check_ends, "gear": check_gear, "moves": check_moves, "below": check_below, "nets": check_nets, "backs": check_backs, "open": check_open, "photos": check_photos, "halves": check_halves, "guns": check_guns, "manned": check_manned, "shaded": check_shaded, "bleed": check_bleed}   # she has no fixed radar faces
 
 if __name__ == "__main__":
 	sys.exit(shipcheck.run(ship(verify.Model(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()), shipcheck.pictures(sys.argv[1])), CHECKS, sys.argv[3:]))

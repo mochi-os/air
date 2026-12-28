@@ -553,6 +553,18 @@ class Broken(unittest.TestCase):
 		self.ship.parts["hull"] = np.concatenate([np.delete(t, large, 0), np.stack([one, half, across], 1), np.stack([half, two, across], 1)])
 		self.breaks("seams", "corner to corner")
 
+	def test_a_plate_that_ends_on_a_face(self):
+		# plates stood behind her hull's largest faces, a side of each across the middle of its face
+		faces = self.ship.parts["hull"]
+		way = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+		plates = []
+		for t in np.argsort(-np.linalg.norm(way, axis=1), kind="stable")[:60]:
+			middle, normal = faces[t].mean(0), way[t] / np.linalg.norm(way[t])
+			plates.append((middle + (faces[t, 0] - middle) / 2, middle + (faces[t, 1] - middle) / 2, middle - 0.3 * normal))
+		self.assertGreater(sum(np.linalg.norm(p[0] - p[1]) for p in plates), 2 * check.ENDS)
+		self.ship.parts["hull"] = np.concatenate([faces, np.array(plates, faces.dtype)])
+		self.breaks("ends", "end behind the faces")
+
 	def test_gear(self):
 		def flatter(p): p["ramp"]["profile"] = [[x, h * 0.97, s] for x, h, s in p["ramp"]["profile"]]
 		def slope(p): p["ramp"]["profile"][20][2] += 0.05
@@ -634,6 +646,48 @@ class Broken(unittest.TestCase):
 			r["prisms"][0]["outline"] = [[x, -z] for x, z in r["prisms"][0]["outline"]]
 		def missing(p): p["regions"] = [r for r in p["regions"] if r["name"] != "magazine_starboard"]
 		self.each("halves", ((swapped, "its own side"), (missing, "alike below")))
+
+	def test_manned(self):
+		facts, hull = check.L["machine_guns"], self.ship.parts["hull"]
+
+		def keep(where):   # her hull but for the triangles there
+			self.setUp()
+			held = self.ship.parts["hull"]
+			gone = where(held.mean(1))
+			self.assertGreater(gone.sum(), 0)
+			self.ship.parts["hull"] = held[~gone]
+		for g in facts["stands"]:
+			foot, along, muzzle = (np.array(g[k], float) for k in ("foot", "along", "muzzle"))
+			with self.subTest(g["name"]):
+				keep(lambda m: np.linalg.norm(m - (muzzle - along * 0.03), axis=1) < 0.12)   # its muzzle sawn off
+				self.breaks("manned", g["name"] + ": as long")
+				self.setUp()   # floating a hand's breadth over its sill
+				hull = self.ship.parts["hull"] = self.ship.parts["hull"].copy()
+				near = (np.linalg.norm(hull.mean(1) - foot, axis=1) < 0.4) & (np.abs(hull[..., 1] - foot[1]).max(1) < 0.02)
+				self.assertGreater(near.sum(), 0)
+				hull[near, :, 1] -= 0.1
+				self.breaks("manned", g["name"] + ": stands")
+				self.setUp()   # a net drawn across before it
+				at = muzzle + along * 5
+				self.add([at + (-1, -1, -1), at + (1, -1, 1), at + (0, 1.5, 0)] if abs(along[0]) < 0.5 else [at + (0, -1, -1), at + (0, -1, 1), at + (0, 1.5, 0)])
+				self.breaks("manned", g["name"] + ": nothing about")
+		for n in facts["notches"]:
+			with self.subTest(n["name"]):
+				self.setUp()   # its notch only painted on: the plate whole
+				(a, b), h = np.array(n["top"], float), np.array((0, 0.0, 0))
+				across = np.cross(b - a, (0, 1, 0)) / np.linalg.norm(b - a) * 0.1
+				self.add([a - across + h, a + across + h, b + across + h])
+				self.add([a - across + h, b + across + h, b - across + h])
+				self.breaks("manned", n["name"] + ": the plate")
+		self.setUp()   # a walk's floor where it was modelled before
+		hull = self.ship.parts["hull"] = self.ship.parts["hull"].copy()
+		x, y, z = facts["floors"][2]
+		hull[(np.abs(hull[..., 1] - y).max(1) < 0.01), :, 1] -= 0.55
+		self.breaks("manned", "the walks' floors")
+		self.setUp()   # the hull's own top bare along the stern, .4 m over the walk
+		x, z, h = 135.2 - 273.2, -9.45, check.D - 1.0
+		self.add([(x, h, z + 5), (x - 1.1, h, z + 10), (x, h, z + 10)])
+		self.breaks("manned", "the floor round the stern")
 
 	def test_a_gun_held_by_the_bow(self):
 		def region(p): return next(r for r in p["regions"] if r["name"] == "cannon_bow_port")

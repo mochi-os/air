@@ -70,14 +70,16 @@ def hull(layout):
 				if len({tuple(mesh.points[k]) for k in face}) == 3:
 					mesh.face(face[::-1] if side > 0 else face, "grey")
 			mesh.strip(low[n - 1:], high[n - 1:], "grey", flip=side > 0)
-	for (a, b), (c, d) in zip(zip(sides[1], sides[1][1:]), zip(sides[-1], sides[-1][1:])):
+	transom = list(zip(zip(sides[1], sides[1][1:]), zip(sides[-1], sides[-1][1:])))
+	for (a, b), (c, d) in transom[:-2]:
 		mesh.face([a[-1], b[-1], d[-1], c[-1]], "grey")
 	keel, other = sides[1][0], sides[-1][0]
 	for a, b, c, d in zip(keel, keel[1:], other[1:], other):
 		mesh.face([a, b, c, d], "grey")
 	top, across = sides[1][-1], sides[-1][-1]
-	for a, b, c, d in zip(top, top[1:], across[1:], across):
+	for a, b, c, d in list(zip(top, top[1:], across[1:], across))[:-1]:
 		mesh.face([a, d, c, b], "grey")
+	well(mesh, h["well"], *((side[-3][-1], side[-2][-1], side[-1][-1], side[-1][-2]) for side in sides.values()))
 	# black from the boot topping's edge down, red from its foot
 	knife, faces, paints = Knife(outward(mesh)), [], []
 	for face in mesh.faces:
@@ -89,6 +91,17 @@ def hull(layout):
 				paints.append(paint)
 	mesh.faces, mesh.paints = faces, paints
 	return mesh
+
+
+def well(mesh, w, starboard, port):
+	# the last of the after face and of the hull's top, with a well let into both between two ends, open above and aft. Each side gives the after face's edge at three heights, the well's
+	# floor the middle one, and the place on the top's edge ahead of them
+	(a, b, e, t), (c, d, f, u) = starboard, port
+	(x, y, _), (x0, y0, _) = mesh.points[e], mesh.points[b]
+	# the corners at each end, port first: the top's at the fore side and the after face, then the floor's at the after face and the fore side
+	(p, q, r, s), (k, l, m, n) = (mesh.add([(w["fore"], y, z), (x, y, z), (x0, y0, z), (w["fore"], y0, z)]) for z in w["ends"])
+	for face in ([a, b, m, r, d, c], [b, e, l, m], [r, q, f, d], [t, u, p, k], [u, f, q, p], [t, k, l, e], [p, q, r, s], [l, k, n, m], [k, p, s, n], [n, s, r, m]):
+		mesh.face(face, "grey")
 
 
 def bent(mesh, h):

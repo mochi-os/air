@@ -29,7 +29,7 @@ SHARES = {"deep": 0.3, "dark": 0.5}   # how finely those are drawn against the r
 # Paints near enough in tone to lie side by side on a sheet; one family's islands are packed clear of the next's, as a sheet drawn small mixes neighbours:
 # grey beside red drew pale lines along the red's joins
 FAMILIES = (("black", "dark", "radar", "screen", "window", "guide", "flag_blue", "navy"), ("red", "wood"), ("grey", "pale", "raft", "mint", "tan", "badge", "steel", "mount"),
-	("white", "shell", "dome"), ("deck", "floor", "cap", "louvre", "slate", "casing", "brown", "rust", "bronze"), ("signal", "orange"), ("amber", "yellow", "warning"), ("brass",))
+	("white", "shell", "dome"), ("deck", "floor", "cap", "louvre", "slate", "casing", "brown", "rust", "bronze", "drab"), ("signal", "orange"), ("amber", "yellow", "warning"), ("brass",))
 TRIM = 2.0, 1.2, 4, 0.4   # square metres, metres, times cut into four, a share: a face this large with this much of it hidden is cut down to its pieces that show
 FIRST = 14.0   # metres: a face this long is looked at first in 64 pieces, a shorter one in 16
 DOUBT = 0.5, 0.35, 8   # square metres: a face this large that seems hidden is looked at again in pieces, this many metres along a side or, on a larger face, this many to a side

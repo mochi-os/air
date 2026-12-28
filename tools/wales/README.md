@@ -55,7 +55,8 @@ python3 -I look.py --from X,Y,Z --at X,Y,Z OUT.jpg [--field DEGREES]            
   its lights, lifts, mounts with the bearings and elevations they can fire at, damage regions (each gun and each radar one of its own), joints.
 - **`pack.py`** and **`far.py`** - the build packed for the game, and the model drawn in place of all but her flight deck once she is small on screen,
   by the Fujian's and the Ford's tools (`../fujian/`, `../ford/far.py`). Pack first: the distant model lays its paints in the order the game draws the packed one's. Her finely encoded pictures are packed at texswap's quality 3 (the 27th build: 40 MB instead of 48), with
-  nothing to see beside the build, enlarged; ETC1S, as on the Ford's deck, smears her stripes and shifts the browns, and left faint yellow squares on her side plates. `far.py` colours each corner by the mean
+  nothing to see beside the build, enlarged; at quality 6 (4.8 MB more on the 49th) the shade's few texels more than 40 of 255 off, 3,800 at most on a sheet, nearly all go, but
+  the four worst places, judged on the sheets enlarged and not on the ship, differ by nothing that would show (the worst, a dashed line on the hull's, lies between its islands); ETC1S, as on the Ford's deck, smears her stripes and shifts the browns, and left faint yellow squares on her side plates. `far.py` colours each corner by the mean
   paint of the triangles it joins; by the paint at the corner alone her lifts came out yellow all over (`test_far.py`). Her occlusion goes
   beside the colours, in their fourth value, and the engine takes it off the sky's light alone (`ship_occlude`), as it does the full model's: baked into the colours at any
   strength it left her shaded sides too light or her sunlit ones too dark, and that, not the thinning, showed when the two models changed places. It reads
@@ -65,13 +66,14 @@ python3 -I look.py --from X,Y,Z --at X,Y,Z OUT.jpg [--field DEGREES]            
 - **`check.py`** - the built model against `facts.json` and the ship file; **`test_check.py`** - each check failing on a model broken in the
   way it is there to catch. `check.py bleed` holds the sheets to their own paints at an eighth of their size, and `check.py shaded` the hull under the
   water to one smooth curve. `check.py below` turns her propellers, rudders and fins: each the way its drive says, close under
-  what carries it and through nothing. `check.py backs` looks for holes, in four processes: a wall's back that is nearest to the eye, from 232 directions that the removal of
+  what carries it and through nothing. `check.py manned` holds the six machine guns to their published lengths, each on its sill with a clear line ahead and the plate before it cut down, and
+  the walks' floors to their measured height, round the stern right in to the wall under the deck's edge. `check.py backs` looks for holes, in four processes: a wall's back that is nearest to the eye, from 232 directions that the removal of
   hidden faces (`atlas.hidden`) does not look from, since from its own a hole shows only walls it kept. `check.py open` lets water in from outside, in cells of
   0.25 m, on the whole shape (`shape.py`, before hidden faces go), and fails where it stands out of sight of every way out: a wall never built (the 32nd
   build: 1,400 m3 by a slot 0.75 m wide). The tests take
   twelve directions. `check.py edges` looks at both corners of her after face and along its foot from 18 ways, and fails where anything but the two plates
-  shows between them: `corners` looks from dead astern alone, and passed a wall ending 55 mm short, which was a dark line from beside. `check.py seams` fails where a
-  plate's corner lies part way along another's edge and nothing closes the two, where single dark points showed: the build's last step before writing (`sewn`, by `../seams.py`) gives such an edge the corner, or fills the sliver between. **`overlaps.py`** - the Ford's check for faces too close behind others for the depth buffer (`../ford/stacks.py`), which counts
+  shows between them (a bracket on the side wall seen past the corner is outside both): `corners` looks from dead astern alone, and passed a wall ending 55 mm short, which was a dark line from beside. `check.py seams` fails where a
+  plate's corner lies part way along another's edge and nothing closes the two, where single dark points showed: the build's last step before writing (`sewn`, by `../seams.py`) gives such an edge the corner, or fills the sliver between. Then it draws in by 2 mm each plate that ends exactly on another's face (`../tuck.py`), or its edge shows through the face as a dotted line, as it did along the foot of the port bow coaming; `check.py ends` counts what is left. **`overlaps.py`** - the Ford's check for faces too close behind others for the depth buffer (`../ford/stacks.py`), which counts
   but doesn't fail a place under 0.1 m whose two faces lie in one plane and one colour.
 
 A wall shut in close behind another counts as seen (`sheets.seen` looks at 6 cm a pixel) and keeps its place on the sheets, black. It takes the shade of the plate beside
@@ -79,4 +81,4 @@ it (`build.lifted`): packed in blocks of four by four texels, that black showed 
 
 Shared with the other ships, one folder up: `sheets.py` (gathering, hidden faces, laying out, writing the glTF file), `occlude.py` (the shading,
 traced in Blender), `brush.py` (painting), `firing.py` (lines of fire and sections), `shipcheck.py` (the checks any ship takes). The shape's
-solids and plates come from the shared `../plating.py`. `seams.py` cuts plates so that they meet corner to corner.
+solids and plates come from the shared `../plating.py`. `seams.py` cuts plates so that they meet corner to corner; `tuck.py` ends a plate just behind the face it meets.

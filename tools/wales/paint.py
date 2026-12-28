@@ -16,7 +16,7 @@ from brush import Canvas, covered_at, eased, mixed, noise, over, polygon, rectan
 
 # How rough each finish is: a hull's paint catches a little of the sky, a deck's grit none
 ROUGH = {"deck": 0.95, "grey": 0.6, "pale": 0.6, "white": 0.6, "red": 0.68, "yellow": 0.65, "orange": 0.6, "amber": 0.5, "black": 0.55, "dark": 0.85, "floor": 0.95, "raft": 0.45, "steel": 0.42, "louvre": 0.7, "bronze": 0.45, "brass": 0.42, "rust": 0.7,
-	"radar": 0.55, "screen": 0.4, "window": 0.12, "shell": 0.5, "dome": 0.5, "mint": 0.6, "tan": 0.75, "casing": 0.8, "brown": 0.8, "wood": 0.4, "slate": 0.6, "badge": 0.5, "signal": 0.55, "navy": 0.6, "warning": 0.6, "cap": 0.6, "mount": 0.6, "guide": 0.6, "flag_blue": 0.6}
+	"radar": 0.55, "screen": 0.4, "window": 0.12, "shell": 0.5, "dome": 0.5, "mint": 0.6, "tan": 0.75, "casing": 0.8, "brown": 0.8, "drab": 0.7, "wood": 0.4, "slate": 0.6, "badge": 0.5, "signal": 0.55, "navy": 0.6, "warning": 0.6, "cap": 0.6, "mount": 0.6, "guide": 0.6, "flag_blue": 0.6}
 METAL = {"steel": 0.75, "bronze": 0.7, "brass": 0.75}
 # Letters and figures as strokes in a cell one wide and one high, up from the foot, their corners cut as her own are
 _R = 0.16

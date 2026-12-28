@@ -31,6 +31,7 @@ import points  # noqa: E402
 import seams  # noqa: E402
 import shape  # noqa: E402
 import sheets  # noqa: E402
+import tuck  # noqa: E402
 
 REACH, SAMPLES = 12.0, 48   # how far off a surface still shades another, metres; rays a texel
 ENDLESS = 1000.0   # metres: past anything of hers
@@ -209,11 +210,14 @@ def lifted(soup, sizes, sky, far, fixed):
 
 
 def sewn(soup):
-	# Every plate's edge given the corners that lie along it (../seams.py), once all is painted: no shape, shade or paint changes. How many triangles that adds
+	# Every plate's edge given the corners that lie along it (../seams.py), once all is painted: no shape, shade or paint changes. How many triangles that adds.
+	# Then a plate that ends on another's face ends just behind it (../tuck.py), or its edge shows through the face as a dotted line
 	node, before = np.array(soup.node), len(soup.node)
 	soup.places, (soup.normals, soup.uv), source = seams.sealed(soup.places, np.where(node == "island", "hull", node), (soup.normals, soup.uv))
 	soup.node, soup.paint, soup.wears, soup.smooth, soup.source = ([one[t] for t in source.tolist()] for one in (soup.node, soup.paint, soup.wears, soup.smooth, soup.source))
 	soup.island = soup.island[source]
+	node = np.array(soup.node)
+	soup.places = tuck.tucked(soup.places, np.where(node == "island", "hull", node))
 	return len(soup.node) - before
 
 
