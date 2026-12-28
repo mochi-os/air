@@ -1,0 +1,14 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The Rafale build's sources: the manifest, the cited facts, the photos' marks, and the cockpit's panels and
+# lettering are tracked; the fetched reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!photos.json
+!panels.json
+!ms33558.json
+references/

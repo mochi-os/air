@@ -1,0 +1,381 @@
+{
+	"note": "The Rafale EH's cockpit panels, millimetres, in the exterior's frame (../airframe.py): s aft, y to starboard, z up. Each a plate by its middle and the way it faces, with u to starboard and v up its face (forward on a level one), and what stands on it by kind, name and place. The faces and places are fitted to photos of a Rafale B's front seat (ck-m194, eleven cameras solved together); lettering in words the photos do not make out is guessed, and so is what the lamp blocks and the guarded switches do. No photo or paper shows the switch that raises the seat (starboard_seat): it is guessed to stand behind the pedals' and to be made like it.",
+	"port_column": {
+		"middle": [3400.7, -290.9, 798.2], "normal": [0.986, 0.131, 0.104], "lift": 0, "thick": 60, "finish": "panel", "outline": [[-76, -71], [46.4, -71], [64, 143], [66.5, 186], [15, 186], [-76, 97]], "radius": 2, "bevel": 1.2, "centre": [-10, 40],
+		"parts": [
+			["plate", [[-26, 125], [58, 125], [62, 183], [14, 183], [-26, 143]], {"radius": 1.5, "high": 1.6, "finish": "panel"}],
+			["lamp", "arm_amber", 2, 141, 8, 8, "amber", {"lift": 1.6}],
+			["lamp", "arm_blue", 13, 151, 8, 8, "blue", {"lift": 1.6}],
+			["lamp", "arm_green", 24, 161, 8, 8, "green", {"lift": 1.6}],
+			["toggle", "arm", 41, 149, {"points": [-1, 1], "throw": 18, "tall": 22, "radius": 3.0, "shape": "tip", "cap": "red", "lift": 1.6}],
+			["text", "ARM", 41, 164, {"height": 2.8, "out": 1.8}],
+			["text", "SAFE", 41, 134, {"height": 2.4, "out": 1.8}],
+			["knob", "bright_side", -53, 62, {"radius": 7.0, "tall": 13, "ring": 10, "finish": "knob_dark"}],
+			["text", "BRT", -53, 48, {"height": 2.4}],
+			["knob", "data_select", -12, 107, {"points": [-55, 0, 55], "rest": 2, "radius": 7.0, "tall": 14, "finish": "knob_dark", "skirt": 0.18}],
+			["text", "BULL", -30, 115, {"height": 2.6}],
+			["text", "BINGO", -13, 121.5, {"height": 2.4}],
+			["text", "DEST", 6, 116, {"height": 2.6}],
+			["toggle", "panel_select", 30, 107, {"points": [-1.4, -0.5, 0.5, 1.4], "rest": 3, "throw": 14, "tall": 17, "radius": 2.6, "turn": 125, "nut": 6}],
+			["text", "WPN", 33, 121, {"height": 2.6}],
+			["text", "PNL", 47, 116, {"height": 2.4}],
+			["text", "AP", 45, 107, {"height": 2.6}],
+			["text", "INFO", 45, 98, {"height": 2.6}],
+			["window", "display_keys", 1, 62.5, 60, 59, {"rim": 3.2, "deep": 1.6, "radius": 1.5, "finish": "bezel"}],
+			["window", "display_hold", -2.5, -17.5, 60, 59, {"rim": 3.2, "deep": 1.6, "radius": 1.5, "finish": "bezel"}],
+			["line", [[[63, 143], [46, -70]]], {"height": 6, "out": 0.12}],
+			["screws", [[55, 119], [41, -64], [-68, -64], [-68, 72]], {"radius": 4.0, "finish": "steel"}],
+			["screws", [[45, 45], [40, -20], [-60, 45], [-62, -20]], {"radius": 2.0}]
+		]
+	},
+	"port_stores": {
+		"middle": [3400.7, -290.9, 798.2], "normal": [0.986, 0.131, 0.104], "lift": -1.0, "thick": 50, "finish": "panel", "outline": [[-70, -106], [44, -106], [46, -72.5], [-70, -72.5]], "radius": 1.5, "bevel": 0.8,
+		"parts": [
+			["text", "STORES", -38, -77, {"height": 2.8}],
+			["text", "A/A", -20, -80, {"height": 2.8}],
+			["text", "ST1", -20, -88, {"height": 2.8}],
+			["text", "ST2", -20, -96, {"height": 2.8}],
+			["line", [[[-13, -78], [-15.5, -83], [-16.2, -88], [-15.5, -93], [-13, -98]]], {"height": 3}],
+			["toggle", "stores_select", -40, -90, {"points": [-1, 0, 1], "rest": 2, "throw": 17, "tall": 20, "radius": 2.8, "shape": "bat"}],
+			["disc", "jettison", 4.5, -89.5, 31, {"finish": "yellow"}],
+			["screws", [[-64, -101], [-64, -78], [39, -101]], {"radius": 3.6, "finish": "steel"}]
+		]
+	},
+	"port_surround": {
+		"middle": [3446, -309, 639], "normal": [0.675, 0, 0.738], "lift": -4.0, "thick": 60, "finish": "frame", "outline": [[-88, -124], [52, -124], [54, 66], [-88, 66]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[-66, 0], [-66, -60]], {"radius": 3.4}]
+		]
+	},
+	"port_low": {
+		"middle": [3446, -309, 639], "normal": [0.675, 0, 0.738], "lift": 0, "thick": 4.5, "finish": "panel_grey", "outline": [[-50.5, -116], [40, -116], [40, 63], [-50.5, 46]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[-45, 40], [35, 56], [-46, -22], [-46, -32], [36, -22], [36, -32], [-46, -110], [36, -110]], {"radius": 3.6, "finish": "steel"}],
+			["joint", [[-50, -27], [39.5, -27]], {}],
+			["plate", [[-12, 22], [14, 22], [14, 46], [-12, 43]], {"radius": 1.5, "high": 1.0, "finish": "panel"}],
+			["lamp", "gear_nose", 1, 40, 6.4, 6.4, "green", {"round": true, "lift": 1.0}],
+			["lamp", "gear_left", -6.5, 32, 6.4, 6.4, "green", {"round": true, "lift": 1.0}],
+			["lamp", "gear_right", 8.5, 32, 6.4, 6.4, "green", {"round": true, "lift": 1.0}],
+			["lamp", "gear_moving", 1, 26, 6.4, 6.4, "red", {"round": true, "lift": 1.0}],
+			["cover", "gear_override", -28, 31, 14, 22, 9, {"finish": "yellow", "stripes": false}],
+			["text", "U/C DOWN\nOVRD", -28, 16.5, {"height": 1.9}],
+			["text", "UP", 14.5, 14, {"height": 2.2}],
+			["text", "DN", 14.5, -12, {"height": 2.2}],
+			["guard", "hook", -36, 0, 15, 24, 15, {"finish": "yellow"}],
+			["text", "HOOK", -36, -16.5, {"height": 2.4}],
+			["toggle", "light_landing", 4, 2, {"points": [-1, 0, 1], "rest": 0, "throw": 17, "tall": 17, "radius": 2.6}],
+			["text", "ON", 4, 14.5, {"height": 2.2}],
+			["text", "TAXI", -8.5, 2, {"height": 2.0}],
+			["text", "OFF", 4, -11, {"height": 2.2}],
+			["text", "LIGHT", 4, -16.5, {"height": 2.0}],
+			["text", "RESET", -34, -38, {"height": 2.6}],
+			["text", "AC", -26, -45, {"height": 2.6}],
+			["line", [[[-22, -36], [-22, -80]]], {"height": 2.4}],
+			["key", "reset_ac", -38, -56, {"size": 9.0, "proud": 3.0, "round": true, "finish": "key_pale"}],
+			["text", "DC", -28, -66, {"height": 2.6}],
+			["key", "reset_dc", -38, -77, {"size": 9.0, "proud": 3.0, "round": true, "finish": "key_pale"}],
+			["knob", "power", 8, -62, {"points": [-75, -30, 15, 72, 128], "rest": 2, "radius": 9.0, "tall": 15, "finish": "knob_dark", "skirt": 0.15}],
+			["text", "OFF", -14, -56, {"height": 2.4}],
+			["text", "TEST", -5, -44, {"height": 2.2}],
+			["text", "NORM", 14, -40, {"height": 2.4}],
+			["text", "STBY", 31, -57, {"height": 2.4}],
+			["text", "BATT", 30, -78, {"height": 2.4}],
+			["line", [[[27, -62], [26.5, -68], [24.5, -73]]], {"height": 3}],
+			["line", [[[8, -86.5], [38, -86.5]]], {"height": 2.4}],
+			["text", "ENG", 0, -91.5, {"height": 2.4}],
+			["text", "FCS", 28, -91.5, {"height": 2.4}],
+			["key", "reset_engines", 0, -103, {"size": 8.0, "proud": 3.0, "round": true, "finish": "key_pale"}],
+			["key", "reset_controls", 28, -103, {"size": 8.0, "proud": 3.0, "round": true, "finish": "key_pale"}]
+		]
+	},
+	"starboard_column": {
+		"middle": [3400.7, 290.9, 798.2], "normal": [0.986, -0.131, 0.104], "lift": -3.0, "thick": 60, "finish": "frame", "outline": [[-62, -124], [66, -124], [66, 106], [-28, 196], [-62, 200]], "radius": 2, "bevel": 1.0,
+		"parts": [
+		]
+	},
+	"warning": {
+		"middle": [3400.7, 290.9, 798.2], "normal": [0.986, -0.131, 0.104], "thick": 4, "finish": "panel", "outline": [[-60, 87.5], [44, 87.5], [44, 127], [-26, 194], [-60, 197]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[-54, 190], [38, 93], [-55, 93]], {"radius": 3.6, "finish": "steel"}],
+			["text", "NORM", -40, 178, {"height": 2.8}],
+			["text", "FUEL", -40, 158, {"height": 2.4}],
+			["guard", "probe", -20, 167, 18, 26, 15, {"finish": "yellow"}],
+			["text", "BRT", -38, 137, {"height": 2.8}],
+			["knob", "bright_small", -20, 122, {"radius": 7.2, "tall": 21, "ring": 12, "finish": "metal", "flutes": 20}],
+			["hazard", [[-5.5, 122.5], [21.5, 122.5], [21.5, 149.5], [-5.5, 149.5]], {"pitch": 7}],
+			["key", "caption_reset", 8, 136, {"size": 19, "proud": 3.2, "rim": 0.8, "finish": "key"}],
+			["frame", [6.5, 105.6, 55, 34], {"finish": "black"}],
+			["legend", "caption_1", "REFUEL", -7.5, 118.6, {"height": 2.6, "colour": "blue", "out": 1.2}],
+			["legend", "caption_2", "FIRE", 19.5, 118.6, {"height": 2.6, "colour": "red", "out": 1.2}],
+			["legend", "caption_3", "U/C", -7.5, 110.2, {"height": 2.6, "colour": "red", "out": 1.2}],
+			["legend", "caption_4", "CAUTION", 19.5, 110.2, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_5", "ENG 1", -12, 101.8, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_6", "ENG 2", 6.5, 101.8, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_7", "FCS", 25, 101.8, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_8", "HYD", -12, 93.4, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_9", "ELEC", 6.5, 93.4, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["legend", "caption_10", "FUEL", 25, 93.4, {"height": 2.3, "colour": "amber", "out": 1.2}],
+			["lamp", "caption_1", -7.5, 118.6, 26, 7.4, "blue", {}],
+			["lamp", "caption_2", 19.5, 118.6, 26, 7.4, "red", {}],
+			["lamp", "caption_3", -7.5, 110.2, 26, 7.4, "red", {}],
+			["lamp", "caption_4", 19.5, 110.2, 26, 7.4, "amber", {}],
+			["lamp", "caption_5", -12, 101.8, 17.5, 7.4, "amber", {}],
+			["lamp", "caption_6", 6.5, 101.8, 17.5, 7.4, "amber", {}],
+			["lamp", "caption_7", 25, 101.8, 17.5, 7.4, "amber", {}],
+			["lamp", "caption_8", -12, 93.4, 17.5, 7.4, "amber", {}],
+			["lamp", "caption_9", 6.5, 93.4, 17.5, 7.4, "amber", {}],
+			["lamp", "caption_10", 25, 93.4, 17.5, 7.4, "amber", {}]
+		]
+	},
+	"standby": {
+		"middle": [3400.7, 290.9, 798.2], "normal": [0.986, -0.131, 0.104], "thick": 6, "finish": "panel", "outline": [[-58, -33], [54, -33], [56, 84.5], [-58, 84.5]], "radius": 2, "bevel": 1.2, "lift": 1.5,
+		"parts": [
+			["screws", [[-52, 79], [50, 79], [-52, -27], [48, -27]], {"radius": 4.0, "finish": "steel"}],
+			["window", "display_standby", 5, 39.5, 62, 63, {"rim": 3.0, "deep": 1.6, "radius": 1.5, "finish": "bezel"}],
+			["knob", "standby_set", -14, -12, {"radius": 5.6, "tall": 12, "endless": true, "ring": 7.5, "finish": "metal", "pointer": false, "flutes": 14}],
+			["key", "standby_standard", 4, -8, {"size": 13, "tall": 9, "proud": 2.4, "rim": 1.2, "finish": "key", "words": "STD", "height": 2.8}],
+			["key", "standby_test", 41, -7.5, {"size": 12, "tall": 7, "proud": 1.8, "rim": 0.8, "finish": "key", "words": "TEST", "height": 2.4}],
+			["plate", [[-4, -29.5], [28, -29.5], [28, -22], [-4, -22]], {"radius": 1, "high": 0.8, "finish": "black"}],
+			["plate", [[32, -29.5], [52, -29.5], [52, -22], [32, -22]], {"radius": 1, "high": 0.8, "finish": "black"}]
+		]
+	},
+	"fuel": {
+		"middle": [3400.7, 290.9, 798.2], "normal": [0.986, -0.131, 0.104], "thick": 6, "finish": "panel", "outline": [[-58, -118], [63, -118], [62, -36], [-58, -36]], "radius": 2, "bevel": 1.2, "lift": 0.5,
+		"parts": [
+			["screws", [[-52, -112], [-52, -42]], {"radius": 3.8, "finish": "steel"}],
+			["window", "display_fuel", 28.5, -73.5, 60, 61, {"rim": 2.6, "deep": 1.6, "radius": 1.5, "finish": "bezel"}],
+			["lamp", "radio", -20, -50, 15, 13, "green", {"proud": 1.8}],
+			["knob", "volume_navigation", -21, -70, {"radius": 5.4, "tall": 12, "finish": "knob_dark", "ring": 7.5}],
+			["text", "ILS", -21, -83, {"height": 2.4}]
+		]
+	},
+	"select": {
+		"middle": [3446, 309, 639], "normal": [0.675, 0, 0.738], "thick": 3.0, "finish": "panel_grey", "outline": [[-27, 0], [78, -8], [78, 47], [-27, 47]], "radius": 1.2, "bevel": 0.8, "centre": [20, 20],
+		"parts": [
+			["text", "SEL PTY", -3, 39, {"height": 2.8}],
+			["text", "FT", -17, 31, {"height": 2.8}],
+			["text", "RR", -17, 13, {"height": 2.8}],
+			["toggle", "computer_one", -5, 21, {"points": [-1, 1], "rest": 1, "throw": 17, "tall": 19, "radius": 2.8, "shape": "bat"}],
+			["key", "identify", 28, 20, {"size": 16, "proud": 2.2, "rim": 1.4, "finish": "key_grey"}],
+			["screws", [[-20, 43], [58, 43]], {"radius": 3.4, "finish": "steel"}],
+			["screws", [[13, 40], [50, 37], [50, -1], [-12, 4]], {"radius": 2.4}]
+		]
+	},
+	"port_controls": {
+		"middle": [3871.8, -393.9, 491.9], "normal": [0.213, 0.057, 0.975], "thick": 8, "finish": "panel", "outline": [[-60, -88], [65, -88], [65, 160], [-60, 160]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[60, 55], [60, 37], [59, 8], [60, -11], [60, -39], [60, -76], [-54, 55], [-54, -39], [60, 150], [-54, 150]], {"radius": 3.2}],
+			["plate", [[-52, 43], [-20, 43], [-20, 94], [-52, 94]], {"radius": 2, "high": 1.4}],
+			["screws", [[-47, 48], [-25, 48], [-47, 89], [-25, 89]], {"radius": 2.4}],
+			["joint", [[-59, 24], [64, 24]], {}],
+			["joint", [[-59, -25], [64, -25]], {}],
+			["joint", [[-59, 100], [64, 100]], {}],
+			["knob", "light_instruments", -13, 139, {"radius": 6.5, "tall": 12, "ring": 9.5, "finish": "knob_dark"}],
+			["text", "INST", -13, 126.5, {"height": 2.4}],
+			["knob", "light_flood", -38, 139, {"radius": 6.5, "tall": 12, "ring": 9.5, "finish": "knob_dark"}],
+			["text", "FLOOD", -38, 126.5, {"height": 2.4}],
+			["knob", "light_exterior", -38, 112, {"radius": 6.5, "tall": 12, "ring": 9.5, "finish": "knob_dark"}],
+			["text", "NAV", -38, 101.8, {"height": 2.0}],
+			["knob", "light_formation", -12, 112, {"radius": 6.5, "tall": 12, "ring": 9.5, "finish": "knob_dark"}],
+			["text", "FORM", -12, 101.8, {"height": 2.0}],
+			["hazard", [[17, 120], [41, 120], [41, 146], [17, 146]], {"pitch": 8, "radius": 3}],
+			["key", "jettison_select", 29, 133, {"size": 15, "proud": 4, "round": true, "finish": "red"}],
+			["text", "SEL JETT", 29, 114, {"height": 2.4}],
+			["text", "CONSOLES", 3, 62, {"height": 2.8}],
+			["knob", "light_consoles", 3, 46, {"radius": 7.5, "tall": 13, "finish": "knob_dark", "ring": 10.5}],
+			["line", [[[24.5, 42], [24, 47], [25, 52], [28, 56], [32, 58.5], [36, 59], [40, 58.5], [44, 56], [47, 52], [48, 47], [47.5, 42]]], {"height": 3}],
+			["knob", "symbology", 36, 46, {"points": [-60, 0, 60], "rest": 2, "radius": 8, "tall": 14, "finish": "knob_dark", "skirt": 0.15}],
+			["text", "HUD", 36, 64, {"height": 2.6}],
+			["text", "OFF", 21, 60, {"height": 2.0}],
+			["text", "ON", 52, 60, {"height": 2.0}],
+			["text", "BRT", 36, 30, {"height": 2.0}],
+			["key", "mute", 36, 82, {"size": 13, "proud": 3, "finish": "key_grey"}],
+			["text", "MUTE", 36, 93.5, {"height": 2.4}],
+			["key", "call", 3, 82, {"size": 13, "proud": 2.2, "finish": "key"}],
+			["text", "CALL", 3, 93.5, {"height": 2.4}],
+			["text", "RUD TRIM", 9, 17, {"height": 2.8}],
+			["toggle", "rudder_trim", 6, 5, {"points": [-1, 0, 1], "rest": 1, "springs": {"0": 1, "2": 1}, "throw": 17, "tall": 16, "radius": 2.6, "turn": 90}],
+			["text", "L", -7, 5, {"height": 2.4}],
+			["text", "R", 19, 5, {"height": 2.4}],
+			["lamp", "flight_controls", 39, 9, 14, 14, "green", {"proud": 2.0}],
+			["text", "FCS\nMAIN", 21, -6, {"height": 2.4}],
+			["text", "BACKUP", 20, -19, {"height": 2.4}],
+			["toggle", "flight_backup", 37, -12, {"points": [-1, 1], "rest": 1, "throw": 18, "tall": 17, "radius": 3.2, "shape": "tip", "cap": "red"}],
+			["text", "MAIN", -22, 4, {"height": 2.4}],
+			["guard", "identification_emergency", -26, -10, 14, 22, 12, {"finish": "red", "stripes": false}],
+			["text", "EMGY", -9, -20, {"height": 2.4}],
+			["text", "VOL1", -9, -31, {"height": 2.4}],
+			["text", "VOL2", 14, -31, {"height": 2.4}],
+			["text", "IC", 38, -31, {"height": 2.4}],
+			["knob", "volume_first", -9, -43, {"radius": 6.2, "tall": 12, "finish": "knob_dark", "ring": 8.6}],
+			["knob", "volume_second", 14, -43, {"radius": 6.2, "tall": 12, "finish": "knob_dark", "ring": 8.6}],
+			["knob", "volume_third", 38, -43, {"radius": 6.2, "tall": 12, "finish": "knob_dark", "ring": 8.6}],
+			["text", "MISS - ECM", 10, -57, {"height": 2.4}],
+			["knob", "volume_missile", 25, -71, {"radius": 7.0, "tall": 13, "finish": "knob_dark", "ring": 9.6}],
+			["knob", "identification", -19, -70, {"points": [-50, 0, 50], "rest": 1, "radius": 7.5, "tall": 13, "finish": "knob_dark", "skirt": 0.15}],
+			["text", "OFF", -34, -62, {"height": 2.2}],
+			["text", "NORM", -19, -56.5, {"height": 2.2}],
+			["text", "ALERT", -3, -63, {"height": 2.0}],
+			["text", "IFF", -19, -83.5, {"height": 2.4}],
+			["guard", "identification_zero", -44, -72, 13, 21, 12, {"finish": "red", "stripes": false}],
+			["text", "ZERO", -44, -57, {"height": 2.2}]
+		]
+	},
+	"port_cover": {
+		"middle": [3871.8, -393.9, 491.9], "normal": [0.213, 0.057, 0.975], "lift": 10, "thick": 24, "finish": "frame", "outline": [[69, -88], [113, -88], [113, 110], [69, 110]], "radius": 2.5, "bevel": 1.2,
+		"parts": [
+			["turn", 97, 47, [[7, -1], [7, 1.5], [5.5, 2.4]], {"finish": "steel"}],
+			["screws", [[74, 104], [108, 104], [74, -82], [108, -82], [74, 10], [108, 10]], {"radius": 3.2}]
+		]
+	},
+	"port_stripe": {
+		"middle": [3871.8, -393.9, 491.9], "normal": [0.213, 0.057, 0.975], "lift": 8, "thick": 40, "finish": "frame", "outline": [[-50, -215], [113, -215], [113, -92], [-50, -92]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["plate", [[2, -181], [110, -181], [110, -130], [2, -130]], {"radius": 1.5, "high": 2.0, "finish": "yellow"}],
+			["hazard", [[3.5, -154.5], [108.5, -154.5], [108.5, -131.5], [3.5, -131.5]], {"pitch": 20, "out": 2.1}],
+			["hazard", [[3.5, -179.5], [108.5, -179.5], [108.5, -157.5], [3.5, -157.5]], {"pitch": 20, "out": 2.1}],
+			["hazard", [[2, -120], [110, -120], [110, -112], [2, -112]], {"pitch": 14}],
+			["screws", [[39, -102], [100, -102], [-10, -102]], {"radius": 3.2}]
+		]
+	},
+	"port_dark": {
+		"middle": [3871.8, -393.9, 491.9], "normal": [0.213, 0.057, 0.975], "lift": 2, "thick": 30, "finish": "panel", "outline": [[-60, -340], [110, -340], [110, -218], [-60, -218]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["turn", 31, -232, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["turn", 63, -232, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["turn", 99, -232, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["turn", 31, -274, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_pink"}],
+			["turn", 63, -274, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_pink"}],
+			["turn", 99, -274, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_pink"}],
+			["turn", 31, -316, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["turn", 63, -316, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["turn", 99, -316, [[2.6, -0.3], [2.6, 0.5]], {"finish": "dot_green"}],
+			["screws", [[-54, -224], [104, -224], [-54, -334], [104, -334]], {"radius": 3.2}]
+		]
+	},
+	"port_aft": {
+		"middle": [3871.8, -393.9, 491.9], "normal": [0.213, 0.057, 0.975], "lift": -4, "thick": 30, "finish": "frame", "outline": [[-70, -520], [110, -520], [110, -344], [-70, -344]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[-60, -354], [100, -354], [-60, -430], [100, -430], [-60, -510], [100, -510], [20, -430]], {"radius": 3.2}],
+			["joint", [[-69, -430], [109, -430]], {}]
+		]
+	},
+	"engines": {
+		"middle": [3568, -302, 556], "normal": [0.213, 0, 0.975], "lift": 6, "thick": 40, "finish": "panel", "outline": [[-28, -46], [26, -46], [26, 38], [-28, 38]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["text", "NORM", 0, 14, {"height": 2.6}],
+			["text", "IDLE", 0, -6, {"height": 2.6}],
+			["text", "STOP", 0, -26, {"height": 2.6}],
+			["text", "L", -15, 30, {"height": 3.0}],
+			["text", "R", 15, 30, {"height": 3.0}],
+			["toggle", "engine_left", -15, 0, {"points": [-1.2, 0, 1.2], "rest": 2, "throw": 20, "tall": 26, "radius": 3.4, "shape": "tip", "cap": "red"}],
+			["toggle", "engine_right", 15, 0, {"points": [-1.2, 0, 1.2], "rest": 2, "throw": 20, "tall": 26, "radius": 3.4, "shape": "tip", "cap": "red"}],
+			["screws", [[-22, -40], [20, -40]], {"radius": 3.2}]
+		]
+	},
+	"laser": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": 1.5, "thick": 10, "finish": "panel", "outline": [[-46, 143], [82, 143], [82, 191], [-46, 191]], "radius": 1.5, "bevel": 1.0,
+		"parts": [
+			["text", "LASER", 26, 179, {"height": 2.8}],
+			["text", "ON", 13, 169, {"height": 2.8}],
+			["text", "OFF", 11, 150, {"height": 2.8}],
+			["toggle", "laser", 30, 160, {"points": [-1, 1], "rest": 0, "throw": 18, "tall": 18, "radius": 2.8}],
+			["guard", "canopy_cut", 62, 160, 20, 24, 14, {"finish": "red", "stripes": false}],
+			["text", "RESET", 62, 177.5, {"height": 2.6}],
+			["text", "BRAKE CHUTE", -22, 179, {"height": 2.2}],
+			["screws", [[77, 186], [-41, 186], [77, 148], [-41, 148]], {"radius": 3.2}]
+		]
+	},
+	"starboard_plates": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "thick": 30, "finish": "frame", "outline": [[-60, -116], [86, -116], [86, 140], [-60, 140]], "radius": 2, "bevel": 0.8,
+		"parts": [
+			["screws", [[78, 127], [78, 89], [79, 42], [80, 4], [81, -25], [82, -63], [-52, 122], [-52, 45], [-52, 16], [-52, -22], [82, -93], [-52, -93], [15, -93], [-10, 45]], {"radius": 3.6, "finish": "steel"}],
+			["joint", [[-59, -8], [85, -8]], {}],
+			["joint", [[-59, -77], [85, -77]], {}],
+			["joint", [[-59, 108], [85, 108]], {}],
+			["plate", [[-32, 30], [80, 30], [80, 104], [-32, 104]], {"radius": 1.5, "high": 1.4, "finish": "panel"}],
+			["text", "AVANT", -16, 95, {"height": 3.4, "out": 1.6}],
+			["plate", [[2, 40], [70, 40], [70, 92], [2, 92]], {"radius": 1.5, "high": 2.6, "finish": "black"}],
+			["screws", [[44, 14], [45, -2], [-26, 36], [74, 36], [74, 98], [-26, 85]], {"radius": 2.6}]
+		]
+	},
+	"starboard_step": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": 26, "thick": 60, "finish": "frame", "outline": [[24, -236], [126, -236], [126, -150], [24, -150]], "radius": 4, "bevel": 3.0,
+		"parts": [
+			["plate", [[50, -205], [110, -205], [110, -171], [50, -171]], {"radius": 3, "high": 2.0, "finish": "black"}],
+			["toggle", "canopy_switch", 80, -188, {"points": [-1, 0, 1], "rest": 1, "throw": 14, "tall": 13, "radius": 5.0, "shape": "paddle", "turn": 90, "finish": "key", "nut": 3}],
+			["text", "CANOPY", 80, -211, {"height": 3.0}],
+			["text", "SHUT", 60, -176, {"height": 2.0, "out": 2.2}],
+			["text", "OPEN", 100, -176, {"height": 2.0, "out": 2.2}],
+			["screws", [[34, -158], [116, -158], [34, -228], [116, -228]], {"radius": 3.6, "finish": "steel"}]
+		]
+	},
+	"starboard_low": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": -6, "thick": 30, "finish": "frame", "outline": [[-60, -236], [22, -236], [22, -118], [-60, -118]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["screws", [[-52, -126], [14, -126], [-52, -228], [14, -228]], {"radius": 3.4, "finish": "steel"}]
+		]
+	},
+	"services": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": 20, "thick": 60, "finish": "panel", "outline": [[-18, -310], [130, -310], [130, -240], [-18, -240]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["guard", "brake_parking", 12, -276, 19, 44, 13, {"finish": "orange", "stripes": false}],
+			["text", "PARK", 12, -303, {"height": 2.4}],
+			["toggle", "suit", 45, -274, {"points": [-1, 1], "rest": 1, "throw": 18, "tall": 24, "radius": 3.8, "shape": "tip", "cap": "red"}],
+			["text", "GEN SF", 45, -249, {"height": 2.6}],
+			["text", "HOT", 32, -260, {"height": 2.4}],
+			["text", "SAFE", 32, -290, {"height": 2.4}],
+			["toggle", "voice", 76, -274, {"points": [-1, 0, 1], "rest": 0, "throw": 17, "tall": 17, "radius": 2.8}],
+			["text", "VOICE", 76, -249, {"height": 2.6}],
+			["text", "ON", 88, -262, {"height": 2.2}],
+			["text", "TEST", 88, -274, {"height": 2.2}],
+			["text", "OFF", 88, -286, {"height": 2.2}],
+			["knob", "temperature", 109, -272, {"radius": 9.5, "tall": 15, "finish": "knob_dark", "ring": 13}],
+			["text", "TEMP", 109, -250, {"height": 2.6}],
+			["text", "C", 97, -292, {"height": 2.6}],
+			["text", "H", 121, -292, {"height": 2.6}],
+			["screws", [[-13, -245], [125, -245], [-13, -305], [125, -305]], {"radius": 3.2}]
+		]
+	},
+	"starboard_dark": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": 18, "thick": 60, "finish": "panel", "outline": [[-18, -420], [130, -420], [130, -314], [-18, -314]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["turn", 24, -334, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 29, -365, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 58, -358, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 88, -358, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 118, -358, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 58, -392, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["turn", 88, -392, [[2.8, -0.3], [2.8, 0.5]], {"finish": "dot_blue"}],
+			["screws", [[-12, -320], [124, -320], [-12, -414], [124, -414]], {"radius": 3.2}]
+		]
+	},
+	"starboard_aft": {
+		"middle": [3871.8, 393.9, 491.9], "normal": [0.213, -0.057, 0.975], "lift": 16, "thick": 60, "finish": "panel", "outline": [[-18, -520], [130, -520], [130, -424], [-18, -424]], "radius": 2, "bevel": 1.0,
+		"parts": [
+			["key", "light_red", 40, -446, {"size": 17, "proud": 4, "finish": "red"}],
+			["key", "light_green", 68, -446, {"size": 17, "proud": 4, "finish": "green"}],
+			["text", "LT TEST", 40, -461, {"height": 2.2}],
+			["text", "NVG", 68, -461, {"height": 2.2}],
+			["guard", "computer_two", 104, -456, 18, 32, 12, {"finish": "orange", "stripes": false}],
+			["text", "SOLO", 104, -478, {"height": 2.4}],
+			["screws", [[-12, -430], [124, -430], [-12, -514], [124, -514]], {"radius": 3.2}]
+		]
+	},
+	"rudder": {
+		"middle": [3929, 486, 502], "normal": [0.1, -0.35, 0.93], "lift": 0, "thick": 30, "finish": "frame", "outline": [[-26, -26], [22, -26], [22, 26], [-26, 26]], "radius": 3, "bevel": 1.0,
+		"parts": [
+			["text", "RUDDER", 0, 17, {"height": 2.8}],
+			["toggle", "rudder_adjust", 0, 0, {"points": [-1, 0, 1], "rest": 1, "springs": {"0": 1, "2": 1}, "throw": 17, "tall": 17, "radius": 2.8}],
+			["text", "AFT", 0, -16, {"height": 2.2}]
+		]
+	},
+	"starboard_seat": {
+		"middle": [3987, 481, 494], "normal": [0.1, -0.35, 0.93], "lift": 0, "thick": 30, "finish": "frame", "outline": [[-26, -26], [22, -26], [22, 26], [-26, 26]], "radius": 3, "bevel": 1.0,
+		"parts": [
+			["text", "SEAT UP", 0, 17, {"height": 2.8}],
+			["toggle", "seat_height", 0, 0, {"points": [-1, 0, 1], "rest": 1, "springs": {"0": 1, "2": 1}, "throw": 17, "tall": 17, "radius": 2.8}],
+			["text", "DOWN", 0, -16, {"height": 2.2}]
+		]
+	}
+}

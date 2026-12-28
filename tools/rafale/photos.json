@@ -1,0 +1,1730 @@
+{
+	"about": "The solved cameras of the Rafale's photos (references.json) and the points they were solved from, together, with no model: the overall length alone cited. camera: verify/camera.py's eight numbers, in metres in the solve's frame (x forward, y up, z starboard, the radome's tip at the origin); miss: how far the photo's marks lie from the points, rms, millimetres at their range; marks: pixels, by the names in marking.md; points: millimetres aft of the tip, out to starboard, up, with their spread. ex-FR113IY was solved later, against the points alone; probe_bend_right was solved again on the settled cameras, from seven of the eight photos that mark it",
+	"photos": {
+		"ex-IN8468424": {
+			"file": "photos/ex-IN8468424.jpg",
+			"camera": [116003.004832638, 0.317081154, -0.0398843, 3.302286301, -7.278696958, -0.769110578, 251.944036839, 0.0],
+			"miss": 10.6,
+			"marks": {
+				"nose": [760.5, 2396],
+				"radome_top": [1456, 2306],
+				"radome_bottom": [1428, 2628],
+				"windscreen_foot": [1887, 2246],
+				"arch_top": [2438, 2075],
+				"frame_top": [3040, 2177],
+				"canopy_aft": [3521, 2351],
+				"spine_blade_tip": [4234, 2418],
+				"spine_blade_foot": [4060, 2517],
+				"belly_blade": [2177, 2916],
+				"belly_small": [1861, 2779],
+				"fin_foot": [6095, 2652],
+				"fin_tip": [7622, 1990],
+				"rudder_foot_trailing": [7139, 3163],
+				"rudder_foot_hinge": [6682, 3078],
+				"rudder_top_trailing": [7724, 2319],
+				"tail_end": [7299, 3362],
+				"probe_tip_right": [1482, 2030],
+				"probe_bend_right": [1742, 2047],
+				"strip_fore_left": [2011, 2508],
+				"strip_aft_left": [2151, 2506],
+				"triangle_left": [2517, 2551],
+				"arch_foot_left": [2437, 2314],
+				"plate_left": [2898, 2573],
+				"canard_tip_trailing_left": [3626, 2869],
+				"intake_top_left": [3002, 2745],
+				"intake_bottom_left": [2965, 3033],
+				"box_fore_left": [3004, 3005],
+				"box_aft_left": [3376, 3089],
+				"roundel_side_left": [3742.5, 2782],
+				"cap_left": [5862, 2957],
+				"block_fore_top_left": [6958, 2079],
+				"block_fore_bottom_left": [6959, 2174],
+				"block_aft_top_left": [7887, 2198],
+				"block_aft_bottom_left": [7888, 2323],
+				"nozzle_base_top_left": [6870, 3263],
+				"nozzle_base_bottom_left": [6791, 3683],
+				"nozzle_end_top_left": [7106, 3340],
+				"nozzle_end_bottom_left": [7046, 3704],
+				"nozzle_end_top_right": [7180, 3336],
+				"nozzle_end_bottom_right": [7123, 3698],
+				"slat_inner_left": [4029, 3031],
+				"slat_split_left": [4556, 3191],
+				"wing_tip_leading_left": [5028, 3338],
+				"elevon_root_hinge_left": [5946, 3320],
+				"elevon_root_trailing_left": [6399, 3488],
+				"rail_fore_left": [4697, 3336],
+				"rail_aft_left": [6074, 3506],
+				"roundel_wing_left": [5468, 3366],
+				"axle_nose": [2669, 3576],
+				"axle_main_left": [4718, 3891],
+				"axle_main_right": [4960, 3891],
+				"contact_main_left": [4728, 4063],
+				"contact_main_right": [4972, 4061],
+				"new_spine_blade_tip_aft": [4283, 2432],
+				"new_window_left": [2255, 2491],
+				"new_slot_left": [5135, 3099],
+				"new_rear_strip_fore_left": [6438, 3313],
+				"new_rear_strip_aft_left": [6588, 3338],
+				"new_fin_strip_lower_left": [6638, 2450],
+				"new_fin_strip_upper_left": [6771, 2384],
+				"canard_root_leading_left": [3033, 2447],
+				"new_root_fairing_fore_left": [3806, 2957],
+				"new_seam_foot_left": [2446, 2374],
+				"new_block_panel_top_left": [7851.5, 2241],
+				"new_block_panel_bottom_left": [7841.5, 2317]
+			}
+		},
+		"ex-FR118IS": {
+			"file": "photos/ex-FR118IS.jpg",
+			"camera": [10297.820847838, -1.326291186, 0.029516443, 2.842896788, -5.388404428, 0.025966197, 29.716678742, 0.0],
+			"miss": 2.8,
+			"marks": {
+				"nose": [52, 1291],
+				"windscreen_foot": [652, 1043],
+				"arch_top": [912, 868],
+				"frame_top": [1226, 877],
+				"canopy_aft": [1461, 944],
+				"spine_blade_tip": [1756, 922],
+				"spine_blade_foot": [1696, 997],
+				"belly_blade": [1053, 1479],
+				"belly_small": [692, 1413],
+				"fin_foot": [2470, 900],
+				"fin_tip": [2922, 420.5],
+				"rudder_foot_trailing": [2850, 1081],
+				"rudder_foot_hinge": [2713, 1077],
+				"rudder_top_trailing": [2976, 584],
+				"tail_end": [2927, 1132],
+				"probe_tip_right": [267.5, 950],
+				"probe_bend_right": [403, 934],
+				"strip_fore_left": [890.5, 1199],
+				"strip_aft_left": [977, 1182],
+				"triangle_left": [1385, 1128],
+				"arch_foot_left": [1060, 1024],
+				"plate_left": [1467, 1131],
+				"canard_root_leading_left": [1557, 1020],
+				"canard_tip_leading_left": [2022, 1165],
+				"canard_tip_trailing_left": [2136, 1235],
+				"intake_top_left": [1525, 1236],
+				"intake_bottom_left": [1418, 1436],
+				"box_fore_left": [1531, 1403],
+				"box_aft_left": [1716, 1411],
+				"cap_left": [2471, 1086],
+				"block_fore_top_left": [2742, 502],
+				"block_fore_bottom_left": [2743, 562],
+				"block_aft_top_left": [3026, 513],
+				"block_aft_bottom_left": [3029, 580],
+				"slat_inner_left": [2264, 1279],
+				"slat_split_left": [2828, 1298],
+				"elevon_split_trailing_left": [3226, 1400],
+				"elevon_tip_trailing_left": [3707, 1380],
+				"rail_fore_left": [3357, 1342],
+				"rail_aft_left": [3821, 1297],
+				"axle_nose": [1227, 1753],
+				"axle_main_left": [2449, 1691],
+				"axle_main_right": [1852, 1688],
+				"contact_main_left": [2435, 1790],
+				"contact_main_right": [1835, 1780],
+				"new_spine_blade_tip_aft": [1777, 926],
+				"new_window_left": [1043, 1158],
+				"new_root_fairing_fore_left": [2042, 1266],
+				"new_rear_strip_fore_left": [2872.5, 1211],
+				"new_rear_strip_aft_left": [2919, 1214],
+				"new_fin_strip_lower_left": [2652, 735],
+				"new_fin_strip_upper_left": [2685, 684]
+			}
+		},
+		"ex-FR30GE": {
+			"file": "photos/ex-FR30GE.jpg",
+			"camera": [15512.114340528, 1.418117717, 0.018594699, -2.806355528, -4.464216143, -0.256501762, 51.330186144, 0.0],
+			"miss": 4.2,
+			"marks": {
+				"nose": [574.5, 1203],
+				"windscreen_foot": [1016, 980],
+				"arch_top": [1220, 817],
+				"frame_top": [1484, 817.5],
+				"canopy_aft": [1677, 874],
+				"spine_blade_tip": [1922, 846.5],
+				"spine_blade_foot": [1870, 916.5],
+				"belly_blade": [1340, 1367.5],
+				"belly_small": [1057, 1308.5],
+				"fin_foot": [2535, 816],
+				"fin_tip": [2959, 329],
+				"rudder_foot_trailing": [2886, 978],
+				"rudder_foot_hinge": [2762, 977],
+				"rudder_top_trailing": [3009.5, 486.5],
+				"tail_end": [2959, 1026],
+				"probe_tip_right": [703, 896],
+				"probe_bend_right": [813, 880],
+				"strip_fore_left": [1239, 1120],
+				"strip_aft_left": [1308, 1102.5],
+				"triangle_left": [1507, 1085],
+				"arch_foot_left": [1369, 959.5],
+				"plate_left": [1720, 1057],
+				"canard_root_leading_left": [1795, 1042],
+				"canard_tip_trailing_left": [2323, 1033.5],
+				"intake_top_left": [1766, 1151],
+				"intake_bottom_left": [1662, 1333],
+				"box_fore_left": [1764.5, 1303],
+				"box_aft_left": [1924, 1307],
+				"roundel_side_left": [2080, 1091],
+				"cap_left": [2549, 990],
+				"block_fore_top_left": [2800, 416],
+				"block_fore_bottom_left": [2801, 470],
+				"block_aft_top_left": [3057, 416],
+				"block_aft_bottom_left": [3060, 480],
+				"slat_inner_left": [2411, 1196],
+				"slat_split_left": [2920, 1214],
+				"rail_fore_left": [3404, 1261],
+				"rail_aft_left": [3817, 1218],
+				"roundel_wing_left": [3472, 1204],
+				"axle_nose": [1487, 1621],
+				"axle_main_left": [2549.5, 1569.5],
+				"contact_nose": [1468, 1668],
+				"contact_main_left": [2522, 1661],
+				"contact_main_right": [1933, 1650],
+				"new_spine_blade_tip_aft": [1941, 848.5],
+				"new_window_left": [1365.5, 1083],
+				"new_seam_foot_left": [1390, 991],
+				"new_root_fairing_fore_left": [2207, 1180],
+				"new_rear_strip_fore_left": [2922, 1114],
+				"new_rear_strip_aft_left": [2963.5, 1116.5],
+				"new_fin_strip_lower_left": [2707.5, 645],
+				"new_fin_strip_upper_left": [2740, 599]
+			}
+		},
+		"ex-FR4GX": {
+			"file": "photos/ex-FR4GX.jpg",
+			"camera": [10644.725804789, 0.462232914, -0.165181746, 3.135312344, -5.984851249, 2.058885666, 76.393782441, 0.0],
+			"miss": 3.4,
+			"marks": {
+				"nose": [1085.5, 1567],
+				"radome_top": [1275, 1513.5],
+				"radome_bottom": [1271, 1608],
+				"windscreen_foot": [1398, 1478],
+				"arch_top": [1551, 1404],
+				"frame_top": [1730, 1411],
+				"canopy_aft": [1880, 1445],
+				"belly_blade": [1624, 1680.5],
+				"belly_small": [1415, 1637.5],
+				"fin_foot": [2672, 1434.5],
+				"fin_tip": [3111, 1169.5],
+				"rudder_foot_trailing": [3015, 1553.5],
+				"rudder_foot_hinge": [2866, 1547],
+				"rudder_top_trailing": [3157.5, 1266.5],
+				"tail_end": [3073, 1610.5],
+				"probe_tip_right": [1284, 1421],
+				"probe_bend_right": [1358, 1417.5],
+				"strip_fore_left": [1437.5, 1558.5],
+				"strip_aft_left": [1475.5, 1553],
+				"triangle_left": [1582, 1555.5],
+				"arch_foot_left": [1556.5, 1482],
+				"canard_root_leading_left": [1718, 1559],
+				"canard_root_trailing_left": [1924, 1545],
+				"canard_tip_trailing_left": [1916, 1559],
+				"intake_top_left": [1732, 1597],
+				"intake_bottom_left": [1733, 1682],
+				"box_fore_left": [1744, 1680],
+				"box_aft_left": [1856, 1690],
+				"roundel_side_left": [1950, 1584.5],
+				"cap_left": [2608, 1543],
+				"block_fore_top_left": [2929.5, 1219],
+				"block_fore_bottom_left": [2930, 1253],
+				"block_aft_top_left": [3202, 1222],
+				"block_aft_bottom_left": [3207, 1263.5],
+				"nozzle_base_top_left": [2935, 1602],
+				"nozzle_base_bottom_left": [2929, 1737],
+				"nozzle_end_top_left": [3011, 1622],
+				"nozzle_end_bottom_left": [3005.5, 1729],
+				"nozzle_end_bottom_right": [3032, 1708],
+				"slat_inner_left": [2035, 1661.5],
+				"wing_tip_leading_left": [2366.5, 1769.5],
+				"elevon_root_hinge_left": [2645, 1669],
+				"elevon_split_hinge_left": [2601, 1711.5],
+				"elevon_root_trailing_left": [2794, 1698],
+				"elevon_split_trailing_left": [2727, 1728.5],
+				"elevon_tip_trailing_left": [2644, 1770],
+				"rail_fore_left": [2223, 1781.5],
+				"rail_aft_left": [2671, 1782],
+				"roundel_wing_left": [2475, 1750],
+				"new_window_left": [1505.5, 1545],
+				"new_seam_foot_left": [1560, 1499.5],
+				"new_root_fairing_fore_left": [1971.5, 1641.5],
+				"new_rear_strip_fore_left": [2800, 1643.5],
+				"new_rear_strip_aft_left": [2849, 1646],
+				"new_fin_strip_lower_left": [2826, 1352.5],
+				"new_fin_strip_upper_left": [2863, 1326.5]
+			}
+		},
+		"ex-IN025": {
+			"file": "photos/ex-IN025.jpg",
+			"camera": [22157.514713098, -3.137183609, 0.255661548, 0.097906465, 7.866587492, -1.379149034, 193.882206733, 0.0],
+			"miss": 2.0,
+			"marks": {
+				"nose": [2098.5, 643],
+				"radome_top": [1920.5, 619],
+				"radome_bottom": [1928.5, 697.5],
+				"arch_top": [1676.5, 558.5],
+				"frame_top": [1527, 580.5],
+				"canopy_aft": [1404, 622],
+				"spine_blade_tip": [1225.5, 636.5],
+				"spine_blade_foot": [1268, 661],
+				"belly_blade": [1741, 766],
+				"belly_small": [1822, 733],
+				"fin_foot": [738, 677],
+				"fin_tip": [393, 519],
+				"rudder_foot_trailing": [500, 807],
+				"rudder_foot_hinge": [608, 788],
+				"rudder_top_trailing": [361.5, 598.5],
+				"tail_end": [462.5, 854.5],
+				"probe_tip_right": [1932.5, 549.5],
+				"probe_bend_right": [1866, 554],
+				"probe_foot_right": [1815.5, 628],
+				"strip_fore_right": [1770, 664],
+				"strip_aft_right": [1733.5, 664],
+				"triangle_right": [1635.5, 672.5],
+				"arch_foot_right": [1664.5, 612],
+				"plate_right": [1531.5, 675.5],
+				"canard_root_leading_right": [1492.5, 644.5],
+				"intake_top_right": [1505, 718.5],
+				"intake_bottom_right": [1524, 795],
+				"box_fore_right": [1504, 784.5],
+				"box_aft_right": [1412.5, 801],
+				"gun_fore_right": [1447, 750],
+				"gun_aft_right": [1321.5, 787.5],
+				"roundel_side_right": [1312.5, 725],
+				"block_fore_top_right": [548.5, 544],
+				"block_fore_bottom_right": [548.5, 566.5],
+				"block_aft_top_right": [325, 568.5],
+				"block_aft_bottom_right": [324, 599],
+				"nozzle_base_top_right": [549.5, 831.5],
+				"nozzle_base_bottom_right": [563.5, 934.5],
+				"nozzle_end_bottom_right": [509.5, 937.5],
+				"slat_inner_right": [1214, 783],
+				"wing_tip_leading_right": [897, 850.5],
+				"rail_fore_right": [958.5, 855],
+				"rail_aft_right": [612, 888],
+				"axle_nose": [1609.5, 928.5],
+				"axle_main_right": [1055, 997.5],
+				"new_spine_blade_tip_aft": [1214, 639],
+				"new_window_right": [1707, 660],
+				"new_seam_foot_right": [1662, 631],
+				"new_slot_right": [958.5, 797.5],
+				"new_root_fairing_fore_right": [1282, 767.5],
+				"new_canard_aft_right": [1313, 745.5],
+				"new_rear_strip_fore_right": [643.5, 845.5],
+				"new_rear_strip_aft_right": [607.5, 851.5],
+				"new_fin_strip_lower_right": [626.5, 634],
+				"new_fin_strip_upper_right": [593.5, 618.5],
+				"new_belly_wedge_aft": [570.5, 942.5]
+			}
+		},
+		"ex-FR118GD": {
+			"file": "photos/ex-FR118GD.jpg",
+			"camera": [29997.698744763, 3.039317651, -0.277945471, -0.388158998, 7.425674804, -1.062171626, 247.340488168, 0.0],
+			"miss": 2.8,
+			"marks": {
+				"nose": [1859.5, 512.5],
+				"radome_top": [1670, 489],
+				"arch_top": [1425, 431],
+				"frame_top": [1271, 461],
+				"canopy_aft": [1149, 507.5],
+				"belly_blade": [1402, 674],
+				"belly_small": [1577.5, 613.5],
+				"fin_foot": [501, 596],
+				"fin_tip": [121, 426.5],
+				"rudder_foot_trailing": [233.5, 724.5],
+				"rudder_foot_hinge": [341.5, 703],
+				"rudder_top_trailing": [88, 510.5],
+				"tail_end": [194.5, 775.5],
+				"probe_tip_right": [1674, 415],
+				"probe_bend_right": [1603, 423.5],
+				"probe_foot_right": [1560, 503],
+				"strip_fore_right": [1511, 540.5],
+				"strip_aft_right": [1470.5, 541],
+				"triangle_right": [1365, 551],
+				"arch_foot_right": [1404, 489],
+				"plate_right": [1252, 557.5],
+				"canard_root_leading_right": [1208.5, 523.5],
+				"canard_root_trailing_right": [1048, 623],
+				"canard_tip_trailing_right": [1000.5, 631],
+				"intake_top_right": [1227, 601],
+				"intake_bottom_right": [1250.5, 677],
+				"box_fore_right": [1228.5, 671],
+				"box_aft_right": [1135, 690.5],
+				"gun_aft_right": [1033, 677],
+				"roundel_side_right": [1026, 614],
+				"block_fore_top_right": [261, 447],
+				"block_fore_bottom_right": [264.5, 473.5],
+				"block_aft_top_right": [50, 480.5],
+				"block_aft_bottom_right": [51, 512],
+				"nozzle_base_top_right": [269, 749],
+				"nozzle_base_bottom_right": [288, 857],
+				"nozzle_end_top_right": [215, 774],
+				"nozzle_end_bottom_right": [230, 854],
+				"slat_inner_right": [907, 672.5],
+				"elevon_tip_trailing_right": [274.5, 788],
+				"rail_fore_right": [571.5, 737],
+				"axle_nose": [1357.5, 823.5],
+				"axle_main_right": [763.5, 917.5],
+				"axle_main_left": [851, 928],
+				"new_window_right": [1440, 537.5],
+				"new_seam_foot_right": [1400, 506.5],
+				"new_slot_right": [665, 698],
+				"new_root_fairing_fore_right": [988.5, 657],
+				"new_rear_strip_fore_right": [356.5, 756.5],
+				"new_fin_strip_lower_right": [357.5, 541],
+				"new_fin_strip_upper_right": [323.5, 525]
+			}
+		},
+		"ex-FR118GLc": {
+			"file": "photos/ex-FR118GLc.jpg",
+			"camera": [10238.677943251, -1.35756581, 0.044026659, 2.826232415, -5.403791533, 0.153497258, 30.35674094, 0.0],
+			"miss": 6.8,
+			"marks": {
+				"nose": [99, 1332],
+				"windscreen_foot": [675, 1090],
+				"arch_top": [922, 921],
+				"frame_top": [1213, 930],
+				"canopy_aft": [1434, 994],
+				"belly_blade": [1048, 1517],
+				"belly_small": [706, 1452],
+				"fin_foot": [2402, 947],
+				"fin_tip": [2826, 484],
+				"rudder_foot_trailing": [2762, 1131],
+				"rudder_foot_hinge": [2632, 1127],
+				"rudder_top_trailing": [2882, 645],
+				"tail_end": [2836.5, 1180],
+				"probe_tip_right": [295, 1002],
+				"probe_bend_right": [426, 987.5],
+				"strip_fore_left": [900, 1242],
+				"strip_aft_left": [980, 1227],
+				"triangle_left": [1209, 1212],
+				"arch_foot_left": [1083, 1106],
+				"plate_left": [1452, 1177],
+				"canard_root_leading_left": [1540, 1069],
+				"canard_root_trailing_left": [1850, 1260],
+				"canard_tip_leading_left": [1968, 1201],
+				"canard_tip_trailing_left": [2100, 1278],
+				"intake_top_left": [1508, 1278],
+				"intake_bottom_left": [1397, 1474.5],
+				"box_fore_left": [1513, 1441],
+				"box_aft_left": [1691, 1448],
+				"cap_left": [2402, 1135],
+				"block_fore_top_left": [2654.5, 565.5],
+				"block_fore_bottom_left": [2655, 620],
+				"block_aft_top_left": [2928, 573],
+				"block_aft_bottom_left": [2930, 639],
+				"slat_inner_left": [2232, 1319],
+				"slat_split_left": [2766, 1337],
+				"wing_tip_leading_left": [3312, 1357],
+				"elevon_split_trailing_left": [3141, 1437],
+				"elevon_tip_trailing_left": [3612, 1418],
+				"axle_nose": [1223, 1788],
+				"axle_main_left": [2395, 1723],
+				"axle_main_right": [1798, 1722],
+				"contact_main_left": [2377, 1818.5],
+				"contact_main_right": [1783, 1813],
+				"new_window_left": [1043, 1203],
+				"new_seam_foot_left": [1082, 1106.5],
+				"new_root_fairing_fore_left": [2005, 1310],
+				"new_rear_strip_fore_left": [2790.5, 1258],
+				"new_rear_strip_aft_left": [2834, 1261],
+				"new_fin_strip_lower_left": [2567, 791.5],
+				"new_fin_strip_upper_left": [2603, 744.5],
+				"spine_blade_tip": [1681, 1037],
+				"probe_foot_right": [560, 1129],
+				"new_fin_top": [2824, 485]
+			}
+		},
+		"ex-IN028b": {
+			"file": "photos/ex-IN028b.jpg",
+			"camera": [66426.477953371, -1.103462029, 0.111622403, -2.729891986, -6.198297923, -2.549983795, 374.439703168, 0.0],
+			"miss": 2.9,
+			"marks": {
+				"nose": [60, 363.7],
+				"windscreen_foot": [365.5, 316.3],
+				"arch_top": [511, 258.7],
+				"frame_top": [701.3, 302.5],
+				"canopy_aft": [831, 374],
+				"spine_blade_tip": [1048, 414.6],
+				"spine_blade_foot": [981, 446.7],
+				"belly_blade": [447.8, 577.8],
+				"belly_small": [360.8, 521.4],
+				"fin_foot": [1556, 524.9],
+				"fin_tip": [1993.5, 280.3],
+				"rudder_foot_trailing": [1854, 732],
+				"rudder_foot_hinge": [1716, 695.2],
+				"rudder_top_trailing": [2028, 408.6],
+				"probe_tip_right": [313.3, 230.3],
+				"probe_bend_right": [386.5, 238.5],
+				"strip_fore_left": [353.6, 418.8],
+				"strip_aft_left": [386, 418.8],
+				"triangle_left": [470, 440],
+				"arch_foot_left": [480.2, 371.5],
+				"plate_left": [551.5, 456],
+				"canard_root_leading_left": [573.4, 406.2],
+				"canard_root_trailing_left": [722.8, 556.7],
+				"canard_tip_leading_left": [570.8, 511],
+				"canard_tip_trailing_left": [629.3, 574.8],
+				"box_fore_left": [577.5, 623],
+				"box_aft_left": [673.5, 655.5],
+				"roundel_side_left": [769.7, 541.9],
+				"cap_left": [1469.3, 636.8],
+				"block_fore_top_left": [1809.2, 306],
+				"block_fore_bottom_left": [1809, 345.5],
+				"block_aft_top_left": [2075.8, 365.8],
+				"block_aft_bottom_left": [2047.9, 410.4],
+				"nozzle_base_top_left": [1725, 764.8],
+				"nozzle_end_top_right": [1910.5, 803.3],
+				"nozzle_centre_left": [1781.8, 867.3],
+				"nozzle_centre_right": [1899.4, 871],
+				"wing_root_leading_left": [748.3, 611.5],
+				"slat_inner_left": [755.4, 638.5],
+				"slat_split_left": [777.5, 705.5],
+				"wing_tip_leading_left": [797, 780.5],
+				"elevon_root_hinge_left": [1384, 778.5],
+				"elevon_root_trailing_left": [1507.7, 861],
+				"elevon_split_hinge_left": [1200.3, 794.5],
+				"elevon_split_trailing_left": [1301, 855.6],
+				"elevon_tip_trailing_left": [1025, 846.2],
+				"elevon_split_trailing_right": [1983, 863.7],
+				"elevon_tip_trailing_right": [2221.3, 855.4],
+				"rail_fore_left": [641.3, 762.9],
+				"rail_aft_left": [1029, 840.5],
+				"rail_fore_right": [1921.3, 764],
+				"rail_aft_right": [2293, 846.3],
+				"roundel_wing_left": [925.8, 784],
+				"axle_nose": [584.7, 841.9],
+				"axle_main_left": [996.8, 1010.3],
+				"axle_main_right": [1353, 1009.5],
+				"new_spine_blade_tip_aft": [1047.7, 414.3],
+				"new_window_left": [409.3, 415],
+				"new_slot_left": [1149, 683],
+				"new_seam_foot_left": [480.3, 371],
+				"new_rear_strip_fore_left": [1549, 780.3],
+				"new_rear_strip_aft_left": [1594, 793],
+				"new_fin_strip_lower_left": [1714, 448],
+				"new_fin_strip_upper_left": [1753, 423],
+				"new_block_panel_top_left": [2050.5, 380],
+				"new_block_panel_bottom_left": [2047, 410.5],
+				"new_spine_blade_top_fore": [1033.7, 409.1],
+				"new_hub_nose_left": [558.5, 842.1],
+				"new_wheel_main_left": [1015.2, 1009.3],
+				"new_wheel_main_right": [1369.7, 1010.1],
+				"new_strip_rear_fore_left": [1548.3, 782.5],
+				"new_strip_rear_aft_left": [1592.5, 794.1],
+				"new_strip_fin_low_left": [1715.1, 447.5],
+				"new_strip_fin_high_left": [1752, 423.4],
+				"block_aft_bottom_right": [2068.7, 413.9],
+				"new_block_end_top_right": [2076.2, 365.6]
+			}
+		},
+		"ex-INamb1": {
+			"file": "photos/ex-INamb1.jpg",
+			"camera": [24112.922249077, -2.212386965, 0.010151406, 2.214742918, -0.022952128, 0.783630191, 54.819752604, 0.0],
+			"miss": 2.4,
+			"marks": {
+				"nose": [1908, 1622],
+				"probe_tip_right": [1675, 1170],
+				"probe_foot_right": [1736, 1395],
+				"windscreen_foot": [1908, 1286],
+				"arch_top": [1907, 1049],
+				"new_window_right": [1637, 1437],
+				"new_window_left": [2179, 1428],
+				"triangle_right": [1515, 1397],
+				"triangle_left": [2303, 1383],
+				"plate_right": [1431, 1392],
+				"plate_left": [2390, 1378],
+				"box_fore_right": [1529, 1741],
+				"box_fore_left": [2300, 1732],
+				"canard_tip_leading_right": [1054, 1368],
+				"canard_tip_trailing_right": [1020, 1366],
+				"canard_tip_leading_left": [2762, 1348],
+				"canard_tip_trailing_left": [2802, 1344],
+				"roundel_side_right": [1437, 1430],
+				"roundel_side_left": [2385, 1417],
+				"slat_inner_right": [1101, 1577],
+				"slat_inner_left": [2727, 1554],
+				"slat_split_right": [654, 1606],
+				"slat_split_left": [3177, 1575],
+				"wing_tip_leading_right": [133, 1642],
+				"wing_tip_leading_left": [3697, 1597],
+				"axle_nose": [1920, 2208],
+				"contact_nose": [1921, 2277],
+				"contact_main_right": [1407, 2238],
+				"contact_main_left": [2439, 2231],
+				"new_fin_top": [1902, 322],
+				"new_fin_vane_right": [1841, 622],
+				"new_fin_vane_left": [1973, 620]
+			}
+		},
+		"ex-FR24b": {
+			"file": "photos/ex-FR24b.jpg",
+			"camera": [11662.412345995, -2.217700901, -0.00778139, 2.245960883, -0.087231463, 0.081251256, 27.070082985, 0.0],
+			"miss": 2.2,
+			"marks": {
+				"nose": [1643.5, 1155.5],
+				"probe_tip_right": [1437, 730],
+				"probe_foot_right": [1497, 961],
+				"windscreen_foot": [1663, 859.5],
+				"arch_top": [1670, 654],
+				"belly_small": [1657, 1311],
+				"triangle_right": [1316, 977.5],
+				"triangle_left": [2028.5, 979],
+				"new_window_right": [1418, 1005.5],
+				"new_window_left": [1915.5, 1011.5],
+				"strip_aft_right": [1439.5, 1033],
+				"strip_fore_right": [1458, 1051],
+				"strip_aft_left": [1891, 1037.5],
+				"strip_fore_left": [1869.5, 1059],
+				"plate_right": [1243, 974],
+				"plate_left": [2108, 985.5],
+				"box_fore_right": [1326, 1295.5],
+				"box_fore_left": [2018.5, 1304],
+				"roundel_side_right": [1266, 1026],
+				"roundel_side_left": [2102, 1039.5],
+				"canard_tip_trailing_right": [895.5, 953.5],
+				"canard_tip_leading_left": [2442, 974],
+				"canard_tip_trailing_left": [2470.5, 974.5],
+				"slat_inner_right": [979, 1151.5],
+				"slat_inner_left": [2391.5, 1170],
+				"slat_split_right": [613, 1177],
+				"slat_split_left": [2769.5, 1208],
+				"wing_tip_leading_right": [202.5, 1201],
+				"wing_tip_leading_left": [3196, 1243],
+				"block_fore_top_right": [1696.5, 278],
+				"block_fore_top_left": [1740.5, 278],
+				"block_fore_bottom_right": [1696.5, 343],
+				"block_fore_bottom_left": [1740.5, 343.5],
+				"block_aft_bottom_right": [1701, 376],
+				"block_aft_bottom_left": [1742, 376],
+				"axle_nose": [1664, 1706],
+				"contact_nose": [1664, 1763],
+				"contact_main_right": [1245, 1717],
+				"contact_main_left": [2124, 1728],
+				"new_fin_top": [1723, 196],
+				"new_fin_vane_right": [1664, 426.5],
+				"new_fin_vane_left": [1770, 427.5]
+			}
+		},
+		"ex-IN8468333": {
+			"file": "photos/ex-IN8468333.jpg",
+			"camera": [103248.020801059, 2.076117629, -0.011262381, -2.359235759, -0.816959949, -0.181647172, 65.026328981, 0.0],
+			"miss": 7.2,
+			"marks": {
+				"nose": [2831, 2462],
+				"probe_tip_right": [2280, 862],
+				"belly_small": [3371, 3073],
+				"belly_blade": [3532, 3327],
+				"strip_fore_left": [4232, 2075],
+				"strip_aft_left": [4383, 1993],
+				"triangle_left": [4829.5, 1934],
+				"new_window_left": [4524, 1883.5],
+				"plate_left": [5609, 1751],
+				"plate_right": [2129, 1774],
+				"box_fore_left": [5316, 3039],
+				"box_fore_right": [2517, 3074],
+				"roundel_side_left": [5930, 1950],
+				"canard_tip_leading_left": [7232, 1666],
+				"canard_tip_trailing_left": [7455, 1668],
+				"canard_tip_leading_right": [979, 1711],
+				"canard_tip_trailing_right": [892, 1717],
+				"slat_inner_left": [7342, 2496],
+				"spine_blade_tip": [4311, 696],
+				"axle_nose": [3792, 4691],
+				"contact_nose": [3773, 4936],
+				"contact_main_right": [2745, 4972],
+				"contact_main_left": [6530, 4920]
+			}
+		},
+		"ex-FR24a": {
+			"file": "photos/ex-FR24a.jpg",
+			"camera": [12218.619278713, -1.856644669, 0.014665666, 2.52614982, -3.166111683, 0.430969213, 17.850896053, 0.0],
+			"miss": 2.0,
+			"marks": {
+				"nose": [237.5, 1899],
+				"probe_tip_right": [306, 1223],
+				"belly_small": [946, 2092],
+				"belly_blade": [1308, 2181.5],
+				"strip_fore_left": [1320, 1697],
+				"strip_aft_left": [1421.5, 1660],
+				"new_window_left": [1502.5, 1617.5],
+				"triangle_left": [1918.5, 1558.5],
+				"arch_foot_left": [1491, 1435.5],
+				"plate_left": [2016.5, 1562],
+				"canard_root_leading_left": [2127, 1544],
+				"canard_tip_leading_left": [2808.5, 1519],
+				"canard_tip_trailing_left": [2935.5, 1509],
+				"roundel_side_left": [2421.5, 1623],
+				"box_fore_left": [2040, 2034],
+				"box_aft_left": [2230, 2034],
+				"slat_inner_left": [2972, 1801],
+				"slat_split_left": [3719, 1829],
+				"wing_tip_leading_left": [4520.5, 1858.5],
+				"rail_aft_left": [4741, 1794],
+				"new_fin_top": [2855, 429.5],
+				"block_aft_top_left": [2939.5, 574.5],
+				"block_aft_bottom_left": [2947, 674],
+				"rudder_top_trailing": [2899, 683],
+				"rudder_foot_hinge": [2722.5, 1435],
+				"rudder_foot_trailing": [2812, 1444],
+				"axle_nose": [1431, 2649],
+				"contact_nose": [1431, 2739],
+				"axle_main_left": [2915, 2440],
+				"contact_main_left": [2848, 2600],
+				"contact_main_right": [1658, 2586]
+			}
+		},
+		"ex-FR130": {
+			"file": "photos/ex-FR130.jpg",
+			"camera": [14923.412514513, -2.574745134, 0.021225571, 1.845991367, 4.749884587, 1.793881581, 44.188756215, 0.0],
+			"miss": 2.8,
+			"marks": {
+				"nose": [3523, 1889],
+				"probe_tip_right": [3186, 1541],
+				"probe_foot_right": [3082, 1704],
+				"arch_foot_right": [2889, 1646.5],
+				"triangle_right": [2769, 1750.5],
+				"new_window_right": [2883.5, 1747.5],
+				"strip_fore_right": [2984, 1789],
+				"strip_aft_right": [2928, 1770],
+				"plate_right": [2590.5, 1716.5],
+				"canard_root_leading_right": [2526.5, 1701.5],
+				"canard_tip_trailing_right": [2042.5, 1689.5],
+				"roundel_side_right": [2338, 1748],
+				"box_fore_right": [2574, 1980],
+				"box_aft_right": [2459.5, 1985.5],
+				"gun_aft_right": [2302, 1924.5],
+				"belly_small": [3183, 1998],
+				"belly_blade": [2989.5, 2057.5],
+				"new_fin_top": [1935, 942],
+				"block_aft_top_right": [1868.5, 1032.5],
+				"block_aft_bottom_right": [1864.5, 1101.5],
+				"rudder_top_trailing": [1904, 1107.5],
+				"rudder_foot_trailing": [1979.5, 1620.5],
+				"rudder_foot_hinge": [2049.5, 1619],
+				"tail_end": [1919.8, 1671],
+				"slat_inner_right": [2004, 1854],
+				"slat_split_right": [1531, 1877],
+				"wing_tip_leading_right": [1016, 1900],
+				"rail_aft_right": [793.5, 1861.5],
+				"axle_main_right": [2005.5, 2264],
+				"contact_main_right": [2039, 2360.5],
+				"contact_main_left": [2763, 2350],
+				"axle_nose": [2926, 2340],
+				"contact_nose": [2924, 2391.5]
+			}
+		},
+		"ex-FR640": {
+			"file": "photos/ex-FR640.jpg",
+			"camera": [4311.252849364, -2.178276029, -0.139610615, 2.208741199, 0.033223819, 1.192289102, 13.975180122, 0.0],
+			"miss": 1.9,
+			"marks": {
+				"nose": [972.6, 1006],
+				"probe_foot_right": [876.5, 758.5],
+				"new_window_right": [823.2, 758.5],
+				"new_window_left": [1145.6, 769],
+				"windscreen_foot": [982, 698.5],
+				"arch_foot_left": [1107.3, 680.2],
+				"plate_right": [718, 685],
+				"plate_left": [1261.4, 705],
+				"box_fore_left": [1197, 893.5],
+				"canard_root_leading_right": [720, 696.5],
+				"canard_root_leading_left": [1260, 717],
+				"canard_root_trailing_left": [1226.5, 642],
+				"canard_tip_leading_right": [518, 622.5],
+				"canard_tip_trailing_right": [523.3, 594],
+				"canard_tip_leading_left": [1468, 653],
+				"canard_tip_trailing_left": [1467.5, 624.5],
+				"wing_root_leading_right": [662, 729.5],
+				"wing_root_leading_left": [1319, 752.5],
+				"slat_inner_right": [556.5, 751.5],
+				"slat_inner_left": [1426, 784.5],
+				"slat_split_right": [358, 719],
+				"roundel_wing_right": [247.5, 645.5],
+				"new_fin_vane_left": [1036, 219],
+				"new_slat_tip_right": [170, 688],
+				"new_canard_corner_left": [1272.4, 629.8]
+			}
+		},
+		"ex-FR627": {
+			"file": "photos/ex-FR627.jpg",
+			"camera": [9482.962303696, -2.171832966, -0.307224539, 1.982242532, -0.258141477, 2.064277009, 16.743292403, 0.0],
+			"miss": 2.9,
+			"marks": {
+				"nose": [1773.2, 2448],
+				"windscreen_foot": [1691, 1622.5],
+				"arch_top": [1664.5, 1194.5],
+				"frame_top": [1626, 939.5],
+				"canopy_aft": [1589, 856],
+				"spine_blade_foot": [1585.5, 845],
+				"probe_foot_right": [1494.5, 1730.5],
+				"triangle_right": [1189.5, 1425],
+				"triangle_left": [2063.1, 1423.5],
+				"plate_right": [1089, 1361],
+				"plate_left": [2143, 1362.5],
+				"box_fore_right": [1188.5, 1699.5],
+				"box_fore_left": [2016.5, 1703],
+				"new_window_left": [1971.5, 1639.2],
+				"canard_root_leading_left": [2171, 1346],
+				"canard_root_trailing_left": [2046, 1159.7],
+				"canard_tip_leading_left": [2504, 1182.5],
+				"canard_tip_trailing_left": [2495.3, 1096],
+				"slat_inner_left": [2383.5, 1269],
+				"slat_split_left": [2766.5, 1151],
+				"new_slat_tip_left": [3170.8, 1023.7],
+				"elevon_root_trailing_left": [1890, 819],
+				"elevon_root_trailing_right": [1059.5, 819.5],
+				"elevon_split_trailing_left": [2357.5, 837.5],
+				"elevon_split_hinge_left": [2395.5, 881.7],
+				"elevon_tip_trailing_left": [3047.2, 862],
+				"rail_fore_left": [3310.3, 1139],
+				"roundel_wing_left": [2982.6, 935.1],
+				"new_canard_corner_left": [2127.5, 1124.8]
+			}
+		},
+		"ex-FR4IU": {
+			"file": "photos/ex-FR4IU.jpg",
+			"camera": [60234.404430505, 3.817441366, -2.408502196, -0.452976814, 4.660481069, -2.919205955, 367.142706676, 0.0],
+			"miss": 3.2,
+			"marks": {
+				"nose": [2685.3, 803],
+				"arch_top": [2172.7, 1078.7],
+				"frame_top": [2024, 1175],
+				"spine_blade_tip": [1734.8, 1366],
+				"arch_foot_right": [2240.6, 1154.5],
+				"probe_tip_right": [2476.5, 994.3],
+				"new_window_right": [2257, 1205.4],
+				"canard_root_leading_left": [1991.2, 1000.5],
+				"canard_root_leading_right": [2157, 1349],
+				"canard_root_trailing_right": [2016.5, 1420.8],
+				"new_canard_corner_left": [1815.2, 1088],
+				"new_canard_corner_right": [1999.7, 1481],
+				"canard_tip_leading_left": [1792, 937],
+				"canard_tip_leading_right": [2100.3, 1577.5],
+				"canard_tip_trailing_left": [1732.5, 969.2],
+				"canard_tip_trailing_right": [2041.7, 1626],
+				"slat_inner_left": [1706.7, 1035.2],
+				"slat_inner_right": [1996.3, 1648.8],
+				"slat_split_left": [1479, 954.3],
+				"new_slat_tip_left": [1205.6, 855.2],
+				"new_slat_tip_right": [1869, 2255.2],
+				"elevon_root_trailing_left": [1231, 1512],
+				"elevon_root_trailing_right": [1400.2, 1870.8],
+				"elevon_split_trailing_left": [1152.3, 1290.2],
+				"elevon_split_trailing_right": [1519, 2069.5],
+				"elevon_tip_trailing_left": [1036, 971],
+				"elevon_tip_trailing_right": [1688.7, 2355.7],
+				"rail_fore_left": [1311.5, 752.6],
+				"rail_fore_right": [1999.8, 2205.8],
+				"rail_aft_left": [985, 965],
+				"rail_aft_right": [1669, 2408],
+				"roundel_wing_left": [1175, 957.6],
+				"roundel_wing_right": [1772.8, 2221.8],
+				"nozzle_base_outer_left": [1127.5, 1628.5],
+				"nozzle_base_outer_right": [1264, 1891],
+				"new_fin_vane_fore_right": [967.9, 1842.3],
+				"new_fin_vane_aft_right": [939.2, 1863],
+				"canard_root_trailing_left": [1865.4, 1098.3],
+				"roundel_side_right": [1992.8, 1465.3]
+			}
+		},
+		"ex-FR617": {
+			"file": "photos/ex-FR617.jpg",
+			"camera": [110019.637291531, -1.364211314, 1.011955368, -1.422676857, 15.080719693, -7.980689372, 3780.091189203, 0.0],
+			"miss": 1.0,
+			"marks": {
+				"nose": [1399.1, 967.8],
+				"windscreen_foot": [1399.6, 1027.9],
+				"arch_top": [1400, 1055.6],
+				"probe_tip_right": [1416.9, 995.5],
+				"canard_root_leading_left": [1364.5, 1105.8],
+				"canard_root_leading_right": [1434.7, 1105.9],
+				"canard_root_trailing_right": [1431.8, 1142.2],
+				"canard_tip_leading_left": [1336.6, 1134.8],
+				"canard_tip_leading_right": [1462.7, 1138],
+				"canard_tip_trailing_right": [1465.8, 1156.8],
+				"new_slat_tip_left": [1256, 1270.3],
+				"new_slat_tip_right": [1538, 1277],
+				"elevon_root_trailing_left": [1360.1, 1327.1],
+				"elevon_root_trailing_right": [1432.5, 1328.5],
+				"elevon_root_hinge_left": [1360.3, 1298.3],
+				"elevon_root_hinge_right": [1434.2, 1299.6],
+				"elevon_split_trailing_right": [1476.6, 1326],
+				"elevon_split_hinge_right": [1476.4, 1301.2],
+				"elevon_tip_trailing_left": [1256.6, 1315.7],
+				"elevon_tip_trailing_right": [1537.3, 1321.7],
+				"rail_fore_left": [1250.7, 1240.8],
+				"rail_aft_left": [1251.2, 1324.3],
+				"rail_aft_right": [1543.2, 1330.8],
+				"roundel_wing_left": [1269.3, 1283.7],
+				"roundel_wing_right": [1525.1, 1288.9],
+				"roundel_side_left": [1362.9, 1155.2],
+				"roundel_side_right": [1434, 1156.4],
+				"nozzle_base_outer_left": [1369.8, 1349.5],
+				"nozzle_base_outer_right": [1425.2, 1350.2],
+				"nozzle_end_outer_left": [1372.3, 1366.2],
+				"nozzle_end_outer_right": [1421.8, 1366.4],
+				"tail_end": [1398, 1373]
+			}
+		},
+		"ex-IN028a": {
+			"file": "photos/ex-IN028a.jpg",
+			"camera": [152934.694887971, -0.855983502, 0.069940274, -2.809213075, -5.70159416, -3.570291081, 721.979741038, 0.0],
+			"miss": 4.2,
+			"marks": {
+				"nose": [423, 383.7],
+				"probe_tip_right": [746, 226],
+				"arch_top": [1061, 259.6],
+				"frame_top": [1299, 311.5],
+				"canopy_aft": [1490, 399.5],
+				"spine_blade_tip": [1785.5, 447],
+				"new_spine_blade_top_fore": [1767.5, 440.5],
+				"spine_blade_foot": [1693.5, 484],
+				"belly_blade": [957, 639.5],
+				"belly_small": [838, 572],
+				"rudder_foot_trailing": [2888.5, 823.5],
+				"rudder_foot_hinge": [2707, 779.5],
+				"rudder_top_trailing": [3131, 440.3],
+				"strip_fore_left": [856.5, 449.5],
+				"strip_aft_left": [905.5, 449.5],
+				"triangle_left": [1030.5, 475.5],
+				"arch_foot_left": [1030.5, 393],
+				"plate_left": [1154.5, 489.5],
+				"canard_root_leading_left": [1199, 430.5],
+				"canard_tip_leading_left": [1244, 553],
+				"canard_tip_trailing_left": [1329.5, 630],
+				"canard_root_trailing_left": [1410.5, 611],
+				"intake_top_left": [1194, 570.5],
+				"box_fore_left": [1197, 688],
+				"roundel_side_left": [1468.5, 594.5],
+				"cap_left": [2374.5, 710.5],
+				"block_fore_top_left": [2834.5, 320.5],
+				"block_fore_bottom_left": [2833, 367],
+				"block_aft_bottom_left": [3164.8, 442.5],
+				"wing_root_leading_left": [1458, 675],
+				"wing_tip_leading_left": [1692.5, 863.5],
+				"slat_inner_left": [1498, 708.5],
+				"slat_split_left": [1591, 786.5],
+				"elevon_root_trailing_left": [2481, 971.5],
+				"elevon_split_trailing_left": [2281.5, 961],
+				"elevon_root_hinge_left": [2314, 874.5],
+				"elevon_split_hinge_left": [2138, 891.3],
+				"elevon_tip_trailing_right": [3130.5, 986.7],
+				"rail_fore_left": [1499.5, 846.7],
+				"rail_aft_left": [2033, 941],
+				"rail_aft_right": [3216.5, 975],
+				"roundel_wing_left": [1854.5, 873.5],
+				"axle_nose": [1146, 952.3],
+				"new_hub_nose_left": [1120.3, 951.7],
+				"axle_main_left": [1795.5, 1149.3],
+				"new_wheel_main_left": [1812.5, 1149.5],
+				"new_wheel_main_right": [2147.3, 1157.5],
+				"new_strip_rear_fore_left": [2527, 881],
+				"new_strip_rear_aft_left": [2587.5, 895.5],
+				"new_strip_fin_low_left": [2704.8, 488.7],
+				"new_strip_fin_high_left": [2754.8, 460.3],
+				"block_aft_bottom_right": [3190.6, 448],
+				"new_block_end_top_right": [3197.5, 390]
+			}
+		},
+		"ex-IN204c": {
+			"file": "photos/ex-IN204c.jpg",
+			"camera": [16820.184558126, 3.078763941, -0.300647307, 0.688396638, 6.707931782, -0.334545981, 199.180000834, 0.0],
+			"miss": 1.3,
+			"marks": {
+				"nose": [1765.7, 772.6],
+				"probe_tip_right": [1676.5, 705.7],
+				"probe_foot_right": [1595.3, 767.8],
+				"belly_blade": [1533.4, 870.7],
+				"belly_small": [1585.7, 843.8],
+				"rudder_foot_trailing": [682.7, 932],
+				"rudder_foot_hinge": [756, 915.6],
+				"rudder_top_trailing": [578, 775.2],
+				"strip_fore_right": [1571.5, 794.4],
+				"strip_aft_right": [1549.5, 794.4],
+				"triangle_right": [1451.5, 803],
+				"plate_right": [1433.8, 810],
+				"canard_root_leading_right": [1412.3, 784.8],
+				"canard_tip_trailing_right": [1337.3, 863.8],
+				"canard_root_trailing_right": [1316.2, 856.2],
+				"intake_top_right": [1415.6, 841.8],
+				"roundel_side_right": [1293.3, 848.3],
+				"block_fore_top_right": [709.4, 728.8],
+				"block_fore_bottom_right": [709.8, 746.9],
+				"block_aft_bottom_right": [559.9, 775],
+				"wing_root_leading_right": [1289.4, 880.3],
+				"wing_tip_leading_right": [1140.8, 953.6],
+				"elevon_root_trailing_right": [852.5, 989.3],
+				"rail_aft_right": [976.5, 987.5],
+				"rail_aft_left": [625.3, 991],
+				"roundel_wing_right": [1069.8, 958.7],
+				"new_hub_nose_right": [1457.3, 995.4],
+				"axle_main_right": [1139.2, 1070.3],
+				"new_strip_rear_fore_right": [825.3, 957.5],
+				"new_strip_rear_aft_right": [799.7, 963.6],
+				"new_strip_fin_low_right": [767.5, 796.5],
+				"new_strip_fin_high_right": [743, 784.5],
+				"axle_nose": [1449.6, 995.6],
+				"canard_tip_leading_right": [1377.5, 833.8],
+				"block_aft_bottom_left": [550.6, 777],
+				"new_block_end_top_left": [549.3, 753.7]
+			}
+		},
+		"ex-FR4IRa": {
+			"file": "photos/ex-FR4IRa.jpg",
+			"camera": [97923.932831883, -1.128521184, -0.881494724, -2.627704401, -6.684871014, 0.727006179, 910.082397427, 0.0],
+			"miss": 4.4,
+			"marks": {
+				"nose": [241.8, 619.3],
+				"belly_blade": [525.3, 631.9],
+				"belly_small": [444.5, 630],
+				"strip_fore_left": [431.2, 535.3],
+				"strip_aft_left": [452.3, 522.4],
+				"canard_tip_trailing_left": [636.8, 348.9],
+				"box_aft_left": [618.6, 530.2],
+				"slat_split_left": [702.7, 331.8],
+				"wing_tip_leading_left": [733.8, 223.3],
+				"rail_fore_left": [641, 225.7],
+				"rail_aft_left": [878.5, 186.3],
+				"roundel_wing_left": [806, 242.8],
+				"blister_outer_fore_left": [763.3, 297.5],
+				"blister_outer_aft_left": [949, 268.8],
+				"elevon_split_trailing_left": [1022.6, 329.5],
+				"elevon_split_hinge_left": [954.9, 341.7],
+				"elevon_root_trailing_left": [1132.7, 417.1],
+				"elevon_root_hinge_left": [1048.2, 436.6],
+				"slat_inner_right": [964.4, 679.5],
+				"slat_split_right": [1152.5, 744.7],
+				"wing_tip_leading_right": [1384, 824.4],
+				"rail_fore_right": [1312.1, 844.6],
+				"rail_aft_right": [1545.5, 804.6],
+				"roundel_wing_right": [1391, 784.4],
+				"blister_outer_fore_right": [1255.7, 752.8],
+				"blister_outer_aft_right": [1441.3, 728.2],
+				"elevon_root_trailing_right": [1300, 575.8],
+				"elevon_root_hinge_right": [1219, 593],
+				"elevon_split_trailing_right": [1386.8, 667.4],
+				"elevon_split_hinge_right": [1317.6, 675.6],
+				"elevon_tip_trailing_right": [1507, 794.6],
+				"block_fore_top_left": [1379, 208.3],
+				"block_fore_bottom_left": [1371.3, 227.6],
+				"block_aft_bottom_left": [1506.6, 208.9],
+				"rudder_top_trailing": [1492, 218.4],
+				"rudder_foot_trailing": [1347.7, 402.4],
+				"new_strip_rear_fore_left": [1157.5, 406.5],
+				"new_strip_rear_aft_left": [1186.7, 405.3],
+				"new_strip_fin_low_left": [1287.8, 302.5],
+				"new_strip_fin_high_left": [1317.5, 281.5],
+				"canard_tip_leading_left": [592.5, 367]
+			}
+		},
+		"ex-FR4GH": {
+			"file": "photos/ex-FR4GH.jpg",
+			"camera": [46685.670418657, -3.380376471, -0.187686006, 1.471412625, 6.1590848, -1.048402336, 324.0267451, 0.0],
+			"miss": 1.7,
+			"marks": {
+				"nose": [1847.8, 488],
+				"probe_tip_right": [1708.7, 345],
+				"probe_foot_right": [1586.6, 438.4],
+				"belly_blade": [1407.4, 633.3],
+				"belly_small": [1573.8, 578.7],
+				"strip_fore_right": [1517, 465.5],
+				"strip_aft_right": [1483, 460.7],
+				"triangle_right": [1380.4, 454.5],
+				"plate_right": [1270.4, 436.4],
+				"canard_root_leading_right": [1242.7, 392.3],
+				"canard_tip_trailing_right": [954.4, 418],
+				"canard_root_trailing_right": [1062.4, 473.3],
+				"intake_top_right": [1230.5, 484],
+				"intake_bottom_right": [1266.8, 606.3],
+				"box_fore_right": [1190, 547],
+				"box_aft_right": [1111, 567.8],
+				"wing_tip_leading_right": [309.5, 344.2],
+				"roundel_wing_right": [295.9, 380.4],
+				"blister_outer_aft_right": [241, 458.5],
+				"elevon_split_trailing_right": [321.8, 531],
+				"elevon_root_trailing_right": [440.3, 640],
+				"elevon_root_hinge_right": [540.7, 618.3],
+				"wing_tip_leading_left": [1190.5, 1050.5],
+				"rail_fore_left": [1309.2, 1055.5],
+				"rail_aft_left": [1021.4, 1078.1],
+				"roundel_wing_left": [1104, 1018.5],
+				"elevon_root_trailing_left": [672.5, 822],
+				"elevon_split_trailing_left": [821.8, 924.2],
+				"elevon_tip_trailing_left": [1029.8, 1067.5],
+				"axle_nose": [1303.2, 782.6],
+				"new_hub_nose_right": [1283.2, 767.4],
+				"axle_main_right": [685, 745.5],
+				"new_wheel_main_right": [695, 756.5],
+				"new_wheel_main_left": [956.4, 961],
+				"block_fore_top_left": [634.5, 360.3],
+				"block_fore_bottom_left": [625.3, 392.8],
+				"canard_tip_trailing_left": [1370.4, 749.6],
+				"canard_tip_leading_right": [1027, 387.9],
+				"gun_aft_right": [1023.5, 541],
+				"canard_tip_leading_left": [1435.5, 689]
+			}
+		},
+		"ex-FR155": {
+			"file": "photos/ex-FR155.jpg",
+			"camera": [37782.446191786, -0.485867172, 2.585958293, 1.540498568, -10.63811405, -3.195476044, 236.819321211, 0.0],
+			"miss": 1.9,
+			"marks": {
+				"nose": [222.3, 768],
+				"probe_tip_right": [362.3, 965],
+				"strip_fore_right": [636.8, 966.5],
+				"strip_aft_right": [681.5, 988.5],
+				"belly_blade": [870.7, 873],
+				"belly_small": [624.5, 832.3],
+				"plate_right": [922.5, 1127],
+				"canard_root_leading_right": [962.7, 1152.5],
+				"canard_root_trailing_right": [1184, 1240.5],
+				"canard_tip_trailing_right": [1199.8, 1379.5],
+				"canard_tip_trailing_left": [1260.5, 758.5],
+				"intake_bottom_right": [1024.5, 980.5],
+				"intake_bottom_left": [1031.5, 870.5],
+				"intake_outer_left": [1028.7, 800.7],
+				"box_fore_right": [1040, 1083],
+				"box_aft_right": [1155, 1103],
+				"wing_root_leading_right": [1281, 1250.5],
+				"wing_tip_leading_left": [1933.7, 487.3],
+				"rail_fore_left": [1784, 419.7],
+				"rail_aft_left": [2212.5, 537],
+				"blister_outer_fore_left": [1815, 622.8],
+				"blister_outer_aft_left": [2165.3, 712.5],
+				"elevon_tip_trailing_left": [2163.5, 558.7],
+				"elevon_split_trailing_left": [2168.5, 849],
+				"elevon_split_hinge_left": [2040.5, 815],
+				"elevon_root_hinge_left": [2024.5, 1009],
+				"elevon_root_trailing_left": [2170.5, 1051.5],
+				"wing_tip_leading_right": [1810.5, 1825],
+				"rail_aft_right": [2086.5, 1916],
+				"blister_outer_fore_right": [1718, 1640],
+				"blister_outer_aft_right": [2071.5, 1729.5],
+				"elevon_tip_trailing_right": [2039.5, 1881],
+				"elevon_split_trailing_right": [2099, 1596.5],
+				"elevon_split_hinge_right": [1971, 1561],
+				"elevon_root_trailing_right": [2137.5, 1402.5],
+				"nozzle_end_outer_left": [2372, 1156.5],
+				"nozzle_end_outer_right": [2335, 1402.5],
+				"nozzle_end_inner_right": [2357.5, 1287],
+				"tail_end": [2352.3, 1259.5],
+				"hook_tip": [2253, 1222],
+				"rudder_top_trailing": [2333.5, 1495],
+				"new_rod_tip_left": [2335.5, 1106],
+				"nozzle_base_outer_left": [2315.5, 1131.5]
+			}
+		},
+		"ex-FR113IW": {
+			"file": "photos/ex-FR113IW.jpg",
+			"camera": [59623.461090626, 0.898839647, -1.831881338, -2.270423491, -7.454741793, -4.60727244, 298.502408614, 0.0],
+			"miss": 2.1,
+			"marks": {
+				"nose": [431, 359.8],
+				"probe_tip_right": [536.3, 506],
+				"strip_fore_left": [943, 496.7],
+				"strip_aft_left": [995.5, 508],
+				"belly_blade": [1079.2, 832],
+				"plate_left": [1318.3, 563],
+				"canard_root_leading_left": [1370.5, 559.5],
+				"canard_tip_trailing_left": [1750, 517],
+				"canard_root_leading_right": [1134.5, 971.5],
+				"canard_tip_trailing_right": [1311.3, 1292.5],
+				"intake_outer_left": [1390.5, 611.5],
+				"intake_bottom_left": [1351.7, 757],
+				"intake_bottom_right": [1277, 887.5],
+				"box_fore_left": [1441.5, 649.5],
+				"box_aft_left": [1569, 717.5],
+				"box_fore_right": [1234, 1017],
+				"wing_root_leading_left": [1760.5, 685.5],
+				"slat_inner_left": [1918.5, 641],
+				"wing_root_leading_right": [1451, 1229.5],
+				"slat_inner_right": [1494, 1389.5],
+				"wing_tip_leading_left": [2702, 446],
+				"rail_fore_left": [2546.3, 329],
+				"rail_aft_left": [3008.5, 572],
+				"blister_outer_fore_left": [2470.5, 586],
+				"blister_outer_aft_left": [2846, 779],
+				"elevon_tip_trailing_left": [2939.3, 577.5],
+				"elevon_split_trailing_left": [2768, 955],
+				"elevon_root_hinge_left": [2492, 1138],
+				"elevon_root_trailing_left": [2648.5, 1219.5],
+				"wing_tip_leading_right": [1749.7, 2111.5],
+				"rail_fore_right": [1566.5, 2056.5],
+				"rail_aft_right": [2036, 2279.5],
+				"blister_outer_fore_right": [1752.5, 1850.5],
+				"blister_outer_aft_right": [2131.5, 2041],
+				"elevon_tip_trailing_right": [2007.5, 2221.5],
+				"elevon_split_trailing_right": [2243.5, 1883],
+				"elevon_root_hinge_right": [2250, 1567.5],
+				"elevon_root_trailing_right": [2409.5, 1646.5],
+				"nozzle_base_outer_left": [2764.5, 1347.5],
+				"nozzle_end_outer_left": [2822.5, 1391.7],
+				"nozzle_end_outer_right": [2664, 1685.5],
+				"tail_end": [2740.5, 1541],
+				"new_rod_tip_left": [2815.7, 1337.5],
+				"new_rod_tip_right": [2602, 1716],
+				"plate_right": [1106.7, 923.7]
+			}
+		},
+		"ex-FR30SJ": {
+			"file": "photos/ex-FR30SJ.jpg",
+			"camera": [14642.484576418, 0.825744756, -1.134587126, -2.201741726, -5.967926852, -5.687986365, 166.399804315, 0.0],
+			"miss": 1.6,
+			"marks": {
+				"nose": [435, 139.7],
+				"radome_side_left": [552, 206.5],
+				"strip_fore_left": [643.2, 276],
+				"strip_aft_left": [666.5, 287.7],
+				"plate_left": [802.3, 363],
+				"canard_root_leading_left": [828.5, 373.5],
+				"canard_tip_trailing_left": [996.7, 419.5],
+				"canard_root_trailing_left": [926.5, 450.5],
+				"canard_tip_trailing_right": [715.3, 625],
+				"intake_outer_left": [812, 397],
+				"intake_bottom_left": [761.7, 452.5],
+				"intake_outer_right": [677, 504.5],
+				"box_fore_left": [814.5, 428.5],
+				"wing_root_leading_left": [962.5, 493.3],
+				"wing_root_leading_right": [762.7, 638.5],
+				"slat_inner_left": [1028, 507],
+				"slat_inner_right": [764.7, 699],
+				"wing_tip_leading_left": [1384, 577],
+				"rail_fore_left": [1332.5, 508.5],
+				"rail_aft_left": [1505.5, 679.5],
+				"elevon_tip_trailing_left": [1474.5, 668],
+				"blister_outer_fore_left": [1272.5, 588],
+				"blister_outer_aft_left": [1409.5, 725],
+				"elevon_split_trailing_left": [1354, 775.5],
+				"elevon_split_hinge_left": [1303.5, 725.7],
+				"elevon_root_hinge_left": [1211, 792.7],
+				"elevon_root_trailing_left": [1271.5, 848.7],
+				"roundel_wing_left": [1382.8, 624.6],
+				"wing_tip_leading_right": [778.2, 1013],
+				"rail_fore_right": [703.5, 963.5],
+				"rail_aft_right": [880, 1126.5],
+				"elevon_tip_trailing_right": [874.5, 1100],
+				"blister_outer_fore_right": [810.5, 920.7],
+				"blister_outer_aft_right": [947, 1055.5],
+				"elevon_split_trailing_right": [1015, 1018.5],
+				"elevon_split_hinge_right": [965, 968.3],
+				"elevon_root_hinge_right": [1052.3, 905.5],
+				"elevon_root_trailing_right": [1115.7, 961],
+				"roundel_wing_right": [834, 1018.5],
+				"nozzle_base_outer_left": [1307.5, 909.5],
+				"nozzle_end_outer_left": [1325, 935.5],
+				"nozzle_base_outer_right": [1195.3, 1004.3],
+				"nozzle_end_outer_right": [1220.5, 1021.3],
+				"tail_end": [1263.7, 984.2],
+				"new_rod_tip_left": [1325.7, 921.5],
+				"new_rod_tip_right": [1187.5, 1020],
+				"rudder_top_trailing": [1354.3, 905],
+				"block_aft_bottom_left": [1376, 913.5],
+				"block_aft_bottom_right": [1368.7, 919.2],
+				"canard_tip_leading_left": [961, 390.6],
+				"canard_tip_leading_right": [684, 593]
+			}
+		},
+		"ex-FR113IY": {
+			"file": "photos/ex-FR113IY.jpg",
+			"camera": [13994.670939909, -7.872953802, 3.767679867, 4.035565757, 3.834550497, -4.451253691, 65.093828338, 0.0],
+			"miss": 12.0,
+			"marks": {
+				"nose": [1784.4, 324],
+				"probe_tip_right": [1465.5, 401.3],
+				"strip_fore_right": [1442.5, 752],
+				"strip_aft_right": [1405, 796],
+				"rail_fore_right": [289, 2022.7],
+				"rail_aft_right": [80.8, 2404],
+				"rail_fore_left": [1786.6, 1634],
+				"rail_aft_left": [1554, 1994],
+				"blister_outer_fore_right": [462.4, 2000],
+				"blister_outer_aft_right": [310.8, 2325],
+				"blister_outer_fore_left": [1560, 1713],
+				"blister_outer_aft_left": [1394.8, 2018.6],
+				"roundel_under_right": [279, 2189.4],
+				"roundel_under_left": [1576.5, 1840.4],
+				"roundel_side_right": [1026.3, 1359.8]
+			}
+		}
+	},
+	"points": {
+		"arch_top": {
+			"at": [3471, 7, 1332],
+			"sigma": [10, 2, 5]
+		},
+		"blister_outer_aft_left": {
+			"at": [12574, -3707, -39],
+			"sigma": [15, 12, 16]
+		},
+		"blister_outer_aft_right": {
+			"at": [12574, 3707, -39],
+			"sigma": [15, 12, 16]
+		},
+		"blister_outer_fore_left": {
+			"at": [10198, -3705, -99],
+			"sigma": [13, 10, 13]
+		},
+		"blister_outer_fore_right": {
+			"at": [10198, 3705, -99],
+			"sigma": [13, 10, 13]
+		},
+		"block_aft_bottom_left": {
+			"at": [15300, -74, 2904],
+			"sigma": [7, 4, 1]
+		},
+		"block_aft_bottom_right": {
+			"at": [15300, 74, 2904],
+			"sigma": [7, 4, 1]
+		},
+		"block_fore_bottom_left": {
+			"at": [13348, -63, 2876],
+			"sigma": [11, 12, 7]
+		},
+		"block_fore_bottom_right": {
+			"at": [13348, 63, 2876],
+			"sigma": [11, 12, 7]
+		},
+		"block_fore_top_left": {
+			"at": [13325, -77, 3087],
+			"sigma": [11, 12, 7]
+		},
+		"block_fore_top_right": {
+			"at": [13325, 77, 3087],
+			"sigma": [11, 12, 7]
+		},
+		"box_aft_left": {
+			"at": [6124, -1042, -401],
+			"sigma": [10, 5, 5]
+		},
+		"box_aft_right": {
+			"at": [6124, 1042, -401],
+			"sigma": [10, 5, 5]
+		},
+		"box_fore_left": {
+			"at": [5276, -961, -372],
+			"sigma": [9, 3, 4]
+		},
+		"box_fore_right": {
+			"at": [5276, 961, -372],
+			"sigma": [9, 3, 4]
+		},
+		"canopy_aft": {
+			"at": [5972, -10, 1173],
+			"sigma": [13, 4, 9]
+		},
+		"elevon_root_hinge_left": {
+			"at": [11783, -1249, 103],
+			"sigma": [16, 22, 10]
+		},
+		"elevon_root_hinge_right": {
+			"at": [11783, 1249, 103],
+			"sigma": [16, 22, 10]
+		},
+		"elevon_root_under_left": {
+			"at": [11797, -1263, -132],
+			"sigma": [14, 6, 16]
+		},
+		"elevon_root_under_right": {
+			"at": [11797, 1263, -132],
+			"sigma": [14, 6, 16]
+		},
+		"elevon_split_hinge_left": {
+			"at": [11815, -2719, 7],
+			"sigma": [19, 13, 10]
+		},
+		"elevon_split_hinge_right": {
+			"at": [11815, 2719, 7],
+			"sigma": [19, 13, 10]
+		},
+		"elevon_split_under_left": {
+			"at": [11808, -2718, -72],
+			"sigma": [14, 10, 15]
+		},
+		"elevon_split_under_right": {
+			"at": [11808, 2718, -72],
+			"sigma": [14, 10, 15]
+		},
+		"fin_foot": {
+			"at": [11661, 0, 1518],
+			"sigma": [40, 4, 23]
+		},
+		"fin_tip": {
+			"at": [14672, 0, 3512],
+			"sigma": [48, 4, 26]
+		},
+		"frame_top": {
+			"at": [4869, -14, 1353],
+			"sigma": [9, 4, 5]
+		},
+		"intake_bottom_left": {
+			"at": [5198, -399, -464],
+			"sigma": [10, 6, 11]
+		},
+		"intake_bottom_right": {
+			"at": [5198, 399, -464],
+			"sigma": [10, 6, 11]
+		},
+		"intake_top_left": {
+			"at": [5189, -1037, 170],
+			"sigma": [10, 9, 6]
+		},
+		"intake_top_right": {
+			"at": [5189, 1037, 170],
+			"sigma": [10, 9, 6]
+		},
+		"nose": {
+			"at": [0, 0, 0],
+			"sigma": [1, 1, 1]
+		},
+		"nozzle_base_outer_left": {
+			"at": [13740, -934, 243],
+			"sigma": [34, 11, 39]
+		},
+		"nozzle_base_outer_right": {
+			"at": [13740, 934, 243],
+			"sigma": [34, 11, 39]
+		},
+		"nozzle_base_top_left": {
+			"at": [13603, -622, 562],
+			"sigma": [14, 56, 12]
+		},
+		"nozzle_base_top_right": {
+			"at": [13603, 622, 562],
+			"sigma": [14, 56, 12]
+		},
+		"probe_bend_right": {
+			"at": [1860, 552, 1099],
+			"sigma": [14, 14, 14]
+		},
+		"probe_foot_right": {
+			"at": [2401, 404, 515],
+			"sigma": [10, 3, 3]
+		},
+		"probe_tip_right": {
+			"at": [1286, 535, 1039],
+			"sigma": [5, 3, 3]
+		},
+		"radome_bottom": {
+			"at": [1550, 0, -229],
+			"sigma": [17, 4, 16]
+		},
+		"radome_top": {
+			"at": [1507, 0, 460],
+			"sigma": [17, 4, 16]
+		},
+		"rail_aft_left": {
+			"at": [12790, -5037, -67],
+			"sigma": [13, 13, 7]
+		},
+		"rail_aft_right": {
+			"at": [12790, 5037, -67],
+			"sigma": [13, 13, 7]
+		},
+		"rail_fore_left": {
+			"at": [9815, -5054, -240],
+			"sigma": [13, 13, 8]
+		},
+		"rail_fore_right": {
+			"at": [9815, 5054, -240],
+			"sigma": [13, 13, 8]
+		},
+		"roundel_side_left": {
+			"at": [6841, -1213, 391],
+			"sigma": [10, 4, 3]
+		},
+		"roundel_side_right": {
+			"at": [6841, 1213, 391],
+			"sigma": [10, 4, 3]
+		},
+		"roundel_under_left": {
+			"at": [11343, -4402, -131],
+			"sigma": [17, 15, 15]
+		},
+		"roundel_under_right": {
+			"at": [11343, 4402, -131],
+			"sigma": [17, 15, 15]
+		},
+		"roundel_wing_left": {
+			"at": [11345, -4404, -32],
+			"sigma": [14, 13, 9]
+		},
+		"roundel_wing_right": {
+			"at": [11345, 4404, -32],
+			"sigma": [14, 13, 9]
+		},
+		"slat_inner_left": {
+			"at": [7690, -2105, 17],
+			"sigma": [11, 6, 4]
+		},
+		"slat_inner_right": {
+			"at": [7690, 2105, 17],
+			"sigma": [11, 6, 4]
+		},
+		"slat_split_left": {
+			"at": [9133, -3347, -72],
+			"sigma": [14, 9, 5]
+		},
+		"slat_split_right": {
+			"at": [9133, 3347, -72],
+			"sigma": [14, 9, 5]
+		},
+		"spine_blade_foot": {
+			"at": [7196, -7, 1024],
+			"sigma": [10, 4, 6]
+		},
+		"spine_blade_tip": {
+			"at": [7556, 9, 1294],
+			"sigma": [10, 3, 5]
+		},
+		"strip_aft_left": {
+			"at": [3163, -588, 331],
+			"sigma": [7, 3, 3]
+		},
+		"strip_aft_right": {
+			"at": [3163, 588, 331],
+			"sigma": [7, 3, 3]
+		},
+		"strip_fore_left": {
+			"at": [2852, -529, 272],
+			"sigma": [7, 3, 2]
+		},
+		"strip_fore_right": {
+			"at": [2852, 529, 272],
+			"sigma": [7, 3, 2]
+		},
+		"triangle_left": {
+			"at": [4017, -784, 382],
+			"sigma": [9, 4, 4]
+		},
+		"triangle_right": {
+			"at": [4017, 784, 382],
+			"sigma": [9, 4, 4]
+		},
+		"windscreen_foot": {
+			"at": [2359, 6, 761],
+			"sigma": [8, 2, 3]
+		},
+		"wing_root_leading_left": {
+			"at": [7140, -1602, 62],
+			"sigma": [11, 6, 7]
+		},
+		"wing_root_leading_right": {
+			"at": [7140, 1602, 62],
+			"sigma": [11, 6, 7]
+		},
+		"arch_foot_right": {
+			"at": [3688, 439, 837],
+			"sigma": [8, 9, 5]
+		},
+		"axle_main_right": {
+			"at": [9424, 1497, -1653],
+			"sigma": [16, 28, 15]
+		},
+		"axle_nose": {
+			"at": [4680, -2, -1516],
+			"sigma": [41, 6, 10]
+		},
+		"belly_blade": {
+			"at": [4069, 1, -596],
+			"sigma": [7, 4, 4]
+		},
+		"belly_small": {
+			"at": [2514, 1, -379],
+			"sigma": [4, 2, 2]
+		},
+		"block_aft_top_right": {
+			"at": [15302, 55, 3173],
+			"sigma": [8, 5, 4]
+		},
+		"canard_root_leading_right": {
+			"at": [5145, 1194, 537],
+			"sigma": [9, 7, 7]
+		},
+		"canard_root_trailing_right": {
+			"at": [6623, 1334, 267],
+			"sigma": [10, 13, 8]
+		},
+		"canard_tip_leading_right": {
+			"at": [6269, 2176, 575],
+			"sigma": [12, 3, 3]
+		},
+		"canard_tip_trailing_right": {
+			"at": [6857, 2276, 584],
+			"sigma": [9, 4, 4]
+		},
+		"cap_right": {
+			"at": [11301, 244, 790],
+			"sigma": [6, 6, 4]
+		},
+		"contact_main_right": {
+			"at": [9491, 1380, -1753],
+			"sigma": [10, 5, 5]
+		},
+		"contact_nose": {
+			"at": [4614, 2, -1635],
+			"sigma": [29, 6, 7]
+		},
+		"elevon_root_trailing_right": {
+			"at": [12820, 1260, -62],
+			"sigma": [7, 6, 6]
+		},
+		"elevon_split_trailing_right": {
+			"at": [12673, 2723, -62],
+			"sigma": [7, 5, 6]
+		},
+		"elevon_tip_trailing_right": {
+			"at": [12459, 4827, -77],
+			"sigma": [8, 6, 7]
+		},
+		"gun_aft_right": {
+			"at": [6852, 1328, -203],
+			"sigma": [26, 18, 12]
+		},
+		"intake_outer_right": {
+			"at": [5168, 1091, -47],
+			"sigma": [16, 13, 33]
+		},
+		"new_block_end_top_right": {
+			"at": [15261, 119, 3166],
+			"sigma": [55, 91, 12]
+		},
+		"new_block_panel_bottom_right": {
+			"at": [15295, 203, 2908],
+			"sigma": [12, 19, 7]
+		},
+		"new_block_panel_top_right": {
+			"at": [15287, 205, 3075],
+			"sigma": [11, 19, 7]
+		},
+		"new_canard_corner_right": {
+			"at": [6605, 1327, 653],
+			"sigma": [30, 9, 13]
+		},
+		"new_fin_strip_lower_right": {
+			"at": [12728, 44, 2165],
+			"sigma": [5, 5, 4]
+		},
+		"new_fin_strip_upper_right": {
+			"at": [12983, 33, 2360],
+			"sigma": [6, 7, 4]
+		},
+		"new_fin_top": {
+			"at": [14663, 0, 3500],
+			"sigma": [15, 2, 3]
+		},
+		"new_fin_vane_right": {
+			"at": [13757, 186, 2613],
+			"sigma": [140, 3, 7]
+		},
+		"new_hub_nose_right": {
+			"at": [4619, 220, -1768],
+			"sigma": [8, 10, 6]
+		},
+		"new_rear_strip_aft_right": {
+			"at": [13122, 994, 301],
+			"sigma": [5, 5, 3]
+		},
+		"new_rear_strip_fore_right": {
+			"at": [12790, 1011, 305],
+			"sigma": [6, 6, 4]
+		},
+		"new_rod_tip_right": {
+			"at": [13923, 1116, -82],
+			"sigma": [9, 7, 19]
+		},
+		"new_root_fairing_fore_right": {
+			"at": [7120, 1592, 63],
+			"sigma": [6, 7, 4]
+		},
+		"new_seam_foot_right": {
+			"at": [3738, 489, 725],
+			"sigma": [5, 6, 4]
+		},
+		"new_slat_tip_right": {
+			"at": [10883, 4878, -179],
+			"sigma": [14, 5, 7]
+		},
+		"new_slot_right": {
+			"at": [9981, 1320, 261],
+			"sigma": [7, 13, 5]
+		},
+		"new_spine_blade_tip_aft": {
+			"at": [7648, 3, 1287],
+			"sigma": [5, 6, 4]
+		},
+		"new_strip_fin_high_right": {
+			"at": [13002, 24, 2355],
+			"sigma": [15, 21, 7]
+		},
+		"new_strip_fin_low_right": {
+			"at": [12737, 3, 2164],
+			"sigma": [28, 41, 11]
+		},
+		"new_strip_rear_aft_right": {
+			"at": [13128, 955, 287],
+			"sigma": [15, 21, 7]
+		},
+		"new_strip_rear_fore_right": {
+			"at": [12807, 994, 288],
+			"sigma": [19, 28, 8]
+		},
+		"new_wheel_main_right": {
+			"at": [9431, 1414, -1712],
+			"sigma": [6, 7, 5]
+		},
+		"new_window_right": {
+			"at": [3392, 651, 402],
+			"sigma": [4, 2, 2]
+		},
+		"nozzle_base_bottom_right": {
+			"at": [13613, 561, -361],
+			"sigma": [11, 54, 11]
+		},
+		"nozzle_centre_right": {
+			"at": [14115, 470, 88],
+			"sigma": [12, 13, 9]
+		},
+		"nozzle_end_bottom_right": {
+			"at": [14150, 488, -302],
+			"sigma": [11, 63, 11]
+		},
+		"nozzle_end_outer_right": {
+			"at": [14194, 866, 75],
+			"sigma": [16, 11, 34]
+		},
+		"nozzle_end_top_right": {
+			"at": [14143, 447, 469],
+			"sigma": [9, 18, 7]
+		},
+		"plate_right": {
+			"at": [4928, 1183, 509],
+			"sigma": [11, 4, 3]
+		},
+		"rudder_foot_hinge": {
+			"at": [13131, -12, 857],
+			"sigma": [12, 6, 7]
+		},
+		"rudder_foot_trailing": {
+			"at": [14083, -13, 853],
+			"sigma": [5, 4, 3]
+		},
+		"rudder_top_trailing": {
+			"at": [15007, -16, 2865],
+			"sigma": [6, 4, 4]
+		},
+		"tail_end": {
+			"at": [14472, 0, 505],
+			"sigma": [15, 8, 15]
+		},
+		"two_triangle_right": {
+			"at": [4595, 970, 499],
+			"sigma": [10, 2, 2]
+		},
+		"wing_tip_leading_right": {
+			"at": [10861, 4864, -169],
+			"sigma": [10, 5, 5]
+		}
+	}
+}
