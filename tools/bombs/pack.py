@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
-"""Packs a build of a bomb, a rocket or its pod (../rockets), or a twin rack (../racks) for the game, the last step on a build:
+"""Packs a build of a bomb, a rocket or its pod (../rockets), a twin rack (../racks) or a targeting pod (../pods) for the game, the last step on a build:
 
 - Each part is drawn in one call: a weapon's finishes (paint, brass, metal) all read the one atlas, its colour, its surface and
-  its relief, and differ in nothing but their names, by which the build and its checks tell them apart.
+  its relief, and differ in nothing but their names, by which the build and its checks tell them apart. Glass alone keeps its
+  name, by which the game knows it.
 - A part is drawn on its front only, unless the back of some face of it can be seen (seen.py finds them).
 - The pictures in KTX2, which stay compressed on the graphics card, and the geometry meshopt-compressed, unquantised.
 
@@ -40,6 +41,7 @@ hornet = load("hornet_pack", TOOLS / "fa18c" / "pack.py")
 warthog = load("warthog_pack", TOOLS / "a10" / "pack.py")
 ford = hornet.ford
 FRONT, BOTH = "paint", "sheet"     # what the paints are called once joined: drawn on the front, and on both sides
+GLASS = {"glass", "infrared"}     # the finishes the game draws as glass (GLASS in web/src/game/model.ts), which wear no picture
 QUALITY = 5
 
 
@@ -60,7 +62,8 @@ def joined(data, both):
 	"""A model with each part's finishes drawn as one."""
 	gltf, binary = ford.read(hornet.merge(data, set(), both))
 	for m in gltf["materials"]:
-		m["name"] = BOTH if m.get("doubleSided") else FRONT
+		if m["name"] not in GLASS:
+			m["name"] = BOTH if m.get("doubleSided") else FRONT
 	return ford.write(gltf, binary)
 
 
@@ -74,6 +77,14 @@ def placed(build, game):
 		if name in now and (now[name][0] != above or not np.allclose(now[name][1], at, atol=1e-6))]
 
 
+def glazed(build, game):
+	"""The parts that wear another glass than in the build, or none."""
+	def worn(gltf):
+		return {n["name"]: {gltf["materials"][p["material"]]["name"] for p in gltf["meshes"][n["mesh"]]["primitives"]} & GLASS for n in gltf["nodes"] if "mesh" in n}
+	was, now = worn(build), worn(game)
+	return [f"{name}: its glass {', '.join(sorted(glass)) or 'none'} became {', '.join(sorted(now[name])) or 'none'}" for name, glass in was.items() if name in now and now[name] != glass]
+
+
 def pack(build, points, out, quality=QUALITY, seen=None):
 	"""Packs a build; answers what is wrong with the packed file."""
 	source = build.read_bytes()
@@ -84,6 +95,7 @@ def pack(build, points, out, quality=QUALITY, seen=None):
 	hornet.IMAGES = {image["name"]: "uastc" for image in gltf["images"]}     # every sheet carries lettering, fine lines or a number a channel
 	hornet.packed(joined(source, both), out, quality)
 	problems = hornet.compare(source, ford.plain(out), set(joints), both) + placed(gltf, ford.read(out.read_bytes())[0]) + pictures(build, out)
+	problems += glazed(gltf, ford.read(out.read_bytes())[0])
 	game, parts = out.read_bytes(), sum("mesh" in n for n in gltf["nodes"])
 	if ford.draws(game) != parts:
 		problems.append(f"{ford.draws(game)} draws for its {parts} parts")
@@ -96,8 +108,9 @@ def pictures(build, game):
 	"""What is wrong with the packed pictures, each held to the build's: the packed model's by its own paints, each of which stands for every finish of the build's."""
 	with tempfile.TemporaryDirectory() as folder:
 		gltf, binary = ford.read(build.read_bytes())
-		names = {m["name"] for m in ford.read(game.read_bytes())[0]["materials"]}
-		gltf["materials"] = [{**gltf["materials"][0], "name": name} for name in sorted(names)]
+		names = {m["name"] for m in ford.read(game.read_bytes())[0]["materials"]} - GLASS
+		painted = next(m for m in gltf["materials"] if m["name"] not in GLASS)
+		gltf["materials"] = [{**painted, "name": name} for name in sorted(names)]
 		plain = Path(folder) / "build.glb"
 		plain.write_bytes(ford.write(gltf, binary))
 		return warthog.pictures(plain, game)

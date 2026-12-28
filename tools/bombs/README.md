@@ -113,7 +113,7 @@ the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/
   words on a kit lie on texels fine enough to read, and that each is in the finished paint; and `GUESSES`: each facts text that says it guessed, with what was guessed and why no source served.
 - `seen.py`: which parts of a build show anyone the back of a face, wherever its moving parts stand and whatever stays with
   the jet gone, down a slit a third of a millimetre wide.
-- `pack.py`: a checked build made ready for the game, for the rockets and racks too (Pack, below).
+- `pack.py`: a checked build made ready for the game, for the rockets, racks and targeting pods too (Pack, below).
 
 ## Build
 
@@ -144,7 +144,7 @@ open blades' and struts', or full ballute's, frontal area outside the case (m²)
     python3 -B pack.py OUT.glb OUT.json ../../web/src/assets/BOMB-new.glb
 
 The last step on a build of a bomb, rocket, pod or rack, after its checks, which find parts by their finishes' names: each
-part's finishes are joined so that it draws in one call, a part drawn on its back only where that shows, the pictures put
+part's finishes are joined so that it draws in one call (a targeting pod's glass keeps its name, by which the game knows it), a part drawn on its back only where that shows, the pictures put
 in KTX2 (a quarter of the memory on the graphics card) and the geometry compressed. Every face of the build is kept:
 those nobody sees are 1 to 12% of a model, cost nothing that can be measured, and a search for them that misses a slit
 leaves the sky showing through it. It then holds the packed file to the build, triangle by triangle and picture by picture, and fails on any

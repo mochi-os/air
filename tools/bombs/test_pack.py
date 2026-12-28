@@ -65,7 +65,8 @@ JOINTS = {
 
 def weapon():
 	"""A block with two wells, each with a sheet across its floor whose back faces out: one well under a door that turns, the other
-	under a cap that stays with the jet, open against the block; a lone sheet, its back to be seen; and a chip of one too small to count."""
+	under a cap that stays with the jet, open against the block; a lone sheet, its back to be seen; a chip of one too small to count; and two
+	panes, each of its own glass."""
 	first, floor = well(0.2)
 	second, bottom = well(0.4)
 	facing = lambda x: writer.square(x + 0.03, 0.02, 0.03, 0.04)[:, ::-1]
@@ -77,8 +78,10 @@ def weapon():
 		{"name": "hung", "parts": [(box((0.4, 0.05, 0), (0.5, 0.055, 0.1), ["below"]), "cable")]},
 		{"name": "fin", "parts": [(writer.square(0.6, 0.02, 0.0, 0.1), "fin")]},
 		{"name": "chip", "parts": [(writer.square(0.8, 0.02, 0.0, 0.002), "fin")]},
+		{"name": "pane", "parts": [(box((1.0, 0, 0), (1.05, 0.05, 0.05)), "glass")]},
+		{"name": "sight", "parts": [(box((1.2, 0, 0), (1.25, 0.05, 0.05)), "infrared")]},
 	]
-	paints = dict.fromkeys(["paint", "red", "brass", "cable", "fin"], True)
+	paints = dict.fromkeys(["glass", "paint", "red", "brass", "cable", "fin", "infrared"], True)
 	gltf, binary = ford.read(writer.glb(parts, paints))
 	# its pictures: a colour, a surface and a relief, noisy, as big as texswap.py takes
 	noise, views = np.random.default_rng(5), []
@@ -94,6 +97,9 @@ def weapon():
 	gltf["images"] = [{"name": n, "mimeType": "image/png", "bufferView": at + k} for k, n in enumerate(("paint", "surface", "bumps"))]
 	gltf["textures"] = [{"source": k % 3} for k in range(3 * len(paints))]
 	for k, m in enumerate(gltf["materials"]):
+		if m["name"] in ("glass", "infrared"):     # a tint, and no picture
+			m.update(doubleSided=False, pbrMetallicRoughness={"baseColorFactor": [0.1, 0.2, 0.6, 1] if m["name"] == "glass" else [0.2, 0.4, 0.4, 1], "metallicFactor": 0, "roughnessFactor": 0.1})
+			continue
 		m.update(doubleSided=True, normalTexture={"index": 3 * k + 2}, occlusionTexture={"index": 3 * k + 1},
 			pbrMetallicRoughness={"baseColorTexture": {"index": 3 * k}, "metallicRoughnessTexture": {"index": 3 * k + 1}})
 	gltf["buffers"] = [{"byteLength": len(binary)}]
@@ -161,7 +167,7 @@ class PackedTest(unittest.TestCase):
 	def test_each_part_is_drawn_in_one_call_and_on_both_sides_only_where_its_back_shows(self):
 		drawn = {n["name"]: [self.game["materials"][p["material"]] for p in self.game["meshes"][n["mesh"]]["primitives"]] for n in self.game["nodes"] if "mesh" in n}
 		self.assertEqual({k: [(m["name"], bool(m.get("doubleSided"))) for m in v] for k, v in drawn.items()},
-			{part: [("sheet", True) if part == "fin" else ("paint", False)] for part in ("body", "door", "pit", "socket", "hung", "fin", "chip")})
+			{**{part: [("sheet", True) if part == "fin" else ("paint", False)] for part in ("body", "door", "pit", "socket", "hung", "fin", "chip")}, "pane": [("glass", False)], "sight": [("infrared", False)]})
 
 	def test_the_pictures_and_shape_are_compressed(self):
 		self.assertEqual([i["mimeType"] for i in self.game["images"]], ["image/ktx2"] * 3)
@@ -172,7 +178,7 @@ class PackedTest(unittest.TestCase):
 		gltf, binary = ford.read(ford.plain(self.root / "g.glb"))
 		binary = bytearray(binary)
 		change(gltf, binary)
-		return pack.hornet.compare(self.build, ford.write(gltf, bytes(binary)), set(JOINTS), {"fin"}) + pack.placed(ford.read(self.build)[0], gltf)
+		return pack.hornet.compare(self.build, ford.write(gltf, bytes(binary)), set(JOINTS), {"fin"}) + pack.placed(ford.read(self.build)[0], gltf) + pack.glazed(ford.read(self.build)[0], gltf)
 
 	def test_a_face_that_moved_a_part_that_moved_and_a_back_left_out_are_found(self):
 		self.assertEqual(self.differs(lambda gltf, binary: None), [])
@@ -195,7 +201,10 @@ class PackedTest(unittest.TestCase):
 		def single(gltf, binary):
 			for m in gltf["materials"]:
 				m.pop("doubleSided", None)
-		for change, word in ((nudge, "hung in"), (slide, "fin: moved"), (rehang, "fin: moved, or hangs from another part"), (single, "fin in")):
+
+		def dulled(gltf, binary):
+			next(m for m in gltf["materials"] if m["name"] == "infrared")["name"] = "paint"
+		for change, word in ((nudge, "hung in"), (slide, "fin: moved"), (rehang, "fin: moved, or hangs from another part"), (single, "fin in"), (dulled, "sight: its glass infrared became none")):
 			with self.subTest(change.__name__):
 				self.assertIn(word, " ".join(self.differs(change)))
 

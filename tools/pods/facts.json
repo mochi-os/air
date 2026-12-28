@@ -1,0 +1,219 @@
+{
+	"about": "Every number the AN/AAQ-28 Litening pod and its cheek pylon are built from (claude/plans/air-ground.md): the cited sizes, each with its source, and `layout`, what no source states. Inches aft of the nose's tip, inches off the axis, and rolls in degrees: on the body up from the middle of the side the cooling duct is on (-90 the belly, 90 the top), on the nose section and the ball up from the middle of the pod's right side, whichever side the duct is on. Sources are references.json's ids; `photo match` is the nine photos solved together (references/research/).",
+	"litening": {
+		"about": "AN/AAQ-28(V)4 Litening G4, the Marine Corps' pod, seen on F/A-18Cs of VMFA-112 and VMFA-115",
+		"length": {"value": 87, "unit": "in", "source": "wikipedia", "where": "infobox: 2.20 m, 86.6 in to its three figures; the photos fit 87"},
+		"diameter": {"value": 16, "unit": "in", "source": "wikipedia", "where": "infobox: 40.6 cm"},
+		"weight": {"value": 475, "unit": "lb", "source": "dvids4642578", "where": "the pod's own plate, WGT: 475 LBS, on a Marine F/A-18's G4"},
+		"lugs": {"spacing": {"value": 14.0, "unit": "in", "source": "photo match", "where": "the two lugs of dvids2805994 stand 14 in apart, the lighter of the two standard spacings (MIL-STD-8591)"}},
+		"lug": {
+			"about": "MS3314 1000-lb class suspension lug (ms3314b fig 1 p5), as ../rockets/facts.json has it, in inches over the base shoulder",
+			"width": {"value": 1.74, "unit": "in", "source": "ms3314b", "where": "fig 1: head 1.750 +.000/-.010 across"},
+			"height": {"value": 1.596, "unit": "in", "source": "ms3314b", "where": "fig 1: 2.375 overall less the .779 below the shoulder"},
+			"eye": {"value": 0.72, "unit": "in", "source": "ms3314b", "where": "fig 1: eye opening .720 +.030/-.000 wide"},
+			"crossbar": {"value": 1.0, "unit": "in", "source": "ms3314b", "where": "fig 1: crossbar underside 1.000 +.031/-.000 over the base shoulder"},
+			"corner": {"value": 0.625, "unit": "in", "source": "ms3314b", "where": "fig 1: 2X R.625 +-.015 head corners"},
+			"blade": {"value": 0.422, "unit": "in", "source": "ms3314b", "where": "fig 1: bail width .422 +.000/-.030"},
+			"draft": {"value": 5, "unit": "deg", "source": "ms3314b", "where": "fig 1: 2X 5 deg +-0.5 draft"},
+			"flare": {"value": 58, "unit": "deg", "source": "ms3314b", "where": "fig 1: 2X 58 deg +-2"}
+		}
+	},
+	"layout": {
+		"sheet": {"value": 1024, "source": "layout", "where": "the pylon's own atlas, texels a side: about 17 to the inch"},
+		"atlas": {"value": 3072, "source": "layout", "where": "texels a side: about 30 to the inch over the body, so the warnings' small lines (0.12 in) keep their shape"},
+		"lug": {"value": 33.2, "source": "photo match", "where": "the front lug's station, off dvids2805994 against the ring joint and the tail's joint, to about 0.5 in; the hung pods' sway braces bear at 31.3 and 49.7, even about its middle"},
+		"lugsink": {"value": 0.4, "source": "layout", "where": "how far the lugs' legs run under the skin: guessed, hidden inside the pod"},
+		"gravity": {"value": 40.2, "source": "layout", "where": "the centre of gravity's station: guessed midway between the lugs, where a store is hung to balance; no source found gives it"},
+		"ball": {
+			"centre": 8.0, "radius": 7.97, "right": 6.42, "left": 5.42, "clear": 0.03, "stow": 200.5, "high": 245,
+			"where": "the turret: a sphere on the axis cut flat by two cheeks that are not alike, 6.45 in to the right of the axis and 5.45 to the left (four photos, to 0.1 in, but that the left one's fore edge lies 0.1 in ahead of this in one and 0.4 in behind it in another; the ball stands `clear` of them). It pitches about the axis across it; stowed its plain cap faces ahead and 20.5 degrees down (the cap's screws in two photos, to 1 degree), so its line of sight has come `stow` degrees round under the pod from ahead. That it stows round underneath and not over the top is guessed: the ramp behind it leaves its view open that way"
+		},
+		"cap": {
+			"seam": 3.65, "screws": 4.07, "around": [32, 70, 110, 148, 212, 250, 290, 328], "size": 0.17,
+			"where": "the ball's two caps, about its line of sight and opposite it: each seam a circle on a plane `seam` in from the centre, its screws' `screws` in (photo match: three screws and the seam in commons-d313ef09, four screws in commons-3f20e21d, to 0.1 in); the screws' places round the far half are guessed as the near half's"
+		},
+		"infrared": {
+			"across": 24.1, "up": -8.0, "radius": 3.48, "depth": 1.7, "inside": "dark", "screws": 3.81, "seam": 4.04, "side": [163, 3.76],
+			"around": [23, 51, 79, 92, 133, -167, -148, -130, -95, -58, -39, -17],
+			"where": "the infrared window: a flat round pane, degrees to the right of the line of sight and up from it, its ring of screws, and its cover's seam, round but for a straight side toward the other window, given as the laser's flats are (photo match: dvids2421169 and commons-374c0c9d solved together, to 1 degree and 0.05 in; the last three screws from the second alone, seen aslant, to 5 degrees); dark inside but for the lens, as the first has it; how deep the sight behind it lies is guessed"
+		},
+		"laser": {
+			"across": -23.7, "up": 9.7, "radius": 2.92, "floor": 4.5, "inside": "bench", "screws": 3.31, "seam": 3.54, "side": [-15, 2.72],
+			"flats": [[-15, 2.49], [-173.5, 2.61]],
+			"around": [28, 43, 76, 109, 142, 147.5, -137, -98, -90, -61],
+			"where": "the laser's and camera's window: a flat pane, round but for its flats, each [degrees up from the right as the pane is seen from inside, inches from its middle] (photo match: dvids2421169 and commons-374c0c9d, which agree to 0.03 in); its ten screws and its cover's seam with its own straight side, by the same two; `floor`, how far ahead of the turret's middle the plate its optics stand on lies, square to the line of sight (their bolts and the small plate's screws, triangulated from the same two, to 0.3 in)"
+		},
+		"optics": {
+			"lenses": [[-2.5, 0.32, 1.1, 4.85], [-2.08, 2.96, 1.23, 5.1]], "plate": [-3.66, 2.06, 0.52, 5.05], "glass": 0.22, "screws": 0.28, "bar": [-4.3, -1.1, 2.0, 0.12, 4.8],
+			"cards": [[0.09, 0.45, 0.65, 2.3, 4.65], [-1.0, 1.05, 0.6, 1.5, 4.6], [-0.8, -1.05, 0.25, 0.65, 4.65], [-4.3, -1.1, 0.24, 0.2, 4.9], [-4.3, 0.95, 0.24, 0.2, 4.9]], "mirror": 2.55,
+			"where": "what shows behind the panes, in the turret's own frame, all of it facing along the line of sight. Behind the laser's: two round lenses and a small round plate, a little glass in its middle and a screw at each corner of a square about it, [right of the turret's middle, up, radius, how far ahead its face lies]; a bar, [right, from, to, width, ahead]; and pale plates, a tag and the bar's two clamps, [right, up, width, height, ahead] (photo match: dvids2421169 and commons-374c0c9d solved together, the second lens and the small plate to 0.2 in, the first lens to 0.4 in; the bar and plates cast from one or the other, to 0.4 in). The one large lens behind the infrared pane, `mirror` its radius, is guessed"
+		},
+		"cheeks": {
+			"right": 6.45, "left": 5.45, "front": 9.3, "clear": 8.03, "ramp": [23.95, 0.5],
+			"where": "the nose section round the ball: flat cheeks either side, its fore edge over the top at `front`, the hollow it turns in, and the ramp behind and below it, flat from the skin at the first number's station and rising forward by the second (its outline on the skin triangulated from two photos, to 0.25 in)"
+		},
+		"joint": {"nose": 23.72, "body": 23.92, "depth": 0.35, "where": "the ring joint the nose section rolls at: a dark gap between the two skins (photo match, to 0.05 in); its depth is guessed"},
+		"bolts": {
+			"rolls": [1.4, 61.4, 121.4, 181.4, 241.4, 301.4], "station": [23.92, 24.95], "wide": 1.05, "deep": 0.55, "groove": [22.2, 0.34], "radius": 0.24,
+			"where": "the six bolts that hold the nose section, 60 degrees apart, each in a pocket behind the joint and reached along a tapering groove ahead of it (photo match, to 0.1 in); how deep the pockets are is guessed"
+		},
+		"latches": {
+			"stations": [34.3, 44.55, 54.75, 64.9], "plate": [2.3, 29.0, 45.5], "handle": [0.75, 29.4, 40.0], "strap": [0.34, 38.5, 55.0], "foot": [51.0, 53.2, 0.6, 61.4, 1.35], "slot": [0.92, 18.3, 29.0], "deep": 0.4, "stand": [0.07, 0.17, 0.13], "below": 2.3,
+			"where": "the door's latches, four along its top and the same below, on the duct's side alone (photo match, to 0.1 in and 1 degree): each a bare plate as [width, roll from, to], the handle on it, the strap over the seam, the foot beyond (its neck's rolls and width, then its base's), and the slot a finger goes in; how far each stands proud and how deep the slot is are guessed"
+		},
+		"door": {"station": [31.6, 67.55], "roll": [-54.5, 50.6], "seal": 25.4, "where": "the side door's seam and the thin ring seam ahead of it (photo match, to 0.1 in and 1 degree)"},
+		"tail": {
+			"above": [[70.0, 8.0], [78.0, 8.0], [81.0, 7.92], [84.0, 7.72], [86.0, 7.42], [87.0, 7.02]],
+			"below": [[70.0, 8.0], [72.0, 8.0], [74.0, 7.89], [78.0, 7.74], [81.0, 7.53], [84.0, 7.22], [86.0, 6.85], [87.0, 6.6]],
+			"joint": 71.6, "cap": 74.7,
+			"where": "the tail cap's radius by station, above and below (the outline in four photos, to 0.2 in), its joint with the body and the seam behind it"
+		},
+		"duct": {
+			"outer": 9.77, "inner": 8.6, "base": 8.48, "top": 4.8, "bottom": -4.3, "lip": [68.7, 70.15], "wall": 0.16, "corner": 0.55, "deep": 79.0, "gap": 74.0, "fillet": [0.5, 3.8], "seam": 77.6, "boss": [69.0, 0.2, 0.55],
+			"where": "the cooling duct on the pod's side: its outer skin's radius, its floor standing off the body, its flat walls above and below, its raked lip, and the round boss before the gap under it (triangulated in two photos, the outer skin in four, to 0.15 in); how thick its walls are, how far in its passage is seen and where the gap under it ends are guessed"
+		},
+		"end": {
+			"slats": {"up": [-3.25, 3.65], "across": [2.9, 8.65], "count": 15, "deep": 1.6}, "mesh": {"up": [-1.1, 4.7], "across": [-4.85, 0.25], "pitch": 0.45, "deep": 1.5}, "duct": [1.9, -2.45, 2.25], "screws": [[2.76, 1.45], [0.3, 1.45], [-2.17, 1.45]],
+			"where": "the flat end: an outlet of upright slats toward the duct and a square of mesh with a round duct behind it, inches up and across toward the duct (one photo from astern, dvids4661673, to 0.3 in); their depths are guessed"
+		},
+		"scoops": {"station": 71.72, "length": 2.75, "half": 1.27, "deep": 0.95, "rolls": [-43.0, 45.0, 135.0, 223.0], "tee": [0.26, 1.15, 0.62, 0.3], "where": "the four rounded hollows behind the tail's joint and the pale tee of the fastener at each one's fore edge (photo match, three of the four seen, to 0.1 in); their depth is guessed"},
+		"belly": {
+			"stud": {"station": [35.1, 39.2], "roll": [-98.0, -77.5], "tip": 8.4, "peg": [36.4, 0.35]}, "plate": {"station": [56.9, 63.7], "roll": [-98.5, -78.0]}, "stand": 0.07, "holes": [[27.7, -87.5, 0.3], [43.4, -88.0, 0.14], [68.4, -88.0, 0.14]],
+			"where": "the two plates under the pod, the fore one with a blunt stub, and three plugged holes (photo match, dvids2421169, to 0.1 in); how far the plates stand proud is guessed"
+		},
+		"top": {
+			"pads": [27.0, 56.0], "pad": [1.1, 0.82, 0.3], "plate": {"station": [59.5, 70.8], "roll": [74.0, 106.0]}, "connectors": [[63.8, 92.0], [66.5, 92.0]], "connector": [0.72, 0.55, 0.9],
+			"where": "along the top: the two round pads the rack's feet press on, the pale plate behind them and its two connectors (dvids2805994 and dvids2421163, one view of each, to 1 in; the connectors triangulated in two photos, to 0.2 in); how deep the pads lie and how tall the connectors stand are guessed"
+		},
+		"window": {"station": [30.0, 30.95], "roll": [-4.5, 6.8], "where": "the finger latch in the access panel (photo match, to 0.1 in)"},
+		"stations": {
+			"4": {"station": 470.0, "waterline": 80.5, "buttline": 54.0, "roll": 20, "where": "the left cheek: the F/A-18C's own frame, inches, the pod's axis midway between its lugs and how far its top leans inboard, degrees. Read off the pressure plot of the pod on an F/A-18C (icas2006 fig 1), its camera solved from the jet's own model (references/research/): the place to 2 in. The plot's jet is mirrored left to right, so its starboard side stands for the port one the pod hangs on. That the pod hangs level is guessed, the plot's 3 degrees of nose down being within what its few pixels can tell; the lean is guessed too, to stand its lugs square to the pylon's face"},
+			"5": {"station": 396.7, "waterline": 69.3, "buttline": 0.0, "roll": 0, "where": "the centreline, as above (photo match, the pod hung on the jet in three photos, to 1 in)"}
+		},
+		"adapter": {
+			"ends": [426.7, 507.0], "apex": 84.8, "foot": [79.6, 92.0], "rise": [444.0, 466.0, 85.3], "sunk": 0.12,
+			"skin": {
+				"waterlines": [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93],
+				"buttlines": [
+					[425, 39.68, 40.61, 41.37, 42.02, 42.57, 43.04, 43.46, 43.84, 44.17, 44.49, 44.81, 45.13, 45.47, 45.83, 46.22],
+					[429, 40.05, 40.88, 41.59, 42.2, 42.71, 43.16, 43.57, 43.94, 44.27, 44.59, 44.89, 45.21, 45.55, 45.94, 46.38],
+					[433, 40.27, 41.04, 41.71, 42.27, 42.77, 43.22, 43.61, 43.97, 44.3, 44.61, 44.91, 45.22, 45.55, 45.93, 46.37],
+					[437, 40.32, 41.04, 41.68, 42.22, 42.71, 43.15, 43.53, 43.89, 44.22, 44.53, 44.82, 45.12, 45.43, 45.77, 46.18],
+					[441, 40.15, 40.91, 41.46, 41.99, 42.51, 42.96, 43.31, 43.66, 44.01, 44.33, 44.62, 44.91, 45.21, 45.48, 45.92],
+					[445, 40.02, 40.74, 41.37, 41.85, 42.31, 42.77, 43.16, 43.48, 43.79, 44.11, 44.38, 44.65, 44.92, 45.19, 45.48],
+					[449, 40.05, 40.65, 41.22, 41.77, 42.24, 42.63, 43.01, 43.38, 43.67, 43.95, 44.22, 44.48, 44.74, 45.0, 45.26],
+					[453, 39.87, 40.55, 41.09, 41.64, 42.42, 42.62, 42.89, 43.25, 43.57, 43.83, 44.09, 44.35, 44.6, 44.86, 45.11],
+					[457, 39.65, 40.39, 40.93, 41.46, 42.88, 42.97, 43.06, 43.23, 43.44, 43.7, 43.96, 44.21, 44.47, 44.71, 44.96],
+					[461, 39.4, 40.19, 40.72, 41.26, 43.33, 43.34, 43.33, 43.34, 43.49, 43.56, 43.82, 44.07, 44.33, 44.58, 44.82],
+					[465, 39.18, 40.01, 40.55, 41.09, 43.84, 43.79, 43.73, 43.68, 43.66, 43.71, 43.76, 43.96, 44.22, 44.47, 44.71],
+					[469, 38.99, 39.83, 40.4, 40.95, 44.38, 44.31, 44.23, 44.15, 44.07, 43.97, 43.99, 44.04, 44.12, 44.37, 44.62],
+					[473, 38.77, 39.59, 40.22, 40.76, 44.85, 44.71, 44.56, 44.41, 44.26, 44.09, 44.04, 44.05, 44.04, 44.27, 44.53],
+					[477, 38.52, 39.34, 40.02, 40.56, 45.31, 45.08, 44.85, 44.61, 44.38, 44.14, 44.04, 44.01, 43.96, 44.18, 44.44],
+					[481, 38.35, 39.16, 39.87, 40.42, 45.68, 45.38, 45.08, 44.78, 44.48, 44.18, 44.05, 43.99, 43.92, 44.12, 44.38],
+					[485, 38.28, 39.1, 39.82, 40.37, 45.64, 45.34, 45.04, 44.74, 44.44, 44.14, 44.04, 44.04, 44.04, 44.08, 44.34],
+					[489, 38.26, 39.07, 39.81, 40.35, 45.6, 45.3, 45.0, 44.7, 44.4, 44.1, 44.03, 44.09, 44.16, 44.2, 44.31],
+					[493, 38.26, 39.06, 39.8, 40.34, 45.56, 45.26, 44.96, 44.66, 44.36, 44.06, 44.0, 44.1, 44.22, 44.34, 44.42],
+					[497, 38.27, 39.07, 39.81, 45.31, 45.52, 45.22, 44.92, 44.62, 44.32, 44.02, 43.97, 44.08, 44.22, 44.37, 44.5],
+					[501, 38.33, 39.12, 39.84, 45.67, 45.48, 45.18, 44.88, 44.58, 44.28, 43.98, 43.92, 44.02, 44.16, 44.32, 44.47],
+					[505, 38.41, 39.19, 39.89, 45.71, 45.43, 45.13, 44.83, 44.53, 44.23, 43.93, 43.87, 43.97, 44.11, 44.26, 44.41],
+					[509, 38.47, 39.23, 39.91, 45.69, 45.39, 45.09, 44.79, 44.49, 44.19, 43.89, 43.82, 43.91, 44.04, 44.18, 44.32]
+				]
+			},
+			"face": [[48.0, 88.4], [53.2, 90.3], [52.6, 91.6]],
+			"nose": [12.0, 22.0, 30.0], "tail": [20.0, 20.0, 24.0], "round": 0.4,
+			"where": "the short pylon that holds the pod off the left cheek, in the F/A-18C's frame: its two ends' stations; at the nacelle its fore tip's waterline and its lower and upper edges', the lower rising between two stations to a third waterline, over the moulding along the nacelle's side; the nacelle's skin there with the gear's doors shut, a row a station and its buttline at each waterline (measured on the F/A-18C's own model, to 0.1 in); and the corners of its section past the skin, [buttline, waterline]. Its fore end is read off icas2006 fig 1, to 2 in; the rest, which the pod hides there, is guessed: how it narrows aft, how thick it is and that its foot follows the skin, just under it: any further in it would stand in the wheel well"
+		},
+		"rack": {
+			"pocket": [2.7, 2.2, 1.2, 2.9], "foot": [0.74, 0.95], "brace": [9.2, 13, 0.62, 0.26], "plug": [0.62, 0.42],
+			"seams": [447.0, 491.0], "panels": [[453.0, 466.0, 0.09, 0.33], [471.0, 486.0, 0.09, 0.33], [456.0, 482.0, 0.77, 0.95]],
+			"where": "what the pylon holds the pod with and how it is put together: the pockets its lugs go up into, the feet on the pod's two pads, the sway braces either side (as far from the lugs' middle as those of the pods hung on the centreline bear, photo match), the plugs in the pod's connectors, and its joints, panels and screws. Guessed: no photo or drawing of the pylon was found"
+		},
+		"finishes": {
+			"jet": [154, 165, 171], "paint": [92, 97, 102], "dark": [34, 35, 37], "metal": [168, 166, 158], "cream": [206, 198, 176], "lug": [44, 44, 45], "black": [22, 22, 23], "bench": [150, 152, 156], "lens": [38, 42, 60], "pale": [172, 172, 164], "mesh": [120, 122, 124],
+			"where": "sRGB. The pod's coat is the services' dark grey (FED-STD-595 36118) as the photos in even light show it; the latches bare metal gone cream; the pylon the jet's own underside grey (36375); the insides guessed from what shows of them"
+		},
+		"surfaces": {
+			"value": {"jet": [0.6, 0], "paint": [0.6, 0], "dark": [0.8, 0], "metal": [0.45, 0.6], "cream": [0.5, 0.35], "lug": [0.55, 0.3], "black": [0.9, 0], "bench": [0.5, 0.3], "lens": [0.15, 0.2], "pale": [0.6, 0], "mesh": [0.45, 0.6]},
+			"source": "layout", "where": "how each finish shines, [roughness, metalness]: guessed, the photos showing only which is the sharper light"
+		},
+		"glass": {
+			"laser": {"tint": [0.05, 0.12, 0.62], "coat": [1.2, 2.2, 9.0]}, "infrared": {"tint": [0.16, 0.38, 0.4], "coat": [6.0, 9.5, 9.0]}, "index": 1.6,
+			"where": "linear light: what each pane lets through and how much more of each colour its coating returns than plain glass does (the panes' colours in dvids2421169, dvids2421163 and commons-374c0c9d; the level guessed, the same thing never being in sight both through a pane and beside it)"
+		},
+		"seams": {
+			"nose": [
+				{"box": [3.6, 20.72, -27.8, 29.3], "round": 4.05, "depth": 0.55, "side": "right"},
+				{"box": [2.75, 20.72, -33.5, 32.5], "round": 5.1, "depth": 0.55, "side": "left"},
+				{"box": [12.05, 19.45, 39.2, 96.0], "round": 0.25, "depth": 0.6},
+				{"box": [12.95, 18.6, 47.8, 87.0], "round": 0.35, "depth": 0.45},
+				{"ring": 23.05, "depth": 0.35}
+			],
+			"body": [
+				{"ring": 25.4, "depth": 0.45},
+				{"box": [26.1, 31.55, 48.0, 132.0], "round": 0.1, "depth": 0.4},
+				{"box": [26.55, 31.5, -15.6, 18.0], "round": 0.2, "depth": 0.6},
+				{"box": [26.6, 31.8, -133.0, -46.5], "round": 0.15, "depth": 0.4},
+				{"box": [31.6, 67.55, -54.5, 50.6], "round": 0.12, "depth": 0.75, "wide": 0.09},
+				{"ring": 71.6, "depth": 0.75, "wide": 0.08},
+				{"ring": 74.7, "depth": 0.5, "beyond": 36.0},
+				{"line": [67.55, 71.6, -35.0], "depth": 0.5},
+				{"line": [68.2, 71.6, 58.5], "depth": 0.3},
+				{"ring": 77.6, "depth": 0.5, "within": 34.0},
+				{"line": [74.7, 77.6, -35.0], "depth": 0.4}, {"line": [74.7, 77.6, 37.0], "depth": 0.4}
+			],
+			"where": "the painted joints, [stations, rolls], and how dark each is (photo match, to 0.1 in and 1 degree); the nose's left cover's from dvids2421169 and commons-3f20e21d; the panels' edges past the top guessed even about it"
+		},
+		"screws": {
+			"nose": [
+				[4.7, 12.7, "right"], [4.7, -11.1, "right"], [7.85, 25.2, "right"], [12.1, 25.2, "right"], [16.3, 25.2, "right"], [20.4, 25.3, "right"], [7.9, -24.2, "right"], [12.15, -24.2, "right"], [16.35, -24.2, "right"], [20.5, -24.2, "right"],
+				[3.3, 165.0, "left"], [3.3, 195.0, "left"], [7.8, 148.3, "left"], [12.1, 148.3, "left"], [16.3, 148.3, "left"], [20.5, 148.3, "left"], [7.8, 214.0, "left"], [12.1, 214.0, "left"], [16.3, 214.0, "left"], [20.5, 214.0, "left"],
+				[12.3, 40.5, ""], [15.7, 41.0, ""], [19.15, 41.0, ""], [13.55, 50.2, ""], [17.95, 50.8, ""], [12.3, 94.5, ""], [15.7, 94.5, ""], [19.15, 94.5, ""]
+			],
+			"body": [
+				[27.5, 15.0, "pale"], [30.45, -12.8, "pale"], [27.55, -7.0, ""], [30.45, 9.7, ""], [30.5, -7.6, ""],
+				[75.1, -39.0, "pale"], [75.1, -52.0, "pale"], [75.1, -77.7, "pale"], [75.1, -102.3, "pale"], [75.1, -128.0, "pale"], [75.1, -141.0, "pale"], [75.1, -165.0, "pale"], [75.1, 165.0, "pale"], [75.1, 141.0, "pale"], [75.1, 128.0, "pale"], [75.1, 102.3, "pale"], [75.1, 77.7, "pale"], [75.1, 52.0, "pale"], [75.1, 42.0, "pale"],
+				[77.2, 9.0, "pale"], [77.95, 0.5, "pale"], [77.95, 17.0, "pale"], [77.95, -16.0, "pale"], [73.6, 1.5, "pale"], [73.3, -13.5, "pale"], [74.4, 20.0, "pale"], [76.0, -30.5, "pale"]
+			],
+			"pockets": [[12.3, 34.0], [20.75, 34.3]], "size": 0.16,
+			"where": "the flush screws, [station, roll] (photo match, to 0.1 in and 1 degree), those in sight of no photo guessed even with their fellows"
+		},
+		"bars": {
+			"value": [[36.55, 36.9, -70.0, -3.0], [36.55, 36.9, -177.0, -110.0], [60.15, 60.47, -70.0, -3.0], [60.15, 60.47, -177.0, -110.0]],
+			"source": "photo match", "where": "the dark strips round the lower body, [stations, rolls]"
+		},
+		"stencils": {
+			"nose": [
+				{"box": [14.25, 20.35, -2.7, 20.3], "frame": true, "head": 0.17, "title": "CAUTION", "sign": "triangle", "side": "right", "text": ["THIS ELECTRONIC PRODUCT HAS BEEN EXEMPTED", "FROM FDA RADIATION SAFETY PERFORMANCE", "STANDARDS PRESCRIBED IN THE CODE OF FEDERAL", "REGULATIONS, TITLE 21, CHAPTER I, SUBCHAPTER J,", "PURSUANT TO EXEMPTION NO. 76EL-01DOD, ISSUED", "ON JULY 26, 1976. THIS PRODUCT SHOULD NOT BE", "USED WITHOUT ADEQUATE PROTECTIVE DEVICES OR", "PROCEDURES. THIS PRODUCT IS FOR THE EXCLUSIVE", "USE BY DOD ACTIVITIES AND IS NOT TO BE SOLD OR", "LOANED TO OTHERS."]},
+				{"box": [15.2, 20.2, -16.4, -6.0], "frame": true, "head": 0.5, "title": "CAUTION", "sign": "triangle", "side": "right", "text": ["MOVING PARTS"], "large": true},
+				{"box": [7.4, 14.0, -16.6, 10.8], "frame": true, "head": 0.27, "title": "DANGER", "sign": "triangle", "burst": 0.52, "side": "right", "text": ["AVOID EYE OR SKIN EXPOSURE TO", "DIRECT OR SCATTERED RADIATION.", "", "INVISIBLE LASER RADIATION", "WAVELENGTH: 1064nm  MAX ENERGY < 500mJ", "WAVELENGTH: 1573nm  MAX ENERGY < 100mJ", "WAVELENGTH: 808nm  MAX POWER < 1W", "", "CLASS 4 LASER PRODUCT"]},
+				{"box": [7.4, 14.0, 169.0, 197.0], "frame": true, "head": 0.27, "title": "DANGER", "sign": "triangle", "burst": 0.52, "side": "left", "text": ["AVOID EYE OR SKIN EXPOSURE TO", "DIRECT OR SCATTERED RADIATION.", "", "INVISIBLE LASER RADIATION", "WAVELENGTH: 1064nm  MAX ENERGY < 500mJ", "WAVELENGTH: 1573nm  MAX ENERGY < 100mJ", "WAVELENGTH: 808nm  MAX POWER < 1W", "", "CLASS 4 LASER PRODUCT"]},
+				{"box": [15.2, 20.2, 186.0, 196.4], "frame": true, "head": 0.5, "title": "CAUTION", "sign": "triangle", "side": "left", "text": ["MOVING PARTS"], "large": true},
+				{"box": [13.4, 19.4, 35.2, 37.6], "text": ["NGC P/N ASSY 001-008622-0002"]},
+				{"box": [17.3, 19.4, 31.6, 34.0], "text": ["S/N: 3000"]},
+				{"box": [14.95, 17.55, 54.3, 57.0], "text": ["DESICCANT"]},
+				{"box": [14.95, 17.55, 50.2, 52.2], "text": ["TORQUE 30 LB-IN"]}
+			],
+			"body": [
+				{"box": [26.05, 30.35, 49.5, 54.0], "text": ["NORTHROP"]},
+				{"box": [26.35, 30.35, 43.7, 48.0], "text": ["GRUMMAN"]},
+				{"box": [26.0, 30.35, 21.0, 42.2], "text": ["AN/AAQ-28", "P/N: 001-008500-0001", "S/N: 9000", "WGT: 475 LBS", "NSN:", "MFG: 26916", "DATE: 2014"]},
+				{"box": [26.35, 30.3, -21.5, -18.6], "text": ["FWD SUPPORT AREA"]},
+				{"box": [26.35, 30.3, -161.4, -158.5], "text": ["FWD SUPPORT AREA"]},
+				{"box": [37.1, 42.95, 1.8, 12.7], "frame": true, "head": 0.5, "title": "WARNING", "sign": "triangle", "text": ["ANTENNA BELOW"], "large": true},
+				{"box": [37.1, 42.95, -17.0, 0.2], "frame": true, "head": 0.32, "title": "WARNING", "sign": "antenna", "text": ["RADIO FREQUENCY RADIATION HAZARD", "KEEP PERSONNEL CLEAR OF ANTENNA", "WHEN TRANSMITTING", "SAFE DISTANCE:  0.5 m"]},
+				{"box": [37.1, 42.95, 167.3, 178.2], "frame": true, "head": 0.5, "title": "WARNING", "sign": "triangle", "text": ["ANTENNA BELOW"], "large": true},
+				{"box": [37.1, 42.95, 179.8, 197.0], "frame": true, "head": 0.32, "title": "WARNING", "sign": "antenna", "text": ["RADIO FREQUENCY RADIATION HAZARD", "KEEP PERSONNEL CLEAR OF ANTENNA", "WHEN TRANSMITTING", "SAFE DISTANCE:  0.5 m"]},
+				{"box": [48.5, 50.0, 23.0, 28.4], "text": ["UP"]}
+			],
+			"shapes": [
+				{"polygon": [[26.35, -23.7], [30.25, -23.7], [30.25, -27.9], [28.6, -27.9], [28.6, -32.8], [28.95, -32.8], [28.3, -37.4], [27.75, -32.8], [28.1, -32.8], [28.1, -27.9], [26.35, -27.9]]},
+				{"polygon": [[26.35, -156.3], [30.25, -156.3], [30.25, -152.1], [28.6, -152.1], [28.6, -147.2], [28.95, -147.2], [28.3, -142.6], [27.75, -147.2], [28.1, -147.2], [28.1, -152.1], [26.35, -152.1]]},
+				{"polygon": [[49.2, 31.2], [49.3, 31.2], [49.35, 36.6], [49.5, 36.4], [49.25, 38.8], [49.0, 36.4], [49.15, 36.6]]}
+			],
+			"where": "the lettering, each box [stations, rolls] (photo match, commons-d313ef09, to 0.1 in and 1 degree), the plain side's from dvids2421163. The small lines, too fine to read in any photo, are guessed from the same warnings elsewhere, and the serial numbers are made up"
+		},
+		"aperture": {"words": [["LASER", -78.0, -91.2], ["APERTURE", -96.3, -118.7]], "radius": 4.45, "height": 0.27, "arrow": [-98.3, 4.22, 3.86, 3.66, 0.18, 0.3], "where": "the lettering by the laser's window, its tops toward the pane: each word with where it begins and ends, degrees round the window's middle as the pane's corners are given, how far its letters' middles stand from the line through that middle and how high they are, and the arrow between it and the pane as [degrees, inches out to its tail, its head and its tip, the shaft's width and the head's] (photo match, dvids2421169, to 0.5 degree and 0.03 in)"},
+		"ink": [30, 32, 35],
+		"wear": {"mottle": 0.03, "grain": 0.012, "fade": 0.18, "dirt": 0.1, "where": "the coat's mottle and grain and the lettering's fading, guessed as the rocket pods'"}
+	}
+}
