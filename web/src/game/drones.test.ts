@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CATALOGUE, planned } from './aircraft'
@@ -257,7 +257,8 @@ describe("a distant model's wing", () => {
 
 describe("an aircraft's lights at night", () => {
   // each drone's own, from its points file
-  const own = new Map(all.map(({ kind }) => [kind, lamps(JSON.parse(readFileSync(fileURLToPath(new URL(`../assets/${kind}-new.json`, import.meta.url)), 'utf8')).points.lights)]))
+  const sheet = (kind: string) => [kind, `${kind}-new`].map((name) => fileURLToPath(new URL(`../assets/${name}.json`, import.meta.url))).find((path) => existsSync(path))!
+  const own = new Map(all.map(({ kind }) => [kind, lamps(JSON.parse(readFileSync(sheet(kind), 'utf8')).points.lights)]))
   const lights = (kind: string) => own.get(kind)!
   const eye = (bearing: number) => ({ x: Math.cos((bearing * Math.PI) / 180), y: 0, z: Math.sin((bearing * Math.PI) / 180) })
 

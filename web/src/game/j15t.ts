@@ -3,17 +3,20 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The J-15T and its missiles (claude/plans/air-j15t.md) while they are made:
-// what tools/j15t has built, by file name, kept out of git beside the game's
-// models, so a clone without them lists none.
+// The J-15T and its missiles (claude/plans/air-j15t.md): what tools/j15t has
+// built, by file name, each as <name>.glb once it is finished and
+// <name>-new.glb, out of git, while it is made. A clone without them lists none.
 import type { Object3D } from 'three'
 
 import type { Carriage, Hardpoint, Kind } from './hang'
 import type { Jet as Other } from './raptor'
 
-const urls = import.meta.glob<string>(['../assets/j15t-new.glb', '../assets/j15t-*-new.glb', '../assets/pl10-new.glb', '../assets/pl15-new.glb', '../assets/yj83k-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/j15t{,-far,-cockpit}{,-new}.glb', '../assets/{pl10,pl15,yj83k}{,-new}.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// model is one of them, the finished one where there is one.
+export const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // clean is a model as it flies with nothing hung under its wings: the pylons,
 // launchers and racks stand hidden until a load shows them, and the holdback
@@ -78,18 +81,19 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/j15t-new.json', { import: 'default', eager: true }))
+const documents = import.meta.glob<Document>('../assets/j15t{,-new}.json', { import: 'default', eager: true })
+const document = documents['../assets/j15t.json'] ?? documents['../assets/j15t-new.json']
 if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['j15t-new.glb']
+  document && model('j15t')
     ? {
         stages: document.stages,
         length: 21.9,
-        far: built['j15t-far-new.glb'], // its distant stages, once built
-        exterior: { url: built['j15t-new.glb'], points: document },
+        far: model('j15t-far'), // its distant stages, once built
+        exterior: { url: model('j15t')!, points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 2.52, // where the core stands it with full internal fuel
         flames: true,
@@ -99,6 +103,6 @@ export const row =
         // by the pilot's lights' order (engine.ts exterior_lights)
         lights: { position: ['position_fold_left', 'position_fold_right', 'position_tail_left', 'position_tail_right'], strobe: ['strobe_above', 'strobe_below'], landing: 'landing' },
         wing: { weight: 22200 * 9.81, area: 67.84 }, // N at mid fuel, and the manual's wing area
-        ...(built['j15t-cockpit-new.glb'] && { cockpit: () => import('./j15t-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        ...(model('j15t-cockpit') && { cockpit: () => import('./j15t-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
       }
     : null

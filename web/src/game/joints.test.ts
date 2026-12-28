@@ -181,8 +181,9 @@ describe('an aircraft standing still', () => {
     const off: Record<string, string[]> = { h125: ['rotor_main_disc', 'rotor_tail_disc'], sr22: ['propeller_disc'], sr22t: ['propeller_disc'], j15t: ['holdback'], f35a: ['reflectors'], f35b: ['reflectors'], f35c: ['reflectors'] }
     const on = /^(rotor_(main|tail)_blades|propeller_blades|parachute_cover|strap_cover_(left|right))$/
     for (const [kind, hidden] of Object.entries(off)) {
-      if (!existsSync(`${folder}${kind}-new.json`)) continue
-      const { joints: own } = JSON.parse(readFileSync(`${folder}${kind}-new.json`, 'utf8')) as { joints: Record<string, Joint> }
+      const file = [kind, `${kind}-new`].map((name) => `${folder}${name}.json`).find((path) => existsSync(path))
+      if (!file) continue
+      const { joints: own } = JSON.parse(readFileSync(file, 'utf8')) as { joints: Record<string, Joint> }
       const root = new THREE.Group()
       for (const name of Object.keys(own)) root.add(Object.assign(new THREE.Mesh(), { name }))
       stand(rig(root, own))

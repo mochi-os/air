@@ -10,6 +10,7 @@
 // Guessed, since no source open to us says: what each control does, by the J-20's here;
 // what the key panel's named keys call up; and when each lamp under the coaming lights.
 import type { Points } from './cockpit'
+import { model as named } from './j15t'
 import * as hud from './j15t-hud'
 import * as screens from './j15t-screens'
 import type { Keys } from './joints'
@@ -295,7 +296,8 @@ export function start(game: Game, points: Pit): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Pit>('../assets/j15t-cockpit-new.json', { import: 'default', eager: true })) as (Pit | undefined)[]
-const [model] = Object.values(import.meta.glob<string>('../assets/j15t-cockpit-new.glb', { query: '?url', import: 'default', eager: true }))
+const documents = import.meta.glob<Pit>('../assets/j15t-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/j15t-cockpit.json'] ?? documents['../assets/j15t-cockpit-new.json']) as Pit | undefined
+const model = named('j15t-cockpit')
 // cockpit is the jet's, once tools/j15t has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['chinese', 'english'], start: (game) => start(game, document) } : null

@@ -49,8 +49,8 @@ def main():
 		sys.exit(f"{models[0]}: not packed: {', '.join(map(str, bare))}")
 	for f in files:
 		if f.suffix == ".json":
-			put(ASSETS / f"{name}-new.json", points(ASSETS / f"{name}-new.json", f))
-	for f, end in zip(models, ("-new.glb", "-far-new.glb")):
+			put(ASSETS / f"{name}.json", points(ASSETS / f"{name}.json", f))
+	for f, end in zip(models, (".glb", "-far.glb")):
 		put(ASSETS / f"{name}{end}", f.read_bytes())
 
 
