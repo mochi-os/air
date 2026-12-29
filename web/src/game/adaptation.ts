@@ -27,6 +27,24 @@ export const TARGET = 0.063
 // the light thrown about in them does.
 export const SUNLIGHT = 0.25
 export const SHADE = 0.7
+// What is pale takes the same gain as the black beside it, and in the sun, or in
+// a light cabin's shade, came out flat white: 14% of the view of the SR22's
+// panel and seat, 5% of the F-16C's (2026-12-29). The eye sees both, so by day
+// the light a cockpit's face throws back is softened: past what the screen shows
+// as SHOULDER only ROLL of each further stop is shown. Fitted to the brightest
+// twentieth of the view at the panel, which reads 174 of 255 in the F/A-18C's
+// six photos, 180 to 212 in three of F-16s, 210 in one of an A-10C and 221 in
+// one of an H125 with pale leather. What a face sends out of itself, a lit
+// legend, is left whole.
+export const SHOULDER = 0.4
+export const ROLL = 0.4
+// soften is the share left of a light of `light` where the shoulder stands at
+// `knee`, both at the gain: 1 well below it, falling smoothly. SOFTEN is the
+// same for the cockpit's shader.
+export function soften(light: number, knee: number): number {
+  return Math.pow(1 + Math.pow(light / knee, 4), (ROLL - 1) / 4)
+}
+export const SOFTEN = `float soften( float light, float knee ) { float over = light / knee; over *= over; return pow( 1.0 + over * over, ${((ROLL - 1) / 4).toExponential()} ); }`
 // The gain never falls below 1, so the cockpit is never darker than the time
 // of day's exposure shows it, and rises at most 64 times, a guard against a
 // cockpit that meters nothing: the darkest of the cockpits asks 43.

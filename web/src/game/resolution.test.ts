@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { adapt, asked, balance, ease } from './adaptation'
+import { adapt, asked, balance, curve, ease, uncurve } from './adaptation'
 
 // The cockpit's text when the view is zoomed in (#121). The faces the game draws over the model follow their size
 // on screen, as the DDIs do. engine.ts cannot be imported (WebGL at module scope), so its functions are lifted as
@@ -407,15 +407,16 @@ describe("the faces at the screen's pixels", () => {
   })
 
   // The screen cannot show the sun and the shade beside it both: by day, where the eye adapts, the cockpit takes a
-  // share of the sun and its deepest corners are opened. By night, and where nothing meters, the light stays as it is.
+  // share of the sun, its deepest corners are opened and its brightest faces softened. By night, and where nothing meters, the light stays as it is.
   it('give the cockpit as much of the sun as the eye takes beside its shade, by day and where the eye adapts alone', () => {
-    const run = (day: boolean, able: boolean) => new Function(`
-      const TOD={ day:{}, night:{} }, tod_preset=${day}?TOD.day:TOD.night, eye_gl=()=>${able}?{}:null, pit_sun={ intensity:4 }, PIT_OPENNESS={ value:0.5 }, EYE_SUNLIGHT=0.25, EYE_SHADE=0.7;
+    const run = (day: boolean, able: boolean) => new Function('eye_uncurve', `
+      const TOD={ day:{ exp:0.9 }, night:{ exp:1.2 } }, tod_preset=${day}?TOD.day:TOD.night, eye_gl=()=>${able}?{}:null, pit_sun={ intensity:4 }, PIT_OPENNESS={ value:0.5 }, PIT_KNEE={ value:7 }, EYE_SUNLIGHT=0.25, EYE_SHADE=0.7, EYE_SHOULDER=0.4;
       ${lift('eye_light')}
-      eye_light(); return [pit_sun.intensity, PIT_OPENNESS.value];`)()
-    expect(run(true, true)).toEqual([1, 0.7])
-    expect(run(false, true)).toEqual([4, 1])
-    expect(run(true, false)).toEqual([4, 1])
+      eye_light(); return [pit_sun.intensity, PIT_OPENNESS.value, PIT_KNEE.value];`)(uncurve)
+    expect(run(true, true)).toEqual([1, 0.7, expect.any(Number)])
+    expect(curve(run(true, true)[2], 0.9)).toBeCloseTo(0.4, 9) // where the day's exposure shows it at the shoulder
+    expect(run(false, true)).toEqual([4, 1, 1e6])
+    expect(run(true, false)).toEqual([4, 1, 1e6])
     expect(source).toMatch(/\n\t\tconst shaded=pit_new_light\(\); if\(shaded\) eye_light\(\);/) // after pit_new_light has set the sun's strength for the frame, once
     expect(source.match(/eye_light\(\)/g)).toHaveLength(2)
   })

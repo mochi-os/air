@@ -48,11 +48,11 @@ import { missile as missile_record, reach as missile_reach, angle as missile_ang
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
-import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
+import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
-import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING, SUNLIGHT as EYE_SUNLIGHT, SHADE as EYE_SHADE } from './adaptation'
+import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING, SUNLIGHT as EYE_SUNLIGHT, SHADE as EYE_SHADE, SHOULDER as EYE_SHOULDER, uncurve as eye_uncurve } from './adaptation'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, bounds as pit_bounds, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn, shaft as pit_shaft } from './cockpit'
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { model as model_stock, release as model_release } from './library'
@@ -1919,8 +1919,8 @@ function eye_place(){ const at=ownship.group.userData.eye||DESIGN_EYE, c=eye.cam
 	body_offset(ownship,at.x,at.y,at.z||0,c.position); c.quaternion.copy(ownship.q).multiply(eye.pitch.setFromAxisAngle(_zaxis,EYE_PITCH)).multiply(CAMFIX);
 	c.layers.mask=cockpit_cam.layers.mask; c.updateMatrixWorld(); }
 // eye_light: as much of the sun as the eye takes beside the shade it is adapted to, and the shade's deepest corners
-// opened (adaptation.ts SUNLIGHT, SHADE), by day and where the eye adapts at all; set each frame after pit_new_light.
-function eye_light(){ const eased=tod_preset===TOD.day&&!!eye_gl(); if(eased) pit_sun.intensity*=EYE_SUNLIGHT; PIT_OPENNESS.value=eased?EYE_SHADE:1; }
+// opened and what is brightest softened (adaptation.ts SUNLIGHT, SHADE, SHOULDER), by day and where the eye adapts at all; set each frame after pit_new_light.
+function eye_light(){ const eased=tod_preset===TOD.day&&!!eye_gl(); if(eased) pit_sun.intensity*=EYE_SUNLIGHT; PIT_OPENNESS.value=eased?EYE_SHADE:1; PIT_KNEE.value=eased?eye_uncurve(EYE_SHOULDER,tod_preset.exp):1e6; }
 // eye_draw: the cockpit drawn alone and ungained into the meter's view (eye_place), under the cockpit pass's
 // lights but its sun, which would turn the shade down by what it falls on, and without its mirrors, whose sky and sea
 // are not its own (the J-15T's, a third of what it met there, held its panel at a third of the others' light), and its
@@ -11971,59 +11971,90 @@ function ship_harm_lay(state){ const u=hand.wounds, c=state?.condition??null, h=
 	u.harm_map.value.needsUpdate=true; u.harm_low.value.fromArray(g.low); u.harm_size.value.fromArray(g.size); u.harm_deck.value=SHIP.deck; u.harm_on.value=1;
 	const holes=c.holes.slice(-WORN); u.harm_count.value=holes.length; holes.forEach(([x,z,radius],i)=>u.harm_holes.value[i].set(x,roof(SHIP.regions,x,z)?.top??SHIP.deck,z,radius));
 	h.vents=vents(SHIP.regions,c.regions,c.holes); }
-// ---- the aircraft parked on the airfield (parked.ts) ----
-// The flight core has where each stands and what becomes of it. Their light models are fetched as the eye nears the field,
-// a type at a time and each ready before it is seen (model_ready), or on the loading page where the flight begins there.
+// ---- the aircraft parked on the airfield and the carriers' decks (parked.ts) ----
+// The flight core has where each stands and what becomes of it. Their light models are fetched as the eye nears the field or
+// the ship, a type at a time and each ready before it is seen (model_ready), or on the loading page where the flight begins there.
 const LOT_MAP="midway", LOT_NEAR=20000, LOT_LETTERS={ sr22:"M-OCHA", sr22t:"M-OCHB", h125:"M-OCHC" };   // m; the registrations are made up
-const lot_sent=[], _lot_eye=new THREE.Vector3();   // what a match's server has told of them since its welcome
-let lot=null, lot_work=null, lot_replayed=null;   // and the recording it now stands as
-on_stop(()=>{ for(const name of lot?.names??[]){ const url=parked_light(name); if(url) model_release(url); } lot?.clear(); });
-function lot_lay(){ if(lot||!flight_ready()) return; lot=new Parked(flight_parked(LOT_MAP)); home_root.add(lot.group); lot_work=lot_dress(); }
+const lot_sent=[], _lot_eye=new THREE.Vector3(), _lot_turn=new THREE.Quaternion();   // what a match's server has told of them since its welcome
+let lots=null, lot_replayed=null;   // those of each place, the airfield's first: { lot, work its dressing under way, ready that done, path where its smoke has been }; and the recording they now stand as
+on_stop(()=>{ for(const { lot } of lots??[]){ for(const name of lot.names){ const url=parked_light(name); if(url) model_release(url); } lot.clear(); } });
+function lot_lay(){ if(lots||!flight_ready()) return; const stands=flight_parked(LOT_MAP);
+	lots=[...new Set(["",...stands.map(s=>s.ship)])].map(ship=>({ lot:new Parked(stands,ship), work:null, ready:false, path:new Map() })); home_root.add(lots[0].lot.group); }
+function lot_of(number){ return lots?.find(l=>l.lot.has(number)); }
+// lot_ship is the ship whose deck they stand on, null for the airfield's and for one not at sea; lot_moor hangs them on her,
+// so that they go wherever she does, and answers whether they are to be seen at all
+function lot_ship({ lot }){ return lot.ship&&sailing.find(b=>b.SHIP.key===lot.ship&&b.number>=0)||null; }
+function lot_moor(l){ const g=l.lot.group, b=lot_ship(l); if(!l.lot.ship) return true; if(!b) return g.visible=false;
+	if(g.parent!==b.carrier_rig) b.carrier_rig.add(g); g.position.set(CHART.x,b.CARRIER.height,CHART.z); g.rotation.y=CHART.yaw;
+	return (g.visible=with_ship(b,()=>!!ship_body()))&&!b.under; }
 // lot_dress yields true while it waits on a download, and otherwise between steps
-function* lot_dress(){ const fetched=name=>{ const got={ scene:null, settled:false }, url=parked_light(name); if(!url) return null;
+function* lot_dress(l){ const lot=l.lot, fetched=name=>{ const got={ scene:null, settled:false }, url=parked_light(name); if(!url) return null;
 		model_stock(url,renderer).then(({ scene })=>{ got.scene=scene; }).catch(e=>console.warn("[parked]",name,e&&e.message||e)).then(()=>{ got.settled=true; }); return got; };   // i18n-format-ok: developer console output, never shown to a user
 	const all=loading?new Map(lot.names.map(name=>[name,fetched(name)])):null;   // together while nothing else is drawn
 	for(const name of lot.names){ const got=all?all.get(name):fetched(name); if(!got) continue;
 		while(!got.settled) yield true;
 		if(!got.scene) continue;
 		try{ if(LOT_LETTERS[name]) letter(got.scene,LOT_LETTERS[name]);
-			const { parts, cast, tops }=lot.dress(name,got.scene,lot_paint); shade.park(cast,tops);
+			const parts=lot.ship?with_ship(lot_ship(l),()=>lot_aboard(lot,name,got.scene)):lot_ashore(lot,name,got.scene);
 			if(!loading) for(const part of parts) yield* model_ready(part);   // while loading the warm-up has them with everything else
 			lot.show(name); }catch(e){ console.warn("[parked]",name,e&&e.message||e); }   // i18n-format-ok: developer console output, never shown to a user. A type that cannot be dressed stands undrawn, and the flight goes on
 		yield; } }
+function lot_ashore(lot,name,scene){ const { parts, cast, tops }=lot.dress(name,scene,lot_paint); shade.park(cast,tops); return parts; }
+// lot_aboard dresses a type on the deck of the ship in hand, in copies of its paints that take her shadows: another ship may
+// have the same type, and so may the airfield. What casts theirs is drawn into her map alone, and is a far shape, for that is
+// drawn again at every sway of hers: its faces, out by 3 cm, are pushed back from the sun by more, or they would shade the near one's.
+const lot_depth=carrier_depth.clone(); lot_depth.onBeforeCompile=sh=>{ carrier_depth.onBeforeCompile(sh); sh.fragmentShader=sh.fragmentShader.replace("5.0e-4);","5.0e-4)+1.5e-4;"); };   // of her map's depth, about 5 cm
+function lot_aboard(lot,name,scene){ const paints=new Map(), paint=m=>{ if(!paints.has(m)) paints.set(m,lot_paint(m.clone(),own=>ship_shade_receive(cloud_shadow_receive(own)))); return paints.get(m); };
+	const { parts, cast }=lot.dress(name,scene,paint,"far_"); for(const o of parts) o.receiveShadow=true;
+	for(const o of cast){ ship_cast(o); o.layers.set(LAYER_SHIP); o.customDepthMaterial=lot_depth; lot.group.add(o); }
+	return parts; }
 // lot_paint makes a light model's paint the scene's own. Its glass holds back what lies behind it by its vertices' alpha, and
 // adds the sky it reflects whole.
-function lot_paint(m){ if(m.name==="parked_glass"){ m.transparent=true; m.depthWrite=false; m.vertexColors=true; m.blending=THREE.CustomBlending; m.blendSrc=THREE.OneFactor; m.blendDst=THREE.OneMinusSrcAlphaFactor;
+function lot_paint(m,receive=scenery_receive){ if(m.name==="parked_glass"){ m.transparent=true; m.depthWrite=false; m.vertexColors=true; m.blending=THREE.CustomBlending; m.blendSrc=THREE.OneFactor; m.blendDst=THREE.OneMinusSrcAlphaFactor;
 		m.envMap=mirror_env&&mirror_env.texture; mirror_mats.push(m); }
-	return scenery_receive(m); }
-function lot_step(budget){ const began=performance.now(); while(lot_work){ const { done, value }=lot_work.next(); if(done) lot_work=null; if(value===true||performance.now()-began>=budget) return; } }
-function lot_ready(){ if(MULTIPLAYER||!["runway","apron","final"].includes(mission_start())) return true; lot_lay(); if(lot) lot_step(40); return !!lot&&!lot_work; }
+	return receive(m); }
+function lot_step(l,budget){ const began=performance.now(); if(!l.ready) l.work??=lot_dress(l); while(l.work){ const { done, value }=l.work.next(); if(done){ l.work=null; l.ready=true; } if(value===true||performance.now()-began>=budget) return; } }
+function lot_ready(){ if(MULTIPLAYER) return true; const start=mission_start(), place=["runway","apron","final"].includes(start)?"":start_aboard(start)?home.SHIP.key:null; if(place===null) return true;
+	lot_lay(); if(!lots) return false; const l=lots.find(v=>v.lot.ship===place); if(!l||place&&!lot_ship(l)) return true; lot_moor(l); lot_step(l,40); return l.ready; }
 // lot_begin sets them as a flight begins: whole in single player, and in a match as they stood when he joined
-function lot_begin(){ lot_lay(); lot.forget(); if(MULTIPLAYER) for(const r of [...(Array.isArray(net.welcome.spawn?.parked)?net.welcome.spawn.parked:[]),...lot_sent]) lot_heard(r,true); }
-function lot_heard(value,known){ const r=lot&&parked_report(value,lot.stands.length); if(!r||!lot.take(r)) return; if(MULTIPLAYER) flight_parked_take(r);
-	if(!known&&running&&!playback&&r.status===DESTROYED) lot_blown(r.number); }
-// lot_blown is one's fuel going up
-function lot_blown(number){ const at=chart_point(lot.place(number)), size=Math.max(0.7,Math.sqrt(lot.long(number)/17)); explosion_at(at.x,at.y+1,at.z,"ground",250*size*size); fires.fuel(at.x,at.y+2*size,at.z,size,{ x:0, y:0, z:0 },2); }
-function lot_frame(){ if(!running) return; if(!lot) lot_lay(); if(!lot) return;
-	if(lot_replayed!==playback){ lot_replayed=playback; lot.replay(playback&&[...playback.tracks.values()].filter(t=>t.frames[0].properties.Type===PARKED_KIND).flatMap(t=>parked_recorded(t.id-LOT_OBJECT,t.frames,lot.stands.length))); }
+function lot_begin(){ lot_lay(); for(const { lot } of lots) lot.forget(); if(MULTIPLAYER) for(const r of [...(Array.isArray(net.welcome.spawn?.parked)?net.welcome.spawn.parked:[]),...lot_sent]) lot_heard(r,true); }
+function lot_heard(value,known){ const r=lots&&parked_report(value,lots[0].lot.stands.length), l=r&&lot_of(r.number); if(!l||!l.lot.take(r)) return; if(MULTIPLAYER) flight_parked_take(r);
+	if(!known&&running&&!playback&&r.status===DESTROYED&&lot_moor(l)) lot_blown(l,r.number); }
+// lot_point takes a place in a lot's frame to the engine's, for a ship's as she lies now
+function lot_point({ lot },p){ if(!lot.ship) return chart_point(p); lot.group.updateWorldMatrix(true,false); return lot.group.localToWorld(new THREE.Vector3(p.x,p.y,p.z)); }
+// lot_blown is one's fuel going up, its fireball carried on with the deck it is over
+function lot_blown(l,number){ const at=lot_point(l,l.lot.place(number)), size=Math.max(0.7,Math.sqrt(l.lot.long(number)/17)), b=lot_ship(l), way=b?with_ship(b,()=>{ const v=flight_carrier(carrier_time,b.number)?.speed??0; return { x:v*CARRIER_C, y:0, z:-v*CARRIER_S }; }):{ x:0, y:0, z:0 };
+	explosion_at(at.x,at.y+1,at.z,b?"air":"ground",250*size*size); fires.fuel(at.x,at.y+2*size,at.z,size,way,2); }
+function lot_frame(){ if(!running) return; if(!lots) lot_lay(); if(!lots) return; const count=lots[0].lot.stands.length;
+	if(lot_replayed!==playback){ lot_replayed=playback; const told=playback&&[...playback.tracks.values()].filter(t=>t.frames[0].properties.Type===PARKED_KIND).flatMap(t=>parked_recorded(t.id-LOT_OBJECT,t.frames,count));
+		for(const { lot } of lots) lot.replay(told&&told.filter(r=>lot.has(r.number))); }
 	if(!MULTIPLAYER&&!playback&&flight_active){ const { reports, bumped }=flight_parked_news(); for(const r of reports) lot_heard(r,false); if(bumped>0){ hit_flash=Math.min(1,hit_flash+0.25); audio_hit(1); } }   // he ran into one that stopped him
-	if(!lot.stands.length) return;
-	_lot_eye.copy(homeward(camera.getWorldPosition(_lot_eye)));
-	if(lot_work&&_lot_eye.distanceTo(lot.place(0))<LOT_NEAR) lot_step(0);
-	if(lot.look(_lot_eye,screen_size(1,1),playback?playback_clock:Infinity)) shade.parked(); }
-function lot_burn(time){ if(!lot||!running) return;
-	lot.burn(time,_lot_eye,chart_point,at=>flight_wind(at.x,at.y+30,at.z),[.4,.6,.8,1][Math.max(0,Math.min(3,Number(cfg.effects_quality??2)))],harm_billows,harm_tongues,(at,wide,fire)=>{ fires.glow(at[0],at[1]+wide,at[2],4*wide,2.4*Math.sqrt(fire),0); }); }
-// lot_record puts in a recording those it has not got as they are: every one at its start, and one that has come to worse.
+	for(const l of lots) if(l.lot.names.length&&lot_moor(l)){ const b=lot_ship(l), away=lot_eye(l).distanceTo(l.lot.middle);
+		if(!l.ready&&away<LOT_NEAR) lot_step(l,0);
+		if(l.lot.look(_lot_eye,screen_size(1,1),playback?playback_clock:Infinity)){ if(b) b.ship_drawn.map=null; else shade.parked(); } } }   // her map is drawn again: a copy goes without its mesh moving (ship_still)
+// lot_eye is where the eye is in a lot's frame
+function lot_eye({ lot }){ camera.getWorldPosition(_lot_eye); if(!lot.ship) return _lot_eye.copy(homeward(_lot_eye)); lot.group.updateWorldMatrix(true,false); return lot.group.worldToLocal(_lot_eye); }
+function lot_burn(time){ if(!lots||!running) return; const detail=[.4,.6,.8,1][Math.max(0,Math.min(3,Number(cfg.effects_quality??2)))], blows=at=>flight_wind(at.x,at.y+30,at.z), lit=(at,wide,fire)=>{ fires.glow(at[0],at[1]+wide,at[2],4*wide,2.4*Math.sqrt(fire),0); };
+	for(const l of lots){ const b=lot_ship(l); if(l.lot.ship&&(!b||b.under)) continue; const burn=path=>l.lot.burn(time,lot_eye(l),path,blows,detail,harm_billows,harm_tongues,lit);
+		if(!b){ burn((_,[x,y,z])=>{ const p=chart_point({ x, y, z }); return [p.x,p.y,p.z]; }); continue; }
+		with_ship(b,()=>{ let from=null; burn((t,[x,y,z])=>(from??=ship_path(b,time,l.path))(t,[x,y+CARRIER.height,z])); }); } }   // off a ship it lies back along her track, as her own does
+// lot_record puts in a recording those it has not got as they are: every one at its start, and one that has come to worse; and
+// again every few seconds those a ship carries along, for Tacview, which a replay has on her deck by itself.
 // lot_row is what this pilot has done to them, for the flight's log row.
-const LOT_OBJECT=220;   // clear of the ships' ids and short of the missiles'
-let lot_noted={ started:null, held:[] };
-function lot_record(list){ if(!lot) return; if(lot_noted.started!==record_started) lot_noted={ started:record_started, held:[] };
-	const told=lot.reports(); lot.stands.forEach((stand,n)=>{ const status=lot.status(n); if(lot_noted.held[n]===status) return; lot_noted.held[n]=status;
-		const { position:[x,y,z], attitude }=lot.berth(n), nose=new THREE.Vector3(1,0,0).applyQuaternion(new THREE.Quaternion().fromArray(attitude)), r=told.find(o=>o.number===n&&o.status===status);
-		list.push({ id:LOT_OBJECT+n, ...chart_point({ x, y, z }), roll:0, pitch:Math.asin(THREE.MathUtils.clamp(nose.y,-1,1))/D2R, yaw:(Math.atan2(nose.x,-nose.z)/D2R+360)%360, name:aircraft_recorded(stand.name), label:"", colour:"Orange", kind:PARKED_KIND, ...(r?{ condition:parked_written(r,carrier_time) }:{}) }); }); }
-function lot_row(){ return { parked:lot?lot.destroyed(MULTIPLAYER?net?.slot??-1:0):0 }; }
-if(DEV_MODE) (dev_global as any).dev_lot=(number,status)=>{ if(lot&&number!==undefined) lot_heard({ number, status, by:0, since:carrier_time },false);   // dev: what the parked aircraft are drawn as, and one set alight (1) or blown up (2)
-	return lot&&{ stands:lot.stands, reports:lot.reports(), dressed:!lot_work, parts:lot.group.children.map(o=>({ name:o.name, count:(o as THREE.InstancedMesh).count, triangles:(((o as THREE.Mesh).geometry.index?.count??0)/3) })) }; };
+const LOT_OBJECT=220, LOT_EVERY=5;   // clear of the ships' ids and short of the missiles'; s
+let lot_noted={ started:null, moved:0, held:[] };
+function lot_record(list){ if(!lots) return; if(lot_noted.started!==record_started) lot_noted={ started:record_started, moved:sim_time, held:[] };
+	const due=sim_time-lot_noted.moved>=LOT_EVERY; if(due) lot_noted.moved=sim_time;
+	for(const l of lots){ const { lot }=l, told=lot.reports(), carried=!!lot_ship(l); if(lot.ship&&!lot_moor(l)) continue;
+		lot.each((n,stand)=>{ const status=lot.status(n), news=lot_noted.held[n]!==status; if(!news&&!(due&&carried)) return; lot_noted.held[n]=status;
+			const { position:[x,y,z], attitude }=lot.berth(n), nose=new THREE.Vector3(1,0,0).applyQuaternion(new THREE.Quaternion().fromArray(attitude)), r=news&&told.find(o=>o.number===n&&o.status===status);
+			if(carried) nose.applyQuaternion(lot.group.getWorldQuaternion(_lot_turn));
+			list.push({ id:LOT_OBJECT+n, ...lot_place(l,{ x, y, z }), roll:0, pitch:Math.asin(THREE.MathUtils.clamp(nose.y,-1,1))/D2R, yaw:(Math.atan2(nose.x,-nose.z)/D2R+360)%360, name:aircraft_recorded(stand.name), label:"", colour:"Orange", kind:PARKED_KIND, ...(r?{ condition:parked_written(r,carrier_time) }:{}) }); }); } }
+function lot_place(l,p){ const { x, y, z }=lot_point(l,p); return { x, y, z }; }
+function lot_row(){ return { parked:(lots??[]).reduce((sum,{ lot })=>sum+lot.destroyed(MULTIPLAYER?net?.slot??-1:0),0) }; }
+if(DEV_MODE) (dev_global as any).dev_lot=(number,status)=>{ if(lots&&number!==undefined) lot_heard({ number, status, by:0, since:carrier_time },false);   // dev: what the parked aircraft are drawn as, and one set alight (1) or blown up (2)
+	return lots&&{ stands:lots[0].lot.stands, reports:lots.flatMap(l=>l.lot.reports()), dressed:lots.every(l=>l.ready||!l.work), lots:lots.map(l=>({ ship:l.lot.ship, ready:l.ready, shown:l.lot.group.visible, at:l.lot.group.getWorldPosition(new THREE.Vector3()).toArray() })),
+		parts:lots.flatMap(l=>l.lot.group.children.map(o=>({ ship:l.lot.ship, name:o.name, casts:o.layers.mask!==1, count:(o as THREE.InstancedMesh).count, triangles:(((o as THREE.Mesh).geometry.index?.count??0)/3) }))) }; };
 // harm_frame draws the ships' damage this frame: each one's materials told where she and the eye are, and the smoke, the
 // flames and the white water laid afresh from the clock (damage.ts), and handed to be drawn with all the rest (billow.ts)
 let harm_billows=[], harm_tongues=[];

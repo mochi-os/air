@@ -10,6 +10,7 @@ import * as THREE from 'three'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
+import { SOFTEN } from './adaptation'
 
 export interface Parts {
   json: any
@@ -331,8 +332,9 @@ export function surfaced(m: THREE.MeshStandardMaterial, surface: THREE.Texture, 
 // carries (its red), as three does with any occlusion map, but to the power of
 // OPENNESS, and the sun's is left to its shadows; the paint carries no
 // occlusion. The light it sends to the screen takes the eye's adaptation to the
-// cockpit, a gain for each channel (ADAPTATION; the engine sets both:
-// adaptation.ts). The cockpit's paints are
+// cockpit, a gain for each channel (ADAPTATION), and past KNEE what it throws
+// back, though not what it sends out of itself, is softened, so that a pale face
+// keeps its shape (the engine sets all three: adaptation.ts). The cockpit's paints are
 // lusterless (MIL-C-8779E), and a texel as rough as the build makes them
 // (layout.panel paint surface: 0.88 and over) and not metal reflects nothing
 // specular, easing back to the full reflection by 0.6: the rubbed edges, the
@@ -348,6 +350,7 @@ export function surfaced(m: THREE.MeshStandardMaterial, surface: THREE.Texture, 
 // quietly undo it.
 export const ADAPTATION = { value: new THREE.Vector3(1, 1, 1) }
 export const OPENNESS = { value: 1 }
+export const KNEE = { value: 1e6 } // softens nothing until the engine sets it
 const HEMISPHERE = 'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'
 const ENVIRONMENT_DIFFUSE = 'iblIrradiance += getIBLIrradiance( geometryNormal );'
 const OCCLUDE_DIFFUSE = 'reflectedLight.indirectDiffuse *= ambientOcclusion;'
@@ -355,6 +358,7 @@ const EASED_DIFFUSE = 'reflectedLight.indirectDiffuse *= pow( ambientOcclusion, 
 const OCCLUSION = '#include <aomap_fragment>'
 const LUSTERLESS = '\n\tfloat lustre = 1.0 - smoothstep( 0.6, 0.85, roughnessFactor ) * ( 1.0 - metalnessFactor );\n\treflectedLight.directSpecular *= lustre;\n\treflectedLight.indirectSpecular *= lustre;'
 const OUTPUT = '#include <opaque_fragment>'
+const ADAPTED = 'outgoingLight *= adaptation;\n\tvec3 shone = totalEmissiveRadiance * adaptation;\n\toutgoingLight = shone + ( outgoingLight - shone ) * soften( max( luminance( outgoingLight - shone ), 0.0 ), knee );\n\t'
 export function sky(m: THREE.MeshStandardMaterial): void {
   const lights = THREE.ShaderChunk.lights_fragment_begin
   const occlusion = THREE.ShaderChunk.aomap_fragment
@@ -372,11 +376,12 @@ export function sky(m: THREE.MeshStandardMaterial): void {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.adaptation = ADAPTATION
     shader.uniforms.openness = OPENNESS
+    shader.uniforms.knee = KNEE
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 adaptation;\nuniform float openness;')
+      .replace('#include <common>', '#include <common>\nuniform vec3 adaptation;\nuniform float openness;\nuniform float knee;\n' + SOFTEN)
       .replace('#include <lights_fragment_begin>', lights.replace(HEMISPHERE, ''))
       .replace(OCCLUSION, occlusion.replace(OCCLUDE_DIFFUSE, EASED_DIFFUSE) + LUSTERLESS)
-      .replace(OUTPUT, 'outgoingLight *= adaptation;\n\t' + OUTPUT)
+      .replace(OUTPUT, ADAPTED + OUTPUT)
   }
   m.customProgramCacheKey = () => 'sky'
 }

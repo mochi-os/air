@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adapt, asked, balance, CLOSING, curve, decode, DEGREE, ease, FLOOR, HIGHEST, LOWEST, METER, OPENING, PAINT, SHADE, SUNLIGHT, TAPS, TARGET, uncurve } from './adaptation'
+import { adapt, asked, balance, CLOSING, curve, decode, DEGREE, ease, FLOOR, HIGHEST, LOWEST, METER, OPENING, PAINT, SHADE, SHOULDER, soften, SOFTEN, SUNLIGHT, TAPS, TARGET, uncurve } from './adaptation'
 
 describe('curve', () => {
   it("is three's ACES filmic for a grey", () => {
@@ -57,6 +57,39 @@ describe('asked', () => {
   })
   it('asks less at a higher exposure', () => {
     expect(asked(0.005, 1.5)).toBeLessThan(asked(0.005, 1.05))
+  })
+})
+
+describe('soften', () => {
+  const knee = uncurve(SHOULDER, 0.9)
+  const shown = (light: number) => curve(light * soften(light, knee), 0.9)
+  it('leaves the shade as it was, and what is past the shoulder a share of its stops', () => {
+    for (const x of [0, 0.05, 0.1]) expect(soften(x, knee)).toBeGreaterThan(0.998)
+    expect(soften(0.5 * knee, knee)).toBeGreaterThan(0.99)
+    // two stops further, far past it, shows as 0.8 of one
+    expect(Math.log2((64 * soften(64, knee)) / (16 * soften(16, knee)))).toBeCloseTo(0.8, 2)
+  })
+  it('never shows more light as less', () => {
+    let last = 0
+    for (let x = 0.01; x < 40; x *= 1.1) {
+      const now = x * soften(x, knee)
+      expect(now).toBeGreaterThan(last)
+      last = now
+    }
+  })
+  it('keeps the brightest a cockpit holds below white', () => {
+    // the SR22's pale leather, which showed as 235 of 255 in the shade and 249 in the sun (2026-12-29)
+    const srgb = (l: number) => 255 * (1.055 * Math.pow(l, 1 / 2.4) - 0.055), light = (v: number) => uncurve(Math.pow((v / 255 + 0.055) / 1.055, 2.4), 0.9)
+    const [shade, sun] = [235, 249].map((v) => srgb(shown(light(v))))
+    expect(shade).toBeLessThan(212)
+    expect(sun).toBeLessThan(226)
+    expect(sun).toBeGreaterThan(shade + 10) // and the one still tells from the other
+    expect(srgb(shown(light(170)))).toBeGreaterThan(155) // what is at the shoulder is hardly touched
+  })
+  it('is what the shader works out', () => {
+    const body = /^float soften\( float light, float knee \) \{(.*)\}$/.exec(SOFTEN)![1].replace(/float /g, 'let ').replace(/pow\(/g, 'Math.pow(')
+    const drawn = new Function('light', 'knee', body) as typeof soften
+    for (const x of [0, 0.1, 0.4, 1, 10]) expect(drawn(x, knee)).toBeCloseTo(soften(x, knee), 6)
   })
 })
 

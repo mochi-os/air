@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { OPENNESS, ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
+import { SOFTEN, soften } from './adaptation'
+import { OPENNESS, ADAPTATION, KNEE, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -480,6 +481,10 @@ describe('sky', () => {
     expect(shader.uniforms.adaptation).toBe(ADAPTATION)
     expect(shader.uniforms.openness).toBe(OPENNESS)
     expect(OPENNESS.value).toBe(1) // the occlusion as it is baked, until the engine has the eye open it
+    expect(shader.uniforms.knee).toBe(KNEE)
+    expect(f).toContain('uniform float knee;')
+    expect(f).toContain(SOFTEN)
+    expect(soften(64, KNEE.value)).toBe(1) // nothing softened until then
     expect(f).not.toContain('#include <lights_fragment_begin>')
     expect(f).not.toContain('getHemisphereLightIrradiance( hemisphereLights')
     expect(f).toContain('getAmbientLightIrradiance(')
@@ -491,6 +496,21 @@ describe('sky', () => {
     expect(THREE.ShaderChunk.lights_fragment_maps).toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
     expect(THREE.ShaderChunk.aomap_fragment).toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
     expect(m.customProgramCacheKey()).toBe('sky')
+  })
+
+  it("softens what a face throws back at the eye's gain, and leaves what it sends out of itself", () => {
+    const m = new THREE.MeshStandardMaterial()
+    sky(m)
+    const shader = { fragmentShader: '#include <common>#include <lights_fragment_begin>#include <aomap_fragment>#include <opaque_fragment>', vertexShader: '', uniforms: {} }
+    m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
+    const lines = /outgoingLight \*= adaptation;[^]*?(?=#include <opaque_fragment>)/.exec(shader.fragmentShader)![0].replace(/vec3 /g, 'let ')
+    // a grey's three channels are one, its luminance itself
+    const sent = new Function('outgoingLight', 'totalEmissiveRadiance', 'adaptation', 'knee', 'soften', 'luminance', 'max', `${lines}; return outgoingLight;`)
+    const send = (thrown: number, own: number) => sent(thrown + own, own, 30, 0.36, soften, (x: number) => x, Math.max) as number
+    expect(send(0.1, 0)).toBeCloseTo(3 * soften(3, 0.36), 9)
+    expect(send(0.002, 0)).toBeCloseTo(0.06, 4)
+    expect(send(0, 0.1)).toBeCloseTo(3, 9)
+    expect(send(0.1, 0.1)).toBeCloseTo(3 + 3 * soften(3, 0.36), 9)
   })
 
   // The cockpit's lusterless paints reflect nothing specular: the photos read the black at a twelfth or less of the
