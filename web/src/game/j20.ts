@@ -3,18 +3,20 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The J-20 (claude/plans/air-j20.md) while it is made: what tools/j20 has built,
-// by file name, kept out of git beside the game's models, so a clone without it
-// lists none.
+// The J-20 (claude/plans/air-j20.md): what tools/j20 has built, by file name. A
+// build being tried sits beside each as <name>-new, kept out of git.
 import type { Object3D } from 'three'
 
 import type { Layout } from './drogue'
 import type { Carriage, Hardpoint, Kind } from './hang'
 import type { Jet as Other } from './raptor'
 
-const urls = import.meta.glob<string>(['../assets/j20-new.glb', '../assets/j20-cockpit-new.glb', '../assets/j20-far-new.glb', '../assets/j20-parachute-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>('../assets/j20{,-cockpit,-far,-parachute}{,-new}.glb', { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// model is one of them, the finished one where there is one.
+export const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // clean is the jet as it flies with nothing hung outside: its wing pylons, their
 // racks, rails and tanks stand hidden until a load shows them.
@@ -93,27 +95,29 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/j20-new.json', { import: 'default', eager: true }))
+const documents = import.meta.glob<Document>('../assets/j20{,-new}.json', { import: 'default', eager: true })
+const document = documents['../assets/j20.json'] ?? documents['../assets/j20-new.json']
 if (document) document.points.carriage = carriage(document.points)
-const [canopies] = Object.values(import.meta.glob<Layout>('../assets/j20-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
+const layouts = import.meta.glob<Layout>('../assets/j20-parachute{,-new}.json', { import: 'default', eager: true })
+const canopies = (layouts['../assets/j20-parachute.json'] ?? layouts['../assets/j20-parachute-new.json']) as Layout | undefined
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['j20-new.glb']
+  document && model('j20')
     ? {
-        ...(built['j20-cockpit-new.glb'] && { cockpit: () => import('./j20-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
-        far: built['j20-far-new.glb'],
+        ...(model('j20-cockpit') && { cockpit: () => import('./j20-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        far: model('j20-far'),
         stages: document.stages,
         length: 20.9,
-        exterior: { url: built['j20-new.glb'], points: document },
+        exterior: { url: model('j20')!, points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 2.1, // where the core stands it with full internal fuel
         flames: true,
         flame: 1.34, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 142 kN to 78.7
         contacts: CONTACTS,
         value,
-        ...(canopies && built['j20-parachute-new.glb'] && { drogue: { url: built['j20-parachute-new.glb'], layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
+        ...(canopies && model('j20-parachute') && { drogue: { url: model('j20-parachute')!, layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
         // by the pilot's lights' order (engine.ts exterior_lights)
         lights: { position: ['position_wing_left', 'position_wing_right', 'position_wing_lower_left', 'position_wing_lower_right', 'position_tail_left', 'position_tail_right'], strobe: ['strobe_above', 'strobe_below'], landing: 'landing' },
         wing: { weight: 23100 * 9.81, area: 73.4 }, // N at mid fuel, and the wing's area as measured (j20.go)

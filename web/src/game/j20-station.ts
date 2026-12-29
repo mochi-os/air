@@ -12,7 +12,7 @@
 // consoles.
 import './chinese' // its legends' characters, without which the first of them stops the cockpit being fitted
 import type { Points } from './cockpit'
-import { built } from './j20'
+import { model as named } from './j20'
 import { ordered, type Caution, type Cockpit, type Flight, type Game, type Station, type Wire } from './station'
 
 // SAME are the controls that run as the game's of the same name does.
@@ -119,7 +119,8 @@ export function start(game: Game, points: Points): Station {
   return { wires, faces: [], lamps: (flight) => lit(flight, lamps, wires), step: (flight) => { last = flight } }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/j20-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['j20-cockpit-new.glb']
+const documents = import.meta.glob<Points>('../assets/j20-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/j20-cockpit.json'] ?? documents['../assets/j20-cockpit-new.json']) as Points | undefined
+const model = named('j20-cockpit')
 // cockpit is the jet's, once tools/j20 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['chinese', 'english'], start: (game) => start(game, document) } : null

@@ -18,7 +18,7 @@ python3 ../texswap.py OUT.glb GAME.glb uastc "" 3     # the cockpit's pictures, 
 python3 -B parachute.py OUT.glb OUT.json
 ```
 
-The game loads the packed files (`web/src/assets/j20-new.glb`, `j20-cockpit-new.glb`, `j20-parachute-new.glb`). Keep the builds: the checks, `far.py`
+The game loads the packed files (`web/src/assets/j20.glb`, `j20-cockpit.glb`, `j20-parachute.glb`). Keep the builds: the checks, `far.py`
 and `flex.py` read those.
 
 Builds run on another machine through `claude/scripts/remote.py`, everything else through `claude/scripts/heavy.py`.

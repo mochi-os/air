@@ -13,7 +13,7 @@ import { blank } from './seat'
 import { lettered, type Flight, type Game, type Wire } from './station'
 
 const read = (name: string) => fileURLToPath(new URL(name, import.meta.url))
-const file = read('../assets/j20-cockpit-new.json') // kept out of git until the model is in the game
+const file = read('../assets/j20-cockpit.json')
 const points = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Points) : null
 const engine = readFileSync(read('./engine.ts'), 'utf8')
 
