@@ -311,6 +311,7 @@ export interface Pen {
   ring: (x: number, y: number, radius: number) => void
   dot: (x: number, y: number, radius: number) => void
   text: (words: string, x: number, y: number, size: number, align: 'left' | 'center' | 'right', turn: number, wide?: number) => void
+  fill?: (points: readonly number[]) => void // a shape, x and y of its corners in turn; not drawn where any lies off the glass
   ink?: (colour?: string) => void // what follows is in this colour, or without one in the display's own again
 }
 
@@ -475,6 +476,12 @@ export function pen(on: Canvas, field: Field, sheet: Sheet | Place, font: string
       if (wide !== 1) on.scale(wide, 1)
       on.fillText(words, 0, 0)
       on.restore()
+    },
+    fill: (points) => {
+      for (let k = 0; k + 1 < points.length; k += 2) if (!inside(points[k], points[k + 1])) return
+      on.beginPath()
+      for (let k = 0; k + 1 < points.length; k += 2) k ? on.lineTo(...place(points[k], points[k + 1])) : on.moveTo(...place(points[k], points[k + 1]))
+      on.fill()
     },
     ink: (colour) => {
       on.strokeStyle = on.fillStyle = colour ?? own

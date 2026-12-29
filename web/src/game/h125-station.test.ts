@@ -18,7 +18,7 @@ import { queued, sounds, start, type Clip, type Reach, type Sounding } from './h
 import { cold, core, flying } from './h125-testing'
 import { STATE } from './flight'
 import { make, paper } from './retrofit/testing'
-import type { Canvas, Flight, Game, Wire } from './station'
+import type { Canvas, Flight, Game, Pen, Wire } from './station'
 
 const file = fileURLToPath(new URL('../assets/h125-cockpit-new.json', import.meta.url))
 const built = existsSync(file)
@@ -316,6 +316,26 @@ describe.skipIf(!built)("the H125's station", () => {
     put('battery', 0)
     run(0.1)
     expect(['display', 'navigator', 'radio', 'engine_upper', 'standby'].map((g) => bright(g) > 0)).toEqual([false, true, false, true, true])
+  })
+
+  it('draws a head-up display for the plain forward view alone, while it has power', () => {
+    const { station, run, put } = seat(), { symbols } = station
+    expect(symbols!.combiner).toBe(false)
+    const words = (change: Partial<Flight> = {}) => {
+      run(0.1, change)
+      const said: string[] = [], f = flying(change)
+      expect(symbols!.bright!(f)).toBe(1)
+      symbols!.draw({ line: () => {}, path: () => {}, ring: () => {}, dot: () => {}, text: (each) => void said.push(each) } satisfies Pen, f, 1)
+      return said
+    }
+    expect(words()).toEqual(expect.arrayContaining(['120', 'GS 123', 'FUEL 300 KG', 'LIMIT', '386']))
+    expect(words({ groundspeed: 1, airspeed: 1, true: 1 })).toEqual(expect.arrayContaining(['PEDAL', 'IAS ---']))
+    put('twist', 0)
+    expect(words()).toContain('ENGINE IDLE')
+    expect(words({ own: core({ gas: 0.1, torque: 0 }) })).toEqual(expect.arrayContaining(['ENGINE OUT', 'LIMIT']))
+    for (const name of ['generator', 'battery']) put(name, 1)
+    run(0.1)
+    expect(symbols!.bright!(flying())).toBe(0)
   })
 })
 

@@ -110,6 +110,15 @@ describe('pen', () => {
     for (const s of seen) expect(s.at[0]).toBeLessThanOrEqual(20.0001)
   })
 
+  it('fills a shape that lies wholly on the glass', () => {
+    const { on, seen } = recorder()
+    const { fill } = pen(on, FIELD, { x: 0, y: 0, scale: 100 }, 'monospace')
+    fill!([0, 0, 0.25, 0, 0, 0.1])
+    expect(seen).toEqual([])
+    fill!([0, 0, 0.1, 0, 0, 0.1])
+    expect(seen).toEqual([{ kind: 'from', at: [0, 0] }, { kind: 'to', at: [10, 0] }, { kind: 'to', at: [0, -10] }].map((s) => ({ ...s, at: s.at.map((v) => expect.closeTo(v)) })))
+  })
+
   it('lays each point where the picture puts it, and letters at the size and turn it has there', () => {
     const { on, seen } = recorder()
     const p = pen(on, FIELD, (x, y) => [400 - 1000 * y, 300 - 2000 * x], 'monospace')

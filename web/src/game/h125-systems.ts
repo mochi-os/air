@@ -48,6 +48,11 @@ export function turning(f: Flight): Turning {
   }
 }
 
+// pedals is how much of their travel the tail rotor's blades stand at, 0 with the left
+// pedal full forward to 1 with the right (h125.go, Controls.Pedal).
+const TAIL = [-6, 21].map((degrees) => (degrees * Math.PI) / 180)
+export const pedals = (f: Flight): number => clamp(((f.own?.[STATE.trailing + 1] ?? 0) - TAIL[0]) / (TAIL[1] - TAIL[0]))
+
 // ---- what is given, and what is kept ----
 
 export interface Given { flight: Flight; at: (control: string) => number } // where a control of the cockpit's stands

@@ -15,6 +15,7 @@ import { cut } from './garmin/voice'
 import { fresh as engine, KEYS, lower, press as key, step as watch, TALL, upper, WIDE, type Kept, type Reading } from './h125-engine'
 import { GAUGE, gauge, GLASS, RATED, RED, warnings, type Window } from './h125-panel'
 import { H125 } from './h125-profile'
+import * as hud from './h125-hud'
 import * as systems from './h125-systems'
 import { field, rest, settled as card, swing, variation, year, type Card } from './magnetic'
 import { worn } from './registration'
@@ -260,7 +261,7 @@ export function start(game: Game, points: Points, fit: Fit): Sounding {
       ...(name !== 'radio' && { touch: (x: number, y: number, phase: whole.Phase, way: number) => { if (own.units) whole.touch(own.units, name, x, y, phase, way) } }),
     }
   }
-  const fed = (feed: systems.Feed) => !!own.systems && !!own.given && systems.fed(own.systems, own.given, feed)
+  const fed = (feed: systems.Feed) => !!own.systems && !!own.given && systems.fed(own.systems, own.given, feed), flown = hud.fresh()
   const night = () => at('lighting') === 2
   const vemd = (name: 'upper' | 'lower', draw: typeof upper): Face => ({
     glass: `engine_${name}`, width: WIDE, height: TALL, every: 0.05, bright: () => (fed('essential') && own.engine.lit[name] ? own.engine.light * (night() ? 0.4 : 1) : 0),
@@ -274,6 +275,14 @@ export function start(game: Game, points: Points, fit: Fit): Sounding {
       { glass: 'pulse_light', width: 190, height: 90, every: 0.25, draw: (on) => pulse(on, fed('main') && at('pulse_light') > 0.5) },
       { glass: 'rotor_speed', width: GAUGE, height: GAUGE, round: true, every: 0.05, bright: () => (night() ? 0.45 : 1), draw: (on) => { const t = own.systems?.turning; if (t) gauge(on, t.rotor * RATED, t.turbine * RATED, fed('essential'), at('rotor_gauge_test') > 0.5) } },
     ],
+    // the aircraft has no head-up display: this is the plain forward view's alone
+    symbols: {
+      field: hud.FIELD, legible: hud.LEGIBLE, combiner: false, bright: () => (own.reading && fed('essential') ? 1 : 0),
+      draw: (on, f, scale) => {
+        const { reading, units, given } = own
+        if (reading && given) hud.draw(on, hud.sight(flown, f, reading, units && whole.brightness(units, 'navigator') > 0 ? units.suite : null, !systems.flight(given), relief.at(systems.here(f))?.height ?? 0), scale)
+      },
+    },
     lamps: () => lit(own),
     step: (f, seconds) => {
       last = f
@@ -290,6 +299,7 @@ export function start(game: Game, points: Points, fit: Fit): Sounding {
       systems.pass(s, g, seconds)
       own.lit = systems.lit(s, g)
       own.reading = systems.reading(s, g)
+      hud.watch(flown, f, own.reading.rotor, seconds)
       if (fed('essential')) watch(own.engine, own.reading, seconds)
       exterior(first)
       if (fit.database && (!sought || Math.hypot(f.position.latitude - sought.latitude, f.position.longitude - sought.longitude) > 0.2)) {

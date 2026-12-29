@@ -10,11 +10,12 @@ import { airframe } from './airframes'
 
 const DEGREES = 180 / Math.PI
 
-export type Part = 'alpha' | 'climb' | 'peak' | 'autopilot' | 'autothrottle'
+export type Part = 'alpha' | 'climb' | 'peak' | 'autopilot' | 'autothrottle' | 'fuel'
 
 // SHOWN is what each aircraft's own display already shows, so that the edge need
 // not. One that is not here shows none of it. A mark for a height or a heading
-// being held is not one for the autopilot, which can hold neither.
+// being held is not one for the autopilot, which can hold neither. The H125 counts as
+// showing the angle of attack: a helicopter is not flown by it.
 const SHOWN: Record<string, readonly Part[]> = {
   f16c52: ['peak'],
   f16c52plus: ['peak'],
@@ -22,6 +23,7 @@ const SHOWN: Record<string, readonly Part[]> = {
   f35a: ['alpha', 'climb', 'peak'],
   f35b: ['alpha', 'climb', 'peak'],
   f35c: ['alpha', 'climb', 'peak'],
+  h125: ['alpha', 'climb', 'fuel'],
   j15t: ['alpha', 'climb', 'autopilot', 'autothrottle'],
   j35: ['alpha', 'climb', 'autopilot', 'autothrottle'],
   rafale: ['alpha', 'autothrottle'],

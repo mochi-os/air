@@ -16,11 +16,11 @@ const built = existsSync(assets + 'flight.wasm') && existsSync(assets + 'wasm_ex
 interface Core { init(world: string): string; set(state: Uint8Array): string; get(state: Uint8Array): string; frame(input: Uint8Array, output: Uint8Array): string }
 let core: Core
 const ROOM = 256, WORDS = 17 // more words than the core has, however its state grows; and a frame's inputs
-const layout: Layout = { engine: 14, rundown: 117, stabilator: 22 } // flight.ts STATE, which this suite cannot load
+const layout: Layout = { engine: 14, rundown: 117, stabilator: 22 }, TAIL = 122 // flight.ts STATE, which this suite cannot load
 const state = new Float64Array(ROOM), bytes = new Uint8Array(state.buffer)
 
 // after: the drive a while after a start with the lever down, high over the sea.
-function after(seconds: number, compose: (words: Float64Array) => void) {
+function after(seconds: number, compose: (words: Float64Array) => void, yaw = 0) {
   expect(core.init(JSON.stringify({ aircraft: 'h125', environment: { seed: 1 }, world: { sea: 3 } }))).toBe('')
   core.get(bytes)
   state[1] = 1500
@@ -30,6 +30,7 @@ function after(seconds: number, compose: (words: Float64Array) => void) {
   expect(core.set(bytes)).toBe('')
   const input = new Float64Array(WORDS), sent = new Uint8Array(input.buffer)
   input[7] = 4
+  input[2] = yaw
   let least = Infinity, most = 0
   for (let i = 0; i < seconds * 60; i++) {
     input[6] = i + 1
@@ -63,6 +64,12 @@ describe.skipIf(!built)("a helicopter's start, against the flight core", () => {
     expect(run.least).toBeGreaterThan(0.95)
     expect(run.most).toBeLessThan(1.1)
     expect(run.gas).toBeGreaterThan(0.6)
+  })
+
+  it('keeps the tail blades where the pedals put them, which the HUD view shows', () => {
+    const blades = (yaw: number) => { after(2, (words) => running('h125', words, layout), yaw); return (state[TAIL] * 180) / Math.PI }
+    expect(blades(-1)).toBeCloseTo(-6, 1) // h125-systems.ts, pedals
+    expect(blades(1)).toBeCloseTo(21, 1)
   })
 
   it('stands stopped from cold', () => {
