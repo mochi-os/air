@@ -1,0 +1,122 @@
+{
+ "about": "Every source the HARM's launcher draws on (claude/plans/air-ground.md); the missile's are ../f16/references.json's. use: trace = may be traced and matched; facts = its facts may be cited, its figures never traced; measure = the object's own shape may be measured off it, the picture never copied; look = looked at only. fetch.py (../fa18c/fetch.py --catalogue references.json) downloads each entry with a url into references/, which git ignores, and checks its hash.",
+ "references": [
+  {
+   "id": "navedtra-14313-lau118",
+   "number": "NAVEDTRA 14313, chapter 3",
+   "title": "Aviation Ordnanceman, NAVEDTRA 14313, Chapter 3: Air-Launched Guided Missiles and Guided Missile Launchers",
+   "authors": "AOC(AW) Brian Glowacki; NETPDTC",
+   "year": 2001,
+   "date": "2001-07",
+   "url": "https://www.globalsecurity.org/military/library/policy/navy/nrtc/14313_ch3.pdf",
+   "licence": "US Navy work; Distribution Statement A",
+   "use": "trace",
+   "file": "documents/navedtra14313_ch3.pdf",
+   "sha256": "b6d50986ee5305b85b800edb402957c8bd9afc299c4220ed993101f704ad0146",
+   "bytes": 573585,
+   "shows": "Fig 3-24 (PDF page 27): the LAU-118(V)1/A from above and behind, and its table: 65 lb, suspension 14 or 30 in. The table's length, width and height are not this launcher's.",
+   "subject": "LAU-118(V)1/A"
+  },
+  {
+   "id": "fas-lau118",
+   "title": "LAU-118/A Guided Missile Launcher",
+   "authors": "Federation of American Scientists",
+   "date": "2000-04-23",
+   "url": "https://man.fas.org/dod-101/sys/ac/equip/lau-118.htm",
+   "page": "https://man.fas.org/dod-101/sys/ac/equip/lau-118.htm",
+   "licence": "No licence stated on the page",
+   "use": "facts",
+   "file": "documents/fas-lau118.html",
+   "sha256": "d88e9b993c7a4d9e97f4067ea16d0f8e6b0b57745c80e01f3af1ec45009cc90a",
+   "bytes": 3665,
+   "subject": "LAU-118(V)1/A launcher",
+   "shows": "The Navy's (V)1/A and the Air Force's (V)2/A, and what each hangs by."
+  },
+  {
+   "id": "dvids6785758",
+   "title": "VMFA-232 Ordnance Loading",
+   "authors": "Lance Cpl. Tyler Harmon; 1st Marine Aircraft Wing",
+   "date": "2021-08-13",
+   "url": "https://d34w7g4gy10iej.cloudfront.net/photos/2108/6785758.jpg",
+   "page": "https://www.dvidshub.net/image/6785758/vmfa-232-ordnance-loading",
+   "licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+   "use": "trace",
+   "file": "photos/dvids6785758.jpg",
+   "sha256": "0c0d8b29e9bf108aa0c65ac621febacfb14227ffe0014f99bdc432a7e1318aaf",
+   "bytes": 13951792,
+   "size": [
+    6720,
+    4480
+   ],
+   "focal": "24 mm, Canon EOS 5D Mark IV",
+   "subject": "LAU-118(V)1/A launcher",
+   "shows": "Two HARMs on their LAU-118s on a loader, from port ahead: the whole port side of the nearer launcher.",
+   "caption": "U.S. Marines with Marines Fighter Attack Squadron (VMFA) 232 load an AGM-88 High-Speed Anti-Radiation Missile onto an F/A-18C Hornet at Andersen Air Force Base, Guam, Aug. 13, 2021. VMFA-232 deployed to Andersen Air Force Base, Guam as part of the Aviation Training Relocation program, which is designed to increase operational readiness while reducing the impacts of training activities. (U.S. Marine Corps photo by Lance Cpl. Tyler Harmon)",
+   "sweep": "fittings",
+   "serial": "both launchers show their own; ours are made up"
+  },
+  {
+   "id": "dvids6785769",
+   "title": "VMFA-232 Ordnance Loading",
+   "authors": "Lance Cpl. Tyler Harmon; 1st Marine Aircraft Wing",
+   "date": "2021-08-13",
+   "url": "https://d34w7g4gy10iej.cloudfront.net/photos/2108/6785769.jpg",
+   "page": "https://www.dvidshub.net/image/6785769/vmfa-232-ordnance-loading",
+   "licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+   "use": "trace",
+   "file": "photos/dvids6785769.jpg",
+   "sha256": "0e7aaaa223385f1ffb11d66aaddac9730d8e36dee2df34e0cc733d2e395cd2df",
+   "bytes": 17871216,
+   "size": [
+    4480,
+    6720
+   ],
+   "focal": "329 mm, Canon EOS 5D Mark IV",
+   "subject": "LAU-118(V)1/A launcher",
+   "shows": "A HARM on its LAU-118 from dead astern: the launcher's end face and the skirt's curve.",
+   "caption": "U.S. Marines with Marine Fighter Attack Squadron (VMFA) 232 conduct pre-flight inspections on an AGM-88 High-Speed Anti-Radiation Missile at Andersen Air Force Base, Guam, Aug. 13, 2021. VMFA-232 deployed to Andersen Air Force Base, Guam as part of the Aviation Training Relocation program, which is designed to increase operational readiness while reducing the impacts of training activities. (U.S. Marine Corps photo by Lance Cpl. Tyler Harmon)",
+   "sweep": "fittings",
+   "serial": "the launcher shows its own; ours are made up"
+  },
+  {
+   "id": "dvids9533554",
+   "title": "VMFA-232 sustain readiness through flight and ordnance operations",
+   "authors": "Cpl. Cecilia Campbell; U.S. Marine Corps",
+   "date": "2026-02-11",
+   "url": "https://d34w7g4gy10iej.cloudfront.net/photos/2602/9533554.jpg",
+   "page": "https://www.dvidshub.net/image/9533554/vmfa-232-sustain-readiness-through-flight-and-ordnance-operations",
+   "licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+   "use": "trace",
+   "file": "photos/dvids9533554.jpg",
+   "sha256": "1d755ac778229017718e9b355d9852e4dd23e8082e10dd4e75f505b99ed3be66",
+   "bytes": 4197038,
+   "size": [
+    6720,
+    4480
+   ],
+   "focal": "39 mm, Canon EOS 5D Mark IV",
+   "subject": "LAU-118(V)1/A launcher",
+   "shows": "A HARM on its LAU-118 on a loader, from starboard ahead: the whole starboard side, both lugs, the tracks."
+  },
+  {
+   "id": "dvids9533555",
+   "title": "VMFA-232 sustain readiness through flight and ordnance operations",
+   "authors": "Cpl. Cecilia Campbell; U.S. Marine Corps",
+   "date": "2026-02-11",
+   "url": "https://d34w7g4gy10iej.cloudfront.net/photos/2602/9533555.jpg",
+   "page": "https://www.dvidshub.net/image/9533555/vmfa-232-sustain-readiness-through-flight-and-ordnance-operations",
+   "licence": "\"PUBLIC DOMAIN\" on the DVIDS page, with \"must comply with the restrictions shown on https://www.dvidshub.net/about/copyright\"",
+   "use": "trace",
+   "file": "photos/dvids9533555.jpg",
+   "sha256": "e94666e17446d4c211a81f3ef7abdeaf7178ef7458aaaffc4c7e157033c70427",
+   "bytes": 2546611,
+   "size": [
+    5307,
+    3538
+   ],
+   "focal": "70 mm, Canon EOS 5D Mark IV",
+   "subject": "LAU-118(V)1/A launcher",
+   "shows": "The same, nearer head-on: the launcher's front end and width, the skirt, both lugs against the sky."
+  }
+ ]
+}

@@ -43,6 +43,7 @@ export interface Fixture {
   places?: Record<string, string[]>[] // in the order their stores leave
   ejector?: boolean // throws a radar missile clear, where a rail lets it slide off
   ground?: boolean // carries air-to-ground stores alone
+  captive?: boolean // carries its store without letting it go
   leaves?: string // the fixture a jettison of this one leaves on the station: the pylon a rack hangs on
   gun?: boolean // the pod the jet's gun comes in, which a match of guns alone always hangs
   alike?: boolean // its places take one store between them

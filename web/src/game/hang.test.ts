@@ -83,36 +83,36 @@ describe('the targeting pod', () => {
   })
 })
 
-// The Maverick's launcher hangs from its pylon's BRU-32 as a bomb does, one missile under its middle.
-describe("a Maverick's launcher", () => {
-  const loaded = { fixture: 'lau117', stores: ['agm65e'] }, empty = { fixture: 'lau117', stores: [''] }
+// A Maverick's launcher and a HARM's hang from their pylon's BRU-32 as a bomb does, one missile under the middle.
+describe.each([['lau117', 'agm65e', 'e', 0.368], ['lau118', 'agm88', 'f', 0.662]] as const)('the missile launcher %s', (kind, missile, point, across) => {
+  const loaded = { fixture: kind, stores: [missile] }, empty = { fixture: kind, stores: [''] }
   const store = { top: [0.04, -0.56, -3.44], forward: [1, 0, 0], up: [0, 1, 0] }
   it('is listed before the missile under it, on either wing, and alone without one', () => {
     for (const station of [2, 3, 7, 8]) {
-      const rack = { name: `lau117${station}`, part: `ejector_${station}`, kind: 'lau117' }
-      expect(rounds(station, loaded)).toEqual([rack, { name: `agm65e${station}e`, part: `ejector_${station}`, kind: 'agm65e', rack: { name: rack.name, kind: 'lau117', side: 'centre' } }])
+      const rack = { name: `${kind}${station}`, part: `ejector_${station}`, kind }
+      expect(rounds(station, loaded)).toEqual([rack, { name: `${missile}${station}${point}`, part: `ejector_${station}`, kind: missile, rack: { name: rack.name, kind, side: 'centre' } }])
       expect(rounds(station, empty)).toEqual([rack])
       expect(parts(station, loaded).sort()).toEqual([`ejector_${station}`, `pylon_${station}`])
     }
   })
   it('seats the missile under it, by its own place under the pylon', () => {
-    const was = models.lau117, points = { points: { length: 2.39, mount: [0.14, 0.07, 0], seats: { centre: { top: [0.1, -0.08, 0], forward: [1, 0, 0], up: [0, 1, 0] } } } } as unknown as Points
-    models.lau117 = { url: '', points }
+    const was = models[kind], points = { points: { length: 2.39, mount: [0.14, 0.07, 0], seats: { centre: { top: [0.1, -0.08, 0], forward: [1, 0, 0], up: [0, 1, 0] } } } } as unknown as Points
+    models[kind] = { url: '', points }
     try {
       const where = seat({ rounds: {}, store }, rounds(2, loaded)[1])!
-      expect(where.kind).toBe('agm65e')
+      expect(where.kind).toBe(missile)
       where.mount.forEach((v, k) => close(v, [0.04 - 0.14 + 0.1, -0.56 - 0.07 - 0.08, -3.44][k]))
-    } finally { if (was) models.lau117 = was; else delete models.lau117 }
+    } finally { if (was) models[kind] = was; else delete models[kind] }
   })
   it('takes the pads on its arched top, loaded or empty', () => {
-    for (const station of [2, 3, 7, 8]) for (const slot of [loaded, empty]) expect(braced(station, slot)).toBe(0.368)
+    for (const station of [2, 3, 7, 8]) for (const slot of [loaded, empty]) expect(braced(station, slot)).toBe(across)
     expect(braced(5, loaded)).toBe(0)
   })
   // The pads slide until one meets the launcher: its lower edge, from 1.70 to 3.51 in out and 7.08 to 7.51 in down, on a
   // top that hangs from the rack's foot, 8.33 in down (tools/fa18c/build.py pressed), as the keys have them for that width.
-  it.skipIf(!models.lau117)('closes them on the arch the model has', () => {
+  it.skipIf(!models[kind])('closes them on the arch the model has', () => {
     const joints = (points as unknown as { joints: Record<string, { keys: [number, number][] }> }).joints
-    const arch = (models.lau117!.points as unknown as { points: { arch: [number, number][] } }).points.arch, inch = 0.0254
+    const arch = (models[kind]!.points as unknown as { points: { arch: [number, number][] } }).points.arch, inch = 0.0254
     const read = (rows: [number, number][], x: number) => { const k = rows.findIndex((row) => row[0] >= x), [a, b] = [rows[k - 1], rows[k]]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) }
     const reaches = Array.from({ length: 182 }, (_, k) => 1.7 + k * 0.01).map((x) => (8.33 - (7.08 + ((x - 1.7) / 1.81) * 0.43)) * inch - read(arch, x * inch))
     for (const pad of ['2a', '3b', '7c', '8d']) expect(Math.abs(read(joints[`brace_${pad}`].keys, braced(2, loaded)) - Math.min(...reaches)), pad).toBeLessThan(0.0001)

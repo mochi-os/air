@@ -1,0 +1,178 @@
+{
+	"about": "The HARM's single-rail launcher as the Navy and Marine Corps carry it, the LAU-118(V)1/A (../../../../claude/plans/air-ground.md). Cited sizes as their sources give them; everything under layout read off photos solved together by the missile hanging on the rail and the launcher's own bolts (references/research/solve.py), in the missile's own frame: inches, stations aft of its nose, out from the middle to the right, up from its axis. The photos agree within about 0.15 in (4 mm). Sources by their ids in references.json.",
+	"lau118": {
+		"weight": {"value": 65, "unit": "lb", "source": "navedtra-14313-lau118", "where": "fig 3-24, its table", "also": "the same table's length of 44 in, width of 9.5 in and height of 16 in are not this launcher's: its lugs are 30 in apart and the photos solve to 68.1 in long, 11.2 in across and 9.7 in high with its lugs"},
+		"spacing": {"value": 30, "unit": "in", "source": "fas-lau118", "where": "14 or 30 in suspension", "also": "dvids6785758 and dvids9533554: 29.98 as solved"},
+		"lug": {
+			"about": "the 30 in lugs of MIL-STD-8591 fig 4, by the sizes its hooks need; the form is this launcher's own (layout.lug)",
+			"height": {"value": 2.151, "unit": "in", "source": "milstd8591", "where": "fig 4: the crossbar's underside over the store, and section A-A's bail, .77 +.00/-.03 deep, over that", "also": "dvids9533554 and dvids9533555: 2.14"},
+			"crossbar": {"value": 1.396, "unit": "in", "source": "milstd8591", "where": "fig 4 section C-C: 1.350 min to 1.442 max over the store's upper surface, their mean", "also": "dvids9533554 and dvids9533555: 1.42"}
+		}
+	},
+	"layout": {
+		"lau118": {
+			"atlas": 2048,
+			"mount": {"value": [101.15, 13.06], "measured": "midway between the lugs, on the skirt's crown: dvids6785758, dvids9533554, dvids9533555"},
+			"seat": {"value": [88.4, 5.0], "measured": "the missile's own mount (../f16/agm88.json, its forward hanger) on its skin: this frame is the missile's"},
+			"gravity": {"value": [104.0, 9.9], "guessed": "no source gives it: near the middle of its length, a little forward since the skirt and its lugs stand there, and at mid height of the box"},
+			"box": {
+				"value": {
+					"wide": [[71.5, 0.14], [71.56, 0.24], [71.75, 0.32], [76.9, 1.3], [80.7, 1.7], [138.9, 1.7], [139.3, 1.62], [139.52, 1.48], [139.6, 1.36]],
+					"top": [[71.5, 12.86], [71.56, 12.96], [71.75, 13.0], [81.2, 13.0], [81.3, 12.66], [134.7, 12.66], [138.9, 12.52]],
+					"foot": [[71.5, 7.3], [71.75, 7.17], [80.7, 7.17], [80.75, 6.5], [93.05, 6.5], [93.1, 6.03], [115.75, 6.03], [115.8, 6.5], [138.9, 6.55]],
+					"edges": [[71.5, 0.05], [71.75, 0.1], [118.0, 0.1], [121.0, 0.32], [139.6, 0.32]],
+					"turn": 0.75
+				},
+				"measured": "dvids6785758, dvids9533554, dvids9533555: a wedge ahead of station 80.7, its nose blunt, then flat sides 3.4 in apart to the after fairing's end, whose corners are rounded over; its foot steps up over both tracks"
+			},
+			"skirt": {
+				"value": {
+					"stations": [80.8, 120.1],
+					"half": [[0.5, 13.06], [1.3, 13.05], [2.2, 12.9], [3.3, 12.55], [4.5, 12.05], [5.5, 11.58], [5.6, 11.51], [5.57, 11.42], [4.5, 11.78], [3.4, 11.98], [2.7, 11.95], [2.2, 11.78], [1.9, 11.55], [1.72, 11.25], [1.45, 11.2], [0.5, 11.2]]
+				},
+				"measured": "dvids6785758, dvids9533554, dvids9533555: its corners to 0.05 in; its curve between and under it from dvids6785769, which looks along it"
+			},
+			"tracks": {
+				"value": {
+					"forward": {
+						"section": [[1.5, 6.6], [1.5, 6.14], [1.6, 6.08], [1.6, 5.78], [1.52, 5.7], [0.75, 5.7], [0.75, 5.84], [1.22, 5.84], [1.22, 6.22]],
+						"wide": [[82.05, 0.62], [82.2, 0.8], [82.7, 0.94], [83.4, 1.0], [92.4, 1.0]],
+						"lean": 0.0
+					},
+					"aft": {
+						"section": [[0.8, 6.6], [0.8, 5.7], [1.6, 5.62], [1.6, 5.28], [1.52, 5.2]],
+						"wide": [[116.1, 0.9], [116.35, 1.0], [126.0, 1.0]],
+						"lean": 0.62
+					}
+				},
+				"measured": "dvids6785758, dvids9533554: their ends, feet and sides, the aft one's end leaning aft toward its foot. Their insides are guessed to fit the missile's hangers (../f16/agm88.json), since no photo looks into them: the forward one's slot and the groove over its lips, for the flange on the forward hanger's stem, and how narrow the aft one's web is over its foot, for the aft hanger's two lips, which reach in to 0.85 between 5.8 and 6.35 up. The photos show the web as one dark band down to the foot's lit edge."
+			},
+			"lug": {
+				"value": {
+					"wide": [[-0.3, 1.4], [0.0, 1.42], [0.5, 1.72], [1.0, 2.08], [1.4, 2.24], [1.65, 2.2], [1.9, 1.92], [2.05, 1.45], [2.12, 1.0], [2.14, 0.55]],
+					"deep": [[-0.3, 1.3], [0.0, 1.28], [0.5, 1.08], [1.0, 0.88], [1.65, 0.72], [2.14, 0.64]],
+					"eye": [[-0.3, 0.9], [0.0, 1.0], [0.12, 1.18], [1.28, 1.18], [1.38, 1.08], [1.42, 0.85]]
+				},
+				"measured": "dvids9533554, dvids9533555, dvids6785758: across, fore and aft and across its eye by height over the skirt's crown, its outline laid over both lugs in all three; its legs narrow toward the skirt across and widen fore and aft"
+			},
+			"umbilical": {
+				"value": {
+					"bumper": {"outline": [[76.95, 7.3], [78.7, 7.3], [78.72, 6.75], [78.5, 6.25], [78.05, 6.0], [77.6, 6.05], [77.2, 6.45]], "half": 0.55},
+					"plug": {"station": 79.15, "path": [[6.35, 0.3], [6.62, 0.34], [7.3, 0.34]]},
+					"conduit": {"stations": [79.3, 81.3], "half": 0.25, "up": [6.8, 7.1]},
+					"block": {"stations": [80.4, 82.3], "half": 1.0, "up": [6.05, 7.25]},
+					"pin": {"station": 81.7, "up": 6.86, "housing": 0.42, "end": 0.17},
+					"lanyard": [[85.05, 8.3], [84.6, 7.75], [83.9, 6.85], [83.1, 6.15], [82.4, 5.86], [81.75, 5.92], [81.4, 6.25], [81.55, 6.7]]
+				},
+				"measured": "dvids6785758, dvids9533554, dvids9533555: the black bumper against the missile's post, the block and conduit behind it, and on the port side a pin with its lanyard; their depth across is guessed from dvids9533555"
+			},
+			"handle": {
+				"value": {"port": {"disc": [100.2, 6.92], "radius": 0.5, "proud": 0.12}, "starboard": {"disc": [100.2, 7.1], "radius": 0.4, "proud": 0.05}, "bolt": [98.35, 6.42, 0.32]},
+				"measured": "dvids6785758, dvids9533554: the detent's handle on each side"
+			},
+			"connectors": {
+				"value": [
+					{"stations": [135.5, 137.0], "half": 0.72, "up": [12.45, 12.95], "neck": [0.56, 13.32]},
+					{"stations": [133.45, 135.15], "half": 0.8, "up": [12.45, 12.88], "neck": [0.3, 13.2]}
+				],
+				"measured": "dvids6785758, dvids9533554, dvids9533555: the two aircraft connectors on the after fairing; what stands in them is guessed"
+			},
+			"heads": {
+				"value": [[78.45, 0.5], [79.0, 0.5], [79.55, 0.5]],
+				"measured": "dvids6785758, dvids9533554: three screws on the forward fairing's top; how far across is guessed"
+			},
+			"bolts": {
+				"value": [
+					{"places": [[82.89, 6.98], [83.86, 7.02], [85.41, 7.03], [86.99, 7.03], [88.54, 7.02], [94.61, 6.55], [96.5, 6.55], [101.88, 6.57], [103.74, 6.57], [105.6, 6.57], [107.5, 6.57], [109.33, 6.57], [110.89, 6.57], [112.76, 6.58], [114.64, 6.6], [117.05, 7.05], [118.4, 7.06], [119.65, 7.08], [125.25, 7.1]], "ring": 0.36, "head": 0.21},
+					{"places": [[90.4, 10.75], [91.75, 10.72], [90.35, 8.86], [91.74, 8.84], [121.5, 10.92], [122.9, 10.9], [121.45, 9.18], [122.86, 9.16], [121.4, 7.56], [122.82, 7.55]], "ring": 0.38, "head": 0.23},
+					{"places": [[90.29, 7.4], [91.82, 7.38], [93.47, 6.56], [115.74, 6.62]], "ring": 0.45, "head": 0.27}
+				],
+				"measured": "dvids6785758 and dvids9533554, solved together to 0.1 in: the bolts along the box's foot, each in its counterbore, and the two clusters of six; the same on both sides"
+			},
+			"holes": {
+				"value": [
+					{"places": [[85.65, 10.9], [89.3, 10.9]], "radius": 0.26},
+					{"places": [[82.85, 10.88]], "radius": 0.2, "side": 1},
+					{"places": [[102.2, 10.75], [103.2, 10.75]], "radius": 0.15, "side": -1},
+					{"places": [[96.75, 10.93], [105.9, 10.88], [112.0, 10.88], [119.4, 10.93]], "radius": 0.08},
+					{"places": [[94.7, 7.7]], "radius": 0.16, "side": 1},
+					{"places": [[124.9, 8.32]], "radius": 0.45, "side": 1},
+					{"places": [[131.25, 11.4]], "radius": 0.11, "side": -1},
+					{"places": [[134.4, 11.12]], "radius": 0.11, "side": 1},
+					{"places": [[137.7, 7.75], [137.7, 7.1]], "radius": 0.17, "side": 1},
+					{"places": [[79.05, 9.33], [77.85, 10.85], [77.9, 8.2]], "radius": 0.09, "side": 1}
+				],
+				"measured": "dvids6785758 (port), dvids9533554 (starboard)"
+			},
+			"rivets": {
+				"value": [
+					{"places": [[126.25, 11.35], [126.22, 10.6], [126.2, 9.8], [126.15, 9.0], [126.12, 8.25], [126.95, 11.65], [126.93, 10.95], [126.9, 10.15], [126.85, 9.35], [126.8, 8.65], [126.75, 7.9], [126.9, 6.95]], "radius": 0.1},
+					{"places": [[129.6, 6.95], [130.8, 6.95], [132.0, 6.95], [133.25, 6.95], [134.45, 6.95], [135.65, 6.95]], "radius": 0.1},
+					{"places": [[138.75, 11.3]], "radius": 0.18}
+				],
+				"measured": "dvids6785758, dvids9533554, within 0.2 in of each other: the after fairing's, taken the same on both sides"
+			},
+			"screws": {
+				"value": [
+					{"places": [[82.35, 10.5], [82.35, 9.38], [82.35, 8.27]], "radius": 0.3, "side": -1},
+					{"places": [[81.02, 10.88], [81.0, 10.1], [81.0, 9.33], [81.0, 8.57], [80.97, 7.82]], "radius": 0.22, "side": 1}
+				],
+				"measured": "dvids6785758 (port), dvids9533554 (starboard): the forward fairing's brass coloured screws, slotted on the port side"
+			},
+			"slots": {
+				"value": [
+					{"from": [84.2, 8.35], "to": [85.45, 8.35], "radius": 0.24, "side": -1},
+					{"from": [100.2, 6.0], "to": [100.2, 7.15], "radius": 0.42, "side": 1},
+					{"from": [99.25, 6.65], "to": [99.25, 7.75], "radius": 0.22, "side": -1},
+					{"from": [97.75, 7.08], "to": [97.75, 7.08], "radius": 0.42, "side": -1},
+					{"from": [127.85, 6.4], "to": [127.85, 7.42], "radius": 0.64, "side": -1}
+				],
+				"measured": "dvids6785758, dvids9533554: the lanyard's slot, the handle's and the after fairing's cut-out, dark inside"
+			},
+			"seams": {
+				"value": [
+					{"line": [[80.45, 13.0], [80.45, 11.62], [80.55, 11.32], [80.85, 11.17], [82.55, 11.1], [82.85, 11.0], [82.95, 10.7], [82.95, 7.5]], "side": -1, "wide": 0.09},
+					{"line": [[82.95, 7.5], [82.75, 7.38], [80.75, 7.36]], "side": -1, "wide": 0.05},
+					{"line": [[80.65, 12.95], [80.65, 11.62], [80.8, 11.35], [81.2, 11.12], [81.42, 10.85], [81.42, 7.2]], "side": 1, "wide": 0.09},
+					{"line": [[76.75, 12.8], [76.75, 7.25]], "side": 1, "wide": 0.07},
+					{"line": [[126.02, 12.6], [126.02, 6.52]], "side": 0, "wide": 0.07},
+					{"line": [[138.35, 12.5], [138.35, 6.6]], "side": 1, "wide": 0.05},
+					{"line": [[137.95, 10.0], [137.95, 7.0]], "side": -1, "wide": 0.05}
+				],
+				"measured": "dvids6785758 (port), dvids9533554 (starboard): where the fairings meet the box, the forward one's joint stepped and unlike on the two sides, its hinge line to starboard, and the after fairing's cap"
+			},
+			"segments": {"value": {"station": 76.42, "up": [7.5, 12.6], "pitch": 1.0, "long": 0.62, "side": 1}, "measured": "dvids9533554: the hinge's knuckles ahead of its line"},
+			"markings": {
+				"value": [
+					{"side": -1, "station": [73.4, 77.3], "up": [8.95, 10.05], "text": ["0 5 1 8"], "colour": [40, 42, 48], "face": "side"},
+					{"side": -1, "station": [100.1, 103.95], "up": [8.12, 9.85], "text": ["TO LOAD MISSILE", "PULL OUT AND LIFT UP", "HANDLE WHEN INSTALLING", "MISSILE ON TRACK"], "colour": [46, 48, 54], "face": "side"},
+					{"side": -1, "station": [94.6, 106.4], "across": [3.0, 3.95], "text": ["ACB204 31586"], "colour": [44, 47, 56], "face": "top"},
+					{"side": 1, "station": [104.4, 111.6], "across": [2.9, 3.9], "text": ["ACB204 31586"], "colour": [44, 47, 56], "face": "top"}
+				],
+				"measured": "dvids6785758 (port), dvids9533554 (starboard): where each stands and its height; the loading words as they read. The two numbers are made up in the form of the real ones."
+			},
+			"plate": {"value": {"side": -1, "station": [127.7, 130.3], "up": [9.85, 11.05]}, "measured": "dvids6785758: the data plate, too small to read"},
+			"finishes": {
+				"value": {
+					"paint": [112, 118, 121],
+					"track": [58, 60, 66],
+					"black": [26, 26, 28],
+					"rubber": [30, 30, 31],
+					"metal": [150, 147, 140],
+					"bronze": [128, 100, 70],
+					"lug": [90, 83, 77],
+					"sheen": {"of": ["metal", "lug", "bronze"]},
+					"shine": {"paint": [0.62, 0.15], "track": [0.5, 0.3], "black": [0.6, 0.0], "rubber": [0.85, 0.0], "metal": [0.4, 0.75], "bronze": [0.5, 0.6], "lug": [0.45, 0.65], "ink": [0.72, 0.0], "bore": [0.9, 0.0], "brass": [0.5, 0.5], "sealant": [0.7, 0.0], "dirt": [0.95, 0.0]},
+					"forward": 1.22,
+					"aft": 1.06
+				},
+				"measured": "the box's grey as a share of the light the missile's skin beside it throws back in dvids6785758 (0.46) and dvids9533554 (0.36), that skin taken as FED-STD-595 36375; the track the same way (0.16); `forward` and `aft`, how much lighter the two fairings are than the box, from the same two; the lugs by the paint beside them in all three",
+				"guessed": "`shine`, each finish's roughness and metalness: a thin worn finish over metal on the box, a harder one on the tracks, lugs and fittings of bare metal"
+			},
+			"wear": {
+				"value": {"mottle": 0.07, "grain": 0.025, "grime": 0.42, "chips": 0.45, "stain": 0.16, "sealant": [168, 166, 150]},
+				"measured": "dvids6785758, dvids9533554, dvids9533555: its grey uneven in broad patches, dirt along its foot and round the bolts, bright wear along the skirt's edges, pale sealant on the after cap; how much is by eye"
+			}
+		}
+	}
+}

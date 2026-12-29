@@ -4054,7 +4054,25 @@
 									}
 								],
 								"ground": true,
-								"leaves": "pylon"
+								"leaves": "pylon",
+								"captive": true
+							},
+							{
+								"name": "lau118",
+								"hardware": [
+									"pylon2",
+									"lau1182"
+								],
+								"places": [
+									{
+										"agm88": [
+											"agm882f"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"captive": true
 							}
 						]
 					},
@@ -4233,7 +4251,25 @@
 									}
 								],
 								"ground": true,
-								"leaves": "pylon"
+								"leaves": "pylon",
+								"captive": true
+							},
+							{
+								"name": "lau118",
+								"hardware": [
+									"pylon3",
+									"lau1183"
+								],
+								"places": [
+									{
+										"agm88": [
+											"agm883f"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"captive": true
 							}
 						]
 					},
@@ -4493,7 +4529,25 @@
 									}
 								],
 								"ground": true,
-								"leaves": "pylon"
+								"leaves": "pylon",
+								"captive": true
+							},
+							{
+								"name": "lau118",
+								"hardware": [
+									"pylon7",
+									"lau1187"
+								],
+								"places": [
+									{
+										"agm88": [
+											"agm887f"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"captive": true
 							}
 						]
 					},
@@ -4679,7 +4733,25 @@
 									}
 								],
 								"ground": true,
-								"leaves": "pylon"
+								"leaves": "pylon",
+								"captive": true
+							},
+							{
+								"name": "lau118",
+								"hardware": [
+									"pylon8",
+									"lau1188"
+								],
+								"places": [
+									{
+										"agm88": [
+											"agm888f"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"captive": true
 							}
 						]
 					},
@@ -6601,6 +6673,14 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.5,
+			"shake": {
+				"modes": [
+					7,
+					10.5,
+					14
+				],
+				"hum": 34
+			},
 			"stores": {
 				"stations": [
 					{
@@ -7546,6 +7626,14 @@
 			"seat": true,
 			"boost": 0.5,
 			"rollout": true,
+			"shake": {
+				"modes": [
+					6.5,
+					11,
+					17
+				],
+				"hum": 50
+			},
 			"stores": {
 				"stations": [
 					{
