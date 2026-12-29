@@ -15,7 +15,7 @@ sys.path[:0] = [str(p) for p in (HERE.parent, HERE) if str(p) not in sys.path]
 from brush import Canvas, covered_at, eased, figure, mixed, noise, over, polygon, rectangle, ring, stroke, union  # noqa: E402
 
 # How rough each finish is: a hull's paint catches a little of the sky, a deck's grit none
-ROUGH = {"deck": 0.95, "deflector": 0.7, "grey": 0.6, "pale": 0.6, "white": 0.6, "red": 0.68, "yellow": 0.65, "orange": 0.6, "black": 0.55, "dark": 0.85, "rubber": 0.9,
+ROUGH = {"deck": 0.95, "deflector": 0.7, "grey": 0.6, "pale": 0.6, "white": 0.6, "red": 0.68, "yellow": 0.65, "orange": 0.6, "black": 0.55, "bore": 0.85, "dark": 0.85, "rubber": 0.9,
 	"raft": 0.45, "steel": 0.42, "strut": 0.6, "pipe": 0.65, "louvre": 0.7, "slat": 0.75, "radar": 0.5, "track": 0.6, "plate": 0.6, "bronze": 0.4, "shade": 0.75, "pot": 0.7, "canvas": 0.9, "blue": 0.35}
 RAFT = {"straps": (0.22, 0.34, 0.43, 0.51, 0.59, 0.67, 0.78), "width": 0.024, "seam": 0.018}   # a canister's straps as shares of its length, and how wide they and its seam are
 METAL = {"steel": 0.75, "bronze": 0.8}
@@ -103,7 +103,8 @@ def words(c, at, way, text, high, tone, amount=1.0):
 
 
 def colours(layout):
-	return {k: np.array(v, np.float32) for k, v in layout["paint"]["colours"].items() if k != "note"}
+	tone = {k: np.array(v, np.float32) for k, v in layout["paint"]["colours"].items() if k != "note"}
+	return {**tone, "bore": tone["black"]}   # a launcher's tubes, a finish by itself for build.py to shade open
 
 
 # --- the flight deck ----------------------------------------------------------
@@ -432,7 +433,7 @@ def paint(layout, place, normal, finish, names, node, nodes, sky, texel):
 	colour = over(colour, np.array([0.10, 0.095, 0.085], np.float32), np.clip(grime, 0, 1).astype(np.float32))
 	flat = metalwork & up & ~hull
 	colour[flat] = over(colour[flat], np.array([0.30, 0.29, 0.26], np.float32), (0.10 + 0.07 * noise(place[flat], 0.6, 21)).astype(np.float32))
-	dim = is_("black", "dark", "rubber")
+	dim = is_("black", "bore", "dark", "rubber")
 	colour[dim] *= (1 + 0.12 * broad + 0.1 * fine)[dim, None]
 	rough = np.clip(rough + 0.05 * fine + 0.1 * shut, 0.2, 1)
 	return np.clip(colour, 0, 1), rough, metal, relief

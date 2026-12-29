@@ -230,7 +230,8 @@ def check_muzzles(s):
 	# Each muzzle at the end of its own barrel, at rest and at both ends of the mount's travel
 	rows = []
 	for m in s.points["mounts"]:
-		own = s.model.parts()[m["elevation"]]
+		parts = s.model.parts()   # with a launcher's covers: down an open tube only its own cover stops a line
+		own = np.concatenate([parts[n] for n in (m["elevation"], m.get("covers")) if n])
 		way = compass(m["heading"], m["laid"])
 		p = np.array(m["muzzles"])
 		off = distance(p, own)
@@ -264,7 +265,7 @@ def check_clear(s):
 	# lower, something is near it, or the mount's own barrels or body run into something
 	rows = []
 	for m in s.points["mounts"]:
-		others = s.without(m["train"], m["elevation"], *(n for n in s.joints if n.startswith(m["name"] + "_") and "elevation" in n))
+		others = s.without(m["train"], m["elevation"], m.get("covers"), *(n for n in s.joints if n.startswith(m["name"] + "_") and "elevation" in n))
 		others = Strips(others[others[..., 1].max(1) > s.floor])
 		low, high = (v + m["laid"] for v in m["travel"]["elevation"])
 		seen = {b for b, *_ in m["clear"]}
@@ -315,8 +316,13 @@ def check_arrays(s):
 		# the flat of a big face lies inside its rounded edge, and its sides lean
 		rows.append((f"{a['name']}: on its face", off < 0.02 and abs(np.linalg.norm(n) - 1) < 1e-3, f"{off * 1000:.0f} mm off it"))
 		rows.append((f"{a['name']}: as large as its face", abs(high - a["height"]) < 0.45 and -0.45 < wide - a["width"] < 2.6, f"{a['width']} by {a['height']} m, the face {wide:.2f} by {high:.2f}"))
-		wrong = [b for b, e in a["clear"] if shot(fixed, [c + n * 0.06], b, e)]
+		# a rope or a rod across its middle leaves the most of it seeing past
+		spots = [c + n * 0.06 + right * (i * a["width"] / 3) + up * (k * a["height"] / 3) for i in (-1, 0, 1) for k in (-1, 0, 1)]
+		wrong = [b for b, e in a["clear"] if shot(fixed, [c + n * 0.06], b, e) and sum(shot(fixed, [p], b, e) for p in spots) > len(spots) / 2]
 		rows.append((f"{a['name']}: sees along every line given", bool(a["clear"]) and not wrong, f"{len(a['clear'])} bearings; blocked {wrong[:6]}"))
+		front = math.degrees(math.atan2(-n[2], n[0]))
+		least = min((e for b, e in a["clear"] if abs((b - front + 180) % 360 - 180) <= 5), default=90.0)
+		rows.append((f"{a['name']}: sees level ahead of itself", least <= 5, f"from {least} degrees up on the way it faces"))
 	return rows
 
 

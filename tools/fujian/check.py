@@ -54,7 +54,7 @@ GUESSES = {
 	"layout.notes.bow": (2, "what stands inside the galleries, the anchors' shanks and crowns' far sides: seen in part or in shadow"),
 	"layout.notes.starboard": (1, "the girders under the elevators' number, the machinery on the platforms, what the forward gallery holds, the after set-in wall's depth, the webs under the soffit"),
 	"layout.cannon.note": (1, "the cabinet's back and doors, the aerial's back, the cover's catches, the lid's height: hidden, or seen from ahead only"),
-	"layout.launcher.note": (1, "the trunnion's height, the machinery between the arms and the beam at their feet: hidden behind the arms in every view"),
+	"layout.launcher.note": (1, "the trunnion's height, the machinery between the arms and the beam at their feet: hidden behind the arms in every view; what a tube shows once its missile has gone: no photo is near enough"),
 	"layout.notes.stern": (2, "what stands inside the long opening, the drop lights on the panel: dark in every picture"),
 	"layout.notes.edge": (1, "the kerb where no photo looks along it, the form of lamps only seen from above, and the far sides of what hangs on the bow gallery's wall"),
 	"layout.notes.gear": (3, "the deflectors' pit and feet, the control station under the deck, the supports' height and the barricade's posts: never seen from there"),
@@ -297,6 +297,35 @@ def check_weapons(s):
 		("its region takes in its turning body and little else", not bare, f"share of its body, m3: {bare}")]
 
 
+def check_covers(s):
+	# Each launcher's covers: on what lifts, one over each tube's mouth and none reaching another's, so that the game can take one off by itself; and behind
+	# each the tube, open. Those of the others lie in the elevation part, where a missile would leave through them
+	rows, g = [], L["launcher"]
+	up = {n["name"]: s.model.nodes[n["parent"]]["name"] if n["parent"] is not None else None for n in s.model.nodes}
+	named = {m["name"]: m.get("covers") for m in s.points["mounts"] if m["weapon"] == "hq10"}
+	rows.append(("each launcher's covers ride what lifts", len(named) == 4 and all(up.get(c) == f"{n}_elevation" for n, c in named.items()), f"{ {n: up.get(c) for n, c in named.items()} }"))
+	for m in s.points["mounts"]:
+		if m["weapon"] != "hq10" or m.get("covers") not in s.parts:
+			continue
+		way, mouths, covers, box = shipcheck.compass(m["heading"]), np.array(m["muzzles"], float), s.parts[m["covers"]], s.parts[m["elevation"]]
+		off = covers[:, :, None] - mouths[None, None]
+		off = np.linalg.norm(off - (off @ way)[..., None] * way, axis=3).max(1)   # how far each face reaches from each tube's axis
+		nearest = off.argmin(1)
+		count = np.bincount(nearest, minlength=len(mouths))
+		rows.append((f"{m['name']}: a cover to each tube, clear of the next", bool((count > 0).all()) and off.min(1).max() < g["tube"] + 0.005, f"{len(mouths)} tubes, {count.min()} to {count.max()} faces each, {off.min(1).max() * 1000:.0f} mm from the axis at most"))
+		side = np.cross(way, (0.0, 1.0, 0.0))
+		spots = [np.zeros(3)] + [(g["tube"] - 0.02) * (side * math.cos(t) + np.array([0.0, 1.0, 0.0]) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+		starts = np.concatenate([mouths + way * 0.1 + spot for spot in spots])
+		back = np.repeat(-way[None], len(starts), 0)
+		hidden = shipcheck.struck(covers, starts, back)
+		# nothing of the box from the mouth to nine tenths of the way down the tube, and its end past that
+		reach = 0.1 + 0.065 + 0.9 * g["bore"]
+		blocked = shipcheck.struck(box, starts - way * reach, -back, 0.0) & ~shipcheck.struck(box, starts, -back, 0.0)
+		ended = shipcheck.struck(box, starts - way * (reach + 0.2 * g["bore"]), -back, 0.0)
+		rows.append((f"{m['name']}: every tube shut by its cover, and open behind it", bool(hidden.all() and ended.all() and not blocked.any()), f"{int((~hidden).sum())} of {len(starts)} lines miss a cover, {int(blocked.sum())} are stopped short, {int((~ended).sum())} find no end"))
+	return rows
+
+
 def check_below(s):
 	# What moves under water: each propeller drives her ahead, its blades going outward over the top, where the points file has her screws; each
 	# rudder's tail goes to port as its drive rises, clear under her plating however far it turns
@@ -410,7 +439,7 @@ def check_bleed(s):
 	return shipcheck.check_bleed(s, s.pictures, BLED, STRIPED)
 
 
-CHECKS = {**shipcheck.CHECKS, "sizes": check_sizes, "bow": check_bow, "tight": check_tight, "gear": check_gear, "below": check_below, "filled": check_filled, "weapons": check_weapons, "backs": check_backs, "seams": check_seams, "photos": check_photos, "bleed": check_bleed}
+CHECKS = {**shipcheck.CHECKS, "sizes": check_sizes, "bow": check_bow, "tight": check_tight, "gear": check_gear, "below": check_below, "filled": check_filled, "weapons": check_weapons, "covers": check_covers, "backs": check_backs, "seams": check_seams, "photos": check_photos, "bleed": check_bleed}
 
 if __name__ == "__main__":
 	sys.exit(shipcheck.run(ship(verify.Model(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text()), shipcheck.pictures(sys.argv[1])), CHECKS, sys.argv[3:]))

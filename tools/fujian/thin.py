@@ -166,7 +166,9 @@ def edged(places, asked, solid, folder=None):
 
 def seen(soup, layout, folder=None, tell=print):
 	# Whether to keep each triangle: one that shows in some pose
-	joints, solid = points.joints(layout, arms.mounts(layout)), ~np.isin(np.array(soup.wears), ("glass", "net"))   # what is looked through hides nothing
+	mounts = arms.mounts(layout)
+	# what is looked through hides nothing, nor does a tube's cover, which goes with its missile
+	joints, solid = points.joints(layout, mounts), ~np.isin(np.array(soup.wears), ("glass", "net")) & ~np.isin(np.array(soup.node), [m["covers"] for m in mounts if m["covers"]])
 	out = np.zeros(len(soup.node), bool)
 	for pose in POSES:
 		places, left = posed(soup, pose, joints), np.flatnonzero(~out)

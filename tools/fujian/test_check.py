@@ -421,6 +421,30 @@ class Broken(unittest.TestCase):
 		joint["axis"] = [-a for a in joint["axis"]]
 		self.breaks("muzzles", "follow the joints")
 
+	def test_a_launchers_covers(self):
+		name = "launcher_quarter_starboard"
+		m = next(m for m in self.points["mounts"] if m["name"] == name)
+		way, mouths = shipcheck.compass(m["heading"]), np.array(m["muzzles"], float)
+		def on(t, k): return np.linalg.norm((t - mouths[k]).mean(1) - ((t - mouths[k]).mean(1) @ way)[:, None] * way, axis=1) < 0.13
+		def lid(k, depth):   # a plate across a tube, as far in from its cover's crown
+			side, up, at = np.cross(way, (0, 1, 0)), np.array([0, 1.0, 0]), mouths[k] - way * depth
+			return np.array([[at - side - up, at + side - up, at + up * 2]]) * 1.0
+		def bare(parts): parts[f"{name}_covers"] = parts[f"{name}_covers"][~on(parts[f"{name}_covers"], 7)]
+		def one(parts): parts[f"{name}_covers"] = np.concatenate([parts[f"{name}_covers"], lid(3, 0.03)])
+		def shut(parts): parts[f"{name}_elevation"] = np.concatenate([parts[f"{name}_elevation"], lid(3, 0.065)])
+		def endless(parts): parts[f"{name}_elevation"] = parts[f"{name}_elevation"][~(on(parts[f"{name}_elevation"], 5) & (((parts[f"{name}_elevation"] - mouths[5]) @ way).max(1) < -0.4))]
+		for change, words in ((bare, "a cover to each tube"), (one, "clear of the next"), (shut, "open behind it"), (endless, "open behind it")):
+			with self.subTest(change.__name__):
+				self.setUp()
+				before = {k: len(t) for k, t in self.ship.parts.items()}
+				change(self.ship.parts)
+				self.assertNotEqual(before, {k: len(t) for k, t in self.ship.parts.items()}, "nothing was changed")
+				self.breaks("covers", words)
+		self.setUp()
+		for m in self.points["mounts"]:
+			m.pop("covers", None)
+		self.breaks("covers", "ride what lifts")
+
 	def test_lines_of_fire(self):
 		self.only("mounts", "cannon_bow_port")
 		self.points["mounts"][0]["clear"] += [[-90, 0.0]]
@@ -436,12 +460,25 @@ class Broken(unittest.TestCase):
 		a = self.points["arrays"][0]
 		a["centre"] = (np.array(a["centre"]) + np.array(a["normal"]) * 0.1).tolist()
 		self.breaks("arrays", "on its face")
-		for key, value, words in (("clear", [[150, 5.0]], "sees along"), ("height", a["height"] + 1, "as large as")):
+		for key, value, words in (("clear", [[150, 5.0]], "sees along"), ("height", a["height"] + 1, "as large as"), ("clear", [[b, max(e, 40.0)] for b, e in a["clear"]], "sees level ahead")):
 			with self.subTest(words):
 				self.setUp()
 				self.only("arrays", "array_large_forward_port")
 				self.points["arrays"][0][key] = value
 				self.breaks("arrays", words)
+		self.setUp()
+		self.only("arrays", "array_large_forward_port")   # a plate before the whole of it, where a rope or a pole would leave most of it seeing
+		a = self.points["arrays"][0]
+		c, n = np.array(a["centre"]), np.array(a["normal"])
+		side = np.cross((0, 1, 0), n)
+		side, up = side / np.linalg.norm(side) * 4, np.cross(n, side / np.linalg.norm(side)) * 4
+		for wide, blocked in ((0.02, False), (1, True)):
+			self.setUp()
+			self.only("arrays", "array_large_forward_port")
+			at = c + n * 2
+			plate = [[at - side * wide - up, at + side * wide - up, at + side * wide + up], [at - side * wide - up, at + side * wide + up, at - side * wide + up]]
+			self.ship.whole = np.concatenate([self.ship.whole, plate])
+			self.assertEqual(any("sees along" in w for w in self.failing("arrays")), blocked)
 
 	def test_regions(self):
 		def crossing(p):

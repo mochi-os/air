@@ -19,6 +19,7 @@ SPEED = 100   # the end speed a shot is capped at, m/s: the Ford's, nothing bein
 BEHIND = 0.6   # metres of a radar face's region behind the face
 MIDDLE = np.array([-27.0, 36.0, 27.35])   # inside the tower: the radar faces look away from it
 SLACK = 0.2   # metres a region's outline may stray from her side
+CEILING = 60.0   # degrees up, above which nothing counts against a radar face (claude/plans/air-defences.md, Points file)
 STAND = {"cannon": 1.7, "launcher": 1.6, "decoy": 1.1}   # metres round its pivot that a weapon's own damage region takes in: its turning body but for the ends of its barrels
 
 
@@ -213,15 +214,16 @@ def points(layout, soup, folder=None):
 	aids, node = layout["aids"], np.array(soup.node)
 	mounts, arrays = arms.mounts(layout), faces(layout)
 	seen = {name: looking(c, MIDDLE) for name, c in arrays.items()}
-	whole = firing.Ship(soup.places, 9)
+	whole = firing.Ship(soup.places[~np.char.startswith(np.array(soup.source), "halyard_")], 9)   # a rope hides nothing from a radar face metres across, though it stops a round
 
 	def work(job):
 		kind, it = job
 		if kind == "mount":
 			mine = [f"{it['name']}_{part.split('_', 1)[-1]}" for part in it["hinges"]]
-			own, tilts = np.isin(node, mine), node == it["name"] + "_elevation"
+			tilts = np.isin(node, [it["name"] + "_elevation", it["covers"] or ""])
+			own = np.isin(node, mine) | tilts
 			return own & ~tilts, tilts, firing.mount_clear(it, firing.Ship(soup.places[~own], 9))
-		return firing.face_clear(*seen[it][:2], whole, 0.33)
+		return firing.face_clear(*seen[it][:2], whole, 0.33, CEILING)
 	found = firing.shared([("mount", m) for m in mounts] + [("face", n) for n in arrays], work, folder)
 	bodies = firing.cleared([({k: m[k] for k in ("name", "pivot", "trunnion", "axis", "heading", "travel", "tilt")}, *f) for m, f in zip(mounts, found)], soup.places, folder)
 	clear = [lines for lines, _ in bodies] + found[len(mounts):]
@@ -235,7 +237,7 @@ def points(layout, soup, folder=None):
 		"deck": {"height": layout["deck"]["height"], "outline": outline}, "catapults": catapults(layout), "landing": landing(layout), "lens": aids["lens"], "parking": aids["parking"], "lights": aids["lights"],
 		"vehicles": [], "island": island, "hull": {**waterline(layout, soup.places[np.array(soup.source) == "hull"]), "tight": tight(layout, soup)}, "elevators": lifts, "texture": {"x": [x0, x1], "z": [z0, z1], "pixels": list(atlas.SIZES["deck"])},
 		"mounts": [{"name": m["name"], "weapon": m["weapon"], "train": m["name"] + "_train", "elevation": m["name"] + "_elevation", "pivot": m["pivot"], "trunnion": m["trunnion"], "heading": m["heading"],
-			"muzzles": m["muzzles"], "travel": m["travel"], "laid": m["tilt"], "clear": c} for m, c in zip(mounts, clear)],
+			"muzzles": m["muzzles"], "travel": m["travel"], "laid": m["tilt"], **({"covers": m["covers"]} if m["covers"] else {}), "clear": c} for m, c in zip(mounts, clear)],
 		"directors": [], "launchers": [], "cells": [], "vents": [],
 		"arrays": [{"name": n, "centre": c, "normal": v, "width": w, "height": h, "clear": k} for (n, (c, v, w, h)), k in zip(seen.items(), clear[len(mounts):])],
 		"radars": aids["radars"], "regions": parts, "joints": joints(layout, mounts)})

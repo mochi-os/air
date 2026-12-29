@@ -26,7 +26,8 @@ python3 -I look.py PHOTO OUT.jpg [--box X0,Y0,X1,Y1] [--width W]                
 ```
 
 - **`shape.py`** - every vertex, in plain Python from `facts.json`: the hull's fair surface, the plated solids, openings cut as recesses, rails,
-  nets and pipes, each part on the node it moves with. **`arms.py`** - the gun mounts, launchers and decoys on theirs.
+  nets and pipes, each part on the node it moves with. **`arms.py`** - the gun mounts, launchers and decoys on theirs, each
+  launcher's caps in a mesh apart from it, with an open tube behind every one.
 - **`thin.py`** - which faces nobody can see, however her mounts, radars, lifts, screws and rudders stand, left out before the sheets are laid: looked
   for over each face, along its edges, and past other faces' backs. It names each part that is never seen, which is in the wrong place or not needed.
   **`lost.py`** - whether it took anything that shows: the shape before it and the built model met by lines 4 cm apart from all round, by the Type 45's
@@ -44,8 +45,8 @@ python3 -I look.py PHOTO OUT.jpg [--box X0,Y0,X1,Y1] [--width W]                
 - **`pack.py`** and **`far.py`** - the build packed for the game, and the model drawn in place of all but her flight deck once she is small on screen,
   both by the Ford's tools (`../ford/`). The two go into the game together: only the packed model has the `deck` node that stays drawn at a
   distance. Every picture is packed finely (UASTC): the coarser kind (ETC1S) left
-  coloured patches on her flat paint. The distant one carries her deck as a second part, drawn only until the full model is there. It takes over at 14.7 pixels of length, about
-  20 km (`stagemeasure.py carrier=fujian`); her whole shape in the packed model's own order passes no larger, so finer simplifying gains nothing.
+  coloured patches on her flat paint. The distant one carries her deck as a second part, drawn only until the full model is there. It takes over at 13.2 pixels of length, about
+  22 km (`stagemeasure.py carrier=fujian`); her whole shape in the packed model's own order passes no larger, so finer simplifying gains nothing.
 - **`check.py`** - the built model against `facts.json` and the ship file. `backs` (some minutes, four processes) looks for gaps: wherever a wall's back is
   the nearest thing to the eye, from 232 ways round her; **`test_check.py`** - each check failing on a model broken in the
   way it is there to catch.

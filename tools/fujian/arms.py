@@ -66,19 +66,31 @@ def _launcher(g):
 	train = arm.both()
 	x0, x1, y0, y1 = g["beam"]
 	train += t.between((x0, y0, -arms[0][5] - 0.02), (x1, y1, arms[0][5] + 0.02)) + t.lathe((0, 0, 0), t.UP, [(g["disc"][-1][0] - 0.02, 0.78), (y0 + 0.02, 0.78)], 32, "dark")
-	# the box of tubes, a raised band round each end, the covers in their rows
+	# the box of tubes, a raised band round each end, the tubes in their rows, each open behind its cover: the band at their mouths goes over the box and
+	# down its sides, clear of them
 	laid = t.between((rear, low, -half), (front, high, half))
-	for a, b in ((rear, rear + 0.36), (front - 0.36, front)):
-		laid += t.between((a + (0.004 if a == rear else 0), low + 0.02, -half - 0.018), (b - (0.004 if b == front else 0), high + 0.018, half + 0.018))
+	closed = [i for i, f in enumerate(laid.faces) if all(laid.points[k][0] > front - 1e-6 for k in f)]
+	if len(closed) != 1:
+		raise ValueError(f"{len(closed)} faces close the launcher's box ahead, not 1")
+	for values in (laid.faces, laid.paints, laid.smooth):
+		del values[closed[0]]
+	laid += t.between((rear + 0.004, low + 0.02, -half - 0.018), (rear + 0.36, high + 0.018, half + 0.018))
+	arch = [(low + 0.02, half + 0.018), (high + 0.018, half + 0.018), (high + 0.018, -half - 0.018), (low + 0.02, -half - 0.018), (low + 0.02, 0.01 - half), (high - 0.01, 0.01 - half), (high - 0.01, half - 0.01), (low + 0.02, half - 0.01)]
+	laid += t.loft([[(x, y, z) for y, z in arch] for x in (front - 0.36, front - 0.004)])
 	ahead = t.Face((front, 0, 0), (1, 0, 0))
 	across, down = g["pitch"]
-	muzzles = []
+	muzzles, mouths, covers = [], [], t.Mesh()
 	for r, count in enumerate(g["rows"]):
 		for k in range(count):
 			y, z = g["top"] - down * r, (k - (count - 1) / 2) * across
 			u, v = ahead.flat((front, y, z))
-			laid += ahead.slab(t.ellipse(g["tube"] + 0.01, g["tube"] + 0.01, 24, (u, v)), 0.012, 0.0) + t.lathe((front, y, z), (1, 0, 0), [(0.0, g["tube"]), (0.03, g["tube"]), (0.055, g["tube"] * 0.7), (0.065, 0.0)], 24, "white")
+			mouth = t.ellipse(g["tube"] - 0.002, g["tube"] - 0.002, 24, (u, v))
+			laid += ahead.ring(t.ellipse(g["tube"] + 0.01, g["tube"] + 0.01, 24, (u, v)), mouth, 0.012, 0.0) + ahead.recess(mouth, g["bore"], "bore", "bore")
+			covers += t.lathe((front, y, z), (1, 0, 0), [(0.0, g["tube"]), (0.03, g["tube"]), (0.055, g["tube"] * 0.7), (0.065, 0.0)], 24, "white")
+			mouths.append(mouth)
 			muzzles.append((front + 0.065, y, z))
+	corners = [ahead.flat((front, y, z)) for y, z in ((low, -half), (low, half), (high, half), (high, -half))]
+	laid += ahead.sheet(corners, mouths)
 	for s in (1, -1):
 		side = t.Face((0, 0, s * half), (0, 0, s))
 		for x in (front - 0.13, rear + 0.13):
@@ -91,7 +103,7 @@ def _launcher(g):
 	x0, x1, drop, wide = g["belly"]
 	laid += t.loft([[(x, y, z) for y, z in ((low + 0.02, -w), (low + 0.02, w), (low - d, w - 0.12), (low - d, 0.12 - w))] for x, d, w in ((x0, drop, wide), (x1 - 0.25, drop, wide), (x1, 0.03, wide))])
 	laid += t.between((tx - 0.3, low - 0.3, -0.46), (x0 - 0.02, low + 0.02, 0.46), "dark")
-	return {"name": "launcher", "weapon": "hq10", "train": train, "elevation": laid, "fixed": fixed, "pivot": (0, g["disc"][-1][0], 0), "trunnion": (tx, ty, 0), "axis": (0, 0, 1),
+	return {"name": "launcher", "weapon": "hq10", "train": train, "elevation": laid, "covers": covers, "fixed": fixed, "pivot": (0, g["disc"][-1][0], 0), "trunnion": (tx, ty, 0), "axis": (0, 0, 1),
 		"heading": 0, "muzzles": muzzles, "travel": g["travel"]}
 
 
@@ -269,7 +281,10 @@ def mounts(layout):
 		for name, (mesh, hinge) in model.get("more", {}).items():
 			pieces[name] = ([put(p) for p in mesh.points], mesh.faces, mesh.paints, mesh.smooth)
 			hinges[name] = put(hinge)
+		covers = model.get("covers")   # over its tubes' mouths: they ride what lifts, and the game takes off each as its missile leaves (web/src/game/covers.ts)
+		if covers:
+			pieces["covers"] = ([put(p) for p in covers.points], covers.faces, covers.paints, covers.smooth)
 		out.append({"name": entry["name"], "kind": entry["kind"], "heading": entry["heading"], "pivot": put(pivot), "trunnion": put(model["trunnion"]),
-			"muzzles": [put(q) for q in model["muzzles"]], "travel": {**model["travel"], **entry.get("travel", {})}, "ranges": model.get("ranges", {}), "parts": pieces, "hinges": hinges, "weapon": model["weapon"], "tilt": model.get("tilt", 0),
+			"muzzles": [put(q) for q in model["muzzles"]], "travel": {**model["travel"], **entry.get("travel", {})}, "ranges": model.get("ranges", {}), "parts": pieces, "hinges": hinges, "covers": f"{entry['name']}_covers" if covers else None, "weapon": model["weapon"], "tilt": model.get("tilt", 0),
 			"axis": (model["axis"][0] * c + model["axis"][2] * s, model["axis"][1], model["axis"][2] * c - model["axis"][0] * s)})
 	return out

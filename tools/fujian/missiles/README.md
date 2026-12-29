@@ -20,7 +20,7 @@ python3 -P far.py FOLDER hq10=FOLDER/hq10.glb                           # its di
   open).
 - **`far.py`** draws the distant stage from the same facts as closed solids, in the painted missile's mean colours: thinned from
   the missile, as the other ships' rounds are, it tore open at the nose. Its check refuses any open edge.
-- **In the game's files** it sits as `hq10-new.glb` with its `.json` and `hq10-far-new.glb`, which the model viewer lists
+- **In the game's files** it sits as `hq10.glb` with its `.json` and `hq10-far.glb`, which the model viewer lists
   (`web/src/game/fujian.ts`).
 
 No drawing of it is published. Its shape is measured from four photos of rounds on show, through cameras solved from their

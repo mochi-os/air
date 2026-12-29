@@ -46,6 +46,15 @@ def texels(soup, scales):
 	return out
 
 
+def open_tubes(soup):
+	# The ship as she is shaded: her launchers' tubes, all as they stand to each other, far off from her, where no cover shuts them. A tube shades itself, and
+	# is seen only once its cover has gone; what is round its mouth is shaded with the cover on
+	out = copy.copy(soup)
+	out.places = soup.places.copy()
+	out.places[np.array(soup.paint) == "bore"] += (0.0, 1000.0, 0.0)
+	return out
+
+
 def brushes(layout, soup, sizes, cache):
 	names, nodes = sorted(set(soup.paint)), sorted(set(soup.node))
 	used = ["grey" if n in PLAIN else n for n in names]   # the plain ones lie on no sheet
@@ -95,7 +104,7 @@ def main():
 	sky = None
 	if not draft:
 		fixed = np.isin(np.array(soup.node), ("hull", "island"))
-		key, bake = sheets.occlusion(soup, sizes, ~fixed, REACH, SAMPLES, scratch)
+		key, bake = sheets.occlusion(open_tubes(soup), sizes, ~fixed, REACH, SAMPLES, scratch)
 		sky = sheets.kept(cache, "occlusion", key, bake)
 		tell("shaded")
 	tone = paint.colours(layout)

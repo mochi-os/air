@@ -25,7 +25,7 @@ KEEP = ("deck",)
 LETTERED = ("deck", "hull", "sides", "island", "fittings", "gear")
 # How closely UASTC images are kept, 1 to 10 (../texswap.py): None is the encoder's own
 QUALITY = 3
-SHIPPED = HERE.parent.parent / "web" / "src" / "assets" / "fujian.json"   # what the game reads: with -new to its name until she is released
+SHIPPED = HERE.parent.parent / "web" / "src" / "assets" / "fujian.json"   # what the game reads
 
 
 def uastc(name):

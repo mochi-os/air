@@ -234,9 +234,9 @@ def cleared(jobs, places, folder=None):
 		return pickle.loads(made.read_bytes())
 
 
-def face_clear(centre, normal, ship, wide=0.0):
+def face_clear(centre, normal, ship, wide=0.0, high=89.0):
 	# A fixed radar face's clear lines, over the bearings it looks along. wide: how many degrees to either side of each bearing to look as
-	# well, so that a pole narrower than a degree is not passed between two
+	# well, so that a pole narrower than a degree is not passed between two. high: degrees up, above which nothing counts against it
 	start = np.array(centre) + np.array(normal) * 0.05
 	middle = math.degrees(math.atan2(-normal[2], normal[0]))
 	raw = {}
@@ -246,8 +246,8 @@ def face_clear(centre, normal, ship, wide=0.0):
 		# the lowest direction that still leaves the face's front, by a few degrees
 		level_, up = float(out @ normal), float(normal[1])
 		reach = [e for e in np.arange(-30, 90.1, STEP) if level_ * math.cos(math.radians(e)) + up * math.sin(math.radians(e)) > 0.07]
-		if reach:
-			found = [lowest(ship, start, [(0.0, 0.0, 0.0, 0.0, start[1])], bearing + aside, float(reach[0]), 89.0) for aside in sorted({-wide, 0.0, wide})]
+		if reach and reach[0] <= high + 1:
+			found = [lowest(ship, start, [(0.0, 0.0, 0.0, 0.0, start[1])], bearing + aside, float(reach[0]), high) for aside in sorted({-wide, 0.0, wide})]
 			raw[bearing] = None if None in found else max(found)
 	return wrapped(eased(raw))
 

@@ -25,7 +25,7 @@ BULB = 138.0
 SHARES = {"deep": 0.3, "dark": 0.5, "figures": 2.5}   # how finely those are drawn against the rest of their sheet: the figures those at the bow, the only ones seen near
 # Paints near enough in tone to lie side by side on a sheet; one family's islands are packed clear of the next's. Drawn small, a sheet's texels are
 # means of those round them: a grey island beside a red one drew a pale line down every join of the red
-FAMILIES = (("black", "rubber", "dark", "strut", "slat"), ("red",), ("blue", "orange", "yellow", "pipe"), ("steel", "bronze"), ("deck", "canvas", "deflector", "plate", "pot", "shade", "louvre"), ("grey", "radar", "pale"), ("track", "raft", "white"))
+FAMILIES = (("black", "bore", "rubber", "dark", "strut", "slat"), ("red",), ("blue", "orange", "yellow", "pipe"), ("steel", "bronze"), ("deck", "canvas", "deflector", "plate", "pot", "shade", "louvre"), ("grey", "radar", "pale"), ("track", "raft", "white"))
 FLUSH = ("deck", "deflector")   # what is painted with the deck where it lies level with it
 
 
@@ -38,6 +38,8 @@ def nodes(layout):
 		for part, hinge in mount["hinges"].items():
 			name = part.split("_", 1)[-1]
 			out[f"{mount['name']}_{name}"] = (None if name == "train" else f"{mount['name']}_train", tuple(float(v) for v in hinge))
+		if mount["covers"]:
+			out[mount["covers"]] = (f"{mount['name']}_elevation", tuple(float(v) for v in mount["hinges"]["elevation"]))
 	return out
 
 
@@ -109,7 +111,7 @@ def lay(soup, sizes=SIZES, tell=print, draught=None):
 	corners, boxes = sheets.spread(soup, index, count)
 	first = np.zeros(count, int)
 	first[index[index >= 0]] = np.flatnonzero(index >= 0)
-	weight = np.where(fine[first], SHARES["figures"], np.where(low[first] & hull[first], SHARES["deep"], np.where(np.isin(np.array(soup.paint)[first], ("black", "dark")), SHARES["dark"], 1.0)))
+	weight = np.where(fine[first], SHARES["figures"], np.where(low[first] & hull[first], SHARES["deep"], np.where(np.isin(np.array(soup.paint)[first], ("black", "bore", "dark")), SHARES["dark"], 1.0)))
 	family = {paint: k for k, paints in enumerate(FAMILIES) for paint in paints}
 	group = np.array([family.get(soup.paint[t], -1) for t in first])
 	if (group < 0).any():
