@@ -14,6 +14,7 @@ import flight_wasm_url from '../assets/flight.wasm?url'
 // construction — no manual version bumps, no cache:'reload'.
 import wasm_exec_url from '../assets/wasm_exec.js?url'
 import { asset } from './preload'
+import { aside_ask, aside_begin, type Question } from './aside'
 import { journal_parse, type Journal } from './journal'
 import { MENACE_MOST, MENACE_STRIDE } from './menace'
 import { REASONS } from './darts'
@@ -87,8 +88,9 @@ export const STATE = {
   center: 142, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
   rest: 145, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
   strain: 147, // how far ahead of its spot on a catapult it stands there, m: its engines draw the holdback out
+  tremor: 148, // how hard wakes, exhaust and ships' airwakes shake the jet, 0..1: up at once and dying away
 } as const
-const EXTRA = 14
+const EXTRA = 15
 
 const DT = 1 / 240 // the core's step: what the server and multiplayer prediction always fly
 const CAP = 30 // accumulator cap: tab throttling must not spiral into replay storms
@@ -110,6 +112,7 @@ export interface Controls {
   automatic?: boolean // the automatic throttle engaged: the Rafale's law then holds the path, and not the angle of attack the throttle holds
   reverted: boolean // mission computer 1 lost: the g limiter at 7.5 g whatever the weight, and no roll rate limiting for stores (NATOPS 2.8.2.2, 25.1)
   mixture?: number // a piston engine's mixture lever, 0 full rich to 1 cut off
+  straight?: boolean // the player's setting that a propeller only pulls, and turns the aircraft no more
   eject?: boolean // the eject control, held from the pull: it pulls an aircraft's own parachute, and the core ignores it on a jet
   held: number // internal wing fuel the INTR WING switch at INHIBIT holds out of the feed, kg (NATOPS 2.2.3.3)
   flap: number // flap switch: 0 AUTO, 1 HALF, 2 FULL
@@ -147,6 +150,7 @@ interface Core {
   interval?(seconds: number): string
   mark(input: Uint8Array): string
   ack(sequence: number, state: Uint8Array): number
+  poise(): string
   level(
     x: number,
     y: number,
@@ -158,7 +162,7 @@ interface Core {
   ): string
   stores(mask: number, fitting?: string, spent?: string): string
   catalog(aircraft: string): string
-  wake_shed?(count: number, poses: Uint8Array): string
+  wake_shed?(count: number, poses: Uint8Array, aircraft: string): string
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
@@ -260,6 +264,7 @@ declare global {
 }
 
 let core: Core | null = null
+let code: WebAssembly.Module | null = null // the core as compiled, which the second one (aside.ts) is started from
 let failure: string | null = null
 
 // faulted reports whether a call into the core failed. The core guards every
@@ -320,7 +325,8 @@ async function load_core(): Promise<void> {
     // early start, byte counting for the loading screen).
     const bytes = await asset(flight_wasm_url)
     const go = new globalThis.Go!()
-    const { instance } = await WebAssembly.instantiate(bytes, go.importObject)
+    const { instance, module } = await WebAssembly.instantiate(bytes, go.importObject)
+    code = module
     // run() resolves only if the Go program EXITS, which only an unrecovered
     // panic causes; every later export call then throws. Reset the loader so
     // the next mission instantiates a fresh Go program from the cached bytes.
@@ -366,12 +372,14 @@ export function flight_version(): number {
 
 // flight_init builds the model against a world payload (environment +
 // geometry, JSON per the Go contract). Returns true on success.
-export function flight_init(world: object): boolean {
+export function flight_init(world: { aircraft?: string; environment?: object }): boolean {
   if (!core) return false
   const error = core.init(JSON.stringify(world))
   if (error) console.error('flight init:', error)
   accumulator = 0
   stores_mounted = undefined // a new model: its fitting is sent again
+  // the second core flies no jet: it needs the mission's weather alone
+  if (!error) void aside_begin(code, JSON.stringify({ aircraft: world.aircraft, environment: world.environment }))
   return !error
 }
 
@@ -418,6 +426,7 @@ function fill(controls: Controls, count: number): void {
     (controls.starboard ? 512 : 0) |
     (controls.fire ? 1024 : 0) |
     (controls.idle ? 4194304 : 0) |
+    (controls.straight ? 67108864 : 0) |
     (controls.crank === 'port' ? 262144 : 0) |
     (controls.crank === 'starboard' ? 524288 : 0)
   input[6] = controls.sequence
@@ -494,6 +503,13 @@ export function flight_ack(sequence: number, state: Float64Array): number {
   if (!core) return -1
   exchange.set(state.subarray(0, SIZE))
   return core.ack(sequence, exchange_bytes)
+}
+
+// flight_poise leaves the stick and pedals of a helicopter standing on the
+// ground where they would hold it in a hover, in the wind there. Nothing in
+// another aircraft.
+export function flight_poise(): void {
+  core?.poise()
 }
 
 // flight_level places the model in trimmed level flight — the
@@ -714,7 +730,9 @@ export function flight_lying(time: number, ship = 0): { sink: number; trim: numb
 // the tangent frame anchored at a latitude and longitude in radians: the jet,
 // the rounds in flight, the wreckage and the single-player bandit. The map,
 // the ships' tracks and the wakes stay in the world frame.
+let framed: [number, number] | null = null // the frame the core was last given
 export function flight_reframe(latitude: number, longitude: number): void {
+  framed = [latitude, longitude]
   core?.reframe?.(latitude, longitude)
 }
 
@@ -1566,19 +1584,24 @@ export function round_step(
   }
 }
 
-export function round_ladder(
-  shooter: Aimed,
-  target: Aimed,
-  store: string,
-  still = false // judged in still air, as the BVR start's separation is, not the pilot's
-): {
+// Zone is a launch zone as either ladder answers it, m.
+export interface Zone {
   aero: number
   max: number
   escape: number
   minimum: number
   active: number
-} | null {
-  if (!core) return null
+}
+const zoned = (o: Float64Array): Zone => ({ aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] })
+
+// asked puts the ladder call laid in round_input to the second core (aside.ts),
+// as the jet is now; false where there is none to ask.
+function asked(call: Question['call'], store: string, take: (zone: Zone | null) => void): boolean {
+  if (!core || faulted('get', core.get(exchange_bytes))) return false
+  return aside_ask({ call, input: round_input.slice(), store, state: exchange.slice(), frame: framed }, (o) => take(o && zoned(o)))
+}
+
+function ladder_lay(shooter: Aimed, target: Aimed, still: boolean): void {
   const r = round_input
   r[0] = shooter.position.x
   r[1] = shooter.position.y
@@ -1593,9 +1616,26 @@ export function round_ladder(
   r[10] = target.velocity.y
   r[11] = target.velocity.z
   r[12] = still ? 1 : 0
+}
+
+/** round_ladder_aside is round_ladder worked out by the second core while the
+ *  game goes on: take is handed the zone when it comes. False, with take never
+ *  called, where there is no second core and the caller must work it out here. */
+export function round_ladder_aside(shooter: Aimed, target: Aimed, store: string, take: (zone: Zone | null) => void): boolean {
+  ladder_lay(shooter, target, false)
+  return asked('round_ladder', store, take)
+}
+
+export function round_ladder(
+  shooter: Aimed,
+  target: Aimed,
+  store: string,
+  still = false // judged in still air, as the BVR start's separation is, not the pilot's
+): Zone | null {
+  if (!core) return null
+  ladder_lay(shooter, target, still)
   if (faulted('round_ladder', core.round_ladder(round_input_bytes, round_output_bytes, store))) return null
-  const o = round_output
-  return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
+  return zoned(round_output)
 }
 
 // round_predict (#309) is the fire control's forecast for one of the pilot's
@@ -1671,34 +1711,27 @@ export function heater_ladder(
   swing: { x: number; y: number; z: number },
   lit: number,
   store: string
-): {
-  aero: number
-  max: number
-  escape: number
-  minimum: number
-  active: number
-} | null {
+): Zone | null {
   if (!core?.heater_ladder) return null
+  heater_lay(shooter, target, swing, lit)
+  if (faulted('heater_ladder', core.heater_ladder(round_input_bytes, round_output_bytes, store))) return null
+  return zoned(round_output)
+}
+
+function heater_lay(shooter: Aimed, target: Aimed, swing: { x: number; y: number; z: number }, lit: number): void {
+  ladder_lay(shooter, target, false)
   const r = round_input
-  r[0] = shooter.position.x
-  r[1] = shooter.position.y
-  r[2] = shooter.position.z
-  r[3] = shooter.velocity.x
-  r[4] = shooter.velocity.y
-  r[5] = shooter.velocity.z
-  r[6] = target.position.x
-  r[7] = target.position.y
-  r[8] = target.position.z
-  r[9] = target.velocity.x
-  r[10] = target.velocity.y
-  r[11] = target.velocity.z
   r[12] = swing.x
   r[13] = swing.y
   r[14] = swing.z
   r[15] = lit
-  if (faulted('heater_ladder', core.heater_ladder(round_input_bytes, round_output_bytes, store))) return null
-  const o = round_output
-  return { aero: o[0], max: o[1], escape: o[2], minimum: o[3], active: o[4] }
+}
+
+/** heater_ladder_aside is heater_ladder worked out by the second core, as
+ *  round_ladder_aside is round_ladder. */
+export function heater_ladder_aside(shooter: Aimed, target: Aimed, swing: { x: number; y: number; z: number }, lit: number, store: string, take: (zone: Zone | null) => void): boolean {
+  heater_lay(shooter, target, swing, lit)
+  return asked('heater_ladder', store, take)
 }
 
 // round_distract offers the seeker a chaff bloom (#29). The core's doppler
@@ -1751,8 +1784,10 @@ export interface WakePose {
   attitude: readonly [number, number, number, number]
   velocity: readonly [number, number, number]
   g: number
+  reheat: number // 0..1
+  aircraft: string // the type, as the catalogue names it
 }
-const WAKE_POSE = 12 // words per pose, the order the core reads them in
+const WAKE_POSE = 13 // words per pose, the order the core reads them in
 let wake_poses = new Float64Array(WAKE_POSE * 8)
 
 // flight_wake_shed lays a match's remote jets' wakes in the pilot's core from
@@ -1765,13 +1800,14 @@ export function flight_wake_shed(poses: readonly WakePose[]): void {
     wake_poses = new Float64Array(poses.length * WAKE_POSE)
   poses.forEach((p, k) => {
     wake_poses.set(
-      [p.slot, ...p.position, ...p.attitude, ...p.velocity, p.g],
+      [p.slot, ...p.position, ...p.attitude, ...p.velocity, p.g, p.reheat],
       k * WAKE_POSE
     )
   })
   const error = core.wake_shed(
     poses.length,
-    new Uint8Array(wake_poses.buffer, 0, poses.length * WAKE_POSE * 8)
+    new Uint8Array(wake_poses.buffer, 0, poses.length * WAKE_POSE * 8),
+    poses.map((p) => p.aircraft).join(',')
   )
   if (error) console.error('flight wake:', error)
 }

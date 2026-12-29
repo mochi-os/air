@@ -477,7 +477,7 @@ describe('the engine', () => {
 
   it("lays every remote's wake in the pilot's core from its pose", () => {
     expect(source).toMatch(
-      /if\(pose\.alive\) wakes\.push\(\{ slot, position:pose\.position, attitude:pose\.attitude, velocity:\[st\.velx,st\.vely,st\.velz\], g:pose\.g\|\|1 \}\);/
+      /if\(pose\.alive\) wakes\.push\(\{ slot, position:pose\.position, attitude:pose\.attitude, velocity:\[st\.velx,st\.vely,st\.velz\], g:pose\.g\|\|1, reheat:pose\.reheat\|\|0, aircraft:st\.aircraft\|\|STANDARD \}\);/
     )
     expect(source).toMatch(
       /\tflight_wake_shed\(wakes\);\n\tfor\(const slot of \[\.\.\.remotes\.keys\(\)\]\) if\(!seen\.has\(slot\)\) remote_drop\(slot\);/

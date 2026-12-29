@@ -50,7 +50,7 @@ export function sound(words: ArrayLike<number> | null | undefined, footing?: (()
   if (!words) return { rotor: 1, gas: 0.93, torque: CRUISE.torque, slap: 0, speed: 0, sink: 0, shake: 0, fire: 0.75 }
   const speed = 340 * (words[STATE.mach] || 0), sink = -words[STATE.velocity + 1], stands = words[STATE.wow] > 0.5, under = stands && footing ? footing() : null
   return {
-    speed, sink, cabin, shake: words[STATE.buffet], fire: within((words[STATE.engine + 6] - 450) / 500, 0, 1), // K
+    speed, sink, cabin, shake: Math.max(words[STATE.buffet], words[STATE.tremor] || 0), fire: within((words[STATE.engine + 6] - 450) / 500, 0, 1), // K
     slide: stands ? (under ? Math.hypot(words[STATE.velocity] - under.x, words[STATE.velocity + 2] - under.z) : 0) : null,
     rotor: words[STATE.engine + 2], gas: words[STATE.engine], torque: words[STATE.engine + 7],
     slap: within((speed - 12) / 10, 0, 1) * within((50 - speed) / 12, 0, 1) * within((sink - 0.5) / 1.5, 0, 1) * within((9 - sink) / 3, 0, 1) * within(words[STATE.engine + 7] / 0.25, 0, 1),
