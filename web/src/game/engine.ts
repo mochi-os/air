@@ -37,7 +37,7 @@ import {
   world_say,
   type Join as NetJoin,
 } from './net'
-import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_missiles, flight_distract, flight_dazzle, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_lying, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_ladder_aside, heater_ladder_aside, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
+import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_poise, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_missiles, flight_distract, flight_dazzle, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_lying, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_ladder_aside, heater_ladder_aside, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
 import { audio_crew, audio_radio } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
 import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
@@ -90,8 +90,9 @@ import { CREDIT, credit, demise, opponent, recent, report, told, wrecked } from 
 import { available } from './ground'
 import { available as tanker_available, built as tanker_built, data as tanker_data, starts as tanker_starts, VOICE as TANKER_VOICE } from './tanker'
 import { blank as tanker_blank, carry as tanker_carry, copied as tanker_copied, kit as tanker_kit, LENGTHS as TANKER_LENGTHS, noted as tanker_noted, phrase as tanker_phrase, pressing as tanker_pressing, quit as tanker_quit, spoken as tanker_spoken, read as tanker_read, replayed as tanker_replayed, Tanker, MOST as TANKERS, WORDS as TANKER_WORDS } from './refuelling'
-import { CATALOGUE, STANDARD, choose, fights, planned as aircraft_planned, rival, suited, identify, recorded as aircraft_recorded, spoken as aircraft_spoken, symbol as aircraft_symbol } from './aircraft'
+import { CATALOGUE, STANDARD, choose, fights, planned as aircraft_planned, propelled, rival, suited, identify, recorded as aircraft_recorded, spoken as aircraft_spoken, symbol as aircraft_symbol } from './aircraft'
 import { aboard as start_aboard, airframe, ashore, CLASS, opens } from './airframes'
+import { REACH as SHAKE_REACH, Shaking } from './buffet'
 import { MASS, METRES, WRITTEN } from './units'
 import { read as lift_read, follow as lift_follow, spin as lift_spin, single as engine_single, rest as engine_rest, ready as lift_ready, stowed as lift_stowed, stop as lift_stop } from './lift'   // the F-35B's powered lift (claude/plans/air-f35.md), and the readings of a jet with one engine
 import { control, ditch, gentle, hung } from './parachute'
@@ -163,7 +164,7 @@ import { placed as names_placed } from './labels'
 import { density as air_density, humidity, vapour as vapour_show } from './vapour'
 import * as condensation from './condensation'
 import { rows as helicopter_rows } from './h125'   // the H125's, where its model is built (claude/plans/air-h125.md)
-import { hovering as rotor_hovering, lever as rotor_lever, rotorcraft, running as rotor_running, taken as rotor_taken, told as rotor_told } from './rotorcraft'
+import { lever as rotor_lever, rotorcraft, running as rotor_running, taken as rotor_taken, told as rotor_told } from './rotorcraft'
 import { hovering as wash_hovering, LEAST as WASH_LEAST, MOST as WASH_MOST, outflow as wash_outflow, puffs as wash_puffs, running as wash_running } from './rotorcraft-wash'
 import { rows as cirrus_rows, running as piston_running } from './sr22'   // the SR22's and SR22T's, where their models are built (claude/plans/air-sr22.md)
 import { rows as lightning_rows } from './lightning'   // the F-35s' entries there, those whose models are built (claude/plans/air-f35.md)
@@ -9506,6 +9507,8 @@ const keys=new Set();
 let cam_az=0, cam_el=0.22, cam_dist=24, cam_psi=0;
 const CHASE_NEAR=14, CHASE_FAR=5000;   // the chase camera's distance: no nearer than clears the airframe (#116), and as far as shows a whole ship and her wake
 let buffet_env=0;   // low-passed buffet intensity (#234)
+const shaking=new Shaking();
+let seat_offset={ up:0, side:0, fore:0 };   // where that shaking has the eye, in metres from its place: the camera moves it each frame, draw_hud reads it
 let seat_shake=0;   // how hard the seat is shaken, 0..1, by buffet or by rough air: the camera writes it each frame, draw_hud reads it
 const PIT_REST=-7*D2R;   // the cockpit view's resting head pitch: from the design eye the waterline runs through the upper HUD; a pilot's head rests a few degrees down, looking through the HUD's glass, so the helmet blanks there. head_el is the look relative to it
 // The eyes glance PIT_GLANCE below the head at 1x, so the cockpit view's 58° frames the HUD whole above and both
@@ -11563,7 +11566,7 @@ if(DEV_MODE) (dev_global as any).dev_plume=(on)=>{ if(on!==undefined) cfg.afterb
 if(DEV_MODE) (dev_global as any).dev_chase=(az,el,dist)=>{ if(cfg.view!=="chase") set_view("chase","dev"); cam_az=+az||0; cam_el=+el||0; if(dist) cam_dist=+dist; return { az:cam_az, el:cam_el, dist:cam_dist }; };   // dev: pose the chase camera (radians, metres) for captures
 if(DEV_MODE) (dev_global as any).dev_wake=()=>{ const w=flight_wake(), at=(st)=>({ x:+st.pos.x.toFixed(1), y:+st.pos.y.toFixed(1), z:+st.pos.z.toFixed(1), vx:+(st.velx||0).toFixed(1), vy:+(st.vely||0).toFixed(1), vz:+(st.velz||0).toFixed(1) });   // i18n-format-ok: developer telemetry, never shown to a user
 	const others={}; if(has_enemy&&bandit.group.visible) others.bandit=at(bandit); for(const [slot,st] of remotes) if(st.group.visible) others["r"+slot]=at(st);
-	return w?{ pieces:w.pieces, trails:w.trails, swirl:w.swirl.map(v=>Math.round(v*1000)/1000), g:Math.round((ownship.gload??1)*1000)/1000, roll:last_out?Math.round((last_out[STATE.omega]||0)/D2R*100)/100:null, shaken:Math.round(seat_shake*1000)/1000, own:at(ownship), others }:null; };   // dev: the wake the pilot's core was handed on its last frame, how many jets have one laid, the air it made at the CG (m/s), the jet's g and roll rate, and where every jet is
+	return w?{ pieces:w.pieces, trails:w.trails, swirl:w.swirl.map(v=>Math.round(v*1000)/1000), g:Math.round((ownship.gload??1)*1000)/1000, roll:last_out?Math.round((last_out[STATE.omega]||0)/D2R*100)/100:null, shaken:Math.round(seat_shake*1000)/1000, swing:[seat_offset.up,seat_offset.side,seat_offset.fore].map(v=>Math.round(v*1e5)/100), own:at(ownship), others }:null; };   // dev: the wake the pilot's core was handed on its last frame, how many jets have one laid, the air it made at the CG (m/s), the jet's g and roll rate, and where every jet is
 if(DEV_MODE) (dev_global as any).dev_pools=()=>{   // dev (#13): pool invariants — the swap-remove position map must never duplicate, lose, or mis-map a live index
 	const report={};
 	for(const [name,p] of [["smoke",smoke],["strikes",strikes],["debris",debris],["flares",flares],["tracers",tracers]]){
@@ -13123,8 +13126,8 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	if(ownship.speed<1) rested();
 	seated(); b[STATE.position]=ownship.pos.x; b[STATE.position+1]=ownship.pos.y; b[STATE.position+2]=ownship.pos.z;
 	b[STATE.attitude]=ownship.q.w; b[STATE.attitude+1]=ownship.q.x; b[STATE.attitude+2]=ownship.q.y; b[STATE.attitude+3]=ownship.q.z;   // after both, which read the core's state back into the same words
-	if(ownship.speed<1&&rotorcraft(ownship.aircraft)) rotor_hovering(b,[STATE.trim,STATE.aileron,STATE.rudder],()=>{ flight_level(ownship.pos.x,ownship.pos.y+3,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, 0, b[STATE.fuel]); return flight_get(); });   // 3 m over where it stands, in the wind there
-	flight_set(b); sync_core(flight_get());
+	flight_set(b); if(ownship.speed<1) flight_poise();   // a helicopter's stick and pedals set for a hover, which the core works out as it stands
+	sync_core(flight_get());
 }
 // mains_fore_aft: where the main wheels stand on the carrier, fore and aft: the aftmost of the two legs' contacts
 function mains_fore_aft(){ const legs=(AIRCRAFT_MODELS[own_aircraft()]||{}).contacts||AIRCRAFT_MODELS.fa18c.contacts, o=ownship;
@@ -13212,7 +13215,7 @@ function fly_player(dt){
 		bypass:!guarded(), emergency:gear_emergency, mechanical:!MULTIPLAYER&&mechanical(), automatic:atc_on, spin:spin_switch==="rcvy", transfer:[transfer.wing,transfer.centre], gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // a match's server models no electrical or mission-computer failure and takes neither from a client (#30), so the prediction flies without them too
 		trim:input.trim||0, lean:input.lean||0, reset:reset_flag, onspeed:onspeed_flag, reverted:!MULTIPLAYER&&!mc().one, held:wing_kept(), flap:flap_select, unlocked:fold_handle!=="lock",
 		launch:launch_flag, retract:bar_switch==="retract", override:keys.has(key_of("override")),
-		...station_switches(), dump:fuel_dump, eject:eject_flag, parachute:drogue_called(), doors:bay_order>0, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, fire:trigger_own(), steering, sequence:++control_sequence }; if(station_override) controls.override=true;   // the core kicks back while rounds leave
+		...station_switches(), dump:fuel_dump, eject:eject_flag, parachute:drogue_called(), doors:bay_order>0, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, crank:cranking()||(station_work?.crank?"port":undefined), mixture:station_work?.mixture??undefined, straight:cfg.turning===false&&propelled(ownship.aircraft), fire:trigger_own(), steering, sequence:++control_sequence }; if(station_override) controls.override=true;   // the core kicks back while rounds leave
 	flight_stores(own_mask(),own_fitting(),own_spent());   // the flown loadout follows the magazine every frame (idempotent): firing sheds each round's mass and carriage drag in the core in the SMS order; respawns re-arm through the same line, and a tank bit's off-to-on transition fills it (#17)
 	const out=flight_frame(controls,dt);
 	if(flight_steps.value>0){ launch_flag=false; reset_flag=false; onspeed_flag=false; }   // the edges were consumed by the core
@@ -13273,7 +13276,7 @@ function fly_player(dt){
 		// hears a frame, so the voices are set once a frame, on its last chunk, and
 		// their edges compare frame to frame.
 		if(presenting){ const harmL=last_out?last_out[STATE.engine_harm]:0, harmR=last_out?last_out[STATE.engine_harm+1]:0;
-		audio_canopy(); audio_frame({ piston:ownship.group?.userData?.exterior?.sound?.(last_out), rotors:ownship.group?.userData?.exterior?.rotors?.(last_out,own_footing,pit_station?.cabin?.()), alarm:pit_station?.alarm?.()??null, heard:pit_station?.heard?.()??null, rough:last_out?.[STATE.tremor]||0, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
+		audio_canopy(); audio_frame({ piston:ownship.group?.userData?.exterior?.sound?.(last_out), rotors:ownship.group?.userData?.exterior?.rotors?.(last_out,own_footing,pit_station?.cabin?.()), alarm:pit_station?.alarm?.()??null, heard:pit_station?.heard?.()??null, rough:last_out?.[STATE.tremor]||0, buffet:last_out?.[STATE.buffet]||0, shake:airframe(ownship.aircraft).shake, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
 			wow:!!ownship.grounded, burn:Math.max(own_burn[0],own_burn[1],own_burning?1:0), harm:[harmL,harmR], drag:1-(ownship.gear??1), turn:[1-(last_out?.[STATE.rundown]||0),1-(last_out?.[STATE.rundown+1]||0)] });
 		audio_gun(!!(input.guns&&!ownship.launching&&(ownship.gear??0)>0.98&&ownship.rounds>0),cannon(ownship).rate);
 		audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon", ownship.pos.x, ownship.pos.y, ownship.pos.z);   // outside views hear the jet from out there (#88 audit)
@@ -14195,28 +14198,26 @@ function update_camera(dt){
 		if(zooming(1)) cam_dist=Math.max(CHASE_NEAR,cam_dist/zr);            // in — floor clears the airframe: ~10 m bounding radius about the orbit centre + the 3 m near plane + margin, so the camera can never cut inside the jet (#116)
 	}
 	// Buffet, the seat cue: the core's STATE.buffet low-passed (~0.4 s - the raw
-	// channel arrives as a step on a brisk pull) then cubed, so onset is a tremble
-	// and the deep stall a firm shake. Outside views stay steady.
+	// channel arrives as a step on a brisk pull). Outside views stay steady.
 	const buffet_b=last_out?(last_out[STATE.buffet]||0):0;
 	buffet_env+=(buffet_b-buffet_env)*Math.min(1,dt*4);
 	// Rough air - another's wake or exhaust, or the air behind a ship - shakes it too,
 	// by the core's STATE.tremor, which comes at once and dies away by itself: a vortex
 	// is crossed in a twentieth of a second, and the low pass would lose it.
-	const buffet_cue=seat_shake=game_paused?0:Math.max(buffet_env*buffet_env*buffet_env, Math.pow(last_out?(last_out[STATE.tremor]||0):0,1.5));
-	const buffet_amp=buffet_cue*0.009;
-	const buffet_rot=buffet_cue*0.0008;   // HUD view (#234): ±0.05° of attitude noise at the limit — translation is invisible there (no near geometry, centimetres of eye motion give no parallax against distant scenery), so the world gets a whisper of tremble against the screen-fixed symbology, whose own pixel shake in draw_hud carries the cue
-	const buffet_jitter=(eye)=>{ if(buffet_amp>1e-4){ eye.x+=(Math.random()*2-1)*buffet_amp; eye.y+=(Math.random()*2-1)*buffet_amp; eye.z+=(Math.random()*2-1)*buffet_amp; } return eye; };
-	if(firstPerson){ const at=ownship.group.userData.exterior?.eye||DESIGN_EYE, eye=buffet_jitter(body_offset(ownship,at.x,at.y,0,_cam_eye)); camera.position.copy(eye);
+	seat_shake=game_paused?0:Math.max(buffet_env, Math.pow(last_out?(last_out[STATE.tremor]||0):0,1.5));
+	seat_offset=shaking.step(game_paused?0:dt,seat_shake,airframe(ownship.aircraft).shake);
+	const buffet_rot=0.0008/SHAKE_REACH;   // HUD view (#234): ±0.05° of attitude at the limit — translation is invisible there (no near geometry, centimetres of eye motion give no parallax against distant scenery), so the world gets a whisper of tremble against the screen-fixed symbology, whose own pixel shake in draw_hud carries the cue
+	if(firstPerson){ const at=ownship.group.userData.exterior?.eye||DESIGN_EYE, eye=body_offset(ownship,at.x+seat_offset.fore,at.y+seat_offset.up,seat_offset.side,_cam_eye); camera.position.copy(eye);
 		// Same head compose as the cockpit, not a bare lookAt: this view is a
 		// pilot without the airframe in the way, so the head turns here too,
 		// and the quaternion form is what keeps roll coupled correctly near
 		// the pitch poles where lookAt fumbles it.
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el)).multiply(CAMFIX);   // the held look keeps the pilot's head roll in the AIRFRAME frame — a glance, not a stabilised camera (world-up stabilisation tried 2026-08-10 and removed at the user's direction)
-		if(buffet_rot>1e-5) camera.quaternion.multiply(_headq.setFromAxisAngle(_zaxis,(Math.random()*2-1)*buffet_rot)).multiply(_pitq.setFromAxisAngle(_yaxis,(Math.random()*2-1)*buffet_rot));   // the temps are free again after the compose consumed them
+		if(seat_shake) camera.quaternion.multiply(_headq.setFromAxisAngle(_zaxis,seat_offset.side*buffet_rot)).multiply(_pitq.setFromAxisAngle(_xaxis,seat_offset.up*buffet_rot));   // the camera's own axes by now, so the big swing nods it; the temps are free again after the compose consumed them
 		}
 	else if(cfg.view==="cockpit"){ seat_stand(ownship.group);   // the eye on the seat as it stands: the cockpit pass runs the seat after this, so the first frame after the cockpit loads or a flight restarts was drawn from the eye before it
 		const at=ownship.group.userData.eye||DESIGN_EYE;   // calibrated from the modeled pilot head once the GLB resolves
-		const eye=buffet_jitter(body_offset(ownship,at.x,at.y,at.z||0,_cam_eye)); camera.position.copy(eye);
+		const eye=body_offset(ownship,at.x+seat_offset.fore,at.y+seat_offset.up,(at.z||0)+seat_offset.side,_cam_eye); camera.position.copy(eye);
 		camera.quaternion.copy(ownship.q).multiply(_headq.setFromAxisAngle(_yaxis,head_az)).multiply(_pitq.setFromAxisAngle(_zaxis,head_el+PIT_REST+pit_glance())).multiply(CAMFIX);   // the eyes, the glance below the head (head_q); quaternion compose: lookAt fumbles roll coupling near +80° pitch; the held look keeps head roll in the airframe frame
 		}
 	else if(cfg.view==="weapon"){ weapon_camera(); }   // the weapon view (#263): on, behind or beyond one of the pilot's weapons in flight
@@ -15045,7 +15046,7 @@ function hud_aiming(hctx,GR,bore,fpm,field,ppd,hs){
 			if(hud_priority) hud_pipper(hctx,x,y,hs); } }
 	if(delivery.gunnery(sms_delivery)==="hot"){ const hot=aim_shot(0,aiming_lib.SLANT.hot), at=proj_point(_aim_point.set(hot.point.x,hot.point.y,hot.point.z),_aim_at);   // HOT GUN's cross, fixed at 2,000 ft (the DCS guide)
 		if(at){ const r=6*hs; hctx.beginPath(); hctx.moveTo(at[0]-r,at[1]); hctx.lineTo(at[0]+r,at[1]); hctx.moveTo(at[0],at[1]-r); hctx.lineTo(at[0],at[1]+r); hctx.stroke(); } }
-	if(!a||a.mode==="gps"||a.mode==="captive") return;   // a GPS weapon has no reticle, nor a missile only carried
+	if(!a||a.mode==="gps") return;   // a GPS weapon has no reticle
 	if((a.gun||a.rocket)&&a.mode==="ccip"){ const p=a.shot&&a.shot.point, at=p&&proj_point(_aim_point.set(p.x,p.y,p.z),_aim_at);
 		if(at){ aim_framed=hud_room(at,field)>=0; hud_reticle(hctx,at[0],at[1],ppd,hs);   // the range bar inside it, clockwise from the top, a turn for 24,000 ft
 			const r=25*0.0573*ppd*0.75, turn=Math.min(a.shot.slant/0.3048,23000)/24000*Math.PI*2;
@@ -15118,11 +15119,10 @@ function draw_hud(){
 	{ const dpr=Math.min(devicePixelRatio||1,2); hctx.setTransform(dpr,0,0,dpr,0,0); }   // re-assert the base each frame: the buffet shake below leaves a translated transform behind, and early returns must not accumulate it
 	hctx.clearRect(0,0,HW,HH);
 	// Buffet on the combiner (#234): in HUD view the seat cue is carried by the
-	// symbology (the glass is bolted to the shaking airframe), same enveloped
-	// cubed law, scaled to 0.3% of viewport height at the limit. A hint, never a
+	// symbology (the glass is bolted to the shaking airframe), by the eye's own
+	// swing, scaled to 0.3% of viewport height at the limit. A hint, never a
 	// hindrance: the symbology must stay readable at every buffet depth.
-	if(cfg.view==="hud"){ const a=seat_shake*0.003*HH;
-		if(a>0.2) hctx.translate((Math.random()*2-1)*a,(Math.random()*2-1)*a); }
+	if(cfg.view==="hud"){ const a=0.003*HH/SHAKE_REACH; hctx.translate(-seat_offset.side*a,seat_offset.up*a); }
 	GR=cfg.tod==="day"?"#23e57d":"#15b85f";   // daytime brightness up — the muted night green washes out against a sunlit sea/sky
 	hctx.shadowColor="rgba(0,0,0,0.85)"; hctx.shadowBlur=3; hctx.shadowOffsetX=0; hctx.shadowOffsetY=0;   // dark halo behind every HUD glyph/line so it stays readable over any background
 	if(cfg.view==="ddi") draw_ddi_view();   // the head-down panel underdraws — banners and notices below stay on top
@@ -17188,7 +17188,7 @@ function net_frame(dt){
 	const sample={ pitch:c?c.pitch:input.pitch, roll:c?c.roll:input.roll, yaw:c?c.yaw:input.yaw,
 		throttle:ownship.throttle, speedbrake:ownship.speedbrakeTarget??0,
 		reheat:ownship.burner??0, brake:input.brake, bypass:!guarded(), emergency:gear_emergency, mechanical:c?c.mechanical:false, automatic:c?c.automatic:false, spin:spin_switch==="rcvy", uncooled:uncooled(), wing:transfer.wing, centre:transfer.centre, trim:input.trim||0, lean:input.lean||0, reset:reset_owed, onspeed:onspeed_owed, reverted:c?c.reverted:false, held:c?c.held:wing_kept(), flap:flap_select,
-		parachute:drogue_called(), crank:c?.crank==="port", mixture:c?.mixture??0, gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
+		parachute:drogue_called(), crank:c?.crank==="port", mixture:c?.mixture??0, straight:c?.straight, gear:handle_down(ownship), hook:(ownship.hookTarget??0)>0.5, probe:(ownship.probeTarget??0)>0.5,   // wire gear/hook: true = down/deployed
 		...station_switches(), bays:bay_order, override:c?c.override:false, retract:bar_switch==="retract"&&!!ownship.grounded, unlocked:fold_handle!=="lock", dump:fuel_dump, port:secured[0]||!!station_work?.stop, starboard:secured[1]||!!station_work?.stop, steering,
 		fire:input.guns&&!ownship.launching&&(ownship.gear??0)>0.98, flare:flare_flag, chaff:chaff_flag, missile:missile_flag, radar:fox3_flag, visual:fox3_flag&&fox3_visual, track:fox3_flag?fox3_track:-1, jammer:jammer_armed(), eject:eject_flag, solo:solo_flag, extinguish:extinguish_flag, status:status_own(), seeker:seeker_now.line?seeker_wire(seeker_now.line):null, watched:watched_dart(), release:bomb_owed??undefined };
 	// The step count rides the sample (#176): the server applies it for exactly

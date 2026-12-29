@@ -28,10 +28,18 @@
 				"alpha": 7.5,
 				"flap": 6.3
 			},
+			"flaps": true,
 			"refuel": "receptacle",
 			"seat": true,
 			"pump": 1,
 			"dry": true,
+			"shake": {
+				"modes": [
+					5,
+					8,
+					12.5
+				]
+			},
 			"elevator": true,
 			"stores": {
 				"stations": [
@@ -1253,10 +1261,18 @@
 				"alpha": 13,
 				"flap": 18
 			},
+			"flaps": true,
 			"refuel": "receptacle",
 			"seat": true,
 			"engines": 1,
 			"boost": 0.635,
+			"shake": {
+				"modes": [
+					5.4,
+					9.3,
+					11.8
+				]
+			},
 			"load": true,
 			"stores": {
 				"stations": [
@@ -1818,10 +1834,18 @@
 				"alpha": 13,
 				"flap": 18
 			},
+			"flaps": true,
 			"refuel": "receptacle",
 			"seat": true,
 			"engines": 1,
 			"boost": 0.635,
+			"shake": {
+				"modes": [
+					5.4,
+					9.3,
+					11.8
+				]
+			},
 			"load": true,
 			"stores": {
 				"stations": [
@@ -2342,6 +2366,14 @@
 			"refuel": "receptacle",
 			"seat": true,
 			"boost": 0.49,
+			"shake": {
+				"modes": [
+					7,
+					9.5,
+					12
+				],
+				"hum": 30
+			},
 			"bays": [
 				{
 					"name": "main.left",
@@ -2734,10 +2766,19 @@
 				"alpha": 13,
 				"flap": 13.5
 			},
+			"flaps": true,
 			"refuel": "receptacle",
 			"seat": true,
 			"engines": 1,
 			"boost": 0.536,
+			"shake": {
+				"modes": [
+					7,
+					11,
+					18
+				],
+				"hum": 64
+			},
 			"bays": [
 				{
 					"name": "left",
@@ -3066,6 +3107,7 @@
 				"alpha": 13,
 				"flap": 13.5
 			},
+			"flaps": true,
 			"refuel": "probe",
 			"lift": {
 				"doors": 3,
@@ -3075,6 +3117,14 @@
 			"seat": true,
 			"engines": 1,
 			"boost": 0.519,
+			"shake": {
+				"modes": [
+					7,
+					11,
+					18
+				],
+				"hum": 64
+			},
 			"bays": [
 				{
 					"name": "left",
@@ -3425,6 +3475,7 @@
 				"alpha": 12.3,
 				"flap": 9
 			},
+			"flaps": true,
 			"claw": {
 				"below": 2.44,
 				"aft": 3.13
@@ -3433,6 +3484,14 @@
 			"seat": true,
 			"engines": 1,
 			"boost": 0.536,
+			"shake": {
+				"modes": [
+					5,
+					10,
+					16
+				],
+				"hum": 64
+			},
 			"bays": [
 				{
 					"name": "left",
@@ -3783,9 +3842,18 @@
 				"alpha": 8.1,
 				"flap": 27
 			},
+			"flaps": true,
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.609,
+			"shake": {
+				"modes": [
+					5.6,
+					9.3,
+					15
+				],
+				"hum": 44
+			},
 			"load": true,
 			"stores": {
 				"stations": [
@@ -3971,6 +4039,22 @@
 								],
 								"ground": true,
 								"leaves": "pylon"
+							},
+							{
+								"name": "lau117",
+								"hardware": [
+									"pylon2",
+									"lau1172"
+								],
+								"places": [
+									{
+										"agm65e": [
+											"agm65e2e"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -4129,6 +4213,22 @@
 									{
 										"gbu38": [
 											"gbu383d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
+							},
+							{
+								"name": "lau117",
+								"hardware": [
+									"pylon3",
+									"lau1173"
+								],
+								"places": [
+									{
+										"agm65e": [
+											"agm65e3e"
 										]
 									}
 								],
@@ -4378,6 +4478,22 @@
 								],
 								"ground": true,
 								"leaves": "pylon"
+							},
+							{
+								"name": "lau117",
+								"hardware": [
+									"pylon7",
+									"lau1177"
+								],
+								"places": [
+									{
+										"agm65e": [
+											"agm65e7e"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -4543,6 +4659,22 @@
 									{
 										"gbu38": [
 											"gbu388d"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
+							},
+							{
+								"name": "lau117",
+								"hardware": [
+									"pylon8",
+									"lau1178"
+								],
+								"places": [
+									{
+										"agm65e": [
+											"agm65e8e"
 										]
 									}
 								],
@@ -4754,6 +4886,13 @@
 			"seat": false,
 			"engines": 1,
 			"dry": true,
+			"shake": {
+				"modes": [
+					6.43,
+					12.87,
+					19.3
+				]
+			},
 			"stores": {
 				"stations": [
 					{
@@ -4820,6 +4959,7 @@
 				"alpha": 11,
 				"flap": 22.5
 			},
+			"flaps": true,
 			"claw": {
 				"below": 3.45,
 				"aft": 6.83
@@ -4827,6 +4967,14 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.48,
+			"shake": {
+				"modes": [
+					4.4,
+					7.3,
+					10.7
+				],
+				"hum": 32
+			},
 			"load": true,
 			"stores": {
 				"stations": [
@@ -5373,6 +5521,14 @@
 			"seat": true,
 			"boost": 0.578,
 			"rollout": true,
+			"shake": {
+				"modes": [
+					4.9,
+					7.5,
+					13
+				],
+				"hum": 38
+			},
 			"bays": [
 				{
 					"name": "main",
@@ -5836,6 +5992,7 @@
 				"alpha": 11,
 				"flap": 19.8
 			},
+			"flaps": true,
 			"claw": {
 				"below": 2.63,
 				"aft": 4.72
@@ -5843,6 +6000,14 @@
 			"refuel": "probe",
 			"seat": true,
 			"boost": 0.605,
+			"shake": {
+				"modes": [
+					4.8,
+					9,
+					13
+				],
+				"hum": 31
+			},
 			"load": true,
 			"bays": [
 				{
@@ -6882,6 +7047,7 @@
 				"alpha": 1.8,
 				"flap": 14.4
 			},
+			"flaps": true,
 			"refuel": "",
 			"seat": false,
 			"engines": 1,
@@ -6901,6 +7067,13 @@
 				],
 				"cut": 8,
 				"drop": 1
+			},
+			"shake": {
+				"modes": [
+					9.3,
+					12.8,
+					16.9
+				]
 			},
 			"elevator": true,
 			"stores": {
@@ -6956,6 +7129,7 @@
 				"alpha": 1.8,
 				"flap": 14.4
 			},
+			"flaps": true,
 			"refuel": "",
 			"seat": false,
 			"engines": 1,
@@ -6975,6 +7149,13 @@
 				],
 				"cut": 8,
 				"drop": 1
+			},
+			"shake": {
+				"modes": [
+					9.3,
+					12.8,
+					16.9
+				]
 			},
 			"elevator": true,
 			"stores": {
@@ -7042,6 +7223,14 @@
 			"boost": 0.61,
 			"rollout": true,
 			"tail": 16,
+			"shake": {
+				"modes": [
+					4.5,
+					7.9,
+					14
+				],
+				"hum": 30
+			},
 			"bays": [
 				{
 					"name": "main.forward",
@@ -7733,6 +7922,7 @@
 		"9m": "heater",
 		"9x": "heater",
 		"agm65d": "ground",
+		"agm65e": "ground",
 		"agm65g": "ground",
 		"agm65h": "ground",
 		"agm65l": "ground",

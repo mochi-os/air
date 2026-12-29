@@ -24,6 +24,7 @@ import pull_up from '../assets/voice/pull-up.mp3?url'
 import roll_left from '../assets/voice/roll-left.mp3?url'
 import roll_right from '../assets/voice/roll-right.mp3?url'
 import type { Message } from './voice'
+import { type Rhythm, sound } from './buffet'
 import { carried } from './carried'
 import { type Alarm, H125, type Rotorcraft, sounding, TONES, voiced, type Voiced } from './rotorcraft'
 import { cues, flutter, type Heard, LENGTHS, type Motor, MOTORS, rush, SHAPES } from './cabin'
@@ -129,7 +130,7 @@ let wind: {
   filter: BiquadFilterNode
   gain: GainNode
 } | null = null
-let buffet: Voice | null = null
+let buffet: (Voice & { wobble: OscillatorNode; hum: BiquadFilterNode; tone: GainNode }) | null = null
 let fire: Voice | null = null
 let deck: Voice | null = null
 
@@ -542,7 +543,8 @@ function build(): void {
     wind = { source, filter, gain }
   }
 
-  // Buffet: low rumble amplitude-wobbled near the alpha limiter.
+  // Buffet: low rumble, wobbled at the beat the seat shakes with, and for an
+  // airframe that has one the hum of what twists too fast to be felt.
   {
     const gain = c.createGain()
     gain.gain.value = 0
@@ -563,7 +565,13 @@ function build(): void {
       .connect(carrier)
       .connect(gain)
       .connect(bus('aircraft'))
-    buffet = { gain }
+    const hum = c.createBiquadFilter()
+    hum.type = 'bandpass'
+    hum.Q.value = 5
+    const tone = c.createGain()
+    tone.gain.value = 0
+    source.connect(hum).connect(tone).connect(bus('aircraft'))
+    buffet = { gain, wobble, hum, tone }
   }
 
   // Fire: crackling — brown noise with random impulse bursts baked into a loop.
@@ -1148,6 +1156,9 @@ export function audio_frame(state: {
   burn: number // max fire intensity 0..1
   harm: [number, number] // per-engine thrust loss (dying engines fade and detune)
   piston?: Sound | null // a piston engine's, in place of the two turbofans, and a light aircraft's cabin round it
+  rough?: number // how hard rough air shakes the airframe, 0..1
+  buffet?: number // and its own buffet, 0..1; a recording has none, and it is told from the angle of attack
+  shake?: Rhythm // the beat its airframe shakes with
   heard?: Heard | null // what such a cabin's own machinery does
   rotors?: Rotorcraft | null // a helicopter's, in place of the two turbofans
   alarm?: Alarm | null // the tone its cockpit sounds
@@ -1205,11 +1216,15 @@ export function audio_frame(state: {
     )
     wind.gain.gain.setTargetAtTime(state.rotors ? 0 : light ? light.gain : (0.28 + 0.4 * rough) * v * v, t, smooth)
   }
-  buffet?.gain.gain.setTargetAtTime(
-    state.rotors ? 0 : state.piston ? (heard?.buffet ?? 0) * 0.6 : Math.max(0, Math.min(1, (state.alpha - 14) / 12)) * 0.9,
-    t,
-    smooth
-  )
+  const rough = state.rotors ? 0 : state.rough ?? 0 // a helicopter's shaking has its own voice
+  if (buffet) {
+    const own = state.rotors ? 0 : (state.buffet ?? Math.max(0, Math.min(1, (state.alpha - 14) / 12)))
+    const { rumble, beat, hum } = sound(own, rough, state.shake)
+    buffet.gain.gain.setTargetAtTime(rumble, t, rough > 0.3 ? 0.015 : smooth) // the thump of a vortex, crossed in a twentieth of a second
+    buffet.wobble.frequency.setTargetAtTime(beat, t, smooth)
+    if (state.shake?.hum) buffet.hum.frequency.setTargetAtTime(state.shake.hum, t, smooth)
+    buffet.tone.gain.setTargetAtTime(hum, t, smooth)
+  }
   ecs?.gain.gain.setTargetAtTime(
     ecsOn && !outsideView ? 0.045 + 0.02 * state.spool : 0,
     t,

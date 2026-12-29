@@ -21,6 +21,7 @@ import {
   audio_rwr_paint,
   audio_servo,
 } from './audio'
+import type { Rhythm } from './buffet'
 
 // The live voices of audio.ts against a stand-in Web Audio context: one that
 // records each node it makes, and what was done to it. Node has no
@@ -28,7 +29,8 @@ import {
 
 class Param {
   value = 0
-  setTargetAtTime() {
+  setTargetAtTime(value: number) {
+    this.value = value
     return this
   }
   setValueAtTime() {
@@ -50,6 +52,7 @@ interface Made {
   loop?: boolean
   stopped: number
   disconnected: number
+  fields?: Record<string, unknown>
 }
 
 const made: Made[] = []
@@ -72,6 +75,7 @@ function node(kind: string): unknown {
       record.stopped++
     },
   }
+  record.fields = fields
   return new Proxy(fields, {
     get(target, key) {
       if (typeof key === 'symbol' || key === 'then') return undefined
@@ -184,6 +188,36 @@ describe("a remote jet's roar", () => {
   })
 })
 
+describe("a jet's buffet", () => {
+  const flown = { spool: 0.9, stage: 0, speed: 180, alpha: 2, wow: false, burn: 0, harm: [0, 0] as [number, number] }
+  const set = (kind: string, field: string) => made.filter((m) => m.kind === kind).map((m) => (m.fields![field] as Param | undefined)?.value)
+  const heard = (state: object) => {
+    audio_frame({ ...flown, ...state })
+    return { gains: set('gain', 'gain'), beats: set('oscillator', 'frequency'), hums: set('filter', 'frequency') }
+  }
+
+  it("follows the flight core's number, whatever the angle of attack", () => {
+    const quiet = heard({ buffet: 0 })
+    expect(heard({ buffet: 0, alpha: 30 })).toEqual(quiet)
+    const loud = heard({ buffet: 0.8 }).gains
+    const other = loud.flatMap((v, i) => (v === quiet.gains[i] ? [] : [v]))
+    expect(other).toHaveLength(1)
+    expect(other[0]).toBeCloseTo(0.72)
+  })
+  it('is told from the angle of attack in a recording, which has no such number', () => {
+    const quiet = heard({}).gains
+    expect(heard({ alpha: 26 }).gains.filter((v, i) => v !== quiet[i])).toEqual([0.9])
+  })
+  it('beats with its airframe, and hums where that has a hum', () => {
+    const shake: Rhythm = { modes: [5, 9, 15], hum: 44 }
+    const own = heard({ buffet: 1, shake })
+    expect(own.beats).toContain(5)
+    expect(own.hums).toContain(44)
+    expect(own.gains).toContain(1.1)
+    expect(heard({ buffet: 1 }).gains).not.toContain(1.1)
+  })
+})
+
 describe("a piston engine's sound", () => {
   const flown = { spool: 0.9, stage: 0, speed: 80, alpha: 2, wow: false, burn: 0, harm: [0, 0] as [number, number] }
   const cruise = { speed: 260, power: 0.7, blades: 3 }
@@ -245,7 +279,7 @@ describe("a piston engine's sound", () => {
 
 describe("a light aircraft's cabin", () => {
   const flown = { spool: 0.9, stage: 0, speed: 60, alpha: 2, wow: false, burn: 0, harm: [0, 0] as [number, number], piston: { speed: 260, power: 0.7, blades: 4 } }
-  const heard = { starter: false, flaps: true, fan: true, shaker: false, buffet: 0 }
+  const heard = { starter: false, flaps: true, fan: true, shaker: false }
 
   it('is four loops, made once', () => {
     audio_frame(flown)

@@ -8,6 +8,7 @@
 // its countermeasures, how high and fast a match may open it, its radar and how large it stands to another's. airframes.json is written from the world server's own catalogue
 // (world/games/air/aircraft/sheet_test.go), whose test fails when the two part.
 import data from './airframes.json'
+import type { Rhythm } from './buffet'
 import type { Stages } from './lift'
 import type { Units } from './units'
 
@@ -138,9 +139,11 @@ export interface Airframe {
   carrier: boolean
   hook: boolean
   approach?: { alpha: number; flap: number } // how it is flown to land, degrees: its on-speed angle of attack, and the least its flaps are down for the automatic throttle to hold it
+  flaps?: boolean // its pilot sets the flaps; without, the flight computer lowers them with the wheels, or there are none
   claw?: { below: number; aft: number } // where the hook's point rides on a carrier's glideslope, as ship.ts HOOK, which is the F/A-18C's; none for a jet that does not land on one
   rollout?: boolean // it has a braking parachute
   tail?: number // degrees nose up at which its tail meets the runway; 14.9 without one
+  shake?: Rhythm // how it shakes in buffet; the usual rhythm without one
   load?: boolean // with the stick released it holds 1 g, which the pitch trim adds to in flight
   elevator?: boolean // its pitch trim sets the elevator, and so the speed it holds
   refuel: '' | 'probe' | 'receptacle'
