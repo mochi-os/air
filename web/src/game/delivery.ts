@@ -276,18 +276,19 @@ export function current(state: Delivery): Program | null {
 }
 
 // cycle selects the selected weapon's next program, 1 to 5 and round again. A
-// GPS weapon has none to step through, nor have rockets.
+// GPS weapon has none to step through, nor have rockets or a captive missile.
 export function cycle(state: Delivery): boolean {
-  if (!state.selected || guided(state.selected) || rockets(state.selected)) return false
+  if (!state.selected || guided(state.selected) || rockets(state.selected) || ORDNANCE[state.selected]?.captive) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
 
 // offered lists the program options the selected weapon has: DRAG only for a
 // weapon whose tail can retard it, and for a GPS weapon its electrical fuzing
-// alone. Rockets have none: CCIP and MAN stand on buttons of their own (aim).
+// alone. Rockets have none: CCIP and MAN stand on buttons of their own (aim). Nor
+// has a captive missile, which has no release to set.
 export function offered(state: Delivery): string[] {
-  if (!state.selected || rockets(state.selected)) return []
+  if (!state.selected || rockets(state.selected) || ORDNANCE[state.selected]?.captive) return []
   if (guided(state.selected)) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
 }

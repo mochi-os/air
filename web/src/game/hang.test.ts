@@ -83,6 +83,42 @@ describe('the targeting pod', () => {
   })
 })
 
+// The Maverick's launcher hangs from its pylon's BRU-32 as a bomb does, one missile under its middle.
+describe("a Maverick's launcher", () => {
+  const loaded = { fixture: 'lau117', stores: ['agm65e'] }, empty = { fixture: 'lau117', stores: [''] }
+  const store = { top: [0.04, -0.56, -3.44], forward: [1, 0, 0], up: [0, 1, 0] }
+  it('is listed before the missile under it, on either wing, and alone without one', () => {
+    for (const station of [2, 3, 7, 8]) {
+      const rack = { name: `lau117${station}`, part: `ejector_${station}`, kind: 'lau117' }
+      expect(rounds(station, loaded)).toEqual([rack, { name: `agm65e${station}e`, part: `ejector_${station}`, kind: 'agm65e', rack: { name: rack.name, kind: 'lau117', side: 'centre' } }])
+      expect(rounds(station, empty)).toEqual([rack])
+      expect(parts(station, loaded).sort()).toEqual([`ejector_${station}`, `pylon_${station}`])
+    }
+  })
+  it('seats the missile under it, by its own place under the pylon', () => {
+    const was = models.lau117, points = { points: { length: 2.39, mount: [0.14, 0.07, 0], seats: { centre: { top: [0.1, -0.08, 0], forward: [1, 0, 0], up: [0, 1, 0] } } } } as unknown as Points
+    models.lau117 = { url: '', points }
+    try {
+      const where = seat({ rounds: {}, store }, rounds(2, loaded)[1])!
+      expect(where.kind).toBe('agm65e')
+      where.mount.forEach((v, k) => close(v, [0.04 - 0.14 + 0.1, -0.56 - 0.07 - 0.08, -3.44][k]))
+    } finally { if (was) models.lau117 = was; else delete models.lau117 }
+  })
+  it('takes the pads on its arched top, loaded or empty', () => {
+    for (const station of [2, 3, 7, 8]) for (const slot of [loaded, empty]) expect(braced(station, slot)).toBe(0.368)
+    expect(braced(5, loaded)).toBe(0)
+  })
+  // The pads slide until one meets the launcher: its lower edge, from 1.70 to 3.51 in out and 7.08 to 7.51 in down, on a
+  // top that hangs from the rack's foot, 8.33 in down (tools/fa18c/build.py pressed), as the keys have them for that width.
+  it.skipIf(!models.lau117)('closes them on the arch the model has', () => {
+    const joints = (points as unknown as { joints: Record<string, { keys: [number, number][] }> }).joints
+    const arch = (models.lau117!.points as unknown as { points: { arch: [number, number][] } }).points.arch, inch = 0.0254
+    const read = (rows: [number, number][], x: number) => { const k = rows.findIndex((row) => row[0] >= x), [a, b] = [rows[k - 1], rows[k]]; return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]) }
+    const reaches = Array.from({ length: 182 }, (_, k) => 1.7 + k * 0.01).map((x) => (8.33 - (7.08 + ((x - 1.7) / 1.81) * 0.43)) * inch - read(arch, x * inch))
+    for (const pad of ['2a', '3b', '7c', '8d']) expect(Math.abs(read(joints[`brace_${pad}`].keys, braced(2, loaded)) - Math.min(...reaches)), pad).toBeLessThan(0.0001)
+  })
+})
+
 describe('a twin rack', () => {
   const store = { top: [0.04, -0.56, -3.44], forward: [0.999, -0.044, 0.014], up: [0.044, 0.999, 0.001] }
   const pair = { fixture: 'bru33', stores: ['blu111', 'gbu12'] }
@@ -325,7 +361,7 @@ describe('parts', () => {
     }), normalize({
       2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: [''] }, 5: { fixture: 'pylon', stores: [''] },
       7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: [''] },
-    }), ...(models.bru33 ? [normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'gbu12'] }, 7: { fixture: 'bru33', stores: ['lau61', ''] } })] : []), ...(models.bru55 ? [normalize({ 2: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }, 7: { fixture: 'bru55', stores: ['', 'gbu38'] } })] : [])]
+    }), ...(models.bru33 ? [normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'gbu12'] }, 7: { fixture: 'bru33', stores: ['lau61', ''] } })] : []), ...(models.bru55 ? [normalize({ 2: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }, 7: { fixture: 'bru55', stores: ['', 'gbu38'] } })] : []), ...(models.lau117 ? [normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }])))] : [])]
     for (const loadout of loadouts) {
       for (const [station, slot] of Object.entries(normalize(loadout))) {
         for (const part of parts(Number(station), slot, true)) expect(built.has(part), part).toBe(true)

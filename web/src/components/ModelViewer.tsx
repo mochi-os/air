@@ -129,6 +129,7 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'smart pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }]))) },
   { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau10', 'lau61'] : ['lau61', 'lau61'] }]))) },
   { name: 'APKWS', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: ['lau68', 'lau68'] }]))) },
+  { name: 'Mavericks', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }]))) },
   // the targeting pod, on the left cheek's own pylon and on the centreline's
   { name: 'cheek pod', stores: normalize({ 4: { fixture: 'litening', stores: [] } }) },
   { name: 'centreline pod', stores: normalize({ 5: { fixture: 'litening', stores: [] } }) },

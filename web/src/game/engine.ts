@@ -15100,9 +15100,9 @@ function hud_bombing(){ const a=aiming; if(!a||a.mode==="captive") return null;
 function rocket_range(a){ if(a.mode!=="ccip"||!a.shot) return "";
 	const t=aim_target(); if(!t) return a.shot.range?"IN RNG":"";
 	return Math.hypot(t.point.x-ownship.pos.x,t.point.y-ownship.pos.y,t.point.z-ownship.pos.z)<=stores_reach(a.kind)?"SHOOT":""; }
-// hud_crossed writes a weapon that cannot launch, centred at x with its baseline at y, an X through it
+// hud_crossed writes a weapon that cannot launch, at x and y as the text is aligned, an X over the whole of it
 function hud_crossed(hctx,word,x,y){ hctx.fillText(word,x,y);
-	const m=hctx.measureText(word), half=m.width/2+3, top=y-(m.actualBoundingBoxAscent||10)-2, foot=y+2;
+	const m=hctx.measureText(word), half=m.width/2+3, top=y-m.actualBoundingBoxAscent-2, foot=y+m.actualBoundingBoxDescent+2;
 	hctx.beginPath(); hctx.moveTo(x-half,top); hctx.lineTo(x+half,foot); hctx.moveTo(x+half,top); hctx.lineTo(x-half,foot); hctx.stroke(); }
 // aim_breakaway: the breakaway X in A/G (the DCS guide): the velocity vector below the pull-up cue, or the DUD cue showing
 function aim_breakaway(){ const a=aiming, f=a&&a.mode!=="manual"&&a.mode!=="gps"?a.fall:null;

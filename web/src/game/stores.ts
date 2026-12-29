@@ -121,7 +121,8 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // cluster is what its pieces do where they land, burst or fire a plate down.
 // agm65d to agm65l are its Mavericks, captive: carried and shown, but not yet let
 // go, the server having no flight for one, so it stands by whatever is armed
-// (engine.ts release_ready). suu25 is its dispenser of eight LUU-2
+// (engine.ts release_ready). agm65e is the F/A-18C's, the Marine Corps' laser-guided
+// one, captive too, MAV on its stores page (the guide). suu25 is its dispenser of eight LUU-2
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
@@ -158,6 +159,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   cbu103: { mnemonic: 'CBU103', retard: false, diameter: 0.396, name: 'CBU-103', pounds: 1000, cluster: 'burst' },
   cbu105: { mnemonic: 'CBU105', retard: false, diameter: 0.396, name: 'CBU-105', pounds: 1000, cluster: 'plate' },
   agm65d: { mnemonic: 'AGM65D', retard: false, diameter: 0.305, name: 'AGM-65D', missile: true, captive: true },
+  agm65e: { mnemonic: 'MAV', retard: false, diameter: 0.305, name: 'AGM-65E', missile: true, captive: true },
   agm65g: { mnemonic: 'AGM65G', retard: false, diameter: 0.305, name: 'AGM-65G', missile: true, captive: true },
   agm65h: { mnemonic: 'AGM65H', retard: false, diameter: 0.305, name: 'AGM-65H', missile: true, captive: true },
   agm65l: { mnemonic: 'AGM65L', retard: false, diameter: 0.305, name: 'AGM-65L', missile: true, captive: true },
@@ -937,16 +939,17 @@ export function family(id: string): string {
 export const TWINS = ['bru33', 'bru55']
 
 // bombs are the air-to-ground choices of a wing station: each store alone, on
-// the pylon's own BRU-32 where that hangs it and else on a twin rack, and then
-// its pair on the twin rack that takes it. They are hidden but where
-// air-to-ground is open (ground), so a loadout that carries one still reads as
-// its outcome, as does every other mix a twin rack can be left with, always hidden.
+// the pylon's own BRU-32 where that hangs it and else on a twin rack or its own
+// launcher (lau117, a Maverick's), and then its pair on the twin rack that takes
+// it. They are hidden but where air-to-ground is open (ground), so a loadout that
+// carries one still reads as its outcome, as does every other mix a twin rack can
+// be left with and the launcher empty, always hidden.
 function bombs(station: number, ground: boolean): Outcome[] {
-  const racked = hung(station, ground, STANDARD).filter((o) => TWINS.includes(o.slot.fixture))
+  const racked = hung(station, ground, STANDARD).filter((o) => o.slot.fixture === 'lau117' || TWINS.includes(o.slot.fixture))
   const single = options(station, 'pylon')
   const offered = Object.keys(ORDNANCE).flatMap((id): Outcome[] => {
     const alone = racked.filter((o) => !single.includes(id) && o.slot.stores[0] === id && !o.slot.stores[1])
-    const pair = racked.filter((o) => o.slot.stores.every((store) => store === id))
+    const pair = racked.filter((o) => o.slot.stores.length > 1 && o.slot.stores.every((store) => store === id))
     return [...(single.includes(id) ? [{ id, slot: { fixture: 'pylon', stores: [id] } }] : alone), ...pair]
   })
   const shown = new Set(offered.map((o) => o.id))

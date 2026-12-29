@@ -158,7 +158,7 @@ function lift(name: string): string {
 }
 const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode('))
 const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'rocket_solve', 'rocket_range', 'aim_target', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
-  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue']
+  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'hud_crossed', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue']
 const STRIKE = { 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] } }
 // The HUD: 800 px square, a 40° view, its field a square 600 px across round the centre.
 const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100], nx:1, ny:0 },{ a:[700,100], nx:-1, ny:0 },{ a:[100,100], nx:0, ny:1 },{ a:[100,700], nx:0, ny:-1 }];
@@ -196,6 +196,23 @@ interface Drawn { ops: Op[]; bore: number[]; fpm: number[]; framed: boolean }
 const has = (ops: Op[], op: Op, digits = 6) => ops.some((o) => o[0] === op[0] && o.length === op.length && op.slice(1).every((v, i) => Math.abs((o[i + 1] as number) - (v as number)) < 10 ** -digits))
 // arcs: the centres of the arcs drawn, a reticle's twelve ticks and its pipper
 const centres = (ops: Op[]) => ops.filter((o) => o[0] === 'arc').map((o) => [o[1], o[2]])
+
+// The Maverick is only carried so far, so there is nothing to aim: its name, crossed out, is all the HUD shows of it
+describe('a Maverick selected', () => {
+  const carry = `ownship.loadout=stores.normalize({ 2:{ fixture:"lau117", stores:["agm65e"] } }); delivery.select(sms_delivery,ownship.loadout,"agm65e"); aim_update();`
+  it('has no fall worked out, no reticle and no delivery block', () => {
+    const r = run<{ a: { mode: string; kind: string }; predicted: unknown[]; ops: Op[]; block: unknown }>(`${carry} return { a:aiming, predicted, ops:draw().ops, block:hud_bombing() };`)
+    expect([r.a.mode, r.a.kind, r.predicted, centres(r.ops), r.block]).toEqual(['captive', 'agm65e', [], [], null])
+  })
+  it('still shows a designated target', () => {
+    const r = run<Drawn>(`${carry} nav.designation={ x:0, z:3000, elevation:900, stage:"tgt", sensor:"radar" }; aiming_at=-1e9; aim_update(); return draw();`)
+    expect(r.ops.filter((o) => o[0] === 'line')).toHaveLength(3) // the diamond
+  })
+  it('has its name crossed out, corner to corner', () => {
+    const drawn = run<unknown[]>(`const seen=[]; hud_crossed({ measureText:()=>({ width:30, actualBoundingBoxAscent:6, actualBoundingBoxDescent:5 }), fillText:(...a)=>seen.push(a), beginPath(){}, stroke(){ seen.push("stroke"); }, moveTo:(...a)=>seen.push(a), lineTo:(...a)=>seen.push(a) },"MAV",100,200); return seen;`)
+    expect(drawn).toEqual([['MAV', 100, 200], [82, 192], [118, 207], [118, 192], [82, 207], 'stroke'])
+  })
+})
 
 describe('the solution the engine works out', () => {
   it('works CCIP out over the sea the barometric altitude places (BARO), asking the core for the priority station\'s fall', () => {

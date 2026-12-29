@@ -216,7 +216,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', lau68: 'lau68', lau131: 'lau131', 'lau131-apkws': 'lau131-apkws', apkws: 'apkws', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', sm2: 'sm2', hhq9: 'hhq9', hq10: 'hq10', litening: 'litening', adapter: 'adapter' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', lau68: 'lau68', lau131: 'lau131', 'lau131-apkws': 'lau131-apkws', apkws: 'apkws', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65e: 'agm65e', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', lau117: 'lau117', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', sm2: 'sm2', hhq9: 'hhq9', hq10: 'hq10', litening: 'litening', adapter: 'adapter' }
 
 // needed is the models a round of a kind is drawn from: its own, and for a pod its
 // rockets'.
@@ -265,7 +265,8 @@ export interface Carriage {
 // AIM-9, a LAU-127 for an AIM-120); a single AIM-9 rides the outboard LAU-7, a
 // single AIM-120 the LAU-115's own rail (both decided 2026-11-08); the cheek's
 // on its LAU-116; a bomb on its wing pylon's BRU-32, and so a twin rack, listed
-// before the stores it holds, the outboard one first; the targeting pod beside
+// before the stores it holds, the outboard one first, and a Maverick's launcher
+// before the missile under it; the targeting pod beside
 // the centreline's pylon, or with its own pylon beside the left cheek's LAU-116,
 // which then stays hidden.
 export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[] {
@@ -276,7 +277,7 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
     })
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54|lau61|lau10|lau68|bru33|bru55|litening|adapter)(\d)([a-d]?)$/.exec(name)
+    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54|lau61|lau10|lau68|agm65e|bru33|bru55|lau117|litening|adapter)(\d)([a-e]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
@@ -287,7 +288,7 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
       if (!braced(station, slot) || !!point !== (holder && !RACKS.has(kind))) continue // only a wing pylon's own BRU-32 hangs a bomb, or the rack on it
       part = `ejector_${station}`
       if (point) {
-        const side: Side = (point === 'c') === station < 5 ? 'left' : 'right' // c the outboard place: to port on the port wing
+        const side: Side = point === 'e' ? 'centre' : (point === 'c') === station < 5 ? 'left' : 'right' // c the outboard place: to port on the port wing; e the launcher's, under it
         out.push({ name, part, kind, rack: { name: `${slot.fixture}${station}`, kind: slot.fixture as Kind, side } })
         continue
       }
@@ -341,13 +342,16 @@ export function parts(station: number, slot: Slot, ground = false, carriage?: Ca
 // which its sway brace pads close down onto (the points file's braces.<station>
 // drive), or 0 where the station's rack holds no air-to-ground store. A twin rack's
 // flat top takes the pads as the widest store they are keyed for does, sunk
-// 0.11 in (2.8 mm) into it.
+// 0.11 in (2.8 mm) into it, and the Maverick launcher's arched one as a store
+// 0.368 m across does, both touching the pads 60 mm out from the middle.
 export function braced(station: number, slot: Slot): number {
   if (![2, 3, 7, 8].includes(station)) return 0
   if (TWINS.includes(slot.fixture)) return FLAT
+  if (slot.fixture === 'lau117') return ARCH
   return slot.fixture === 'pylon' ? (ORDNANCE[slot.stores[0]]?.diameter ?? 0) : 0
 }
 const FLAT = 0.762
+const ARCH = 0.368
 
 // closed is how a jet's own pylon stands its sway braces on what hangs right
 // under it: the values of its joints' `braces.` drives, from its hardpoint's

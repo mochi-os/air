@@ -405,6 +405,24 @@ describe('the STORES page in A/G', () => {
     const one = page({ loadout: { 2: PODS[2] }, presses: [6, 2, 3] })
     expect([one.pressed, buttons(one)]).toEqual([[true, false, false], { left: ['CCIP', 'MAN', '', '', ''], right: ['GUN', '', '', ''], program: [] }])
   })
+  // The Maverick is only carried so far: selected, stepped and crossed out, with nothing to set and never ready
+  const MAVERICKS = Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }]))
+  it('selects a Maverick, crossed out and never ready, with STEP and no programs, fuzing or UFC', () => {
+    const d = page({ loadout: MAVERICKS, presses: [6] })
+    expect([d.pressed, at(d, 96, 30), has(d, 'RDY')]).toEqual([[true], ['MAV'], false])
+    expect(buttons(d)).toEqual({ left: ['', '', '', '', ''], right: ['GUN', '', 'STEP', ''], program: [] })
+    expect(at(d, 96, 112)).toEqual([]) // no program data
+    expect(d.lines).toEqual(expect.arrayContaining([[75, 16], [117, 44], [117, 16], [75, 44]])) // the X through its option
+    expect([[112, 352], [400, 352], [160, 362], [352, 362]].map(([px, py]) => [...at(d, px, py), ...at(d, px, py + 18), ...at(d, px, py + 34)])).toEqual([['MAV', '1', 'SEL'], ['MAV', '1', 'STBY'], ['MAV', '1', 'STBY'], ['MAV', '1', 'STBY']])
+    const refused = page({ loadout: MAVERICKS, presses: [6, 1, 2, 3, 4, 5, 14, 20] })
+    expect([refused.pressed, refused.ufc]).toEqual([[true, false, false, false, false, false, false, false], ''])
+    expect(at(page({ loadout: MAVERICKS, presses: [6, 13] }), 400, 386)).toEqual(['SEL'])
+  })
+  it('takes a bomb\'s program off the UFC when a Maverick is selected after it', () => {
+    const mixed = { 2: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'lau117', stores: ['agm65e'] } }
+    expect(page({ loadout: mixed, presses: [6, 14] }).ufc).toBe('bomb')
+    expect(page({ loadout: mixed, presses: [6, 14, 7] })).toMatchObject({ pressed: [true, true, true], ufc: '' })
+  })
   it('draws the master arm status in the page\'s own green, whatever fill the last station left: the starboard tip spent', () => {
     const d = page({ missiles: 1 })
     expect(at(d, 448, 342)).toEqual(['—']) // station 9, the last the wingform draws, its round gone

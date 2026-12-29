@@ -72,6 +72,16 @@ describe('the release order', () => {
     expect(missed).toEqual([])
   })
 
+  it('gives the Maverick, which is only carried, no program to step through and no option to set, but STEP', () => {
+    const load = normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }]))), state = delivery.fresh()
+    expect(delivery.weapons(load)).toEqual(['agm65e'])
+    expect(delivery.select(state, load, 'agm65e')).toBe(true)
+    expect([delivery.offered(state), delivery.cycle(state), state.program]).toEqual([[], false, {}])
+    expect(delivery.stations(load, 'agm65e')).toEqual([2, 8, 3, 7])
+    expect(delivery.step(state, load)).toBe(true)
+    expect(delivery.priority(state, load)).toBe(8)
+  })
+
   it("launches a HARM by hand, one a press, from either wing's launcher, with no fall worked out for it", () => {
     const load = normalize({ 3: { fixture: 'launcher', stores: ['agm88'] }, 7: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52'), state = delivery.fresh()
     expect(delivery.weapons(load)).toEqual(['agm88'])

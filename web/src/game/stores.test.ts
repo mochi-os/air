@@ -134,25 +134,25 @@ const FITMENTS: Fitment[] = [
   { name: 'centreline5', bit: 18, kind: 7, station: 5, mass: 120, area: 0.03, fuel: 0, lateral: 0, fixture: true },
   { name: 'tank5', bit: 19, kind: 2, station: 5, mass: 158, area: 0.07, fuel: 1010, lateral: 0, fixture: false },
   { name: 'ejector4', bit: 20, kind: 8, station: 4, mass: 31, area: 0.01, fuel: 0, lateral: -1.066, fixture: true },
-  { name: '120c4', bit: 21, kind: 1, station: 4, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: -1.176, fixture: false },
+  { name: '120c4', bit: 21, kind: 1, station: 4, mass: 161.5, area: 0.04000000000000001, fuel: 0, lateral: -1.176, fixture: false },
   { name: 'ejector6', bit: 22, kind: 8, station: 6, mass: 31, area: 0.01, fuel: 0, lateral: 1.066, fixture: true },
-  { name: '120c6', bit: 23, kind: 1, station: 6, mass: 156, area: 0.04000000000000001, fuel: 0, lateral: 1.176, fixture: false },
-  { name: '120c2', bit: 3, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.441, fixture: false },
-  { name: '120c8', bit: 7, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.441, fixture: false },
-  { name: '120c3', bit: 11, kind: 1, station: 3, mass: 156, area: 0.05, fuel: 0, lateral: -2.263, fixture: false },
-  { name: '120c7', bit: 15, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.263, fixture: false },
+  { name: '120c6', bit: 23, kind: 1, station: 6, mass: 161.5, area: 0.04000000000000001, fuel: 0, lateral: 1.176, fixture: false },
+  { name: '120c2', bit: 3, kind: 1, station: 2, mass: 161.5, area: 0.05, fuel: 0, lateral: -3.441, fixture: false },
+  { name: '120c8', bit: 7, kind: 1, station: 8, mass: 161.5, area: 0.05, fuel: 0, lateral: 3.441, fixture: false },
+  { name: '120c3', bit: 11, kind: 1, station: 3, mass: 161.5, area: 0.05, fuel: 0, lateral: -2.263, fixture: false },
+  { name: '120c7', bit: 15, kind: 1, station: 7, mass: 161.5, area: 0.05, fuel: 0, lateral: 2.263, fixture: false },
   { name: 'twin3', bit: 10, kind: 5, station: 3, mass: 290, area: 0.06, fuel: 0, lateral: -2.276, fixture: true },
   { name: 'twin7', bit: 14, kind: 5, station: 7, mass: 290, area: 0.06, fuel: 0, lateral: 2.276, fixture: true },
-  { name: '120c2a', bit: 4, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.808, fixture: false },
-  { name: '120c2b', bit: 5, kind: 1, station: 2, mass: 156, area: 0.05, fuel: 0, lateral: -3.163, fixture: false },
-  { name: '120c8a', bit: 8, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.808, fixture: false },
-  { name: '120c8b', bit: 9, kind: 1, station: 8, mass: 156, area: 0.05, fuel: 0, lateral: 3.163, fixture: false },
+  { name: '120c2a', bit: 4, kind: 1, station: 2, mass: 161.5, area: 0.05, fuel: 0, lateral: -3.808, fixture: false },
+  { name: '120c2b', bit: 5, kind: 1, station: 2, mass: 161.5, area: 0.05, fuel: 0, lateral: -3.163, fixture: false },
+  { name: '120c8a', bit: 8, kind: 1, station: 8, mass: 161.5, area: 0.05, fuel: 0, lateral: 3.808, fixture: false },
+  { name: '120c8b', bit: 9, kind: 1, station: 8, mass: 161.5, area: 0.05, fuel: 0, lateral: 3.163, fixture: false },
   {
     name: '120c3a',
     bit: 12,
     kind: 1,
     station: 3,
-    mass: 156,
+    mass: 161.5,
     area: 0.05,
     fuel: 0,
     lateral: -2.629,
@@ -163,14 +163,14 @@ const FITMENTS: Fitment[] = [
     bit: 13,
     kind: 1,
     station: 3,
-    mass: 156,
+    mass: 161.5,
     area: 0.05,
     fuel: 0,
     lateral: -1.985,
     fixture: false,
   },
-  { name: '120c7a', bit: 16, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 2.629, fixture: false },
-  { name: '120c7b', bit: 17, kind: 1, station: 7, mass: 156, area: 0.05, fuel: 0, lateral: 1.985, fixture: false },
+  { name: '120c7a', bit: 16, kind: 1, station: 7, mass: 161.5, area: 0.05, fuel: 0, lateral: 2.629, fixture: false },
+  { name: '120c7b', bit: 17, kind: 1, station: 7, mass: 161.5, area: 0.05, fuel: 0, lateral: 1.985, fixture: false },
   { name: '9m3a', bit: 12, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -2.629, fixture: false },
   { name: '9m3b', bit: 13, kind: 0, station: 3, mass: 86, area: 0.05, fuel: 0, lateral: -1.985, fixture: false },
   { name: '9m7a', bit: 16, kind: 0, station: 7, mass: 86, area: 0.05, fuel: 0, lateral: 2.629, fixture: false },
@@ -477,7 +477,7 @@ describe('weight', () => {
     const w = weight(TANKED, BOOK)
     // 2 tips + wing rails + cheek ejectors + inboard pylons + centreline pylon and tank + 6 AMRAAMs
     expect(w.hardware).toBe(
-      86 * 2 + 179 * 2 + 31 * 2 + 136 * 2 + 120 + 158 + 156 * 6
+      86 * 2 + 179 * 2 + 31 * 2 + 136 * 2 + 120 + 158 + 161.5 * 6
     )
     expect(w.fuel).toBe(1010)
   })
@@ -489,7 +489,7 @@ describe('weight', () => {
   })
   it('the Fox 3 fit carries no fuel outside the jet (#234)', () => {
     // 2 tips + 4 twins + 2 cheek ejectors + 10 AMRAAMs
-    expect(weight(PRESETS.fox3, BOOK)).toEqual({ hardware: 86 * 2 + 290 * 4 + 31 * 2 + 156 * 10, fuel: 0 })
+    expect(weight(PRESETS.fox3, BOOK)).toEqual({ hardware: 86 * 2 + 290 * 4 + 31 * 2 + 161.5 * 10, fuel: 0 })
   })
   it('gun weighs nothing', () => {
     expect(weight(PRESETS.gun, BOOK)).toEqual({ hardware: 0, fuel: 0 })
@@ -568,6 +568,18 @@ describe('outcomes', () => {
       expect(new Set(shown).size).toBe(shown.length)
     }
     for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru33')).toBe(false)
+  })
+  it('offers a Maverick on its launcher once on each wing station, and reads one where air-to-ground is closed and the launcher empty', () => {
+    const slot = { fixture: 'lau117', stores: ['agm65e'] }
+    for (const station of [2, 3, 7, 8]) {
+      const open = outcomes(station, true)
+      expect(open.filter((o) => o.slot.fixture === 'lau117'), String(station)).toEqual([{ id: 'lau117:agm65e', slot }, { id: 'lau117:', slot: { fixture: 'lau117', stores: [''] }, hidden: true }])
+      expect(outcomes(station).find((o) => o.id === 'lau117:agm65e')?.hidden).toBe(true)
+      expect(outcome(station, slot)).toBe('lau117:agm65e')
+      expect(outcome(station, { fixture: 'lau117', stores: [''] })).toBe('lau117:')
+    }
+    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'lau117')).toBe(false)
+    expect(family('lau117:agm65e')).toBe('bombs')
   })
   it('offers a pair of GBU-38s on a BRU-55 after the single, and nothing else on that rack', () => {
     const pair = { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }
@@ -938,6 +950,15 @@ describe('air-to-ground stores', () => {
       expect(granted(lo, 'open', true)['2']).toEqual({ fixture, stores })
       expect(granted(lo, 'open', false)['2'], fixture).toEqual({ fixture: '', stores: [] })
     }
+  })
+
+  it('jettisons a Maverick off its launcher, or the two together, down to the pylon', () => {
+    const lo = normalize({ 2: { fixture: 'lau117', stores: ['agm65e'] } })
+    expect(jettison(lo, 2, 'stores')['2']).toEqual({ fixture: 'lau117', stores: [''] })
+    expect(jettison(lo, 2, 'rack')['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(entries(2, lo['2'])).toEqual(['pylon2', 'lau1172', 'agm65e2e'])
+    expect(hardware('lau1172')).toBe(true)
+    expect(granted(lo, 'open', false)['2']).toEqual({ fixture: '', stores: [] })
   })
 
   it('jettisons a pair off its BRU-33, or the rack with its pair, down to the pylon', () => {
