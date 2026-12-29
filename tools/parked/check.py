@@ -109,7 +109,7 @@ def compared(one, two, paints, pixel, off, finer=1, picture=None):
 def main():
 	name, game, points, stances, made, *folder = sys.argv[1:]
 	kind, points = build.TYPES[name], json.loads(Path(points).read_text())
-	rig, pictures, finish, at, way, flat, _, _ = build.stood(kind, Path(game).resolve(), points, json.loads(Path(stances).read_text())[name])
+	rig, pictures, finish, at, way, flat, _, _ = build.stood(kind, Path(game).resolve(), points, build.stance(stances, name))
 	finishes = [build.finished(rig.glb.document, m) for m in rig.materials]
 	solid = np.array([m.get("alphaMode", "OPAQUE") == "OPAQUE" and not build.UNSEEN.fullmatch(m["name"]) for m in rig.materials])[finish]
 	whole = side(at[solid], way[solid], flat[solid], finish[solid].astype(str).tolist())

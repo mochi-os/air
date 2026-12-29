@@ -3,11 +3,12 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The aircraft parked on a map's airfield. The flight core lists them (world
-// games/air parked): what each is, where it stands and where its wreck lies, in
-// the chart. What becomes of them comes as reports, from single player's core
-// or a match's server. Each type is drawn from a light model of its own
-// (tools/parked), all of its aircraft in the one call.
+// The aircraft parked on a map's airfield and on the decks of the carriers. The
+// flight core lists them (world games/air parked): what each is, where it stands
+// and where its wreck lies, in the chart, or for a ship's in the frame of her deck.
+// What becomes of them comes as reports, from single player's core or a match's
+// server. Each type is drawn from a light model of its own (tools/parked), all of
+// its aircraft in one place in the one call.
 import * as THREE from 'three'
 import { type Blaze } from './condition'
 import { crowd, flames, type Puff, smoke } from './damage'
@@ -16,12 +17,16 @@ export const WHOLE = 0
 export const BURNING = 1 // its fuel is alight
 export const DESTROYED = 2 // blown up, and burnt out on its belly
 
+type Place = [number, number, number]
+
 export interface Berth {
-  position: [number, number, number]
+  position: Place
   attitude: [number, number, number, number]
 }
 export interface Stand {
   name: string
+  folded: boolean // its wings, and on some its tailplanes
+  ship: string // the key of the ship whose deck it is on, '' on the airfield
   whole: Berth
   wreck: Berth
 }
@@ -65,7 +70,7 @@ export function recorded(number: number, frames: readonly { time: number; proper
 
 const files = import.meta.glob<string>('../assets/*-parked{,-new}.glb', { query: '?url', import: 'default', eager: true })
 
-// light is where a type's light model is, none in a build that lacks it
+// light is where a light model is, none in a build that lacks it
 export function light(name: string): string | undefined {
   return files[`../assets/${name}-parked.glb`] ?? files[`../assets/${name}-parked-new.glb`]
 }
@@ -90,8 +95,11 @@ export function blazing(told: readonly Report[], time: number): { fire: number; 
   return { fire, blaze: { lit: lit.since, dark } }
 }
 
+// model is the light model one is drawn from: folded, its type has another
+const model = (s: Stand) => (s.folded ? `${s.name}-folded` : s.name)
+
 interface Type {
-  name: string
+  name: string // its model's
   numbers: number[] // which of them are of it
   long: number // m
   high: number // m from its datum to the top of its body
@@ -123,19 +131,35 @@ function note(told: Map<number, Report[]>, r: Report): boolean {
   return true
 }
 
+// Parked is those that stand in one place, a ship's deck or the airfield, by their
+// numbers among them all
 export class Parked {
-  readonly group = new THREE.Group() // laid in the chart
+  readonly group = new THREE.Group() // laid in the chart, or on the ship at her deck
+  readonly middle = new THREE.Vector3() // where the first of them stands, near enough to all
+  private readonly numbers: number[]
   private readonly types = new Map<string, Type>()
   private readonly live = new Map<number, Report[]>() // what each has come to, in order
   private told = this.live // that, or while a recording is replayed what it says
   private drawn = '' // what the parts are laid out for
 
-  constructor(readonly stands: readonly Stand[]) {
+  constructor(readonly stands: readonly Stand[], readonly ship = '') {
     this.group.name = 'parked'
+    this.numbers = stands.flatMap((s, n) => (s.ship === ship ? [n] : []))
+    if (this.numbers.length) this.middle.fromArray(stands[this.numbers[0]].whole.position)
   }
 
+  // names is the light models they are drawn from
   get names(): string[] {
-    return [...new Set(this.stands.map((s) => s.name))]
+    return [...new Set(this.numbers.map((n) => model(this.stands[n])))]
+  }
+
+  // each calls something with every one here
+  each(f: (number: number, stand: Stand) => void) {
+    for (const n of this.numbers) f(n, this.stands[n])
+  }
+
+  has(number: number): boolean {
+    return this.numbers.includes(number)
   }
 
   // take notes a report, and answers whether it told anything new
@@ -168,7 +192,7 @@ export class Parked {
     return this.reports().filter((r) => r.status === DESTROYED && r.by === slot).length
   }
 
-  // berth is where one stands or lies at a time, and place its middle there, in the chart
+  // berth is where one stands or lies at a time, and place its middle there, in the group's frame
   berth(number: number, time = Infinity): Berth {
     const s = this.stands[number]
     return this.status(number, time) === DESTROYED ? s.wreck : s.whole
@@ -180,14 +204,15 @@ export class Parked {
 
   // long is how long its type is, m
   long(number: number): number {
-    return this.types.get(this.stands[number].name)?.long || 16
+    return this.types.get(model(this.stands[number]))?.long || 16
   }
 
-  // dress hangs a type's light model on where its aircraft stand, unseen until
-  // it is shown. finish makes each of its paints the engine's. It answers its
-  // parts, what casts their shadows and the corners of the boxes round them.
-  dress(name: string, scene: THREE.Object3D, finish: (material: THREE.Material) => THREE.Material): { parts: THREE.InstancedMesh[]; cast: THREE.InstancedMesh[]; tops: number[][] } {
-    const numbers = this.stands.flatMap((s, k) => (s.name === name ? [k] : []))
+  // dress hangs a light model on where its aircraft stand, unseen until it is
+  // shown. finish makes each of its paints the engine's, and caster is what the
+  // shape that throws their shadows is named by, the near one's unless it is
+  // given. It answers its parts, what casts and the corners of the boxes round them.
+  dress(name: string, scene: THREE.Object3D, finish: (material: THREE.Material) => THREE.Material, caster = ''): { parts: THREE.InstancedMesh[]; cast: THREE.InstancedMesh[]; tops: number[][] } {
+    const numbers = this.numbers.filter((n) => model(this.stands[n]) === name)
     const box = new THREE.Box3()
     const type: Type = { name, numbers, long: 0, high: 0, shown: false, shapes: [{ moved: 0, parts: [] }, ...FAR.map(() => ({ moved: Infinity, parts: [] }))], cast: [] }
     scene.updateMatrixWorld(true)
@@ -210,6 +235,11 @@ export class Parked {
       this.group.add(part)
       const shape = type.shapes[FAR.findIndex((f) => mesh.name.startsWith(f)) + 1]
       shape.parts.push(part)
+      if (mesh.name === `${caster}body` || mesh.name === `${caster}legs`) {
+        const shadow = laid(mesh.material as THREE.Material)
+        shadow.frustumCulled = false
+        type.cast.push(shadow)
+      }
       if (shape !== type.shapes[0]) {
         shape.moved = mesh.userData.moved ?? Infinity
         return
@@ -218,9 +248,6 @@ export class Parked {
       mesh.geometry.computeBoundingBox()
       box.union(mesh.geometry.boundingBox!)
       if (mesh.name === 'body') type.high = mesh.geometry.boundingBox!.max.y
-      const shadow = laid(mesh.material as THREE.Material)
-      shadow.frustumCulled = false
-      type.cast.push(shadow)
     })
     type.long = box.max.x - box.min.x
     this.types.set(name, type)
@@ -243,33 +270,38 @@ export class Parked {
 
   // clear takes every part away again
   clear() {
-    for (const type of this.types.values()) for (const part of [...parts(type), ...type.cast]) (part.removeFromParent(), part.dispose())
+    for (const type of this.types.values())
+      for (const part of [...parts(type), ...type.cast]) {
+        part.removeFromParent()
+        part.dispose()
+      }
     this.types.clear()
     this.drawn = ''
   }
 
-  // look lays the parts out for an eye in the chart, seeing size reference
+  // look lays the parts out for an eye in the group's frame, seeing size reference
   // pixels to a radian, at a time, and answers whether what casts has changed.
   look(eye: THREE.Vector3, size: number, time = Infinity): boolean {
     let key = ''
-    const states = this.stands.map((s, n) => {
-      const type = this.types.get(s.name)
-      if (!type?.shown) return null
+    const states = new Map<number, { wreck: boolean; stage: number }>()
+    this.each((n, s) => {
+      const type = this.types.get(model(s))
+      if (!type?.shown) return
       const wreck = this.status(n, time) === DESTROYED
       const away = Math.max(1, eye.distanceTo(_place.fromArray(s.whole.position)))
       const serve = type.shapes.filter((s) => (s.moved / Math.max(1, away - type.long / 2)) * size < MOVED) // the near one always does
       const stage = (type.long / away) * size < SHOWN ? type.shapes.length : serve.length - 1
-      key += `${wreck ? 'w' : 's'}${stage}`
-      return { wreck, stage }
+      key += `${n}${wreck ? 'w' : 's'}${stage},`
+      states.set(n, { wreck, stage })
     })
     if (key === this.drawn) return false
-    const cast = key.replace(/\d/g, '') !== this.drawn.replace(/\d/g, '')
+    const cast = key.replace(/\d,/g, '') !== this.drawn.replace(/\d,/g, '')
     this.drawn = key
     for (const type of this.types.values()) {
       if (!type.shown) continue
       for (const [stage, shape] of type.shapes.entries())
-        for (const part of shape.parts) this.lay(part, type, (n) => (states[n]!.stage === stage ? states[n]!.wreck : null))
-      if (cast) for (const part of type.cast) this.lay(part, type, (n) => states[n]!.wreck)
+        for (const part of shape.parts) this.lay(part, type, (n) => (states.get(n)!.stage === stage ? states.get(n)!.wreck : null))
+      if (cast) for (const part of type.cast) this.lay(part, type, (n) => states.get(n)!.wreck)
     }
     return cast
   }
@@ -289,10 +321,11 @@ export class Parked {
   }
 
   // burn adds the smoke and the flames of those alight at a time to smokes and
-  // tongues, and calls lit with each fire's place and size. eye is in the chart,
-  // and placed takes a place there to the frame drawn in, whose wind blows is;
-  // detail is the effects setting's.
-  burn(time: number, eye: THREE.Vector3, placed: (p: THREE.Vector3) => { x: number; y: number; z: number }, blows: (at: { x: number; y: number; z: number }) => { x: number; z: number }, detail: number, smokes: Puff[], tongues: Puff[], lit: (at: readonly number[], wide: number, fire: number) => void) {
+  // tongues, and calls lit with each fire's place and size. eye is in the group's
+  // frame, and path has where a place in it was at a time, in the frame drawn in,
+  // null once the sea was over it; blows is the wind there, and detail the effects
+  // setting's.
+  burn(time: number, eye: THREE.Vector3, path: (time: number, at: Place) => Place | null, blows: (at: { x: number; y: number; z: number }) => { x: number; z: number }, detail: number, smokes: Puff[], tongues: Puff[], lit: (at: readonly number[], wide: number, fire: number) => void) {
     const fires = [...this.told].flatMap(([n, told]) => {
       const burning = blazing(told, time)
       return burning ? [{ n, ...burning }] : []
@@ -304,13 +337,15 @@ export class Parked {
       _place.copy(this.place(n, time))
       const away = eye.distanceTo(_place)
       if (away > SEEN) continue
-      _place.y += (this.types.get(this.stands[n].name)?.high ?? 1) * 0.5
-      const p = placed(_place), wind = blows(p), at = [p.x, p.y, p.z] as [number, number, number]
-      const number = 900 + n, source = { region: 0, at, wide } // numbers the ships' fires do not reach
+      _place.y += (this.types.get(model(this.stands[n]))?.high ?? 1) * 0.5
+      const here = _place.toArray(), at = path(time, here), before = path(time - 1, here)
+      if (!at) continue
+      const wind = blows({ x: at[0], y: at[1], z: at[2] })
+      const number = 900 + n, source = { region: 0, at: here, wide } // numbers the ships' fires do not reach
       const some = detail * (away > 8000 ? 0.5 : 1)
-      smoke(source, number, Math.max(0.05, fire), blaze, time, (_, where) => where, wind, some, smokes, crowded)
+      smoke(source, number, Math.max(0.05, fire), blaze, time, path, wind, some, smokes, crowded)
       if (fire <= 0) continue
-      flames(source, number, fire, time, at, wind, some, tongues)
+      flames(source, number, fire, time, at, before ? { x: wind.x + before[0] - at[0], z: wind.z + before[2] - at[2] } : wind, some, tongues) // over a deck under way they lean by the wind across it
       lit(at, wide, fire)
     }
   }

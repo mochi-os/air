@@ -1,7 +1,8 @@
 # Parked aircraft
 
-The light models of the aircraft that stand on Midway's airfield (`claude/plans/air-kc30a.md`, Parked at Midway), one
-of each type, made from the game's own models. Nothing is modelled or painted afresh: to change one, change the
+The light models of the aircraft that stand on Midway's airfield (`claude/plans/air-kc30a.md`, Parked at Midway) and on
+the carriers' decks (`claude/plans/air-ships.md`, Parked on deck), one of each type and one more of each that stands
+somewhere folded, `<type>-folded`, made from the game's own models. Nothing is modelled or painted afresh: to change one, change the
 type's own model and build its light one again.
 
 ## Files
@@ -13,7 +14,8 @@ type's own model and build its light one again.
   sheet, or thousands of specks would coarsen the rest; so do faces of one colour, and slivers whose corners merge,
   which Blender's packing never comes back from. A finish drawn from both sides gets faces of its own for its backs,
   kept only where they see more than a hundredth of the sky: a hollow nose lets a few lines out through its wells.
-  `TYPES` holds what differs between the types: how far a face may move, the sheet's size, and the pylons hung.
+  `TYPES` holds what differs between the types: how far a face may move, the sheet's size, the pylons hung, and for a
+  folded one the drives that fold it, `fold` at 1; it stands as its type does, by its type's row in `stances.json`.
 - `lay.py`: packs the islands on the sheet, in Blender.
 - `pictures.mjs`: decodes the model's compressed sheets.
 - `check.py`: draws the light model and the game's one from all round and compares outline, depth and colour, each of
@@ -33,10 +35,12 @@ python3 build.py fa18c GAME.glb GAME.json STANCES.json fa18c-parked.glb
 python3 check.py fa18c GAME.glb GAME.json STANCES.json fa18c-parked.plain.glb
 ```
 
+A folded one is built and checked in the same way, `fa18c-folded` in place of `fa18c` but for the game's own model.
+
 The last step packs it, and fails if the packed file does not hold all the unpacked one does; `build.py --pack
 OUT.plain.glb OUT.glb` does that step alone. `check.py` reads the unpacked one.
 
 It takes about five minutes and 4 GB, so through `claude/scripts/remote.py` or `heavy.py`. The packed model goes to
 `web/src/assets/<type>-parked.glb`. One not yet approved lies beside it as `<type>-parked-new.glb`, out of git, and is
-used where there is no finished one. Build a type's again when its own model changes, and all of them
+used where there is no finished one. Build a type's again, its folded one with it, when its own model changes, and all of them
 when a flight model's gear does (`stances.json`; `parked_test.go` fails when it is out of date).

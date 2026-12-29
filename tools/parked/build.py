@@ -67,6 +67,7 @@ class Kind:
 
 
 FIGHTER = Kind()
+FOLDED = (("fold", 1.0),)     # as they stand on a carrier's deck: such a type is its name with -folded after it
 TYPES = {
 	"kc30a": Kind(off=0.012, afar=0.08, dim=0.4, sheet=4096, source=4096, drives=(("stowed.left", 1.0), ("stowed.right", 1.0))),
 	"fa18c": Kind(carries=("pylon_",)),
@@ -74,6 +75,8 @@ TYPES = {
 	"f35a": FIGHTER, "f35b": FIGHTER, "f35c": FIGHTER, "f22": FIGHTER, "a10c": FIGHTER,
 	"typhoon": Kind(carries=("pylon_",)),
 	"rafale": Kind(carries=("pylon_",)),
+	"fa18c-folded": Kind(carries=("pylon_",), drives=FOLDED), "f35c-folded": Kind(drives=FOLDED), "j35-folded": Kind(drives=FOLDED),
+	"j15t-folded": Kind(carries=("pylon_",), drives=FOLDED + tuple((f"{s}.{d}", 0.61) for s in ("trailing", "aileron") for d in ("left", "right"))),     # its points file's motion.fold
 	"sr22": Kind(off=0.003, afar=0.02, dim=0), "sr22t": Kind(off=0.003, afar=0.02, dim=0), "h125": Kind(off=0.003, afar=0.02, dim=0),
 }
 ABOARD = re.compile("pilot|crew")     # nobody is
@@ -95,6 +98,11 @@ SWATCH, SWATCHES = 8, 1024     # texels across one of those, and how many there 
 HEED = np.array([1, 1, 1, 0.25, 0.25, 0.25])     # how much a swatch minds its colour, and its shade, roughness and metal
 FINER = 2     # places looked at across a texel
 LINEAR = np.where(np.arange(256) <= 10, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + 0.055) / 1.055) ** 2.4).astype(np.float32)
+
+
+def stance(path, name):
+	"""How a type stands (stances.json): the same with its wings folded."""
+	return json.loads(Path(path).read_text())[name.removesuffix("-folded")]
 
 
 def told(text, since=[time.time()]):
@@ -680,8 +688,7 @@ def main():
 		path, name, out = words
 		return built(TYPES[name], *given(path), Path(out).resolve())
 	name, game, points, stances, out = words
-	stance = json.loads(Path(stances).read_text())[name]
-	found = gathered(TYPES[name], Path(game).resolve(), json.loads(Path(points).read_text()), stance)
+	found = gathered(TYPES[name], Path(game).resolve(), json.loads(Path(points).read_text()), stance(stances, name))
 	if mode == "--gather":
 		return kept(out, *found)
 	built(TYPES[name], *found, Path(out).resolve())
