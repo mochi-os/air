@@ -218,7 +218,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'MOTOR_EXIT',
       'camera',
       'round_stage',
-      `const _v=new THREE.Vector3(), _dart_q=new THREE.Quaternion(), missiles=[];
+      `const _v=new THREE.Vector3(), _dart_q=new THREE.Quaternion(), missiles=[], _nose_heard=new THREE.Vector3(), audio_motor=()=>{}, playback=null, sim_time=0;
       ${declared('const _round_axis=')}\n${declared('const dart_poses=')}\n${declared('const dart_smokes=')}\n${declared('const MOTORS=')}\n${declared('const _flame_way=')}
       const bombs=new Map(), falling=[];
       ${['dress_round', 'draw_darts', 'dart_pose', 'dart_smoke', 'round_turn', 'rounds_frame', 'round_judge', 'round_flame'].map(lift).join('\n')}

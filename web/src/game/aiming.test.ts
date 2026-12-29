@@ -171,7 +171,7 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };
   const navigate={ place:()=>({ x:ownship.pos.x+error.x, z:ownship.pos.z+error.z }) }, nav_sense=()=>({});
-  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_rockets=stores.rockets, stores_reach=stores.reach;
+  const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_rockets=stores.rockets, stores_reach=stores.reach;
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
   const RADAR={ surface:true, silent:()=>silent }, radar_own=()=>null, sunk=()=>false, ground_height=()=>0;
   const radar_range=(own,fwd,line)=>line.y<0?ownship.pos.y/-line.y:null;   // flat ground at sea level
@@ -197,12 +197,12 @@ const has = (ops: Op[], op: Op, digits = 6) => ops.some((o) => o[0] === op[0] &&
 // arcs: the centres of the arcs drawn, a reticle's twelve ticks and its pipper
 const centres = (ops: Op[]) => ops.filter((o) => o[0] === 'arc').map((o) => [o[1], o[2]])
 
-// The Maverick is only carried so far, so there is nothing to aim: its name, crossed out, is all the HUD shows of it
-describe('a Maverick selected', () => {
-  const carry = `ownship.loadout=stores.normalize({ 2:{ fixture:"lau117", stores:["agm65e"] } }); delivery.select(sms_delivery,ownship.loadout,"agm65e"); aim_update();`
+// The Maverick, the HARM and the Harpoon are only carried so far, so there is nothing to aim: a name, crossed out, is all the HUD shows
+describe.each([['lau117', 'agm65e'], ['lau118', 'agm88'], ['pylon', 'agm84d']])('a missile on the %s selected', (fixture, missile) => {
+  const carry = `ownship.loadout=stores.normalize({ 2:{ fixture:"${fixture}", stores:["${missile}"] } }); delivery.select(sms_delivery,ownship.loadout,"${missile}"); aim_update();`
   it('has no fall worked out, no reticle and no delivery block', () => {
     const r = run<{ a: { mode: string; kind: string }; predicted: unknown[]; ops: Op[]; block: unknown }>(`${carry} return { a:aiming, predicted, ops:draw().ops, block:hud_bombing() };`)
-    expect([r.a.mode, r.a.kind, r.predicted, centres(r.ops), r.block]).toEqual(['captive', 'agm65e', [], [], null])
+    expect([r.a.mode, r.a.kind, r.predicted, centres(r.ops), r.block]).toEqual(['captive', missile, [], [], null])
   })
   it('still shows a designated target', () => {
     const r = run<Drawn>(`${carry} nav.designation={ x:0, z:3000, elevation:900, stage:"tgt", sensor:"radar" }; aiming_at=-1e9; aim_update(); return draw();`)

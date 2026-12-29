@@ -119,6 +119,25 @@ describe.each([['lau117', 'agm65e', 'e', 0.368], ['lau118', 'agm88', 'f', 0.662]
   })
 })
 
+// A Harpoon has no launcher: its two lugs hang it from the pylon's BRU-32, as a bomb's do.
+describe('the Harpoon', () => {
+  const slot = { fixture: 'pylon', stores: ['agm84d'] }, store = { top: [0.04, -0.56, -3.44], forward: [1, 0, 0], up: [0, 1, 0] }
+  it('hangs straight on each wing pylon\'s BRU-32, by the lugs on its own top, and nowhere else', () => {
+    for (const station of [2, 3, 7, 8]) {
+      expect(rounds(station, slot)).toEqual([{ name: `agm84d${station}`, part: `ejector_${station}`, kind: 'agm84d' }])
+      expect(parts(station, slot).sort()).toEqual([`ejector_${station}`, `pylon_${station}`])
+      expect(braced(station, slot)).toBe(0.343)
+    }
+    expect(rounds(5, slot)).toEqual([])
+    expect(seat({ rounds: {}, store }, rounds(2, slot)[0])).toEqual({ kind: 'agm84d', mount: store.top, forward: store.forward, up: store.up })
+  })
+  it.skipIf(!models.agm84d)('is as wide as its model, whose mount lies on the top of its body', () => {
+    const at = models.agm84d!.points.points as unknown as { diameter: number; mount: number[] }
+    expect(Math.abs(at.diameter - braced(2, slot))).toBeLessThan(0.001)
+    expect(Math.abs(at.mount[1] - at.diameter / 2)).toBeLessThan(0.002)
+  })
+})
+
 describe('a twin rack', () => {
   const store = { top: [0.04, -0.56, -3.44], forward: [0.999, -0.044, 0.014], up: [0.044, 0.999, 0.001] }
   const pair = { fixture: 'bru33', stores: ['blu111', 'gbu12'] }

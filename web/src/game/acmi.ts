@@ -121,6 +121,8 @@ interface Flight {
   trim?: number // pitch trim (#86)
   hook?: number // tailhook position, 0 stowed .. 1 down: a replay of a carrier pass draws it, and it is written with the configuration
   speedbrake?: number // the speed brake's position, 0 stowed .. 1 out: a replay draws it
+  buffet?: number // the jet's own buffet, 0..1, which a replay shakes the seat with and sounds
+  tremor?: number // how hard rough air shakes it, 0..1, felt and heard the same way
   lateral?: number // roll stick input (#86): shipped, like the pitch stick
   // The g-limit override paddle switch and its cost (#33 debrief): held, the
   // FCS commands to 10 g instead of the airframe's own 7.5 g ceiling, and the
@@ -816,6 +818,8 @@ function writer(): (sample: Sample, out: string[]) => void {
           ['Stroke', d.stroke === undefined ? undefined : round(d.stroke, 1)],
           ['Wire', d.wire],
           ['Waving', flag(d.waving)],
+          ['Buffet', d.buffet === undefined ? undefined : round(d.buffet, 2)],
+          ['Tremor', d.tremor === undefined ? undefined : round(d.tremor, 2)],
           ['Autothrottle', flag(d.autothrottle)],
           ['Lights', flag(d.lights)],
           ['Canopy', d.canopy === undefined ? undefined : round(d.canopy, 2)],

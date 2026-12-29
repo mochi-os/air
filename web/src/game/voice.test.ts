@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { MESSAGES, SPOKEN, voice_queue, voice_step, type Message } from './voice'
+import { HORNET, MESSAGES, raised, SPOKEN, voice_queue, voice_step, type Message } from './voice'
 
 // The voice alert system (NATOPS A1-F18AC-NFM-000 2.17.3, GPWS 2.17.5). The
 // queue is imported; the caution tone's hand-over to the voice and the GPWS
@@ -27,7 +27,7 @@ function listen(end: number, on: (time: number) => Message[], rate = 1): [number
   const queue = voice_queue(), heard: [number, Message][] = []
   for (let tick = 0; tick <= end * 10; tick++) {
     const time = tick / 10
-    voice_step(queue, time, time / rate, new Set(on(time)), (message) => { heard.push([time, message]); return LENGTH[message] })
+    voice_step(queue, time, time / rate, new Set(on(time)), (message) => { heard.push([time, message as Message]); return LENGTH[message as Message] })
   }
   return heard
 }
@@ -122,7 +122,7 @@ describe('the messages', () => {
 })
 
 type Row = [string, string, boolean]
-interface Moment { rows: Row[]; ready: boolean; dt?: number; rate?: number; gear?: boolean; altitude?: boolean; call?: string; test?: boolean; captions?: string[]; battery?: boolean; grounded?: boolean; rpm?: number; reset?: boolean; essential?: boolean; fire?: boolean }
+interface Moment { rows: Row[]; ready: boolean; dt?: number; rate?: number; gear?: boolean; altitude?: boolean; call?: string; test?: boolean; captions?: string[]; battery?: boolean; grounded?: boolean; rpm?: number; reset?: boolean; essential?: boolean; fire?: boolean; start?: boolean }
 interface Result { tones: string[]; lamp: boolean; active: string[] }
 // Runs cautions_update's tail once per moment, and returns each moment's tones,
 // the MASTER CAUTION lamp and the messages handed to the queue. The fuel is under
@@ -130,21 +130,21 @@ interface Result { tones: string[]; lamp: boolean; active: string[] }
 // The DDI's captions are the rows' own, as cautions_update maps them, unless the
 // moment names them (the flameouts and the generators come from the core); the
 // moment also sets the battery, the wheels, both engines' rpm and a MASTER
-// CAUTION press (reset).
+// CAUTION press (reset), and a fresh jet's first step (start).
 function cautions(moments: Moment[]): Result[] {
   if (!tail) throw new Error('cautions_update tail not found in engine.ts')
-  const run = new Function('SPOKEN', 'moments', `let caution_keys=new Set(), voice_active=new Set(), caution_lamp=false, bingo_nag=0, caution_toned=-1e9, caution_free=-1e9, caution_list=[], sim_time=0, glance=0, ready=false, tones=[], active_passed=[], altitude_called=-Infinity;
-    const voice={}, gpws={gear:false, call:""}, ownship={ grounded:false, gauges:{} }; ${constants}
+  const run = new Function('raised', 'HORNET', 'moments', `let caution_keys=new Set(), voice_active=new Set(), caution_lamp=false, caution_start=false, bingo_nag=0, caution_toned=-1e9, caution_free=-1e9, caution_list=[], sim_time=0, glance=0, ready=false, tones=[], active_passed=[], altitude_called=-Infinity;
+    const voice={ calls:HORNET }, gpws={gear:false, call:""}, ownship={ grounded:false, gauges:{} }; ${constants}
     let buses={ ac:true, essential:true }, firetest=false; const fed=()=>true; const fire_testing=()=>firetest;
-    const audio_caution=()=>{ tones.push("caution"); return 0.5; }, audio_voiced=()=>ready, audio_voice=()=>0;
+    const audio_caution=()=>{ tones.push("caution"); return 0.5; }, audio_voiced=(c)=>ready&&c!=="CAUTION", audio_voice=()=>0;
     const voice_step=(queue,time,wall,set)=>{ active_passed=[...set]; };
     function cautions_update(rows,test,m,dt){ const low=!test&&rows.some((r)=>r[0]==="FUEL LO"), below=!test&&rows.some((r)=>r[0]==="BINGO"||r[0]==="FUEL LO");
       const captions=m.captions??rows.map((r)=>DDI_CAPTIONS[r[0]]).filter(Boolean), battery=!!m.battery; ${tail}
     return moments.map((m)=>{ ready=m.ready; gpws.gear=!!m.gear; gpws.call=m.call??""; tones=[]; const dt=m.dt??1/60; sim_time+=dt; glance+=dt/(m.rate??1); if(m.altitude) altitude_called=sim_time;
-      ownship.grounded=!!m.grounded; ownship.gauges={ rpmL:m.rpm??0, rpmR:m.rpm??0 }; if(m.reset) caution_lamp=false;
+      ownship.grounded=!!m.grounded; ownship.gauges={ rpmL:m.rpm??0, rpmR:m.rpm??0 }; if(m.reset) caution_lamp=false; if(m.start){ caution_keys.clear(); caution_start=true; }
       buses={ ac:!m.battery, essential:m.essential??true }; firetest=!!m.fire;
       cautions_update(m.rows,!!m.test,m,dt); return { tones, lamp:caution_lamp, active:active_passed }; });`)
-  return run(SPOKEN, moments) as Result[]
+  return run(raised, HORNET, moments) as Result[]
 }
 const row = (key: string, red = false): Row => [key, key, red]
 
@@ -255,6 +255,22 @@ describe('the voice takes over from the caution tone', () => {
   it('does not re-tone a caution that clears and recurs inside 5 s, and does after', () => {
     const results = cautions([...hold([row('CANOPY')], 60), ...hold([], 60), ...hold([row('CANOPY')], 60), ...hold([], 126), ...hold([row('CANOPY')], 60)])
     expect(toned(results)).toEqual([0, 306]) // recurs at 2 s: quiet; recurs at 5.1 s: tones
+  })
+
+  // A parked jet's folded wings raise WING UNLK from its first step, which the
+  // game steps as the loading page goes.
+  it('lights the lamp without the tone for what a flight starts with, and tones what comes after', () => {
+    const folded = row('WING UNLK')
+    const parked = cautions([{ rows: [folded], ready: true, start: true }, ...hold([folded], 60), ...hold([folded, row('CANOPY')], 60)])
+    expect(parked[0]).toMatchObject({ lamp: true, tones: [] })
+    expect(toned(parked)).toEqual([61]) // the canopy, a second on: no quiet spell is owed to a tone that never sounded
+    const running = cautions([{ rows: [folded], ready: true, grounded: true, rpm: 90, start: true }, ...hold([folded], 60)])
+    expect(toned(running)).toEqual([]) // nor by the run-up's re-light, with both engines already up
+    const again = cautions([...hold([folded], 400), { rows: [folded], ready: true, reset: true }, { rows: [folded], ready: true, start: true }, ...hold([folded], 60)])
+    expect(toned(again)).toEqual([0]) // a fresh jet with the caution the last one had
+    expect(again[400].lamp).toBe(false)
+    expect(again[401].lamp).toBe(true)
+    expect(source).toMatch(/\nfunction reset_ownship\(\)\{[\s\S]*?\n\tcaution_keys\.clear\(\); caution_start=true;[\s\S]*?\n\}/)
   })
 
   it('falls back to the tone while the recording is not ready', () => {

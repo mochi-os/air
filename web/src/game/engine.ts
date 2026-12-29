@@ -27,7 +27,8 @@ import { atc_step, cruise_step } from './atc'
 import { ONSPEED, pass_down, pass_grade, pass_ramp, pass_sample, pass_start, pass_wire, tally } from './lso'
 import { deaths as playback_deaths, items as playback_items, number as playback_number, parse as playback_parse, scene as playback_scene } from './playback'
 import { KEY_DEFAULTS, pretty } from './keys'
-import { SPOKEN, voice_queue, voice_step } from './voice'
+import { HORNET, quarter, raised, voice_queue, voice_step } from './voice'
+import { voice as voice_of } from './voices'
 import { identity as replay_identity, publish as publish_recording, settle as settle_recording } from './replay'
 import * as THREE from 'three'
 import {
@@ -38,7 +39,7 @@ import {
   type Join as NetJoin,
 } from './net'
 import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_poise, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_missiles, flight_distract, flight_dazzle, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_lying, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_ladder_aside, heater_ladder_aside, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
-import { audio_crew, audio_radio } from './audio'
+import { audio_crew, audio_radio, audio_voices } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
 import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
 import { journal_notes } from './journal'
@@ -46,7 +47,7 @@ import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FL
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { missile as missile_record, reach as missile_reach, angle as missile_angle } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, mnemonic as stores_mnemonic, captive as stores_captive, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
 import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
@@ -109,7 +110,7 @@ import { Shade } from './shade'
 import { DESTROYED, light as parked_light, Parked, PARKED_KIND, recorded as parked_recorded, report as parked_report, written as parked_written } from './parked'
 import { flight_parked, flight_parked_burst, flight_parked_news, flight_parked_take } from './flight'
 import { trees_read, woods_build, type Woods } from './trees'
-import { audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_battery, audio_hit, audio_explosion, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_parachute, audio_caution, audio_fitted, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
+import { audio_carry, audio_motor, audio_wrecked, audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_battery, audio_hit, audio_explosion, audio_splash, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_parachute, audio_caution, audio_fitted, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/fa18c-<hash>.glb), a ship's among them (fleet.ts):
@@ -1971,15 +1972,21 @@ function eye_step(seen){ const now=performance.now()/1000, dt=eye.clock?Math.min
 	else PIT_ADAPTATION.value.set(1,1,1); }
 if(DEV_MODE) (dev_global as any).dev_eye=()=>({ gain:eye.gain, light:eye.light, applied:PIT_ADAPTATION.value.toArray(), measured:eye.measured,
 	wanted:eye.measured?eye_asked(eye.measured.luminance,tod_preset.exp,tod_preset===TOD.day?EYE_HIGHEST:1):null, cells:Array.from(eye.floats) });   // dev: the eye's adaptation, for probes, with the meter's last read as decode takes it
+// ear_place puts the ear where the view looks from, moving as that does: with the jet, with the weapon followed, or
+// standing where the jet flies past; and in the pilot's seat behind the map and the head-down display.
+const _still={ x:0, y:0, z:0 };
+function ear_place(){ const seated=cfg.view==="ddi"||cfg.view==="map", at=seated?ownship.pos:camera.position;
+	const f=seated?ownship.fwd:_listen_ahead.set(0,0,-1).applyQuaternion(camera.quaternion), u=seated?ownship.up:_listen_up.set(0,1,0).applyQuaternion(camera.quaternion);
+	const going=cfg.view==="flypast"||crash_t>0?_still:cfg.view==="weapon"?(watch&&watch.ended===null?watch.velocity:_still):{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 };
+	audio_listener(at.x,at.y,at.z,f.x,f.y,f.z,u.x,u.y,u.z,going,playback?playback_clock:sim_time); }
 function render_frame(){
 	{ const wanted=cfg.view==="cockpit"&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one and the map too
 	eye_step(sharp.wanted);
+	ear_place();
 	if(cfg.view==="ddi"||cfg.view==="map") return;   // head-down, or the map: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
 	jets_shade(camera,cfg.view==="cockpit"); shade.follow(renderer,sun_dir,home_root.matrixWorld,cfg.shadows);
 	{ const eye=homeward(camera.position); const ahead=homeward(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(100).add(camera.position)), lens=camera.projectionMatrix.elements; woods?.frame(eye,{ x:(ahead.x-eye.x)/100, y:(ahead.y-eye.y)/100, z:(ahead.z-eye.z)/100 },Math.atan(Math.hypot(1/lens[0],1/lens[5])),sim_time); for(const a of airports) if(a.fittings) a.fittings.visible=Math.hypot(eye.x-a.x,eye.y,eye.z-a.z)<2600; }   // the lights' fittings are less than a pixel from farther
 	sun_follow(); ships_shade(camera); renderer.shadowMap.needsUpdate=true;   // the sun placed and her own map drawn, the frame's first pass over the scene draws the sun's; every later pass reuses it
-	{ const f=_listen_ahead.set(0,0,-1).applyQuaternion(camera.quaternion), u=_listen_up.set(0,1,0).applyQuaternion(camera.quaternion);
-		audio_listener(camera.position.x,camera.position.y,camera.position.z,f.x,f.y,f.z,u.x,u.y,u.z); }
 	// Cockpit split (#99), stateless per frame so nothing can strand a stale mask:
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit";
@@ -5359,7 +5366,7 @@ function sms_label(station,slot,live,alive){
 	if(names.some(n=>n.startsWith("tank"))) return "TK";
 	if(missiles_here>0) return "9M"+(missiles_here>1?"×"+missiles_here:"");
 	if(amraam_here>0) return "120C"+(amraam_here>1?"×"+amraam_here:"");
-	if(kind){ const here=held.filter(e=>e.store===kind).length; return stores_ordnance[kind].mnemonic+(here>1?"×"+here:""); }
+	if(kind){ const here=held.filter(e=>e.store===kind).length; return stores_mnemonic(kind,ownship.aircraft)+(here>1?"×"+here:""); }
 	if(slot.fixture==="litening") return "FLIR";   // the targeting pod, as the DCS F/A-18C names it
 	if(slot.fixture&&names.length===0) return "PYL";   // hardware aboard, nothing on it
 	return "—"; }
@@ -5387,7 +5394,7 @@ function sms_ready(lo){ return release_ready(lo); }
 // does, figure 12-1), no joust hold, a program that can release, and one of the weapon aboard where the bay doors' switch does not shut it in. The release adds only
 // what belongs to the act itself.
 function release_ready(lo){ const program=delivery.current(sms_delivery), kind=sms_delivery.selected;
-	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.stations(lo,kind,ownship.aircraft).some(station=>!bays_of(ownship).barred(station))&&delivery.valid(program,kind)&&(!jdam.guided(kind)||guided_ready(lo))&&(!stores_ordnance[kind]?.ship||!!ship_held())&&!stores_ordnance[kind]?.captive; }
+	return !!program&&master==="ag"&&(armament.armed(arms,arm_sense())||armament.simulated(arms,arm_sense()))&&mc().two&&!weapons_hold&&delivery.stations(lo,kind,ownship.aircraft).some(station=>!bays_of(ownship).barred(station))&&delivery.valid(program,kind)&&(!jdam.guided(kind)||guided_ready(lo))&&(!stores_ordnance[kind]?.ship||!!ship_held())&&!stores_captive(kind,ownship.aircraft); }
 // ship_held is the ship the radar tracks in SEA, which an anti-ship missile is launched at; null with none.
 function ship_held(){ const t=RADAR.picture.track; return t&&t.kind==="sea"?t:null; }
 // arm_status is the stores page's master arm status: SIM with SIM boxed (#22), ARM with the ARM conditions met, else SAFE.
@@ -5397,19 +5404,19 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 	if(jdam.guided(state.selected)&&sms_guided.display){ guided_display(x,lo); return; }   // a GPS weapon's display format over the stores format
 	const kinds=delivery.weapons(lo), program=delivery.current(state), ready=sms_ready(lo), priority=delivery.priority(state,lo,ownship.aircraft);
 	kinds.forEach((kind,i)=>{ const pb=6+i, tx=96+80*i, selected=kind===state.selected;
-		ddi_legend(x,pb,stores_ordnance[kind].mnemonic,true,selected);
+		ddi_legend(x,pb,stores_mnemonic(kind,ownship.aircraft),true,selected);
 		if(!selected) return;
 		x.save(); x.font="16px monospace"; x.textAlign="center"; x.textBaseline="middle";
 		if(ready) x.fillText("RDY",tx,60);
-		else { x.font="20px monospace"; const w=x.measureText(stores_ordnance[kind].mnemonic).width+12; x.strokeStyle="#39e07a"; x.lineWidth=2;
+		else { x.font="20px monospace"; const w=x.measureText(stores_mnemonic(kind,ownship.aircraft)).width+12; x.strokeStyle="#39e07a"; x.lineWidth=2;
 			x.beginPath(); x.moveTo(tx-w/2,16); x.lineTo(tx+w/2,44); x.moveTo(tx+w/2,16); x.lineTo(tx-w/2,44); x.stroke(); }
 		x.restore(); });
 	if(program&&jdam.guided(state.selected)) guided_format(x,lo,program,priority,ready);   // a GPS weapon's own options and data
 	else if(program&&stores_rockets(state.selected)) rocket_format(x,lo,program);
-	else if(program&&stores_ordnance[state.selected].captive){ if(delivery.stations(lo,state.selected,ownship.aircraft).length>1) ddi_legend(x,13,"STEP",true,false); }   // a missile only carried has no program: STEP alone
+	else if(program&&stores_captive(state.selected,ownship.aircraft)){ if(delivery.stations(lo,state.selected,ownship.aircraft).length>1) ddi_legend(x,13,"STEP",true,false); }   // a missile only carried has no program: STEP alone
 	else if(program){
 		if(state.option) delivery.choices(state).forEach(([value,legend],i)=>ddi_legend(x,5-i,legend,true,program[state.option]===value));
-		else delivery.offered(state).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
+		else delivery.offered(state,ownship.aircraft).forEach((option,i)=>ddi_legend(x,5-i,delivery.OPTIONS[option].legend,true,false));
 		const index=(state.program[state.selected]??0)+1, rows=["PROG "+index, "MODE "+delivery.legend("mode",program.mode), "MFUZ "+delivery.legend("mechanical",program.mechanical),
 			"EFUZ "+delivery.legend("electronic",program.electronic), "DRAG "+delivery.legend("drag",program.drag), "QTY "+program.quantity, "MULT "+program.multiple, "INT "+program.interval];
 		x.save(); x.font="14px monospace"; x.textAlign="left"; x.textBaseline="middle";
@@ -5436,7 +5443,7 @@ function ddi_sms_ground(x,lo,live,alive,spots){
 		const held=stores_carried(station,slot), kind=kinds.find(k=>held.some(e=>e.store===k))||held.map(e=>e.store).find(k=>stores_rockets(k));   // an empty rocket pod shows here, though it is no weapon to select (delivery.weapons)
 		x.font="15px monospace"; x.fillStyle="#39e07a";
 		if(!kind||(ownship.failures||[]).includes(station)){ const label=sms_label(station,slot,live,alive); if(label==="—") x.fillStyle="rgba(57,224,122,0.4)"; x.fillText(label,sx,sy+34); continue; }
-		const mnemonic=stores_ordnance[kind].mnemonic, chosen=kind===state.selected;
+		const mnemonic=stores_mnemonic(kind,ownship.aircraft), chosen=kind===state.selected;
 		x.fillText(mnemonic,sx,sy+34);
 		if(chosen){ const w=x.measureText(mnemonic).width+8; x.strokeStyle="#39e07a"; x.lineWidth=2; x.strokeRect(sx-w/2,sy+20,w,19); }
 		x.font="13px monospace";
@@ -5478,8 +5485,8 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 		return true; }
 	if(pb>=1&&pb<=5){
 		if(state.option){ const choice=delivery.choices(state)[5-pb]; return !!choice&&delivery.choose(state,choice[0]); }
-		const option=delivery.offered(state)[5-pb]; return !!option&&delivery.open(state,option); }
-	if(pb===20) return delivery.cycle(state);
+		const option=delivery.offered(state,ownship.aircraft)[5-pb]; return !!option&&delivery.open(state,option,ownship.aircraft); }
+	if(pb===20) return delivery.cycle(state,ownship.aircraft);
 	if(pb===14&&ufc_bomb_page()){ ufc.func=ufc.func==="bomb"?"":"bomb"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }
 	if(pb===13) return delivery.step(state,lo,ownship.aircraft);
 	if(pb===15) return armament.simulate(arms);
@@ -5487,7 +5494,7 @@ function sms_press(pb){ const lo=ownship.loadout||{}, state=sms_delivery;
 	return false; }
 // ufc_bomb_page: whether the UFC's A/G page has anything to enter: a weapon's program (a GPS weapon and a missile only carried have none, and rockets their reticle in MAN alone), or the gun as the A/G weapon;
 // ufc_bomb_close takes it off the UFC
-function ufc_bomb_page(){ return (!!delivery.current(sms_delivery)&&!jdam.guided(sms_delivery.selected)&&!stores_ordnance[sms_delivery.selected]?.captive&&(!stores_rockets(sms_delivery.selected)||delivery.current(sms_delivery).mode==="manual"))||delivery.gunnery(sms_delivery)==="priority"; }
+function ufc_bomb_page(){ return (!!delivery.current(sms_delivery)&&!jdam.guided(sms_delivery.selected)&&!stores_captive(sms_delivery.selected,ownship.aircraft)&&(!stores_rockets(sms_delivery.selected)||delivery.current(sms_delivery).mode==="manual"))||delivery.gunnery(sms_delivery)==="priority"; }
 function ufc_bomb_close(){ ufc.func=""; ufc.option=-1; ufc.entry=""; ufc.error=false; ufc_dirty=true; ufc_update(true); }
 // ground_sync unselects a weapon no longer aboard, the last of it released or jettisoned, and takes its program off the
 // UFC with it as the pushbutton's unselect does (#591): run wherever the jet's stores change, not only when the page is
@@ -5565,7 +5572,7 @@ function guided_press(pb,lo){ const kit=sms_guided, state=sms_delivery, priority
 	if(pb>=1&&pb<=5){
 		if(state.option==="electronic"){ const fuze=jdam.FUZES.find(f=>f[2]===pb); return !!fuze&&delivery.choose(state,fuze[0]); }
 		if(pb===5) return jdam.toggle(kit,priority);
-		if(pb===3) return delivery.open(state,"electronic");
+		if(pb===3) return delivery.open(state,"electronic",ownship.aircraft);
 		if(pb===1){ jdam.erase(kit,sim_time); return true; }
 		return false; }
 	if(pb===14||pb===20) return false;   // no program to enter or to step
@@ -5913,7 +5920,7 @@ function falling_update(dt){   // each turns over about its own middle, wherever
 		const { x, y, z }=_fall_middle.copy(f.middle).applyQuaternion(turn).add(at).addScaledVector(f.vel,dt);
 		f.piece.rotation.x+=f.spin.x*dt; f.piece.rotation.y+=f.spin.y*dt; f.piece.rotation.z+=f.spin.z*dt;
 		at.copy(f.middle).applyQuaternion(turn).negate().add(_fall_middle);
-		if(f.age>15||sunk(x,y,z)){ scene.remove(f.piece); falling.splice(i,1); } } }
+		if(f.age>15||sunk(x,y,z)){ if(f.age<=15&&!(ground_height(x,z)>-1e8)) audio_splash(x,y,z,.7); scene.remove(f.piece); falling.splice(i,1); } } }
 // Bombs (#36): each bomb released falls in the flight core (world wasm bomb.go), by the Go the world server flies it
 // with. Single player releases its own there, and their fuzes burst them. A match's client copies each bomb the server
 // says a jet let go, its own included, flies the copy to draw it, and draws the burst where the server says the fuze
@@ -6040,7 +6047,7 @@ function aim_solve(){
 	const program=delivery.current(sms_delivery), kind=sms_delivery.selected; if(!program||!stores_ordnance[kind]) return null;
 	if(jdam.guided(kind)) return guided_solve(program,kind);
 	if(stores_rockets(kind)) return rocket_solve(program,kind);
-	if(stores_ordnance[kind].captive) return { mode:"captive", program, kind, fall:null, level:null, target:null, auto:null };   // a missile only carried: nothing to aim
+	if(stores_captive(kind,ownship.aircraft)) return { mode:"captive", program, kind, fall:null, level:null, target:null, auto:null };   // a missile only carried: nothing to aim
 	const mode=aim_mode(program), solution={ mode, program, kind, fall:null, level:null, target:null, auto:null };
 	if(mode==="manual") return solution;
 	const bomb=delivery.next(sms_delivery,ownship.loadout||loadout(),ownship.aircraft), target=mode==="auto"?aim_target():null;
@@ -6395,7 +6402,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 	if(pit_new.root) pit_new.root.removeFromParent();
 	pit_new.faces=false; pit_new.windows=[];
 	const armature=root.getObjectByName("cockpit"); if(armature) armature.name="cockpit_bones";   // the exterior's simple cockpit is "cockpit"
-	root.name="cockpit_new"; g.add(root);
+	root.name="cockpit_new"; g.add(root); root.position.x=pit_module?.offset??0;   // a cockpit several jets share, where this one's model has it (station.ts)
 	const ink=group=>{ if(!pit_new.inks.has(group)){ const m=new THREE.MeshStandardMaterial({ color:group==="stencil"?0x16181a:0xe6e6e0, roughness:0.8, emissive:0x9cffa0, emissiveIntensity:0, envMap:mirror_env&&mirror_env.texture }); model_sky(m); mirror_mats.push(m); pit_new.inks.set(group,m); } return pit_new.inks.get(group); };   // white paint, or a stencil's black on yellow, lit green-white by the interior lights, and by the sky as the panels it is painted on are (model.ts sky)
 	if(!pit_new.dark){ const m=pit_new.dark=new THREE.MeshStandardMaterial({ color:0x2b2d2c, roughness:0.8, envMap:mirror_env&&mirror_env.texture, envMapIntensity:0.3 }); model_sky(m); mirror_mats.push(m); }   // what the canopy sees in the mirrors (pit_glazing_frame): the panels, in the shade of the glareshield
 	const glow=(colour,lamp)=>{ const indexer=lamp.startsWith("indexer_"), key=(indexer?"indexer:":"")+colour;   // a lit lens: its colour, unshaded; the approach indexer's apart, which its own knob dims (2.13.4.8.7)
@@ -6409,7 +6416,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 		let m=pit_new.linings.get(o.material); if(!m){ m=o.material.clone(); model_sky(m); m.envMap=mirror_env&&mirror_env.texture; mirror_mats.push(m); pit_new.linings.set(o.material,m); pit_new.linings.set(m,m); } o.material=m; });
 	for(const n of ["cockpit","cockpit_canopy","pilot"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });   // the simple cockpit (its mirrors and chart light ride the canopy) and pilot, which first person hides
 	x.object.traverse(o=>{ if(o.isMesh) o.castShadow=!pit_clear(o); });   // the airframe shades the cockpit in every preset (pit_new_light), its canopy frame across the panels, and the glass lets the sun through
-	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0], y:eye[1], z:eye[2]||0 }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
+	const eye=(PIT_NEW_POINTS as any).cockpit?.eye??x.points.eye; if(eye){ g.userData.eye={ x:eye[0]+root.position.x, y:eye[1], z:eye[2]||0 }; g.userData.design={ ...g.userData.eye }; }   // the design eye (layout.eye) in our exterior's frame, as the cockpit's build last read it, and the eye the seat's bucket stands where it is (seat_move)
 	g.userData.pitnew=[root]; layer_own_group(g); airframe_show(g,true);
 	pit_faces(); pit_glazing_attach(g); pit_new.warm=true; }
 // The seat's glass and the cockpit's glow (glazing.ts, halo.ts). From the seat the canopy's and the windscreen's panes
@@ -6728,7 +6735,7 @@ function station_begin(){ pit_wires=null; const wires=pit_wiring(); flight_now.m
 		choose:name=>{ if(name.startsWith(SHIPS)){ station_ship(name.slice(SHIPS.length)); return; } const id=station_names.get(name); if(id!==undefined&&!radar_designate(id)){ if(search_tracks.some(w=>w.id===id)) RADAR.undesignate(); designated=id; } }, select:station_select,   // one the infrared sensor alone has takes the radar's place as the target
 		steer:number=>{ if(!nav.waypoints[number]) return; nav.current=number; nav.steer="wypt"; }, ground:station_ground, language:station_language,
 		say:audio_say, ring:audio_ring });
-	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_override=false; station_tongue=station_language(); }
+	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_override=false; station_tongue=station_language(); own_voiced(); }
 // station_restart sits the pilot down afresh. For a new flight the cockpit stays as it is fitted, with new wires and
 // displays; in another language it is fitted again, its legends with it.
 function station_restart(whole){ station_begin(); const f=pit_new.fitted; if(!f) return; if(whole){ pit_new_attach(ownship.group); return; }
@@ -6791,7 +6798,7 @@ function station_fill(seconds){ const f=flight_now, out=last_out, g=ownship.gaug
 	station_stores(f); station_contacts(f); station_route(f);
 	{ const c=f.countermeasures; c.chaff=ownship.chaff|0; c.flares=ownship.flares|0; c.jamming=!!jammer_loud(); }
 	seat_cautioned(f.cautions,station_cautions()); f.caution=!!caution_lamp;
-	f.alarm=gpws.call?"terrain":rwr_alarm().missile?"missile":wheels_warning()||gpws.gear?"gear":!f.grounded&&f.airspeed<60&&f.alpha>0.4?"stall":"";
+	f.alarm=gpws.call?"terrain":rwr_alarm().missile?"missile":wheels_warning()||gpws.gear?"gear":stalling()?"stall":"";
 	f.own=out||null; }
 // station_cautions: the game's own rows (cautions_update), each by its words and how grave it is.
 const _station_rows=[];
@@ -6999,7 +7006,9 @@ function gun_light(outer, port, pod){ const x=port.x+0.4; if(pod) return { x, y:
 // waits for its aircraft's model nor dresses it (#374).
 function bandit_flown(){ return !MULTIPLAYER&&cfg.task==="joust"; }
 // own_warned silences the F/A-18C's warnings for an aircraft whose cockpit gives its own (station.ts), which has no BINGO setting either.
-function own_warned(){ const own=pit_module?.warnings; audio_fitted(!own); BINGO=own?0:fuel_state.bingo/2.2046; }
+function own_warned(){ const own=pit_module?.warnings; audio_fitted(!own); BINGO=own?0:fuel_state.bingo/2.2046; own_voiced(); }
+// own_voiced gives the pilot's jet its own voice and words, in the language its cockpit is shown in.
+function own_voiced(){ const { calls, recordings }=voice_of(jet_kind(own_aircraft()),station_language()); if(voice.calls!==calls) Object.assign(voice,voice_queue(calls)); audio_voices(recordings); }
 async function init_external_model(kind){
 	kind=kind||"fa18c"; const spec=AIRCRAFT_MODELS[kind]||AIRCRAFT_MODELS.fa18c;
 	if(fleet[kind]||fleet_loading[kind]) return fleet_loading[kind]; // one load per aircraft
@@ -7354,7 +7363,7 @@ const TR_MAX=4000,FL_MAX=2500,SM_MAX=3000,ST_MAX=1200,DB_MAX=260;
 const tracers=Object.assign(pool(TR_MAX),{ drag:new Float32Array(TR_MAX) }),flares=Object.assign(pool(FL_MAX),{ round:[] as any[] }),smoke=pool(SM_MAX),strikes=pool(ST_MAX),debris=pool(DB_MAX);
 // What bursts and burns (fire.ts), and all the smoke, drawn over the clouds with the trails (billow.ts, air_pass). The
 // pictures are fetched as the game starts: the first burst of a fight should not wait on the network.
-const fires=new Fires(6000), billows=new Billows(12000), wreckage=new Wreckage(scene,fires);
+const fires=new Fires(6000), billows=new Billows(12000), wreckage=new Wreckage(scene,fires); wreckage.splashed=audio_splash;
 Promise.all(["shape","light"].map(name=>ktx2_loader().loadAsync(`effects/billow-${name}.ktx2`))).then(([shape,lights])=>{ for(const one of [shape,lights]){ one.colorSpace=THREE.NoColorSpace; renderer.initTexture(one); } billows.dress(shape,lights); },e=>console.error("the pictures of fire and smoke did not load: "+((e&&e.message)||e)));   // i18n-format-ok: developer console output, never shown to a user
 function effects_limits(){ const q=Math.max(0,Math.min(3,Number(cfg.effects_quality??2))), scale=[.28,.52,.78,1][q]; smoke.limit=Math.floor(SM_MAX*scale); strikes.limit=Math.floor(ST_MAX*scale); debris.limit=Math.max(60,Math.floor(DB_MAX*scale)); flares.limit=Math.max(500,Math.floor(FL_MAX*scale)); fires.limit=Math.floor(fires.room*scale); wreckage.share=scale; }
 effects_limits();   // and again from apply_effects: computed only at boot, a Settings change over a paused mission silently did nothing until reload
@@ -7536,9 +7545,9 @@ function contrail_band(y,spool,reheat,time,seed){   // how much trail one runnin
 	const life=300-290*Math.min(1,Math.max(0,(y-15700)/600));   // above the tropopause the air is too dry to hold it: a dash that sublimates in seconds. Midway's subtropical tropopause sits near 16 km, above the jet's ceiling - the core's 11 km is ISA's temperature convention, not this sky's humidity
 	return { strength:cold*running, life }; }
 const _engines=[{ spool:0, reheat:0 },{ spool:0, reheat:0 }];   // contrail_engines' answer, read at once for each jet in turn
-function contrail_engines(st){   // each engine's power and achieved reheat: the ownship and the bandit carry both from their cores, a remote one pair from its pose, and a tanker cruises
+function contrail_engines(st){   // each engine's power and achieved reheat: the ownship and the bandit carry both from their cores, a remote one pair from its pose, and a tanker and a drone cruise
 	const both=!(st.spools&&st.reheats);
-	for(let i=0;i<2;i++){ _engines[i].spool=st.tanker?0.8:both?st.thrust??0:st.spools[i]||0; _engines[i].reheat=st.tanker?0:both?st.reheat??0:st.reheats[i]||0; }
+	for(let i=0;i<2;i++){ _engines[i].spool=st.tanker?0.8:both?(st.power??0.8)*(1-(st.harm?.thrust||0)):st.spools[i]||0; _engines[i].reheat=st.tanker?0:both?st.reheat??0:st.reheats[i]||0; }
 	return _engines; }
 function contrail_effects(){   // leave each flying jet's marks where the air is cold enough, every chunk they fall due and as each frame is drawn
 	for(const st of jets_all()){ if(!st) continue;
@@ -8640,7 +8649,7 @@ function theatre_carry(was,r){
 	for(const f of falling) turned(f.vel);
 	for(const b of [...bombs.values(),...bomb_ends]){ moved(b.position); turned(b.velocity); }   // their pieces are the scene's, carried above
 	for(const q of soot_queue) moved(q);
-	fires.carry(moved,turned); wreckage.carry(moved,turned); for(const b of blazes) moved(b);   // the pieces themselves are the scene's, carried above
+	audio_carry(moved,turned); fires.carry(moved,turned); wreckage.carry(moved,turned); for(const b of blazes) moved(b);   // the pieces themselves are the scene's, carried above
 	for(const one of drogues){ turned(one.velocity); turned(one.way); }   // the canopies themselves are the scene's, carried above
 	for(const t of RADAR.tracks){ moved(t); turned_fields(t,"vx","vy","vz"); }
 	for(const t of RADAR.latent){ moved(t); turned_fields(t,"vx","vy","vz"); }   // RWS's latent trackfiles (#325)
@@ -10928,6 +10937,7 @@ function recording_sample(){
 		...(graze?{graze:graze.gap, miss:{ahead:graze.ahead, above:graze.above, right:graze.right}}:{}),   // this burst's closest MISS and which way it went past, in the bandit's body frame: the gun's Least and Off, and the only channel that says why a burst that landed nothing landed nothing
 		flares:ownship.flares|0, chaff:ownship.chaff|0, throttle:ownship.throttle??0, burner:ownship.burner??0,   // countermeasure inventory and the hand on the throttle
 		gear:ownship.gear??1, flaps:flap_select|0, trim:input.trim||0, hook:ownship.hook??0, speedbrake:ownship.speedbrake??0,   // configuration (#86): which pitch law the FCS was flying, and the hook a replay draws
+		buffet:out[STATE.buffet]||0, tremor:out[STATE.tremor]||0,   // what shakes the seat, for a replay to shake it with
 		approach:approach_now(), autothrottle:atc_on, ...(due&&touch_events.length?{touchdown:touch_events.splice(0).join(";")}:{}),   // the landing: the path flown against the ball or the PAPI, whether the ATC held the throttle, and each touchdown, drained like Input
 		override:(last_out?.[STATE.paddle]??0)>0.5||own_aircraft()!=="fa18c"&&!!(last_controls&&last_controls.override),   // (#33 debrief): the g-limit paddle switch, on the F/A-18C while the limiter is overridden (it latches) - raises the commanded ceiling from 7.5 to 10 g and is what lets Stress accrue in that band at all
 		radar:RADAR.silent()?"sil":RADAR.surface?(agr_commanded()?"agr":map_state()):(RADAR.stt!=null?"stt":RADAR.mode), ...(RADAR.stt!=null?{lock:recorded_track(RADAR.stt)}:{}),   // the sensor picture
@@ -11043,7 +11053,7 @@ function remote_identity(slot,st){ const team=net?net.teams.get(slot)||"":"blue"
 	return { id:10+slot, label:st.name||net?.names.get(slot)||"", colour:team==="red"?"Red":team==="blue"?"Blue":"Orange" }; }
 function remote_data(slot,st){ if(st.tanker) return tanker_noted(st.told);
 	return { ...(st.doors?.list.length?{ bays:st.doors.called() }:{}), ...channels({ spent:st.spent, struck:st.struck, speed:st.speed, burning:st.burning, burn:st.burn,
-	thrust:st.thrust, leak:st.leak, reheat:st.reheat, gear:st.gearTarget, speedbrake:st.speedbrakeTarget, missiles:st.msl,
+	thrust:st.thrust, leak:st.leak, reheat:st.reheat, spool:st.power, gear:st.gearTarget, speedbrake:st.speedbrakeTarget, missiles:st.msl,
 	aoa:st.aoa, beta:st.beta, g:st.gload, drogue:drogue_text(st), cooking:burning_stores(st), parachute:parachute_state(st) },
 	net.emitters.get(slot), net.slot) }; }
 // falls is how other pilots' lives have ended since the recorder's last sample, which a pilot killed is in none of
@@ -11211,6 +11221,7 @@ let tone_presses=0;   // presses of the silence button, for the dev probe
 function tone_silence(){ tone_silenced=true; tone_presses++; }   // the warning tone silence button next to the gear handle (FO-5 item 31): Shift+G or a click on the button (#20)
 // caution_press: the MASTER CAUTION light pressed (NATOPS 2.17.2.1, #20): lit, it goes out; unlit, the remaining cautions and advisories pack left and down
 function caution_press(){ if(caution_lamp) caution_lamp=false; else { caution_slots=cautions_restack(caution_slots); advisory_slots=cautions_restack(advisory_slots); ddi_dirty=true; } }
+function stalling(){ return !ownship.grounded&&(ownship.cas??ownship.speed)<60&&(ownship.aoa??0)*D2R>0.4; }
 function wheels_warning(){ return !handle_down(ownship)&&(ownship.cas??ownship.speed)<90&&ownship.pos.y<2286&&(ownship.vely??0)<-1.27&&!ownship.grounded&&!ownship.launching; }
 const own_footing=()=>flight_footing(ownship.pos.x,ownship.pos.y,ownship.pos.z);   // how what a helicopter's skids stand on moves, for their scraping
 const audio_prev={launching:false,trapped:false,grounded:false,cautions:0,gear:undefined as number|undefined};   // one-shot edge detection (#73)
@@ -11224,12 +11235,29 @@ let caution_slots=[];       // the left DDI's caution area (#5, cautions.ts): sl
 let advisory_slots=[];      // the advisory line beneath it (#89), kept the same way
 const caution_keys=new Set(); // keys present last step (the new-key edge)
 let caution_lamp=false;     // the glareshield MASTER CAUTION: latched by a new caution, cleared by the reset key, re-lit by the next new one
+let caution_start=false;    // a fresh jet's first step is still to come: what stands on it (a parked jet's folded wings) lights the lamp without the tone
 let bingo_nag=0;            // the 30 s BINGO repeat (NATOPS 2.2.10.4: the alert sounds every 30 s until acted on), as a tone while the voice cannot say it
 let caution_toned=-1e9;     // sim time the MASTER CAUTION tone last sounded: the 5 s spacing of NATOPS 2.17.2.1
 let caution_free=-1e9;      // the wall time (glance) the tone last sounded runs out: under time compression its 5 s spacing is shorter than the tone, which plays out whole before the next
 const relight={ low:0, high:false, sat:false };   // the reset MASTER CAUTION's re-light (2.17.2.1): since when both engines have sat below 80% on the wheels, and last step's states
 const BATTERY_VOICES=new Set(["ENGINE FIRE LEFT","ENGINE FIRE RIGHT"]);   // the voice alerts that work on the battery (2.17.3): FIRE, APU FIRE and the BLEEDs, of which the game has the engine FIREs
-const voice=voice_queue();  // the voice alerts (voice.ts)
+const voice=voice_queue();  // the voice alerts (voice.ts), the F/A-18C's until own_voiced gives the jet its own
+// voice_more adds what only other jets' voices speak of (voices.ts). A missile keeps the side it was first heard from,
+// and the wing tanks are empty once they have held fuel and still hang there.
+const heard_from=new Map(); let tanks_held=false;
+function voice_more(active,captions){ const alarm=rwr_alarm(), heading=Math.atan2(ownship.fwd.x,-ownship.fwd.z);
+	if(alarm.lock&&!alarm.engaged) active.add("TRACKED");
+	for(const id of heard_from.keys()) if(!RWR.contacts.some(c=>c.id===id&&c.engaged)) heard_from.delete(id);
+	for(const c of RWR.contacts) if(c.engaged&&RWR.live(c)){ if(!heard_from.has(c.id)) heard_from.set(c.id,quarter(c.bearing-heading)); active.add(heard_from.get(c.id)); }
+	if(RADAR.stt!=null) active.add("LOCK");
+	if(dispenser_lit()) active.add("DISPENSING");
+	const left={ chaff:ownship.chaff|0, flare:ownship.flares|0 }, programme=dispenser_programme();
+	if(countermeasures.advisories(suite,left,programme).length) active.add("DECOYS LOW");
+	if(!left.chaff||!left.flare){ const full=countermeasures.split(cfg.chaff,programme,airframe(ownship.aircraft).cartridges); if((full.chaff>0&&!left.chaff)||(full.flare>0&&!left.flare)) active.add("DECOYS OUT"); }
+	if(stalling()) active.add("SPEED LOW");
+	if((ownship.speedbrake??0)>0.1&&(ownship.throttle??0)>0.98&&(ownship.cas??ownship.speed)<74.6) active.add("SPEED BRAKES");   // the A-10C's: open at full power under 145 knots
+	const outside=(ownship.external??0)>1; if(outside) tanks_held=true; else if(tanks_held&&stores_tanked(ownship.loadout||loadout(),ownship.aircraft).length) active.add("TANKS EMPTY"); else tanks_held=false;
+	for(const key of captions) if(raised(key,voice.calls)[0]==="AUTOPILOT") active.add("AUTOPILOT"); }
 // DDI_CAPTIONS: the game's caution rows that are cautions in the jet, each to its caption in
 // the NATOPS caution index (chapter 12): PARK BRK is the index's PARK BRAKE.
 const DDI_CAPTIONS={ "FUEL LO":"FUEL LO", BINGO:"BINGO", "HOME FUEL":"HOME FUEL", "WING UNLK":"WING UNLK", "PARK BRK":"PARK BRAKE", CANOPY:"CANOPY", "PROBE UNLK":"PROBE UNLK", FCS:"FCS" };
@@ -11332,7 +11360,8 @@ function cautions_update(dt){
 	// when both engines are run up past about 80% rpm or after both have sat below it for 60 s.
 	const latch=battery?[...captions,"DUAL GEN"]:captions;
 	let fresh=false, toned=false;
-	for(const key of latch) if(!caution_keys.has(key)){ fresh=true; if(!SPOKEN[key]?.every(audio_voiced)) toned=true; }
+	const plain=key=>!raised(key,voice.calls).length;   // a caution with no words of its own
+	for(const key of latch) if(!caution_keys.has(key)){ fresh=true; if(!(plain(key)?audio_voiced("CAUTION"):raised(key,voice.calls).every(audio_voiced))) toned=true; }
 	caution_keys.clear(); for(const key of latch) caution_keys.add(key);
 	{ const g=ownship.gauges||{}, high=(g.rpmL??0)>80&&(g.rpmR??0)>80, wheels=!!ownship.grounded;
 		if(!wheels||high) relight.low=sim_time;
@@ -11340,12 +11369,15 @@ function cautions_update(dt){
 		relight.high=high; relight.sat=sat;
 		if(back&&!caution_lamp&&latch.length){ fresh=true; toned=true; } }
 	if(fresh) caution_lamp=true;
+	if(caution_start){ caution_start=false; toned=false; }   // the cautions a flight starts with are no news to the pilot
 	if(toned&&!battery&&fed(4,"a")&&sim_time-caution_toned>=5&&glance>=caution_free){ caution_free=glance+audio_caution(); caution_toned=sim_time; }   // NATOPS 2.17.2.1: another caution sounds the tone only once about 5 s have passed since the last, reset or not; a burst of related cautions is one tone
 	if(!latch.length) caution_lamp=false;   // a clean jet clears the latch (the reset key clears it earlier)
 	const bingo=low||below;
 	if(bingo&&!battery&&!audio_voiced("BINGO")){ bingo_nag+=dt; if(bingo_nag>=30&&glance>=caution_free){ bingo_nag=0; caution_free=glance+audio_caution(); caution_toned=sim_time; } } else bingo_nag=0;   // seconds of the world's time, whatever the frame rate
 	const active=voice_active; active.clear();
-	for(const [key] of rows) for(const message of SPOKEN[key]??[]) active.add(message);
+	for(const [key] of rows) for(const message of raised(key,voice.calls)) active.add(message);
+	if(voice.calls!==HORNET) voice_more(active,captions);
+	if(caution_lamp&&latch.some(plain)) active.add("CAUTION");
 	if(gpws.gear) active.add("CHECK GEAR");
 	if(gpws.call) active.add(gpws.call);   // the GPWS recovery call, back to back while the warning holds
 	if(sim_time-altitude_called<1) active.add("ALTITUDE");   // the secondary and barometric warnings' single call
@@ -11721,9 +11753,9 @@ function wreck_round(drawn,p,v,burning){ const name=drawn.round, far=name&&round
 	const way=new THREE.Vector3(v.x,v.y,v.z), turn=new THREE.Quaternion(); if(way.lengthSq()>1) turn.setFromUnitVectors(new THREE.Vector3(1,0,0),way.normalize());
 	wreckage.round(shape,{ position:new THREE.Vector3(p.x,p.y,p.z), quaternion:turn, velocity:v },!!burning); }
 const MISSILE_SPLASH=14;   // m the sea is thrown up where a missile or a wreck meets it
-function explosion_at(x,y,z,kind,charge,jet=null){
+function explosion_at(x,y,z,kind,charge,jet=null,ship=false){
 	const fuel=jet&&way_of(jet), scale=blast_magnitude(charge), water=kind==="water"||(kind===undefined&&y<2), ground=kind==="ground"; spawn_report.burst++;
-	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own",scale);   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
+	audio_explosion(Math.hypot(x-ownship.pos.x,y-ownship.pos.y,z-ownship.pos.z),x,y,z,kind==="own",scale,ship?"ship":water?"sea":ground?(ground_height(x,z)>-1e8&&_ground_kind==="deck"?"ship":"ground"):"air",Math.max(0,y-surface_under(x,z)));   // the burst arrives from its direction (#88 audit); the jet's own fireball is muffled - the burst that killed it has already cracked
 	if(fuel||kind==="own"){ const size=charge===undefined?1:.55*scale, way=fuel||{ x:0, y:0, z:0 }, land=ground_height(x,z), deck=land>-1e8&&_ground_kind==="deck", down=!deck&&y-surface_under(x,z)<12;
 		const broken=!!jet&&wreck_throw(jet,x,y+(down?3:0),z,down);
 		fires.fuel(x,y+(down?3*size:0),z,size,down?{ x:.35*way.x, y:0, z:.35*way.z }:way,broken?2:down?6:9);   // burning fuel thrown out of it, beside its pieces
@@ -11824,6 +11856,7 @@ function crash_ownship(why,killer,intact=false,wreck=0){ if(lost()) return; cras
 	compression=1;   // the fireball plays in real time, as a respawn and a new mission fly: compressed, the world runs on minutes through it, the swell sweeping the eye at the waterline
 	ownship.fate=ownship.fate||why||"pilot";   // how this life ended, for the recording (#238): every path names its own reason, the ejection "eject"
 	const hunter=MULTIPLAYER?"":recent(own_shot)?ship_called(own_shooter):recent(own_damaged)?BANDIT:"";
+	audio_wrecked();   // what the seat hears of its own jet ends with it
 	own_killer=killer||(hunter&&told(ownship.fate,hunter)!==ownship.fate?hunter:"");   // and WHO, which is what the banner says: the weapon is in the recording, the name is what the pilot wants. A fall the bandit or a ship hurt him into inside the minute is its kill (#576), as the server credits a match's
 	if(!MULTIPLAYER) own_deaths++;   // local deaths count too — the history records the joust honestly (multiplayer's arrive via the net death event)
 	latch(false,"auto"); look_home=false;   // the padlock lets go without a word: the jet is lost, not the target, and the release below would otherwise find the bandit gone and announce NO TARGET over the fireball
@@ -11867,7 +11900,7 @@ function ship_told(was,c){ const line=wrecked(was,c.status,(MULTIPLAYER?net?.nam
 function toll_row(){ const ships=ships_sailing(...ships_layout()); return toll([...ship_conditions.values()].map(v=>v.condition),MULTIPLAYER?net?.slot??-1:0,n=>!ships[n]?.carrier); }
 // ship_blown is a region going up at one blow: her magazine, or a launcher's rounds
 function ship_blown(i){ const r=SHIP.regions[i], p=r?.prisms[0]; if(!p||hand.under) return; const n=p.outline.length, x=p.outline.reduce((s,q)=>s+q[0],0)/n, z=p.outline.reduce((s,q)=>s+q[1],0)/n;
-	const top=Math.max(...r.prisms.map(q=>q.top)), great=r.holds.includes("magazine")||top-p.bottom>8, place=[x,Math.max(top,CARRIER.height*(great?1:0)),z], at=ship_point_at(place); explosion_at(at.x,at.y,at.z,"air",great?3000:250,{});
+	const top=Math.max(...r.prisms.map(q=>q.top)), great=r.holds.includes("magazine")||top-p.bottom>8, place=[x,Math.max(top,CARRIER.height*(great?1:0)),z], at=ship_point_at(place); explosion_at(at.x,at.y,at.z,"air",great?3000:250,{},true);
 	hand.state?.clouds?.push({ since:carrier_time, at:place, charge:great?3000:250 }); }   // and her own cloud over it (harm_cloud)
 function ship_point_at([x,y,z]){ const o=ship_origin(); _lean_at.set(x,y,z).applyQuaternion(carrier_turn); return { x:o.x+_lean_at.x, y:o.y+_lean_at.y, z:o.z+_lean_at.z }; }   // a place in the ship in hand's frame, where she lies
 // ship_judged gives a ship her condition, or none, and what follows from it: lost, or out of action; under the sea; shut to
@@ -12731,6 +12764,7 @@ function playback_own(pose,dt){ ownship.registration=pose.properties.Registratio
 	rotor_taken(p.Propeller,o,STATE);   // a helicopter's drive, whole
 	o[STATE.extension]=1-n("Gear",1);   // Gear is the retraction fraction, 0 down
 	o[STATE.speedbrake]=n("SpeedBrake",0);   // the board, where the recording has it (recordings before it was written show it stowed)
+	o[STATE.buffet]=n("Buffet",0); o[STATE.tremor]=n("Tremor",0);   // what shook the seat; a recording from before they were kept leaves it still
 	const surfaces=playback_surfaces(p);
 	if(surfaces){ o[STATE.stabilator]=surfaces.stabL; o[STATE.stabilator+1]=surfaces.stabR; o[STATE.aileron]=surfaces.aileronL; o[STATE.aileron+1]=surfaces.aileronR; o[STATE.trailing]=surfaces.trailingL; o[STATE.trailing+1]=surfaces.trailingR; o[STATE.toe]=surfaces.toe??0; o[STATE.rudder]=surfaces.rudder; o[STATE.slat]=surfaces.slat; o[STATE.canard]=surfaces.canardL; o[STATE.canard+1]=surfaces.canardR; }
 	playback_damage(p,o);
@@ -12762,10 +12796,10 @@ function playback_own(pose,dt){ ownship.registration=pose.properties.Registratio
 	const firing=playback_burst(pose);
 	fire_gun(ownship,null,"own",dt,firing);
 	playback_effects(ownship,pose,true,dt);
-	audio_canopy(); audio_frame({ piston:ownship.group?.userData?.exterior?.sound?.(o), rotors:ownship.group?.userData?.exterior?.rotors?.(o), heard:pit_station?.heard?.()??null, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
+	audio_canopy(); audio_frame({ kind:jet_named(ownship), count:airframe(jet_named(ownship)).engines??2, powers:ownship.spools, reheats:ownship.reheats, height:ownship.altitude||0, canopy:canopy_gone?1:ownship.canopy??0, piston:ownship.group?.userData?.exterior?.sound?.(o), rotors:ownship.group?.userData?.exterior?.rotors?.(o), heard:pit_station?.heard?.()??null, rough:o[STATE.tremor], buffet:p.Buffet===undefined?undefined:o[STATE.buffet], shake:airframe(ownship.aircraft).shake, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
 		wow:!!ownship.grounded, burn:own_burning?1:0, harm:[o[STATE.engine_harm],o[STATE.engine_harm+1]], drag:1-(ownship.gear??1), turn:[1-(o[STATE.rundown]||0),1-(o[STATE.rundown+1]||0)] });
-	audio_gun(firing,cannon(ownship).rate);
-	audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon", ownship.pos.x, ownship.pos.y, ownship.pos.z); }
+	audio_gun(firing,cannon(ownship).rate); jet_heard("own",ownship,firing,o);
+	audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon",cfg.view==="chase"); }
 // playback_jet draws one other jet where the recording has it.
 function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playback_number(p,key,fallback);
 	if(p.Name===TANKER_NAME){ tanker_replay(pose,dt); return; }
@@ -12776,7 +12810,7 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 	(st.up??=new THREE.Vector3()).set(0,1,0).applyQuaternion(st.group.quaternion);
 	(st.right??=new THREE.Vector3()).set(0,0,1).applyQuaternion(st.group.quaternion);
 	st.velx=pose.vx; st.vely=pose.vy; st.velz=pose.vz; st.speed=Math.hypot(pose.vx,pose.vy,pose.vz); st.fuel=n("FuelWeight",undefined); st.external=n("FuelWeight2",0)+n("FuelWeight3",0);
-	st.gearTarget=n("Gear",1); st.hookTarget=n("Hook",0); st.speedbrakeTarget=n("SpeedBrake",0); st.reheat=n("Afterburner",0); st.slung=slung(p.Parachute); st.rounds=undefined;
+	st.gearTarget=n("Gear",1); st.hookTarget=n("Hook",0); st.speedbrakeTarget=n("SpeedBrake",0); st.reheat=n("Afterburner",0); st.power=n("Spool",undefined); st.slung=slung(p.Parachute); st.rounds=undefined;
 	st.drogue=drogue_follow(st.drogue??null,drogue_heard(p.Drogue),dt);
 	st.aoa=n("AOA",NaN); st.gload=n("G",NaN); st.mach=n("Mach",NaN);   // what its vapour is drawn for; a recording without them leaves the jet's motion to tell
 	const surfaces=playback_surfaces(p); if(surfaces) st.surfaces=surfaces;
@@ -12790,7 +12824,7 @@ function playback_jet(pose,dt){ const p=pose.properties, n=(key,fallback)=>playb
 	playback_effects(st,pose,false,dt);
 	const rx=st.pos.x-ownship.pos.x, ry=st.pos.y-ownship.pos.y, rz=st.pos.z-ownship.pos.z, range=Math.hypot(rx,ry,rz)||1;
 	audio_pass("p"+pose.id, range, Math.hypot(st.velx-ownship.velx,st.vely-ownship.vely,st.velz-ownship.velz), st.reheat>0.3, st.pos.x, st.pos.y, st.pos.z);
-	audio_remote("p"+pose.id, st.pos.x, st.pos.y, st.pos.z, -((st.velx-ownship.velx)*rx+(st.vely-ownship.vely)*ry+(st.velz-ownship.velz)*rz)/range, st.reheat>0.3, st.group.userData?.exterior?.sound?.(null), st.group.userData?.exterior?.rotors?.(null)); }
+	jet_heard("p"+pose.id,st,playback_burst(pose)); }
 // playback_sensor puts the pilot's recorded radar picture back, once the step
 // has placed every jet: whether the set radiated, the jet its hard lock held
 // (Lock, while Radar reads stt), and the jet the HUD boxed (Target), by their
@@ -13288,9 +13322,8 @@ function fly_player(dt){
 		drones_harm();
 		if(has_enemy&&bandit.group.visible){ const rdx=bandit.pos.x-ownship.pos.x, rdy=bandit.pos.y-ownship.pos.y, rdz=bandit.pos.z-ownship.pos.z;
 			const range=Math.hypot(rdx,rdy,rdz)||1, reheat=(bandit.reheat??0)>0.3;
-			const closure=-((bandit.velx-ownship.velx)*rdx+(bandit.vely-ownship.vely)*rdy+(bandit.velz-ownship.velz)*rdz)/range;
 			audio_pass("bandit", range, Math.hypot(bandit.velx-ownship.velx,bandit.vely-ownship.vely,bandit.velz-ownship.velz), reheat, bandit.pos.x, bandit.pos.y, bandit.pos.z);   // the close pass judged every world step: once a frame, time compression put it between two looks
-			if(presenting) audio_remote("bandit", bandit.pos.x, bandit.pos.y, bandit.pos.z, closure, reheat, bandit.group.userData?.exterior?.sound?.(bandit_words), bandit.group.userData?.exterior?.rotors?.(bandit_words)); }   // the bandit's roar carries its burner (#88 audit): its plume state is a core mechanic and it was hardcoded cold
+			if(presenting) jet_heard("bandit",bandit,(bandit.heard_burst??0)!==(bandit.heard_burst=bandit.burst||0),bandit_words); }
 		burn_trail(ownship.pos,Math.max(own_burn[0],own_burn[1],own_burning?1:0),ownship.velx,ownship.vely,ownship.velz,dt,ownship);
 		store_fires(ownship,dt);
 		if(own_leak>0.05) leak_trail(ownship.pos,own_leak,ownship.velx,ownship.vely,ownship.velz,dt,ownship);
@@ -13307,10 +13340,10 @@ function fly_player(dt){
 		// hears a frame, so the voices are set once a frame, on its last chunk, and
 		// their edges compare frame to frame.
 		if(presenting){ const harmL=last_out?last_out[STATE.engine_harm]:0, harmR=last_out?last_out[STATE.engine_harm+1]:0;
-		audio_canopy(); audio_frame({ piston:ownship.group?.userData?.exterior?.sound?.(last_out), rotors:ownship.group?.userData?.exterior?.rotors?.(last_out,own_footing,pit_station?.cabin?.()), alarm:pit_station?.alarm?.()??null, heard:pit_station?.heard?.()??null, rough:last_out?.[STATE.tremor]||0, buffet:last_out?.[STATE.buffet]||0, shake:airframe(ownship.aircraft).shake, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
+		audio_canopy(); audio_frame({ kind:jet_named(ownship), count:airframe(jet_named(ownship)).engines??2, powers:ownship.spools, reheats:ownship.reheats, height:ownship.altitude||0, canopy:canopy_gone?1:ownship.canopy??0, piston:ownship.group?.userData?.exterior?.sound?.(last_out), rotors:ownship.group?.userData?.exterior?.rotors?.(last_out,own_footing,pit_station?.cabin?.()), alarm:pit_station?.alarm?.()??null, heard:pit_station?.heard?.()??null, rough:last_out?.[STATE.tremor]||0, buffet:last_out?.[STATE.buffet]||0, shake:airframe(ownship.aircraft).shake, spool:ownship.spool||0, stage:ownship.stage||0, speed:ownship.speed||0, alpha:ownship.aoa||0,
 			wow:!!ownship.grounded, burn:Math.max(own_burn[0],own_burn[1],own_burning?1:0), harm:[harmL,harmR], drag:1-(ownship.gear??1), turn:[1-(last_out?.[STATE.rundown]||0),1-(last_out?.[STATE.rundown+1]||0)] });
-		audio_gun(!!(input.guns&&!ownship.launching&&(ownship.gear??0)>0.98&&ownship.rounds>0),cannon(ownship).rate);
-		audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon", ownship.pos.x, ownship.pos.y, ownship.pos.z);   // outside views hear the jet from out there (#88 audit)
+		const firing=!!(input.guns&&!ownship.launching&&(ownship.gear??0)>0.98&&ownship.rounds>0); audio_gun(firing,cannon(ownship).rate); jet_heard("own",ownship,firing,last_out,own_footing);
+		audio_view(cfg.view==="chase"||cfg.view==="flypast"||cfg.view==="weapon",cfg.view==="chase");   // outside views hear the jet from out there (#88 audit)
 		if(ownship.launching&&!audio_prev.launching) audio_catapult();
 		if(ownship.trapped&&!audio_prev.trapped) audio_trap();
 		if(ownship.grounded&&!audio_prev.grounded&&!ownship.trapped&&ownship.speed>30&&!ownship.group?.userData?.exterior?.rotors) audio_touchdown();   // skids have no tyres to chirp
@@ -13711,7 +13744,14 @@ function drone_heard(st){ const key="r"+st.slot, p=st.pos, rx=p.x-ownship.pos.x,
 	if(range>DRONE_HEARD){ if(st.heard){ st.heard=false; audio_remote_drop(key); } return; }
 	st.heard=true; const vx=st.velx-(ownship.velx||0), vy=st.vely-(ownship.vely||0), vz=st.velz-(ownship.velz||0);
 	audio_pass(key,range,Math.hypot(vx,vy,vz),false,p.x,p.y,p.z);
-	if(presenting) audio_remote(key,p.x,p.y,p.z,-(vx*rx+vy*ry+vz*rz)/range,false); }
+	if(presenting) jet_heard(key,st,false); }
+// jet_heard tells the ear of a jet once a frame: its engines and how hard each works, how it flies, and whether its gun
+// fires. words are its core's own, for one flown here.
+const _nose_heard=new THREE.Vector3();
+function jet_heard(key,st,firing,words=null,footing=undefined){ const kind=st.tanker?"kc30a":jet_named(st), count=st.tanker?2:airframe(kind).engines??2, each=contrail_engines(st), share=(name)=>count>1?(each[0][name]+each[1][name])/2:each[0][name];
+	const nose=st===ownship?st.fwd:_nose_heard.set(1,0,0).applyQuaternion(st.group.quaternion), exterior=st.group?.userData?.exterior;
+	audio_remote(key,{ kind, count, at:{ x:st.pos.x, y:st.pos.y, z:st.pos.z }, going:{ x:st.velx||0, y:st.vely||0, z:st.velz||0 }, nose:{ x:nose.x, y:nose.y, z:nose.z }, power:share("spool"), reheat:share("reheat"), gun:firing?cannon(st).rate:0,
+		piston:exterior?.sound?.(words), rotors:exterior?.rotors?.(words,footing) },playback?playback_clock:sim_time); }
 // drone_end is a drone's end in the air or on the surface, for the cause named; one that was falling has been told of.
 function drone_end(st,why){ const air=["verdict","self","fire","midair"].includes(why);
 	if(why!=="midair"&&!st.fell) jet_claimed(st);
@@ -14016,6 +14056,7 @@ function reset_ownship(){
 	landing.nz=null; landing.grounded=true;   // a fresh jet has made no landing
 	flbit=-Infinity; fuel_lo.on=false; fuel_lo.at=-Infinity; relight.low=sim_time; relight.high=false; relight.sat=false;   // a fresh jet has run no fuel low BIT, nor sat on the wheels at idle for MASTER CAUTION's re-light
 	baro_armed=false; baro_shown=-1e9; baro_flash=false; baro_set=2992; baro_last=2992;   // a fresh spawn shows no baro-set readout until it has climbed through 10,000 ft (#16)
+	caution_keys.clear(); caution_start=true;   // and none of its cautions is known yet: those it starts with light the lamp, silently
 	lights_clicked=-Infinity; sari_clicked=-Infinity; sari_pulled=-Infinity; sari_trim=0;   // a fresh jet's LT TEST switch at OFF, and the standby indicator's TEST switch out, its knob in and its miniature airplane centred
 	exterior.landing=cfg.tod!=="day"&&!recovery_start();   // LDG/TAXI as the pre-flight leaves it: on after dark, and off for a carrier recovery
 	ownship.foldTarget=ownship.fold=st==="deck"?1:0;   // parked on the deck with the wings folded (#133), spread everywhere else
@@ -14235,8 +14276,9 @@ function update_camera(dt){
 	// Rough air - another's wake or exhaust, or the air behind a ship - shakes it too,
 	// by the core's STATE.tremor, which comes at once and dies away by itself: a vortex
 	// is crossed in a twentieth of a second, and the low pass would lose it.
-	seat_shake=game_paused?0:Math.max(buffet_env, Math.pow(last_out?(last_out[STATE.tremor]||0):0,1.5));
-	seat_offset=shaking.step(game_paused?0:dt,seat_shake,airframe(ownship.aircraft).shake);
+	const frozen=game_paused||!!(playback&&playback_held);   // the menu's pause, or a replay held on one frame
+	seat_shake=frozen?0:Math.max(buffet_env, Math.pow(last_out?(last_out[STATE.tremor]||0):0,1.5));
+	seat_offset=shaking.step(frozen?0:dt,seat_shake,airframe(ownship.aircraft).shake);
 	const buffet_rot=0.0008/SHAKE_REACH;   // HUD view (#234): ±0.05° of attitude at the limit — translation is invisible there (no near geometry, centimetres of eye motion give no parallax against distant scenery), so the world gets a whisper of tremble against the screen-fixed symbology, whose own pixel shake in draw_hud carries the cue
 	if(firstPerson){ const at=ownship.group.userData.exterior?.eye||DESIGN_EYE, eye=body_offset(ownship,at.x+seat_offset.fore,at.y+seat_offset.up,seat_offset.side,_cam_eye); camera.position.copy(eye);
 		// Same head compose as the cockpit, not a bare lookAt: this view is a
@@ -16082,7 +16124,7 @@ function hud_cluster(hctx,GR,cx,cy,ppdv,glass,screen,pa,boxed,vc,rng,worn=null){
 		if(master==="gun"||(surfaced()&&aiming&&aiming.gun)){ hctx.fillText(translate("GUN"),cx,ly-0.75*ppdv); hctx.fillText(count??String(ownship.rounds),cx,ly); }   // and the A/G gun's (#21, figure 189); green like the rest of the HUD, firing or not; the HUD view's counter at the screen edge carries the firing cue
 		else if(surfaced()&&aiming&&aiming.rocket){ hctx.fillText("RKT",cx,ly-0.75*ppdv); hctx.fillText(String(delivery.count(ownship.loadout||loadout(),aiming.kind,ownship.aircraft)),cx,ly); }   // the rockets left, as the gun's rounds
 		else if(surfaced()&&aiming&&aiming.mode==="gps") hctx.fillText(aiming.label,cx,ly);   // a GPS weapon and its mode (the guide's MAN HUD)
-		else if(surfaced()&&aiming&&aiming.mode==="captive") hud_crossed(hctx,stores_ordnance[aiming.kind].mnemonic,cx,ly);   // a Maverick, crossed out as the guide has one that cannot launch
+		else if(surfaced()&&aiming&&aiming.mode==="captive") hud_crossed(hctx,stores_mnemonic(aiming.kind,ownship.aircraft),cx,ly);   // a Maverick or a HARM, crossed out as the guide has one that cannot launch
 		else if(master==="9m"){ const row=stores_next(false); hctx.fillText(row.label+" "+(count??row.count),cx,ly); }
 		else if(master==="120c"){ const row=stores_next(true); hctx.fillText(row.label+" "+(count??row.count)+(amraam_visual?" VIS":""),cx,ly); }
 		hctx.textAlign="left"; }
@@ -17015,7 +17057,7 @@ function tankers_step(dt){ if(!flight_active) return;
 	for(const st of remotes.values()) if(st.tanker) st.flown=false;
 	for(let k=0;k<count;k++){ const at=k*TANKER_WORDS, st=tanker_for(tanker_words[at]), had=st.told.lost; tanker_read(tanker_words,at,st.told); tanker_pose(st); st.flown=true; tanker_shed(st,had);
 		const pose=net?.remote(tanker_words[at]); if(pose) Object.assign(st.told,{ fires:[...(pose.burn||[0,0])], burning:!!pose.burning, leak:pose.leak||0, thrust:pose.thrust||0 }); }
-	for(const st of remotes.values()) if(st.tanker){ st.group.visible=st.flown&&!st.downed; if(st.group.visible) tanker_smoke(st.group,st.told,st.told.velocity,dt); }
+	for(const st of remotes.values()) if(st.tanker){ st.group.visible=st.flown&&!st.downed; if(st.group.visible){ tanker_smoke(st.group,st.told,st.told.velocity,dt); if(presenting) jet_heard("t"+st.slot,st,false); } }
 	if(MULTIPLAYER) return;
 	for(const c of flight_tanker_said()) tanker_said(TANKER_ALONE,c);
 	if(tanker_relief>=0&&sim_time>=tanker_relief){ tanker_relief=-1; tanker_lay(); } }
@@ -17043,7 +17085,7 @@ function tanker_join(){ if(!tanker_alone()||mission_start()!=="tanker"||!flight_
 function tanker_replay(pose,dt){ const st=tanker_for(pose.id), t=st.told, had=t.lost; playback_jets.set(pose.id,st); st.name=pose.properties.Pilot||TANKER_NAME;
 	t.position.set(pose.x,pose.y,pose.z); t.velocity.set(pose.vx,pose.vy,pose.vz); playback_attitude(pose,t.attitude); tanker_replayed(t,pose.properties,tanker_parts?tanker_parts.points:null);
 	tanker_pose(st); if(!playback_snap) tanker_shed(st,had);
-	st.group.visible=true; tanker_smoke(st.group,t,t.velocity,dt); }
+	st.group.visible=true; tanker_smoke(st.group,t,t.velocity,dt); jet_heard("p"+pose.id,st,false); }
 // tanker_stand flies the pilot's jet to the nearest tanker of his side's, fills it and leaves, in place of his own
 // hands: a developer's check of the whole of it in the game (dev_refuel), by the pilot the bots have.
 let tanker_hands=null, tanker_sought=TANKER_ALONE;
@@ -17300,7 +17342,7 @@ function net_frame(dt){
 		remote_panels(st,pose.loss||0);
 		if(pose.alive) wakes.push({ slot, position:pose.position, attitude:pose.attitude, velocity:[st.velx,st.vely,st.velz], g:pose.g||1, reheat:pose.reheat||0, aircraft:st.aircraft||STANDARD });   // his wake, laid in the pilot's core as the server lays it, so prediction flies through it too
 		st.aoa=pose.aoa||0; st.beta=pose.beta||0; st.gload=pose.g||0;   // #164: his alpha, sideslip and g off the wire — what a recording cannot derive (#44)
-		st.burn=pose.burn; st.burning=!!pose.burning; st.reheat=pose.reheat||0;
+		st.burn=pose.burn; st.burning=!!pose.burning; st.reheat=pose.reheat||0; st.power=pose.power??0.8;
 		st.name=pose.name; st.group.visible=pose.alive;
 		{ const team=net.teams.get(slot)||"";
 			if(st.livery!==team&&model_active){ apply_livery(st.group,team); st.livery=team; } }
@@ -17308,9 +17350,8 @@ function net_frame(dt){
 		if(st.firing){ dev_fired++; fire_gun(st,ownship,"r"+slot,dt,true); }   // his trigger rides the pose flags: tracers stream from his nose (visual only — the server scores the real rounds)
 		if(pose.alive){ const rdx=st.pos.x-ownship.pos.x, rdy=st.pos.y-ownship.pos.y, rdz=st.pos.z-ownship.pos.z;
 			const range=Math.hypot(rdx,rdy,rdz)||1;
-			const closure=-((st.velx-ownship.velx)*rdx+(st.vely-ownship.vely)*rdy+(st.velz-ownship.velz)*rdz)/range;
 			audio_pass("r"+slot, range, Math.hypot(st.velx-ownship.velx,st.vely-ownship.vely,st.velz-ownship.velz), !!pose.reheat, st.pos.x, st.pos.y, st.pos.z);
-			audio_remote("r"+slot, st.pos.x, st.pos.y, st.pos.z, closure, !!pose.reheat, st.group.userData?.exterior?.sound?.(null), st.group.userData?.exterior?.rotors?.(null)); }
+			if(presenting) jet_heard("r"+slot,st,st.firing); }
 		else audio_remote_drop("r"+slot);
 		if(pose.alive){ const burning=Math.max(pose.burn?pose.burn[0]:0, pose.burn?pose.burn[1]:0);   // #78: the damage you inflicted shows on their jet
 			if(burning>0) burn_trail(st.pos,burning,st.velx,st.vely,st.velz,dt,st);
@@ -17390,11 +17431,11 @@ function dart_pose(d,v){ if(d.number===undefined) return round_turn(_dart_q,v,tr
 // once the camera has moved and its field is set, so the weapon view's round is judged at the range it is drawn at,
 // not where the eye stood the frame before, a missile's whole frame of flight away; and every frame, where the rounds'
 // own steps run only on their clock's ticks.
-function rounds_frame(){
-	for(const m of missiles) if(m.active){ m.mesh.userData.burns=m.plume; round_judge(m.mesh,MOTOR_EXIT[m.kind],m.motor); if(m.motor&&m.smoke) smoke_follow(m,m.mesh,m.vx,m.vy,m.vz); }
-	for(const p of darts_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["9m"],p.motor);
-	for(const p of fox3_pool) if(p.mesh.visible) round_judge(p.mesh,MOTOR_EXIT["120c"],p.motor);
-	for(const b of bombs.values()) if(b.piece){ round_judge(b.piece,MOTOR_EXIT[round_kinds[b.store]]??0,b.burns,b.open); if(b.burns&&b.smoke) smoke_follow(b,b.piece,b.velocity.x,b.velocity.y,b.velocity.z); }
+function rounds_frame(){ const time=playback?playback_clock:sim_time, heard=(mesh,burning)=>audio_motor(mesh.uuid,mesh.position,_nose_heard.set(1,0,0).applyQuaternion(mesh.quaternion),!!burning,time);
+	for(const m of missiles) if(m.active){ heard(m.mesh,m.motor); m.mesh.userData.burns=m.plume; round_judge(m.mesh,MOTOR_EXIT[m.kind],m.motor); if(m.motor&&m.smoke) smoke_follow(m,m.mesh,m.vx,m.vy,m.vz); }
+	for(const p of darts_pool) if(p.mesh.visible){ heard(p.mesh,p.motor); round_judge(p.mesh,MOTOR_EXIT["9m"],p.motor); }
+	for(const p of fox3_pool) if(p.mesh.visible){ heard(p.mesh,p.motor); round_judge(p.mesh,MOTOR_EXIT["120c"],p.motor); }
+	for(const b of bombs.values()) if(b.piece){ heard(b.piece,b.burns); round_judge(b.piece,MOTOR_EXIT[round_kinds[b.store]]??0,b.burns,b.open); if(b.burns&&b.smoke) smoke_follow(b,b.piece,b.velocity.x,b.velocity.y,b.velocity.z); }
 	for(const f of falling) f.piece.traverse(o=>{ if(o.userData.round) round_stage(o,camera.position.distanceTo(f.piece.position)); }); }   // a store jettisoned, and each on a rack that fell with it
 // smoke_follow brings the near end of round o's smoke to where this picture draws it: its own steps lay the smoke only as
 // they come, and slow motion carries it on past the last of them, so that the end stood short of the flame by up to 15 m.

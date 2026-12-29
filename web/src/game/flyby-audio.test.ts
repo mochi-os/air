@@ -178,7 +178,7 @@ describe('a close pass by another jet', () => {
       'utf8'
     )
     const bandit =
-      /\n\t\tif\(has_enemy&&bandit\.group\.visible\)\{[^\n]*\n[^\n]*\n[^\n]*\n\t\t\taudio_pass\("bandit", range, Math\.hypot\(bandit\.velx-ownship\.velx,bandit\.vely-ownship\.vely,bandit\.velz-ownship\.velz\),[^\n]*\n\t\t\tif\(presenting\) audio_remote\("bandit"/
+      /\n\t\tif\(has_enemy&&bandit\.group\.visible\)\{[^\n]*\n[^\n]*\n\t\t\taudio_pass\("bandit", range, Math\.hypot\(bandit\.velx-ownship\.velx,bandit\.vely-ownship\.vely,bandit\.velz-ownship\.velz\),[^\n]*\n\t\t\tif\(presenting\) jet_heard\("bandit"/
     expect(engine).toMatch(bandit) // judged every world step, voiced once a frame
     const audio = readFileSync(
       fileURLToPath(new URL('./audio.ts', import.meta.url)),

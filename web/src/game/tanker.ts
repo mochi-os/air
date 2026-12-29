@@ -16,9 +16,9 @@ export function available(): boolean {
   return developing()
 }
 
-// VOICE is the crew's recordings (tools/kc30a/voice.py) by name.
+// VOICE is the crew's recordings (tools/voices) by name.
 export const VOICE: Record<string, string> = Object.fromEntries(
-  Object.entries(import.meta.glob<string>('../assets/voice/tanker/*.mp3', { query: '?url', import: 'default', eager: true })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
+  Object.entries(import.meta.glob<string>('../assets/voice/tanker/*.mp3', { query: '?url&no-inline', import: 'default', eager: true })).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -4), url])
 )
 
 // joins reports whether free flight may start an aircraft behind the tanker:

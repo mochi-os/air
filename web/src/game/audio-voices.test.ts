@@ -8,20 +8,29 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { credit } from './fate'
 import {
   audio_battery,
+  audio_carry,
   audio_departure,
   audio_enable,
   audio_fitted,
   audio_frame,
   audio_gesture,
   audio_listener,
+  audio_motor,
   audio_parachute,
   audio_remote,
   audio_remote_drop,
   audio_reset,
   audio_rwr_paint,
   audio_servo,
+  audio_sounds,
+  audio_state,
+  audio_view,
+  audio_voices,
+  type Flying,
 } from './audio'
 import type { Rhythm } from './buffet'
+
+vi.mock('./carried', () => ({ carried: () => Promise.resolve(null) })) // no shell to carry the recordings
 
 // The live voices of audio.ts against a stand-in Web Audio context: one that
 // records each node it makes, and what was done to it. Node has no
@@ -113,6 +122,7 @@ class Context {
   createWaveShaper = () => node('shaper')
   createDynamicsCompressor = () => node('compressor')
   createBufferSource = () => node('source')
+  createStereoPanner = () => node('stereo')
   createBuffer(_channels: number, length: number, rate: number) {
     buffers++
     const data = new Float32Array(length)
@@ -163,28 +173,146 @@ describe('the one-shots', () => {
   })
 })
 
-describe("a remote jet's roar", () => {
-  it('stops its looping source and lets every node of it go when dropped', () => {
+// tell has a jet fly, and ear listens for it fifty metres off: the two an engine's frame does.
+const still = { x: 0, y: 0, z: 0 }
+const tell = (key: string, time: number, over: Partial<Flying> = {}) =>
+  audio_remote(key, { kind: 'fa18c', count: 2, at: { x: 0, y: 1000, z: 0 }, going: still, nose: { x: 1, y: 0, z: 0 }, power: 0.8, reheat: 0, ...over }, time)
+const ear = (time: number, z = 50) => audio_listener(0, 1000, z, 0, 0, -1, 0, 1, 0, still, time)
+const played = (run: () => void) => {
+  const log: string[] = []
+  ;(globalThis as unknown as { dev_sounds?: string[] }).dev_sounds = log
+  run()
+  delete (globalThis as unknown as { dev_sounds?: string[] }).dev_sounds
+  return log
+}
+
+describe('the recordings', () => {
+  it('come once for each address, whatever sets them off, and again when the same jet is loaded again', async () => {
+    const started = () => new Promise((done) => setTimeout(done))
+    const asked: string[] = []
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+      asked.push(String(url))
+      return Promise.reject(new Error('offline'))
+    })
+    const low = { BINGO: '/low.mp3', 'FUEL LOW': '/low.mp3', 'PULL UP': '/up.mp3' }
+    audio_voices(low)
+    audio_voices({ ...low }) // the language its cockpit is shown in, unchanged
+    await started()
+    expect(asked).toEqual(['/low.mp3', '/up.mp3'])
+    const own = { chime: '/chime.mp3' }
+    audio_sounds(own)
+    audio_sounds(own)
+    await started()
+    expect(asked.slice(2)).toEqual(['/chime.mp3', '/chime.mp3'])
+    audio_voices({})
+    audio_sounds()
+  })
+})
+
+describe("another jet's sound", () => {
+  it('is its own loops, which stop and let every node go once the last of it has come', () => {
     const before = made.length
-    audio_remote('r1', 0, 1000, 0, 0, false)
+    tell('r1', 10)
+    ear(10)
     const voice = made.slice(before)
-    const roar = voice.find((m) => m.kind === 'source' && m.loop)
-    expect(roar, 'a looping source').toBeDefined()
+    expect(voice.filter((m) => m.kind === 'source' && m.loop)).toHaveLength(4) // the roar, its crackle and hiss, and the fan
     audio_remote_drop('r1')
-    expect(roar!.stopped).toBe(1)
-    expect(voice.filter((m) => m.disconnected > 0).map((m) => m.kind).sort()).toEqual(['filter', 'gain', 'gain', 'panner', 'source'])
+    ear(10)
+    expect(voice.some((m) => m.stopped > 0), 'its last sound is still on its way').toBe(false)
+    ear(10.5)
+    for (const m of voice) expect(m.disconnected, m.kind).toBe(1)
+    expect(voice.filter((m) => m.kind === 'source').every((m) => m.stopped === 1)).toBe(true)
   })
 
   it('is ended with every other by the reset a mission start and stop run', () => {
     const before = sources().length
-    audio_remote('bandit', 0, 1000, 0, 0, true)
-    audio_remote('r2', 500, 1000, 0, 0, false)
+    tell('bandit', 10)
+    tell('r2', 10, { at: { x: 500, y: 1000, z: 0 } })
+    ear(10)
     const roars = sources().slice(before)
-    expect(roars).toHaveLength(2)
+    expect(roars).toHaveLength(8)
     audio_reset()
-    expect(roars.map((r) => r.stopped)).toEqual([1, 1])
-    audio_remote('bandit', 0, 1000, 0, 0, true)
-    expect(sources().length, 'the next mission builds its own voice').toBe(before + 3)
+    expect(roars.every((r) => r.stopped === 1)).toBe(true)
+    tell('bandit', 0)
+    ear(0)
+    expect(sources().length, 'the next mission builds its own voice').toBe(before + 12)
+  })
+
+  it('has no voice from too far, and only the nearest dozen have one', () => {
+    tell('far', 10, { at: { x: 20000, y: 1000, z: 0 } })
+    ear(10)
+    expect(audio_state().voices).toBe(0)
+    for (let n = 0; n < 15; n++) tell(`r${n}`, 10, { at: { x: 100 * n, y: 1000, z: 0 } })
+    ear(10)
+    expect(audio_state().voices).toBe(12)
+  })
+
+  it('comes from where it was when it left, not from where the jet is', () => {
+    const before = made.length
+    const at = (time: number) => ({ x: 250 * time - 2500, y: 1000, z: 0 })
+    for (let n = 0; n <= 120; n++) tell('r1', 10 + n / 60, { at: at(10 + n / 60), going: { x: 250, y: 0, z: 0 } })
+    ear(12, 1000)
+    const panner = made.slice(before).find((m) => m.kind === 'panner')!.fields!.positionX as Param
+    expect(at(12).x).toBe(500)
+    expect(Math.abs(panner.value + 250)).toBeLessThan(30) // a kilometre's sound is three seconds old
+  })
+
+  it('booms as a jet faster than sound goes by, and not from a slower one', () => {
+    const pass = (speed: number) =>
+      played(() => {
+        audio_reset()
+        for (let n = 0; n <= 400; n++) {
+          const time = 10 + n / 60
+          tell('r1', time, { at: { x: speed * (time - 13), y: 1000, z: 0 }, going: { x: speed, y: 0, z: 0 } })
+          ear(time, 300)
+        }
+      }).filter((name) => name === 'boom').length
+    expect(pass(450)).toBe(1)
+    expect(pass(300)).toBe(0)
+  })
+
+  it('stays where it is in the world as the frame is carried', () => {
+    tell('r1', 10)
+    ear(10)
+    const panner = made.filter((m) => m.kind === 'panner').slice(-1)[0]!.fields!.positionX as Param
+    audio_carry((p) => ({ x: p.x + 5000, y: p.y, z: p.z }), (p) => p)
+    tell('r1', 10.02, { at: { x: 5000, y: 1000, z: 0 } })
+    audio_listener(5000, 1000, 50, 0, 0, -1, 0, 1, 0, still, 10.02)
+    expect(panner.value).toBeCloseTo(5000, 3)
+  })
+
+  it('fires its gun as it is heard to', () => {
+    tell('r1', 10)
+    ear(10)
+    const before = sources().length
+    tell('r1', 10.1, { gun: 100 })
+    ear(10.1)
+    expect(sources().length, 'the shots have not come yet').toBe(before)
+    tell('r1', 10.4, { gun: 100 })
+    ear(10.4)
+    expect(sources().length).toBe(before + 1)
+  })
+
+  it("is the player's own only from outside", () => {
+    tell('own', 10)
+    ear(10)
+    expect(audio_state().voices).toBe(0)
+    audio_view(true, true)
+    ear(10)
+    expect(audio_state().voices).toBe(1)
+    audio_view(false)
+    ear(10)
+    expect(audio_state().voices).toBe(0)
+  })
+
+  it('is a missile\'s while its motor burns', () => {
+    const before = sources().length
+    audio_motor('m', { x: 0, y: 1000, z: 0 }, { x: 1, y: 0, z: 0 }, true, 10)
+    ear(10.2)
+    expect(sources().length).toBe(before + 1)
+    audio_motor('m', { x: 60, y: 1000, z: 0 }, { x: 1, y: 0, z: 0 }, false, 10.2)
+    ear(12)
+    expect(audio_state().voices).toBe(0)
   })
 })
 
@@ -224,23 +352,29 @@ describe("a piston engine's sound", () => {
 
   it('is two loops of its own for a remote, which end with it', () => {
     const before = made.length
-    audio_remote('r3', 0, 1000, 0, 0, false, cruise)
-    audio_remote('r3', 0, 900, 0, 0, false, cruise)
+    tell('r3', 10, { kind: 'sr22', count: 1, piston: cruise })
+    ear(10)
+    tell('r3', 10.1, { kind: 'sr22', count: 1, piston: cruise })
+    ear(10.1)
     const voice = made.slice(before)
-    expect(voice.filter((m) => m.kind === 'source' && m.loop)).toHaveLength(3) // the roar's too, silent
+    expect(voice.filter((m) => m.kind === 'source' && m.loop)).toHaveLength(2)
     audio_remote_drop('r3')
+    ear(11)
     for (const m of voice) expect(m.disconnected, m.kind).toBe(1)
-    expect(voice.filter((m) => m.kind === 'source').map((m) => m.stopped)).toEqual([1, 1, 1])
+    expect(voice.filter((m) => m.kind === 'source').map((m) => m.stopped)).toEqual([1, 1])
   })
 
   const cruising = { rotor: 1, gas: 0.93, torque: 0.7, slap: 0, speed: 60, sink: 0, shake: 0, fire: 0.8 }
   it("is a helicopter's shafts, its air and what beats it, and its skids, which end with it", () => {
     const before = made.length
-    audio_remote('r4', 0, 1000, 0, 0, false, undefined, cruising)
-    audio_remote('r4', 0, 900, 0, 0, false, undefined, cruising)
+    tell('r4', 10, { kind: 'h125', count: 1, rotors: cruising })
+    ear(10)
+    tell('r4', 10.1, { kind: 'h125', count: 1, rotors: cruising })
+    ear(10.1)
     const voice = made.slice(before)
-    expect(voice.filter((m) => m.kind === 'source' && m.loop)).toHaveLength(9) // the roar's too, silent
+    expect(voice.filter((m) => m.kind === 'source' && m.loop)).toHaveLength(8)
     audio_remote_drop('r4')
+    ear(11)
     for (const m of voice) expect(m.disconnected, m.kind).toBe(1)
     expect(voice.filter((m) => m.kind === 'source').every((m) => m.stopped === 1)).toBe(true)
   })
@@ -265,9 +399,10 @@ describe("a piston engine's sound", () => {
   })
 
   it('is made once for the player, and again only for another propeller', () => {
+    audio_frame(flown)
     const before = sources().length
     audio_frame(flown)
-    expect(sources().length, 'a jet has none').toBe(before)
+    expect(sources().length, 'a jet has its own once, and none of these').toBe(before)
     audio_frame({ ...flown, piston: cruise })
     audio_frame({ ...flown, piston: cruise })
     expect(sources().length).toBe(before + 2)
@@ -400,6 +535,27 @@ describe("the F/A-18C's own tones", () => {
     expect([tones(true), yaw(true)]).toEqual([1, 0.07])
     expect([tones(false), yaw(false)]).toEqual([0, 0])
     audio_fitted(true)
+  })
+})
+
+describe("the player's own jet engines", () => {
+  const flown = { spool: 0.9, stage: 0, speed: 180, alpha: 2, wow: false, burn: 0, harm: [0, 0] as [number, number] }
+  it('are as many as the aircraft has, two of them apart, and made again only for another', () => {
+    const count = () => made.filter((m) => m.kind === 'stereo').length
+    audio_frame({ ...flown, kind: 'fa18c', count: 2 })
+    const before = count()
+    audio_frame({ ...flown, kind: 'f16c52', count: 1 })
+    expect(count()).toBe(before + 1)
+    audio_frame({ ...flown, kind: 'f16c52', count: 1 })
+    expect(count()).toBe(before + 1)
+    audio_frame({ ...flown, kind: 'fa18c', count: 2 })
+    const pans = made.filter((m) => m.kind === 'stereo').slice(-2).map((m) => (m.fields!.pan as Param).value)
+    expect(pans[0]).toBeLessThan(0)
+    expect(pans[1]).toBe(-pans[0])
+  })
+  it('light with a thump once, and not again till they have gone out', () => {
+    const log = played(() => { for (const stage of [0, 0.4, 1, 1, 0, 0.6]) audio_frame({ ...flown, stage }) })
+    expect(log.filter((name) => name === 'lit')).toHaveLength(2)
   })
 })
 

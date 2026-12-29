@@ -81,7 +81,7 @@ describe('the band', () => {
 })
 
 type Place = { x: number; y: number; z: number }
-interface Jet { pos: Place; fwd: Place; velx: number; vely: number; velz: number; group: { visible: boolean }; spools?: number[]; reheats?: number[]; thrust?: number; reheat?: number; tanker?: boolean; pockets?: number[]; trails?: { contrail?: Trail } }
+interface Jet { pos: Place; fwd: Place; velx: number; vely: number; velz: number; group: { visible: boolean }; spools?: number[]; reheats?: number[]; power?: number; reheat?: number; tanker?: boolean; pockets?: number[]; trails?: { contrail?: Trail } }
 const jet = (y: number, extra: Partial<Jet> = {}): Jet => ({ pos: { x: 0, y, z: 0 }, fwd: { x: 1, y: 0, z: 0 }, velx: 200, vely: 0, velz: 0, group: { visible: true }, ...extra })
 const nozzle = { x: -9.3, y: -0.37, z: 0.48 }, exit = { x: -4, y: -2, z: 9.4 }, wind = { x: 0, y: 0, z: 12 }
 const HELD = ['trails', 'trail_of', 'trail_wind', '_trail_way', 'trail_lay', 'trails_age', 'CONTRAIL_ROOM', 'contrail_light', 'contrail_air', 'contrail_band', '_engines', 'contrail_engines', 'contrail_effects']
@@ -133,7 +133,7 @@ describe('every jet, every frame', () => {
   })
 
   it('trails the bandit and the remotes while they are shown, and skips a remote whose pose says it is dead', () => {
-    const own = low(), bandit = high(), shown = jet(9800, { thrust: 0.9, reheat: 0 }), dead = jet(9800, { thrust: 0.9, reheat: 0, group: { visible: false } }) // a remote carries one pair from its pose
+    const own = low(), bandit = high(), shown = jet(9800, { power: 0.9, reheat: 0 }), dead = jet(9800, { power: 0.9, reheat: 0, group: { visible: false } }) // a remote carries one pair from its pose
     fly(world(own, bandit, new Map([[1, shown], [2, dead]])), 0, 1)
     expect(bandit.trails!.contrail!.marks).toBeGreaterThan(4)
     expect(shown.trails!.contrail!.marks).toBeGreaterThan(4)
@@ -184,7 +184,7 @@ describe('every jet, every frame', () => {
   })
 
   it('lets a trail outlive a remote that left, and lets go of it once it is gone', () => {
-    const gone = jet(9800, { thrust: 0.9 }), remotes = new Map([[1, gone]]), w = world(low(), low(), remotes)
+    const gone = jet(9800, { power: 0.9 }), remotes = new Map([[1, gone]]), w = world(low(), low(), remotes)
     let t = fly(w, 0, 1)
     const trail = gone.trails!.contrail!
     remotes.delete(1)

@@ -11,7 +11,7 @@
 
 import { guided } from './jdam'
 import { airframe, STANDARD } from './airframes'
-import { left, ORDNANCE, rockets, stocked, type Loadout } from './stores'
+import { captive, left, ORDNANCE, rockets, stocked, type Loadout } from './stores'
 
 // A delivery program: the release mode, the mechanical and electronic fuzing,
 // the drag the tail gives, and the quantity, multiples, interval and manual
@@ -277,8 +277,8 @@ export function current(state: Delivery): Program | null {
 
 // cycle selects the selected weapon's next program, 1 to 5 and round again. A
 // GPS weapon has none to step through, nor have rockets or a captive missile.
-export function cycle(state: Delivery): boolean {
-  if (!state.selected || guided(state.selected) || rockets(state.selected) || ORDNANCE[state.selected]?.captive) return false
+export function cycle(state: Delivery, aircraft: string = STANDARD): boolean {
+  if (!state.selected || guided(state.selected) || rockets(state.selected) || captive(state.selected, aircraft)) return false
   state.program[state.selected] = ((state.program[state.selected] ?? 0) + 1) % PROGRAMS
   return true
 }
@@ -287,8 +287,8 @@ export function cycle(state: Delivery): boolean {
 // weapon whose tail can retard it, and for a GPS weapon its electrical fuzing
 // alone. Rockets have none: CCIP and MAN stand on buttons of their own (aim). Nor
 // has a captive missile, which has no release to set.
-export function offered(state: Delivery): string[] {
-  if (!state.selected || rockets(state.selected) || ORDNANCE[state.selected]?.captive) return []
+export function offered(state: Delivery, aircraft: string = STANDARD): string[] {
+  if (!state.selected || rockets(state.selected) || captive(state.selected, aircraft)) return []
   if (guided(state.selected)) return ['electronic']
   return Object.keys(OPTIONS).filter((o) => o !== 'drag' || ORDNANCE[state.selected]?.retard)
 }
@@ -304,8 +304,8 @@ export function choices(state: Delivery): [string, string][] {
 }
 
 // open shows an option's choices on the left pushbuttons, or closes them.
-export function open(state: Delivery, option: string): boolean {
-  if (!offered(state).includes(option)) return false
+export function open(state: Delivery, option: string, aircraft: string = STANDARD): boolean {
+  if (!offered(state, aircraft).includes(option)) return false
   state.option = state.option === option ? '' : option
   return true
 }

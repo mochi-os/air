@@ -1028,6 +1028,7 @@ export interface RemotePose {
   gear: boolean
   hook: boolean
   speedbrake: number
+  power: number // his engines' achieved dry power, 0..1
   reheat: number
   fire: boolean
   burning: boolean
@@ -1553,7 +1554,8 @@ export class Net {
             pilot: !!(flags & 16),
             jamming: !!(flags & 64), // the jammer is radiating (#31): victims strobe and break locks on this
             burning: !!(flags & 32),
-            reheat: view.getUint8(base + 27) / 255,
+            power: Math.min(1, view.getUint8(base + 27) / 127), // dry power to 127, and reheat above it
+            reheat: Math.max(0, view.getUint8(base + 27) - 127) / 128,
             speedbrake: (view.getUint8(base + 28) & 127) / 127,
             probe: !!(view.getUint8(base + 28) & 128), // his refuelling probe is out, or his receptacle's door open
             burn: [

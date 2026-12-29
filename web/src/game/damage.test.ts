@@ -369,7 +369,7 @@ describe('the engine', () => {
         ship_blown(1); ship_blown(4); return bursts;`
       )(state) as unknown[]
     const state = { clouds: [] as object[] }
-    expect(blow(state)).toEqual([[1030, 19, 0, 'air', 3000, {}], [1010, 26, 0, 'air', 250, {}]]) // full of fuel, standing still
+    expect(blow(state)).toEqual([[1030, 19, 0, 'air', 3000, {}, true], [1010, 26, 0, 'air', 250, {}, true]]) // full of fuel, standing still, and heard as a ship's
     expect(state.clouds).toEqual([{ since: 77, at: [30, 19, 0], charge: 3000 }, { since: 77, at: [10, 26, 0], charge: 250 }])
     expect(() => blow(null)).not.toThrow()
     expect(engine).toContain('clouds:last?.clouds??[]')

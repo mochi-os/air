@@ -530,7 +530,7 @@ describe('a mutual kill', () => {
        const MULTIPLAYER = false, sim_time = 20, WRECKAGE = 5, cfg = { task: 'joust' }, missiles = [];
        const ownship = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true }, speed: 200 };
        const bandit = { group: { visible: false }, fate: ${JSON.stringify(fate)}, wrecked: ${wrecked} };
-       const latch = () => {}, feed = () => {}, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, DEV_MODE = false;
+       const latch = () => {}, feed = () => {}, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, audio_wrecked = () => {}, DEV_MODE = false;
        let mission_done = false;
        ${lift('joust_pending')}
        ${lift('stand_down')}
@@ -565,7 +565,7 @@ describe('a mutual kill', () => {
        const MULTIPLAYER = false, sim_time = 20, WRECKAGE = 5, CREDIT = 60, cfg = { task: 'joust', callsign: 'CHRIS' }, missiles = [], BATTLE = { explode: 1 }, BANDIT = 'BANDIT';
        const ownship = { pos: { x: 0, y: 0, z: 0 }, group: { visible: true }, speed: 200 };
        const bandit = { group: { visible: true }, harm: { fire: [0, 0] } };
-       const ship_called = () => '', own_shot = -1, own_shooter = -1, latch = () => {}, feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, DEV_MODE = false;
+       const ship_called = () => '', own_shot = -1, own_shooter = -1, latch = () => {}, feed = () => {}, opponent = (f) => f, notice = () => {}, translate = (t) => t, explosion_at = () => {}, burning_stores = () => [], audio_remote_drop = () => {}, audio_wrecked = () => {}, DEV_MODE = false;
        const bandit_destroy = () => { throw new Error('the airframe is not destroyed by its pilot dying'); };
        ${lift('lethal')}
        ${lift('bandit_decide')}

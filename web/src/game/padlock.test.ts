@@ -53,7 +53,7 @@ function fireball<T>(body: string): T {
     const bandit={ pos:new THREE.Vector3(1000,0,-1000), group:{ visible:true } }, remotes=new Map(), net=null;
     let padlocked=false, look_home=false, head_az=0, head_el=0, gaze=1, crash_t=0, own_written=true, own_killer="", own_deaths=0, own_wreck=0, has_enemy=true, MULTIPLAYER=false, playback=null, sim_time=5, view_events=[];
     const notice=(m)=>notices.push(m), translate=(m)=>m, feed=()=>{}, explosion_at=()=>{}, look_landing=()=>null, hud_target=()=>null, foe_near=()=>null;
-    const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
+    const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, audio_wrecked=()=>{}, DEV_MODE=false; let mission_done=false;   // nothing of the pilot's left flying: the bandit stands down at the crash (joust_pending)
     ${lift('lethal')}
     ${lift('joust_pending')}
     ${lift('stand_down')}

@@ -113,7 +113,9 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // ship_held).
 // hammer is the Rafale's AASM 250, without its guidance as yet. agm88 is the
 // HARM, a missile let go as these are, which flies on its motor unguided as yet;
-// AG88 is the F-16's stores page's name for it, guessed. kh58 and kh69 are the
+// AG88 is the F-16's stores page's name for it, guessed, and HARM the F/A-18C's (the
+// guide), which only carries it (captive, below): mnemonics is what a jet calls one by
+// a name of its own. kh58 and kh69 are the
 // Su-57's from its forward main bay: the first flies as the HARM does, and the
 // second falls with its engine unlit, as the YJ-83K, without its flight as yet.
 // bsu49 is the Mk 82 on its BSU-49/B ballute, and cbu87 to cbu105 the cluster
@@ -122,11 +124,13 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // agm65d to agm65l are its Mavericks, captive: carried and shown, but not yet let
 // go, the server having no flight for one, so it stands by whatever is armed
 // (engine.ts release_ready). agm65e is the F/A-18C's, the Marine Corps' laser-guided
-// one, captive too, MAV on its stores page (the guide). suu25 is its dispenser of eight LUU-2
+// one, captive too, MAV on its stores page (the guide). agm84d is the F/A-18C's
+// Harpoon, hung on the pylon's BRU-32 by its own lugs and captive as well, HPD there
+// (the guide). suu25 is its dispenser of eight LUU-2
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: number; calibre?: number; missile?: boolean; captive?: boolean; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: number; calibre?: number; missile?: boolean; captive?: boolean; mnemonics?: Record<string, string>; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
@@ -150,7 +154,8 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75 },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
-  agm88: { mnemonic: 'AG88', retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
+  agm84d: { mnemonic: 'HPD', retard: false, diameter: 0.343, name: 'AGM-84D', missile: true, captive: true },
+  agm88: { mnemonic: 'AG88', mnemonics: { [STANDARD]: 'HARM' }, retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
   kh58: { mnemonic: 'KH58', retard: false, charge: 60, diameter: 0.38, name: 'Kh-58UShK', pounds: 1400, missile: true },
   kh69: { mnemonic: 'KH69', retard: false, charge: 90, diameter: 0.4, name: 'Kh-69', pounds: 1700, missile: true },
   bsu49: { mnemonic: 'MK82AIR', retard: true, charge: 87, diameter: 0.274, name: 'Mk 82', pounds: 500 },
@@ -158,13 +163,26 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   cbu97: { mnemonic: 'CBU97', retard: false, diameter: 0.396, name: 'CBU-97', pounds: 1000, cluster: 'plate' },
   cbu103: { mnemonic: 'CBU103', retard: false, diameter: 0.396, name: 'CBU-103', pounds: 1000, cluster: 'burst' },
   cbu105: { mnemonic: 'CBU105', retard: false, diameter: 0.396, name: 'CBU-105', pounds: 1000, cluster: 'plate' },
-  agm65d: { mnemonic: 'AGM65D', retard: false, diameter: 0.305, name: 'AGM-65D', missile: true, captive: true },
-  agm65e: { mnemonic: 'MAV', retard: false, diameter: 0.305, name: 'AGM-65E', missile: true, captive: true },
-  agm65g: { mnemonic: 'AGM65G', retard: false, diameter: 0.305, name: 'AGM-65G', missile: true, captive: true },
-  agm65h: { mnemonic: 'AGM65H', retard: false, diameter: 0.305, name: 'AGM-65H', missile: true, captive: true },
-  agm65l: { mnemonic: 'AGM65L', retard: false, diameter: 0.305, name: 'AGM-65L', missile: true, captive: true },
+  agm65d: { mnemonic: 'AGM65D', retard: false, charge: 31, diameter: 0.305, name: 'AGM-65D', missile: true, captive: true },
+  agm65e: { mnemonic: 'MAV', retard: false, charge: 46, diameter: 0.305, name: 'AGM-65E', missile: true, captive: true },
+  agm65g: { mnemonic: 'AGM65G', retard: false, charge: 46, diameter: 0.305, name: 'AGM-65G', missile: true, captive: true },
+  agm65h: { mnemonic: 'AGM65H', retard: false, charge: 31, diameter: 0.305, name: 'AGM-65H', missile: true, captive: true },
+  agm65l: { mnemonic: 'AGM65L', retard: false, charge: 31, diameter: 0.305, name: 'AGM-65L', missile: true, captive: true },
   suu25: { mnemonic: 'SUU25', retard: false, diameter: 0.356, name: 'SUU-25', holds: { store: 'luu2', count: 8 } },
   luu2: { mnemonic: 'LUU2', retard: false, diameter: 0.124, name: 'LUU-2' },
+}
+
+// mnemonic is what a jet's stores page and HUD call an air-to-ground store.
+export function mnemonic(id: string, kind: string = STANDARD): string {
+  return ORDNANCE[id].mnemonics?.[kind] ?? ORDNANCE[id].mnemonic
+}
+
+// captive is whether a jet carries a store without ever letting it go: one that no
+// jet launches yet, or one that each of this jet's fixtures taking it only carries.
+export function captive(id: string, kind: string = STANDARD): boolean {
+  if (ORDNANCE[id]?.captive) return true
+  const holders = airframe(kind).stores.stations.flatMap((station) => station.fixtures.filter((fixture) => fixture.places?.some((place) => id in place)))
+  return holders.length > 0 && holders.every((fixture) => fixture.captive)
 }
 
 // rockets is how many rockets a pod is filled with, 0 for a store that is no pod.
@@ -940,12 +958,12 @@ export const TWINS = ['bru33', 'bru55']
 
 // bombs are the air-to-ground choices of a wing station: each store alone, on
 // the pylon's own BRU-32 where that hangs it and else on a twin rack or its own
-// launcher (lau117, a Maverick's), and then its pair on the twin rack that takes
+// launcher (lau117, a Maverick's, and lau118, a HARM's), and then its pair on the twin rack that takes
 // it. They are hidden but where air-to-ground is open (ground), so a loadout that
 // carries one still reads as its outcome, as does every other mix a twin rack can
 // be left with and the launcher empty, always hidden.
 function bombs(station: number, ground: boolean): Outcome[] {
-  const racked = hung(station, ground, STANDARD).filter((o) => o.slot.fixture === 'lau117' || TWINS.includes(o.slot.fixture))
+  const racked = hung(station, ground, STANDARD).filter((o) => ['lau117', 'lau118'].includes(o.slot.fixture) || TWINS.includes(o.slot.fixture))
   const single = options(station, 'pylon')
   const offered = Object.keys(ORDNANCE).flatMap((id): Outcome[] => {
     const alone = racked.filter((o) => !single.includes(id) && o.slot.stores[0] === id && !o.slot.stores[1])

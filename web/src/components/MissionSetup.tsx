@@ -590,6 +590,8 @@ function Armament({
         return 'ASRAAM'
       case 'scalp':
         return 'SCALP'
+      case 'agm84d':
+        return 'AGM-84D · Harpoon'
       case 'agm88':
         return 'AGM-88 · HARM'
       case 'agm65d':

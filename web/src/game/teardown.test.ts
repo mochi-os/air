@@ -183,6 +183,19 @@ describe('a replay held', () => {
     expect(seen(true)).toEqual([0, 0, 0])
     expect(seen(false)).toEqual([0.064, 0.064, 0.064])
   })
+  it('keeps the seat still, as the menu does', () => {
+    const lines = /\n\tconst frozen=[^\n]*\n\tseat_shake=[^\n]*\n\tseat_offset=[^\n]*\n/.exec(engine)?.[0] ?? ''
+    expect(lines).not.toBe('')
+    const seen = (playback: object | null, playback_held: boolean, game_paused = false) => {
+      const vars = { playback, playback_held, game_paused, buffet_env: 0.5, last_out: null, seat_shake: -1, seat_offset: null, dt: 0.016, stepped: [] as number[] }
+      sandbox(`const shaking = { step: (d, s) => stepped.push(d, s) }\n${lines}`, vars)
+      return [vars.seat_shake, ...vars.stepped]
+    }
+    expect(seen({}, true)).toEqual([0, 0, 0])
+    expect(seen({}, false)).toEqual([0.5, 0.016, 0.5])
+    expect(seen(null, true)).toEqual([0.5, 0.016, 0.5]) // left over from a replay closed while it was held
+    expect(seen(null, false, true)).toEqual([0, 0, 0])
+  })
 })
 
 // A replay's core state carries the recording's clock, which the gauges that
@@ -216,6 +229,25 @@ describe("a replay's clock", () => {
     const properties = { FuelWeight: '2000', FuelWeight2: '600.5', FuelWeight3: '900' }
     sandbox(`${lift('playback_own')}\n playback_own({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, properties: ${JSON.stringify(properties)} }, 0.016)`, vars)
     expect(fed).toEqual([2000, 600.5, 900])
+  })
+  it('reads back what shook the seat, for the seat and for the sound of it', () => {
+    const played = (properties: Record<string, string>) => {
+      let fed: number[] = [], heard: Record<string, unknown> = {}
+      const vars = {
+        playback_out: new Float64Array(16),
+        playback_clock: 0,
+        playback_number: number,
+        STATE: new Proxy({}, { get: (_, k) => ({ time: 3, buffet: 4, tremor: 5 } as Record<string, number>)[k as string] ?? 9 }),
+        sync_core: (o: Float64Array) => { fed = [o[4], o[5]] },
+        audio_frame: (state: Record<string, unknown>) => { heard = state },
+      }
+      sandbox(`${lift('playback_own')}\n playback_own({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, properties: ${JSON.stringify(properties)} }, 0.016)`, vars)
+      return { fed, buffet: heard.buffet, rough: heard.rough, shake: heard.shake }
+    }
+    expect(played({ Buffet: '0.6', Tremor: '0.2' })).toMatchObject({ fed: [0.6, 0.2], buffet: 0.6, rough: 0.2 })
+    expect(played({ Buffet: '0.6' }).shake).toBeDefined() // at its own airframe's beat
+    // recorded before they were kept: the seat still, and the sound left to tell it from the angle of attack
+    expect(played({})).toMatchObject({ fed: [0, 0], buffet: undefined, rough: 0 })
   })
   it('sets back the turn needle and the cabin altimeter on a seek', () => {
     const vars = {

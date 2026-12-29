@@ -342,6 +342,8 @@ const CONTINUOUS = [
   'Spool',
   'Thrust',
   'SpeedBrake',
+  'Buffet',
+  'Tremor',
   'Stick',
   'Lateral',
   'Pedal',

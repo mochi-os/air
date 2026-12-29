@@ -112,7 +112,7 @@ describe('the crash', () => {
     new Function('developer', 'told', 'recent', `
       let crash_t=0, own_written=true, compression=64, own_killer='', own_deaths=0, look_home=true, has_enemy=false, own_wreck=0; const MULTIPLAYER=false, own_damaged=-1, own_shot=-1, own_shooter=-1, ship_called=()=>'', BANDIT='Bandit';
       const ownship={ pos:{ x:0, y:0, z:0 }, group:{ visible:true }, speed:200 }, bandit={ group:{} }, cfg={}, latch=()=>{}, feed=()=>{}, explosion_at=()=>{};
-      const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, DEV_MODE=developer, dev_global=globalThis; let mission_done=false;
+      const missiles=[], own_aloft=0, burning_stores=()=>[], audio_remote_drop=()=>{}, audio_wrecked=()=>{}, DEV_MODE=developer, dev_global=globalThis; let mission_done=false;
       ${lift('lethal')}
       ${lift('joust_pending')}
       ${lift('stand_down')}

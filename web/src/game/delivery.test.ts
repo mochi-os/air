@@ -72,12 +72,12 @@ describe('the release order', () => {
     expect(missed).toEqual([])
   })
 
-  it('gives the Maverick, which is only carried, no program to step through and no option to set, but STEP', () => {
-    const load = normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }]))), state = delivery.fresh()
-    expect(delivery.weapons(load)).toEqual(['agm65e'])
-    expect(delivery.select(state, load, 'agm65e')).toBe(true)
-    expect([delivery.offered(state), delivery.cycle(state), state.program]).toEqual([[], false, {}])
-    expect(delivery.stations(load, 'agm65e')).toEqual([2, 8, 3, 7])
+  it.each([['lau117', 'agm65e'], ['lau118', 'agm88'], ['pylon', 'agm84d']])('gives a missile only carried, on the %s, no program to step through and no option to set, but STEP', (fixture, missile) => {
+    const load = normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture, stores: [missile] }]))), state = delivery.fresh()
+    expect(delivery.weapons(load)).toEqual([missile])
+    expect(delivery.select(state, load, missile)).toBe(true)
+    expect([delivery.offered(state), delivery.open(state, 'electronic'), delivery.cycle(state), state.program]).toEqual([[], false, false, {}])
+    expect(delivery.stations(load, missile)).toEqual([2, 8, 3, 7])
     expect(delivery.step(state, load)).toBe(true)
     expect(delivery.priority(state, load)).toBe(8)
   })
@@ -87,6 +87,8 @@ describe('the release order', () => {
     expect(delivery.weapons(load)).toEqual(['agm88'])
     expect(delivery.select(state, load, 'agm88')).toBe(true)
     expect(delivery.current(state)).toMatchObject({ mode: 'manual', mechanical: 'off', electronic: 'instant', quantity: 1 })
+    expect([delivery.offered(state, 'f16c52').length > 0, delivery.open(state, delivery.offered(state, 'f16c52')[0], 'f16c52'), delivery.cycle(state, 'f16c52')]).toEqual([true, true, true]) // the F/A-18C, which only carries it, has none of these
+    delivery.cycle(state, 'f16c52')
     expect(delivery.salvo(state, load, 1, 'f16c52')).toEqual([3])
     expect(delivery.next(state, load, 'f16c52')).toEqual({ station: 3, name: 'agm883' })
     expect(normalize({ 3: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52plus')['3'].stores).toEqual([]) // Pakistan has none

@@ -5,30 +5,23 @@
 
 // Game audio (#73): synthesized - continuous sources (engines, wind, fires) as
 // live Web Audio graphs modulated per frame from the flight core, one-shots
-// synthesised into buffers at startup. The one recorded asset
-// is the voice alerts (voice.ts), spoken by Piper's public-domain LJ Speech
-// voice through tools/voice.py and decoded when the context is built. The
-// context starts suspended until the first user gesture; every entry point is
-// safe to call before init or with audio off.
-import altitude from '../assets/voice/altitude.mp3?url'
-import bingo from '../assets/voice/bingo.mp3?url'
-import check_gear from '../assets/voice/check-gear.mp3?url'
-import engine_fire_left from '../assets/voice/engine-fire-left.mp3?url'
-import engine_fire_right from '../assets/voice/engine-fire-right.mp3?url'
-import engine_left from '../assets/voice/engine-left.mp3?url'
-import engine_right from '../assets/voice/engine-right.mp3?url'
-import flight_controls from '../assets/voice/flight-controls.mp3?url'
-import fuel_low from '../assets/voice/fuel-low.mp3?url'
-import power from '../assets/voice/power.mp3?url'
-import pull_up from '../assets/voice/pull-up.mp3?url'
-import roll_left from '../assets/voice/roll-left.mp3?url'
-import roll_right from '../assets/voice/roll-right.mp3?url'
-import type { Message } from './voice'
+// synthesised into buffers at startup. What makes a noise out in the world is
+// heard as it was when its sound left it (hearing.ts). What is recorded is
+// speech: each jet's voice alerts (voices.ts) and the tanker crew, spoken on a
+// computer and decoded when the context is built, and an aircraft's own sounds.
+// The context starts suspended until the first user gesture; every entry point
+// is safe to call before init or with audio off.
+import type { Condition } from './voice'
+import { airstream, airstream_shape } from './airstream'
 import { type Rhythm, sound } from './buffet'
 import { carried } from './carried'
 import { type Alarm, H125, type Rotorcraft, sounding, TONES, voiced, type Voiced } from './rotorcraft'
 import { cues, flutter, type Heard, LENGTHS, type Motor, MOTORS, rush, SHAPES } from './cabin'
+import { arrival, dulled, type Place, speed as pace_of_sound, Track } from './hearing'
+import { coloured, laid, looping, RATE } from './noise'
 import { blades_shape, exhaust_shape, LOOP, mix, type Sound } from './piston'
+import { BOOM, boom_shape, boomed, detonation_shape, lasts, type Medium, motor_shape, ROLL, roll_shape, rolling, sized, SIZES, SPLASH, splash_shape, splashed } from './report'
+import { type Aboard, aboard, type Aloud, aloud, engine, LIT, lit_shape, type Working } from './turbofan'
 
 let context: AudioContext | null = null
 let master: GainNode | null = null
@@ -61,6 +54,9 @@ const SHOT_BUS: Record<string, Bus> = {
   launch: 'weapons',
   flare: 'weapons',
   flyby: 'weapons',
+  boom: 'environment',
+  splash: 'environment',
+  lit: 'engine',
   hit: 'aircraft',
   catapult: 'aircraft',
   trap: 'aircraft',
@@ -103,16 +99,8 @@ interface Voice {
   gain: GainNode
   tune?: (value: number) => void
 }
-const engines: {
-  whine: OscillatorNode
-  second: OscillatorNode
-  whineGain: GainNode
-  rumble: BiquadFilterNode
-  hiss: BiquadFilterNode
-  hissGain: GainNode
-  gain: GainNode
-}[] = []
-let burner: Voice | null = null
+// The player's own jet engines as they are heard in the seat, for the aircraft flown.
+let seat: { voice: Aboard; kind: string } | null = null
 let seeker: {
   carrier: OscillatorNode
   second: OscillatorNode
@@ -136,22 +124,9 @@ let deck: Voice | null = null
 
 // Pre-rendered one-shot buffers.
 const shots: Record<string, AudioBuffer> = {}
-const RECORDINGS: Record<Message, string> = {
-  'PULL UP': pull_up,
-  POWER: power,
-  'ROLL LEFT': roll_left,
-  'ROLL RIGHT': roll_right,
-  'ENGINE FIRE LEFT': engine_fire_left,
-  'ENGINE FIRE RIGHT': engine_fire_right,
-  'CHECK GEAR': check_gear,
-  ALTITUDE: altitude,
-  'FLIGHT CONTROLS': flight_controls,
-  'ENGINE LEFT': engine_left,
-  'ENGINE RIGHT': engine_right,
-  'FUEL LOW': fuel_low,
-  BINGO: bingo,
-}
-const voices = new Map<Message, AudioBuffer>()
+// The jet's voice alerts, by what sets each off.
+let alerts: Recordings<Condition> = {}
+const voices = new Map<Condition, AudioBuffer>()
 // A helicopter's rotors and turbine (rotorcraft.ts), made the first time one is flown, and its warning tone.
 let rotors: Voiced | null = null
 let tone: { source: OscillatorNode; gain: GainNode } | null = null
@@ -179,12 +154,14 @@ let plant: GainNode | null = null
 let interior: GainNode | null = null
 let exterior: GainNode | null = null
 let exteriorPan: PannerNode | null = null
-let crackle: { gain: GainNode } | null = null
 let sea: { gain: GainNode } | null = null
 let outsideView = false
 let seaOn = false
+let lit = false // the player's own reheat
 const heat = new Map<string, boolean>()
 let gunLoop: AudioBufferSourceNode | null = null
+let gunGain: GainNode | null = null
+const outdoors: Partial<Record<Bus, { canopy: BiquadFilterNode; gain: GainNode }>> = {}
 
 // A long looping noise buffer shared by every noise-based voice.
 let noiseBuffer: AudioBuffer | null = null
@@ -213,6 +190,7 @@ export function audio_state(): {
   outside: boolean
   hot: number
   sea: boolean
+  voices: number
 } {
   return {
     context: context ? context.state : 'none',
@@ -222,6 +200,7 @@ export function audio_state(): {
     outside: outsideView,
     hot: [...heat.values()].filter(Boolean).length,
     sea: seaOn,
+    voices: [...sources.values()].filter((s) => s.voice).length,
   }
 }
 
@@ -241,23 +220,12 @@ export function audio_enable(on: boolean): void {
 
 // ---------------------------------------------------------------- builders
 
-function noise(length: number, brown: boolean): AudioBuffer {
+// noise is a long loop, white or brown, that runs into its own start.
+function noise(brown: boolean): AudioBuffer {
   const c = context as AudioContext
-  const buffer = c.createBuffer(
-    1,
-    Math.floor(c.sampleRate * length),
-    c.sampleRate
+  return laid(c, brown ? 'brown' : 'white', (d) =>
+    coloured(d, RATE, brown ? (pitch) => -10 * Math.log10(1 + (pitch / 150) ** 2) : () => 0, brown ? 0.2 : 0.577, brown ? 1 : 2)
   )
-  const data = buffer.getChannelData(0)
-  let last = 0
-  for (let i = 0; i < data.length; i++) {
-    const white = Math.random() * 2 - 1
-    if (brown) {
-      last = (last + 0.02 * white) / 1.02
-      data[i] = last * 3.5
-    } else data[i] = white
-  }
-  return buffer
 }
 
 function looper(buffer: AudioBuffer): AudioBufferSourceNode {
@@ -299,14 +267,24 @@ function build(): void {
     g.connect(master)
     buses[name] = g
   }
-  noiseBuffer = noise(2.0, false)
-  brownBuffer = noise(2.0, true)
+  noiseBuffer = noise(false)
+  brownBuffer = noise(true)
+  // What sounds out in the world comes through the canopy, or in an outside view
+  // straight to the ear.
+  for (const name of ['weapons', 'environment'] as const) {
+    const canopy = c.createBiquadFilter()
+    canopy.type = 'lowpass'
+    canopy.frequency.value = CANOPY
+    const gain = c.createGain()
+    canopy.connect(gain).connect(bus(name))
+    outdoors[name] = { canopy, gain }
+  }
 
-  // The powerplant group (#88 audit): engines, burner and the external
-  // crackle feed one node, which reaches the engine bus through the interior
-  // path (the cockpit's close, smooth balance) or the exterior panner (the
-  // chase and flypast perspective — panned and distance-faded, where the
-  // burner crackles). audio_view crossfades them.
+  // A propeller's engine and a helicopter's feed one node, which reaches the
+  // engine bus through the interior path (the cockpit's close, smooth balance)
+  // or the exterior panner (the chase and flypast perspective, panned and
+  // distance-faded). audio_view crossfades them. A jet's engines have a voice
+  // for each (turbofan.ts).
   plant = c.createGain()
   interior = c.createGain()
   interior.gain.value = 1
@@ -321,43 +299,6 @@ function build(): void {
   exterior.gain.value = 0
   plant.connect(exteriorPan).connect(exterior).connect(bus('engine'))
 
-  // Two turbofans. A jet's voice is NOISE, not a note (a pitched sawtooth here
-  // read as a lawnmower): deep exhaust rumble + a mid "tearing" hiss that opens
-  // with spool, and only a thin, distant compressor whine far up top — two
-  // slightly detuned tones so the pair beats like real N1/N2 spools.
-  for (let e = 0; e < 2; e++) {
-    const gain = c.createGain()
-    gain.gain.value = 0
-    gain.connect(plant)
-    const rumble = c.createBiquadFilter()
-    rumble.type = 'lowpass'
-    rumble.frequency.value = 140
-    const rumbleGain = c.createGain()
-    rumbleGain.gain.value = 0.6
-    looper(brownBuffer).connect(rumble).connect(rumbleGain).connect(gain)
-    const hiss = c.createBiquadFilter()
-    hiss.type = 'bandpass'
-    hiss.frequency.value = 500
-    hiss.Q.value = 0.6
-    const hissGain = c.createGain()
-    hissGain.gain.value = 0.1
-    looper(noiseBuffer).connect(hiss).connect(hissGain).connect(gain)
-    const whine = c.createOscillator()
-    whine.type = 'sine'
-    whine.frequency.value = 2400
-    const second = c.createOscillator()
-    second.type = 'sine'
-    second.frequency.value = 3050
-    const whineGain = c.createGain()
-    whineGain.gain.value = 0.02
-    whine.connect(whineGain)
-    second.connect(whineGain)
-    whineGain.connect(gain)
-    whine.start()
-    second.start()
-    engines.push({ whine, second, whineGain, rumble, hiss, hissGain, gain })
-  }
-
   // ECS: the environmental control system's steady air roar — the loudest
   // constant sound in a real fighter cockpit, engine start to shutdown. A
   // floor, not a feature: presence the dead-silent cockpit was missing.
@@ -370,42 +311,6 @@ function build(): void {
     filter.Q.value = 0.4
     looper(noiseBuffer).connect(filter).connect(gain).connect(bus('aircraft'))
     ecs = { gain }
-  }
-
-  // Afterburner: heavy brown rumble.
-  {
-    const gain = c.createGain()
-    gain.gain.value = 0
-    const source = looper(brownBuffer)
-    const filter = c.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.value = 160
-    source.connect(filter).connect(gain).connect(plant)
-    burner = { gain }
-  }
-
-  // The burner's EXTERNAL voice: the sputtering crackle that famously never
-  // reaches the cockpit — sparse pops over a rough floor, gated by reheat and
-  // the outside view.
-  {
-    const buffer = c.createBuffer(1, Math.floor(c.sampleRate * 2), c.sampleRate)
-    const d = buffer.getChannelData(0)
-    let low = 0
-    let pop = 0
-    for (let i = 0; i < d.length; i++) {
-      const white = Math.random() * 2 - 1
-      low = (low + 0.04 * white) / 1.04
-      if (Math.random() < 0.002) pop = 0.9 + Math.random() * 0.5
-      pop *= 0.995
-      d[i] = low * 1.6 + white * pop
-    }
-    const gain = c.createGain()
-    gain.gain.value = 0
-    const filter = c.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.value = 1600
-    looper(buffer).connect(filter).connect(gain).connect(plant)
-    crackle = { gain }
   }
 
   // Sea and wind over the deck: the parked carrier was silent.
@@ -531,15 +436,16 @@ function build(): void {
     pickle = { osc, gain }
   }
 
-  // Airflow: white noise through a speed-tracking lowpass.
+  // Airflow: the canopy's own skin of air (airstream.ts), through a lowpass that
+  // opens with speed.
   {
     const gain = c.createGain()
     gain.gain.value = 0
-    const source = looper(noiseBuffer)
     const filter = c.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = 400
-    source.connect(filter).connect(gain).connect(bus('aircraft'))
+    const source = looping(c, laid(c, 'airstream', airstream_shape), filter)
+    filter.connect(gain).connect(bus('aircraft'))
     wind = { source, filter, gain }
   }
 
@@ -625,6 +531,7 @@ function build(): void {
   }
 
   bake()
+  bursts()
   void listen()
 }
 
@@ -693,39 +600,49 @@ function airscrew_drop(p: Piston): void {
 }
 
 
-// listen decodes the voice alert recordings.
+// listen decodes the recordings.
 async function listen(): Promise<void> {
-  const c = context as AudioContext
-  await Promise.all(
-    Object.entries(RECORDINGS).map(async ([message, url]) => {
-      try {
-        const data =
-          (await carried(url)) ?? (await (await fetch(url)).arrayBuffer())
-        voices.set(message as Message, await c.decodeAudioData(data))
-      } catch {
-        // stays missing, and the master caution tone covers its caution
-      }
-    })
-  )
+  await fetch_voices()
   await fetch_sounds()
   await fetch_crew()
 }
 
-async function fetch_sounds(): Promise<void> {
-  const c = context as AudioContext
-  const set = brought
+// fetched decodes a set of recordings, each address once whatever names share
+// it, and keeps them while the set is still the one wanted. One that does not
+// come stays silent. A set asked for as the context is built is asked for again
+// by listen, and is not decoded twice; emptied is a map whose set has changed.
+const asked = new WeakMap<object, object>() // the set each map is being filled with
+function emptied(into: Map<string, AudioBuffer>): void {
+  into.clear()
+  asked.delete(into)
+}
+type Recordings<Name extends string> = Readonly<Partial<Record<Name, string>>>
+async function fetched<Name extends string>(set: Recordings<Name>, into: Map<Name, AudioBuffer>, wanted: () => Recordings<Name>, decoder: BaseAudioContext): Promise<void> {
+  if (asked.get(into) === set) return
+  asked.set(into, set)
+  const names = new Map<string, Name[]>()
+  for (const [name, url] of Object.entries(set) as [Name, string | undefined][]) if (url) names.set(url, [...(names.get(url) ?? []), name])
   await Promise.all(
-    Object.entries(set).map(async ([name, url]) => {
+    [...names].map(async ([url, all]) => {
       try {
-        const buffer = await c.decodeAudioData(
-          (await carried(url)) ?? (await (await fetch(url)).arrayBuffer())
-        )
-        if (set === brought) sounds.set(name, buffer)
+        const buffer = await decoder.decodeAudioData((await carried(url)) ?? (await (await fetch(url)).arrayBuffer()))
+        if (set === wanted()) for (const name of all) into.set(name, buffer)
       } catch {
-        // stays silent
+        // stays silent: the master caution tone covers a caution, and a crew's call is on the screen too
       }
     })
   )
+}
+const fetch_voices = () => fetched(alerts, voices, () => alerts, context as AudioContext)
+const fetch_sounds = () => fetched(brought, sounds, () => brought, context as AudioContext)
+
+// audio_voices takes the voice alerts of the jet flown, in place of the last
+// one's: the address of each one's recording by what sets it off.
+export function audio_voices(set: Recordings<Condition>): void {
+  if (JSON.stringify(set) === JSON.stringify(alerts)) return
+  alerts = set
+  emptied(voices)
+  if (context) void fetch_voices()
 }
 
 // audio_fitted says whether the aircraft flown has the F/A-18C's warning tones,
@@ -739,7 +656,7 @@ export function audio_fitted(on: boolean): void {
 // of the last one's. They load at once, or with the sound when it is started.
 export function audio_sounds(set: Readonly<Record<string, string>> = {}): void {
   brought = set
-  sounds.clear()
+  emptied(sounds)
   if (context) void fetch_sounds()
 }
 
@@ -815,6 +732,19 @@ export function stream_shape(d: Float32Array, r: number, rate: number): void {
   }
 }
 
+// cluster_shape is a gun with turning barrels from inside its own jet: its shots
+// run into one deep tearing roar felt through the airframe, a pulse comb at its
+// rate over heavy noise with a rumble riding it, not countable pops.
+export function cluster_shape(d: Float32Array, r: number, rate: number): void {
+  let low = 0
+  for (let i = 0; i < d.length; i++) {
+    const white = Math.random() * 2 - 1
+    low = (low + 0.06 * white) / 1.06
+    const beat = Math.sin((i / r) * 2 * Math.PI * rate)
+    d[i] = (low * 2.6 + white * 0.35) * (0.55 + 0.45 * Math.max(0, beat)) * 0.75 + beat * 0.18
+  }
+}
+
 export function burst_length(rate: number): number {
   return Math.max(1, Math.round(0.5 * rate)) / rate
 }
@@ -832,22 +762,7 @@ function bake(): void {
     fill(buffer.getChannelData(0), c.sampleRate)
     return buffer
   }
-  // M61 burr: 100 rounds/s — each round a 3 ms crack over a 140 Hz thump.
-  // The M61 from inside: at 6,000 rpm the repetition fuses into one deep
-  // tearing roar felt through the airframe — a 100 Hz pulse comb over heavy
-  // noise with a rumble riding it, not fifty countable pops.
-  shots.gun = render(0.5, (d, r) => {
-    let low = 0
-    for (let i = 0; i < d.length; i++) {
-      const white = Math.random() * 2 - 1
-      low = (low + 0.06 * white) / 1.06
-      const comb =
-        0.55 + 0.45 * Math.max(0, Math.sin((i / r) * 2 * Math.PI * 100))
-      d[i] =
-        (low * 2.6 + white * 0.35) * comb * 0.75 +
-        Math.sin((i / r) * 2 * Math.PI * 100) * 0.18
-    }
-  })
+  shots.gun = render(0.5, (d, r) => cluster_shape(d, r, 100))
   // Trigger release: the rotary cluster winds down — a falling whir under a
   // fading rumble.
   shots.gunspin = render(0.7, (d, r) => {
@@ -887,7 +802,13 @@ function bake(): void {
   })
   // Explosion: a crack and a thump into a long low rumble; shaped in
   // blast_shape, beside the cue that plays it (distance shaping at play time).
-  shots.explosion = render(2.2, blast_shape)
+  shots.explosion = render(lasts(1, 'air'), blast_shape)
+  // The same come round after it, for each ear its own.
+  shots.roll = c.createBuffer(2, Math.ceil(c.sampleRate * ROLL), c.sampleRate)
+  for (const ear of [0, 1]) roll_shape(shots.roll.getChannelData(ear), c.sampleRate)
+  shots.boom = render(BOOM, boom_shape)
+  shots.splash = render(SPLASH, splash_shape)
+  shots.lit = render(LIT, lit_shape)
   // Missile away: a bandpass whoosh sweeping down with a rumble tail.
   shots.launch = render(1.4, (d, r) => {
     let last = 0
@@ -1042,6 +963,29 @@ function bake(): void {
   })
 }
 
+// bursts lays the other bursts, by size and what they go off in, one at a time
+// once the sound is up, so that none holds a frame when it is first heard.
+function bursts(): void {
+  const left = SIZES.flatMap((size) => (['air', 'ground', 'sea', 'ship'] as const).map((medium) => ({ size, medium }))).filter((b) => b.size > 1 || b.medium !== 'air')
+  const next = () => {
+    const b = left.shift()
+    if (!b) return
+    blast(b.size, b.medium)
+    setTimeout(next, 200)
+  }
+  setTimeout(next, 1000)
+}
+function blast(size: number, medium: Medium): string {
+  if (size === 1 && medium === 'air') return 'explosion'
+  const name = `burst ${medium} ${size}`
+  if (!shots[name] && context) {
+    const buffer = context.createBuffer(1, Math.ceil(RATE * lasts(size, medium)), RATE)
+    detonation_shape(buffer.getChannelData(0), RATE, size, medium)
+    shots[name] = buffer
+  }
+  return name
+}
+
 // play a named one-shot at a volume, optionally lowpassed (distance dulling).
 // playAt: a one-shot with a POSITION — the panner contributes direction only
 // (rolloff zero), so the hand-shaped distance curves (#66) keep the loudness.
@@ -1062,29 +1006,30 @@ function crowded(name: string): boolean {
   started[name] = at
   return false
 }
-// travel is the wall seconds a sound takes to cover distance metres.
-function travel(distance: number): number {
-  return distance / 343 / pace
+// The ear is where the world is heard from: the pilot's head, or the camera of an
+// outside view, and how it moves. None is known before the first frame.
+let ear: { at: Place; moving: Place } | null = null
+
+// travel is what a sound made now at a place meets on its way: the wall seconds
+// till it reaches the ear, and how far it has come by then. An ear in flight runs
+// into it sooner or later than one that stands, and one faster than sound may
+// never hear it. Where no ear is known the distance given is its way.
+function travel(distance: number, x?: number, y?: number, z?: number): { delay: number; distance: number } | null {
+  const sound = pace_of_sound(ear?.at.y ?? 0)
+  if (!ear || x === undefined) return { delay: distance / sound / pace, distance }
+  const seconds = arrival({ x: x - ear.at.x, y: (y as number) - ear.at.y, z: (z as number) - ear.at.z }, ear.moving, sound)
+  return seconds === null ? null : { delay: seconds / pace, distance: seconds * sound }
 }
 
-function playAt(
-  name: string,
-  volume: number,
-  x: number,
-  y: number,
-  z: number,
-  lowpass?: number,
-  delay?: number
-): void {
-  const log = (globalThis as any).dev_sounds
-  if (log) log.push(name)
-  if (!context || !master || !shots[name] || context.state !== 'running') return
-  if (crowded(name)) return
-  const source = context.createBufferSource()
-  source.buffer = shots[name]
-  const gain = context.createGain()
-  gain.gain.value = volume
-  const panner = context.createPanner()
+// Sounds on their way, or being heard, keep their places in the world.
+interface Placed {
+  panner: PannerNode
+  at: Place
+  until: number
+}
+let placed: Placed[] = []
+function placing(x: number, y: number, z: number, until: number): PannerNode {
+  const panner = (context as AudioContext).createPanner()
   panner.panningModel = 'equalpower'
   panner.distanceModel = 'inverse'
   panner.refDistance = 100
@@ -1092,14 +1037,49 @@ function playAt(
   panner.positionX.value = x
   panner.positionY.value = y
   panner.positionZ.value = z
-  const out = SHOT_BUS[name] ? bus(SHOT_BUS[name]) : (master as GainNode)
+  placed = placed.filter((p) => p.until > now())
+  placed.push({ panner, at: { x, y, z }, until })
+  return panner
+}
+
+// out is where a one-shot goes: through the canopy for one out in the world.
+function out(name: string, close = false): AudioNode {
+  const to = SHOT_BUS[name]
+  return (!close && to && outdoors[to]?.canopy) || (to ? bus(to) : (master as GainNode))
+}
+
+// playAt plays a one-shot at a place in the world; close is one felt through the
+// airframe besides, which the canopy does not dull. shape is another buffer to
+// play in its stead.
+function playAt(
+  name: string,
+  volume: number,
+  x: number,
+  y: number,
+  z: number,
+  lowpass?: number,
+  delay = 0,
+  close = false,
+  shape = name
+): void {
+  const log = (globalThis as any).dev_sounds
+  if (log) log.push(name)
+  if (!context || !master || !shots[shape] || context.state !== 'running') return
+  if (crowded(name)) return
+  const source = context.createBufferSource()
+  source.buffer = shots[shape]
+  const gain = context.createGain()
+  gain.gain.value = volume
+  const panner = placing(x, y, z, now() + delay + source.buffer.duration)
+  let from: AudioNode = source
   if (lowpass) {
     const filter = context.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = lowpass
-    source.connect(filter).connect(gain).connect(panner).connect(out)
-  } else source.connect(gain).connect(panner).connect(out)
-  source.start(now() + (delay || 0))
+    from = source.connect(filter)
+  }
+  from.connect(gain).connect(panner).connect(out(name, close))
+  source.start(now() + delay)
 }
 
 function play(
@@ -1116,13 +1096,13 @@ function play(
   source.buffer = shots[name]
   const gain = context.createGain()
   gain.gain.value = volume
-  const out = SHOT_BUS[name] ? bus(SHOT_BUS[name]) : (master as GainNode)
+  const to = SHOT_BUS[name] ? bus(SHOT_BUS[name]) : (master as GainNode)
   if (lowpass) {
     const filter = context.createBiquadFilter()
     filter.type = 'lowpass'
     filter.frequency.value = lowpass
-    source.connect(filter).connect(gain).connect(out)
-  } else source.connect(gain).connect(out)
+    source.connect(filter).connect(gain).connect(to)
+  } else source.connect(gain).connect(to)
   source.start(now() + (delay || 0))
 }
 
@@ -1150,6 +1130,12 @@ export function audio_frame(state: {
   spool: number // achieved engine fraction 0..1
   stage: number // reheat fraction 0..1
   speed: number // airspeed m/s
+  height?: number // m over the sea
+  kind?: string // the aircraft flown, whose engines are heard
+  count?: number // and how many it has
+  powers?: readonly number[] // each engine's own power and reheat, where they are known apart
+  reheats?: readonly number[]
+  canopy?: number // how far open it stands, 0..1
   alpha: number // deg
   wow: boolean
   drag?: number // gear extension 0..1: the hung gear's rough wind roar (#88)
@@ -1157,11 +1143,12 @@ export function audio_frame(state: {
   harm: [number, number] // per-engine thrust loss (dying engines fade and detune)
   piston?: Sound | null // a piston engine's, in place of the two turbofans, and a light aircraft's cabin round it
   rough?: number // how hard rough air shakes the airframe, 0..1
-  buffet?: number // and its own buffet, 0..1; a recording has none, and it is told from the angle of attack
+  buffet?: number // and its own buffet, 0..1; a recording from before it was kept has none, and it is told from the angle of attack
   shake?: Rhythm // the beat its airframe shakes with
   heard?: Heard | null // what such a cabin's own machinery does
   rotors?: Rotorcraft | null // a helicopter's, in place of the two turbofans
   alarm?: Alarm | null // the tone its cockpit sounds
+  gone?: boolean // the jet is destroyed, and nothing of it sounds
   turn?: [number, number] // per-engine rotor speed as a share of ground idle (#133): 0 stopped, 1 at idle or above; a cold jet is silent and a start winds its voice up
 }): void {
   seaOn = state.wow && state.speed < 30
@@ -1173,48 +1160,42 @@ export function audio_frame(state: {
   }
   if (!context || context.state !== 'running') return
   const t = now()
-  for (let e = 0; e < 2; e++) {
-    const engine = engines[e]
-    const health = 1 - (state.harm[e] || 0)
-    const level = state.spool * (0.25 + 0.75 * health)
-    const turn = Math.min(1, Math.max(0, state.turn?.[e] ?? 1)) // below idle the voice falls with the rotor: pitch with its speed, loudness faster
-    engine.rumble.frequency.setTargetAtTime((120 + 420 * level) * turn, t, smooth)
-    engine.hiss.frequency.setTargetAtTime((350 + 2500 * level) * turn, t, smooth)
-    engine.hissGain.gain.setTargetAtTime((0.08 + 0.5 * level * level) * turn * turn, t, smooth)
-    engine.whine.frequency.setTargetAtTime((2200 + 5200 * level) * turn, t, smooth)
-    engine.second.frequency.setTargetAtTime(
-      (2200 + 5200 * level) * 1.26 * turn,
-      t,
-      smooth
-    ) // the other spool, geared apart
-    engine.whineGain.gain.setTargetAtTime(
-      (0.018 + 0.055 * level) * (e ? 0.92 : 1) * turn,
-      t,
-      smooth
-    ) // the whine EMERGES with power — the audible spool-up pitch; per-side offset keeps the pair shimmering; a cranked rotor whines before it roars
-    engine.gain.gain.setTargetAtTime(state.piston || state.rotors ? 0 : (0.06 + 0.3 * level * level) * turn * turn, t, smooth)
+  const jet = !state.piston && !state.rotors && !state.gone
+  const count = state.count ?? 2
+  const kind = `${state.kind} ${count}`
+  if (jet && seat?.kind !== kind) {
+    seat?.voice.drop()
+    seat = { voice: aboard(context, engine(state.kind ?? ''), count, interior as GainNode), kind }
   }
+  const height = state.height ?? 0
+  const mach = state.speed / pace_of_sound(height)
+  // A dying engine loses its thrust, and below idle its voice falls with its shafts.
+  const each = Array.from({ length: count }, (_, e): Working => {
+    const health = state.powers ? 1 : 0.25 + 0.75 * (1 - (state.harm[e] || 0))
+    return { power: (state.powers?.[e] ?? state.spool) * health, reheat: (state.reheats?.[e] ?? state.stage) * health, turning: Math.min(1, Math.max(0, state.turn?.[e] ?? 1)) }
+  })
+  seat?.voice.set(jet && !outsideView ? each : null, mach, t)
+  // The reheat catches with a thump, felt in the seat; outside it comes from the jet itself.
+  const burning = jet && state.stage > 0.05
+  if (burning && !lit && !outsideView) play('lit', 0.5)
+  lit = burning
+  open = Math.min(1, Math.max(0, state.canopy ?? 0))
+  canopy_mix(t)
   if (state.piston && piston?.blades !== state.piston.blades) {
     if (piston) airscrew_drop(piston)
     piston = airscrew(state.piston.blades, plant as GainNode)
   }
-  if (piston) airscrew_mix(piston, state.piston ?? null, outsideView)
+  if (piston) airscrew_mix(piston, state.piston ?? null, outsideView, outsideView ? bent : 1)
   if (state.rotors) rotors ??= voiced(context, H125, plant as GainNode)
-  rotors?.set(state.rotors ?? null, outsideView, t)
+  rotors?.set(state.rotors ?? null, outsideView, t, outsideView ? bent : 1)
   alarm_tone(state.alarm ?? null, t)
   const heard = state.piston ? (state.heard ?? null) : null
   motor_mix(heard, outsideView)
-  burner?.gain.gain.setTargetAtTime(0.5 * state.stage, t, smooth)
   if (wind) {
-    const v = Math.min(1, state.speed / 320)
-    const rough = state.drag ?? 0 // hung gear: louder, lower, rougher airstream
     const light = state.piston ? rush(state.speed) : null
-    wind.filter.frequency.setTargetAtTime(
-      light ? light.top : (200 + 2600 * v) * (1 - 0.25 * rough),
-      t,
-      smooth
-    )
-    wind.gain.gain.setTargetAtTime(state.rotors ? 0 : light ? light.gain : (0.28 + 0.4 * rough) * v * v, t, smooth)
+    const by = airstream(state.speed, height, state.drag ?? 0) // hung gear: louder, lower, rougher
+    wind.filter.frequency.setTargetAtTime(light ? light.top : by.top, t, smooth)
+    wind.gain.gain.setTargetAtTime(state.rotors ? 0 : (light ? light.gain : by.gain) * (jet && outsideView ? 0.3 : 1), t, smooth)
   }
   const rough = state.rotors ? 0 : state.rough ?? 0 // a helicopter's shaking has its own voice
   if (buffet) {
@@ -1226,33 +1207,33 @@ export function audio_frame(state: {
     buffet.tone.gain.setTargetAtTime(hum, t, smooth)
   }
   ecs?.gain.gain.setTargetAtTime(
-    ecsOn && !outsideView ? 0.045 + 0.02 * state.spool : 0,
+    ecsOn && !outsideView ? (state.wow ? 0.045 + 0.02 * state.spool : 0.11) : 0, // in flight a steady rush, the loudest thing in the seat at a cruise
     t,
     1.2
   ) // interior-only: the air-conditioning does not follow the camera outside
-  crackle?.gain.gain.setTargetAtTime(
-    outsideView ? 0.5 * state.stage : 0,
-    t,
-    smooth
-  )
   sea?.gain.gain.setTargetAtTime(seaOn ? 0.06 : 0, t, 1.5)
   fire?.gain.gain.setTargetAtTime(0.7 * state.burn, t, smooth)
   deck?.gain.gain.setTargetAtTime(state.wow ? 0.12 : 0, t, 0.4)
 }
 
 // The gun loops while held: restartable half-second burr segments.
-// audio_view: chase and flypast hear the jet from OUTSIDE — the interior
-// balance fades, the exterior panner carries the plant from the airframe's
-// position (panned and distance-faded past a fixed flypast camera), the
-// burner crackles, and the ECS stays behind in the cockpit.
-export function audio_view(
-  outside: boolean,
-  x: number,
-  y: number,
-  z: number
-): void {
+// audio_wrecked ends what the seat hears of its own jet, which is gone.
+export function audio_wrecked(): void {
+  audio_frame({ spool: 0, stage: 0, speed: 0, alpha: 0, wow: false, burn: 0, harm: [1, 1], rotors: null, piston: null, powers: [0, 0], reheats: [0, 0], turn: [0, 0], gone: true })
+  audio_gun(false)
+  audio_remote_drop('own')
+}
+
+// audio_view: chase and flypast hear the jet from OUTSIDE - the interior
+// balance fades, the jet is heard as any other is (audio_remote's 'own'), and
+// the ECS stays behind in the cockpit. beside is for a camera that flies along
+// with the jet, to which its sound is as it is made; to one that stands, or
+// follows a weapon, it comes in its own time.
+export function audio_view(outside: boolean, beside = true): void {
+  follows = beside
   if (outside !== outsideView) {
     outsideView = outside
+    for (const s of sources.values()) s.track.cut()
     const log = (globalThis as any).dev_sounds
     if (log) log.push(outside ? 'outside' : 'inside')
   }
@@ -1260,14 +1241,23 @@ export function audio_view(
   const t = now()
   interior?.gain.setTargetAtTime(outside ? 0 : 1, t, 0.15)
   exterior?.gain.setTargetAtTime(outside ? 1 : 0, t, 0.15)
-  if (exteriorPan) {
-    exteriorPan.positionX.setTargetAtTime(x, t, smooth)
-    exteriorPan.positionY.setTargetAtTime(y, t, smooth)
-    exteriorPan.positionZ.setTargetAtTime(z, t, smooth)
+  gunGain?.gain.setTargetAtTime(outside ? 0 : 1, t, 0.05)
+  canopy_mix(t)
+}
+
+// canopy_mix sets how much of the world outside comes to the ear: through the
+// canopy the low half of it, all of it with the canopy open or from outside.
+const CANOPY = 1500 // Hz
+let open = 0
+function canopy_mix(t: number): void {
+  const clear = outsideView ? 1 : open
+  for (const way of Object.values(outdoors)) {
+    way.canopy.frequency.setTargetAtTime(CANOPY * 12 ** clear, t, 0.1)
+    way.gain.gain.setTargetAtTime(0.85 + 0.35 * clear, t, 0.1)
   }
 }
 
-// burst is a slower gun's loop, made the first time a gun of its rate fires.
+// burst is a gun's loop, made the first time a gun of its rate fires.
 function burst(c: AudioContext, rate: number): AudioBuffer {
   const name = `gun ${rate}`
   if (!shots[name]) {
@@ -1276,7 +1266,7 @@ function burst(c: AudioContext, rate: number): AudioBuffer {
       Math.round(c.sampleRate * burst_length(rate)),
       c.sampleRate
     )
-    burst_shape(buffer.getChannelData(0), c.sampleRate, rate)
+    ;(rate >= ROTARY ? cluster_shape : burst_shape)(buffer.getChannelData(0), c.sampleRate, rate)
     shots[name] = buffer
   }
   return shots[name]
@@ -1291,20 +1281,23 @@ export function audio_gun(firing: boolean, rate = 100): void {
     if (firing) {
       const log = (globalThis as any).dev_sounds
       if (log) log.push('gunloop')
-    } else if (rotary) play('gunspin', 0.5) // the cluster winds down on release
+    } else if (rotary && !outsideView) play('gunspin', 0.5) // the cluster winds down on release
   }
   if (!context || context.state !== 'running') return
   if (firing && !gunLoop && shots.gun) {
     gunLoop = context.createBufferSource()
-    gunLoop.buffer = rotary ? shots.gun : burst(context, rate)
+    gunLoop.buffer = rate === 100 ? shots.gun : burst(context, rate)
     gunLoop.loop = true
     const gain = context.createGain()
     gain.gain.value = 1.0 // the M61 dominates: it measured quieter than a caution beep (#88 mix audit)
     gunLoop.connect(gain).connect(bus('weapons'))
+    if (outsideView) gain.gain.value = 0 // out there it is heard from the jet itself
+    gunGain = gain
     gunLoop.start()
   } else if (!firing && gunLoop) {
     gunLoop.stop()
     gunLoop = null
+    gunGain = null
   }
 }
 
@@ -1339,14 +1332,15 @@ export function audio_battery(
   y: number,
   z: number
 ): void {
-  const level = blast_level(distance)
-  if (level <= 0 || rounds <= 0) return
+  const way = travel(distance, x, y, z)
+  const level = way ? blast_level(way.distance) : 0
+  if (!way || level <= 0 || rounds <= 0) return
   const log = (globalThis as any).dev_sounds
   if (log) log.push('battery')
   if (!context || !master || context.state !== 'running') return
   const c = context
   const last = streams.get(gun)
-  const next = follow(now() + travel(distance), last?.until ?? -Infinity)
+  const next = follow(now() + way.delay, last?.until ?? -Infinity)
   if (!next) return
   const at = Math.max(next.at, now())
   const name = `stream ${rate} ${rounds}`
@@ -1355,7 +1349,7 @@ export function audio_battery(
     stream_shape(buffer.getChannelData(0), c.sampleRate, rate)
     shots[name] = buffer
   }
-  const cutoff = 600 + 7000 * Math.min(1, 150 / Math.max(distance, 1))
+  const cutoff = dulled(way.distance)
   const sound = (buffer: AudioBuffer, volume: number, start: number) => {
     const source = c.createBufferSource()
     source.buffer = buffer
@@ -1364,15 +1358,7 @@ export function audio_battery(
     filter.frequency.value = cutoff
     const gain = c.createGain()
     gain.gain.value = volume
-    const panner = c.createPanner()
-    panner.panningModel = 'equalpower'
-    panner.distanceModel = 'inverse'
-    panner.refDistance = 100
-    panner.rolloffFactor = 0
-    panner.positionX.value = x
-    panner.positionY.value = y
-    panner.positionZ.value = z
-    source.connect(filter).connect(gain).connect(panner).connect(bus('weapons'))
+    source.connect(filter).connect(gain).connect(placing(x, y, z, start + buffer.duration)).connect(out('explosion'))
     source.start(start)
     return source
   }
@@ -1413,14 +1399,7 @@ export function blast_shape(
   rate: number,
   random: () => number = Math.random
 ): void {
-  let last = 0
-  for (let i = 0; i < d.length; i++) {
-    const white = random() * 2 - 1
-    if (i < rate * 0.08) d[i] += white * decay(i, rate, 0.03) * 1.45
-    d[i] += Math.sin((i / rate) * 2 * Math.PI * 60) * decay(i, rate, 0.12) * 0.5
-    last = (last + 0.03 * white) / 1.03
-    d[i] += last * 3.2 * decay(i, rate, 0.7)
-  }
+  detonation_shape(d, rate, 1, 'air', random)
 }
 
 // blast_level is the gain a burst at `distance` plays at. Pressure falls as
@@ -1444,7 +1423,9 @@ export function audio_explosion(
   y?: number,
   z?: number,
   muffled = false, // the jet's own fireball: the burst that killed it has already cracked, and a crash is felt, not heard sharp
-  magnitude = 1 // the burst's size against a missile's warhead (blast.ts magnitude): a bigger charge is heard as one that far nearer
+  magnitude = 1, // the burst's size against a missile's warhead (blast.ts magnitude): a bigger charge is heard as one that far nearer
+  medium: Medium = 'air', // what it went off in, or on
+  height = 0 // m over the surface, which sends its echoes back
 ): void {
   // #192: a pilot who had fought for weeks had never heard one. The chain was
   // intact; the reach was the defect. A warhead this size carries for miles in
@@ -1455,26 +1436,56 @@ export function audio_explosion(
   // and so its loudness, that many times as far (#44): it is heard as the
   // warhead's burst at its distance over the magnitude. The report still
   // takes its own distance's time to arrive.
-  const heard = distance / Math.max(magnitude, 1e-3)
+  const way = travel(distance, x, y, z)
+  if (!way) return
+  const heard = way.distance / Math.max(magnitude, 1e-3)
   if (heard > BLAST_REACH) return
+  if (outsideView) muffled = false // the camera stands outside, and hears the jet itself go
   const fade = Math.max(0, Math.min(1, 1 - heard / BLAST_REACH))
   // Only a genuinely close burst keeps the impulsive edge: the lowpass opens
   // toward the raw buffer inside 150 m. Beyond it the air itself eats the highs,
   // so a distant burst arrives as a rumble, not a quiet crack.
   const crack = muffled ? 0 : Math.max(0, Math.min(1, 1 - heard / 150))
   const level = blast_level(heard)
-  const cutoff = 180 + 7800 * crack + 1200 * fade * fade
-  if (x !== undefined)
-    playAt('explosion', level, x, y as number, z as number, cutoff, travel(distance))
-  else play('explosion', level, cutoff, travel(distance))
-  if (crack > 0) play('hit', 0.5 * crack, undefined, travel(distance)) // the blast overpressure felt through the structure, on the same channel as taking rounds
+  const cutoff = muffled ? 180 + 1200 * fade * fade : Math.max(180 + 7800 * crack, Math.min(1400, dulled(way.distance)))
+  if (x !== undefined) {
+    playAt('explosion', level, x, y as number, z as number, cutoff, way.delay, crack > 0, blast(sized(magnitude), medium))
+    echo(level * rolling(way.distance, height), cutoff, way.delay)
+  } else play('explosion', level, cutoff, way.delay)
+  if (crack > 0 && !outsideView) play('hit', 0.5 * crack, undefined, way.delay) // the blast overpressure felt through the structure, on the same channel as taking rounds
 }
 
-// the pilot's own missile as it leaves, or one that leaves something else (a ship) some way off
+// echo is a burst's roll coming round after it, from no one side.
+function echo(level: number, cutoff: number, delay: number): void {
+  if (level < 0.02 || !context || !shots.roll || context.state !== 'running') return
+  const source = context.createBufferSource()
+  source.buffer = shots.roll
+  const filter = context.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.frequency.value = cutoff
+  const gain = context.createGain()
+  gain.gain.value = level
+  source.connect(filter).connect(gain).connect(out('explosion'))
+  source.playbackRate.value = 0.85 + 0.3 * Math.random() // no two alike
+  source.start(now() + delay)
+}
+
+// audio_splash is something heavy going into the sea at a place, size 1 for a missile.
+export function audio_splash(x: number, y: number, z: number, size = 1): void {
+  const way = ear && travel(0, x, y, z)
+  const level = way ? splashed(way.distance, size) : 0
+  if (way && level > 0.01) playAt('splash', level, x, y, z, dulled(way.distance), way.delay)
+}
+
+// the pilot's own missile as it leaves, felt in the seat (outside, its motor is heard), or one that leaves something else (a ship) some way off
 export function audio_launch(distance?: number, x = 0, y = 0, z = 0): void {
-  if (distance === undefined) return play('launch', 1.0)
-  const level = blast_level(distance)
-  if (level > 0) playAt('launch', level, x, y, z, 600 + 7000 * Math.min(1, 150 / Math.max(distance, 1)), travel(distance))
+  if (distance === undefined) {
+    if (!outsideView) play('launch', 1.0)
+    return
+  }
+  const way = travel(distance, x, y, z)
+  const level = way ? blast_level(way.distance) : 0
+  if (way && level > 0) playAt('launch', level, x, y, z, dulled(way.distance), way.delay)
 }
 export function audio_flare(): void {
   play('flare', 0.35)
@@ -1555,7 +1566,7 @@ export function audio_parachute(
 // The alert tones sit 7 to 10 dB over the engine at full afterburner, A-weighted
 // at the output, where the voice alerts sit (voicecheck.py measures both): the
 // caution about 7, held to the loudness the mix audit froze so the law stays
-// over it, the gear horn 9 and the law 10. The 250 Hz horn needs the most gain:
+// over it, the gear horn 7 and the law 10. The 250 Hz horn needs the most gain:
 // A-weighting takes 8.6 dB off it.
 // audio_caution sounds the master caution tone and returns its length in
 // seconds, so a compressed world can wait it out before sounding the next.
@@ -1565,17 +1576,18 @@ export function audio_caution(): number {
   return shots.caution?.duration ?? 0
 }
 
-// audio_voiced reports whether a voice alert's recording is ready to play.
-export function audio_voiced(message: Message): boolean {
-  return fitted && voices.has(message)
+// audio_voiced reports whether the voice alert a condition sets off is ready to play.
+export function audio_voiced(condition: Condition): boolean {
+  return fitted && voices.has(condition)
 }
 
-// audio_voice plays a voice alert on the alerts bus and returns its length in
-// seconds, which the queue waits out whether or not the context is running.
-export function audio_voice(message: Message): number {
+// audio_voice plays the voice alert a condition sets off on the alerts bus and
+// returns its length in seconds, which the queue waits out whether or not the
+// context is running.
+export function audio_voice(condition: Condition): number {
   const log = (globalThis as any).dev_sounds
-  if (log) log.push(`voice:${message}`)
-  return speak(voices.get(message))
+  if (log) log.push(`voice:${condition}`)
+  return speak(voices.get(condition))
 }
 
 function speak(buffer: AudioBuffer | undefined): number {
@@ -1595,7 +1607,7 @@ function speak(buffer: AudioBuffer | undefined): number {
 // message, on the alerts bus, as loud as the voice alerts.
 export function audio_say(name: string): void {
   if (!sounds.has(name)) {
-    audio_voice(name as Message)
+    audio_voice(name as Condition)
     return
   }
   const log = (globalThis as any).dev_sounds
@@ -1609,27 +1621,35 @@ export function audio_say(name: string): void {
 let crew: Readonly<Record<string, string>> = {}
 const calls = new Map<string, AudioBuffer>()
 let radio: { until: number; playing: AudioBufferSourceNode[] } = { until: 0, playing: [] }
-const BREATH = 0.05 // s between recordings
+const SENTENCE = 0.2 // s between recordings; none after a figure's thousands, which its hundreds run on from
 
 export function audio_crew(set: Readonly<Record<string, string>>): void {
   crew = set
-  calls.clear()
+  emptied(calls)
   if (context) void fetch_crew()
 }
 
-async function fetch_crew(): Promise<void> {
-  const c = context as AudioContext
-  const set = crew
-  await Promise.all(
-    Object.entries(set).map(async ([name, url]) => {
-      try {
-        const buffer = await c.decodeAudioData((await carried(url)) ?? (await (await fetch(url)).arrayBuffer()))
-        if (set === crew) calls.set(name, buffer)
-      } catch {
-        // stays silent: the call is on the screen too
-      }
-    })
-  )
+// The crew's calls are many, and hold nothing above 5 kHz: they are kept at half
+// the usual rate.
+const fetch_crew = async () => {
+  if (Object.keys(crew).length) await fetched(crew, calls, () => crew, new OfflineAudioContext(1, 1, 24000))
+}
+
+// span is where a recording's sound starts and ends in it, s: a packed one has a
+// little silence at either end, how much depending on the browser.
+const spans = new WeakMap<AudioBuffer, readonly [number, number]>()
+export function span(buffer: AudioBuffer): readonly [number, number] {
+  let found = spans.get(buffer)
+  if (!found) {
+    const d = buffer.getChannelData(0)
+    let from = 0
+    let to = d.length
+    while (from < to && Math.abs(d[from]) < 0.003) from++
+    while (to > from && Math.abs(d[to - 1]) < 0.003) to--
+    found = from < to ? [from / buffer.sampleRate, to / buffer.sampleRate] : [0, buffer.duration]
+    spans.set(buffer, found)
+  }
+  return found
 }
 
 export function audio_radio(names: string[], pressed: 0 | 1 | 2 = 1): void {
@@ -1652,9 +1672,10 @@ export function audio_radio(names: string[], pressed: 0 | 1 | 2 = 1): void {
     const gain = context.createGain()
     gain.gain.value = 1.4 // under the jet's own voice alerts
     source.connect(gain).connect(bus('alerts'))
-    source.start(at)
+    const [from, to] = span(buffer)
+    source.start(at, from, to - from)
     radio.playing.push(source)
-    at += buffer.duration + BREATH
+    at += to - from + (name.endsWith('-thousand') ? 0 : SENTENCE)
   }
   radio.until = at
 }
@@ -1751,17 +1772,10 @@ export function audio_flyby(
 ): void {
   const voice = flyby_voice(distance, burning)
   if (!voice) return
-  if (x !== undefined)
-    playAt(
-      'flyby',
-      voice.volume,
-      x,
-      y as number,
-      z as number,
-      voice.cutoff,
-      travel(distance)
-    )
-  else play('flyby', voice.volume, voice.cutoff, travel(distance))
+  const way = travel(distance, x, y, z)
+  if (!way) return
+  if (x !== undefined) playAt('flyby', voice.volume, x, y as number, z as number, voice.cutoff, way.delay, true)
+  else play('flyby', voice.volume, voice.cutoff, way.delay)
 }
 
 // audio_seeker drives the 9M tone each frame: 0 silent, 1 search growl,
@@ -1869,24 +1883,61 @@ export function audio_horn(active: boolean): void {
   if (!active || !fitted || !context || context.state !== 'running') return
   if (now() - hornAt > 1.1) {
     hornAt = now()
-    play('horn', 8.0) // 9 dB over the engine at full afterburner, A-weighted: a 250 Hz sine gives up 8.6 dB to the weighting, and at 5.0 it stood 5 dB clear
+    play('horn', 7.0) // 7 dB over the engine at full afterburner, A-weighted: a 250 Hz sine gives up 8.6 dB to the weighting, and at 8.0 it passed full scale as it began
   }
 }
 
 // ---------------------------------------------------------------- remotes
-// Positional engine hum per remote aircraft with a cheap Doppler factor —
-// three.js positional audio does distance, we bend the pitch.
-
-interface Distant {
-  source: AudioBufferSourceNode // the looping roar: a playing source lives as long as it plays, so a drop must stop it
-  filter: BiquadFilterNode
-  mix: GainNode
-  panner: PannerNode
-  gain: GainNode
-  piston?: Piston // in place of the roar
-  rotors?: Voiced // the same
+// What flies and makes a noise: every other aircraft, the player's own as an
+// outside view hears it, and each missile while its motor's sound is on its way.
+// Its past is kept (hearing.ts), and what is heard of it now is where it was,
+// and how hard it worked, when that sound left it. A voice is built only for one
+// near enough to be heard.
+interface Source {
+  track: Track
+  flying: Flying
+  told: number // the world's time it was last told of
+  ended: number | null // and when it made its last sound, once it is gone
+  voice: Distant | null
+  lit: boolean
 }
-const distants = new Map<string, Distant>()
+interface Distant {
+  kind: string
+  dull: BiquadFilterNode // what the air takes on the way
+  gain: GainNode
+  panner: PannerNode
+  jet: Aloud | null
+  piston: Piston | null
+  rotors: Voiced | null
+  rocket: Loop | null
+  gun: (Loop & { rate: number }) | null
+}
+interface Loop {
+  source: AudioBufferSourceNode
+  gain: GainNode
+}
+const sources = new Map<string, Source>()
+
+// Flying is what a source's sound follows from.
+export interface Flying {
+  kind: string // its aircraft, or 'rocket' for a missile
+  count: number // engines
+  at: Place
+  going: Place // its velocity, m/s
+  nose: Place // the way it points
+  power: number // thrust, a share of full dry power; 1 for a motor that burns
+  reheat: number
+  gun?: number // rounds a second while it fires
+  piston?: Sound | null
+  rotors?: Rotorcraft | null
+}
+const REACH = 9000 // m a jet is heard from at most
+const VOICES = 12 // how many at once: past the nearest dozen, one more is lost among them
+const NEAR_BY = 60 // m within which it grows no louder
+const FADING = 0.8 // the power of the distance it falls by: a little under the air's own 1, as a recording is levelled
+const OUT = 1.5 // how loud one engine of the F/A-18C is there at full dry power
+let follows = true // whether an outside view's camera flies along with the jet
+let bent = 1 // the pitch of the player's own as an outside view hears it
 
 // audio_pass judges a close pass from a jet's range to the pilot at each world
 // step: the moment the range starts opening after closing inside 180 m at a
@@ -1925,79 +1976,222 @@ export function audio_pass(
   if (closest !== null) audio_flyby(closest, reheat, x, y, z)
 }
 
-// audio_remote voices a distant jet's roar, once a frame; its close passes are
-// the caller's to judge with audio_pass.
-export function audio_remote(
-  key: string,
-  x: number,
-  y: number,
-  z: number,
-  closure: number,
-  reheat: boolean,
-  piston?: Sound | null,
-  rotors?: Rotorcraft | null
-): void {
-  heat.set(key, reheat) // the ledger a probe can read: which contacts are audibly in reheat
-  if (!context || !master || context.state !== 'running') return
-  let d = distants.get(key)
-  if (!d) {
-    const panner = context.createPanner()
-    panner.panningModel = 'equalpower'
-    panner.distanceModel = 'inverse'
-    panner.refDistance = 60
-    panner.maxDistance = 8000
-    const gain = context.createGain()
-    gain.gain.value = 0.5
-    const roar = looper(brownBuffer as AudioBuffer)
-    const filter = context.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.value = 600
-    const mix = context.createGain()
-    mix.gain.value = 0.5
-    roar.connect(filter).connect(mix)
-    mix.connect(panner).connect(gain).connect(bus('environment'))
-    d = { source: roar, filter, mix, panner, gain }
-    distants.set(key, d)
-  }
-  const t = now()
-  d.panner.positionX.setTargetAtTime(x, t, smooth)
-  d.panner.positionY.setTargetAtTime(y, t, smooth)
-  d.panner.positionZ.setTargetAtTime(z, t, smooth)
-  const doppler = Math.max(0.7, Math.min(1.3, 1 + closure / 343))
-  if (piston && !d.piston) d.piston = airscrew(piston.blades, d.panner)
-  if (d.piston) airscrew_mix(d.piston, piston ?? null, true, doppler)
-  if (rotors && !d.rotors) d.rotors = voiced(context, H125, d.panner, false)
-  d.rotors?.set(rotors ?? null, true, t, doppler)
-  d.mix.gain.setTargetAtTime(piston || rotors ? 0 : 0.5, t, smooth)
-  d.filter.frequency.setTargetAtTime((reheat ? 900 : 600) * doppler, t, smooth) // Doppler bends the roar's colour — noise has no pitch to bend
-  d.gain.gain.setTargetAtTime(reheat ? 0.75 : 0.5, t, smooth)
+// audio_remote tells of a source, once a frame, at the world's time; its close
+// passes are the caller's to judge with audio_pass. What of it is heard is worked
+// out as the ear is placed (audio_listener).
+export function audio_remote(key: string, flying: Flying, time: number): void {
+  heat.set(key, flying.reheat > 0.3) // the ledger a probe can read: which contacts are audibly in reheat
+  let s = sources.get(key)
+  if (!s) sources.set(key, (s = { track: new Track(), flying, told: time, ended: null, voice: null, lit: flying.reheat > 0.05 }))
+  s.flying = flying
+  s.told = time
+  s.ended = null
+  s.track.note(time, flying.at, flying.going, flying.nose, [flying.power, flying.reheat, flying.gun ?? 0])
 }
 
+// audio_motor tells of a missile, once a frame: where it is, the way it points,
+// and whether its motor burns. Its velocity is read from its places.
+const rounds = new Map<string, { at: Place; time: number; going: Place }>()
+export function audio_motor(key: string, at: Place, nose: Place, burning: boolean, time: number): void {
+  const last = rounds.get(key)
+  if (!burning) {
+    if (last) audio_remote_drop(key)
+    return
+  }
+  const gone = last ? time - last.time : 0
+  let going = last?.going ?? { x: nose.x * 300, y: nose.y * 300, z: nose.z * 300 }
+  if (last && gone > 1e-4 && gone < 1) {
+    const now = { x: (at.x - last.at.x) / gone, y: (at.y - last.at.y) / gone, z: (at.z - last.at.z) / gone }
+    if (Math.hypot(now.x, now.y, now.z) < 2500) going = { x: (going.x + now.x) / 2, y: (going.y + now.y) / 2, z: (going.z + now.z) / 2 }
+  }
+  if (!last || gone > 1e-4) rounds.set(key, { at: { x: at.x, y: at.y, z: at.z }, time, going })
+  audio_remote(key, { kind: 'rocket', count: 1, at: { x: at.x, y: at.y, z: at.z }, going, nose, power: 1, reheat: 0 }, time)
+}
+
+// audio_remote_drop says a source is gone: what sound it made is heard till the
+// last of it has come.
 export function audio_remote_drop(key: string): void {
   heat.delete(key)
   passes.delete(key)
-  const d = distants.get(key)
-  if (!d) return
-  distants.delete(key)
+  rounds.delete(key)
+  const s = sources.get(key)
+  if (!s) return
+  if (s.voice) s.ended ??= s.told
+  else sources.delete(key)
+}
+
+function silence(key: string): void {
+  const s = sources.get(key)
+  if (s?.voice) distant_drop(s.voice)
+  sources.delete(key)
+}
+
+function distant(c: AudioContext, flying: Flying): Distant {
+  const dull = c.createBiquadFilter()
+  dull.type = 'lowpass'
+  const gain = c.createGain()
+  gain.gain.value = 0
+  const panner = c.createPanner()
+  panner.panningModel = 'equalpower'
+  panner.distanceModel = 'exponential'
+  panner.refDistance = NEAR_BY
+  panner.rolloffFactor = FADING
+  dull.connect(gain).connect(panner).connect(out('boom'))
+  const light = flying.piston || flying.rotors
+  return {
+    kind: voice_kind(flying),
+    dull,
+    gain,
+    panner,
+    jet: light || flying.kind === 'rocket' ? null : aloud(c, engine(flying.kind), flying.count, dull),
+    piston: flying.piston ? airscrew(flying.piston.blades, dull) : null,
+    rotors: flying.rotors ? voiced(c, H125, dull, false) : null,
+    rocket: flying.kind === 'rocket' ? quiet(c, laid(c, 'motor', motor_shape), dull) : null,
+    gun: null,
+  }
+}
+const voice_kind = (f: Flying) => `${f.kind} ${f.piston?.blades ?? 0} ${!!f.rotors}`
+
+// quiet is a loop that plays unheard till its gain is raised.
+function quiet(c: AudioContext, buffer: AudioBuffer, to: AudioNode): Loop {
+  const gain = c.createGain()
+  gain.gain.value = 0
+  gain.connect(to)
+  return { source: looping(c, buffer, gain), gain }
+}
+function loop_drop(l: Loop | null): void {
+  if (!l) return
+  l.source.stop()
+  l.source.disconnect()
+  l.gain.disconnect()
+}
+
+function distant_drop(d: Distant): void {
   d.gain.gain.value = 0
+  d.jet?.drop()
   if (d.piston) airscrew_drop(d.piston)
   d.rotors?.drop()
-  d.source.stop()
-  for (const node of [d.source, d.filter, d.mix, d.panner, d.gain]) node.disconnect()
+  loop_drop(d.rocket)
+  loop_drop(d.gun)
+  for (const node of [d.dull, d.gain, d.panner]) node.disconnect()
+}
+
+// distant_mix sets what is heard of a source now.
+function distant_mix(key: string, s: Source, at: Place, moving: Place, time: number, voiced: boolean): void {
+  const c = context as AudioContext
+  const t = now()
+  const f = s.flying
+  const mine = key === 'own'
+  if (mine && !outsideView) {
+    if (s.voice) distant_drop(s.voice)
+    s.voice = null
+    s.lit = f.reheat > 0.05
+    bent = 1
+    return
+  }
+  let h = s.track.heard(time, at, moving)
+  if (mine && follows) {
+    // the camera flies with the jet: what it hears is as it is made. So near, the
+    // whole length of the exhaust is beside it, and it hears no less than 40
+    // degrees off the tail would.
+    const way = { x: at.x - f.at.x, y: at.y - f.at.y, z: at.z - f.at.z }
+    const distance = Math.hypot(way.x, way.y, way.z)
+    const over = distance * Math.hypot(f.nose.x, f.nose.y, f.nose.z)
+    h = { at: f.at, time, distance, bend: 1, bearing: Math.min((140 * Math.PI) / 180, over > 0 ? Math.acos(Math.min(1, Math.max(-1, (way.x * f.nose.x + way.y * f.nose.y + way.z * f.nose.z) / over))) : Math.PI), speed: 0, state: [f.power, f.reheat, f.gun ?? 0], boom: 0 }
+  }
+  if (s.ended !== null && (h ? h.time >= s.ended - 0.05 : time - s.ended > REACH / 300)) return silence(key)
+  if (mine) bent = h ? h.bend : 1
+  if (h?.boom && f.kind !== 'rocket') playAt('boom', boomed(h.distance, h.boom), h.at.x, h.at.y, h.at.z, dulled(h.distance))
+  if (mine && (f.piston || f.rotors)) {
+    // a propeller's engine and a helicopter's have their own way out (exteriorPan)
+    if (h && exteriorPan) place(exteriorPan, h.at, t)
+    return
+  }
+  if (!h || h.distance > REACH || !voiced) {
+    s.voice?.gain.gain.setTargetAtTime(0, t, 0.02)
+    if (s.voice && h) {
+      distant_drop(s.voice)
+      s.voice = null
+    }
+    return
+  }
+  if (s.voice && s.voice.kind !== voice_kind(f)) {
+    distant_drop(s.voice)
+    s.voice = null
+  }
+  const d = (s.voice ??= distant(c, f))
+  const [power, reheat, rate] = h.state
+  place(d.panner, h.at, t)
+  d.dull.frequency.setTargetAtTime(dulled(h.distance), t, smooth)
+  d.gain.gain.setTargetAtTime(f.piston || f.rotors ? 0.8 : OUT, t, 0.02)
+  d.jet?.set({ power, reheat }, h.bearing, h.speed, h.bend, t)
+  if (d.piston) airscrew_mix(d.piston, f.piston ?? null, true, h.bend)
+  d.rotors?.set(f.rotors ?? null, true, t, h.bend)
+  if (d.rocket) {
+    d.rocket.gain.gain.setTargetAtTime(0.35 * power * (0.35 + 0.65 * Math.min(1, h.bearing / 2)), t, 0.03)
+    d.rocket.source.playbackRate.setTargetAtTime(Math.max(0.3, h.bend), t, smooth)
+  }
+  if (rate && d.gun?.rate !== rate) {
+    loop_drop(d.gun)
+    d.gun = { ...quiet(c, stream(c, rate), d.dull), rate }
+  }
+  d.gun?.gain.gain.setTargetAtTime(rate ? 1 : 0, t, 0.015)
+  const burning = reheat > 0.05
+  if (burning && !s.lit && d.jet) playAt('lit', Math.min(0.9, (0.9 * NEAR_BY) / Math.max(h.distance, NEAR_BY)), h.at.x, h.at.y, h.at.z, dulled(h.distance))
+  s.lit = burning
+}
+
+// stream is half a second and more of a gun's shots as they are heard outside
+// its jet, a loop of whole ones.
+function stream(c: AudioContext, rate: number): AudioBuffer {
+  const name = `outside ${rate}`
+  if (!shots[name]) {
+    const buffer = c.createBuffer(1, Math.round(c.sampleRate * burst_length(rate)), c.sampleRate)
+    stream_shape(buffer.getChannelData(0), c.sampleRate, rate)
+    shots[name] = buffer
+  }
+  return shots[name]
+}
+
+function place(panner: PannerNode, at: Place, t: number): void {
+  panner.positionX.setTargetAtTime(at.x, t, smooth)
+  panner.positionY.setTargetAtTime(at.y, t, smooth)
+  panner.positionZ.setTargetAtTime(at.z, t, smooth)
+}
+
+// audio_carry moves all that is heard of the world into another frame, with it.
+export function audio_carry(moved: (p: Place) => Place, turned: (p: Place) => Place): void {
+  for (const s of sources.values()) s.track.carry(moved, turned)
+  for (const r of rounds.values()) {
+    r.at = moved({ ...r.at })
+    r.going = turned({ ...r.going })
+  }
+  for (const p of placed) {
+    p.at = moved({ ...p.at })
+    p.panner.positionX.value = p.at.x
+    p.panner.positionY.value = p.at.y
+    p.panner.positionZ.value = p.at.z
+  }
+  if (ear) ear = { at: moved({ ...ear.at }), moving: turned({ ...ear.moving }) }
 }
 
 // audio_reset ends what one mission left playing before the next begins, or
-// the page moves on: every remote's roar (each a looping source that would
+// the page moves on: every source's voice (each a looping source that would
 // otherwise sound from its last place for as long as the page lives), the gun's
 // loop, and the pass, reheat and cadence ledgers.
 export function audio_reset(): void {
-  for (const key of [...distants.keys()]) audio_remote_drop(key)
+  for (const key of [...sources.keys()]) silence(key)
+  rounds.clear()
+  placed = []
+  ear = null
+  lit = false
   passes.clear()
   heat.clear()
   if (gunLoop) {
     gunLoop.stop()
     gunLoop.disconnect()
     gunLoop = null
+    gunGain = null
   }
   if (tone) tone.gain.gain.value = 0
   rotors?.set(null, false, now()) // and forgets whether it stood
@@ -2011,7 +2205,9 @@ export function audio_reset(): void {
   if (motors) motor_mix(null, false)
 }
 
-// The listener rides the camera.
+// The listener rides the camera, or sits in the pilot's seat where nothing is
+// drawn from one. moving is its velocity, and time the world's, by which all
+// that is on its way to it is heard.
 export function audio_listener(
   x: number,
   y: number,
@@ -2021,11 +2217,22 @@ export function audio_listener(
   fz: number,
   ux: number,
   uy: number,
-  uz: number
+  uz: number,
+  moving: Place = { x: 0, y: 0, z: 0 },
+  time = 0
 ): void {
+  const at = { x, y, z }
+  // put elsewhere, as a flypast's camera is ahead of the jet again, it hears no boom of the leap
+  if (ear && Math.hypot(x - ear.at.x, y - ear.at.y, z - ear.at.z) > 100) for (const s of sources.values()) s.track.cut()
+  ear = { at, moving: { x: moving.x, y: moving.y, z: moving.z } }
+  // one no longer told of is gone, or the world has stopped telling
+  for (const [key, s] of sources) if (s.ended === null && time - s.told > 0.5 * Math.max(1, pace)) audio_remote_drop(key)
   if (!context || context.state !== 'running') return
   const l = context.listener
   const t = now()
+  const away = (s: Source) => Math.hypot(s.flying.at.x - x, s.flying.at.y - y, s.flying.at.z - z)
+  const nearest = [...sources].sort((a, b) => away(a[1]) - away(b[1]))
+  nearest.forEach(([key, s], n) => distant_mix(key, s, at, ear!.moving, time, n < VOICES))
   if (l.positionX) {
     l.positionX.setTargetAtTime(x, t, smooth)
     l.positionY.setTargetAtTime(y, t, smooth)

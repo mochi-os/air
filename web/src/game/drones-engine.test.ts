@@ -150,7 +150,7 @@ function world(options: Record<string, unknown> = {}) {
     model_ready: function* (object: THREE.Object3D) { log.push(['ready', object.name, object.visible]); yield; yield },
     remote_drop: (slot: number) => { const st = (scope.remotes as Map<number, Jet>).get(slot); log.push(['drop', slot]); (scope.remotes as Map<number, Jet>).delete(slot); scope.jets_stale = true; if (st) { st.group.visible = false; (scope.scene as THREE.Scene).remove(st.group) } },
     tanker_fallen: note('tanker'), feed: note('feed'), notice: note('notice'), translate: (key: string) => key, explosion_at: (_x: number, _y: number, _z: number, kind: string) => log.push(['explosion', kind]), flight_debris_lay: note('debris'), hit_sparks: (x: number, y: number, z: number, _vx: number, _vy: number, _vz: number, st: Jet) => log.push(['sparks', st.name, Math.round(x), Math.round(y), Math.round(z)]),
-    bandit_destroy: note('bandit'), crash_ownship: note('crash'), burn_trail: note('burn'), engine_smoke: note('smoke'), leak_trail: note('leaking'), audio_pass: note('pass'), audio_remote: note('roar'), audio_remote_drop: note('hush'),
+    bandit_destroy: note('bandit'), crash_ownship: note('crash'), burn_trail: note('burn'), engine_smoke: note('smoke'), leak_trail: note('leaking'), audio_pass: note('pass'), audio_remote: note('roar'), jet_named: (st: Jet) => st.aircraft, airframe: () => ({ engines: 2 }), contrail_engines: () => [{ spool: 0.8, reheat: 0 }, { spool: 0.8, reheat: 0 }], cannon: () => ({ rate: 100 }), audio_remote_drop: note('hush'),
     on_stop: (f: () => void) => { scope.stop = f },
     _v: new THREE.Vector3(), _seek_to: new THREE.Vector3(), crash_t: 0, designated: -1, contact_list: [], contact_records: [], stores_laden: () => 0, burners: () => [0, 0], search_target: () => null, wrap_axis: (v: number) => v, carrier_start: () => false, look_ship: () => null,
     RADAR: { silent: () => false, stt: null, ls: null }, radar_record: () => ({ radar: { field: Math.cos((7.5 * Math.PI) / 180) } }), missile_angle: angle, helmet: { within },
@@ -706,6 +706,7 @@ describe('what a drone goes without', () => {
     own.pos.copy(st.pos).add(new THREE.Vector3(500, 0, 0))
     w.frames(1)
     expect(w.of('roar').map(([key]) => key)).toEqual(['r200'])
+    expect(w.of('roar')[0][1]).toMatchObject({ kind: 'f22', count: 2, power: 0.8, reheat: 0, gun: 0 })
     own.pos.copy(st.pos).add(new THREE.Vector3(9000, 0, 0))
     w.frames(2)
     expect(w.of('hush')).toEqual([['r200']])

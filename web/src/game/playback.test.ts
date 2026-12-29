@@ -197,6 +197,19 @@ describe('parse', () => {
     expect(at(0.55)).toBe(1) // carried forward from the sample that last wrote it
   })
 
+  it('writes what shakes the seat only as it changes, and reads it back blended between samples', () => {
+    const shaking = [0, 0, 0.4, 0.8, 0.8, 0.8]
+    const text = record(shaking.map((buffet, k) => ({ time: k / 10, objects: [jet({ data: { buffet, tremor: buffet / 2 } })] })))
+    expect([text.match(/Buffet=/g)?.length, text.match(/Tremor=/g)?.length]).toEqual([3, 3])
+    const p = parse(text)
+    const at = (channel: string, t: number) => number(scene(p, t)[0].properties, channel, -1)
+    expect(at('Buffet', 0.05)).toBe(0)
+    expect(at('Buffet', 0.25)).toBeCloseTo(0.6, 5)
+    expect(at('Tremor', 0.25)).toBeCloseTo(0.3, 5)
+    expect(at('Buffet', 0.45)).toBe(0.8)
+    expect(scene(parse(record([{ time: 0, objects: [jet({ data: {} })] }])), 0)[0].properties.Buffet).toBeUndefined()
+  })
+
   it('raises a message on its own sample only, and carries the loadout', () => {
     const stores = JSON.stringify({ '1': { fixture: 'rail', stores: ['9m'] } })
     const p = parse(

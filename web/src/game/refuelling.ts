@@ -279,26 +279,23 @@ export function phrase(call: string, fitting = 0, amount = 0, unit: Units['weigh
   return { key }
 }
 
-// spoken is the same call as its recordings (tanker-calls.json) in turn, a
-// number in words, and pressing how it takes its turn on the radio (audio.ts
-// audio_radio): a direction is worth nothing late, and a breakaway waits for
-// nothing.
-const ONES = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
-const TENS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
-function counted(n: number): string[] {
-  if (n >= 1000) return [...counted(Math.floor(n / 1000)), 'thousand', ...counted(n % 1000)]
-  if (n >= 100) return [`${ONES[Math.floor(n / 100) - 1]}-hundred`, ...counted(n % 100)]
-  if (n >= 20) return [TENS[Math.floor(n / 10) - 2], ...counted(n % 10)]
-  return n > 0 ? [ONES[n - 1]] : []
+// spoken is the same call as its recordings (tools/voices) in turn: a direction
+// whole with its feet, and what was passed in two that run on as one, its
+// thousands and its hundreds. pressing is how it takes its turn on the radio
+// (audio.ts audio_radio): a direction is worth nothing late, and a breakaway
+// waits for nothing.
+function passed(fuel: number, unit: string): string[] {
+  const thousands = Math.floor(fuel / 1000)
+  const hundreds = fuel % 1000
+  return [...(thousands ? [`${thousands}-thousand`] : []), hundreds ? `${hundreds}-${unit}` : unit]
 }
 export function spoken(call: string, fitting = 0, amount = 0, unit: Units['weight'] = 'lb'): string[] {
   const said = phrase(call, fitting, amount, unit)
   if (!said) return []
   const { key, values = {} } = said
-  if (values.feet) return [call, ...counted(values.feet)]
+  if (values.feet) return [`${call}-${values.feet}`]
   const [head] = key.split(', {')
-  const passed = values.fuel ? [...counted(values.fuel), PASSED[unit]] : []
-  return [head.toLowerCase().replace(/[^a-z]+/g, '-'), ...passed]
+  return [head.toLowerCase().replace(/[^a-z]+/g, '-'), ...(values.fuel ? passed(values.fuel, PASSED[unit]) : [])]
 }
 export function pressing(call: string): 0 | 1 | 2 {
   if (call === 'breakaway') return 2

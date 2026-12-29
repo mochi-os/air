@@ -224,7 +224,7 @@ ${lift('explosion_at')}
   it("bursts a missile's warhead in the air, and throws up the sea a little way where one meets it", () => {
     const air = burst(undefined, undefined, 300)
     expect(air.calls).toEqual([['warhead', 100, 300, 0, 1]])
-    expect(air.sounds[0].slice(4)).toEqual([false, 1])
+    expect(air.sounds[0].slice(4)).toEqual([false, 1, 'air', 304]) // and how high over what would send it back
     expect(air.pieces).toBe(9)
     const sea = burst(undefined, undefined, 0.2)
     expect(sea.calls).toEqual([['spout', 100, -4, 0, 14, 0.6]])
@@ -234,10 +234,12 @@ ${lift('explosion_at')}
   it("throws up the land under a bomb's burst, or the sea where it lies there, to its charge's column", () => {
     const land = burst('ground', 89, 1.5)
     expect(land.calls).toEqual([['earth', 100, 1.5, 0, column('ground', 89), s]]) // not the sea, for all its height under 2 m
-    expect(land.sounds[0].slice(4)).toEqual([false, s])
+    expect(land.sounds[0].slice(4, 7)).toEqual([false, s, 'ground'])
     expect(land.pieces).toBe(Math.round(9 * s))
     const sea = burst('water', 89, 0.2)
     expect(sea.calls).toEqual([['spout', 100, -4, 0, column('water', 89), s]])
+    expect(sea.sounds[0].slice(4, 7)).toEqual([false, s, 'sea'])
+    expect(burst('ground', 89, 20, { land: 20, deck: true }).sounds[0].slice(4)).toEqual([false, s, 'ship', 0])
     expect(sea.pieces).toBe(0) // its column is all it throws: nothing burns at sea
     expect(burst('air', 89, 1).calls).toEqual([['warhead', 100, 1, 0, s]])
   })

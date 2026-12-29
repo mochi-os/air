@@ -7,7 +7,6 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { blank, carried, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
-import PHRASES from './tanker-calls.json'
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const core = readFileSync(at('../../../../../world/wasm/tanker.go'), 'utf8')
@@ -448,17 +447,18 @@ describe("the crew's calls", () => {
     expect(phrase('echelon', 0, 3810, 'kg')!.values).toEqual({ fuel: 3800 })
   })
 
-  it('are said in recordings there are, numbers in words', () => {
-    const recorded = new Set(PHRASES.map((p) => p.toLowerCase().replace(/[^a-z0-9]+/g, '-')))
-    for (const { call, fitting } of every)
-      for (let amount = 0.6; amount < 14000; amount *= 1.07) for (const name of [...spoken(call, fitting, amount), ...spoken(call, fitting, amount, 'kg')]) expect(recorded.has(name), `${call}: ${name}`).toBe(true)
-    for (const name of recorded) expect(existsSync(at(`../assets/voice/tanker/${name}.mp3`)), name).toBe(true)
+  it('are said in recordings there are, a figure in two that run on as one', () => {
+    const wanted = new Set<string>()
+    for (const { call, fitting } of every) for (let amount = 0.6; amount < 14000; amount *= 1.07) for (const name of [...spoken(call, fitting, amount), ...spoken(call, fitting, amount, 'kg')]) wanted.add(name)
+    for (const name of wanted) expect(existsSync(at(`../assets/voice/tanker/${name}.mp3`)), name).toBe(true)
     expect(spoken('behind', 1)).toEqual(['cleared-astern-right-hose'])
-    expect(spoken('forward', 2, 7)).toEqual(['forward', 'twenty', 'five'])
-    expect(spoken('back', 2, 35)).toEqual(['back', 'one-hundred'])
-    expect(spoken('echelon', 0, 3810)).toEqual(['move-to-the-right-wing', 'eight', 'thousand', 'four-hundred', 'pounds-passed'])
-    expect(spoken('echelon', 0, 9752)).toEqual(['move-to-the-right-wing', 'twenty', 'one', 'thousand', 'five-hundred', 'pounds-passed'])
-    expect(spoken('echelon', 0, 3810, 'kg')).toEqual(['move-to-the-right-wing', 'three', 'thousand', 'eight-hundred', 'kilograms-passed'])
+    expect(spoken('forward', 2, 7)).toEqual(['forward-25'])
+    expect(spoken('back', 2, 35)).toEqual(['back-100'])
+    expect(spoken('echelon', 0, 3810)).toEqual(['move-to-the-right-wing', '8-thousand', '400-pounds-passed'])
+    expect(spoken('echelon', 0, 9752)).toEqual(['move-to-the-right-wing', '21-thousand', '500-pounds-passed'])
+    expect(spoken('echelon', 0, 3810, 'kg')).toEqual(['move-to-the-right-wing', '3-thousand', '800-kilograms-passed'])
+    expect(spoken('echelon', 0, 4000, 'kg')).toEqual(['move-to-the-right-wing', '4-thousand', 'kilograms-passed'])
+    expect(spoken('echelon', 0, 300, 'kg')).toEqual(['move-to-the-right-wing', '300-kilograms-passed'])
     expect(spoken('echelon', 0, 0)).toEqual(['move-to-the-right-wing'])
     expect(spoken('going')).toEqual(['we-are-hit-leaving-station'])
     expect(spoken('silence')).toEqual([])

@@ -267,7 +267,7 @@ describe("a motor's smoke", () => {
     const fly = (rate: number, frame: number) =>
       new Function('Trail', 'rate', 'frame', `
         let sim_time=5, presenting=true, missile_acc=0, missile_time=0; const MULTIPLAYER=false, playback=null, compression=rate, bandit=null, at=()=>({ x:0, y:0, z:0, copy(){} }), ownship={ group:{ position:at() } }, presented=at;
-        const MOTORS={ missile:{ size:1, thick:.42, life:12, flame:2, room:320 } }, SMOKE_EVERY=.04, MOTOR_EXIT={}, smoke_light=null, trails=new Set(), air_scene={ add(){} }, trail_wind=at, darts_pool=[], fox3_pool=[], falling=[], bombs=new Map(), round_kinds={}, round_judge=()=>{};
+        const MOTORS={ missile:{ size:1, thick:.42, life:12, flame:2, room:320 } }, SMOKE_EVERY=.04, MOTOR_EXIT={}, smoke_light=null, trails=new Set(), air_scene={ add(){} }, trail_wind=at, darts_pool=[], fox3_pool=[], falling=[], bombs=new Map(), round_kinds={}, round_judge=()=>{}, audio_motor=()=>{}, _nose_heard={ set(){ return this; }, applyQuaternion(){ return this; } };
         const m={ active:true, motor:true, px:0, py:0, pz:0, vx:900, vy:0, vz:0, mesh:{ userData:{}, position:{ x:0, y:0, z:0, set(x,y,z){ this.x=x; this.y=y; this.z=z; } } } }, missiles=[m];
         ${lift('round_smoke')} ${lift('smoke_follow')} ${lift('rounds_frame')} ${lift('slowed')} ${lift('smooth_poses')} ${lift('update_missiles')}
         function step_missiles(h){ m.px+=m.vx*h; m.mesh.position.set(m.px,0,0); round_smoke(m,true,m.px,0,0,m.vx,0,0); }

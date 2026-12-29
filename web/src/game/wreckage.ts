@@ -302,6 +302,7 @@ export class Wreckage {
   readonly shards: Shard[] = []
   readonly cloud: THREE.InstancedMesh
   share = 1 // of the shards thrown, by the graphics settings
+  splashed?: (x: number, y: number, z: number, size: number) => void // told of each piece that meets the sea, size 1 for a missile's
   thread?: (piece: Thrown, at: Way) => void // lays the thin smoke of what no longer burns, or it is left in puffs
   private turn = 0 // a sixth of the shards are asked about the ground each step
   private readonly engine = machine()
@@ -464,7 +465,7 @@ export class Wreckage {
       }
       const below = under(at.x, at.z)
       if (at.y - p.sits > below.level) continue
-      if (below.water) { this.fires.splash(at.x, below.level, at.z, Math.min(22, 2.2 * p.size + 0.05 * Math.abs(p.vy))); this.drop(i); continue }
+      if (below.water) { this.fires.splash(at.x, below.level, at.z, Math.min(22, 2.2 * p.size + 0.05 * Math.abs(p.vy))); this.splashed?.(at.x, below.level, at.z, Math.min(3, p.size / 2)); this.drop(i); continue }
       if (below.deck) { this.drop(i); continue }
       this.fires.skirt(at.x, below.level, at.z, 0.22 * Math.min(4, Math.max(p.size, 0.6)), 1, EARTH, 6, 9)
       this.lay(p, below.level)

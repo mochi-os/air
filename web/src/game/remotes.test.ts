@@ -932,7 +932,7 @@ describe("another jet's jettisoned stores", () => {
     wing.position.set(100, 2000, 50)
     wing.quaternion.setFromEuler(new THREE.Euler(0.3, 1.2, -0.4))
     const falling = [{ piece: wing, vel: new THREE.Vector3(150, 0, 0), spin: new THREE.Vector3(1, -0.7, 2), age: 0 }], middle = () => new THREE.Box3().setFromObject(wing, true).getCenter(new THREE.Vector3())
-    const update = new Function('THREE', 'scene', 'falling', 'measured', 'sunk', `const _fall_middle=new THREE.Vector3(); ${lift('falling_update')} return falling_update`)(THREE, scene, falling, measured, (_x: number, y: number) => y < 0) as (dt: number) => void
+    const splashes: number[][] = [], update = new Function('THREE', 'scene', 'falling', 'measured', 'sunk', 'ground_height', 'audio_splash', `const _fall_middle=new THREE.Vector3(); ${lift('falling_update')} return falling_update`)(THREE, scene, falling, measured, (_x: number, y: number) => y < 0, () => -1e9, (...where: number[]) => splashes.push(where)) as (dt: number) => void
     const at = middle(), was = wing.quaternion.clone()
     for (let k = 0; k < 120; k++) { update(1 / 60); at.addScaledVector(falling[0].vel, 1 / 60) }
     expect(wing.quaternion.angleTo(was)).toBeGreaterThan(0.5)
@@ -941,8 +941,10 @@ describe("another jet's jettisoned stores", () => {
     falling[0].vel.set(0, 0.1, 0)
     update(1e-3)
     expect(falling).toHaveLength(1)
+    expect(splashes).toEqual([])
     wing.position.y -= 1
     update(1e-3)
+    expect(splashes).toHaveLength(1) // and is heard to
     expect([falling.length, scene.children.length]).toEqual([0, 0])
   })
   it('leave the pylon a rack hung on, and nothing the slot keeps', () => {

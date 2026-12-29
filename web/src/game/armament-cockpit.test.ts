@@ -296,7 +296,7 @@ describe('the FIRE EXTGH pushbutton', () => {
 describe('the STORES page', () => {
   const page = (o: Jet & { failures?: number[]; arm?: boolean; sim?: boolean } = {}) => cockpit<[string, number, number][]>(`arms.arm=o.arm??true; ownship.failures=o.failures||[]; const hud_sms=0;
     const stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, sequence=stores.sequence, departed=stores.departed, text=[];
-    const SURFACE=false, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried;
+    const SURFACE=false, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_carried=stores.carried;
     const x=new Proxy({}, { get:(t,k)=>k==="fillText"?(s,px,py)=>text.push([String(s),px,py]):()=>{}, set:()=>true });
     ${lift('sms_label')} ${lift('sms_ground')} ${lift('arm_status')} ${lift('ddi_sms')}
     ${o.sim ? 'arms.sim=true;' : ''} ddi_sms(x,"left"); return text;`, o)
@@ -333,7 +333,7 @@ describe('the STORES page in A/G', () => {
   type Page = Jet & { surface?: boolean; loadout?: unknown; presses?: number[]; arm?: boolean; setup?: string; hold?: boolean; computer?: boolean }
   const page = (o: Page = {}) => cockpit<Drawn>(`arms.arm=o.arm??true; ownship.failures=[]; ownship.loadout=stores.normalize(o.loadout); const hud_sms=0;
     const weapons_hold=!!o.hold, mc=()=>({ one:true, two:o.computer??true });
-    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, sequence=stores.sequence, departed=stores.departed;
+    const SURFACE=o.surface??true, stores_rounds=stores.rounds, stores_amraams=stores.amraams, stores_entries=stores.entries, stores_hardware=stores.hardware, stores_ordnance=stores.ORDNANCE, stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, sequence=stores.sequence, departed=stores.departed;
     const text=[], inks=[], boxes=[], lines=[], ufc={ func:"", entry:"", error:false, option:-1, letter:"", back:"", half:null, after:null }, ufc_update=()=>{}, sms_delivery=delivery.fresh(), sms_guided=jdam.fresh();
     let aiming=null, probe=null; const aiming_lib={ steered:()=>true }, nav={ designation:null, decimal:false, precise:false, units:{ waypoint:"feet" } };
     const navigate={ coordinates:(p)=>({ latitude:p.x, longitude:p.z }), angle:(v,letters)=>letters[0]+v, measure:(m)=>Math.round(m/0.3048)+" FT" };
@@ -405,23 +405,33 @@ describe('the STORES page in A/G', () => {
     const one = page({ loadout: { 2: PODS[2] }, presses: [6, 2, 3] })
     expect([one.pressed, buttons(one)]).toEqual([[true, false, false], { left: ['CCIP', 'MAN', '', '', ''], right: ['GUN', '', '', ''], program: [] }])
   })
-  // The Maverick is only carried so far: selected, stepped and crossed out, with nothing to set and never ready
-  const MAVERICKS = Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }]))
-  it('selects a Maverick, crossed out and never ready, with STEP and no programs, fuzing or UFC', () => {
-    const d = page({ loadout: MAVERICKS, presses: [6] })
-    expect([d.pressed, at(d, 96, 30), has(d, 'RDY')]).toEqual([[true], ['MAV'], false])
-    expect(buttons(d)).toEqual({ left: ['', '', '', '', ''], right: ['GUN', '', 'STEP', ''], program: [] })
-    expect(at(d, 96, 112)).toEqual([]) // no program data
-    expect(d.lines).toEqual(expect.arrayContaining([[75, 16], [117, 44], [117, 16], [75, 44]])) // the X through its option
-    expect([[112, 352], [400, 352], [160, 362], [352, 362]].map(([px, py]) => [...at(d, px, py), ...at(d, px, py + 18), ...at(d, px, py + 34)])).toEqual([['MAV', '1', 'SEL'], ['MAV', '1', 'STBY'], ['MAV', '1', 'STBY'], ['MAV', '1', 'STBY']])
-    const refused = page({ loadout: MAVERICKS, presses: [6, 1, 2, 3, 4, 5, 14, 20] })
-    expect([refused.pressed, refused.ufc]).toEqual([[true, false, false, false, false, false, false, false], ''])
-    expect(at(page({ loadout: MAVERICKS, presses: [6, 13] }), 400, 386)).toEqual(['SEL'])
+  // The Maverick, the HARM and the Harpoon are only carried so far: selected, stepped and crossed out, with nothing to set and never ready
+  describe.each([['lau117', 'agm65e', 'MAV', 75, 117], ['lau118', 'agm88', 'HARM', 70, 122], ['pylon', 'agm84d', 'HPD', 75, 117]] as const)('a missile on the %s', (fixture, missile, legend, west, east) => {
+    const MAVERICKS = Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture, stores: [missile] }]))
+    it('is selected, crossed out and never ready, with STEP and no programs, fuzing or UFC', () => {
+      const d = page({ loadout: MAVERICKS, presses: [6] })
+      expect([d.pressed, at(d, 96, 30), has(d, 'RDY')]).toEqual([[true], [legend], false])
+      expect(buttons(d)).toEqual({ left: ['', '', '', '', ''], right: ['GUN', '', 'STEP', ''], program: [] })
+      expect(at(d, 96, 112)).toEqual([]) // no program data
+      expect(d.lines).toEqual(expect.arrayContaining([[west, 16], [east, 44], [east, 16], [west, 44]])) // the X through its option
+      expect([[112, 352], [400, 352], [160, 362], [352, 362]].map(([px, py]) => [...at(d, px, py), ...at(d, px, py + 18), ...at(d, px, py + 34)])).toEqual([[legend, '1', 'SEL'], [legend, '1', 'STBY'], [legend, '1', 'STBY'], [legend, '1', 'STBY']])
+      const refused = page({ loadout: MAVERICKS, presses: [6, 1, 2, 3, 4, 5, 14, 20] })
+      expect([refused.pressed, refused.ufc]).toEqual([[true, false, false, false, false, false, false, false], ''])
+      expect(at(page({ loadout: MAVERICKS, presses: [6, 13] }), 400, 386)).toEqual(['SEL'])
+    })
+    it('takes a bomb\'s program off the UFC when it is selected after it', () => {
+      const mixed = { 2: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture, stores: [missile] } }
+      expect(page({ loadout: mixed, presses: [6, 14] }).ufc).toBe('bomb')
+      expect(page({ loadout: mixed, presses: [6, 14, 7] })).toMatchObject({ pressed: [true, true, true], ufc: '' })
+    })
   })
-  it('takes a bomb\'s program off the UFC when a Maverick is selected after it', () => {
-    const mixed = { 2: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'lau117', stores: ['agm65e'] } }
-    expect(page({ loadout: mixed, presses: [6, 14] }).ufc).toBe('bomb')
-    expect(page({ loadout: mixed, presses: [6, 14, 7] })).toMatchObject({ pressed: [true, true, true], ufc: '' })
+  it("keeps the F-16's HARM its own name, its options and its RDY, which the F/A-18C's has not", () => {
+    const d = page({ aircraft: 'f16c52', loadout: {}, setup: "ownship.loadout=stores.normalize({ 3: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52');", presses: [6, 5] })
+    const plain = page({ presses: [6] })
+    expect([d.pressed, at(d, 96, 30), d.state.option]).toEqual([[true, true], ['AG88'], 'mode'])
+    const closed = page({ aircraft: 'f16c52', loadout: {}, setup: "ownship.loadout=stores.normalize({ 3: { fixture: 'launcher', stores: ['agm88'] } }, 'f16c52');", presses: [6] })
+    expect([buttons(closed).left, has(closed, 'RDY')]).toEqual([buttons(plain).left, true])
+    expect(buttons(closed).left[0]).not.toBe('')
   })
   it('draws the master arm status in the page\'s own green, whatever fill the last station left: the starboard tip spent', () => {
     const d = page({ missiles: 1 })

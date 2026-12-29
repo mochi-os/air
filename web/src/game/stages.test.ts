@@ -632,6 +632,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const MISSILE_POINTS={ aim9m:{ points:{ length:2.8702 }, stages:rounds.aim9m }, aim120c:{ points:{ length:3.6576 }, stages:rounds.aim120c } }, MOTOR_EXIT={ "9m":-1.4732, "120c":-1.63576 };
       const held=(name)=>{ const g=new THREE.Group(); g.name=name; g.userData.far=true; g.add(new THREE.Mesh()); return g; }, rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
       const ranges=[], bombs=new Map(), falling=[], motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }, fires={ present:()=>ranges.push('present') }, blasts_shine=()=>ranges.push('shine'); let _live_particles=0;
+      const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{}, lot_frame=()=>{};
@@ -677,7 +678,7 @@ describe('a store is drawn at its own distance stage', () => {
       ${LIMITS}
       const camera={ fov:45, position:new THREE.Vector3() }, D2R=Math.PI/180, cfg={ shadows:false }, _stage_eye=camera.position, DOT_RANGE=1e6, AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:{ medium:2, far:1 } } }, presenting=false;
       const MISSILE_POINTS={ bomb:{ points:{ length:${LENGTH} }, stages:{ far:${FAR}, open:${OPEN} } }, tail:{ points:{ length:${LENGTH} }, stages:{ far:${FAR} } }, rack:{ points:{ length:${LENGTH} }, stages:{ far:${RACK} } } }, MOTOR_EXIT={}, round_kinds={}, rounds_far={};
-      const missiles=[], darts_pool=[], fox3_pool=[], bombs=new Map(), falling=[], flames=[], motor_seen=(range)=>range, round_flame=(group)=>flames.push(group.userData.round), stage_show=(g,i)=>{ g.userData.stage=i; };
+      const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0, missiles=[], darts_pool=[], fox3_pool=[], bombs=new Map(), falling=[], flames=[], motor_seen=(range)=>range, round_flame=(group)=>flames.push(group.userData.round), stage_show=(g,i)=>{ g.userData.stage=i; };
       ${['round_far', 'store_held', 'screen_size', 'round_stage', 'stage_pass', 'rounds_frame', 'round_judge'].map(lift).join('\n')}
       ${lift('stage_for').replace('function stage_for(', 'function stage_judged(')}
       for(const name of ["bomb","bomb_open","tail","rack"]){ const file=new THREE.Group(), part=new THREE.Mesh(); part.name=name; file.add(part); round_far(name,file,null); }

@@ -129,6 +129,8 @@ function world(options: Record<string, unknown> = {}) {
     tanker_near: new Map(),
     crash_ownship: note('crash'),
     audio_hit: note('hit'),
+    jet_heard: note('heard'),
+    presenting: true,
     audio_radio: note('radio'),
     notice: note('notice'),
     comm: note('comm', true),

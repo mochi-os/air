@@ -158,7 +158,7 @@ function world(setting: Setting = {}): World {
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
      const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 }, gbu12:{ mnemonic:'82LG', charge:89 }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni, kh58:stores.ORDNANCE.kh58, kh69:stores.ORDNANCE.kh69 }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
+     const stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89, guidance:stores.ORDNANCE.gbu38.guidance }, gbu12:{ mnemonic:'82LG', charge:89, guidance:stores.ORDNANCE.gbu12.guidance }, cbu103:{ mnemonic:'CBU103', cluster:'burst', guidance:stores.ORDNANCE.cbu103.guidance }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau131:stores.ORDNANCE.lau131, 'lau131-apkws':stores.ORDNANCE['lau131-apkws'], apkws:stores.ORDNANCE.apkws, mk82:{ mnemonic:'82LD', charge:89, guidance:stores.ORDNANCE.mk82.guidance }, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni, kh58:stores.ORDNANCE.kh58, kh69:stores.ORDNANCE.kh69, agm88:stores.ORDNANCE.agm88 }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
        if(slot){ const held=stores.carried(station,slot,aircraft); const e=held.find(c=>c.name===name); if(e) slot.stores[slot.fixture==='bru33'&&name.endsWith('d')?1:0]=''; } return next; };   // the loadouts here are not all ones normalize keeps
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
      const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', kh58:'kh58', luu2:'luu2', hydra70:'hydra70', zuni:'zuni' }, MISSILE_POINTS={ kh58:{ joints:{ wing:{ drive:'fold' } } }, hydra70:{ points:{} }, zuni:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
@@ -378,6 +378,19 @@ describe('a bomb release', () => {
   it('keeps a captive missile on its rail, never ready, asking the core for nothing', () => {
     const w = world({ aircraft: 'a10c', selected: 'agm65d', loadout: { '3': { fixture: 'lau117', stores: ['agm65d'] } } })
     expect([w.bomb_release([3]), w.drops.length]).toEqual([[], 0])
+  })
+  it('keeps the F/A-18C\'s Harpoon on its pylon, and lets a bomb beside it go', () => {
+    const w = world({ selected: 'agm84d', loadout: { '3': { fixture: 'pylon', stores: ['agm84d'] } } })
+    expect([w.bomb_release([3]), w.drops.length]).toEqual([[], 0])
+    const b = world({ selected: 'blu111', loadout: { '3': { fixture: 'pylon', stores: ['blu111'] } } })
+    expect([b.bomb_release([3]), b.drops.map((d) => d[0])]).toEqual([[3], ['blu1113']])
+  })
+  it('keeps the F/A-18C\'s HARM on its launcher, and lets the F-16\'s go', () => {
+    const release = (aircraft: string | undefined, fixture: string) => {
+      const w = world({ aircraft, selected: 'agm88', loadout: { '3': { fixture, stores: ['agm88'] } } })
+      return [w.bomb_release([3]), w.drops.map((d) => d[0])]
+    }
+    expect([release(undefined, 'lau118'), release('f16c52', 'launcher')]).toEqual([[[], []], [[3], ['agm883']]])
   })
   it('lets an anti-ship missile go only at a ship the radar tracks, and a bomb whatever it tracks', () => {
     const load = { '3': { fixture: 'rack', stores: ['yj83k'] } }

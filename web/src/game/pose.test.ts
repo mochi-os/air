@@ -195,7 +195,7 @@ describe('self pose', () => {
   // two tests fails.
   it('decodes the bytes the server actually produces', () => {
     const golden = Uint8Array.from(
-      '005b7ec23db7cd043dbb2008bceb7eae008a05950f7f0000d00731000093050f000000f0000e4002'
+      '005b7ec23db7cd043dbb2008bceb7eae008a05950f7f0000d00731330093050f000000f0000e4002'
         .match(/../g)!
         .map((h) => parseInt(h, 16))
     )
@@ -251,6 +251,22 @@ describe('alpha and load (#164)', () => {
     )
     expect(s.remote(3)!.aoa).toBe(-5)
     expect(s.remote(3)!.g).toBeCloseTo(-1.3, 3)
+  })
+})
+
+// How hard his engines work, in one byte: his contrail is drawn and his jet
+// heard by it.
+describe('power', () => {
+  it('reads dry power to 127 and reheat above it', () => {
+    const told = [0, 64, 127, 128, 191, 255].map((byte) => {
+      const s = session(0)
+      const b = pose({ slot: 3 })
+      b[27] = byte
+      feed(s, concat([pose({ slot: 0 }), b]))
+      return [s.remote(3)!.power, s.remote(3)!.reheat]
+    })
+    expect(told.map(([power]) => Math.round(power * 100))).toEqual([0, 50, 100, 100, 100, 100])
+    expect(told.map(([, reheat]) => Math.round(reheat * 100))).toEqual([0, 0, 0, 1, 50, 100])
   })
 })
 

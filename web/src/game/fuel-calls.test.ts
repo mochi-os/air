@@ -50,7 +50,7 @@ describe("an aircraft's own tank", () => {
   })
 
   it("leaves the F/A-18C's warnings out of one that gives its own", () => {
-    const fit = (module: unknown) => new Function('pit_module', `let BINGO=1, heard=null; const fuel_state={ bingo:3000 }, audio_fitted=(on)=>{ heard=on; }; ${warned} own_warned(); return [heard, Math.round(BINGO)];`)(module)
+    const fit = (module: unknown) => new Function('pit_module', `let BINGO=1, heard=null; const fuel_state={ bingo:3000 }, audio_fitted=(on)=>{ heard=on; }, own_voiced=()=>{}; ${warned} own_warned(); return [heard, Math.round(BINGO)];`)(module)
     expect(fit(null)).toEqual([true, 1361])
     expect(fit({ sounds: {} })).toEqual([true, 1361])
     expect(fit({ warnings: { fuel: 38 } })).toEqual([false, 0])

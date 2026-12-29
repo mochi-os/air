@@ -900,6 +900,10 @@ it('records yaw rate every sample, real-world sign (nose right positive)', () =>
   expect(mine[2]).toContain('YawRate=-40.7')
 })
 
+it('records what shakes the seat from the core, for a replay to shake it with', () => {
+  expect(source).toContain('buffet:out[STATE.buffet]||0, tremor:out[STATE.tremor]||0,')
+})
+
 it('wires yaw rate with the real-world sign, negated from the raw wasm state', () => {
   expect(source).toMatch(
     /yawrate:-\(out\[STATE\.omega\+1\]\|\|0\)\*57\.29578,/

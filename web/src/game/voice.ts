@@ -35,6 +35,39 @@ export const MESSAGES = [
 ] as const
 export type Message = (typeof MESSAGES)[number]
 
+// Condition is what can set a jet's voice off: a message of the F/A-18C's, or
+// what only other jets speak of (voices.ts). FLAMEOUT is every engine stopped,
+// for a jet that says so in place of naming each; CAUTION any caution with no
+// words of its own; TRACKED a radar locked on us, and the MISSILEs one guiding
+// at us or a missile's own seeker, by the side it is first heard from.
+export type Condition =
+  | Message
+  | 'FLAMEOUT'
+  | 'CAUTION'
+  | 'AUTOPILOT'
+  | 'SPEED BRAKES'
+  | 'SPEED LOW'
+  | 'TANKS EMPTY'
+  | 'DISPENSING'
+  | 'DECOYS LOW'
+  | 'DECOYS OUT'
+  | 'LOCK'
+  | 'TRACKED'
+  | 'MISSILE AHEAD'
+  | 'MISSILE BEHIND'
+  | 'MISSILE LEFT'
+  | 'MISSILE RIGHT'
+
+// Call is one thing a voice says: the conditions that set it off, each in one
+// call only, the recording, how many seconds after it starts it is said again
+// while one lasts, if it is, and how long one must have lasted first.
+export interface Call {
+  on: readonly Condition[]
+  say: string
+  repeat?: number
+  delay?: number
+}
+
 // The caution and warning rows that raise each message, and the DDI captions
 // whose voice replaces the master caution tone. FLAMEOUT is both engines flamed
 // out, so both ENGINE calls; a fuel fire lights both FIRE lights, so both ENGINE
@@ -57,61 +90,95 @@ export const SPOKEN: Record<string, readonly Message[]> = {
 }
 
 const REPEAT: Partial<Record<Message, number>> = { BINGO: 30, 'CHECK GEAR': 8, 'PULL UP': 0, POWER: 0, 'ROLL LEFT': 0, 'ROLL RIGHT': 0 }
+// HORNET is the F/A-18C's own calls, a recording for each message.
+export const HORNET: readonly Call[] = MESSAGES.map((message) => ({ on: [message], say: message.toLowerCase().replace(/ /g, '-'), repeat: REPEAT[message] }))
+
+// raised is what a caution row or a DDI caption sets off in a voice: the
+// conditions of its own that the voice has calls for. It is asked every step, so
+// each answer is kept.
+const answers = new WeakMap<readonly Call[], Map<string, readonly Condition[]>>()
+export function raised(key: string, calls: readonly Call[]): readonly Condition[] {
+  let known = answers.get(calls)
+  if (!known) answers.set(calls, (known = new Map()))
+  let own = known.get(key)
+  if (!own) {
+    const has = (condition: Condition) => calls.some((call) => call.on.includes(condition))
+    if (key === 'FLAMEOUT' && has('FLAMEOUT')) own = ['FLAMEOUT']
+    else if (key === 'AUTO PILOT' && has('AUTOPILOT')) own = ['AUTOPILOT']
+    else own = (SPOKEN[key] ?? []).filter(has)
+    known.set(key, own)
+  }
+  return own
+}
+
+// quarter is the side a missile comes from by its bearing off the nose, radians,
+// positive to the right.
+export function quarter(bearing: number): Condition {
+  const off = Math.atan2(Math.sin(bearing), Math.cos(bearing))
+  if (Math.abs(off) <= Math.PI / 4) return 'MISSILE AHEAD'
+  if (Math.abs(off) >= (3 * Math.PI) / 4) return 'MISSILE BEHIND'
+  return off > 0 ? 'MISSILE RIGHT' : 'MISSILE LEFT'
+}
+
 const CLEAR = 5 // seconds a condition must be gone before it announces again
 const GAP = 0.3 // seconds of silence after a message before the next starts
 
 interface Heard {
-  spoken: number // when the message last started, -Infinity while armed
-  seen: number // when its condition was last on
+  spoken: number // when its call last started, -Infinity while armed
+  seen: number // when the condition was last on
+  since: number // when it came on, Infinity while it is off
 }
 interface Queue {
-  until: number // the wall time the message playing ends, with its gap
-  heard: Map<Message, Heard>
+  calls: readonly Call[] // highest priority first
+  until: number // the wall time the call playing ends, with its gap
+  heard: Map<Condition, Heard>
 }
 
-export function voice_queue(): Queue {
+export function voice_queue(calls: readonly Call[] = HORNET): Queue {
   return {
+    calls,
     until: -Infinity,
-    heard: new Map(
-      MESSAGES.map((message) => [
-        message,
-        { spoken: -Infinity, seen: -Infinity },
-      ])
-    ),
+    heard: new Map(calls.flatMap((call) => call.on).map((condition) => [condition, { spoken: -Infinity, seen: -Infinity, since: Infinity }])),
   }
 }
 
 // voice_step advances the queue to time (seconds of the world's clock) with
-// the messages whose conditions are on, and starts the one due, if any: speak
-// plays it and returns its length in seconds. A message plays out at its own
-// length on the wall clock (wall, seconds), whatever the time compression, so
-// the queue is busy until then; its repeats and the 5 s clearing run on the
-// world's clock, and a message whose condition has gone by the queue's turn is
-// not spoken.
+// the conditions that are on, and starts the call due, if any: speak plays the
+// one a condition sets off and returns its length in seconds. A call plays out
+// at its own length on the wall clock (wall, seconds), whatever the time
+// compression, so the queue is busy until then; its repeats and the 5 s
+// clearing run on the world's clock, and a call whose condition has gone by the
+// queue's turn is not spoken. A call several conditions set off is said again
+// as another of them comes on.
 export function voice_step(
   queue: Queue,
   time: number,
   wall: number,
-  active: ReadonlySet<Message>,
-  speak: (message: Message) => number
-): Message | null {
-  for (const [message, heard] of queue.heard) {
-    if (active.has(message)) heard.seen = time
-    else if (time - heard.seen >= CLEAR) heard.spoken = -Infinity
+  active: ReadonlySet<Condition>,
+  speak: (condition: Condition) => number
+): Condition | null {
+  for (const [condition, heard] of queue.heard) {
+    if (active.has(condition)) {
+      heard.since = Math.min(heard.since, time)
+      heard.seen = time
+    } else {
+      heard.since = Infinity
+      if (time - heard.seen >= CLEAR) heard.spoken = -Infinity
+    }
   }
   if (wall < queue.until) return null
-  for (const message of MESSAGES) {
-    if (!active.has(message)) continue
-    const heard = queue.heard.get(message) as Heard
-    const period = REPEAT[message]
-    if (
-      heard.spoken === -Infinity ||
-      (period !== undefined && time - heard.spoken >= period)
-    ) {
-      heard.spoken = time
-      queue.until = wall + speak(message) + GAP
-      return message
+  for (const { on, repeat, delay = 0 } of queue.calls) {
+    let due: Condition | undefined
+    for (const condition of on) {
+      if (!active.has(condition)) continue
+      const { spoken, since } = queue.heard.get(condition) as Heard
+      if (time - since < delay) continue
+      if (spoken === -Infinity || (repeat !== undefined && time - spoken >= repeat)) due ??= condition
     }
+    if (!due) continue
+    for (const condition of on) if (active.has(condition)) (queue.heard.get(condition) as Heard).spoken = time
+    queue.until = wall + speak(due) + GAP
+    return due
   }
   return null
 }
