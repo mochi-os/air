@@ -226,7 +226,7 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
   // size for it, it would be drawn whole at any range
   it('each have a distant model, open as well where they open, and the size it takes over at', () => {
     const lacking: string[] = [], seen = new Set<string>()
-    for (const kind of new Set(Object.values(parts).map(({ round }) => round?.kind))) {
+    for (const kind of new Set([...Object.values(parts).map(({ round }) => round?.kind), 'agm65e'])) {      // the AGM-65E, which it does not carry, too
       const far = [`../assets/${kind}-far.glb`, `../assets/${kind}-far-new.glb`].map(local).find(existsSync)
       if (!kind || !far) continue
       const { stages, joints } = JSON.parse(readFileSync([`../assets/${kind}.json`, `../assets/${kind}-new.json`].map(local).find(existsSync)!, 'utf8')) as { stages?: Record<string, number>; joints?: Record<string, { drive?: string }> }

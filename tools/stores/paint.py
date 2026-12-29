@@ -46,7 +46,7 @@ def stencilled(text, height, spacing=1.12):
 	for c, w in zip(text, widths):
 		d.text((x, 40 - top), c, fill=255, font=face)
 		if c in BRIDGED:
-			middle = x + face.getlength(c) * (0.53 if c not in "4" else 0.66)
+			middle = x + face.getlength(c) * (0.53 if c != "4" else 0.42)
 			d.rectangle([middle - size * 0.045, 0, middle + size * 0.045, picture.height], fill=0)
 		x += w
 	return picture, height / (bottom - top)
@@ -204,7 +204,7 @@ def tail(kind, port):
 			s.words("WARNING", 85.42, 82.6, 0.52, 2.4, "tape")
 			s.words("EXPLOSIVE DEVICE", 85.42, 89.0, 0.30, 1.9)
 			s.words("DO NOT GRAB OR HOLD", 85.42, 94.2, 0.30, 2.4)
-			for k, text in enumerate(("SERIAL NO 2193B", "PART NO P23646", "LOT 6-10761")):
+			for k, text in enumerate(("SERIAL NO 8640C", "PART NO P23646", "LOT 6-10761")):
 				s.words(text, 79.6, 114.3 + 3.2 * k, 0.24, 0.17 * len(text), "pen", 0.8)
 		s.box((77.6, 82.2), (93.4, 111.4), "tape", 1.0, 0.1)
 		s.box((77.68, 82.12), (94.0, 100.0), "black")
@@ -220,13 +220,14 @@ def tail(kind, port):
 	return s.layer
 
 
+# the serial numbers are made up, and the CBU-105's white ones
 WORDS = {
-	"cbu87": {"black": ("PART NO. 8563690-34", "DISPENSER AND BOMB ACFT: CBU-87B/B", "NSN 1325-01-165-7892", "LOT: AJK87K105-007", "WEIGHT: 950 LB", "SERIAL NO: 000282 FSCM 18894"), "white": ("9962H05", "AJ87007")},
+	"cbu87": {"black": ("PART NO. 8563690-34", "DISPENSER AND BOMB ACFT: CBU-87B/B", "NSN 1325-01-165-7892", "LOT: AJK87K105-007", "WEIGHT: 950 LB", "SERIAL NO: 907415 FSCM 18894"), "white": ("9962H05", "AJ87007")},
 	"cbu97": {"black": ("PART NUMBER 1234100-35", "DISPENSER AND BOMB, AIRCRAFT", "CBU-97B/B", "NSN 1325-01-394-0129", "LOT: AVR97A012-001", "WEIGHT: 920 LB", "SERIAL NO: 0972113107 MFG CAGE 18894"), "white": ("C042A-097", "PF00317")},
 	"cbu103": {"black": ("PART NO. 8563690-34", "DISPENSER AND BOMB ACFT: CBU-103B/B", "NSN 1325-01-445-4310", "LOT: AJK92B017-012", "WEIGHT: 934 LB", "SERIAL NO: 004117 FSCM 18894"), "white": ("C038B-064", "AJ92012")},
-	"cbu105": {"black": ("PART NUMBER 1234100-39", "DISPENSER AND BOMB, AIRCRAFT", "CBU-105B/B", "NSN 1325-01-456-4828/EA89", "LOT: AVR04A012-001", "WEIGHT: 947 LB", "SERIAL NO: 0461413447 MFG CAGE 18894"), "white": ("C051B-128", "PF00604")},
+	"cbu105": {"black": ("PART NUMBER 1234100-39", "DISPENSER AND BOMB, AIRCRAFT", "CBU-105B/B", "NSN 1325-01-456-4828/EA89", "LOT: AVR04A012-001", "WEIGHT: 947 LB", "SERIAL NO: 9471206835 MFG CAGE 18894"), "white": ("C987B-346", "PF90271")},
 }
-MARKED = {"case": body, "casting": tail}
+MARKED = {"case": body, "casting": tail, "rib": tail}      # the rib runs under the labels
 
 
 def beam(kind, port):
@@ -265,7 +266,7 @@ def units(kind, port):
 
 
 SERIAL = {"ter9a": "2736"}      # guessed: a rack's own number, as those of dvids1969626 and dvids1969627 are stencilled
-NUMBERS = {"left": "166", "right": "221"}      # one launcher's own as dvids8174612 shows it, the other's guessed
+NUMBERS = {"left": "538", "right": "721"}      # made up, where dvids8174612 shows a launcher's own
 SCRIBED = {"fairing": "beam", "beam": "beam", "tail": "beam", "unit": "units"}
 
 
