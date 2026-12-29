@@ -5,26 +5,33 @@
 // screen has no such range, so the cockpit's panels and legends take a gain
 // of their own (model.ts ADAPTATION), the light the eye adds over the time of
 // day's exposure, and the world outside keeps that exposure. The engine
-// meters the cockpit alone in the light it is lit by, before any gain or tone
-// curve (the log-average of its pixels' luminance), through one wide view of
-// the whole cockpit fixed to the airframe (engine.ts eye_place), so where the
-// head looks never moves it, and adapt() moves the gain toward what brings it
-// to TARGET as the screen shows it.
+// meters the cockpit alone in its shade, lit by all but the sun, before any
+// gain or tone curve (the log-average of its pixels' luminance), through one
+// wide view of the whole cockpit fixed to the airframe (engine.ts eye_place),
+// so neither where the head looks nor where the sun falls moves it, and
+// adapt() moves the gain toward what brings it to TARGET as the screen shows
+// it. Metered with the sun, the panel in the shade went 2.6 times darker as the
+// sun came onto the pilot's lap (the F/A-18C under seven suns, 2026-12-29).
 //
-// TARGET is the median log-average, in linear luminance from the sRGB, of the
-// cockpit alone in six photos of it, each cropped to the cockpit: c30798309
-// 0.0268, c30798307 0.0273, c122256439 0.0067, c11609691 0.0413, c15678052
-// 0.0211 and c129590 (the glareshield, in flight) 0.0069.
-export const TARGET = 0.024
+// TARGET is what the cockpit in its shade comes to over that view where its
+// panel shows as the photos of it do. The panel from the seat reads 18, 35 and
+// 53 of 255 at its quartiles and 173 at its brightest twentieth, and the median
+// of six photos cropped to the cockpit (c30798309, c30798307, c122256439,
+// c11609691, c15678052 and c129590) 18, 36, 68 and 174.
+export const TARGET = 0.063
+// The sun is far brighter than the shade beside it, and the screen can't show
+// both: a camera burns the one out or loses the other, where the eye adapts to
+// each as it looks. So by day the cockpit takes SUNLIGHT of the sun, which
+// keeps what it falls on from burning out at the gain the shade asks, and its
+// occlusion to the power of SHADE, which holds the deepest corners off black as
+// the light thrown about in them does.
+export const SUNLIGHT = 0.25
+export const SHADE = 0.7
 // The gain never falls below 1, so the cockpit is never darker than the time
-// of day's exposure shows it, and rises at most 32 times, a guard against a
-// cockpit all in shadow: the darkest it gets by day, the sun below the canopy
-// rail where only the sky lights it, asks 24.5, and the sun ahead in level
-// flight 19.2 (the sun swept round the jet at ten elevations and six
-// bearings, and four headings with clouds or none, 2026-12-19). The rest is
-// margin for the sky's own gradient, which that sweep left where it stands.
+// of day's exposure shows it, and rises at most 64 times, a guard against a
+// cockpit that meters nothing: the darkest of the cockpits asks 43.
 export const LOWEST = 1
-export const HIGHEST = 32
+export const HIGHEST = 64
 // Seconds: the eye opens to a darker view more slowly than it closes to a
 // brighter one.
 export const OPENING = 1.5

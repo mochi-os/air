@@ -375,31 +375,49 @@ describe("the faces at the screen's pixels", () => {
 
   it('cut in the cockpit pass of the frame the view is entered, its camera and sun placed, before the cockpit is drawn', () => {
     expect(source).toMatch(
-      /\n\t\tcockpit_cam\.position\.copy\(camera\.position\); cockpit_cam\.quaternion\.copy\(camera\.quaternion\);\n\t\tconst shaded=pit_new_light\(\);[^\n]*\n\t\tif\(eye\.cut&&sharp\.wanted\) eye_cut\(\);[^\n]*\n\t\tconst began=performance\.now\(\);\n\t\tconst shown=ownship\.group\.visible; if\(through\) ownship\.group\.visible=false;\n\t\trenderer\.autoClear=false; renderer\.clearDepth\(\); renderer\.render\(scene,cockpit_cam\);/
+      /\n\t\tcockpit_cam\.position\.copy\(camera\.position\); cockpit_cam\.quaternion\.copy\(camera\.quaternion\);\n\t\tconst shaded=pit_new_light\(\); if\(shaded\) eye_light\(\);[^\n]*\n\t\tif\(eye\.cut&&sharp\.wanted\) eye_cut\(\);[^\n]*\n\t\tconst began=performance\.now\(\);\n\t\tconst shown=ownship\.group\.visible; if\(through\) ownship\.group\.visible=false;\n\t\trenderer\.autoClear=false; renderer\.clearDepth\(\); renderer\.render\(scene,cockpit_cam\);/
     )
   })
 
-  // The meter hides the airframe to see the cockpit alone, but the airframe shades the panel: a shadow map still to
-  // draw, as it is when the cut meters ahead of the cockpit pass, is drawn with the airframe in it first.
-  it("draw the cockpit sun's map with the airframe in it before metering the cockpit alone", () => {
-    const run = (needed: boolean, now: boolean) => new Function('THREE', `
+  // The meter reads the cockpit's shade: the sun on the lap, metered with it, turned the panel down as the jet turned,
+  // and the sky in the J-15T's large mirrors held its whole cockpit dark.
+  // It hides the airframe to see the cockpit alone, so a shadow map still to draw, as it is when the cut meters ahead
+  // of the cockpit pass, is left to that pass, which draws it with the airframe casting.
+  it('meter the cockpit alone with its sun put out and its mirrors left out, and leave them, and a shadow map still to draw, as they were', () => {
+    const run = (needed: boolean, now: boolean, breaks = false) => new Function('THREE', `
       const calls=[], exterior={ visible:true }, EYE_CELLS=[16,9], PIT_ADAPTATION={ value:new THREE.Vector3(5,4,3) };
-      const ownship={ group:{ userData:{ exterior:{ object:exterior } } } }, scene={}, cockpit_cam={}, glare_view={}, meter={};
+      const ownship={ group:{ userData:{ exterior:{ object:exterior } } } }, scene={}, cockpit_cam={}, glare_view={}, meter={}, pit_sun={ intensity:1.5 }, glass={ visible:true }, gone={ visible:false }, mirror={ faces:[{ mesh:glass }, { mesh:glass }, { mesh:gone }] };
       const eye={ camera:meter, target:null, buffer:null, sync:null, floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), clear:new THREE.Color(), held:new THREE.Vector3(), view:{ texture:'view' }, scene:'cells', material:{ uniforms:{ u_view:{ value:null } } } };
       const eye_view=()=>eye.view, eye_place=()=>calls.push(['place']);
       const gl={ PIXEL_PACK_BUFFER:1, RGBA:2, FLOAT:3, SYNC_GPU_COMMANDS_COMPLETE:4, createBuffer:()=>'buffer', bindBuffer:()=>{}, bufferData:()=>{},
         readPixels:(...a)=>calls.push(['read', a[6]===eye.floats?'floats':a[6]]), fenceSync:()=>'fence' };
       const renderer={ shadowMap:{ enabled:true, needsUpdate:${needed} }, getRenderTarget:()=>'canvas', getClearAlpha:()=>1, getClearColor:()=>{}, setClearColor:()=>{}, clear:()=>{},
-        setRenderTarget:()=>{}, render:(what,camera)=>{ calls.push(['render', what===scene?(exterior.visible?'with airframe':'alone'):what, what===scene?(camera===meter?'meter':camera===cockpit_cam?'head':'?'):'-', renderer.shadowMap.needsUpdate, PIT_ADAPTATION.value.x]); renderer.shadowMap.needsUpdate=false; } };
+        setRenderTarget:()=>{}, render:(what,camera)=>{ calls.push(['render', what===scene?(exterior.visible?'with airframe':'alone'):what, what===scene?(camera===meter?'meter':camera===cockpit_cam?'head':'?'):'-', renderer.shadowMap.needsUpdate, PIT_ADAPTATION.value.x, pit_sun.intensity, glass.visible||gone.visible]); if(${breaks}) throw new Error('lost'); renderer.shadowMap.needsUpdate=false; } };
       ${lift('eye_draw')}
-      eye_draw(gl,${now});
-      return { calls, exterior:exterior.visible, held:PIT_ADAPTATION.value.toArray(), sync:eye.sync };`)(THREE)
+      try{ eye_draw(gl,${now}); }catch(e){ if(!${breaks}) throw e; }
+      return { calls, exterior:exterior.visible, held:PIT_ADAPTATION.value.toArray(), sync:eye.sync, sun:pit_sun.intensity, due:renderer.shadowMap.needsUpdate, mirrors:[glass.visible, gone.visible] };`)(THREE)
     const cut = run(true, true)
-    expect(cut.calls).toEqual([['place'], ['render', 'with airframe', 'meter', true, 1], ['render', 'alone', 'meter', false, 1], ['render', 'cells', '-', false, 1], ['read', 'floats']])
-    expect([cut.exterior, cut.held, cut.sync]).toEqual([true, [5, 4, 3], null])
+    expect(cut.calls).toEqual([['place'], ['render', 'alone', 'meter', false, 1, 0, false], ['render', 'cells', '-', false, 1, 0, false], ['read', 'floats']])
+    expect([cut.exterior, cut.held, cut.sync, cut.sun, cut.due, cut.mirrors]).toEqual([true, [5, 4, 3], null, 1.5, true, [true, false]])
     const metered = run(false, false)
-    expect(metered.calls).toEqual([['place'], ['render', 'alone', 'meter', false, 1], ['render', 'cells', '-', false, 1], ['read', 0]])
-    expect([metered.exterior, metered.held, metered.sync]).toEqual([true, [5, 4, 3], 'fence'])
+    expect(metered.calls).toEqual([['place'], ['render', 'alone', 'meter', false, 1, 0, false], ['render', 'cells', '-', false, 1, 0, false], ['read', 0]])
+    expect([metered.exterior, metered.held, metered.sync, metered.sun, metered.due, metered.mirrors]).toEqual([true, [5, 4, 3], 'fence', 1.5, false, [true, false]])
+    const lost = run(true, true, true) // a draw that throws leaves the cockpit pass its sun and its map all the same
+    expect([lost.exterior, lost.held, lost.sun, lost.due, lost.mirrors]).toEqual([true, [5, 4, 3], 1.5, true, [true, false]])
+  })
+
+  // The screen cannot show the sun and the shade beside it both: by day, where the eye adapts, the cockpit takes a
+  // share of the sun and its deepest corners are opened. By night, and where nothing meters, the light stays as it is.
+  it('give the cockpit as much of the sun as the eye takes beside its shade, by day and where the eye adapts alone', () => {
+    const run = (day: boolean, able: boolean) => new Function(`
+      const TOD={ day:{}, night:{} }, tod_preset=${day}?TOD.day:TOD.night, eye_gl=()=>${able}?{}:null, pit_sun={ intensity:4 }, PIT_OPENNESS={ value:0.5 }, EYE_SUNLIGHT=0.25, EYE_SHADE=0.7;
+      ${lift('eye_light')}
+      eye_light(); return [pit_sun.intensity, PIT_OPENNESS.value];`)()
+    expect(run(true, true)).toEqual([1, 0.7])
+    expect(run(false, true)).toEqual([4, 1])
+    expect(run(true, false)).toEqual([4, 1])
+    expect(source).toMatch(/\n\t\tconst shaded=pit_new_light\(\); if\(shaded\) eye_light\(\);/) // after pit_new_light has set the sun's strength for the frame, once
+    expect(source.match(/eye_light\(\)/g)).toHaveLength(2)
   })
 
   // The meter sees the cockpit whole from the eye, fixed to the airframe: where the head looks never moves the

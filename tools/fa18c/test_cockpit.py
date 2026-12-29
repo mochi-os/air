@@ -1828,6 +1828,30 @@ class PanelTest(unittest.TestCase):
 		edges = {(tuple(round(v, 6) for v in positions[t[k]]), tuple(round(v, 6) for v in positions[t[(k + 1) % 3]])) for t in strip for k in range(3)}
 		self.assertTrue(any((a, b) in edges or (b, a) in edges for a in kink for b in middle), "a ruling from the kink to the lower line's middle")
 
+	def test_a_ruled_surfaces_back_is_cut_as_its_front_is(self):
+		# a twisted ruling's four corners share no plane, so its face bows one way
+		# or the other by the diagonal it is cut along: the back sheet, 0.1 in
+		# behind, cut along the other diagonal stood out through the front, and
+		# the eye met its black back on the right wall
+		positions, triangles, _, _ = self.mesh("panels")
+		near = lambda p: 299.9 * INCH < 456 * INCH - p[0] < 320.2 * INCH and abs(p[2]) > 18.5 * INCH and p[1] > (125 - 105) * INCH
+		eye = seat(250.7, 152.6, 0)
+		sheets = {True: set(), False: set()}
+		for t in triangles:
+			if not all(near(positions[i]) for i in t):
+				continue
+			a, b, d = (positions[i] for i in t)
+			e1, e2 = [b[j] - a[j] for j in range(3)], [d[j] - a[j] for j in range(3)]
+			cross = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
+			if math.hypot(*cross) / 2 > INCH ** 2:   # the sheets' own, not the strips closing their edges
+				sheets[sum(cross[j] * (eye[j] - a[j]) for j in range(3)) > 0].add(frozenset(tuple(round(v, 6) for v in p) for p in (a, b, d)))
+		front, back = sheets[True], sheets[False]
+		self.assertEqual([len(front), len(back)], [8, 8], "four rulings, two triangles a face")
+		stands = {p for t in front for p in t}
+		before = {q: min(stands, key=lambda p: math.dist(p, q)) for t in back for q in t}
+		self.assertLess(max(math.dist(q, p) for q, p in before.items()), 0.11 * INCH, "each of the back's corners a tenth of an inch behind one of the front's")
+		self.assertEqual({frozenset(before[q] for q in t) for t in back}, front, "each back triangle behind a front one")
+
 	def test_a_ruled_surface_closes_between_its_lines_facing_the_eye_in_its_finish(self):
 		positions, triangles, uvs, _ = self.mesh("panels")
 		near = lambda p: 299.9 * INCH < 456 * INCH - p[0] < 320.2 * INCH and abs(p[2]) > 18.5 * INCH and p[1] > (125 - 105) * INCH

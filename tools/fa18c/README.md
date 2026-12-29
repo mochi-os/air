@@ -818,7 +818,8 @@ It builds the cockpit from `layout.panel` (#305):
   to the exterior's sill set it;
 - `units`: a module's parts shared by several (the two DDIs);
 - `faces`: the flat panel round the modules, open where a module stands in it;
-- `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines, and behind the
+- `surfaces`: the shell (sills, walls, the knee well, the floor), each ruled between two lines and closed by a back
+  sheet 0.1 in (2.5 mm) behind, cut along the front's own diagonals so that a twist never brings it through; and behind the
   seat the bulkhead across the tub's aft end, the deck over the fuselage under the canopy and the partition
   closing it at the canopy's aft end, its top leaning aft to the fixed skin's edge clear of the canopy's slide. A surface given as `rows` is ruled between each row and the next: the left
   wall bends out below WL 133.7 and again at WL 130, along the lining, down to the console's edge, and that facet

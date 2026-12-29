@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { adapt, asked, balance, CLOSING, curve, decode, DEGREE, ease, FLOOR, HIGHEST, LOWEST, METER, OPENING, PAINT, TAPS, TARGET, uncurve } from './adaptation'
+import { adapt, asked, balance, CLOSING, curve, decode, DEGREE, ease, FLOOR, HIGHEST, LOWEST, METER, OPENING, PAINT, SHADE, SUNLIGHT, TAPS, TARGET, uncurve } from './adaptation'
 
 describe('curve', () => {
   it("is three's ACES filmic for a grey", () => {
@@ -25,11 +25,28 @@ describe('asked', () => {
       expect(curve(g * m, 1.05)).toBeCloseTo(TARGET, 6)
     }
   })
-  it("reaches the cockpit's darkest daytime shade below its ceiling", () => {
-    // the sun below the canopy rail, only the sky lighting the cockpit, as metered in the game (2026-12-19), at the day's exposure
-    const darkest = 0.00164
-    expect(asked(darkest, 1.05)).toBeLessThan(HIGHEST)
-    expect(curve(asked(darkest, 1.05) * darkest, 1.05)).toBeCloseTo(TARGET, 6)
+  it("reaches the darkest of the cockpits' shades below its ceiling", () => {
+    // every cockpit's shade as metered in the game by day (2026-12-29), at the day's exposure
+    const darkest = 0.00199
+    expect(asked(darkest, 0.9)).toBeLessThan(HIGHEST)
+    expect(curve(asked(darkest, 0.9) * darkest, 0.9)).toBeCloseTo(TARGET, 6)
+  })
+  it("shows the sunlit side below white at the gain the shade asks, and still well above the shade", () => {
+    // the F/A-18C's shade as metered, and a grey console in the sun: the day's beam on it, 4.5 by the air's 0.87 at
+    // 60 degrees up, over the finish's linear 0.23, as three shades it
+    const shade = 0.00256, gain = asked(shade, 0.9), console = 0.23 * 4.5 * 0.87 * Math.sin(Math.PI / 3) / Math.PI
+    expect(curve(gain * console, 0.9)).toBeGreaterThan(0.97)
+    const shown = curve(gain * SUNLIGHT * console, 0.9)
+    expect(shown).toBeLessThan(0.95)
+    expect(shown).toBeGreaterThan(8 * TARGET)
+  })
+  it('opens the deepest corners most and leaves what the whole sky lights as it is', () => {
+    expect(SHADE).toBeGreaterThan(0)
+    expect(SHADE).toBeLessThan(1)
+    const opened = (occlusion: number) => Math.pow(occlusion, SHADE) / occlusion
+    expect(opened(1)).toBe(1)
+    expect(opened(0.1)).toBeGreaterThan(opened(0.34))
+    expect(opened(0.34)).toBeGreaterThan(1.3) // the panels' median
   })
   it('holds between its bounds, and at night at 1', () => {
     expect(asked(1e-6, 1.05)).toBe(HIGHEST)

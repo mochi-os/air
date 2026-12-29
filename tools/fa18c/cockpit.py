@@ -2427,7 +2427,10 @@ def ruled(c, spec, eye, name=""):
 	a, b, d = (front[k] for k in quads[(n - 1) // 2][:3])
 	if (b - a).cross(d - b).dot(eye - middle) < 0:
 		quads = [tuple(reversed(q)) for q in quads]
-	faces = list(quads) + [tuple(len(front) + k for k in reversed(q)) for q in quads]
+	# the back sheet's faces turned about their first corner, so each is cut into
+	# triangles along the diagonal its front is: along the other, a twisted
+	# ruling's back bowed out through its front, and the eye met it black
+	faces = list(quads) + [tuple(len(front) + k for k in (q[0], q[3], q[2], q[1])) for q in quads]
 	edges = collections.Counter((q[k], q[(k + 1) % 4]) for q in quads for k in range(4))
 	for (u, v) in edges:
 		if (v, u) not in edges:

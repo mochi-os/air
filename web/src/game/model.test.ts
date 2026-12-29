@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
+import { OPENNESS, ADAPTATION, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -476,13 +476,18 @@ describe('sky', () => {
     // the eye's gain on all the light it sends, the one uniform every such material shares
     expect(f).toContain('uniform vec3 adaptation;')
     expect(f.indexOf('outgoingLight *= adaptation;')).toBeLessThan(f.indexOf('#include <opaque_fragment>'))
-    expect(f.indexOf('outgoingLight *= adaptation;')).toBeGreaterThan(f.indexOf('#include <aomap_fragment>'))
+    expect(f.indexOf('outgoingLight *= adaptation;')).toBeGreaterThan(f.indexOf('reflectedLight.indirectDiffuse *= pow( ambientOcclusion, openness );'))
     expect(shader.uniforms.adaptation).toBe(ADAPTATION)
+    expect(shader.uniforms.openness).toBe(OPENNESS)
+    expect(OPENNESS.value).toBe(1) // the occlusion as it is baked, until the engine has the eye open it
     expect(f).not.toContain('#include <lights_fragment_begin>')
     expect(f).not.toContain('getHemisphereLightIrradiance( hemisphereLights')
     expect(f).toContain('getAmbientLightIrradiance(')
     expect(f).toContain('#include <lights_fragment_maps>')
-    expect(f).toContain('#include <aomap_fragment>')
+    // three's own occlusion but for the power the diffuse light takes it to: the reflections' is left whole
+    expect(f).toContain('uniform float openness;')
+    expect(f).toContain(THREE.ShaderChunk.aomap_fragment.replace('reflectedLight.indirectDiffuse *= ambientOcclusion;', 'reflectedLight.indirectDiffuse *= pow( ambientOcclusion, openness );'))
+    expect(f).not.toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
     expect(THREE.ShaderChunk.lights_fragment_maps).toContain('iblIrradiance += getIBLIrradiance( geometryNormal );')
     expect(THREE.ShaderChunk.aomap_fragment).toContain('reflectedLight.indirectDiffuse *= ambientOcclusion;')
     expect(m.customProgramCacheKey()).toBe('sky')
@@ -495,7 +500,8 @@ describe('sky', () => {
     sky(m)
     const shader = { fragmentShader: '#include <common>\n#include <lights_fragment_begin>\n#include <aomap_fragment>\nd\n#include <opaque_fragment>', vertexShader: '', uniforms: {} as Record<string, unknown> }
     m.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, undefined as unknown as THREE.WebGLRenderer)
-    const f = shader.fragmentShader, occlusion = f.indexOf('#include <aomap_fragment>')
+    const f = shader.fragmentShader, occlusion = f.indexOf('reflectedLight.indirectDiffuse *= pow(')
+    expect(occlusion).toBeGreaterThan(0)
     for (const line of ['reflectedLight.directSpecular *= lustre;', 'reflectedLight.indirectSpecular *= lustre;']) {
       expect(f.indexOf(line)).toBeGreaterThan(occlusion)
       expect(f.indexOf(line)).toBeLessThan(f.indexOf('\nd\n'))
