@@ -9,7 +9,7 @@
 # usage: python3 -B look.py OUT.jpg PHOTO|AZIMUTH,ELEVATION,DISTANCE,s,h,z[,LENS] [x0 y0 x1 y1]
 #            [--nodes a,b] [--without a,b] [--pose ground|hanging|drive=value,...] [--width W] [--blend] [--fresh]
 #   the box is in the photo's pixels
-import hashlib
+import errno, hashlib
 import json, math, os, pickle, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -150,8 +150,13 @@ def draw(corner, colour, project, eye, size, sun=(-0.35, 0.8, 0.5)):
 
 def keep(made, path):
 	# whole or not at all: a run stopped as it writes leaves the last one
-	with open(f"{path}.{os.getpid()}", "wb") as file:
-		pickle.dump(made, file)
+	try:
+		with open(f"{path}.{os.getpid()}", "wb") as file:
+			pickle.dump(made, file)
+	except OSError as fault:
+		if fault.errno != errno.EROFS:
+			raise
+		return      # on another machine (remote.py) the folder is read only: made afresh each time there
 	os.replace(f"{path}.{os.getpid()}", path)
 
 

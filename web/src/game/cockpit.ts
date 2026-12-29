@@ -90,7 +90,8 @@ export interface Points {
 }
 
 // A control's ring on the screen: css px from the canvas's top left, its
-// depth along the camera's view in metres, and its grip's centre in the world.
+// depth along the camera's view in metres, and its grip's centre in the world
+// with the ring's radius there, metres.
 export interface Ring {
   name: string
   x: number
@@ -98,6 +99,7 @@ export interface Ring {
   radius: number
   depth: number
   world: THREE.Vector3
+  reach: number
 }
 
 const _centre = new THREE.Vector3()
@@ -150,6 +152,7 @@ export function rings(
       radius: (size.radius * focal) / depth,
       depth,
       world,
+      reach: size.radius,
     })
   }
   return out
@@ -158,7 +161,11 @@ export function rings(
 // pick is the control a click at (x, y) works: of the rings holding the
 // pointer, the one whose centre lies nearest it, passing over a grip the
 // pilot cannot see (seen(ring) false: one sight line to its centre, met by
-// something else first). Null when no ring holds the pointer.
+// something else first). A button in the middle of a knob answers everywhere in
+// its own ring, however near the two centres are: one whose centre stands within
+// half its ring of a larger control's, there and not only on the screen, where a
+// switch on the stick may hide a knob on the panel. Null when no ring holds the
+// pointer.
 export function pick(
   list: Ring[],
   x: number,
@@ -169,8 +176,14 @@ export function pick(
     .map((r) => ({ r, d: Math.hypot(r.x - x, r.y - y) }))
     .filter(({ r, d }) => d <= r.radius)
     .sort((a, b) => a.d - b.d || a.r.depth - b.r.depth)
-  for (const { r } of holding) if (seen(r)) return r
-  return null
+    .map(({ r }) => r)
+  let chosen = holding.find(seen) ?? null
+  for (let within = chosen; within; ) {
+    chosen = within
+    const round = chosen
+    within = holding.find((r) => r.reach < round.reach && r.world.distanceTo(round.world) < r.reach / 2 && seen(r)) ?? null
+  }
+  return chosen
 }
 
 // The share of a smooth knob's travel a click turns it, as today's knobs step
@@ -532,6 +545,9 @@ function lens(root: THREE.Object3D, nodes: Map<string, THREE.Object3D>, name: st
   const normal = new THREE.Vector3().crossVectors(right, up).normalize()
   if (normal.dot(new THREE.Vector3().fromArray(lamp.normal)) < 0) normal.negate()
   const mesh = new THREE.Mesh(lamp.outline ? new THREE.ShapeGeometry(new THREE.Shape(lamp.outline.map(([x, y]) => new THREE.Vector2(x, y)))) : lamp.round ? new THREE.CircleGeometry(lamp.size[0] / 2, 24) : new THREE.PlaneGeometry(lamp.size[0], lamp.size[1]), material)
+  const [wide, tall = wide] = lamp.size
+  mesh.userData.size = [wide, tall] // and the share of that its lens fills, for the glow round it (halo.ts)
+  mesh.userData.cover = lamp.outline ? Math.abs(THREE.ShapeUtils.area(lamp.outline.map(([x, y]) => new THREE.Vector2(x, y)))) / (wide * tall) : lamp.round ? Math.PI / 4 : 1
   mesh.name = `lamp_${name}`
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, new THREE.Vector3().crossVectors(normal, right), normal))
   mesh.position.fromArray(lamp.at).addScaledVector(normal, LAMP_LIFT)

@@ -80,9 +80,9 @@ describe.skipIf(!row)('the built model', () => {
     // a round rides its seat, which must not stay hidden with nothing to show it
     for (const [name, entry] of Object.entries(points.carriage)) if (entry.round && hidden.includes(entry.round.part)) expect(entry.parts, name).toContain(entry.round.part)
   })
-  it.skipIf(!built['j35-cockpit-new.glb'])('brings its own cockpit, lettered in Chinese first', async () => {
+  it.skipIf(!built['j35-cockpit.glb'])('brings its own cockpit, lettered in Chinese first', async () => {
     const cockpit = await row!.cockpit()
-    expect(cockpit?.model).toBe(built['j35-cockpit-new.glb'])
+    expect(cockpit?.model).toBe(built['j35-cockpit.glb'])
     expect(cockpit?.languages).toEqual(['chinese', 'english'])
   })
   it('has every light the engine hangs something on', () => {

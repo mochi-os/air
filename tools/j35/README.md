@@ -20,8 +20,7 @@ Run each through `claude/scripts/heavy.py` (4 for a draft or a small build, 5 fo
 sweep). `check.py`'s `doors` group fails anything inside a door that comes out through its panel. `--draft` gives each finish a flat colour, `--small` paints sheets a quarter of their size, `--whole` keeps every face, `--cache` keeps the
 baked occlusion between builds. `../fa18c/fetch.py --catalogue references.json` fetches the references.
 
-`pack.py` is the last step on every file the game loads (`j35.glb`, `j35-far.glb`, `pl15e.glb` and `j35-cockpit-new.glb`, which keeps
-`-new`, and stays out of git, until it is approved): it compresses the pictures, and the exterior's and distant stages' geometry, and fails on any difference
+`pack.py` is the last step on every file the game loads (`j35.glb`, `j35-far.glb`, `pl15e.glb` and `j35-cockpit.glb`): it compresses the pictures, and the exterior's and distant stages' geometry, and fails on any difference
 in shape from the build. Keep the builds, in `references/research/built-<date>/`: the checks and `far.py` read those, never
 the packed files.
 
@@ -69,9 +68,12 @@ points file the game's `cockpit.ts` reads. Its working frame is millimetres: aft
 
 - `interior.json`: the panels, and everything on them: what kind, where, its lettering in Chinese and English.
 - `panels.py` lays them and the three displays, `hands.py` the stick, throttles and pedals. `kit.py`: the keys, knobs,
-  switches and guards they are made of.
-- `interior.py` gathers them with what every other view shares (`cockpit.py`'s tub, coaming, head-up display and seat) and
-  writes the points file. `lining.py` paints them, `interior_build.py` is the Blender end.
+  switches and guards they are made of. Beside the controls a panel takes black screwed units (`unit`), breakers,
+  connectors, grilles, stencilled plates (`placard`), warning lights and approach lamps; the scale round a knob is drawn
+  by itself. A lamp added there needs its entry in the game's `j35cockpit.ts` (`LAMPS`), and a Chinese word
+  `../chinese.py` run again.
+- `interior.py` gathers them with what every other view shares (`cockpit.py`'s tub, coaming, head-up display and seat),
+  adds the walls' lining, ducts, looms, struts, the seat's piping and the pilot's leads, and writes the points file. `lining.py` paints them, `interior_build.py` is the Blender end.
 - `sit.py` draws it from the seat in seconds, lettering and all. `interior_render.py` draws the built model lit.
 - `sight.py` fails any line of sight from the head's travel that reaches the back of a face: the game would show the
   ground there. A face turned away with a drawn one within 4 mm behind it is a fold, counted but passed.

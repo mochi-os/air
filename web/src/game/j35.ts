@@ -11,7 +11,7 @@ import type { Object3D } from 'three'
 import type { Carriage, Hardpoint, Kind } from './hang'
 import type { Jet } from './raptor'
 
-const urls = import.meta.glob<string>(['../assets/j35{,-far}{,-new}.glb', '../assets/j35-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/j35{,-far,-cockpit}{,-new}.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 

@@ -132,7 +132,7 @@ describe('follow', () => {
 })
 
 describe('pick', () => {
-  const ring = (name: string, x: number, radius: number, depth = 1): Ring => ({ name, x, y: 100, radius, depth, world: new THREE.Vector3() })
+  const ring = (name: string, x: number, radius: number, depth = 1): Ring => ({ name, x, y: 100, radius, depth, world: new THREE.Vector3(x, 100, -depth), reach: radius })
 
   it('takes the ring holding the pointer, and none where no ring does', () => {
     const list = [ring('a', 100, 10), ring('b', 200, 10)]
@@ -144,6 +144,24 @@ describe('pick', () => {
     const list = [ring('large', 100, 40), ring('small', 120, 8)]
     expect(pick(list, 118, 100)?.name).toBe('small')
     expect(pick(list, 105, 100)?.name).toBe('large')
+  })
+
+  it('gives a button in the middle of a knob all of its own ring, whichever centre is nearer', () => {
+    // RUD TRIM and the T/O TRIM button in it, as the pilot's eye saw them
+    const list = [ring('knob', 100, 9.8), ring('button', 100.4, 5.6)]
+    for (const x of [95, 98, 99, 100, 100.4, 102, 105.9]) expect(pick(list, x, 100)?.name, String(x)).toBe('button')
+    for (const x of [91, 94.5, 106.1, 109]) expect(pick(list, x, 100)?.name, String(x)).toBe('knob')
+    expect(pick([...list, ring('pointer', 101, 3)], 99.9, 100)?.name).toBe('pointer') // and a smaller one yet in that, though its centre is farthest
+    expect(pick(list, 100, 100, (r) => r.name !== 'button')?.name).toBe('knob') // a button out of sight leaves its place to the knob
+  })
+
+  it('leaves a large control its own middle where a small one beside it, or far behind it, has its ring inside its own', () => {
+    // the fire extinguisher's button and A/A beside it, then the stick's switch and a knob on the panel past it
+    const beside = [ring('extinguisher', 100, 17), ring('air', 105.2, 5.1)]
+    for (const x of [90, 100, 101, 102.5]) expect(pick(beside, x, 100)?.name, String(x)).toBe('extinguisher')
+    for (const x of [102.7, 105, 110]) expect(pick(beside, x, 100)?.name, String(x)).toBe('air')
+    const behind = [ring('stick', 100, 10), ring('panel', 100.5, 6, 25)]
+    for (const x of [92, 99, 100.2]) expect(pick(behind, x, 100)?.name, String(x)).toBe('stick')
   })
 
   it('passes over a grip the pilot cannot see', () => {
@@ -193,7 +211,7 @@ describe('sight', () => {
   // a ring's grip a metre ahead of the eye, and a plate 10 cm square across
   // the sight line half way there
   const eye = new THREE.Vector3()
-  const ring: Ring = { name: 'switch', x: 0, y: 0, radius: 5, depth: 1, world: new THREE.Vector3(1, 0, 0) }
+  const ring: Ring = { name: 'switch', x: 0, y: 0, radius: 5, depth: 1, world: new THREE.Vector3(1, 0, 0), reach: 0.01 }
   function plate(at: number): THREE.Mesh {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
     m.rotation.y = Math.PI / 2
@@ -296,7 +314,7 @@ describe('a fitted cockpit', () => {
     }
     return { root, points }
   }
-  const ring = (name: string): Ring => ({ name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3() })
+  const ring = (name: string): Ring => ({ name, x: 0, y: 0, radius: 1, depth: 1, world: new THREE.Vector3(), reach: 1 })
 
   it('rigs its joints and lays its legends', () => {
     const { root, points } = built()
@@ -438,6 +456,20 @@ describe('a fitted cockpit', () => {
     expect(Math.max(...corners('fire'))).toBeCloseTo(0.003, 6)
     expect(corners('fire').length).toBeGreaterThan(12)
     expect(corners('toggle_light')).toHaveLength(4)
+  })
+
+  it("gives the glow round a lamp its lens's size and the share of it the lens fills, whatever its shape", () => {
+    const { root, points } = built()
+    Object.assign(points.cockpit.lamps!.fire, { size: [0.006, 0.006], outline: [[-0.003, 0.003], [0.003, 0.003], [0, -0.003]] })
+    const lamps = () => fit(root, points, () => new THREE.MeshBasicMaterial(), () => new THREE.MeshBasicMaterial()).lamps
+    const fire = lamps().get('fire')!
+    expect(fire.geometry.getAttribute('position').count).toBe(3)
+    expect(fire.userData.size).toEqual([0.006, 0.006])
+    expect(fire.userData.cover).toBeCloseTo(0.5, 9)
+    expect(lamps().get('toggle_light')!.userData.cover).toBe(1)
+    delete points.cockpit.lamps!.fire.outline
+    Object.assign(points.cockpit.lamps!.fire, { size: [0.006], round: true })
+    expect(lamps().get('fire')!.userData).toMatchObject({ size: [0.006, 0.006], cover: Math.PI / 4 })
   })
 
   it("lights a lamp's words alone where they are its own colour, and over its lens where they are not", () => {

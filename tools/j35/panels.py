@@ -13,7 +13,8 @@ import kit
 
 FACTS = json.loads((Path(__file__).resolve().parent / "interior.json").read_text())
 SOFT = (5, 7)      # a display's keys along its top and foot, and up each side
-DISPLAYS = {"display_left": (-235, 5), "display_right": (235, 5), "display_centre": (0, -76)}      # their middles on the panel
+DISPLAYS = {"display_left": (-235, 5), "display_right": (235, 5), "display_centre": (0, -84)}      # their middles on the panel; the middle one's top row clear of the up-front panel's foot from the eye
+UNIT = -1.8      # a panel's own face under the units let into it, whose faces are the panel's places
 
 
 def face(name):
@@ -29,12 +30,18 @@ def stroke(m, f, node, lines, height=2.6, out=0.15):
 	m.mark([np.asarray(line, float) / height for line in lines], f, height, node, out=out)
 
 
+def width(words, height):
+	# How wide lettering stands, the wider of its two languages: a capital and its space, and a Chinese letter half as tall again
+	chinese, _, english = words.partition("|")
+	return max(sum(1.55 if ord(c) > 0x2E80 else 0.78 for c in w) for w in (chinese, english or chinese)) * height
+
+
 def lay(m, name):
 	# One panel and everything on it
 	spec, f = FACTS[name], face(name)
 	finish = spec.get("finish", "grey")
-	units = any(row[0] == "section" for row in spec["parts"])      # a console's units stand on it, their faces the panel's own
-	m.solid("fixed", name, f, outline(spec["outline"], spec.get("radius", 0)), -spec.get("thick", 12.0), -1.8 if units else 0.0, finish, spec.get("bevel", 0.8), middle=spec.get("centre"))
+	units = any(row[0] in ("section", "unit") for row in spec["parts"])      # its units stand on it, their faces the panel's own
+	m.solid("fixed", name, f, outline(spec["outline"], spec.get("radius", 0)), -spec.get("thick", 12.0), UNIT if units else 0.0, finish, spec.get("bevel", 0.8), middle=spec.get("centre"))
 	for k, row in enumerate(spec["parts"]):
 		row = list(row)
 		how = dict(row.pop()) if isinstance(row[-1], dict) else {}
@@ -47,6 +54,7 @@ def place(m, own, f, kind, at, how, spec):
 	if kind == "key":
 		m.key(at[0], f, *at[1:3], **how)
 	elif kind == "knob":
+		scale(m, f, *at[1:3], **{k: v for k, v in how.items() if k in ("radius", "skirt", "points", "sweep")})
 		m.knob(at[0], f, *at[1:3], **how)
 	elif kind == "toggle":
 		m.toggle(at[0], f, *at[1:3], **{"holds": None} | how)
@@ -77,10 +85,78 @@ def place(m, own, f, kind, at, how, spec):
 		right = half[0] - 11 if spec["outline"][2][0] < 115 or spec["outline"][3][0] < 115 else half[0]      # what the narrower ends leave
 		m.solid(node, own, f, kit.rectangle(right - half[1], top - foot, 2.5) + [(right + half[1]) / 2, (top + foot) / 2], -4, 0.0, "black", 0.5)
 		if words:
-			m.text(words, f, (right + half[1]) / 2, top - 5.5, 2.8)
+			middle, half_ = (right + half[1]) / 2, width(words, 3.0) / 2 + 4
+			m.text(words, f, middle, top - 5.5, 3.0)
+			stroke(m, f, None, [[(middle + s * half_, top - 5.5), (right - 11 if s > 0 else half[1] + 11, top - 5.5)] for s in (-1, 1)], 2.2)      # its title's rule, to the screws
 			for u in (half[1] + 5, right - 5):
 				for v in (top - 5, foot + 5):
 					m.screw(node, f"{own}.{u:.0f}.{v:.0f}", f, u, v, 3.4)
+	elif kind == "unit":      # a black plate of its own let into a panel: its outline, or [left, right, top, foot]; a screw at each corner given
+		q = np.array(at[0], float)
+		if q.ndim == 1:
+			left, right, top, foot = q
+			q = np.array([(left, foot), (right, foot), (right, top), (left, top)])
+		m.solid(node, own, f, kit.rounded(q, 2.5), UNIT - 2, 0.0, how.get("finish", "black"), 0.5, middle=how.get("middle"))
+		for i, (u, v) in enumerate(how.get("screws", ())):
+			m.screw(node, f"{own}.screw.{i}", f, u, v, 2.8)
+	elif kind == "box":      # a white line round what belongs together, its name let into the top of it
+		left, right, top, foot, *words = at
+		middle, half = (left + right) / 2, width(words[0], how.get("height", 2.4)) / 2 + 2 if words else 0
+		stroke(m, f, None, [[(middle - half, top), (left + 2, top), (left, top - 2), (left, foot + 2), (left + 2, foot), (right - 2, foot), (right, foot + 2), (right, top - 2), (right - 2, top), (middle + half, top)]], 2.2)
+		if words:
+			m.text(words[0], f, middle, top, how.get("height", 2.4))
+	elif kind == "lines":      # white lines, each through its places
+		stroke(m, f, None, at[0], how.get("height", 2.2))
+	elif kind == "hoops":      # a bar either side of a switch, so that no sleeve moves it
+		for i, (u, v, *way) in enumerate(at[0]):
+			g = f.moved(u, v, 0, way[0] if way else 0)
+			for x in (-8.5, 8.5):
+				m.tube(node, f"{own}.{i}.{x:.0f}", [g.at(x, y, o) for y, o in ((-10, -1), (-10, 11), (-9, 14), (-6, 15.5), (6, 15.5), (9, 14), (10, 11), (10, -1))], 1.25, "metal", 8, ends=False)
+	elif kind == "stripes":      # yellow and black round a control not to be touched by mistake
+		u, v, wide, tall = at
+		m.hazard(node, own, f, kit.rectangle(wide, tall, 2) + [u, v], 0.2)
+	elif kind == "light":      # a warning light: its words on its own lens
+		name, u, v, wide, tall, words, colour = at
+		m.solid(node, f"well.{name}", f, kit.rectangle(wide + 3, tall + 3, 1.2) + [u, v], -0.5, 1.0, "bezel_black", 0.4)
+		m.lamp(name, f.moved(0, 0, 1.0), u, v, wide, tall, colour, body="key")
+		m.text(words, f, u, v, how.get("height", 3.0), lamp=name, colour=colour, out=2.1)
+	elif kind == "approach":      # the approach's three: too slow, on speed and too fast, each its own shape
+		name, u, v, size, pitch = at
+		m.solid(node, f"well.{name}", f, kit.rectangle(size + 8, 2 * pitch + size + 8, 3) + [u, v], -0.5, 1.0, "bezel_black", 0.4)
+		for i, (word, colour) in enumerate((("slow", "green"), ("speed", "yellow"), ("fast", "red"))):
+			r = size / 2
+			shape = kit.circle(r * 0.86, 20) if i == 1 else np.array([(-r, -0.8 * r), (r, -0.8 * r), (0, 0.9 * r)]) * (1, 1) if i == 2 else np.array([(0, -0.9 * r), (r, 0.8 * r), (-r, 0.8 * r)])
+			m.lamp(f"{name}_{word}", f.moved(0, 0, 1.0), u, v + (1 - i) * pitch, size, size, colour, outline=shape)
+	elif kind == "breakers":      # circuit breakers in rows: a collar, a button with a white band to show one that is out, its amperes on it
+		columns, rows, names, amperes = at
+		for i, (v, words) in enumerate(zip(rows, names)):
+			m.text(words, f, columns[0] - how.get("off", 20), v, 2.4)
+			for k, u in enumerate(columns):
+				m.turned(node, f"{own}.{i}.{k}.collar", f, u, v, [(6.2, -0.5), (6.2, 2.4), (5.4, 3.0), (4.4, 3.0)], "metal", 6, smooth=False)
+				m.turned(node, f"{own}.{i}.{k}", f, u, v, [(3.9, 2.6), (3.9, 7.4), (3.3, 8.2)], "key", 12)
+				m.text(amperes[(i * 3 + k * 2) % len(amperes)], f, u, v, 2.5, out=8.35)
+	elif kind == "connector":      # a round plug's socket: its square flange, four screws, and the threaded ring
+		u, v, radius = at
+		f = f.moved(0, 0, how.get("out", 0.0))
+		m.solid(node, f"{own}.flange", f, kit.rectangle(2.5 * radius, 2.5 * radius, 3) + [u, v], -0.5, 2.2, "metal", 0.6)
+		m.turned(node, own, f, u, v, [(radius, 2), (radius, 6), (radius * 0.94, 6.4), (radius * 0.94, 7.4), (radius, 7.8), (radius, 11), (radius * 0.9, 12.2)], how.get("finish", "steel"), 24, smooth=False)
+		for x in (-1, 1):
+			for y in (-1, 1):
+				m.screw(node, f"{own}.screw.{x}.{y}", f.moved(0, 0, 2.2), u + x * radius * 1.02, v + y * radius * 1.02, 2.0)
+	elif kind == "grille":      # air through slats
+		u, v, wide, tall, count = at
+		m.frame(node, f"{own}.frame", f, kit.rectangle(wide, tall, 4) + [u, v], kit.rectangle(wide - 12, tall - 12, 2) + [u, v], -0.5, 3.0, "black", 0.2, 0.6)
+		m.flat(node, f"{own}.floor", f, kit.rectangle(wide - 12, tall - 12, 2) + [u, v], 0.2, "dark")
+		pitch = (tall - 12) / count
+		for i in range(count):
+			m.solid(node, f"{own}.slat.{i}", f, kit.rectangle(wide - 12.4, pitch * 0.42) + [u, v + (i - (count - 1) / 2) * pitch], 0.2, 2.4, "black", 0.5)
+	elif kind == "placard":      # a small plate of words: white on black or red, black on yellow or bare metal
+		u, v, wide, tall, words = at
+		finish, low = how.get("finish", "yellow"), how.get("out", 0.0)
+		m.solid(node, own, f, kit.rectangle(wide, tall, 1.5) + [u, v], low - 0.5, low + 0.9, finish, 0.3)
+		lines = words if isinstance(words, list) else [words]
+		for i, line in enumerate(lines):
+			m.text(line, f, u, v + ((len(lines) - 1) / 2 - i) * tall / len(lines), how.get("height", 2.6), out=low + 1.05, group="stencil" if finish in ("yellow", "metal", "white") else "panel")
 	elif kind == "line_keys":      # five keys down each side of the up-front screen, an arrow on each toward its line
 		name, columns, top, pitch = at
 		for u, first, last in columns:
@@ -95,13 +171,21 @@ def place(m, own, f, kind, at, how, spec):
 				v -= pitch
 			else:
 				u, name, words = key
-				m.key(name, f, u, v, wide if len(words) > 1 else 23, tall, words=words, height=4.6 if len(words) == 1 else 2.9)
+				m.key(name, f, u, v, wide if len(words) > 1 else 23, tall, words=words, height=5.0 if len(words) == 1 else 3.1)
 	elif kind == "dial":
 		dial(m, own, f, *at, **how)
 	elif kind == "lever":
 		lever(m, f, *at, **how)
 	else:
 		raise ValueError(f"{own}: no kind of part called {kind}")
+
+
+def scale(m, f, u, v, radius=8.0, skirt=0.0, points=None, sweep=270.0):
+	# The marks round a knob: one at each of its places, or eleven over its sweep, the ends and the middle longer
+	at = points or np.linspace(-sweep / 2, sweep / 2, 11)
+	r = radius * (1 + skirt) + 1.6
+	way = lambda a: np.array([np.sin(np.radians(a)), np.cos(np.radians(a))])
+	stroke(m, f.moved(u, v), None, [[way(a) * r, way(a) * (r + (3.2 if points or i % 5 == 0 else 1.9))] for i, a in enumerate(at)], 2.4)
 
 
 def dial(m, own, f, name, u, v, radius, numbers=(), sweep=270.0):
@@ -153,18 +237,22 @@ def display(m, name, f, u, v, wide=190.0, tall=240.0, screen=(152.0, 203.0)):
 	g = f.moved(u, v)
 	high = 15.0
 	outer, inner = kit.rectangle(wide, tall, 7), kit.rectangle(*screen, 3)
-	m.frame("fixed", f"display.{name}", g, outer, inner, -0.5, high, "bezel_black", high - 5, 1.6, "dark")
+	m.frame("fixed", f"display.{name}", g, outer, inner, UNIT - 0.6, high, "bezel_black", high - 5, 1.6, "dark")
 	m.flat("fixed", f"display.{name}.glass", g, kit.rectangle(screen[0] + 0.4, screen[1] + 0.4, 3), high - 4.6, "screen")
 	m.screens[name] = [g.at(x * screen[0] / 2, y * screen[1] / 2, high - 4.6) for x, y in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
 	top = g.moved(0, 0, high)
 	across, up = (wide + screen[0]) / 4 + 0.6, (tall + screen[1]) / 4 + 0.6
 	columns, rows = (np.arange(SOFT[0]) - (SOFT[0] - 1) / 2) * 27.0, ((SOFT[1] - 1) / 2 - np.arange(SOFT[1])) * 26.0
 	places = [(c, up) for c in columns] + [(across, r) for r in rows] + [(c, -up) for c in columns[::-1]] + [(-across, r) for r in rows[::-1]]      # numbered clockwise from the top left
+	marks = []
 	for i, (a, b) in enumerate(places, 1):
 		level = abs(b) == up
 		size = (15.0, 10.0) if level else (10.0, 15.0)
 		m.key(f"{name}_button_{i}", top, a, b, *size, proud=2.6, rim=0.8, travel=1.2)
 		stroke(m, top.moved(a, b), f"{name}_button_{i}", [np.array([(-3.4, -2.2), (3.4, -2.2), (3.4, 2.2), (-3.4, 2.2), (-3.4, -2.2)]) @ (np.eye(2) if level else np.array([[0, 1], [1, 0]]))], 2.6, 2.7)
+		inward = np.array([0, -np.sign(b)]) if level else np.array([-np.sign(a), 0])      # and a white tick from it to the glass (g-j10c-panel)
+		marks.append([np.array([a, b]) + inward * 6.0, np.array([a, b]) + inward * 9.0])
+	stroke(m, top, None, marks, 3.0)
 	for word, a, b, plus, minus in (("brightness", -across, 1, "+", "-"), ("contrast", across, 1, "+", "-"), ("symbology", -across, -1, "+", "-"), ("gain", across, -1, "+", "-")):      # a rocker at each corner
 		own = f"{name}_{word}"
 		h = top.moved(a, b * (rows[0] + 21.5))
@@ -174,7 +262,7 @@ def display(m, name, f, u, v, wide=190.0, tall=240.0, screen=(152.0, 203.0)):
 		stroke(m, h, own, [[(-1.5, 5), (1.5, 5)], [(0, 3.5), (0, 6.5)], [(-1.5, -5), (1.5, -5)]], 2.6, 3.1)
 	for a in (-1, 1):
 		for b in (-1, 1):
-			m.screw("fixed", f"display.{name}.screw.{a}.{b}", top, a * (wide / 2 - 7) * 0.80, b * (tall / 2 - 5.2), 2.6)
+			m.screw("fixed", f"display.{name}.screw.{a}.{b}", top, a * (wide / 2 - 7) * 0.80, b * (tall / 2 - 5.2), 2.9, "bronze")
 	return g
 
 

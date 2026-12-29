@@ -10,15 +10,16 @@ import numpy as np
 
 SEEN = {
 	"grey": (124, 132, 140), "wall": (78, 85, 93), "panel": (50, 53, 57), "black": (36, 37, 39), "bezel_black": (42, 43, 46), "dark": (22, 23, 25), "bay": (104, 107, 107), "duct": (150, 153, 154), "ledge": (150, 153, 152), "seal": (92, 86, 80),
-	"key": (24, 25, 27), "knob": (56, 58, 60), "metal": (176, 177, 178), "steel": (120, 122, 125), "strut": (150, 150, 150), "bare": (166, 167, 168), "screw": (150, 151, 152), "trim": (132, 132, 128),
+	"key": (24, 25, 27), "knob": (56, 58, 60), "metal": (176, 177, 178), "steel": (120, 122, 125), "strut": (150, 150, 150), "bare": (166, 167, 168), "screw": (150, 151, 152), "bronze": (140, 112, 70), "trim": (132, 132, 128),
 	"grip": (30, 30, 31), "rubber": (27, 27, 28), "brush": (62, 52, 42), "hose": (84, 88, 92), "circuit": (52, 92, 60), "cloth": (66, 70, 56), "leather": (54, 52, 49), "webbing": (104, 98, 76),
 	"yellow": (214, 158, 28), "red": (176, 32, 24), "white": (205, 206, 202), "screen": (12, 16, 16), "lens": (44, 50, 46),
 }
 COLOURS = {k: np.where(np.array(c) / 255 <= 0.04045, np.array(c) / 255 / 12.92, ((np.array(c) / 255 + 0.055) / 1.055) ** 2.4) for k, c in SEEN.items()}
-# roughness, metalness
-SURFACES = {k: (0.86, 0.0) for k in SEEN} | {
-	"knob": (0.55, 0), "key": (0.5, 0), "grip": (0.45, 0), "metal": (0.3, 1), "steel": (0.45, 1), "strut": (0.45, 1), "bare": (0.4, 1), "screw": (0.4, 1), "screen": (0.16, 0), "lens": (0.25, 0), "rubber": (0.7, 0), "hose": (0.6, 0),
-	"cloth": (1, 0), "webbing": (1, 0), "brush": (1, 0), "leather": (0.62, 0), "red": (0.55, 0), "yellow": (0.7, 0), "bezel_black": (0.7, 0),
+# roughness, metalness. Matt paints stand past 0.85, where the engine (`model.ts`, LUSTERLESS) adds no sheen: under it the sun
+# lights a black by its sheen more than by its colour
+SURFACES = {k: (0.91, 0.0) for k in SEEN} | {
+	"knob": (0.75, 0), "key": (0.8, 0), "grip": (0.72, 0), "metal": (0.3, 1), "steel": (0.45, 1), "strut": (0.45, 1), "bare": (0.4, 1), "screw": (0.4, 1), "bronze": (0.42, 1), "screen": (0.16, 0), "lens": (0.25, 0), "rubber": (0.7, 0), "hose": (0.6, 0),
+	"cloth": (1, 0), "webbing": (1, 0), "brush": (1, 0), "leather": (0.62, 0), "red": (0.7, 0), "yellow": (0.8, 0), "bezel_black": (0.85, 0),
 }
 WOVEN = {"cloth": (1.6, 0.22), "webbing": (1.5, 0.24)}      # the weave's pitch, mm, and how dark its hollows are
 WORN = {"grey": 0.35, "wall": 0.3, "panel": 0.35, "black": 0.4, "ledge": 0.9, "bezel_black": 0.25, "yellow": 0.5, "red": 0.35, "knob": 0.4, "grip": 0.35, "leather": 0.6, "metal": 0.3}
@@ -60,9 +61,9 @@ def paint(p, n, finish, names, texel):
 		a, b = (p[own] * u).sum(1) / pitch, (p[own] * np.cross(m, u)).sum(1) / pitch
 		pad = np.abs(np.sin(np.pi * a)) * np.abs(np.sin(np.pi * b))
 		colour[own] *= (1 + np.clip((pitch / texel - 2) / 2, 0, 1) * (1.5 * deep * np.sqrt(pad) - deep))[:, None]      # too fine for the sheet, it is left out
-	up = np.clip(n[:, 2], 0, 1) ** 2
-	dust = up * (0.05 + 0.22 * np.clip(cloud * 1.7 - 0.45, 0, 1)) * np.where(take({"screen": 1, "lens": 1}) > 0, 0.15, np.where(take({k: 1 for k in WOVEN}) > 0, 0.6, 1.0))
-	colour += (np.array([0.20, 0.185, 0.155]) - colour) * dust[:, None]
+	up = np.clip(n[:, 2], 0, 1) ** 2      # dust near even, thin and dark: in patches it reads as camouflage, and light it turns a black tan in the sun
+	dust = up * (0.01 + 0.055 * np.clip(cloud * 1.7 - 0.45, 0, 1)) * np.where(take({"screen": 1, "lens": 1}) > 0, 0.15, np.where(take({k: 1 for k in WOVEN}) > 0, 0.6, 1.0))
+	colour += (np.array([0.107, 0.100, 0.084]) - colour) * dust[:, None]
 	scuff = take(WORN) * np.clip((noise(p + 131, 11, 3) - 0.66) * 6, 0, 1) * np.clip((fine - 0.35) * 2, 0, 1)
 	tone = np.where(colour.mean(1) > 0.12, 0.8, 2.1)
 	colour *= 1 + ((tone - 1) * scuff * 0.32)[:, None]

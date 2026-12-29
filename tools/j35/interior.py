@@ -40,7 +40,8 @@ def handles(m):
 	m.control("seat_ejection", f.at(0, -10, 0), "slide", f.up, [[0, 0], [1, 40]], positions=2, rest=0, grip=(f.at(0, 60, 0), 26))
 	for x in (-34, 34):
 		m.tube("seat_ejection", f"seat.pull.{x}", cockpit.smooth([f.at(x - 17, -14, 0), f.at(x - 18, 26, 2), f.at(x - 9, 62, 6), f.at(x + 9, 62, 6), f.at(x + 18, 26, 2), f.at(x + 17, -14, 0)], 26), 6.0, "red", 12)
-	f = kit.Face((3985, 262, 392), (0, 1, 0), (-1, 0, 0.18))      # on a bracket off the seat's starboard side, where the hand falls
+	f = kit.Face((3985, 239, 392), (0, 1, 0), (-1, 0, 0.18))      # on a post off the seat's starboard rail, clear of the console, where the hand falls
+	m.solid("fixed", "seat.safety.post", f.moved(-19, 0), kit.rectangle(18, 46, 3), -66, -25, "black", 1.0)
 	m.solid("fixed", "seat.safety.plate", f, kit.rectangle(58, 74, 6), -26, 3, "black", 1.5, foot=True)
 	m.control("seat_safety", f.at(0, -22, 4), "rotate", f.normal, [[0, 0.5], [1, -0.5]], positions=2, rest=0, grip=(f.at(0, 10, 9), 15))
 	m.turned("fixed", "seat.safety.boss", f, 0, -22, [(9, 2.5), (9, 5), (7.5, 6)], "steel", 20)
@@ -52,6 +53,7 @@ def handles(m):
 def walls(m):
 	# What stands on the tub's sides: a wire duct under each sill, clamps, a lamp on its stalk each side, the oxygen hose
 	for side in (-1, 1):
+		lining(m, side)
 		line = np.array([[a, side * out, high] for a, out, high in ((3300, 487, 372), (3450, 505, 376), (3660, 518 if side < 0 else 506, 392), (3950, 522 if side < 0 else 512, 418), (4250, 520 if side < 0 else 512, 448), (4440, 516, 470))], float)
 		for k, (drop, r, finish) in enumerate(((0, 9, "black"), (-20, 6.5, "hose"), (-34, 5, "black"))):
 			m.tube("fixed", f"wall.line.{side}.{k}", cockpit.smooth(line + [0, side * 5, drop], 30), r, finish, 10)
@@ -70,6 +72,66 @@ def walls(m):
 	m.flat("fixed", "lamp.lens", head, kit.circle(10.3, 24), 34.2, "lens")
 
 
+def lining(m, side):
+	# The wall between a console and the sill, as seen beside the pilot: sheet in bays between frames, riveted, the
+	# demisting air's duct along its top with its outlets, and a loom clipped along its foot; and ahead of the console, what
+	# carries the panel down to the floor, with the looms that run down it
+	sill = lambda a: np.interp(a, (3450, 3700, 3950, 4250, 4430), (486, 504, 545, 594, 622))
+	out = lambda a: np.interp(a, (3450, 3700, 3950, 4250, 4430), (537, 555, 555, 550, 545))      # the wall's own, 40 mm under the sill
+	desk = lambda a: 455 + (4030 - a) * 0.0385
+	at = np.linspace(3690, 4425, 24)
+	rows = np.array([[(a, side * (out(a) - 5 - by), sill(a) - 4 + (desk(a) - sill(a) - 4) * t) for t, by in ((0, 0), (0.45, 0), (0.8, 8), (1, 17))] for a in at])
+	m.loft("fixed", f"lining.{side}", rows, "wall", inside=np.array([4000.0, 0, 520]), inward=True, smooth=False)
+	for a in np.arange(3810, 4420, 118):      # its frames, a row of rivets down each
+		top, foot = np.array([a, side * (out(a) - 5), sill(a) - 6]), np.array([a, side * (out(a) - 20), desk(a) - 4])
+		way = hands.unit(top - foot)
+		inward = hands.unit(np.cross(way, (1.0, 0, 0)) * side)
+		inward = inward if inward[1] * side < 0 else -inward
+		m.box("fixed", f"lining.frame.{side}.{a:.0f}", (top + foot) / 2 + inward * 3, (np.linalg.norm(top - foot) / 2, 11, 4.5), "wall", np.array([way, (1.0, 0, 0), inward]), 1.5)
+		f = kit.Face((top + foot) / 2 + inward * 7.5, np.cross(way, inward), way)
+		for v in np.arange(-0.38, 0.39, 0.19) * np.linalg.norm(top - foot):
+			m.turned("fixed", f"lining.rivet.{side}.{a:.0f}.{v:.0f}", f, 0, v, [(2.6, -0.3), (2.2, 0.8), (1.0, 1.3)], "metal", 8)
+	line = np.array([[a, side * (out(a) - 17), sill(a) - 17] for a in np.linspace(3700, 4420, 30)])
+	m.tube("fixed", f"lining.duct.{side}", line, 8.0, "hose", 14)
+	for k, a in enumerate(np.arange(3750, 4420, 118)):
+		p = np.array([a, side * (out(a) - 17), sill(a) - 17])
+		way = hands.unit(np.array([100, side * (out(a + 100) - out(a)), sill(a + 100) - sill(a)]))
+		f = kit.Face(p - way * 6, np.cross(way, (0, 0, 1.0)), np.cross(np.cross(way, (0, 0, 1.0)), way))
+		if f.normal @ way < 0:
+			f = kit.Face(f.middle, -f.across, f.up)
+		m.loft("fixed", f"lining.clamp.{side}.{k}", np.array([f.ring(kit.circle(r, 16), o) for r, o in ((8.1, 0), (9.9, 0.6), (9.9, 11.4), (8.1, 12))]), "steel", closed=True, smooth=False)
+		across = hands.unit(np.cross(way, (0, 0, 1.0)))
+		m.box("fixed", f"lining.outlet.{side}.{k}", p + way * 40 + np.array([0, -side * 3, 6.5]), (16, 3.6, 2.8), "black", np.array([way, across, np.cross(across, way)]), 1.0)      # an outlet, facing up at the glass
+	for k, (r, finish, rise) in enumerate(((5.5, "hose", 12), (4.0, "black", 21), (4.5, "steel", 30))):
+		line = np.array([[a, side * (out(a) - 20 + rise * 0.18 - r), desk(a) + rise] for a in np.linspace(3790 + 12 * k, 4425, 26)])
+		m.tube("fixed", f"lining.loom.{side}.{k}", line, r, finish, 9)
+	for a in np.arange(3869, 4420, 118):      # its clips, between the frames
+		m.box("fixed", f"lining.clip.{side}.{a:.0f}", (a, side * (out(a) - 24), desk(a) + 20), (5, 5.5, 17), "black", bevel=1.5)
+	# ahead: a strut from the panel's outer foot to the floor, braced to the wall, and two looms down it
+	top, foot = np.array([3490.0, side * 322, 452]), np.array([3452.0, side * 420, -10])
+	m.tube("fixed", f"strut.{side}", [top, top + (foot - top) * 0.5, foot], 13, "wall", 16)
+	for t in (0.2, 0.55, 0.86):
+		p, way = top + (foot - top) * t, hands.unit(foot - top)
+		f = kit.Face(p, np.cross(way, (1.0, 0, 0)), np.cross(np.cross(way, (1.0, 0, 0)), way))
+		if f.normal @ way < 0:
+			f = kit.Face(f.middle, -f.across, f.up)
+		m.loft("fixed", f"strut.clamp.{side}.{t}", np.array([f.ring(kit.circle(r, 16), o) for r, o in ((13.1, 0), (16, 1), (16, 13), (13.1, 14))]), "steel", closed=True, smooth=False)
+	f = kit.Face((3452, side * 420, -17.8), (0, 1, 0), (-1, 0, 0))
+	m.solid("fixed", f"strut.foot.{side}", f, kit.rectangle(74, 74, 10), -1, 7, "metal", 1.5)
+	for u in (-28, 28):
+		for v in (-28, 28):
+			m.screw("fixed", f"strut.foot.{side}.{u}.{v}", f.moved(0, 0, 7), u, v, 5.0)
+	for k, (r, finish, off) in enumerate(((7, "hose", (24, 0)), (5, "black", (20, 13)), (5.5, "steel", (24, -14)))):
+		d = np.array([off[0], side * off[1], 0.0])
+		m.tube("fixed", f"strut.loom.{side}.{k}", cockpit.smooth([top + d + [-6, 0, 6], top + (foot - top) * 0.2 + d, top + (foot - top) * 0.55 + d + [6, 0, 0], top + (foot - top) * 0.86 + d, foot + d * 1.6 + [10, side * 10, -4]], 30), r, finish, 10)
+
+
+def seals(m):
+	# A rubber bead where each side panel's foot meets the front of its console: the two only touch along an edge
+	for side in (-1, 1):
+		m.tube("fixed", f"seal.{'left' if side < 0 else 'right'}", [(3641, side * a, 437.5) for a in (273, 400, 529)], 4.5, "rubber", 10)
+
+
 def floor(m):
 	# The floor ahead of the seat: a ribbed heel plate for each foot, and plates screwed down round the stick
 	for side in (-1, 1):
@@ -80,11 +142,44 @@ def floor(m):
 		for v in (-158, 158):
 			for u in (-57, 57):
 				m.screw("fixed", f"floor.heel.{side}.{v}.{u}", f.moved(0, 0, 2.5), u, v, 4.0)
+		f = kit.Face((3465, side * 400, -17.8), (0, 1, 0), (-1, 0, 0))      # over the control runs, outboard of the feet
+		m.solid("fixed", f"floor.cover.{side}", f, kit.rectangle(126, 330, 8), -1, 1.8, "panel", 0.8, foot=False)
+		for v in (-155, -80, 80, 155):
+			for u in (-54, 54):
+				m.screw("fixed", f"floor.cover.{side}.{v}.{u}", f.moved(0, 0, 1.8), u, v, 4.0)
 		f = kit.Face((3690, side * 178, -17.8), (0, 1, 0), (-1, 0, 0))
 		m.solid("fixed", f"floor.plate.{side}", f, kit.rectangle(150, 200, 8), -1, 1.8, "panel", 0.8, foot=False)
 		for v in (-90, 0, 90):
 			for u in (-66, 66):
 				m.screw("fixed", f"floor.plate.{side}.{v}.{u}", f.moved(0, 0, 1.8), u, v, 4.0)
+
+
+def leads(m):
+	# The oxygen's ribbed hose from its socket on the left console, over the edge and down beside the seat, and the headset's
+	# coiled cord from the right console
+	line = cockpit.smooth([(4212, -309, 462), (4212, -306, 496), (4198, -286, 522), (4164, -262, 506), (4112, -254, 452), (4056, -253, 390), (4010, -253, 330)], 90)
+	m.tube("fixed", "lead.oxygen", line, [11.5 + 1.6 * (i % 2) for i in range(90)], "hose", 14)
+	f = kit.Face((4212, -309, 457), (0, 1, 0), (-1, 0, 0))
+	m.turned("fixed", "lead.oxygen.collar", f, 0, 0, [(15.5, -2), (15.5, 9), (13.8, 11), (13.8, 18)], "metal", 24, smooth=False)
+	line = cockpit.smooth([(4138, 284, 462), (4128, 268, 474), (4100, 256, 448), (4066, 252, 398), (4046, 252, 335)], 240)
+	way = np.gradient(line, axis=0)
+	way /= np.linalg.norm(way, axis=1)[:, None]
+	side = np.cross(way, (0, 1.0, 0))
+	side /= np.linalg.norm(side, axis=1)[:, None]
+	turn = np.linspace(0, 2 * np.pi * 24, 240)[:, None]
+	reach = 7.0 * np.clip(np.minimum(np.arange(240), 239 - np.arange(240)) / 14, 0.05, 1)[:, None]
+	m.tube("fixed", "lead.headset", line + reach * (side * np.cos(turn) + np.cross(way, side) * np.sin(turn)), 2.1, "black", 6)
+	f = kit.Face((4138, 284, 451), (0, 1, 0), (-1, 0, 0))
+	m.turned("fixed", "lead.headset.socket", f, 0, 0, [(11, -3), (11, 4), (8, 6), (8, 14), (4, 17)], "steel", 20, smooth=False)
+
+
+def seams(m):
+	# The seat cushion's: piped along its edges and stitched into pads, and the survival kit's label on its front
+	top = lambda a: np.interp(a, (3910, 3935, 4010, 4085, 4185), (330, 339, 330, 321, 310))
+	for u in (-150, -62, 62, 150):
+		m.tube("fixed", f"seat.seam.{u}", [(a, u, top(a) - (2.4 if abs(u) > 100 else 0.4)) for a in np.linspace(3916, 4170, 22)], 1.9, "webbing", 8)
+	for a in (3985, 4075):
+		m.tube("fixed", f"seat.seam.across.{a}", [(a, u, top(a) - 0.4 - 2.0 * (abs(u) / 150) ** 4) for u in np.linspace(-150, 150, 18)], 1.5, "webbing", 8)
 
 
 def harness(m):
@@ -113,6 +208,9 @@ def assemble():
 	handles(m)
 	walls(m)
 	floor(m)
+	seals(m)
+	leads(m)
+	seams(m)
 	harness(m)
 	return m
 
@@ -200,7 +298,8 @@ def document(m, parts):
 			one["strokes"] = [[rounded(p, 4) for p in line] for line in row["strokes"]]
 		legends.append(one)
 	faces = lambda corners, joint=None: [place(p, joint) for p in corners]
-	lamps = {n: {"at": place(l["at"], l["joint"]), "normal": heading(l["normal"]), "right": heading(l["right"]), "up": heading(l["up"]), "size": [round(v / 1000, 5) for v in l["size"]], "colour": l["colour"], "joint": l["joint"] or "fixed"} for n, l in sorted(m.lamps.items())}
+	lamps = {n: {"at": place(l["at"], l["joint"]), "normal": heading(l["normal"]), "right": heading(l["right"]), "up": heading(l["up"]), "size": [round(v / 1000, 5) for v in l["size"]], "colour": l["colour"], "joint": l["joint"] or "fixed"}
+		| ({"outline": [rounded(np.asarray(p) / 1000) for p in l["outline"]]} if "outline" in l else {}) for n, l in sorted(m.lamps.items())}
 	return {
 		"frame": {"origin": {"station": ORIGIN / 1000, "side": 0, "height": 0}},
 		"joints": joints,

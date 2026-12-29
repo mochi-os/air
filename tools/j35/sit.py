@@ -6,7 +6,7 @@
 #
 # usage: python3 -P sit.py OUT.jpg WIDTH HEIGHT [english] VIEW...
 #   VIEW: right,down,across[,aft,out,up]  degrees the head turns and tips, the degrees seen across, and the eye if not the design one (mm)
-import math, os, pickle, sys
+import errno, math, os, pickle, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -21,7 +21,7 @@ import look  # noqa: E402
 KEPT = HERE / "references" / "tub.pickle"
 TONES = look.COLOURS | {
 	"grey": (118, 126, 134), "wall": (74, 80, 88), "black": (38, 39, 41), "bezel_black": (44, 45, 48), "dark": (20, 21, 23), "key": (24, 25, 27), "knob": (56, 58, 60), "metal": (170, 171, 172), "steel": (118, 120, 123),
-	"screw": (150, 151, 152), "grip": (32, 32, 34), "rubber": (28, 28, 29), "brush": (60, 50, 40), "hose": (90, 94, 98), "lens": (60, 66, 62), "white": (208, 208, 204), "screen": (14, 22, 26), "yellow": (214, 158, 28), "red": (176, 32, 24),
+	"screw": (150, 151, 152), "bronze": (150, 122, 80), "grip": (32, 32, 34), "rubber": (28, 28, 29), "brush": (60, 50, 40), "hose": (90, 94, 98), "lens": (60, 66, 62), "white": (208, 208, 204), "screen": (14, 22, 26), "yellow": (214, 158, 28), "red": (176, 32, 24),
 }
 INK = (214, 216, 208)
 
@@ -32,7 +32,11 @@ def shared():
 	if KEPT.exists() and KEPT.stat().st_mtime > newest:
 		return pickle.loads(KEPT.read_bytes())
 	made = interior.given()
-	KEPT.write_bytes(pickle.dumps(made))
+	try:
+		KEPT.write_bytes(pickle.dumps(made))
+	except OSError as fault:      # on another machine (remote.py) the folder is read only: made afresh each time there
+		if fault.errno != errno.EROFS:
+			raise
 	return made
 
 
@@ -90,6 +94,18 @@ def main():
 		for name, them in sorted(wrong.items(), key=lambda w: -len(w[1]))[:8]:
 			if len(them) > 60:
 				print(f"  {view}: {name} from behind, {len(them)} pixels, about", (np.median(corner[them].mean(1), 0)[[0, 2, 1]] * 1000).round().tolist())
+		def clear(p):
+			# Whether a mark's place is in the picture, with no nearer face before it
+			(c,), deep = project(p[None])
+			i, j = int(c[0]), int(c[1])
+			if deep[0] < 0.05 or not (0 <= i < size[0] and 0 <= j < size[1]):
+				return False
+			hit = seen[j, i]
+			if hit < 0:
+				return True
+			t = corner[hit]
+			q, ray = np.cross(t[1] - t[0], t[2] - t[0]), p - eye
+			return abs(ray @ q) <= 1e-15 or (t[0] - eye) @ q / (ray @ q) >= 0.985
 		for row in m.legends:
 			p = np.asarray(row["at"], float)[[0, 2, 1]] / 1000
 			u, v, n = (np.asarray(q, float)[[0, 2, 1]] for q in (row["right"], row["up"], np.cross(row["right"], row["up"])))
@@ -97,20 +113,14 @@ def main():
 				continue
 			high = row["height"] / 1000
 			(c, x, y), deep = project(np.array([p, p + u * high, p + v * high]))
-			i, j = int(c[0]), int(c[1])
-			if deep[0] < 0.05 or not (0 <= i < size[0] and 0 <= j < size[1]):
-				continue
-			hit = seen[j, i]      # hidden where a nearer face stands before it
-			if hit >= 0:
-				t = corner[hit]
-				q = np.cross(t[1] - t[0], t[2] - t[0])
-				ray = p - eye
-				if abs(ray @ q) > 1e-15 and (t[0] - eye) @ q / (ray @ q) < 0.985:
-					continue
 			if "strokes" in row:
 				for line in row["strokes"]:
-					points, _ = project(np.array([p + (u * s[0] + v * s[1]) * high for s in line]))
-					pen.line([tuple(q) for q in points], fill=INK, width=max(1, round(focal * high * 0.15 / deep[0])))
+					drawn = np.array([p + (u * s[0] + v * s[1]) * high for s in line])
+					if clear(drawn.mean(0) if len(drawn) == 2 else drawn[0]):
+						points, _ = project(drawn)
+						pen.line([tuple(q) for q in points], fill=INK, width=max(1, round(focal * high * 0.15 / deep[0])))
+				continue
+			if not clear(p):
 				continue
 			words = row["text"] if english or "chinese" not in row else row["chinese"]
 			drawn = np.linalg.norm(y - c) * (1.38 if english or "chinese" not in row else 1.5)

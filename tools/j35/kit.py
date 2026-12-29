@@ -317,6 +317,8 @@ class Pit:
 		f = face.moved(u, v)
 		self.solid(node, f"lens.{name}", f, rectangle(wide, tall, min(wide, tall) * 0.12) if outline is None else outline, -1.0, proud, body, min(0.5, proud * 0.4))
 		self.lamps[name] = {"at": f.at(0, 0, proud), "normal": f.normal, "right": f.across, "up": f.up, "size": [wide * 0.92, tall * 0.92], "colour": colour, "joint": None if node == "fixed" else node}
+		if outline is not None:      # one with a shape of its own lights in that shape
+			self.lamps[name]["outline"] = np.asarray(outline, float) * 0.92
 
 	def window(self, name, face, u, v, wide, tall, deep=1.2, rim=1.6, finish="black", radius=0.8, screen=True, lift=0.0):
 		# A small screen behind a rim that stands `deep` over it, the panel's own plate unbroken beneath

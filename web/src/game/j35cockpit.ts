@@ -6,6 +6,7 @@
 // The naval J-35's cockpit at work (claude/plans/air-j35.md, The detailed cockpit): its
 // controls over the game's, its lamps, and its displays and head-up display given what
 // the game tells every cockpit (station.ts).
+import { airframe } from './airframes'
 import type { Points } from './cockpit'
 import { built } from './j35'
 import * as hud from './j35hud'
@@ -40,14 +41,15 @@ export const ORDERS: Readonly<Record<string, readonly number[]>> = {
   radio_guard: [1, 0], // off, on
   sensor_infrared: [2, 1, 0], // off, standby, on
   sensor_laser: [1, 0], // safe, arm
+  symbology_mode: [1, 0], // night, day
 }
 
 // SAME is every other control with the F/A-18C's name, positions and order.
 export const SAME: readonly string[] = [
-  'engine_crank', 'gear_handle', 'hook_handle', 'lights_landing', 'lights_mode', 'seat_ejection', 'seat_safety', 'sensor_inertial',
+  'altitude_source', 'course_set', 'engine_crank', 'gear_handle', 'heading_set', 'hook_handle', 'lights_landing', 'lights_mode', 'recorder_mode', 'seat_ejection', 'seat_safety', 'sensor_inertial',
   'sensor_radar', 'stick_weapon', 'throttle_left_lift', 'throttle_right_lift', 'throttle_speedbrake', 'wing_fold',
   // buttons, knobs and what the hand holds
-  'extinguisher', 'fire_left', 'fire_right', 'flight_reset', 'gear_silence', 'jettison_emergency', 'lights_console', 'lights_flood',
+  'extinguisher', 'fire_left', 'fire_right', 'flight_reset', 'gear_silence', 'helmet_brightness', 'jettison_emergency', 'lights_console', 'lights_flood',
   'lights_formation', 'lights_instrument', 'lights_position', 'master_caution', 'mode_air', 'mode_ground', 'standby_altimeter_set',
   'stick_paddle', 'stick_release', 'stick_sensor_lateral', 'stick_sensor_longitudinal', 'stick_trigger', 'stick_trim_lateral',
   'stick_trim_longitudinal', 'stick_undesignate', 'symbology_brightness', 'throttle_cage', 'throttle_designator_lateral',
@@ -77,22 +79,32 @@ export function controls(game: Pick<Game, 'wires'>): Record<string, Wire> {
   button('standby_attitude_cage', 0, [0, 1])
   button('throttle_dispense', 1, [1]) // worked by the dispense keys, forward or aft
   button('upfront_direction', 1, [1, 0, 2]) // off, the first radio, the second
+  const parked = game.wires.brake_handle_twist, handle = game.wires.brake_handle
+  if (parked && handle) // on, off: the game's is a handle, turned to park and put away
+    out.brake_parking = { read: () => (parked.read?.() ? 0 : 1), set: (value) => (value === 0 ? parked.set?.(1) : handle.set?.(0)) }
+  const seat = game.wires.seat_height
+  if (seat) out.seat_height = { read: () => 1 + Math.sign(seat.read?.() ?? 0), act: (way) => seat.act?.(way), set: (value) => { if (value !== 1) seat.act?.(value - 1) } } // down, still, up
   return out
 }
 
 // LAMPS are its warning lights and lit buttons, by their names in the points file.
 export const LAMPS = [
-  'auxiliary_ready', 'extinguisher', 'fire_left', 'fire_right', 'gear_left', 'gear_nose', 'gear_right', 'gear_warning', 'hook_light',
-  'master_caution', 'mode_air', 'mode_ground', 'threat_power',
+  'attack_fast', 'attack_slow', 'attack_speed', 'auxiliary_ready', 'caution_battery', 'caution_bays', 'caution_brake', 'caution_canopy',
+  'caution_controls', 'caution_fuel', 'caution_generator_left', 'caution_generator_right', 'caution_hydraulic', 'caution_inertial', 'caution_seat',
+  'caution_wings', 'extinguisher', 'fire_left', 'fire_right', 'gear_left', 'gear_nose', 'gear_right', 'gear_warning', 'hook_light',
+  'launch_bar_light', 'master_caution', 'mode_air', 'mode_ground', 'threat_power', 'warning_gear', 'warning_jamming', 'warning_lock',
+  'warning_missile', 'warning_stall', 'warning_terrain', 'warning_wave',
 ] as const
 export type Lamp = (typeof LAMPS)[number]
 
 // Told is what the lamps read of the jet, and handles where its controls stand: the
 // gear's and the hook's handles down, a fire button in, the warning receiver on.
-export type Told = Pick<Flight, 'time' | 'lights' | 'power' | 'caution' | 'cautions' | 'mode' | 'gear' | 'grounded' | 'alarm' | 'drive' | 'auxiliary'>
+export type Told = Pick<Flight, 'time' | 'lights' | 'power' | 'caution' | 'cautions' | 'mode' | 'gear' | 'grounded' | 'alarm' | 'drive' | 'auxiliary' | 'alpha' | 'landing' | 'threats' | 'countermeasures' | 'hydraulics'>
 export interface Handles { gear: boolean; hook: boolean; secured: boolean; receiver: boolean }
 
 const FLASH = 1.1 // s: the gear warning's, on for its first half
+const D = Math.PI / 180
+const ONSPEED = airframe('j35').approach?.alpha ?? 11 // degrees: how it is flown to the ship
 
 // lit is the lamps lit now, guessed from the F/A-18C's, as the lamps themselves are.
 export function lit(flight: Told, handles: Handles): Lamp[] {
@@ -101,21 +113,46 @@ export function lit(flight: Told, handles: Handles): Lamp[] {
   const wrong = new Set<Caution>(flight.cautions.map((caution) => caution.name))
   const down = (leg: 'gear_nose' | 'gear_left' | 'gear_right') => flight.gear > 0.98 && !wrong.has(leg)
   const locked = down('gear_nose') && down('gear_left') && down('gear_right')
-  const hook = flight.drive('hook')
+  const hook = flight.drive('hook'), open = (...drives: string[]) => drives.some((drive) => flight.drive(drive) > 0.02)
+  const approach = flight.gear > 0.98 && !flight.grounded, off = flight.alpha / D - ONSPEED
+  const gear = flight.alarm === 'gear' ? flight.time % FLASH < FLASH / 2 : handles.gear ? !locked : flight.gear > 0.02
   const on: Record<Lamp, boolean> = {
+    attack_fast: approach && off < -0.7,
+    attack_slow: approach && off > 0.7,
+    attack_speed: approach && Math.abs(off) < 1.2, // two at once a little off the speed
     auxiliary_ready: flight.auxiliary >= 1,
+    caution_battery: wrong.has('battery'),
+    caution_bays: open('bay.left', 'bay.right'),
+    caution_brake: wrong.has('brake_parking'),
+    caution_canopy: wrong.has('canopy') || open('canopy'),
+    caution_controls: wrong.has('flight_controls') || wrong.has('mechanical'),
+    caution_fuel: wrong.has('fuel_low') || wrong.has('fuel_bingo'),
+    caution_generator_left: wrong.has('generator_left') || wrong.has('generators'),
+    caution_generator_right: wrong.has('generator_right') || wrong.has('generators'),
+    caution_hydraulic: flight.hydraulics.some((pressure) => pressure < 0.5),
+    caution_inertial: wrong.has('inertial') || wrong.has('position'),
+    caution_seat: wrong.has('seat'),
+    caution_wings: wrong.has('wing_unlocked') || open('fold'),
     extinguisher: handles.secured,
     fire_left: wrong.has('engine_fire_left'),
     fire_right: wrong.has('engine_fire_right'),
     gear_nose: down('gear_nose'),
     gear_left: down('gear_left'),
     gear_right: down('gear_right'),
-    gear_warning: flight.alarm === 'gear' ? flight.time % FLASH < FLASH / 2 : handles.gear ? !locked : flight.gear > 0.02,
+    gear_warning: gear,
     hook_light: Math.abs(hook - (handles.hook ? 1 : 0)) > 0.02 || (handles.hook && flight.grounded),
     master_caution: flight.caution,
     mode_air: flight.mode === 'missile' || flight.mode === 'gun',
     mode_ground: flight.mode === 'ground',
     threat_power: handles.receiver && flight.power.main,
+    launch_bar_light: flight.drive('bar') > 0.5,
+    warning_gear: gear,
+    warning_jamming: flight.countermeasures.jamming,
+    warning_lock: flight.threats.some((threat) => threat.level !== 'search'),
+    warning_missile: flight.alarm === 'missile' || flight.threats.some((threat) => threat.level === 'launch'),
+    warning_stall: flight.alarm === 'stall',
+    warning_terrain: flight.alarm === 'terrain',
+    warning_wave: approach && !!flight.landing && flight.landing.up < -0.7 * D && flight.time % 0.5 < 0.3, // too low on the beam
   }
   return LAMPS.filter((lamp) => on[lamp])
 }
@@ -237,7 +274,7 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/j35-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['j35-cockpit-new.glb']
+const [document] = Object.values(import.meta.glob<Points>('../assets/j35-cockpit.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const model = built['j35-cockpit.glb']
 // cockpit is the jet's, once tools/j35 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['chinese', 'english'], start: (game) => start(game, document) } : null

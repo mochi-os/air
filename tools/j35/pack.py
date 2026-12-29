@@ -94,12 +94,13 @@ def far(build, out):
 	print(f"{out.name}: {sum(map(len, before.values()))} triangles in {len(before)} parts, all the build's")
 
 
-FILES = {"exterior": ("j35.glb", exterior), "cockpit": ("j35-cockpit-new.glb", repainted), "round": ("pl15e.glb", repainted), "far": ("j35-far.glb", far)}
+FILES = {"exterior": ("j35.glb", exterior), "cockpit": ("j35-cockpit.glb", repainted), "round": ("pl15e.glb", repainted), "far": ("j35-far.glb", far)}
 
 
 def main():
 	builds, folder = (Path(a).resolve() for a in sys.argv[1:3])
 	assert builds != folder, "the packed files would replace their builds"
+	folder.mkdir(parents=True, exist_ok=True)
 	for name in sys.argv[3:] or FILES:
 		file, work = FILES[name]
 		build, out = builds / file, folder / file

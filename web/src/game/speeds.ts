@@ -276,6 +276,53 @@ const j20: Table = {
   ],
 }
 
+// The J-35, light at minimum fuel and heavy with its tanks full, both clean with
+// nothing in its bays
+const j35: Table = {
+  weights: [18100, 24800],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[206, 222], [200, 204], [272, 290]] },
+    { id: 'vx-ab', cells: [[191, 255], [417, 418], [318, 321]] },
+    { id: 'vy-mil', cells: [[523, 523], [415, 415], [316, 315]] },
+    { id: 'vy-ab', cells: [[574, 574], [452, 452], [341, 341]] },
+    { id: 'vyse', cells: [[434, 441], [388, 388], [301, 303]] },
+    { id: 'glide', cells: [[206, 241], [207, 244], [210, 248]] },
+    { id: 'corner', cells: [[353, 381], [394, 430], [478, 498]] },
+    { id: 'sustained', cells: [[283, 279], [397, 384], [309, 314]] },
+    { id: 'tightest', cells: [[190, 183], [148, 143], [125, 203]] },
+    { id: 'vs1', cells: [[95, 113], [95, 119], [103, 134]] },
+    { id: 'vs0', cells: [[105, 122], [106, 123], null] },
+    { id: 'vapp', cells: [[129, 148], [129, 149], null] },
+    // past 380 m/s equivalent airspeed the airframe accrues overstress
+    // (world games/air/flight/fcs.go), as the F/A-18C's does
+    { id: 'vne', cells: [[739, 739], [777, 777], [804, 804]] },
+  ],
+}
+
+// The F-22A, light on 500 kg of fuel and heavy with full tanks, its missiles in
+// its bays. Its stall with the wheels down is flown to the stick's stop
+const f22: Table = {
+  weights: [21265, 28930],
+  altitudes: [30, 4572, 9144],
+  rows: [
+    { id: 'vx-mil', cells: [[525, 523], [414, 417], [312, 317]] },
+    { id: 'vx-ab', cells: ['vertical', [447, 448], [335, 336]] },
+    { id: 'vy-mil', cells: [[536, 532], [446, 447], [333, 334]] },
+    { id: 'vy-ab', cells: [[563, 564], [468, 468], [350, 350]] },
+    { id: 'vyse', cells: [[524, 524], [437, 438], [329, 330]] },
+    { id: 'glide', cells: [[217, 254], [219, 257], [224, 262]] },
+    { id: 'corner', cells: [[270, 292], [284, 332], [297, 344]] },
+    { id: 'sustained', cells: [[301, 305], [235, 235], [181, 195]] },
+    { id: 'tightest', cells: [[163, 162], [133, 121], [160, 173]] },
+    { id: 'vs1', cells: [[89, 104], [91, 107], [94, 126]] },
+    { id: 'vs0', cells: [[86, 101], [88, 103], null] },
+    { id: 'vapp', cells: [[134, 156], [134, 157], null] },
+    // its law accrues overstress past 390 m/s equivalent (flight/carefree.go)
+    { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
+  ],
+}
+
 // The H125, light with 50 kg of fuel and heavy with full tanks, its glides with
 // the engine off and the rotor held at 410 rpm: world games/air/aircraft/h125/speeds_test.go
 const h125: Table = {
@@ -317,7 +364,7 @@ const a10c: Table = {
   ],
 }
 
-export const SPEEDS: Readonly<Record<string, Table>> = { f35a, f35b, f35c, fa18c, typhoon, sr22, sr22t, rafale, f16c52, f16c52plus, su57, j20, h125, a10c }
+export const SPEEDS: Readonly<Record<string, Table>> = { f35a, f35b, f35c, fa18c, typhoon, sr22, sr22t, rafale, f16c52, f16c52plus, su57, j20, j35, f22, h125, a10c }
 // A row's reading: the speed at the jet's weight, and the light and heavy
 // speeds around it, all at its altitude, in a unit a knot is `knot` of; or the
 // cell as it stands

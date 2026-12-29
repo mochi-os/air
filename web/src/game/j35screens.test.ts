@@ -308,7 +308,7 @@ describe('the head-up display', () => {
   })
 })
 
-const file = fileURLToPath(new URL('../assets/j35-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/j35-cockpit.json', import.meta.url))
 describe.runIf(existsSync(file))('the cockpit at work', () => {
   const points = JSON.parse(existsSync(file) ? readFileSync(file, 'utf8') : '{}') as Points & { cockpit: { screens: Record<string, unknown> } }
   const sit = (f = flying(), refuse = false): { done: string[]; made: Station; push: (...names: string[]) => void } => {
