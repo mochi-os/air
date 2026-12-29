@@ -38,7 +38,7 @@ PLAIN = ("glass", "windscreen", "combiner", "tail", "starboard", "port", "lights
 OPEN = {"fitting": {"gear.nose": 1.0, "gear.main": 1.0, "gear.doors": 1.0, "speedbrake": 1.0}}
 REACH, SHADED = 0.6, 2048      # how far the occlusion's rays go, metres, and its texels a side
 
-PREVIEW = {"azimuth": 30, "elevation": -8}      # degrees: where the flight setup pages picture it from, every station's store in sight
+PREVIEW = {"azimuth": 20, "elevation": -12}      # degrees: where the flight setup pages picture it from, every station's store in sight
 
 
 def sheet(node, island, finish):

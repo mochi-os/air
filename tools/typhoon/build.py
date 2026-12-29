@@ -178,7 +178,7 @@ def main():
 		raise ValueError(f"finishes without a colour: {sorted(unknown)}")
 	apart(parts)
 	placed = {n: (blender(j["at"]), j["parent"]) for n, j in joints.items()}
-	bends = {f"wing_{word}": lambda p: blender(flex.bent(np.stack([-p[..., 0], -p[..., 1], p[..., 2]], -1) * 1000 + ORIGIN)) for _, word in exterior.SIDES}
+	bends = {f"{part}_{word}": lambda p: blender(flex.bent(np.stack([-p[..., 0], -p[..., 1], p[..., 2]], -1) * 1000 + ORIGIN)) for part in ("wing", "wing_outer") for _, word in exterior.SIDES}
 	carried = lambda node: node.startswith(STORES)
 	poses = {"rest": ({}, lambda n: not carried(n), lambda n: not carried(n)), "down": (opened(joints, DOWN), lambda n: not carried(n), lambda n: not carried(n)), "stores": ({}, lambda n: True, carried)}
 
@@ -196,7 +196,7 @@ def main():
 		"frame": {"origin": {"station": float(ORIGIN[0]), "height": float(ORIGIN[2]), "lateral": 0.0, "about": "the empty centre of gravity, guessed; millimetres aft of the radome's tip and up from it"}},
 		"joints": {n: scheduled(j) for n, j in sorted(joints.items()) if j.get("motion")},
 		"motion": MOTION,
-		"preview": {"azimuth": 30, "elevation": -8},
+		"preview": {"azimuth": 20, "elevation": -12},
 		"points": points,
 	}
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")

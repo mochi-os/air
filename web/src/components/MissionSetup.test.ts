@@ -24,6 +24,9 @@ vi.mock('@tanstack/react-router', async (original) => ({
     createElement('a', { href: to, className, 'data-search': JSON.stringify(search({ view: 'hud' })) }, children),
   useNavigate: () => () => {},
 }))
+// The core's catalogue for an aircraft a test gives one, none for any other, as where no flight core is built
+const books: Record<string, unknown> = {}
+vi.mock('../game/flight', async (original) => ({ ...(await original<object>()), flight_catalog: (kind: string) => books[kind] ?? null }))
 vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
 vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
@@ -626,6 +629,37 @@ describe('the loadout presets', () => {
   })
 })
 
+describe('the stations', () => {
+  afterEach(() => delete books.typhoon)
+  // the editor's columns from the left for an aircraft: each one's stations from the top down, and how it orders itself on a page read from the right
+  function columns(aircraft: string) {
+    develop(true)
+    const config: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft }
+    const panel = page(menu(config, own(config)).renders[1]).props.children as Element
+    const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
+    const armament = probe(armed.type, armed.props)[0]
+    const row = elements(probe(armament.type, armament.props)[0]).find((e) => String(e.props.className).includes('grid-cols-[1fr_0.75fr_1fr]'))!
+    return (row.props.children as Element[]).map((column) => ({
+      stations: (column.props.children as { key: string }[]).map((cell) => Number(cell.key)),
+      reversed: String(column.props.className).match(/rtl:order-\w+/)?.[0],
+    }))
+  }
+
+  it('lie as seen from behind, the left wing on the left on a page read either way', () => {
+    expect(columns('fa18c')).toEqual([
+      { stations: [1, 2, 3, 4], reversed: 'rtl:order-last' },
+      { stations: [5], reversed: undefined },
+      { stations: [9, 8, 7, 6], reversed: 'rtl:order-first' },
+    ])
+    // one laid out by where the core's catalogue hangs its stores, to port negative: the Typhoon's odd stations are its right wing's
+    const arms = [5.1, -5.1, 4.2, -4.2, 3.2, -3.2, 0, 0, 1.1, -1.1, 0.9, -0.9]
+    books.typhoon = { stores: arms.map((lateral, k) => ({ name: `store${k + 1}`, station: k + 1, lateral })), points: 0, default: [], internal: 0, empty: 0 }
+    const laid = columns('typhoon').map((column) => column.stations)
+    expect(laid[0]).toEqual([2, 4, 6, 10, 12])
+    expect(laid[2]).toEqual([1, 3, 5, 9, 11])
+  })
+})
+
 // The fuel is set in what the aircraft's own cockpit reads it in and kept in pounds (game/units.ts).
 describe('the internal fuel', () => {
   // the fly page's editor for an aircraft: its rows by their labels, and the configs they hand the menu
@@ -636,7 +670,7 @@ describe('the internal fuel', () => {
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     // the aircraft given outright: the SR22 has a sheet and no place on the menu yet
     const armament = probe(armed.type, { ...armed.props, aircraft })[0], all = elements(probe(armament.type, armament.props)[0])
-    return { flown, fuel: all.find((e) => e.props.label && text(e.props.label) === 'Internal fuel')!, menus: all.filter((e) => e.type === DropdownMenuTrigger).length, splits: all.filter((e) => e.type === SplitRow).length }
+    return { flown, fuel: all.find((e) => e.props.label && text(e.props.label).endsWith('uel'))!, menus: all.filter((e) => e.type === DropdownMenuTrigger).length, splits: all.filter((e) => e.type === SplitRow).length }
   }
 
   it('is set in kilograms or gallons where the aircraft reads them, and kept in pounds', () => {
@@ -647,6 +681,12 @@ describe('the internal fuel', () => {
       ;(fuel.props.onChange as (value: number) => void)(most)
       expect(flown.changed.slice(-1)[0].fuel, aircraft).toBe(pounds)
     }
+  })
+
+  it('is called internal only on an aircraft that can hang a tank', () => {
+    const named = (aircraft: string) => text(rows(aircraft, 5000).fuel.props.label)
+    expect(['fa18c', 'f16c52', 'rafale', 'j20'].map(named)).toEqual(Array(4).fill('Internal fuel'))
+    expect(['sr22', 'sr22t', 'h125', 'f35b', 'j15t', 'su57'].map(named)).toEqual(Array(6).fill('Fuel'))
   })
 
   it('stands alone on an aircraft with neither stations nor cartridges', () => {

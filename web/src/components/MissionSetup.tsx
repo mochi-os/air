@@ -126,7 +126,7 @@ import {
 import { gauged, MASS, pounds, tank } from '../game/units'
 import { available } from '../game/ground'
 import * as fleet from '../game/aircraft'
-import { aboard, airframe, ashore } from '../game/airframes'
+import { aboard, airframe, ashore, CLASS } from '../game/airframes'
 import { deck, decks, sailing } from '../game/fleet'
 import { registered } from '../game/registration'
 import * as tanker from '../game/tanker'
@@ -402,20 +402,21 @@ function catalogue(kind: string): Catalog | null {
   return raw ? resolve(raw, kind) : null
 }
 
-// GRID is how the editor lays out an aircraft's stations, seen head on: its
-// starboard ones, those in the middle and its port ones, each from the top down.
+// GRID is how the editor lays out an aircraft's stations, seen from behind as its
+// pilot sits and as the picture above starts: its port ones, those in the middle
+// and its starboard ones, each from the top down.
 // An aircraft not written out is laid out by where the core's catalogue hangs
 // its stores, those stations left out that carry none.
-const GRID: Record<string, number[][]> = { [fleet.STANDARD]: [[9, 8, 7, 6], [5], [1, 2, 3, 4]] }
+const GRID: Record<string, number[][]> = { [fleet.STANDARD]: [[1, 2, 3, 4], [5], [9, 8, 7, 6]] }
 function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number[][] {
   if (GRID[kind]) return GRID[kind]
   const arm = (station: number) => arms.get(station) ?? 0
   const { stations } = airframe(kind).stores
   const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length || fixture.gun))
   return [
-    all.filter((s) => arm(s) > 0).sort((a, b) => arm(b) - arm(a) || b - a), // two as far out pair with their opposites, numbered from the other end
-    all.filter((s) => arm(s) === 0),
     all.filter((s) => arm(s) < 0).sort((a, b) => arm(a) - arm(b)),
+    all.filter((s) => arm(s) === 0),
+    all.filter((s) => arm(s) > 0).sort((a, b) => arm(b) - arm(a) || b - a), // two as far out pair with their opposites, numbered from the other end
   ]
 }
 
@@ -507,6 +508,7 @@ function Armament({
   const { presets, fuel: loads } = setup(aircraft)
   const { bays, cartridges, stores: rack, units } = airframe(aircraft)
   const internal = tank(aircraft)
+  const tanks = rack.stations.some(({ fixtures }) => fixtures.some(({ places }) => places?.some((place) => Object.keys(place).some((store) => CLASS[store] === 'fuel')))) // it can carry fuel outside too
   const loadout = granted(normalize(stores, aircraft), weapons, true, aircraft)
   const arms = new Map<number, number>() // each station's distance off the centreline, port negative, from the entry furthest out
   for (const entry of book?.stores ?? [])
@@ -746,20 +748,21 @@ function Armament({
               </div>
             )
           }
-          const [right, middle, left] = grid(aircraft, loadout, arms)
+          const [left, middle, right] = grid(aircraft, loadout, arms)
           return (
-            // the wing columns wider than the centreline's: their choices' names are longer
+            // the wing columns wider than the centreline's: their choices' names are
+            // longer. The left wing is on the left whichever way the page is read
             <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
-              <div className='space-y-1.5'>{right.map(cell)}</div>
+              <div className='space-y-1.5 rtl:order-last'>{left.map(cell)}</div>
               {/* the centreline at the foot of the middle column, level with the fuselage stations */}
               <div className='flex flex-col justify-end'>{middle.map(cell)}</div>
-              <div className='space-y-1.5'>{left.map(cell)}</div>
+              <div className='space-y-1.5 rtl:order-first'>{right.map(cell)}</div>
             </div>
           )
         })()}
 
         <SliderRow
-          label={<Trans>Internal fuel</Trans>}
+          label={tanks ? <Trans>Internal fuel</Trans> : <Trans>Fuel</Trans>}
           value={gauged(fuel, aircraft)}
           min={internal.least}
           max={internal.most}

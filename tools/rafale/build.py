@@ -289,7 +289,7 @@ def main():
 	Path(document).write_text(json.dumps({
 		"frame": {"origin": {"station": ORIGIN[0], "height": ORIGIN[1], "about": "millimetres aft of the radome's tip and above it: the empty jet's centre of gravity, guessed"}},
 		"motion": {"seconds": {"canopy": 6.0, "hook": 2.0}, "gear": {"up": {"doors": [0.0, 1.0], "nose": [0.17, 0.78], "main": [0.17, 0.84]}, "down": {"doors": [0.0, 1.0], "nose": [0.17, 0.78], "main": [0.17, 0.84]}}},
-		"preview": {"azimuth": 30, "elevation": -8},     # degrees: where the flight setup pages picture it from
+		"preview": {"azimuth": 20, "elevation": -12},     # degrees: where the flight setup pages picture it from
 		"joints": schedule(frame, bends), "points": read,
 	}, indent="\t") + "\n")
 	print(f"{sum(len(f) - 2 for p in parts.values() for f in p.faces)} triangles in {len(parts)} parts", flush=True)

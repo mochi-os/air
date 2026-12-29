@@ -347,7 +347,7 @@ def main():
 			"joints": {name: joint.entry for name, joint in sorted(rig.items()) if joint.entry},
 			"motion": built.FACTS["layout"]["motion"]["value"],
 			"points": points.points(whole, rig),
-			"preview": {"azimuth": 30, "elevation": -8},      # degrees: where the flight setup pages picture it from, looking into its open bays
+			"preview": {"azimuth": 20, "elevation": -12},      # degrees: where the flight setup pages picture it from, looking into its open bays
 			**measured("j20.json"),
 		}
 		Path(ARGS[1]).write_text(json.dumps(document, indent="\t") + "\n")

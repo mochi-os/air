@@ -406,7 +406,7 @@ def main():
 	if len(args) > 1:
 		with open(args[1], "w") as f:
 			json.dump({"frame": {"about": "metres: x forward, y up, z starboard; the origin is the quarter point of the wing's mean chord", "station": ORIGIN}, "motion": airframe.FACTS["motion"], "joints": entries, "points": points(made, moving, soup),
-				"preview": {"azimuth": 30, "elevation": -8},        # degrees: where the flight setup pages picture it from, looking into its open bays
+				"preview": {"azimuth": 20, "elevation": -12},        # degrees: where the flight setup pages picture it from, looking into its open bays
 				**measured()}, f, indent=1)
 			f.write("\n")
 	tell("written")

@@ -296,7 +296,7 @@ def document(nodes, rig):
 	origin = shape.ORIGIN
 	return {
 		"frame": {"origin": {"station": float(origin[0]), "offset": float(origin[1]), "height": float(origin[2])}},
-		"preview": {"azimuth": 30, "elevation": -8},   # degrees: where the flight setup pages picture it from
+		"preview": {"azimuth": 20, "elevation": -12},   # degrees: where the flight setup pages picture it from
 		"motion": motion(),
 		"joints": {name: rig.entries[name] for name in sorted(rig.entries)},
 		"points": points(nodes),

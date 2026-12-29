@@ -230,7 +230,7 @@ def main():
 	print(f"{sum(len(f) - 2 for p in parts.values() for f in p.faces)} triangles in {len(parts)} parts", flush=True)
 	document = {
 		"frame": {"origin": {"station": float(ORIGIN[0]), "waterline": float(ORIGIN[2]), "buttline": 0.0}, "unit": "in"},
-		"preview": {"azimuth": 25, "elevation": -14},     # where the flight setup pages picture it from: at least 30% of every station's store shows past the intake and tanks
+		"preview": {"azimuth": 20, "elevation": -14},     # where the flight setup pages picture it from: behind, both wings' stores in sight
 		"joints": {n: scheduled(j) for n, j in sorted(joints.items()) if j.get("motion")},
 		"points": points,
 		**measured(name),

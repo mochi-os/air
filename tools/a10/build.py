@@ -188,7 +188,7 @@ MOTION = {
 	"seconds": {"gear": 6.0, "canopy": 8.0, "receptacle": 2.0},
 }
 
-PREVIEW = {"azimuth": 30, "elevation": -8}      # degrees: the side the flight setup's pages picture it from, every station's stores in sight
+PREVIEW = {"azimuth": 20, "elevation": -12}      # degrees: the side the flight setup's pages picture it from, every station's stores in sight
 
 
 def main():

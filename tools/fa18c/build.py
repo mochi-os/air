@@ -930,6 +930,7 @@ def fairing(name, side, surface, skin, span, corner):
 	# end instead, the band's last section stood 2 in proud of the plate's)
 	foot = [tuple(p) for p in place["foot"] if p[0] < plate["foot"][0][0]] + [tuple(p) for p in plate["foot"]]
 	face = built([f"fin_{name}"])
+	under = built([f"fin_{name}", f"fin_root_{name}"])   # what the plate lies on, down to the skin
 	low, high = surface.point(0, 0), surface.point(value(FACTS["fin"]["height"]), 0)
 
 	def source(v):
@@ -977,7 +978,23 @@ def fairing(name, side, surface, skin, span, corner):
 		inner = upper - outward * (inset * INCH)
 		depth = (inner.z - lower.z) / INCH + 0.5
 		root = inner - span * (depth / span.z * INCH)
-		return [inner] + [outer.lerp(lower, k / 4) for k in range(5)] + [lower + DOWN * (0.5 * INCH), root]
+		section = [outer.lerp(lower, k / 8) for k in range(9)]
+		if aft:
+			# the plate lies on the fin and its root all the way down: where
+			# the straight line to the photos' foot runs inside them, it
+			# stands its own thickness off their face instead, its foot down
+			# that face as far as the skin
+			def off(p):
+				hit = under.ray_cast(p + outward * (40.0 * INCH), -outward)[0]
+				return hit + outward * (plate["step"] * INCH) if hit is not None and (p - hit).dot(outward) < plate["step"] * INCH else p
+
+			section = [off(p) for p in section]
+			for _ in range(3):   # the face leans, so each step down it moves the foot in, and the skin under it
+				hits = crossings(skin, Vector((lower.x, section[-1].y, at(station, 160.0, 0).z)), DOWN)
+				if hits:
+					section[-1] = off(Vector((lower.x, section[-1].y, at(station, 160.0 - hits[0], 0).z)))
+			lower = section[-1]
+		return [inner] + section + [lower + DOWN * (0.5 * INCH), root]
 
 	rings = [ring(station, aft) for station, aft in stations]
 	vertices, faces = loft(rings)
@@ -988,7 +1005,7 @@ def fairing(name, side, surface, skin, span, corner):
 	if (b - a).cross(c - a).dot(outward) < 0:
 		faces = [tuple(reversed(f)) for f in faces]
 	node(f"fin_fairing_{name}", mesh=(vertices, faces))
-	return rings[0][5]   # the front section's foot
+	return rings[0][9]   # the front section's foot
 
 
 def fin(side):
@@ -1066,7 +1083,7 @@ def fin(side):
 	pieces = []
 	for k, p in enumerate(LAYOUT["pods"]["list"]):
 		waterline = p["waterline"]
-		pieces.append(aerial_pod(p, on_fin))
+		pieces.append(faced_pod(p, on_fin, outboard_face(on_fin, side)) if "faces" in p else aerial_pod(p, on_fin))
 		if k == 0:
 			MARKS[f"pod_aft_{name}"] = (on_fin(p["aft"], waterline, 1), f"pod_{name}")
 	pieces += fin_covers(LAYOUT["pods"], on_fin, side)
@@ -1776,7 +1793,8 @@ def ease(f):
 	return f * f * (3 - 2 * f)
 
 
-BOW_FRAME = 3.0   # inches: the canopy's bow frame, painted, aft of the bow
+BOW_FRAME = LAYOUT["canopy"]["band"]["canopy"]   # inches of station: the canopy's bow frame, painted, aft of the bow
+BOW_STRAP = LAYOUT["canopy"]["band"]["windscreen"]   # and the windscreen's strap, painted, ahead of it
 LEAN_REACH = 10.0   # inches either side of a leaning edge over which the rings round it follow its lean
 
 
@@ -1791,7 +1809,7 @@ def leaned(station):
 	# loft stays in order; each moved column is the skin at its own station.
 	layout = LAYOUT["canopy"]
 	bow, back = layout["bow"]["station"], layout["aft"]["station"]
-	edges = [((bow, bow + BOW_FRAME), layout["sill"][0][0] - bow), ((back, back), layout["sill"][-1][0] - back)]
+	edges = [((bow - BOW_STRAP, bow + BOW_FRAME), layout["sill"][0][0] - bow), ((back, back), layout["sill"][-1][0] - back)]
 	centre, starboard = half_ring(station)
 	shifts = [0.0] * len(starboard)
 	for (start, end), lean in edges:
@@ -1925,7 +1943,7 @@ def fuselage():
 	# the corner's own station stood 0.4 in from its neighbours, its faces
 	# slivers
 	c = LAYOUT["canopy"]
-	located = {c["windscreen"]["station"], c["bow"]["station"], c["bow"]["station"] + BOW_FRAME, c["crown"]["station"], c["aft"]["station"]} | {p[0] for p in c["sill"][:-1] + c["top"] + c["tail"]["top"]}
+	located = {c["windscreen"]["station"], c["bow"]["station"] - BOW_STRAP, c["bow"]["station"], *(c["bow"]["station"] + BOW_FRAME + c["band"]["corner"] * share for share in (0, 0.2, 0.55, 1)), c["crown"]["station"], c["aft"]["station"], c["tail"]["glass"]} | {p[0] for p in c["sill"][:-1] + c["top"] + c["tail"]["top"]}
 	# and every 2 in along the loft behind the canopy (LOFT), where 4 in between
 	# rings creased the spine's shoulder by 3-3.6 deg, and over the tunnel
 	# between the nacelles at FS 488-512 (3.6 deg seen from below); every inch
@@ -1963,10 +1981,21 @@ GLASS_RAIL = 1.0   # inches of the canopy's sill rail, metal, below the glass ah
 GLASS_FIT = []
 
 
+def cornered(station):
+	# How far the glass's lower edge stands above its line at a station by its
+	# lower forward corner's rounding (layout.canopy band corner), a quarter
+	# circle from the bow frame's aft edge at the sill, straight up it, on to
+	# the line
+	radius = LAYOUT["canopy"]["band"]["corner"]
+	short = min(max(radius - (station - LAYOUT["canopy"]["sill"][0][0] - BOW_FRAME), 0.0), radius)
+	return radius - math.sqrt(radius * radius - short * short)
+
+
 def glass_line(station):
 	# The glass's lower edge's waterline at a station (layout.canopy
 	# glass_edge): a quadratic fitted to the readings from both photos (rms
 	# 0.35 in), never closer to the sill than its rail ahead of them, and
+	# its lower forward corner rounded (cornered()), and
 	# carried up from the last reading to the top centreline where the glass
 	# ends in its tip under the hood (layout.canopy tail glass), all metal
 	# behind that to the canopy's aft end
@@ -1977,7 +2006,7 @@ def glass_line(station):
 	fit = lambda s: float(np.polyval(GLASS_FIT, s - 290.0))
 	rail = sill_point(station)[1] + GLASS_RAIL
 	soft = 0.5
-	line = (fit(station) + rail + math.sqrt((fit(station) - rail) ** 2 + soft * soft)) / 2
+	line = (fit(station) + rail + math.sqrt((fit(station) - rail) ** 2 + soft * soft)) / 2 + cornered(station)
 	last, end = max(p[0] for p in edge), layout["tail"]["glass"]
 	if station > last:
 		line += (hooded(end) - fit(end)) * ease((station - last) / (end - last))
@@ -2089,8 +2118,8 @@ def canopy(stations, rings):
 	# canopy (facts.json layout.canopy, located on the reference photo). Each
 	# station's glass spans the half-ring from the top centreline down to the
 	# sill; ahead of the bow the windscreen's lower edge rises to the
-	# centreline at its front base. The canopy carries its bow (its first
-	# BOW_FRAME inches) and its sill rail (the lowest column of the glass) in
+	# centreline at its front base. The windscreen carries its strap (its last
+	# BOW_STRAP inches), the canopy its bow (its first BOW_FRAME) and its sill rail (the lowest column of the glass) in
 	# paint. The rings at the bow and the aft end lean as the photos show
 	# (leaned()), so both edges run from their top to the sill's ends. The
 	# glazing's faces are split finer across the columns than the body's
@@ -2139,7 +2168,7 @@ def canopy(stations, rings):
 			continue
 		station = (stations[r] + stations[r + 1]) / 2
 		if station < bow:
-			groups["windscreen"].append((face, "windscreen"))
+			groups["windscreen"].append((face, "paint" if station > bow - BOW_STRAP else "windscreen"))
 		else:
 			frame = station < bow + BOW_FRAME or max(columns) == limit
 			groups["canopy"].append((face, "paint" if frame else "glass"))
@@ -2543,6 +2572,7 @@ def lex_fall(station, t):
 	if not LEX_FALLS:
 		LEX_FALLS[:] = [(sec["station"], section_fall(sec["station"])) for sec in FACTS["lex"]["underside"]["value"]]
 	return smooth([(s, smooth(fall, t)) for s, fall in LEX_FALLS], station)
+LEX_SINK = 0.05     # inches the LEX's edge lies under the wing it rides, so none of its side shows over it
 LANDED = 0.04       # inches the LEX's top stands off what it has landed on, at its aft edge
 EASE = 20.0         # inches behind the junction its top's interior takes to turn from the edge line onto the wing's nose
 RIDE = 0.05   # inches the LEX's underside rides over the skin rising under it behind FS 357
@@ -2730,7 +2760,20 @@ def lex(side, widths):
 		# (inboard of the walkway's corner, where its column takes the skin it
 		# lands on, the wing's at the corner)
 		bl = along(station)
-		return (wing_top(station, max(bl, onto)) or meet) - 0.1 * weight(station, bl)
+		return drawn_under((wing_top(station, max(bl, onto)) or meet) - 0.1 * weight(station, bl), station, bl)
+
+	panel = built([f"wing_inner_{name}"])
+
+	def drawn_under(waterline, station, bl):
+		# a height of the edge kept just under the wing as it is drawn: flat
+		# between its points along the chord, 4-12 in apart, it lies up to
+		# 0.15 in under its smooth section, and the edge set on that showed a
+		# strip of its side, dark, beside the flap's own seam
+		hit = panel.ray_cast(at(station, waterline + 6.0, side * bl), Vector((0, 0, -1)), 12 * INCH)[0]
+		if hit is None:
+			return waterline
+		sink = LEX_SINK * max(0.0, min(1.0, (station - junction) / 4.0))
+		return min(waterline, ORIGIN["waterline"] + hit.z / INCH - sink)
 
 	def eased(station):
 		# the edge the top's interior falls to behind the junction: the edge
@@ -4754,14 +4797,15 @@ def axle_housing(tip, along, face, out, housing):
 
 def shock_foot(end, eye, across, down, neck, foot):
 	# The foot of a main shock's can (dvids8678626): two webs from its lower
-	# rim to the eye the arm's lug carries, either side of it, and the eye
+	# rim to the eye the arm's lug carries, either side of it, and the eye,
+	# whose ends stand 0.05 in out of the webs' faces
 	pieces = []
 	fore = down.cross(across).normalized()
 	for s in (-1, 1):
 		o = across * (s * 1.15 * INCH)
 		high, low = end - down * (0.9 * INCH) + o, eye + o
 		pieces.append(filleted(slab([high - fore * (neck[0] / 2 * INCH), high + fore * (neck[0] / 2 * INCH), low + fore * (1.2 * INCH), low - fore * (1.2 * INCH)], 0.7), 0.15))
-	return pieces + [cylinder(eye - across * (1.5 * INCH), eye + across * (1.5 * INCH), foot / 2, sides=20)]
+	return pieces + [cylinder(eye - across * (1.55 * INCH), eye + across * (1.55 * INCH), foot / 2, sides=20)]
 
 
 def clamped(start, back, up, rod):
@@ -4890,33 +4934,76 @@ def aerial_pod(shape, on_fin, sides=20):
 	return vertices, faces, ["dome" if aft(f) else None for f in faces]
 
 
+def outboard_face(on_fin, side):
+	# which of a fin's faces (on_fin()'s 1 or -1) looks outboard
+	return 1 if (on_fin(630, 190, 1).y - on_fin(630, 190, -1).y) * -side > 0 else -1
+
+
+def faced_pod(shape, on_fin, outboard):
+	# A pod whose two faces differ (layout.pods faces): a ring through the fin
+	# at every station either face gives, up its outboard section and down its
+	# inboard one, a face ahead of its own first row sunk in the fin. Its aft
+	# end's top stands `rake` inches aft of its bottom, and its inboard edge
+	# `skew` inches aft of its outboard one for each inch across. Aft of its
+	# `dome`, a station of its rows, it is its bare radome
+	stations = sorted({row[0] for face in shape["faces"].values() for row in face["rows"]})
+	rings = []
+	for station in stations:
+		ring = []
+		for name, face in (("outboard", outboard), ("inboard", -outboard)):
+			rows, section = shape["faces"][name]["rows"], shape["faces"][name]["section"]
+			low, high, proud = (float(np.interp(station, [r[0] for r in rows], [r[k] for r in rows])) for k in (1, 2, 3))
+			if station < rows[0][0]:
+				proud = 0.0
+			points = []
+			for share, out in section:
+				off, shift = proud * out - 0.03, 0.0
+				if station == stations[-1]:
+					shift = shape.get("rake", 0.0) * share / 2 - shape.get("skew", 0.0) * off * (1 if name == "outboard" else -1)
+				points.append(on_fin(station + shift, (low + high) / 2 + share * (high - low) / 2, face, off))
+			ring += points if name == "outboard" else points[::-1]
+		rings.append(ring)
+	vertices, faces = outward(loft(rings))
+	if "dome" not in shape:
+		return vertices, faces
+	first = stations.index(shape["dome"]) * len(rings[0])
+	return vertices, faces, ["dome" if min(f) >= first else None for f in faces]
+
+
 def fin_covers(pods, on_fin, side):
 	# What lies on a fin's faces by its pods (layout.pods): the cable cover
-	# ahead of the upper one and the plate the large one stands on, on both
-	# faces; on the outboard one the strobe's rim, and the vent under it, a
-	# raised body with its mouth forward between two lips
+	# ahead of the upper one and the plate the large one stands on, each
+	# face's its own; on the inboard one the conduit into the upper pod; on
+	# the outboard one the strobe's rim, and the vent under it, a raised body
+	# with its mouth forward between two lips
 	pieces = []
-	outboard = 1 if (on_fin(630, 190, 1).y - on_fin(630, 190, -1).y) * -side > 0 else -1
+	outboard = outboard_face(on_fin, side)
 
-	def cover(face, stations, waterlines, height, taper):
-		# a plate `height` proud of the face, its front end drawn to a point
+	def cover(face, stations, waterlines, height, taper, point=0.12):
+		# a plate `height` proud of the face, its front end drawn to `point`
+		# of its height
 		(front, back), (low, high) = stations, waterlines
 		middle = (low + high) / 2
 		rings = []
-		for station, share, out in ((front, 0.12, 0.05), (front + taper, 1.0, height), ((front + back) / 2, 1.0, height), (back, 1.0, height)):
+		for station, share, out in ((front, point, 0.05), (front + taper, 1.0, height), ((front + back) / 2, 1.0, height), (back, 1.0, height)):
 			a, b = middle - (high - low) / 2 * share, middle + (high - low) / 2 * share
 			c, d = a + 0.15 * (b - a), b - 0.15 * (b - a)
 			rings.append([on_fin(station, a, face, -0.05), on_fin(station, c, face, out), on_fin(station, d, face, out), on_fin(station, b, face, -0.05)])
 		return outward(loft(rings))
 
-	c = pods["cover"]
-	pieces += [cover(face, c["stations"], c["waterlines"], c["height"], c["taper"]) for face in (1, -1)]
+	pieces += [cover(face, **pods["cover"][name]) for name, face in (("outboard", outboard), ("inboard", -outboard))]
+	rings = []
+	for station, low, high, out in pods["conduit"]["rows"]:
+		turns = [math.pi * i / 8 for i in range(9)]
+		rings.append([on_fin(station, (low + high) / 2 - math.cos(t) * (high - low) / 2, -outboard, out * math.sin(t) - 0.05 * (i in (0, 8))) for i, t in enumerate(turns)])
+	pieces.append(outward(loft(rings)))
 	p = pods["base"]
-	for face in (1, -1):
+	for face, rows in ((outboard, p["rows"]), (-outboard, p["inboard"])):
 		rings = []
-		for station, low, high in p["rows"]:
+		for station, low, high in rows:
 			b = min(p["bevel"], 0.3 * (high - low))
-			rings.append([on_fin(station, low, face, -0.05), on_fin(station, low + b, face, p["height"]), on_fin(station, high - b, face, p["height"]), on_fin(station, high, face, -0.05)])
+			sunk = -0.05 if station < rows[-1][0] else 0.0   # not at the aft end: sunk in the thin trailing edge there, the two plates' ends lay on each other
+			rings.append([on_fin(station, low, face, sunk), on_fin(station, low + b, face, p["height"]), on_fin(station, high - b, face, p["height"]), on_fin(station, high, face, sunk)])
 		pieces.append(outward(loft(rings)))
 	r, (f, w, _) = pods["rim"], LAYOUT["lights"]["points"][f"strobe_{side_name(side)}"]["at"]
 	rings = []
@@ -5009,10 +5096,13 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 			caps = face["cap"]
 			web = plane - normal * deep
 			band = face["wall"] * INCH   # the rim's inner wall comes down to the web outside the bolt circle
+			rises = [(0.0, 0.0), (caps[0][0] / 2, 0.0)] + face.get("dish", [])
+			lift = lambda d: float(np.interp(d / INCH, *zip(*rises))) * INCH   # a dished web's rise from its foot at the boss
+			on_web = lambda way, d: web + way * d + normal * lift(d)
 			boss = caps[0][0] / 2 * INCH
 			# the flange out of the bead and across, the rim's inner wall down
 			# to the web: rings round the axis
-			steps_ = [(bead, 0.3 * INCH), (bead - fl, 0.3 * INCH)] + [(d * INCH, z * INCH) for d, z in face.get("rim", [])] + [(band, -deep)]
+			steps_ = [(bead, 0.3 * INCH), (bead - fl, 0.3 * INCH)] + [(d * INCH, z * INCH) for d, z in face.get("rim", [])] + [(band, lift(band) - deep)]
 			slip = face.get("slip")
 			base = len(vertices)
 			for i in range(sides):
@@ -5054,12 +5144,12 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 						loop.append((vertices[outer_ring[i]], outer_ring[i]))
 					for q in range(1, across + 1):
 						d = band + (boss - band) * q / (across + 1)
-						loop.append((web + radial(a1) * d, None))
+						loop.append((on_web(radial(a1), d), None))
 					for q in range(per, -1, -1):
 						loop.append((web + radial(a0 + (a1 - a0) * q / per) * boss, None))
 					for q in range(across, 0, -1):
 						d = band + (boss - band) * q / (across + 1)
-						loop.append((web + radial(a0) * d, None))
+						loop.append((on_web(radial(a0), d), None))
 					rad, tan = radial(mid), radial(mid + math.pi / 2)
 					hw, hr = holes["size"][0] / 2 * INCH, holes["size"][1] / 2 * INCH
 					top, mouth, floor_, starts = [], [], [], []
@@ -5082,6 +5172,7 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 						parts_ = max(1, math.ceil(abs(step) / math.radians(20) - 1e-9))
 						for part in range(parts_):
 							edge = rim_(turns_[q] + step * part / parts_)
+							edge += normal * lift((edge - web).length)
 							mouth.append(len(vertices)); vertices.append(edge)
 							floor_.append(len(vertices)); vertices.append(edge - normal * thick)
 					m = len(mouth)
@@ -5102,7 +5193,7 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 						faces.append(quad((mouth[q], mouth[q1], floor_[q1], floor_[q]), sign)); finishes.append(finish)
 						faces.append(quad((floor_[q], floor_[q1], low[q1], low[q]), sign)); finishes.append("rubber")
 					bottom = len(vertices)
-					vertices.append(c - normal * depth)
+					vertices.append(c + normal * (lift(holes["radius"] * INCH) - depth))
 					for q in range(m):
 						faces.append((bottom, low[q], low[(q + 1) % m]) if sign > 0 else (bottom, low[(q + 1) % m], low[q]))
 						finishes.append("rubber")
@@ -5120,7 +5211,9 @@ def tyre(centre, axis, radius, width, hub, finish, sides=28, grooves=0, face=Non
 			valves = face.get("valves", {"count": 0})
 			for v_ in range(valves["count"]):
 				spoke = radial(2 * math.pi * v_ / valves["count"])
-				pieces.append(drum(web + spoke * (valves["radius"] * INCH), normal, spoke, [(valves["diameter"], valves["height"], "hub")], 8))
+				# on a dished web its foot stands where the web is lowest under it
+				at_, foot_ = (lift((valves["radius"] - d) * INCH) for d in (0.0, valves["diameter"] / 2))
+				pieces.append(drum(web + spoke * (valves["radius"] * INCH) + normal * foot_, normal, spoke, [(valves["diameter"], valves["height"] + (at_ - foot_) / INCH, "hub")], 8))
 			plate_ = face.get("plate")
 			if plate_:
 				# the cap's three-lobed plate on the web: a round, and three
@@ -6022,10 +6115,10 @@ def nose_castings(n):
 		return housing(ring_["stations"], ring_["waterlines"], ring_["width"], power=2.0, sides=32)
 	# the head on a yoke aft to the trunnion: a plate either side and a pin out
 	# of each, open between them for the drag brace's rod, which lies under
-	# the trunnion when the leg is stowed
+	# the trunnion when the leg is stowed, their tops 0.1 in under the head's
 	pieces = [cylinder(head, at(column, n["oleo"][1], 0), n["post"] / 2, sides=24),
-		*[filleted(profiled([[column, tw - 3.0], [tf + 1.5, tw - 2.0], [tf + 1.5, tw + 2.0], [column, tw + 2.0]], 1.0, s_ * 2.3), min(fit["round"], 0.4)) for s_ in (-1, 1)],
-		cylinder(at(tf, tw, -1.8), at(tf, tw, -4.0), 1.8, sides=20), cylinder(at(tf, tw, 1.8), at(tf, tw, 4.0), 1.8, sides=20)]
+		*[filleted(profiled([[column, tw - 3.0], [tf + 1.5, tw - 2.0], [tf + 1.5, tw + 1.9], [column, tw + 1.9]], 1.0, s_ * 2.3), min(fit["round"], 0.4)) for s_ in (-1, 1)],
+		cylinder(at(tf, tw, -1.9), at(tf, tw, -4.0), 1.8, sides=20), cylinder(at(tf, tw, 1.9), at(tf, tw, 4.0), 1.8, sides=20)]   # each from inside its plate
 	# the web, whose top edge the drag brace's rod end just clears stowed,
 	# the pin's boss, the dark seal under the casting's foot and the two
 	# collars round the post below it, the steering's ring gear between them
@@ -6036,10 +6129,11 @@ def nose_castings(n):
 		girdle(high), girdle(low),
 		finished(serrated(at(middle, low["waterlines"][1], 0), at(middle, low["waterlines"][1] + gear_["height"], 0), gear_["diameter"] / 2 - 2.25 * gear_["diameter"] / gear_["count"], gear_["diameter"] / 2, gear_["count"]), "hub")]
 	# the arm under the collars, one casting from the launch bar's pivot aft to
-	# the torque link: solid behind the bar's root, an eye either side of it
+	# the torque link: solid behind the bar's root, an eye either side of it,
+	# its outer face 0.01 in out of the arm's side, which it carries on
 	arm = c["arm"]
 	pf, pw = n["bar"]["pivot"]
-	pieces.append(filleted(profiled(arm["outline"], arm["width"]), 0.4))
+	pieces.append(filleted(profiled(arm["outline"], arm["width"] - 0.02), 0.4))
 	inner, outer = arm["cheeks"]
 	eye = [(pf + arm["eye"] / 2 * math.cos(q), pw + arm["eye"] / 2 * math.sin(q)) for q in (2 * math.pi * k / 28 for k in range(28))]
 	front = arm["outline"][0][0] + 0.6
@@ -6977,7 +7071,7 @@ def gear():
 	joint("gear_nose_steering", undo.to_3x3() @ extended, PORT, -PORT, "steering", IDENTITY)
 	wheels = merge([tyre(axle + Vector((0, s * offset * INCH, 0)), PORT, nose_r, g["tyres"]["nose"]["width"], g["tyres"]["nose"]["hub"], "white",
 		grooves=g["tyres"]["nose"]["grooves"], face=g["tyres"]["nose"]["face"], outer=s, sides=40, bulge=g["tyres"]["bulge"]) for s in (-1, 1)] +
-		[cylinder(axle + Vector((0, -6 * INCH, 0)), axle + Vector((0, 6 * INCH, 0)), c["fork"]["tube"][0] / 2, sides=20)] +
+		[cylinder(axle + Vector((0, -5.9 * INCH, 0)), axle + Vector((0, 5.9 * INCH, 0)), c["fork"]["tube"][0] / 2, sides=20)] +   # ending inside its wider ends
 		[cylinder(axle + Vector((0, s * 4.2 * INCH, 0)), axle + Vector((0, s * 6 * INCH, 0)), c["fork"]["tube"][0] / 2, c["fork"]["tube"][1] / 2, sides=20) for s in (-1, 1)])
 	node("gear_nose_wheel", parent="gear_nose_steering", hinge=undo @ (axle + stretch), mesh=rested(flying(wheels), undo), paint="white")
 	for side in (-1, 1):
@@ -8039,7 +8133,7 @@ def speedbrake():
 	eye = draped(skin_tree, lug_station, 0, out=-0.1) - UP * (below * INCH)
 	tops = [draped(skin_tree, lug_station + k, 0, out=-0.05) for k in (-1.2, 1.2)]
 	plate = [tops[0], tops[1], eye + AFT * (1.0 * INCH), eye + FORWARD * (1.0 * INCH)]
-	lug = merge([loft([[q + PORT * (k * 0.2 * INCH) for q in plate] for k in (1, -1)]), cylinder(eye + PORT * (0.2 * INCH), eye - PORT * (0.2 * INCH), 1.0, sides=12)])
+	lug = merge([loft([[q + PORT * (k * 0.2 * INCH) for q in plate] for k in (1, -1)]), cylinder(eye + PORT * (0.25 * INCH), eye - PORT * (0.25 * INCH), 1.0, sides=12)])   # the eye's boss 0.05 in out of the plate's faces
 	node("speedbrake", hinge=pole, mesh=mesh)
 	joint("speedbrake", PORT, AFT, UP, "speedbrake", [[0, 0], [1, round(turn, 4)]])
 	node("speedbrake_lug", parent="speedbrake", mesh=lug)
@@ -8379,6 +8473,7 @@ def wells():
 		vertices += outline
 		faces.append(tuple(range(base, base + len(outline))))
 	node("well_probe", mesh=(vertices, faces), inside=True)
+	node("probe_lock", mesh=merge(probe_lock(LAYOUT["probe"]["lock"], BVHTree.FromPolygons(vertices, faces))))
 	opened()
 
 
@@ -8727,11 +8822,12 @@ def cut(stations, buttlines, below=False, proud=0.0, under=UNDER, outline=None, 
 	return vertices, faces
 
 
-def blister(station, waterline, side, length, width, proud, along=12, around=10, power=None):
+def blister(station, waterline, side, length, width, proud, along=12, around=10, power=None, aft=None):
 	# A fairing on the skin centred at a station and waterline on that side:
 	# half an ellipsoid, `length` along the stations, `width` round the
 	# section and standing `proud` off the skin, in inches; with a power, one
-	# drawn out to a point at both ends instead (layout.blisters)
+	# drawn out to a point at both ends instead (layout.blisters), its aft end
+	# by a power of its own if given one
 	theta = surface_angle(station, waterline, side)
 	middle = on_skin(station, theta)
 
@@ -8750,7 +8846,7 @@ def blister(station, waterline, side, length, width, proud, along=12, around=10,
 		s = math.sqrt(1 - u * u)
 		if power:
 			u = math.sin(math.pi / 2 * u) * 0.99   # closer rings toward the points
-			s = 1 - abs(u) ** power
+			s = 1 - abs(u) ** (aft if aft and u > 0 else power)
 		rings.append([on_skin(station + u * length / 2, theta + math.cos(math.pi * k / around) * reach[1 if k * 2 < around else -1] * s,
 			math.sin(math.pi * k / around) * proud * s) for k in range(around + 1)])
 	return loft(rings)
@@ -9026,6 +9122,46 @@ def slab(corners, thickness):
 	return vertices, faces
 
 
+def probe_lock(spec, trough):
+	# What stands on the floor of the probe's trough (its tree) under its
+	# stowed arm (layout.probe lock): a red bracket, its foot along the
+	# sloping floor, the red drum across it and the white block ahead of that,
+	# each a closed piece in its finish
+	def boxed(p):
+		(f0, f1), (b0, b1) = p["stations"], p["buttlines"]
+		top = [at(f, p["waterlines"][-1], b) for f, b in ((f0, b0), (f1, b0), (f1, b1), (f0, b1))]
+		if len(p["waterlines"]) > 1:
+			return loft([[at(f, p["waterlines"][0], b) for f, b in ((f0, b0), (f1, b0), (f1, b1), (f0, b1))], top])
+		return loft([[p - Vector((0, 0, (crossings(trough, p, DOWN)[0] - 0.02) * INCH)) for p in top], top])
+	d = spec["drum"]
+	station, waterline, buttline = d["at"]
+	drum_ = cylinder(at(station, waterline, buttline - d["length"] / 2), at(station, waterline, buttline + d["length"] / 2), d["diameter"] / 2, sides=16)
+	return [finished(boxed(spec["bracket"]), "red"), finished(drum_, "red"), finished(boxed(spec["block"]), "white")]
+
+
+def nose_blade(b, keel):
+	# The blade antenna under the nose (layout.blade) and the plate it stands
+	# on, as two closed pieces, on a keel whose waterline at a station `keel`
+	# gives: the blade from an inch inside the skin down to its bottom edge,
+	# its corners there rounded, thinned in from its front and aft edges
+	start, end, low = b["bottom"]
+	(run, thin), radius, half = b["edge"], b["corner"], b["thickness"] / 2
+	top = keel((b["from"] + b["to"]) / 2)
+	rings = []
+	for waterline in [top + 1.0, low + radius] + [low + radius * (1 - math.sin(math.radians(a))) for a in (22.5, 45, 67.5, 90)]:
+		share = (waterline - low) / (top - low)
+		inset = radius - math.sqrt(max(0.0, radius ** 2 - max(0.0, low + radius - waterline) ** 2))
+		front, back = start + (b["from"] - start) * share + inset, end + (b["to"] - end) * share - inset
+		rings.append([at(s, waterline, w) for s, w in ((front, -thin / 2), (front + run, -half), (back - run, -half), (back, -thin / 2), (back, thin / 2), (back - run, half), (front + run, half), (front, thin / 2))])
+	f = b["foot"]
+	(leaves, full, eases, meets), wide, bevel = f["stations"], f["half"], f["bevel"]
+	plate = []
+	for station, deep in ((leaves, 0.02), (full, f["deep"]), (eases, f["deep"]), (meets, 0.02)):
+		skin = keel(station)
+		plate.append([at(station, skin + up, w) for up, w in ((0.4, -wide), (-deep / 2, -wide), (-deep, bevel - wide), (-deep, wide - bevel), (-deep / 2, wide), (0.4, wide))])
+	return [outward(loft(rings)), outward(loft(plate))]
+
+
 def fittings():
 	# What stands on the nose's skin, from the photos and tm101724 (facts.json
 	# layout.aoa, pitot, blisters, formation and blade): the
@@ -9086,7 +9222,7 @@ def fittings():
 		MARKS[f"pitot_tip_{name}"] = (axis(point), f"pitot_{name}")
 		# fairings: the ECM covers and the photos' antenna fairings, the upper
 		# one a part of its own for its cream paint (layout.paint parts)
-		pieces = {key: blister((spec["from"] + spec["to"]) / 2, spec["waterline"], side, spec["to"] - spec["from"], spec["width"], spec["proud"], power=spec["power"])
+		pieces = {key: blister((spec["from"] + spec["to"]) / 2, spec["waterline"], side, spec["to"] - spec["from"], spec["width"], spec["proud"], power=spec["power"], aft=spec.get("aft"))
 			for key, spec in LAYOUT["blisters"].items() if isinstance(spec, dict)}
 		node(f"fairing_upper_{name}", mesh=pieces.pop("upper"))
 		node(f"fairings_{name}", mesh=merge(list(pieces.values())))
@@ -9106,8 +9242,7 @@ def fittings():
 	# the blade antenna under the nose, on the centreline
 	b = LAYOUT["blade"]
 	start, end, low = b["bottom"]
-	corners = [at(b["from"], keel_at(b["from"]) + 1.0, 0), at(b["to"], keel_at(b["to"]) + 1.0, 0), at(end, low, 0), at(start, low, 0)]
-	node("blade_nose", mesh=slab(corners, b["thickness"]))
+	node("blade_nose", mesh=merge(nose_blade(b, keel_at)))
 	MARKS["blade_nose_bottom_front"] = (at(start, low, 0), "blade_nose")
 	MARKS["blade_nose_bottom_aft"] = (at(end, low, 0), "blade_nose")
 	# the total temperature probe on the left side alone (layout.temperature):
@@ -10663,6 +10798,23 @@ def store_kind(o):
 	return "tip" if re.fullmatch(r"rail_[19]", name) else name.split("_")[0]
 
 
+def bordered(parts, size, covered, kinds=None):
+	# The texels of an atlas's UV islands too narrow for its bake, and whence
+	# on it each takes its paint (finish.matched()), over all its parts;
+	# kinds: each part's faces' finishes, by its name, where they differ
+	found = []
+	for o in parts:
+		mesh, uv = o.data, o.data.uv_layers.active.data
+		mesh.calc_loop_triangles()
+		triangles = np.array([[(uv[i].uv.x * size, uv[i].uv.y * size) for i in t.loops] for t in mesh.loop_triangles])
+		corners = np.array([tuple(t.vertices) for t in mesh.loop_triangles])
+		if not len(corners):
+			continue
+		worn = np.array([kinds[o.name][t.polygon_index] for t in mesh.loop_triangles]) if kinds else np.zeros(len(corners))
+		found.append(finish.matched(triangles, cache.placed(o)[corners], corners, worn, covered))
+	return [np.concatenate(v) for v in zip(*found)]
+
+
 def paint_stores(stored, key, folder=None):
 	# The stores' own atlas (layout.stores.paint): every part's UVs unique,
 	# the ambient occlusion baked in layers (store_bakes()), then finish.py's
@@ -10731,6 +10883,11 @@ def paint_stores(stored, key, folder=None):
 	out[covered] = flat
 	sheen = np.zeros(covered.shape + (3,))
 	sheen[covered] = np.stack([occlusion[covered], np.full(int(covered.sum()), spec["surface"][0]), np.full(int(covered.sum()), spec["surface"][1])], -1)
+	rows, columns, *source = bordered(stored, spec["atlas"], covered)
+	print(f"stores: {len(rows)} texels of UV islands too narrow for the bake take the face's paint they border")
+	covered = covered.copy()
+	for sheet in (out, sheen, covered):
+		sheet[rows, columns] = sheet[tuple(source)]
 	sheen, painted = finish.bleed(sheen, covered)
 	sheen[~painted] = (1, *spec["surface"])
 	# each island's paint carried into the gutters round it, the JPEG's blocks
@@ -11061,6 +11218,9 @@ class Simple:
 		for o in parts:
 			o.data.attributes.remove(o.data.attributes["finish"])
 		colour = detailed.painted(baked, names, spec)
+		rows, columns, *source = bordered(parts, spec["atlas"], baked["finish"] > 0, finishes)
+		print(f"simple cockpit: {len(rows)} texels of UV islands too narrow for the bake take the face's paint they border")
+		colour[rows, columns] = colour[tuple(source)]
 		target.image = packed((colour[::-1] * 255 + 0.5).astype(np.uint8), "cockpit")
 		links.new(target.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 		nodes.remove(swatches)
@@ -11133,6 +11293,10 @@ def paint_pilot(key, folder=None):
 	worn = np.isin(ids, [k for k, n in enumerate(names, 1) if n in spec["cloth"]["finishes"]])
 	colour[worn] *= detailed.cloth(where[worn], spec["cloth"])[:, None]
 	colour *= stitched(where, worn, texel)[..., None]
+	rows, columns, *source = bordered([o], size, covered, finishes)
+	print(f"pilot: {len(rows)} texels of UV islands too narrow for the bake take the face's paint they border")
+	for sheet in (colour, ids, covered):
+		sheet[rows, columns] = sheet[tuple(source)]
 	colour, painted = finish.bleed(np.clip(colour, 0, 1), covered)
 	colour[~painted] = palette[names.index("suit") + 1]
 	target.image = packed((colour[::-1] * 255 + 0.5).astype(np.uint8), "pilot")
@@ -11254,11 +11418,14 @@ def covering(gap, seam, texel, half):
 	# anywhere up to a texel inside it: by area, a line narrower than a texel
 	# shaded the shallow ones and left the deep ones bare, and the seam broke
 	# into dots (27-44% of each door's outline no darker than beside it). So
-	# each texel within a texel of a seam takes at least the share a line
-	# gives the texel it crosses, its width over the texel's
+	# each texel near a seam takes at least the share a line gives the texel it
+	# crosses, its width over the texel's, whole to half a texel in and fading
+	# out by a texel and a half: cut off at one texel, a seam at a slant to the
+	# atlas's rows drew as a stair, its darkness across it swinging by a
+	# quarter along its length; faded, by a twentieth, as dark on the whole
 	near = np.minimum(gap, seam)
 	share = np.clip((np.minimum(near + texel / 2, half) - np.maximum(near - texel / 2, -half)) / texel, 0, 1)
-	return np.maximum(share, np.where(seam < texel, np.minimum(1.0, 2 * half / texel), 0.0))
+	return np.maximum(share, np.clip(1.5 - seam / texel, 0, 1) * np.minimum(1.0, 2 * half / texel))
 
 
 def panel_lines():
@@ -11291,13 +11458,13 @@ def panel_lines():
 def given_lines():
 	# The panel lines layout.panels gives, in the order their keys count:
 	# those cast by hand, the mirrored ones on the left (as given) and on the
-	# right, then those marked in the photos (cast, verify/lines.py) and the
-	# mirror images of those the jet carries on both sides
+	# right, then those marked in the photos (cast, verify/lines.py), the
+	# mirror images of those the jet carries on both sides, and the joints
 	p = LAYOUT["panels"]
 	mirrored = p.get("mirrored", [])
 	cast = p.get("cast", [])
 	return (p.get("lines", []) + mirrored + [[(s, w, -b) for s, w, b in line] for line in mirrored]
-		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")])
+		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")] + p.get("joints", []))
 
 
 def panels(points, texel, lines=None, seen=0.0):
@@ -11326,7 +11493,7 @@ def panels(points, texel, lines=None, seen=0.0):
 	segments, seams, _ = lines or panel_lines()
 	seam = np.full(len(points), np.inf)
 	cells = finish.Cells(points, INCH)
-	for lines, into, near in ((segments, gap, reach), (seams, seam, texel.max())):
+	for lines, into, near in ((segments, gap, reach), (seams, seam, 1.5 * texel.max())):
 		for a, b in lines:
 			pick = cells.near(a, b, near)
 			if not len(pick):
@@ -11918,12 +12085,13 @@ def marking_frames():
 			face, (a, b) = place["face"], place["at"]
 			if face in ("right", "left"):
 				side = 1 if face == "right" else -1
-				start, reference = at(a, b, side * 400), UP
+				# `from`, the buttline it is cast from: between the fins, onto one's inner face
+				start, reference = at(a, b, place.get("from", side * 400)), UP
 			elif face in ("top", "bottom"):
 				start, reference = at(a, 400 if face == "top" else -200, b), FORWARD
 			else:
 				raise SystemExit(f"layout.markings {key}: no face {face}")
-			aim = (at(a, b, 0) if face in ("right", "left") else at(a, ORIGIN["waterline"], b)) - start
+			aim = PORT * side if face in ("right", "left") else at(a, ORIGIN["waterline"], b) - start
 			centre, normal, _, _ = tree.ray_cast(start, aim.normalized())
 			if centre is None:
 				raise SystemExit(f"layout.markings {key}: no skin at {place}")
@@ -13287,7 +13455,7 @@ def main():
 		"gear": timeline()}   # each gear mechanism's share of the stroke's time, each way
 	# the angle the game's setup pages picture the jet from, deg: off its nose
 	# and up from level, one that shows every loaded station
-	document = {"preview": {"azimuth": 30, "elevation": -8}, "frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
+	document = {"preview": {"azimuth": 20, "elevation": -12}, "frame": {"origin": {"station": ORIGIN["station"], "waterline": ORIGIN["waterline"], "buttline": 0}},
 		"motion": motion,
 		"joints": dict(sorted(JOINTS.items())),
 		"points": {**located, "landmarks": {name: exported(point) for name, point in sorted(LANDMARKS.items())}}, **measured("fa18c.json")}
