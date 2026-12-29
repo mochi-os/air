@@ -1,0 +1,130 @@
+{
+	"frame": {
+		"origin": {
+			"station": 1.45,
+			"about": "on the axis at the centre of gravity; stations are metres aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"canard_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"canard_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"canard_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"canard_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.1,
+		"diameter": 0.17,
+		"nose": [
+			1.45,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-1.645,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			-0.1327,
+			0.0785,
+			0.0
+		],
+		"lugs": [
+			[
+				-0.1327,
+				0.0785,
+				0.0
+			],
+			[
+				-0.932,
+				0.0785,
+				0.0
+			],
+			[
+				-1.2732,
+				0.0785,
+				0.0
+			]
+		]
+	},
+	"stages": {
+		"far": 2.1
+	}
+}

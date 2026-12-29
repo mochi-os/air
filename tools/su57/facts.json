@@ -1,0 +1,2440 @@
+{
+	"about": "Every number the Su-57's build and its figures in the game use, with its source (an id in references.json) and where in it. Values are in the source's own units; the build converts once. Stations are aft of the nose point, heights above the nose point's level, offsets to starboard of the middle, in metres. The outlines traced from Sukhoi's patents are in patent.json, as fractions of the drawn length, and are scaled by overall.length. Placements no source states go in layout, each saying what it was fitted to or guessed from. The aircraft is the single-seat production Su-57 of 2020 to 2022, red 52 (RF-81775).",
+	"overall": {
+		"length": {
+			"value": 20.1,
+			"unit": "m",
+			"source": "wiki-su57",
+			"where": "infobox, length",
+			"note": "production, nose tip to the tail boom's tip. With it the photo solve gives the published span, 14.0 m, and 19.74 m for the first prototypes, whose published length is 19.7 m: three published figures at one scale. The two missiles of p-below-bay, read before the solve, gave 1% less, within what their blurred ends allow"
+		},
+		"span": {
+			"value": 14.0,
+			"unit": "m",
+			"source": "photo match",
+			"where": "points.json wing_tip_front, wing_tip_back: 6.99 and 7.01 m out, +/- 0.02, in 21 photos",
+			"note": "the press reports 13.95 and 14.0 m"
+		},
+		"drawn": {
+			"value": 19.7,
+			"unit": "m",
+			"source": "photo match",
+			"where": "Sukhoi's drawings show the first prototypes' shorter boom; points.json early_boom_tip 19.74 +/- 0.02 m",
+			"note": "what patent.json's fractions of the drawn length are scaled by"
+		}
+	},
+	"sweep": {
+		"about": "degrees from straight across the aircraft, the mean of both sides in Fig 1; Figs 1 and 2 of patent-signature repeat them within about a degree",
+		"leading": {
+			"value": 48.7,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1: root extension 48.6, wing 48.9, tailplane 48.8",
+			"note": "the patent's text has the three parallel"
+		},
+		"extension_side": {
+			"value": 74.1,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"extension_hinge": {
+			"value": 30.2,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"wing_tip_leading": {
+			"value": 49.5,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"wing_tip_rake": {
+			"value": 34.9,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"wing_trailing": {
+			"value": 10.0,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"flap_leading_hinge": {
+			"value": 49.0,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"aileron_hinge": {
+			"value": 10.3,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1",
+			"note": "aft toward the tip, so the aileron narrows outboard; the flaperon hinge and the trailing edges run the other way"
+		},
+		"flaperon_hinge": {
+			"value": 10.2,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"tailplane_tip": {
+			"value": 74.9,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		},
+		"tailplane_trailing": {
+			"value": 9.9,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 1"
+		}
+	},
+	"aircraft": {
+		"about": "for the flight model; the official figures are the export Su-57E's",
+		"mass": {
+			"normal": {
+				"value": 26700,
+				"unit": "kg",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Normal/max take-off weight",
+				"note": "export Su-57E"
+			},
+			"maximum": {
+				"value": 34000,
+				"unit": "kg",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Normal/max take-off weight",
+				"note": "export Su-57E"
+			},
+			"fuel": {
+				"value": 9700,
+				"unit": "kg",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Max fuel reserve in internal tanks",
+				"note": "export Su-57E"
+			},
+			"load": {
+				"value": 7500,
+				"unit": "kg",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Max weight of combat load",
+				"note": "export Su-57E"
+			},
+			"empty": {
+				"value": 18500,
+				"unit": "kg",
+				"source": "wiki-su57",
+				"where": "Specifications",
+				"note": "press figure"
+			}
+		},
+		"area": {
+			"value": 78.8,
+			"unit": "m^2",
+			"source": "wiki-su57",
+			"where": "Specifications: wing area",
+			"note": "press figure; rg-su57 gives 82 and aviarf-su57 90"
+		},
+		"speed": {
+			"low": {
+				"value": 1350,
+				"unit": "km/h",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Max flight speed on-ground",
+				"note": "export Su-57E"
+			},
+			"high": {
+				"value": 2.0,
+				"unit": "Mach",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Mach number at altitude",
+				"note": "export Su-57E"
+			},
+			"cruise": {
+				"value": 1.3,
+				"unit": "Mach",
+				"source": "wiki-su57",
+				"where": "Specifications: supercruise",
+				"note": "press figure"
+			}
+		},
+		"ceiling": {
+			"value": 18800,
+			"unit": "m",
+			"source": "uac-spec-2024",
+			"where": "Flight specifications: Service ceiling",
+			"note": "export Su-57E"
+		},
+		"radius": {
+			"value": 1250,
+			"unit": "km",
+			"source": "uac-brochure-2023",
+			"where": "combat radius",
+			"note": "export Su-57E"
+		},
+		"range": {
+			"value": 2800,
+			"unit": "km",
+			"source": "uac-spec-2024",
+			"where": "Flight specifications: Max flight range at the altitude of cruise, without refueling",
+			"note": "export Su-57E; 5,200 km with one refuelling and 7,800 with two"
+		},
+		"ferry": {
+			"value": 4000,
+			"unit": "km",
+			"source": "uac-spec-2024",
+			"where": "Flight specifications: Max ferry range",
+			"note": "export Su-57E"
+		},
+		"limit": {
+			"subsonic": {
+				"value": 8.0,
+				"unit": "g",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Max operational overload at subsonic speed",
+				"note": "export Su-57E; wiki-su57 says 9"
+			},
+			"supersonic": {
+				"value": 6.0,
+				"unit": "g",
+				"source": "uac-spec-2024",
+				"where": "Flight specifications: Max operational overload at supersonic speed",
+				"note": "export Su-57E"
+			}
+		},
+		"climb": {
+			"value": 230,
+			"unit": "m/s",
+			"source": "aviarf-su57",
+			"where": "Скороподъёмность",
+			"note": "press figure, weak"
+		},
+		"turn": {
+			"value": 28,
+			"unit": "deg/s",
+			"source": "www1-turn",
+			"where": "text: about 28 degrees a second",
+			"note": "press figure; the conditions are not stated, and it gives the F-22A the same"
+		},
+		"endurance": {
+			"value": 10,
+			"unit": "h",
+			"source": "uac-spec-2024",
+			"where": "Flight specifications: Max duration of combat missions",
+			"note": "export Su-57E; with refuelling, by its ranges"
+		}
+	},
+	"engine": {
+		"about": "AL-41F1 (izdeliye 117), each. No official figure was found, so press ones are used; the AL-41F-1S is the Su-35S's, with official figures beside them",
+		"dry": {
+			"value": 88.3,
+			"unit": "kN",
+			"source": "wiki-su57",
+			"where": "Specifications: powerplant, dry",
+			"note": "9,000 kgf; wiki-al41f1-ru gives 8,800 kgf, as umpo-al41f1s-en does for the AL-41F-1S"
+		},
+		"afterburner": {
+			"value": 142.2,
+			"unit": "kN",
+			"source": "wiki-su57",
+			"where": "Specifications: powerplant, with afterburner",
+			"note": "14,500 kgf, as umpo-al41f1s-en gives for the AL-41F-1S"
+		},
+		"mass": {
+			"value": 1608,
+			"unit": "kg",
+			"source": "wiki-al41f1-ru",
+			"where": "Сухая масса"
+		},
+		"length": {
+			"value": 4990,
+			"unit": "mm",
+			"source": "wiki-al41f1-ru",
+			"where": "Длина",
+			"note": "umpo-al41f1s-en: 4,942 mm for the AL-41F-1S"
+		},
+		"inlet": {
+			"value": 932,
+			"unit": "mm",
+			"source": "umpo-al41f1s-en",
+			"where": "Inlet diameter",
+			"note": "the AL-41F-1S; wiki-al41f1-ru gives the AL-41F1's first compressor the same 932 mm"
+		},
+		"vector": {
+			"value": 16,
+			"unit": "deg",
+			"source": "wiki-al41f1-ru",
+			"where": "text: 16 degrees in any direction, 20 in the plane of the wing",
+			"note": "patent-shape Fig 4 has each nozzle turning in one tilted plane, which is what is built"
+		},
+		"emergency": {
+			"value": 147.1,
+			"unit": "kN",
+			"source": "wiki-su57",
+			"where": "Specifications: powerplant, in emergency power",
+			"note": "15,000 kgf; wiki-al41f1-ru gives the same as a special mode"
+		},
+		"diameter": {
+			"value": 1180,
+			"unit": "mm",
+			"source": "wiki-al41f1-ru",
+			"where": "Диаметр"
+		}
+	},
+	"gun": {
+		"about": "9A1-4071K. No figures of its own were found, so the GSh-301's are used",
+		"rounds": {
+			"value": 150,
+			"unit": "",
+			"source": "avweek-r77m",
+			"where": "text: 150 cartridges, starboard wing root",
+			"note": "twz-bays and wiki-su57 agree"
+		},
+		"rate": {
+			"value": [1500, 1800],
+			"unit": "rounds/min",
+			"source": "kbp-gsh301",
+			"where": "Rate of fire"
+		},
+		"velocity": {
+			"value": 860,
+			"unit": "m/s",
+			"source": "kbp-gsh301",
+			"where": "Muzzle velocity"
+		},
+		"mass": {
+			"value": 50,
+			"unit": "kg",
+			"source": "kbp-gsh301",
+			"where": "Weight: gun"
+		},
+		"calibre": {
+			"value": 30,
+			"unit": "mm",
+			"source": "kbp-gsh301",
+			"where": "Calibre"
+		},
+		"line": {
+			"value": 0.5,
+			"unit": "",
+			"source": "guess",
+			"note": "Where the barrel points inside its cap, of the cap's height from the skin where it stands out furthest. No source or photo shows the barrel; half way leaves room for it either side, and all it fires passes clear of the nose"
+		}
+	},
+	"missiles": {
+		"r77m": {
+			"length": {
+				"value": 4.0,
+				"unit": "m",
+				"source": "avweek-r77m",
+				"where": "body about 4 m, estimated from video",
+				"note": "R-77-1: 3.71 m (ktrv-rvvsd)"
+			},
+			"diameter": {
+				"value": 200,
+				"unit": "mm",
+				"source": "avweek-r77m",
+				"where": "body diameter, \"probably the same\"",
+				"note": "ktrv-rvvsd gives 0.2 m for the R-77-1"
+			}
+		},
+		"r74m2": {
+			"length": {
+				"value": 3100,
+				"unit": "mm",
+				"source": "missile-sheet",
+				"where": "maker's sheet, dimensions"
+			},
+			"diameter": {
+				"value": 170,
+				"unit": "mm",
+				"source": "missile-sheet",
+				"where": "maker's sheet, dimensions"
+			},
+			"wings": {
+				"value": 434,
+				"unit": "mm",
+				"source": "missile-sheet",
+				"where": "maker's sheet, dimensions"
+			},
+			"fins": {
+				"value": 385,
+				"unit": "mm",
+				"source": "missile-sheet",
+				"where": "maker's sheet, dimensions"
+			},
+			"mass": {
+				"value": 117,
+				"unit": "kg",
+				"source": "roe-rvvmd2",
+				"where": "Стартовая масса: до 117"
+			},
+			"range": {
+				"value": 50,
+				"unit": "km",
+				"source": "roe-rvvmd2",
+				"where": "Максимальная дальность пуска: до 50"
+			}
+		},
+		"kh58ushk": {
+			"length": {
+				"value": 4.19,
+				"unit": "m",
+				"source": "ktrv-kh58",
+				"where": "Габариты ракеты, длина",
+				"note": "wings folded; the export Kh-58UShKE"
+			},
+			"diameter": {
+				"value": 0.38,
+				"unit": "m",
+				"source": "roe-kh58",
+				"where": "Dimensions: body diameter"
+			},
+			"wings": {
+				"value": 0.8,
+				"unit": "m",
+				"source": "roe-kh58",
+				"where": "Dimensions: wingspan",
+				"note": "open; 0.4 m across folded"
+			},
+			"mass": {
+				"value": 650,
+				"unit": "kg",
+				"source": "roe-kh58",
+				"where": "Launch/warhead weight"
+			},
+			"warhead": {
+				"value": 149,
+				"unit": "kg",
+				"source": "roe-kh58",
+				"where": "Launch/warhead weight"
+			},
+			"speed": {
+				"value": 4200,
+				"unit": "km/h",
+				"source": "roe-kh58",
+				"where": "Max missile speed"
+			},
+			"range": {
+				"value": [76, 245],
+				"unit": "km",
+				"source": "roe-kh58",
+				"where": "Firing range, maximum",
+				"note": "by launch height, 0.2 to 20 km"
+			}
+		},
+		"kh69": {
+			"length": {
+				"value": 4.19,
+				"unit": "m",
+				"source": "verum-kh69",
+				"where": "length x width x height x span"
+			},
+			"width": {
+				"value": 0.4,
+				"unit": "m",
+				"source": "verum-kh69",
+				"where": "length x width x height x span"
+			},
+			"height": {
+				"value": 0.4,
+				"unit": "m",
+				"source": "verum-kh69",
+				"where": "length x width x height x span"
+			},
+			"wings": {
+				"value": 2.45,
+				"unit": "m",
+				"source": "verum-kh69",
+				"where": "length x width x height x span",
+				"note": "open"
+			},
+			"mass": {
+				"value": 770,
+				"unit": "kg",
+				"source": "roe-kh69-en",
+				"where": "Launching weight"
+			},
+			"warhead": {
+				"value": [310, 300],
+				"unit": "kg",
+				"source": "roe-kh69-en",
+				"where": "Warhead weight",
+				"note": "penetrating, cluster"
+			},
+			"range": {
+				"value": 290,
+				"unit": "km",
+				"source": "roe-kh69-en",
+				"where": "Maximum range"
+			}
+		}
+	},
+	"layout": {
+		"gear": {
+			"about": "Sizes on its wheels, scaled from photos without a solved camera, a few per cent. Each is replaced by the photo solve's.",
+			"wheelbase": {
+				"value": 6.0,
+				"unit": "m",
+				"source": "photo match",
+				"where": "p509-port 5.97, 2023-port-profile 6.09"
+			},
+			"track": {
+				"value": 5.3,
+				"unit": "m",
+				"source": "photo match",
+				"where": "p-head-on-taxi, 2026-dead-astern, scaled from the main tyre"
+			},
+			"height": {
+				"value": 4.6,
+				"unit": "m",
+				"source": "photo match",
+				"where": "p509-port, fin tips over the ground"
+			},
+			"main": {
+				"diameter": {
+					"value": 1.02,
+					"unit": "m",
+					"source": "photo match",
+					"where": "p509-port"
+				},
+				"width": {
+					"value": 0.36,
+					"unit": "m",
+					"source": "photo match",
+					"where": "2026-dead-astern"
+				}
+			}
+		},
+		"motion": {
+			"about": "Times read from film, frame by frame; what no film shows is a guess, entered as one",
+			"probe": {
+				"value": 4.5,
+				"unit": "s",
+				"source": "inside-video-zvezda-probe-out-1080-clip",
+				"where": "doors opening to probe fully out",
+				"note": "the camera changes once while the doors open"
+			},
+			"probe_doors": {
+				"value": 2.0,
+				"unit": "s",
+				"source": "inside-video-refuel-probe-2018-clip",
+				"where": "stills at 23.9 to 25.9 s: the two long doors open, then shut again under the probe"
+			},
+			"gear_nose": {
+				"value": 2.5,
+				"unit": "s",
+				"source": "inside-video-mod-2020-gear-clip",
+				"where": "34.4 to 37.1 s of the film: the leg swinging forward",
+				"note": "the film cuts before the doors close"
+			},
+			"gear_main": {
+				"value": 2.5,
+				"unit": "s",
+				"source": "inside-video-rostec-delivery-2026-09-clip",
+				"where": "29.0 to 31.5 s: the legs swinging forward"
+			},
+			"gear_doors": {
+				"value": 1.25,
+				"unit": "s",
+				"source": "guess",
+				"where": "no film shows the doors closing",
+				"note": "so that the whole takes the 5 s the game gives every aircraft's gear"
+			},
+			"extension": {
+				"value": 1.0,
+				"unit": "s",
+				"source": "inside-video-zhuhai-054-landing-levcon-clip",
+				"where": "39.4 to 40.4 s: both dropping after touchdown"
+			},
+			"parachute": {
+				"value": 0.4,
+				"unit": "s",
+				"source": "guess",
+				"note": "the J-20's: open before the parachutes are drawn out, 0.7 s after the call in the flight model (world/games/air/flight/rollout.go), which fills them 0.9 s later; the Ministry of Defence's film has 1.7 s from the pilot parachutes to both canopies full (133.0 to 134.7 s)"
+			},
+			"canopy": {
+				"value": 5.0,
+				"unit": "s",
+				"source": "inside-video-zvezda-2025-canopy-closing-054-clip",
+				"where": "parts of 3.0 and 3.5 s seen, no whole stroke",
+				"note": "the whole is a guess"
+			},
+			"bay_side": {
+				"door": {
+					"value": 0.5,
+					"unit": "s",
+					"source": "guess",
+					"where": "no film shows the door moving"
+				},
+				"rail": {
+					"value": 0.5,
+					"unit": "s",
+					"source": "guess",
+					"where": "every film shows the missile already out"
+				}
+			},
+			"bay_main": {
+				"door": {
+					"value": 1.0,
+					"unit": "s",
+					"source": "guess",
+					"where": "every film shows the doors already open"
+				}
+			}
+		},
+		"bays": {
+			"about": "Which doors there are, read from photos; their places come with the photo solve",
+			"main": {
+				"value": 2,
+				"unit": "doors a bay",
+				"source": "photo match",
+				"where": "inside-bays-avst-509-weaponsbay (shut, both bays), inside-bays-osint-aft-bay-close (aft, open), inside-bays-uac-509-forward-bay-below (forward, open)",
+				"note": "each hinged along the nacelle, hanging straight down open; sawtooth front and aft edges"
+			},
+			"side": {
+				"value": 1,
+				"unit": "door a bay",
+				"source": "photo match",
+				"where": "inside-bays-uac-509-side-bay-sequence, inside-bays-wanquan-057-side-bay",
+				"note": "hinged at its lower inboard edge; the rail then swings the missile outboard, and the door stays open under it"
+			}
+		},
+		"fin": {
+			"lean": {
+				"value": 26.1,
+				"unit": "deg",
+				"source": "patent-shape",
+				"where": "Fig 3: the fin's outer face, out from upright",
+				"note": "with Fig 2's edges it gives plan sweeps of 64.2 and 35.4 deg, against 64.7 and 35.4 drawn in Fig 1"
+			}
+		},
+		"origin": {
+			"value": [12.0, 0, 0.1],
+			"unit": "m",
+			"source": "guess",
+			"where": "station, offset, height of the model's own origin, which the physics turns about",
+			"note": "10% of the wheelbase ahead of the main axles at 12.613, where a tricycle gear's centre of mass lies; it tips back at about 17 degrees"
+		}
+	},
+	"body": {
+		"about": "The body's lines, metres [aft of the nose tip, out, up, share of rounding], fitted by fit.py to points.json, the side profile of a production aircraft and Sukhoi's two sections; airframe.py makes the skin from them",
+		"source": "photo match",
+		"wing": {
+			"leading_height": [
+				[3.1, 0.215],
+				[7, 0.17]
+			],
+			"trailing_height": [
+				[3.1, 0.262],
+				[4.5, 0.275],
+				[6.4, 0.28]
+			],
+			"thickness": [
+				[3.1, 0.03],
+				[3.7, 0.0355],
+				[4.3, 0.0425],
+				[7, 0.04]
+			],
+			"crest": 0.45,
+			"nose": 1.2,
+			"note": "heights at rest from points.json (wing_root, flap_inner, wing_tip_*, wing_trailing_root, the last to 45 mm); the thickness, and the trailing edge's height within that, from the wing's crest seen from ahead on both sides in 52-head-on-snow and 52-head-on-full (research root.py, rootfit.py), 15 mm",
+			"flex": {
+				"source": "guess",
+				"root": 3.11,
+				"tip": 0.25,
+				"load": 9,
+				"note": "the wing bends from the body's side outward as the square of the distance, 0.25 m at the tip at 9 g: the F/A-18C's share of its span, a little less for the thicker blended root"
+			},
+			"torn": {
+				"source": "guess",
+				"middle": [14.4, 5.8, 0.23],
+				"skin": 0.005,
+				"deep": 0.09,
+				"strips": {"left": [4, 4], "right": [23, 4]},
+				"spars": {
+					"inner": [[12.86, 0.022], [13.42, 0.006], [13.98, 0.034], [14.54, 0.012], [15.02, 0.028]],
+					"outer": [[12.86, 0.010], [13.42, 0.031], [13.98, 0.008], [14.54, 0.026], [15.02, 0.014]]
+				},
+				"note": "What shows where a wing that is shot through parts, at the join between the flaperon and the aileron (corner aileron_flaperon, 4.869 m out), so that the outer half goes with its aileron, that one's fairing, the leading edge flap's outer part, the tip's lamp and the wicks: skins 5 mm thick, a rib 90 mm in, and five spars' ends, each [station, how far short of the break]. The server's outer strips begin 0.16 m further out, half way along the wing: strips, each side's first and how many, as its flight model numbers them (su57.go). middle: the piece's own, about which it tumbles"
+			}
+		},
+		"edge": {
+			"nose": [
+				[0, 0, 0.0],
+				[0.079, 0.0352, -0.0065],
+				[0.276, 0.1139, 0.0067],
+				[0.473, 0.1877, 0.0197],
+				[0.67, 0.2517, 0.0292],
+				[0.867, 0.3176, 0.0408],
+				[1.064, 0.3784, 0.0551],
+				[1.261, 0.4318, 0.0662],
+				[1.458, 0.4828, 0.0741],
+				[1.655, 0.5272, 0.0788],
+				[1.852, 0.5677, 0.0878],
+				[2.049, 0.6056, 0.1025],
+				[2.246, 0.6417, 0.1121],
+				[2.443, 0.6746, 0.1215],
+				[2.64, 0.7026, 0.1308],
+				[2.837, 0.7268, 0.1401],
+				[3.034, 0.7475, 0.1488],
+				[3.231, 0.7667, 0.158],
+				[3.428, 0.7851, 0.1662],
+				[3.625, 0.803, 0.1732],
+				[3.822, 0.8207, 0.1793],
+				[4.019, 0.8367, 0.1869],
+				[4.216, 0.851, 0.1954],
+				[4.413, 0.8646, 0.2056],
+				[4.61, 0.8781, 0.2164],
+				[4.807, 0.8916, 0.2265],
+				[5.004, 0.9042, 0.2351],
+				[5.201, 0.9154, 0.2424],
+				[5.398, 0.9273, 0.2477],
+				[5.95, 0.9699, 0.2528]
+			],
+			"side": [
+				[5.95, 0.965, 0.25],
+				[7.24, 1.15, 0.25],
+				[8.23, 2.61, 0.09],
+				[9.98, 3.11, 0.21],
+				[15.3, 2.93, 0.29],
+				[17.0, 2.91, 0.29]
+			],
+			"note": "the nose's half width is the drawing's, checked by radome_chine and chine_extension; its height the photos'",
+			"blunt": {
+				"at": [
+					[5.96, 0.0],
+					[6.6, 0.07],
+					[7.24, 0.14],
+					[7.95, 0.1],
+					[8.23, 0.05],
+					[8.6, 0.0]
+				],
+				"source": "photo match",
+				"note": "[aft, thickness] of the body's blunt edge along the extension's hinge, and of the cuff ahead of it: .10 at the hinge's opening (points.json hinge_opening .21 above, .11 below); the inner end by eye from 02-levcon and 52-front-wide, .03 either way. Three quarters of it stands above the edge's line"
+			}
+		},
+		"lines": {
+			"spine": {
+				"at": [
+					[0, 0, 0.0, 1.0],
+					[0.35, 0, 0.1065, 1.0],
+					[0.85, 0, 0.2514, 1.0],
+					[1.34, 0, 0.3893, 1.0],
+					[1.84, 0, 0.5342, 1.0],
+					[2.34, 0, 0.6689, 1.0],
+					[2.61, 0, 0.7765, 1.0],
+					[2.83, 0, 0.8891, 1.0],
+					[3.08, 0, 1.0328, 1.0],
+					[3.33, 0, 1.1768, 1.0],
+					[3.58, 0, 1.3109, 1.0],
+					[3.87, 0, 1.4538, 1.0],
+					[4.08, 0, 1.5317, 1.0],
+					[4.38, 0, 1.5794, 1.0],
+					[4.83, 0, 1.5259, 1.0],
+					[5.32, 0, 1.3871, 1.0],
+					[5.82, 0, 1.2613, 1.0],
+					[6.31, 0, 1.2117, 1.0],
+					[7.06, 0, 1.1324, 1.0],
+					[8.06, 0, 1.0396, 1.0],
+					[9.05, 0, 0.9584, 1.0],
+					[10.05, 0, 0.8349, 1.0],
+					[10.8, 0, 0.7521, 1.0],
+					[11.4, 0, 0.7105, 1.0],
+					[12.5, 0, 0.6579, 1.0],
+					[13.7, 0, 0.6372, 1.0],
+					[14.8, 0, 0.6361, 1.0],
+					[16.0, 0, 0.5949, 1.0],
+					[16.7, 0, 0.5755, 1.0],
+					[17.8, 0, 0.529, 1.0]
+				]
+			},
+			"keel": {
+				"at": [
+					[0, 0, 0.0, 1.0],
+					[0.35, 0, -0.1315, 1.0],
+					[0.84, 0, -0.2717, 1.0],
+					[1.33, 0, -0.3443, 1.0],
+					[1.82, 0, -0.393, 1.0],
+					[2.32, 0, -0.4212, 1.0],
+					[3.06, 0, -0.4074, 1.0],
+					[4.3, 0, -0.3488, 1.0],
+					[5.3, 0, -0.3034, 1.0],
+					[5.98, 0, -0.286, 1.0],
+					[7.54, 0, -0.2814, 1.0],
+					[8.28, 0, -0.2748, 1.0],
+					[10, 0, -0.2463, 1.0],
+					[12.3, 0, -0.212, 1.0],
+					[13.5, 0, -0.19, 1.0],
+					[14.5, 0, -0.17, 1.0],
+					[15.5, 0, -0.145, 1.0],
+					[16.75, 0, -0.1, 1.0],
+					[17.8, 0, -0.0925, 1.0]
+				],
+				"note": "Aft of 12.3 from the middle seam: see flank"
+			},
+			"deck": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0675, 0.0184, 1.0],
+					[0.45, 0.1541, 0.0604, 1.0],
+					[1.04, 0.3281, 0.1749, 1.0],
+					[1.8, 0.4829, 0.3243, 1.0],
+					[3, 0.6327, 0.3493, 1.0],
+					[4.2, 0.7361, 0.3832, 1.0],
+					[5.2, 0.8169, 0.4065, 1.0],
+					[5.95, 0.8754, 0.4105, 1.0],
+					[7.2, 0.9918, 0.3993, 1.0],
+					[8.2, 1.1303, 0.401, 1.0],
+					[9.5, 1.3364, 0.4009, 1.0],
+					[11, 1.5572, 0.3391, 1.0],
+					[13, 1.8695, 0.1133, 1.0],
+					[15, 2.049, -0.0031, 1.0],
+					[17, 2.0599, 0.1617, 1.0]
+				],
+				"note": "from 11 aft fitted to the nacelle's skyline in 52-head-on-snow (both sides), 2026-front-above, 52-port-aminov and 52-starboard-myth, the crease at its foot and the valley's floor beside the fin (research flankfit.py): 24 mm at most, 58 mm in the valley's corner"
+			},
+			"outer": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0576, 0.0291, 1.0],
+					[0.45, 0.1249, 0.1, 1.0],
+					[1.04, 0.248, 0.2527, 1.0],
+					[1.8, 0.3607, 0.4395, 1.0],
+					[3, 0.523, 0.5364, 1.0],
+					[4.2, 0.6327, 0.5927, 1.0],
+					[5.2, 0.7244, 0.6231, 1.0],
+					[5.95, 0.7907, 0.6329, 1.0],
+					[7.2, 0.9143, 0.6327, 1.0],
+					[8.2, 1.0532, 0.6409, 1.0],
+					[9.5, 1.2422, 0.6332, 1.0],
+					[11, 1.34, 0.722, 1.0],
+					[13, 1.5339, 0.8765, 1.0],
+					[15, 1.7896, 0.8091, 1.0],
+					[17, 1.8171, 0.7598, 1.0]
+				],
+				"note": "from 11 aft fitted to the nacelle's skyline in 52-head-on-snow (both sides), 2026-front-above, 52-port-aminov and 52-starboard-myth, the crease at its foot and the valley's floor beside the fin (research flankfit.py): 24 mm at most, 58 mm in the valley's corner"
+			},
+			"inner": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.051, 0.0341, 1.0],
+					[0.45, 0.0875, 0.1296, 1.0],
+					[1.04, 0.1542, 0.2916, 1.0],
+					[1.8, 0.2318, 0.488, 1.0],
+					[3, 0.4021, 0.7122, 1.0],
+					[4.2, 0.5381, 0.8507, 1.0],
+					[5.2, 0.6225, 0.8973, 1.0],
+					[5.95, 0.6731, 0.9213, 1.0],
+					[7.2, 0.7599, 0.9469, 1.0],
+					[8.2, 0.8485, 0.9424, 1.0],
+					[9.5, 0.9265, 0.8022, 1.0],
+					[11, 0.8131, 0.7257, 1.0],
+					[13, 0.8654, 0.811, 1.0],
+					[15, 1.068, 0.8794, 1.0],
+					[17, 1.1347, 0.9014, 1.0]
+				],
+				"note": "from 11 aft fitted to the nacelle's skyline in 52-head-on-snow (both sides), 2026-front-above, 52-port-aminov and 52-starboard-myth, the crease at its foot and the valley's floor beside the fin (research flankfit.py): 24 mm at most, 58 mm in the valley's corner"
+			},
+			"valley": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0401, 0.0368, 1.0],
+					[0.45, 0.0444, 0.1438, 1.0],
+					[1.04, 0.0713, 0.3025, 1.0],
+					[1.8, 0.1058, 0.5091, 1.0],
+					[3, 0.2359, 0.8639, 1.0],
+					[4.2, 0.3945, 1.2028, 1.0],
+					[5.2, 0.4423, 1.2024, 1.0],
+					[5.95, 0.4238, 1.1591, 1.0],
+					[7.2, 0.4203, 1.0892, 1.0],
+					[8.2, 0.4415, 0.9786, 1.0],
+					[9.5, 0.4808, 0.8488, 1.0],
+					[11, 0.5244, 0.7456, 1.0],
+					[13, 0.59, 0.7104, 1.0],
+					[15, 0.6741, 0.5523, 1.0],
+					[17, 0.7117, 0.417, 1.0]
+				]
+			},
+			"belly": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0072, -0.0448, 1.0],
+					[0.45, 0.0407, -0.1326, 1.0],
+					[1.04, 0.1, -0.2679, 1.0],
+					[1.8, 0.1502, -0.3755, 1.0],
+					[3, 0.2272, -0.4243, 1.0],
+					[4.3, 0.2972, -0.424, 1.0],
+					[5.95, 0.3362, -0.375, 1.0],
+					[7.5, 0.3715, -0.3165, 1.0],
+					[9.5, 0.4149, -0.2264, 1.0]
+				]
+			},
+			"bilge": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0217, -0.0365, 1.0],
+					[0.45, 0.078, -0.0967, 1.0],
+					[1.04, 0.1943, -0.2163, 1.0],
+					[1.8, 0.3013, -0.3157, 1.0],
+					[3, 0.4132, -0.3484, 1.0],
+					[4.3, 0.5114, -0.348, 1.0],
+					[5.95, 0.6003, -0.3129, 1.0],
+					[7.5, 0.6978, -0.3287, 1.0],
+					[9.5, 0.8341, -0.3197, 1.0]
+				]
+			},
+			"side": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0367, -0.021, 1.0],
+					[0.45, 0.114, -0.0618, 1.0],
+					[1.04, 0.268, -0.1488, 1.0],
+					[1.8, 0.4221, -0.2209, 1.0],
+					[3, 0.5411, -0.2247, 1.0],
+					[4.3, 0.6491, -0.1807, 1.0],
+					[5.95, 0.7781, -0.0689, 0.5],
+					[7.2, 0.8403, 0.0463, 0.2],
+					[9.5, 0.9431, 0.2567, 0.2]
+				]
+			},
+			"trough": {
+				"at": [
+					[7.5, 0.5603, -0.4088, 0.25],
+					[9, 0.5921, -0.3569, 0.25],
+					[11, 0.6393, -0.2768, 0.25],
+					[13, 0.7018, -0.1502, 0.25],
+					[15, 0.7719, 0.0433, 0.25],
+					[17, 0.7887, 0.1067, 0.25]
+				]
+			},
+			"inner_low": {
+				"at": [
+					[7.5, 0.5742, -0.3307, 1.0],
+					[8.8, 0.5956, -0.5703, 1.0],
+					[9.5, 0.6095, -0.6925, 1.0],
+					[10.3, 0.6296, -0.7609, 1.0],
+					[12, 0.6954, -0.7111, 1.0],
+					[14, 0.8138, -0.6043, 1.0],
+					[17, 0.8997, -0.436, 1.0]
+				]
+			},
+			"outer_low": {
+				"at": [
+					[7.5, 1.8438, -0.4591, 1.0],
+					[8.8, 1.88, -0.655, 1.0],
+					[9.5, 1.8, -0.755, 0.8],
+					[10.3, 1.735, -0.8, 0.5],
+					[11.2, 1.735, -0.765, 0.5],
+					[12, 1.76, -0.715, 0.55],
+					[14, 1.86, -0.555, 0.9],
+					[17, 1.8246, -0.4362, 1.0]
+				],
+				"note": "from 9.5 to 12 its offset and rounding are from the open main gear door in 52-head-on-snow, its front edge turned back shut: a wall leaning 24 degrees (3 cm); no outline sees it"
+			},
+			"gutter": {
+				"at": [
+					[7.5, 1.9521, 0.0723, 0.25],
+					[8.8, 1.9715, 0.0526, 0.25],
+					[9.5, 1.9823, 0.0432, 0.25],
+					[10.3, 1.9946, 0.0355, 0.25],
+					[12, 2.0213, 0.0354, 0.25],
+					[14, 2.0545, 0.12, 0.25],
+					[17, 2.0516, 0.292, 0.25]
+				]
+			},
+			"under": {
+				"at": [
+					[7.5, 2.4855, 0.0447, 1.0],
+					[8.8, 2.5221, 0.0495, 1.0],
+					[9.5, 2.5411, 0.0521, 1.0],
+					[10.3, 2.5616, 0.0552, 1.0],
+					[12, 2.6, 0.0627, 1.0],
+					[14, 2.6339, 0.076, 1.0],
+					[17, 2.6728, 0.1098, 1.0]
+				]
+			},
+			"roof": {
+				"at": [
+					[0, 0, 0, 1.0],
+					[0.15, 0.0514, -0.0061, 1.0],
+					[0.45, 0.1476, -0.0247, 1.0],
+					[1.04, 0.3265, -0.0578, 1.0],
+					[1.8, 0.5113, -0.0849, 1.0],
+					[3, 0.6467, -0.0522, 1.0],
+					[4.3, 0.752, 0.0249, 1.0],
+					[5.95, 0.9255, 0.1542, 1.0],
+					[7.2, 1.1274, 0.2156, 1.0],
+					[8.2, 1.3063, 0.2541, 1.0],
+					[9.5, 1.5483, 0.2974, 1.0]
+				]
+			},
+			"flank": {
+				"at": [
+					[7.5, 0.4034, -0.3732, 0.6],
+					[9.0, 0.4263, -0.3306, 0.6],
+					[10.5, 0.4518, -0.2806, 0.6],
+					[11.5, 0.4715, -0.2392, 0.6],
+					[13, 0.6, -0.195, 0.45],
+					[14, 0.635, -0.175, 0.4],
+					[15, 0.665, -0.155, 0.35],
+					[16, 0.7, -0.14, 0.35],
+					[16.75, 0.71, -0.14, 0.35],
+					[17.8, 0.6, -0.1, 0.45]
+				],
+				"note": "the belly's lower corner beside the nacelle. Aft of 12.3 it and the keel are lower than any outline shows: the middle seam's bow in p-below-bay, p-below-2019 and p509-below laid flat gives the belly's height within 2 cm (research keel.py), and it runs into the tail boom's own"
+			}
+		},
+		"aft": {
+			"about": "What stands behind and on the body's sheets, metres [aft of the nose tip, out, up, share of rounding]. END is where the sheets stop and the nozzles, the boom and the beams go on alone",
+			"source": "photo match",
+			"end": 16.75,
+			"nacelle": {
+				"at": [
+					[14.4, 1.375, 0.155, 0.69],
+					[15.6, 1.365, 0.175, 0.675],
+					[16.75, 1.355, 0.19, 0.645]
+				],
+				"note": "[aft, out, up, radius] of the round nacelle, from the side profile's top and bottom (1 to 3 cm) and nacelle_joint_top"
+			},
+			"nozzle": {
+				"at": [
+					[16.75, 1.355, 0.195, 0.635],
+					[17.14, 1.375, 0.205, 0.632],
+					[17.39, 1.388, 0.205, 0.605],
+					[17.64, 1.402, 0.205, 0.572],
+					[17.89, 1.415, 0.212, 0.532],
+					[18.14, 1.428, 0.216, 0.484],
+					[18.37, 1.44, 0.218, 0.432],
+					[18.47, 1.445, 0.22, 0.408]
+				],
+				"note": "[aft, out, up, radius] of the nozzle's outside, at rest, from the side profile's top and bottom and nozzle_middle (1 to 3 cm)"
+			},
+			"boom": {
+				"corners": [
+					"crown",
+					"shoulder",
+					"chine",
+					"heel",
+					"keel"
+				],
+				"lines": {
+					"crown": [
+						[16.0, 0, 0.6, 1],
+						[16.75, 0, 0.578, 1],
+						[17.3, 0, 0.535, 1],
+						[17.8, 0, 0.505, 1],
+						[18.72, 0, 0.46, 1],
+						[19.08, 0, 0.42, 1],
+						[19.33, 0, 0.385, 1],
+						[19.58, 0, 0.345, 1],
+						[19.83, 0, 0.295, 1],
+						[20.02, 0, 0.235, 1],
+						[20.1, 0, 0.2, 1]
+					],
+					"shoulder": [
+						[16.0, 0.5, 0.565, 0.35],
+						[16.75, 0.48, 0.545, 0.4],
+						[17.8, 0.42, 0.495, 0.5],
+						[18.72, 0.31, 0.44, 0.7],
+						[19.33, 0.2, 0.355, 0.9],
+						[19.83, 0.09, 0.27, 1],
+						[20.02, 0.035, 0.23, 1],
+						[20.1, 0, 0.2, 1]
+					],
+					"chine": [
+						[16.0, 0.76, 0.22, 0.4],
+						[16.75, 0.74, 0.2, 0.45],
+						[17.8, 0.655, 0.18, 0.5],
+						[18.6, 0.565, 0.165, 0.55],
+						[19.0, 0.49, 0.16, 0.6],
+						[19.4, 0.378, 0.165, 0.7],
+						[19.8, 0.22, 0.18, 0.9],
+						[20.02, 0.085, 0.195, 1],
+						[20.1, 0, 0.2, 1]
+					],
+					"heel": [
+						[16.0, 0.73, -0.15, 0.35],
+						[16.75, 0.71, -0.14, 0.35],
+						[17.8, 0.6, -0.1, 0.45],
+						[18.72, 0.42, -0.05, 0.6],
+						[19.33, 0.24, 0.03, 0.9],
+						[19.83, 0.1, 0.13, 1],
+						[20.02, 0.035, 0.175, 1],
+						[20.1, 0, 0.2, 1]
+					],
+					"keel": [
+						[16.0, 0, -0.066, 1],
+						[16.75, 0, -0.076, 1],
+						[17.3, 0, -0.092, 1],
+						[17.8, 0, -0.09, 1],
+						[18.72, 0, -0.06, 1],
+						[19.07, 0, -0.02, 1],
+						[19.32, 0, 0.02, 1],
+						[19.58, 0, 0.07, 1],
+						[19.83, 0, 0.125, 1],
+						[20.02, 0, 0.17, 1],
+						[20.1, 0, 0.2, 1]
+					]
+				},
+				"note": "heights from the side profile, half widths aft of 18.6 from p509-below (1 cm), the corners' heights from the dead-astern photo by eye (3 cm)"
+			},
+			"fairing": {
+				"corners": [
+					"inner_low",
+					"inner_waist",
+					"inner_high",
+					"ridge",
+					"outer",
+					"outer_foot",
+					"outer_low"
+				],
+				"joint": 17.12,
+				"lines": {
+					"inner_low": [
+						[14.6, 2.26, 0.3, 0.0],
+						[15.5, 2.25, 0.24, 0.0],
+						[16.4, 2.15, 0.18, 0.0],
+						[17.12, 2.06, 0.155, 0.0]
+					],
+					"inner_waist": [
+						[14.6, 2.272, 0.46, 0.5],
+						[15.5, 2.262, 0.444, 0.5],
+						[16.4, 2.247, 0.419, 0.5],
+						[17.12, 2.213, 0.361, 0.5]
+					],
+					"inner_high": [
+						[14.6, 2.285, 0.619, 0.8],
+						[15.5, 2.274, 0.648, 0.8],
+						[16.4, 2.343, 0.659, 0.8],
+						[17.12, 2.366, 0.567, 0.8]
+					],
+					"ridge": [
+						[14.6, 2.421, 0.653, 1.0],
+						[15.5, 2.418, 0.689, 1.0],
+						[16.4, 2.423, 0.676, 1.0],
+						[17.12, 2.469, 0.595, 1.0]
+					],
+					"outer": [
+						[14.6, 2.566, 0.565, 0.8],
+						[15.5, 2.574, 0.584, 0.8],
+						[16.4, 2.594, 0.565, 0.8],
+						[17.12, 2.587, 0.496, 0.8]
+					],
+					"outer_foot": [
+						[14.6, 2.541, 0.35, 0.1],
+						[15.5, 2.603, 0.303, 0.1],
+						[16.4, 2.714, 0.285, 0.1],
+						[17.12, 2.73, 0.262, 0.1]
+					],
+					"outer_low": [
+						[14.6, 2.62, 0.2, 0.0],
+						[15.5, 2.8, 0.2, 0.0],
+						[16.4, 2.9, 0.24, 0.0],
+						[17.12, 2.905, 0.255, 0.0]
+					]
+				},
+				"apex": [18.957, 2.491, 0.249],
+				"note": "the fin's fairing and, behind the body's end, the beam it carries on as; the joint with the tailplane's own pointed fairing, whose apex is the tailplane's root corner. Its section fitted to its outlines in 52-head-on-snow (both sides), 52-port-aminov and 52-starboard-myth and to its outer foot in 2026-rear-above, 8 mm at most, 2 mm at the median (research finfit.py); its first section is the air mouth's edge, whose corners are triangulated from 52-head-on-snow, 2026-front-above and 52-port-aminov to 15 mm (research mouthfit.py), leaning aft at its inner foot. The beam's lower corners follow tail_beam_aft_inner and _outer (4 cm); its hidden sides between are a guess",
+				"mouth": {
+					"source": "photo match",
+					"where": "port: corners triangulated from 52-head-on-snow, 2026-front-above and 52-port-aminov to 15 mm; starboard: the top from those two, 52-starboard-myth and 52-front-kubinka to 27 mm, the lower corners cast on the skin from 2026-front-above, the edge between them within 30 mm of the other three (research mouthfit.py)",
+					"note": "station, offset, height and share of each corner of the air mouth's edge. The two are different ducts: starboard's top lies half a metre behind port's. from and to: the stations the loft runs over between the edge and the lines both share; what lies under the skin is a guess",
+					"port": {
+						"from": 13.82,
+						"to": 14.6,
+						"edge": {
+							"inner_low": [14.15, 2.235, 0.36, 0],
+							"inner_waist": [13.9, 2.28, 0.501, 0.5],
+							"inner_high": [13.817, 2.332, 0.562, 0.3],
+							"ridge": [13.802, 2.418, 0.545, 0.1],
+							"outer": [13.814, 2.4975, 0.463, 0.5],
+							"outer_foot": [13.826, 2.58, 0.383, 0],
+							"outer_low": [13.83, 2.585, 0.33, 0]
+						}
+					},
+					"starboard": {
+						"from": 13.6,
+						"to": 14.9,
+						"edge": {
+							"inner_low": [13.7, 2.415, 0.36, 0],
+							"inner_waist": [14.16, 2.338, 0.548, 0.6],
+							"inner_high": [14.34, 2.372, 0.612, 0.3],
+							"ridge": [14.31, 2.442, 0.609, 0.3],
+							"outer": [13.965, 2.501, 0.497, 0.5],
+							"outer_foot": [13.621, 2.564, 0.389, 0],
+							"outer_low": [13.6, 2.57, 0.34, 0]
+						}
+					}
+				}
+			}
+		},
+		"intake": {
+			"source": "photo match",
+			"corners": [
+				"intake_top_outer_right",
+				"intake_chamfer_outer_right",
+				"intake_chamfer_low_right",
+				"intake_chamfer_inner_low_right",
+				"intake_chamfer_inner_side_right",
+				"intake_top_inner_right"
+			],
+			"land": 9.9,
+			"lip": 0.03,
+			"note": "the lip's corners, points.json, lie on one plane within 6 mm. The intake is a box standing off the body by a slot along its inner side and its top (2026-front-low, 52-front-wide); where the slot closes, land, no photo shows: a guess",
+			"face": {
+				"at": [13.45, 1.38, 0.14],
+				"radius": 0.466,
+				"source": "guess",
+				"note": "the engine's front: its published length (engine.length) ahead of the nozzle's end, on the nacelle's line, its published inlet diameter (engine.inlet)"
+			},
+			"waist": {
+				"stations": [9.9, 10.65, 11.6, 13.3],
+				"at": [0.89, -0.1],
+				"size": [0.21, 0.54],
+				"source": "guess",
+				"note": "where the duct must pass inboard of the stowed main wheel: no photo sees so far in"
+			}
+		},
+		"tailplane": {
+			"thickness": 0.04,
+			"crest": 0.45,
+			"spindle": {
+				"value": 17.05,
+				"unit": "m"
+			},
+			"source": "guess",
+			"note": "the thickness as the wing's; the spindle at the joint of the beam and the tailplane's own fairing, where the photos show the two part (2026-rear-above)"
+		},
+		"fin": {
+			"thickness": [0.045, 0.04],
+			"crest": 0.45,
+			"spindle": {
+				"value": 0.62,
+				"unit": "share of the root chord"
+			},
+			"source": "guess",
+			"note": "thickness root and tip as the wing's; the spindle from the parked fins of red 52, whose root's front stands .49 m inboard at .15 m aft (points.json parked_fin_root_front)"
+		},
+		"canopy": {
+			"source": "photo match",
+			"note": "[aft, up] seen from the side, cut through both sides: marked in 52-starboard-myth and 52-port-aminov, cast on the skin and meant; the sides agree within 1 to 3 cm. The seam's end over the spine is a guess, no photo shows it",
+			"windscreen": [
+				[2.4, 1.6],
+				[2.45, 0.74],
+				[2.53, 0.735],
+				[2.69, 0.71],
+				[2.82, 0.69],
+				[3.0, 0.685],
+				[3.18, 0.685],
+				[3.4, 0.7],
+				[3.62, 0.73],
+				[3.84, 0.765],
+				[3.965, 0.8],
+				[3.995, 0.835],
+				[3.95, 0.92],
+				[3.895, 1.015],
+				[3.87, 1.13],
+				[3.835, 1.24],
+				[3.8, 1.3],
+				[3.775, 1.34],
+				[3.765, 1.6]
+			],
+			"glass": [
+				[3.88, 1.7],
+				[3.885, 1.39],
+				[3.91, 1.355],
+				[3.93, 1.325],
+				[3.955, 1.26],
+				[3.98, 1.175],
+				[4.005, 1.05],
+				[4.06, 0.94],
+				[4.12, 0.86],
+				[4.16, 0.855],
+				[4.45, 0.955],
+				[4.8, 1.055],
+				[4.82, 1.075],
+				[4.85, 1.12],
+				[4.915, 1.21],
+				[5.005, 1.315],
+				[5.03, 1.36],
+				[5.035, 1.7]
+			],
+			"seam": [
+				[3.79, 1.7],
+				[3.8, 1.345],
+				[3.825, 1.3],
+				[3.86, 1.24],
+				[3.895, 1.13],
+				[3.92, 1.015],
+				[3.975, 0.92],
+				[4.02, 0.835],
+				[4.05, 0.785],
+				[4.13, 0.735],
+				[4.33, 0.8],
+				[4.62, 0.89],
+				[4.95, 1.01],
+				[5.39, 1.15],
+				[5.62, 1.21],
+				[5.93, 1.28],
+				[5.95, 1.7]
+			],
+			"motion": {
+				"source": "photo match",
+				"where": "inside-gear-uac-2024-09-starboard, its camera solved from ten fuselage points to 2 px (references/research/marks-2026-12-22/hood.py), and inside-video-zvezda-2025-canopy-closing-054-clip, the starboard mirror followed frame by frame",
+				"path": [
+					[0, 0, 0],
+					[0.09, 0.006, 0.03],
+					[0.17, 0.018, 0.062],
+					[0.26, 0.032, 0.086],
+					[0.348, 0.046, 0.1],
+					[0.412, 0.067, 0.11],
+					[0.48, 0.106, 0.123],
+					[0.54, 0.147, 0.137],
+					[0.62, 0.221, 0.155],
+					[0.7, 0.312, 0.176],
+					[0.78, 0.414, 0.199],
+					[0.86, 0.513, 0.222],
+					[0.94, 0.603, 0.243],
+					[1, 0.636, 0.25]
+				],
+				"seconds": 5,
+				"note": "share open, metres aft, metres up. Fully open: 0.636 aft and 0.250 up, level, fitted to 2 px (2 cm). The film shows it closing from open to about a third; its scale is that travel's, and the last third, dropping into its seal, is a guess, as is the whole time from it"
+			},
+			"heater": {
+				"source": "photo match",
+				"where": "52-starboard-myth, 52-port-aminov, 52-front-kubinka, 2026-front-above, cast on the glass (research busbar.py); the width 2024-head-on and inside-cockpit-uac-2024-09-canopy-open-front",
+				"line": [
+					[2.69, 0.277],
+					[2.89, 0.254],
+					[3.07, 0.236],
+					[3.25, 0.232],
+					[3.44, 0.231],
+					[3.62, 0.232],
+					[3.81, 0.23]
+				],
+				"width": 0.009,
+				"note": "[aft, out] of the pale strip down each side of the windscreen, to 1 cm; both sides alike. That it feeds the glass's heater is a guess from its form"
+			}
+		},
+		"side_bay": {
+			"source": "photo match",
+			"ridge": [
+				[8.15, 2.45, 0.07],
+				[8.4, 2.49, 0.0],
+				[8.8, 2.557, -0.09],
+				[9.27, 2.586, -0.12],
+				[9.72, 2.618, -0.13],
+				[10.2, 2.637, -0.14],
+				[10.67, 2.658, -0.14],
+				[11.15, 2.68, -0.135],
+				[11.6, 2.71, -0.11],
+				[12.1, 2.735, -0.05],
+				[12.6, 2.75, 0.03],
+				[13.05, 2.765, 0.11],
+				[13.31, 2.79, 0.16]
+			],
+			"outer": [
+				[8.15, 2.55],
+				[8.57, 2.7],
+				[8.91, 2.79],
+				[9.29, 2.86],
+				[9.78, 2.88],
+				[10.25, 2.9],
+				[10.73, 2.91],
+				[11.16, 2.96],
+				[11.6, 2.99],
+				[12.14, 2.98],
+				[12.65, 2.91],
+				[13.31, 2.8]
+			],
+			"inner": [
+				[8.15, 2.37],
+				[8.39, 2.37],
+				[8.95, 2.37],
+				[9.57, 2.43],
+				[10.0, 2.46],
+				[10.47, 2.48],
+				[11.0, 2.485],
+				[11.54, 2.49],
+				[11.93, 2.53],
+				[12.38, 2.57],
+				[13.31, 2.78]
+			],
+			"note": "[aft, out, up]: the ridge where p509-below's mark meets the lower outline in 52-port-aminov as far as 10.7 (2 cm); behind it p509-below alone, its height carried on to the tip on the wing. The two edges from p509-below at the skin's height (4 cm)"
+		},
+		"pods": {
+			"source": "photo match",
+			"profile": [
+				[0, 0],
+				[0.09, 0.28],
+				[0.24, 0.76],
+				[0.39, 0.97],
+				[0.54, 1.0],
+				[0.62, 0.88],
+				[0.77, 0.6],
+				[0.92, 0.27],
+				[1, 0]
+			],
+			"inner": {
+				"front": [14.07, 3.67],
+				"aft": [16.18, 3.78],
+				"width": 0.43,
+				"depth": 0.2
+			},
+			"outer": {
+				"front": [14.25, 5.16],
+				"aft": [15.9, 5.23],
+				"width": 0.32,
+				"depth": 0.15
+			},
+			"note": "the actuators' fairings: ends from points.json (pod_*), width and its run along the pod from p-below-bay (2 cm); the depth below the wing by eye from 52-front-wide (4 cm). Cut at the hinge: the aft part turns with the flaperon and the aileron"
+		},
+		"ball": {
+			"source": "photo match",
+			"middle": [2.36, 0.145, 0.725],
+			"radius": 0.125,
+			"neck": 0.105,
+			"end": [2.95, 0.19, 0.7],
+			"note": "the infrared sensor ahead of the windscreen, set to starboard: points.json ball_middle, ball_mount_aft; the radius from 52-starboard-myth (1 cm)"
+		},
+		"turret": {
+			"source": "photo match",
+			"middle": [6.28, 0, 1.2],
+			"radius": 0.11,
+			"note": "points.json turret; the radius from 02-levcon and 52-starboard-myth by eye (2 cm)"
+		},
+		"turret_belly": {
+			"middle": [3.68, 0, -0.42],
+			"radius": 0.1,
+			"source": "photo match",
+			"note": "the twin of the turret behind the canopy: p-below-bay, p509-below, 52-head-on-snow and 02glits-port met within 2 cm, 18 mm off the middle line and taken as on it"
+		},
+		"root": {
+			"source": "photo match",
+			"where": "the walkway's painted lines and the extension's seals in 52-head-on-snow with 52-port-aminov and 52-starboard-myth, the skin's horizon in the first (research root.py, rootfit.py)",
+			"offsets": [1.5, 2.1, 2.65, 3.05],
+			"at": [
+				[7.3, 0.337, 0.1869, 0.0993, 0.0447],
+				[7.7, 0.396, 0.2581, 0.1506, 0.0795],
+				[8.0, 0.4389, 0.3134, 0.1886, 0.1051],
+				[8.3, 0.4788, 0.3704, 0.227, 0.1301],
+				[8.7, 0.5305, 0.4337, 0.2703, 0.1626],
+				[9.2, 0.5893, 0.4729, 0.3151, 0.2001],
+				[9.6, 0.6233, 0.4968, 0.3533, 0.2218],
+				[10.0, 0.6455, 0.5172, 0.377, 0.2385],
+				[10.5, 0.6531, 0.5348, 0.4011, 0.2705],
+				[11.3, 0.6321, 0.5448, 0.4276, 0.3043],
+				[12.2, 0.5923, 0.52, 0.4377, 0.3275],
+				[13.2, 0.5294, 0.4837, 0.3911, 0.3357],
+				[14.3, 0.4072, 0.4166, 0.354, 0.3263],
+				[15.4, 0.2949, 0.2863, 0.2906, 0.2992],
+				[16.6, 0.1899, 0.2483, 0.2763, 0.2922],
+				[17.6, 0.0863, 0.1517, 0.2285, 0.2917]
+			],
+			"reach": [
+				[7.2, 0.2],
+				[8.1, 0.2],
+				[8.35, 0.1],
+				[9.6, 0.09],
+				[10.4, 0.05],
+				[17.6, 0.05]
+			],
+			"start": [7.24, 7.7],
+			"fillet": [
+				[7.2, 0.07],
+				[8.6, 0.07],
+				[9.7, 0.012],
+				[11, 0.012],
+				[11.8, 0.035],
+				[13.5, 0.015],
+				[17.6, 0.012]
+			],
+			"inboard": [1.9, 2.4],
+			"columns": [0, 0.005, 0.015, 0.032, 0.053, 0.08, 0.11, 0.15, 0.2, 0.26, 0.34, 0.43, 0.52, 0.62, 0.72, 0.81, 0.9],
+			"note": "the upper skin between the nacelle and the wing: heights at four offsets by station, 1 cm where the lines run (8.2 to 10.4), 2 cm to 13.2; behind it the mouths' feet and the prototypes' vent beside the fin (15.1 to 15.5, 2 cm) hold it, and a guess aft of 16 under the fin's fairing. fillet, inboard, level, turn, columns and inner are the build's own",
+			"level": 0.4,
+			"turn": 0.16,
+			"inner": [0.5, 0.43, 0.37, 0.315, 0.27, 0.23, 0.195, 0.16, 0.125, 0.09, 0.045, 0]
+		}
+	},
+	"gear": {
+		"about": "Both legs hanging free, extended, in the working frame [aft, out, up]. Parked, each axle stands `parked` higher up its leg. Every part no note names is by eye from the photos in references/inside/gear",
+		"main": {
+			"source": "photo match",
+			"pivot": [12.811, 2.098, 0.23],
+			"foot": [12.585, 2.14, -1.68],
+			"parked": 0.24,
+			"travel": 0.36,
+			"note": "the axle parked: points.json axle_main_right (2 cm); the leg's line from 02glits-port and 2026-rear-starboard (3 cm) and 52-head-on-snow (2 cm). The pivot is a guess: midway between the skins on that line, at the aft end of the door. How far the leg hangs below its parked height is a guess, inside what points.json rising allows",
+			"wheel": {
+				"middle": [12.585, 2.5, -1.68],
+				"radius": 0.515,
+				"width": 0.34,
+				"rim": 0.262,
+				"note": "0.96 m tall loaded and 0.36 wide in 52-head-on-snow: taken as the 1030 x 350 mm size its maker's Su-35 wears, a guess that fits"
+			},
+			"swing": {
+				"axis": [0.2377, 0.7792, 0.5799],
+				"pivot": [12.928, 2.057, 0.117],
+				"angle": 98.66,
+				"source": "guess",
+				"note": "no photo shows the wheel stowed. The one turn, about a trunnion 130 mm aft of the leg, that lays the wheel inside the skin and brings it out through the door's measured opening past the open door: 11 mm clear at rest, 32 mm into the opening's lip or the door's inside for a fifth of the way, less than any other found (research path.py and climb.py). The wheel leans as it rises, its top inboard, as rostec-delivery-2026-09 shows from astern at 28 to 31 s"
+			},
+			"brace": {
+				"lug": [0.75, -0.16],
+				"top": [11.786, 0.097],
+				"side": -1,
+				"source": "guess",
+				"note": "its top [aft, up] and lug [down the leg, aft of it]: square to the swing, folding clear of the leg, the wheel and the well all the way by 26 mm (research brace.py), and leaning as in 52-head-on-snow (0.45 against 0.45 to 0.5)",
+				"width": 0.2
+			},
+			"links": {
+				"top": [1.11, -0.165],
+				"foot": [0.12, -0.16],
+				"length": 0.36
+			},
+			"door": {
+				"source": "photo match",
+				"outline": [
+					[10.38, 2.43, 0.054],
+					[10.31, 2.292, 0.043],
+					[10.351, 2.024, 0.021],
+					[10.263, 1.931, -0.169],
+					[10.351, 1.883, -0.324],
+					[10.733, 1.785, -0.62],
+					[11.229, 1.713, -0.679],
+					[11.652, 1.781, -0.598],
+					[12.164, 1.822, -0.531],
+					[12.534, 1.841, -0.494],
+					[12.875, 1.857, -0.458],
+					[12.923, 1.988, -0.1],
+					[12.903, 2.286, 0.049],
+					[12.053, 2.256, 0.002],
+					[12.033, 2.279, 0.006],
+					[11.934, 2.283, 0.007],
+					[11.86, 2.499, 0.059]
+				],
+				"hinge": [
+					[10.38, 2.43, 0.054],
+					[11.86, 2.499, 0.059]
+				],
+				"open": 74,
+				"note": "the seam in p-below-2019 cast on the skin, its corners met with p509-below, p-below-bay and inside-bays-avst-509-weaponsbay within 1 to 3 cm; the hinge and the angle from where five parked photos put its open corners (meet.py), 4 to 9 cm, opened 4 degrees past their mean for the wheel: rostec-delivery-2026-09 shows it at about 78 from astern as the wheel goes in"
+			},
+			"bulge": {
+				"depth": 0.045,
+				"inner": 2.03,
+				"outer": 2.47,
+				"stations": [10.2, 10.9, 12.3, 13.3],
+				"source": "photo match",
+				"note": "the soft swelling over the wheel: the step at 12.06 met at height 0.00 where the wing's underside lies at 0.045 (2 cm); its shape by eye from p509-below"
+			},
+			"well": {
+				"front": 10.2,
+				"aft": 13.0,
+				"clear": 0.015,
+				"lean": 0.1,
+				"shoulder": 0.0,
+				"roof": 0.012,
+				"top": 0.72,
+				"floor": -0.6,
+				"source": "guess",
+				"note": "room round the stowed wheel and leg, the wheel lying nearly flat over the duct's shoulder, where the inner wall leans in; only T-50-1's is seen, its duct wall ribbed. The inner wall follows the duct's own side, `clear` off it"
+			},
+			"ram": {
+				"lug": [0.504, -0.03, -0.175],
+				"back": [12.5, 0.5],
+				"source": "guess",
+				"note": "the cylinder that swings the leg: one is seen beside the brace in 52-head-on-snow, its far end hidden. Clear of the leg, the brace and the well all the way by 19 mm (research brace.py)"
+			}
+		},
+		"nose": {
+			"source": "photo match",
+			"pivot": [6.38, 0, -0.1],
+			"foot": [6.206, 0, -1.54],
+			"note": "the leg's line from 02glits-port, 52-port-aminov and 52-starboard-myth on the middle line (2 to 4 cm), and inside-gear-uac-2024-11-nose-port (2 cm); the pivot a guess: inside the skin, ahead of the aft end of its doors, 30 mm aft of that line so the tyres pass the front of the opening 28 mm clear",
+			"wheel": {
+				"radius": 0.31,
+				"width": 0.185,
+				"rim": 0.165,
+				"offset": 0.142,
+				"note": "0.57 m tall loaded, 0.195 wide, outer faces 0.48 apart in 52-head-on-snow: taken as 620 x 180 mm, a guess that fits"
+			},
+			"swing": {
+				"axis": [0, 1, 0],
+				"angle": 99,
+				"source": "guess",
+				"note": "as far as lays wheels and guard inside the skin"
+			},
+			"jack": {
+				"lug": [0.44, 0.15],
+				"pivot": [7.35, 0, -0.19],
+				"source": "photo match",
+				"note": "02glits-port and uac-509-nose-port: from the leg's back up into the body, a strip of skin riding under it (4 cm)",
+				"strip": [
+					[6.425, 0],
+					[6.5, 0.135],
+					[6.56, 0.135],
+					[7.36, 0.045],
+					[7.43, 0]
+				]
+			},
+			"steering": 0.705,
+			"lamps": {
+				"station": 6.1,
+				"panels": [
+					[0.008, 0.158, -0.4, -0.655],
+					[-0.026, -0.186, -0.38, -0.638]
+				],
+				"note": "52-head-on-snow at station 6.12 (2 cm)"
+			},
+			"guard": {
+				"offset": 0.262,
+				"reach": 0.275,
+				"plate": [
+					[-0.03, 0.05],
+					[0.05, 0.06],
+					[0.2, 0.03],
+					[0.345, 0.02],
+					[0.345, -0.24],
+					[0.24, -0.25],
+					[0.02, -0.06]
+				],
+				"bars": [
+					[0.37, 0.01],
+					[0.385, -0.05],
+					[0.39, -0.11],
+					[0.38, -0.17],
+					[0.36, -0.225]
+				],
+				"note": "uac-2024-11-nose-port and 52-port-aminov, by eye against the wheel (2 cm)"
+			},
+			"door": {
+				"source": "photo match",
+				"long": [
+					[4.515, 0],
+					[4.44, 0.17],
+					[4.515, 0.32],
+					[6.005, 0.32],
+					[5.94, 0.165],
+					[6.005, 0]
+				],
+				"leg": [
+					[6.005, 0],
+					[5.94, 0.165],
+					[6.005, 0.32],
+					[6.41, 0.32],
+					[6.5, 0.165],
+					[6.41, 0]
+				],
+				"hinge": 0.32,
+				"note": "seen from above, half: p509-below and p-below-bay cast on the skin, 1 to 3 cm apart; the leg doors hang open at the leg, the long ones are shut again with it down",
+				"open": {
+					"long": 95,
+					"leg": 102
+				}
+			},
+			"well": {
+				"roof": 0.47,
+				"slot": 0.0,
+				"source": "guess",
+				"note": "as high as the stowed wheels need"
+			},
+			"lever": {
+				"source": "photo match",
+				"where": "inside-gear-uac-2024-11-nose-port, its camera solved from 13 marks on the nose and tied to the collar's pin and the steering cylinder where five other photos put them, to 1 px, 7 mm (references/research/marks-2026-12-22/lever.py)",
+				"collar": [0.819, -0.075],
+				"link": [1.022, -0.15],
+				"rod": 1.162,
+				"axle": [1.414, 0.335],
+				"hang": 1.22,
+				"top": 1.04,
+				"arm": [
+					[1.055, -0.143, 0.04],
+					[1.115, -0.126, 0.046],
+					[1.175, -0.095, 0.058],
+					[1.218, -0.05, 0.064],
+					[1.25, 0.02, 0.062],
+					[1.325, 0.155, 0.054],
+					[1.414, 0.335, 0.048]
+				],
+				"clevis": [
+					[0.98, -0.15],
+					[0.987, -0.178],
+					[1.008, -0.194],
+					[1.04, -0.196],
+					[1.12, -0.172],
+					[1.12, -0.08],
+					[1.05, -0.1],
+					[1.002, -0.108],
+					[0.985, -0.125]
+				],
+				"cheek": [
+					[1.135, -0.075],
+					[1.116, -0.018],
+					[1.12, 0.022],
+					[1.146, 0.046],
+					[1.182, 0.045],
+					[1.25, 0.03],
+					[1.26, -0.055],
+					[1.2, -0.1]
+				],
+				"bracket": [
+					[1.13, 0.015],
+					[1.175, 0.04],
+					[1.172, 0.09],
+					[1.15, 0.19],
+					[1.12, 0.238],
+					[1.098, 0.236],
+					[1.094, 0.215],
+					[1.103, 0.165],
+					[1.122, 0.08]
+				],
+				"note": "places [down, aft] in the leg's frame, to 1 cm, as that jet stands; arm: its middle line and radius. stand: the axle's place on red 52's parked photos, 45 mm further down; hang: from 2026-starboard-takeoff and 52-takeoff, which see the axle 94 to 127 mm below that (4 cm). top, the rod fully in, is a guess: its eye clear of the collar",
+				"stand": 1.459
+			},
+			"cylinder": [
+				[0.69, -0.243],
+				[0.716, 0.302]
+			]
+		}
+	},
+	"bays": {
+		"about": "The weapons bays. The doors' outlines, right half [aft, out], are read from p509-below and p-below-bay laid flat on the skin (flat.py), 1 to 2 cm apart. The insides are by eye from inside-bays-osint-aft-bay-close, twz-bay and p-below-bay; their depth and roof are guesses from what the missiles need",
+		"main": {
+			"source": "photo match",
+			"hinge": 0.555,
+			"open": {
+				"value": 88,
+				"unit": "deg",
+				"source": "photo match",
+				"where": "inside-bays-osint-aft-bay-close"
+			},
+			"forward": {
+				"front": [
+					[7.6, 0.555],
+					[7.5, 0.36],
+					[7.555, 0.27],
+					[7.495, 0.14],
+					[7.565, 0]
+				],
+				"aft": [
+					[12.34, 0],
+					[12.42, 0.09],
+					[12.35, 0.25],
+					[12.395, 0.36],
+					[12.305, 0.555]
+				],
+				"ridge": [8.09, 12.28],
+				"inside": [7.72, 12.06],
+				"roof": 0.36,
+				"store": 0.04
+			},
+			"aft": {
+				"front": [
+					[13.0, 0.555],
+					[12.885, 0.37],
+					[12.945, 0.245],
+					[12.87, 0.125],
+					[12.94, 0]
+				],
+				"aft": [
+					[17.7, 0],
+					[17.79, 0.13],
+					[17.72, 0.25],
+					[17.77, 0.355],
+					[17.655, 0.555]
+				],
+				"ridge": [13.48, 17.64],
+				"inside": [13.12, 17.5],
+				"roof": 0.41,
+				"store": 0.145
+			},
+			"side": 0.505,
+			"ridge": {
+				"height": 0.035,
+				"width": 0.028,
+				"note": "along the middle seam: the three photos' seam jumps 4 cm down where it starts"
+			},
+			"launcher": {
+				"source": "guess",
+				"offset": 0.235,
+				"stroke": 0.12,
+				"hooks": [0.065, 1.659],
+				"deep": 0.106,
+				"lug": 0.015,
+				"note": "two side by side, 0.235 either side of the middle: p-below-bay's missiles (2 cm). Each bay's store is a missile's axis: the height, and the aft bay's roof, that keep an R-77M's fins clear of the shut doors' ribs, the belly rising toward the tail. The stroke, the shape and the adapter are guesses. The Kh-58UShK's placard names the UVKU-50, taken as one launcher for all: hooks, aft of an R-77M's middle, 1.594 m apart between the Kh-58UShK's lugs (1.603) and the Kh-69's (1.585), as deep under the roof as lets either lie folded over the shut doors (research loads-2026-12-25), lug the body's top under the shoe; an R-77M hangs from an adapter on them"
+			}
+		},
+		"side": {
+			"source": "photo match",
+			"front": [
+				[8.47, 2.5],
+				[8.92, 2.8]
+			],
+			"aft": [
+				[12.17, 3.0],
+				[12.28, 2.9],
+				[12.15, 2.68]
+			],
+			"open": {
+				"value": 105,
+				"unit": "deg",
+				"source": "photo match",
+				"where": "inside-bays-uac-509-side-bay-sequence, by eye"
+			},
+			"note": "the door is the fairing's outer face, hinged along its ridge: p-below-bay (3 cm)",
+			"rail": {
+				"source": "photo match",
+				"where": "out: both missiles in p-below-bay, one the other's mirror (2 cm, their height 5 cm); stowed: the nose's station from inside-bays-uac-509-side-bay-sequence (3 cm); the lean: inside-bays-patent-ru2614871c2-2",
+				"stowed": [
+					[8.74, 2.566, 0.109],
+					[11.83, 2.752, 0.169]
+				],
+				"out": [
+					[8.086, 3.026, -0.324],
+					[11.182, 3.01, -0.144]
+				],
+				"lean": 44,
+				"note": "the missile's nose and tail. Its hangers lean inboard from upright by the plane it moves out in, where the patent's 20 to 70 deg is drawn at 44. Stowed, its offset and height are where it has the most room, 9 mm more than the door's thickness, behind the shut door, beside the main wheel's well and past the opening's edge on its way out"
+			},
+			"arms": {
+				"source": "guess",
+				"at": [1.2, 2.65],
+				"depth": 0.12,
+				"launcher": [0.8, 3.25],
+				"fairing": 1.6,
+				"note": "the patent says levers and shows none. Two arms that lie along the launcher stowed, ending 1.2 and 2.65 m behind the missile's nose: each as long as the missile's two places make it, which puts a missile part way out where the photo sequence has it (4 cm). The launcher's reach and its pale fairing from p-below-bay, by eye"
+			}
+		}
+	},
+	"nozzles": {
+		"about": "The round nozzles of the AL-41F1. Bands along them from p-below-bay, p509-above, p-below-2019 and 2026-rear-above unrolled on the skin, which agree within 3 cm; how the parts go together from cm-al41f1-maks2011, whose bend stands at the collar",
+		"bands": {
+			"source": "photo match",
+			"joint": 16.77,
+			"rings": [17.1, 17.2],
+			"collar": [17.38, 17.44],
+			"clips": [17.55, 17.625],
+			"hinge": 17.79,
+			"rim": 18.4
+		},
+		"petals": {
+			"value": 16,
+			"source": "photo match",
+			"where": "p-boom: the inner ring's seams repeat every 21.9 degrees, a wide flap and a narrow seal each time"
+		},
+		"petal_width": {
+			"value": 14.4,
+			"unit": "deg",
+			"source": "photo match",
+			"where": "p-boom, the inner ring (1 deg)"
+		},
+		"pivot": {
+			"value": 17.25,
+			"source": "guess",
+			"note": "ahead of the collar by what a ball that size leaves it"
+		},
+		"cant": {
+			"value": 30,
+			"unit": "deg",
+			"source": "patent-shape",
+			"where": "Fig 4, a view from behind of the planes (17) and axes (16) the nozzles turn on: 30.0 and 29.9 degrees off vertical, the jets coming together as they go down (references/research/patents-2026-12-21/nozzle_tilt.py)"
+		},
+		"open": {
+			"shut": 5,
+			"wide": 8,
+			"unit": "deg",
+			"source": "guess",
+			"note": "either side of the measured rim: in p-below-bay, in flight, the rim is 12 % narrower than it, which is 5 degrees shut (1 deg); wide open from p-boom, parked, by eye"
+		},
+		"lip": {
+			"value": 0.016,
+			"source": "guess"
+		},
+		"throat": {
+			"source": "guess",
+			"front": [17.3, 0.452],
+			"at": [17.69, 0.325],
+			"petal": [
+				[17.73, 0.342],
+				[18.05, 0.386],
+				[18.4, 0.404]
+			],
+			"note": "the opening's size from p-boom and 2026-dead-astern by eye (3 cm)"
+		},
+		"inside": {
+			"source": "guess",
+			"liner": 0.455,
+			"holder": 16.15,
+			"rings": [0.17, 0.31],
+			"struts": 8,
+			"cone": [15.75, 16.35, 0.2],
+			"heat": {
+				"turbine": [0.1, 0.36],
+				"cone": [0.3, 0.45],
+				"holder": [0.4, 0.75],
+				"strut": 0.5,
+				"liner": [0.24, 0.07],
+				"throat": [0.09, 0.04]
+			},
+			"note": "two rings of flame holders round a tail cone, seen in inside-bays-dead-aft-bay-a; their stations are guesses. heat: how bright each glows, as shares of the light the engine gives the finish: the turbine's blades and the gaps between them, the cone from its root to its tip, a flame holder's back and its sheltered inside, the cooled liner and the throat from front to back"
+		}
+	},
+	"details": {
+		"about": "The small fittings, [aft, up] in side views and [aft, out] in plans, drawn on the starboard side; which side each is on is in details.py. Places read off photos laid on the skin (references/research/marks-2026-12-22/side.py, flat.py) and points.json; what each is, from look-details",
+		"window": {
+			"source": "photo match",
+			"where": "52-port-aminov, 52-starboard-myth",
+			"middle": [5.13, 0.845],
+			"half": [0.262, 0.107],
+			"plate": [
+				[5.05, 0.76],
+				[5.275, 0.925]
+			],
+			"pane": [
+				[5.084, 0.85],
+				[5.1, 0.797],
+				[5.215, 0.797],
+				[5.226, 0.85],
+				[5.195, 0.893],
+				[5.115, 0.893]
+			],
+			"height": 0.035,
+			"note": "places to 1 cm; the fairing's height is a guess from 02-canopy"
+		},
+		"air_probe": {
+			"source": "photo match",
+			"where": "52-port-aminov, 52-starboard-myth; the tip is points.json mirror_tip",
+			"foot": [5.255, 0.955],
+			"tip": [5.352, 0.596, 1.014],
+			"note": "its form from 02-canopy"
+		},
+		"air_probe_low": {
+			"source": "photo match",
+			"where": "02glits-port, 52-port-aminov under their covers",
+			"feet": [
+				[3.32, 0.02],
+				[3.36, -0.155]
+			],
+			"note": "2 cm; the form from inside-moving-zvezda-probe-out-wide"
+		},
+		"gun": {
+			"source": "photo match",
+			"where": "52-starboard-myth, 52-front-kubinka",
+			"top": [
+				[4.55, 0.337],
+				[4.7, 0.365],
+				[5.0, 0.402],
+				[5.2, 0.408],
+				[5.35, 0.392],
+				[5.52, 0.352]
+			],
+			"foot": [
+				[4.55, 0.333],
+				[4.7, 0.327],
+				[4.9, 0.317],
+				[5.1, 0.313],
+				[5.3, 0.322],
+				[5.52, 0.346]
+			],
+			"rise": [
+				[0, 0],
+				[0.1, 0.28],
+				[0.35, 0.8],
+				[0.58, 1],
+				[0.8, 0.72],
+				[0.92, 0.32],
+				[1, 0]
+			],
+			"height": 0.07,
+			"vent_high": [
+				[6.095, 0.46],
+				[6.15, 0.51],
+				[6.5, 0.545],
+				[6.815, 0.553],
+				[6.86, 0.525],
+				[6.88, 0.46]
+			],
+			"vent_low": [
+				[6.095, 0.42],
+				[6.095, 0.347],
+				[6.27, 0.36],
+				[6.5, 0.385],
+				[6.85, 0.418]
+			],
+			"cases": {
+				"middle": [6.985, 0.86],
+				"half": [0.075, 0.028],
+				"lean": -32
+			},
+			"note": "1 cm; how far the cap stands out is a guess by eye from 52-head-on-full"
+		},
+		"footholds": {
+			"source": "photo match",
+			"where": "52-port-aminov",
+			"at": [
+				[4.115, 0.37],
+				[4.51, 0.372]
+			]
+		},
+		"sensor": {
+			"source": "photo match",
+			"where": "points.json dorsal_fitting for the middle and width; 2026-rear-above and 2026-front-above for the form",
+			"top": 14.8,
+			"low": 4.07,
+			"half_width": 0.2,
+			"half_depth": 0.1,
+			"roof": [0.055, 0.13],
+			"height": 0.065,
+			"note": "the one under the nose, seen only edge on in regiment-nose, takes the top one's form: a guess"
+		},
+		"vents": {
+			"source": "photo match",
+			"where": "p509-above, p-above-plan, points.json canopy_panel, spine_louvre, nacelle_vent; the engine's from p054-above and 2026-rear-climb, starboard alone; the light from 2026-rear-climb and 2026-front-above (4 mm)",
+			"cabin": [
+				[5.11, 0.23],
+				[5.11, 0.41],
+				[5.17, 0.42],
+				[5.3, 0.385],
+				[5.42, 0.315],
+				[5.5, 0.23]
+			],
+			"equipment": [
+				[5.86, 0.21],
+				[6.08, 0.21],
+				[6.08, 0.33],
+				[5.86, 0.33]
+			],
+			"spine": [
+				[9.44, 1.03],
+				[9.69, 1.03],
+				[9.625, 1.385],
+				[9.415, 1.37]
+			],
+			"fin": [
+				[15.065, 1.975],
+				[15.41, 1.985],
+				[15.41, 2.135],
+				[15.065, 2.125]
+			],
+			"engine": {
+				"middle": [15.12, 0.69],
+				"radius": 0.145
+			},
+			"scoops": [
+				[14.0, 0.9],
+				[13.95, 1.58]
+			],
+			"note": "2 to 4 cm",
+			"light": [14.96, 0.351]
+		},
+		"grilles": {
+			"source": "photo match",
+			"where": "points.json nacelle_grille; the side one, station and height, from 52-port-aminov, its two corners under the fairing from p-below-bay's shape",
+			"under": [
+				[9.935, 0.937],
+				[10.48, 0.934],
+				[10.483, 1.471],
+				[9.939, 1.466]
+			],
+			"side": [
+				[9.452, -0.2],
+				[9.585, -0.328],
+				[9.665, -0.33],
+				[9.85, -0.12],
+				[9.74, -0.02],
+				[9.56, -0.07]
+			],
+			"inner": [
+				[
+					[9.95, -0.6],
+					[10.1, -0.6],
+					[10.1, -0.42],
+					[9.95, -0.42]
+				],
+				[
+					[10.13, -0.6],
+					[10.28, -0.6],
+					[10.28, -0.42],
+					[10.13, -0.42]
+				],
+				[
+					[10.31, -0.6],
+					[10.46, -0.6],
+					[10.46, -0.44],
+					[10.31, -0.44]
+				]
+			],
+			"note": "the inner ones' heights are a guess: look-details has them there, no photo sees the wall square"
+		},
+		"mouth": {
+			"source": "photo match",
+			"where": "port: 52-head-on-snow, 2026-front-above and 52-port-aminov to 9 mm; starboard: 2026-front-above's line on the measured edge, 35 mm in 52-starboard-myth and 52-front-kubinka (research mouthfit.py)",
+			"port": [
+				[13.956, 2.282, 0.484],
+				[13.821, 2.501, 0.454]
+			],
+			"starboard": [
+				[13.931, 2.377, 0.465],
+				[13.796, 2.532, 0.444]
+			],
+			"deep": 0.25,
+			"note": "the splitter's front edge, its inner end and its outer; deep, how far aft it runs, a guess"
+		},
+		"dischargers": {
+			"source": "photo match",
+			"where": "fins: points.json fin_discharger; the rest look-details",
+			"edges": [
+				[
+					"fin",
+					"fin",
+					"side",
+					1.77,
+					1.86,
+					3
+				],
+				[
+					"aileron",
+					"aileron",
+					"plan",
+					5.4,
+					6.0,
+					2
+				],
+				[
+					"tailplane",
+					"tailplane",
+					"plan",
+					4.0,
+					4.5,
+					3
+				]
+			],
+			"light": 1.97,
+			"note": "the light on the port fin alone: look-details, p-fins"
+		},
+		"tip_light": {
+			"source": "photo match",
+			"where": "look-details; the flap's outer end from points.json",
+			"outline": [
+				[13.6, 6.27],
+				[13.9, 6.27],
+				[13.9, 6.42],
+				[13.6, 6.42]
+			],
+			"note": "its length along the edge is a guess"
+		},
+		"parachute": {
+			"source": "photo match",
+			"where": "p054-above, p509-above",
+			"outline": [
+				[17.55, 0],
+				[17.55, 0.205],
+				[18.42, 0.205],
+				[18.5, 0.1],
+				[18.52, 0]
+			],
+			"open": 80,
+			"depth": 0.2,
+			"note": "the outline to 3 cm; hinged ahead and how far it opens are guesses"
+		},
+		"probe": {
+			"source": "photo match",
+			"where": "outlines 52-port-aminov, 52-port-myth; sizes inside-moving-zvezda-probe-out and -in; reach and direction from two solved views, research probe.py",
+			"door": {
+				"outline": [
+					[2.231, 0.301],
+					[2.284, 0.406],
+					[2.942, 0.49],
+					[2.854, 0.312],
+					[2.287, 0.238]
+				],
+				"hinge": [3, 4],
+				"open": 135,
+				"opens": [0, 0.2],
+				"shuts": [0.8, 1]
+			},
+			"plate": {
+				"outline": [
+					[2.854, 0.312],
+					[2.942, 0.49],
+					[3.056, 0.478],
+					[3.15, 0.357],
+					[3.116, 0.3],
+					[2.88, 0.27]
+				]
+			},
+			"tip": [2.3, 0.325],
+			"elbow": [3.03, 0.385],
+			"depth": 0.085,
+			"way": [-0.19, 0.56, 0.3],
+			"stroke": 0.66,
+			"leg": 0.72,
+			"back": 0.015,
+			"share": [0.18, 0.82],
+			"well": 0.17,
+			"note": "reach 5 cm. One long door on its lower edge, as assembly-nose has it; the prototypes had two. How deep the well goes is a guess, and so is how far the door opens: level, so the barrel passes over it; the plate's lower front corner still brushes the door's end for a tenth of the stroke, 30 mm"
+		}
+	},
+	"paint": {
+		"about": "Colours in linear light. Measured as shares of the light grey in the same photo, and the light grey as a share of the white round the emblem on the same fin, taken as .80",
+		"colours": {
+			"value": {
+				"light": [0.325, 0.35, 0.358],
+				"dark": [0.088, 0.122, 0.15],
+				"under": [0.185, 0.243, 0.292],
+				"cone": [0.345, 0.352, 0.366],
+				"panel": [0.25, 0.245, 0.262],
+				"pale": [0.48, 0.5, 0.425],
+				"strip": [0.105, 0.115, 0.125],
+				"red": [0.4, 0.01, 0.008],
+				"white": [0.7, 0.71, 0.7],
+				"black": [0.014, 0.014, 0.015],
+				"yellow": [0.6, 0.27, 0.02],
+				"stencil": [0.27, 0.02, 0.018],
+				"sealant": [0.5, 0.51, 0.49]
+			},
+			"unit": "linear RGB",
+			"source": "photo match",
+			"where": "research colours.py over 52-port-myth, 52-port-aminov, 52-starboard-myth (light .40-.43 of the white; dark .21-.33, .28-.43, .33-.50 of the light; fin tip .74-.86, .65-.76, .72-.79) and 02-canopy (dark .25-.31, .31-.41, .37-.50); the underside's dark blocks .40-.79, .60-.87, .80-.95 of their light in p509-below and p-below-bay",
+			"note": "the white of .80 and the yellow, black and stencil red are guesses"
+		},
+		"finishes": {
+			"value": {
+				"glass": [
+					[0.55, 0.6, 0.6],
+					0.05,
+					0.0
+				],
+				"primer": [
+					[0.42, 0.28, 0.105],
+					0.6,
+					0.0
+				],
+				"door": [
+					[0.32, 0.26, 0.18],
+					0.55,
+					0.0
+				],
+				"dark": [
+					[0.018, 0.018, 0.02],
+					0.7,
+					0.0
+				],
+				"cream": [
+					[0.59, 0.56, 0.41],
+					0.5,
+					0.0
+				],
+				"metal": [
+					[0.3, 0.31, 0.31],
+					0.4,
+					0.7
+				],
+				"rubber": [
+					[0.012, 0.012, 0.013],
+					0.8,
+					0.0
+				],
+				"duct": [
+					[0.3, 0.33, 0.345],
+					0.5,
+					0.0
+				],
+				"nozzle": [
+					[0.17, 0.135, 0.105],
+					0.45,
+					0.8
+				],
+				"nozzle_ring": [
+					[0.33, 0.26, 0.165],
+					0.4,
+					0.8
+				],
+				"nozzle_inside": [
+					[0.33, 0.29, 0.22],
+					0.6,
+					0.2
+				],
+				"burner": [
+					[0.06, 0.05, 0.04],
+					0.6,
+					0.4
+				],
+				"ball": [
+					[0.38, 0.43, 0.45],
+					0.35,
+					0.0
+				],
+				"chrome": [
+					[0.6, 0.6, 0.62],
+					0.15,
+					1.0
+				],
+				"lens": [
+					[0.01, 0.012, 0.02],
+					0.08,
+					0.0
+				],
+				"mesh": [
+					[0.04, 0.042, 0.045],
+					0.6,
+					0.3
+				],
+				"grid": [
+					[0.125, 0.108, 0.078],
+					0.6,
+					0.3
+				],
+				"tail": [
+					[0.75, 0.75, 0.72],
+					0.15,
+					0.0
+				],
+				"flash": [
+					[0.75, 0.75, 0.72],
+					0.15,
+					0.0
+				],
+				"starboard": [
+					[0.02, 0.3, 0.08],
+					0.15,
+					0.0
+				],
+				"port": [
+					[0.5, 0.02, 0.015],
+					0.15,
+					0.0
+				],
+				"canvas": [
+					[0.19, 0.2, 0.13],
+					0.8,
+					0.0
+				],
+				"tyre": [
+					[0.014, 0.014, 0.015],
+					0.85,
+					0.0
+				],
+				"hub": [
+					[0.48, 0.5, 0.48],
+					0.4,
+					0.3
+				],
+				"strut": [
+					[0.38, 0.45, 0.34],
+					0.45,
+					0.0
+				],
+				"strut_dark": [
+					[0.06, 0.065, 0.065],
+					0.5,
+					0.3
+				],
+				"lamp": [
+					[0.8, 0.78, 0.68],
+					0.15,
+					0.0
+				],
+				"probe": [
+					[0.17, 0.185, 0.195],
+					0.4,
+					0.3
+				]
+			},
+			"source": "guess",
+			"note": "the fittings' colours, by eye from the photos each part was built from: [linear RGB, roughness, metalness]. The insides of the gear's doors from 52-head-on-snow and 52-takeoff, the grids from p-below-bay"
+		},
+		"wear": {
+			"value": {
+				"cloud": 0.022,
+				"streak": 0.018,
+				"under": 0.05,
+				"grain": 0.012,
+				"rough": 0.56
+			},
+			"source": "guess",
+			"note": "red 52 is new and clean: a few per cent, streaks along the flow, more under the engines"
+		},
+		"glass": {
+			"value": {
+				"glass": [0.7, 0.705, 0.555],
+				"windscreen": [0.925, 0.925, 0.88],
+				"combiner": [0.82, 0.68, 0.87]
+			},
+			"reflection": {
+				"glass": [1, 0.62, 0.5],
+				"windscreen": [1, 1, 1],
+				"combiner": [1.4, 4, 2.6]
+			},
+			"index": 1.4905,
+			"unit": "the light a pane lets through face on, linear RGB; reflection: its reflected light over its own red",
+			"source": "photo match",
+			"where": "sky through one pane over the sky beside it: canopy .47 .48 .37 in inside-cockpit-uac-2024-11-canopy-open, .67 .65 .54 in 2026-nose-starboard, .84 .85 .65 in 2026-cockpit-side; the windscreen's two panes together .86 .86 .79 and .85 .93 .75 in the first and last. Reflection: the canopy's light over the windscreen's beside it under one sky, 2.2 1.35 1.05 and 1.3 .85 .79 in the two 2026 photos. Combiner, the head-up glass: what 2026-rear-above sees through it and the canopy over the canopy alone beside it (10%); its reflection green in 52-head-on-snow and 2026-front-above, its strength what the pane does not let through",
+			"note": "the canopy's level is the median of three that differ by half, raised for the slant of the sight line; the index is acrylic's, a guess"
+		}
+	},
+	"vitals": {
+		"source": "guess",
+		"body": [
+			[[7.9, 0, 0.7], [10.1, 0, 0.61], 0.2],
+			[[12.57, -0.25, 0.27], [12.57, 0.25, 0.27], 0.26]
+		],
+		"sides": [
+			[[8.3, 0.78, 0.53], [9.95, 0.8, 0.47], 0.24],
+			[[10.45, 0.6, 0.52], [12.0, 0.64, 0.5], 0.16],
+			[[15.0, 2.42, 0.45], [16.8, 2.45, 0.41], 0.11],
+			[[12.7, 3.4, 0.233], [13.6, 4.5, 0.233], 0.075]
+		],
+		"drum": [[5.95, 0.66, 0.25], [6.6, 0.62, 0.28], 0.2],
+		"legs": {"nose": 0.14, "main": 0.2},
+		"panel": 430,
+		"note": "What a round can hit inside, for the server's damage model (world/games/air/aircraft/su57 vitals.go, tested against the points file): capsules, each its axis's two ends [aft, out, up] and its radius. No source shows where the fuel or the gun's rounds lie: they fill the room the built jet has free"
+	},
+	"parachute": {
+		"about": "The two braking parachutes: metres from where their rope is made fast, back along it. Each is a cross of two strips 7 panels wide, its arms split down the middle, one strip pale and the other's two arms orange (moving-chutes-prototype-sequence and -front-rg, and the Ministry of Defence's film at 134.7 to 135.6 s, where one strip's seven panels are counted). The J-20's are the same make (tools/j20 facts.json parachute), and these take their length of 21 panels and their filled shape, a tenth smaller: in the sequence's two pictures from ahead, whose cameras were solved on five and seven points of the jet to a pixel, a strip is 2.0 across and one filled 3.8 from hem to hem. Those cameras stand their vents 14.5 to 17 behind the door, by how far off the camera stood, and 2.6 to 2.8 out each side.",
+		"source": "photo match",
+		"photos": [
+			"inside-moving-chutes-prototype-sequence",
+			"inside-moving-chutes-prototype-front-rg",
+			"inside-video-mod-2020-landing-chutes-clip"
+		],
+		"uncertainty": 1.5,
+		"panel": 0.295,
+		"reach": 13.6,
+		"rope": 2.3,
+		"strap": 6.1,
+		"bag": 0.8,
+		"root": [
+			[-0.12, -0.2, 0],
+			[0, 0, 0]
+		],
+		"canopies": [
+			{
+				"aside": 2.65,
+				"rise": 0.05,
+				"roll": -6
+			},
+			{
+				"aside": -2.65,
+				"rise": -0.05,
+				"roll": 20
+			}
+		],
+		"colours": {
+			"pale": [0.36, 0.3, 0.225],
+			"orange": [0.42, 0.085, 0.04],
+			"tape": [0.05, 0.04, 0.035],
+			"stitching": [0.4, 0.33, 0.25],
+			"line": [0.45, 0.34, 0.19]
+		},
+		"note": "Guessed: that they hang from one rope, whose end the photos hide behind the fin; the lines meet 7.3 to 9 behind the door in the two photos, so rope and strap together are 8.4; the turn of each cross about its line, which changes from photo to photo; the colours' levels, against the prototype's white nose taken as 0.6; the small parachute that draws each out, orange in the film; how they fill, the J-20's, which is full as soon as the film's first."
+	}
+}

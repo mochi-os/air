@@ -1,0 +1,20 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The Su-57 build's sources: the manifest, the cited facts and the photos' marks are tracked; the fetched
+# reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!patent.json
+!photos.json
+references/
+!points.json
+# what the aircraft, its missiles, its paint and its cockpit are built from, written by hand and from the photos
+!arms.json
+!marks.json
+!pattern.json
+!cockpit.json
+!cockpit/panels.json

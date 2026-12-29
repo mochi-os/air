@@ -14,7 +14,7 @@ const NOZZLE = 16 * DEGREE // either way: a vector drive's 1
 const EJECT = 0.3 // s for a main bay's launcher to push its missile down: a guess
 const HOLD = { out: 1, shut: 1 } // s a bay stands open and shut: estimates, long enough to see each
 
-// What this reads of su57-new.json besides what every aircraft's motion does
+// What this reads of su57.json besides what every aircraft's motion does
 type Points = Aircraft & { motion: { bay: { side: { door: number; rail: number }; main: { door: number } } } }
 
 // follow is a drive that takes its value from others, which step themselves

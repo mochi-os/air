@@ -1,0 +1,2234 @@
+{
+	"about": "What the cockpit's panels carry, read from the photos on 2026-12-23 (claude/plans/air-su57.md, Decided 4). Legends are as lettered; `english` names a control for the player and is the text to translate. `reading` is read, part read or unread. Production carries the two-display bench set by our inference; panels from T-50-9 and the MAKS-2021 exhibit stand in for production's, which no photo shows. Where `reading` is guess, no photo reads the legend: the build's is guessed after the Su-35's cockpit practice and what its neighbours do. Places are in cockpit/panels.json, front.py and hands.py.",
+	"panels": [
+		{
+			"id": "front",
+			"english": "Up-front panel",
+			"source": "inside-cockpit-zvezda-hud-rig-front",
+			"note": "Square on in the rig, every key legible. A colour screen of three rows by two columns lies in the middle.",
+			"controls": [
+				{
+					"id": "mode_navigation",
+					"kind": "key",
+					"legend": "НВГ",
+					"english": "Navigation",
+					"reading": "read"
+				},
+				{
+					"id": "mode_far_surface",
+					"kind": "key",
+					"legend": "ДБП",
+					"english": "Long range, surface",
+					"reading": "read",
+					"note": "meaning inferred: П for surface beside В for air"
+				},
+				{
+					"id": "mode_near_surface",
+					"kind": "key",
+					"legend": "ББП",
+					"english": "Close range, surface",
+					"reading": "read",
+					"note": "inferred, as above"
+				},
+				{
+					"id": "mode_near_air",
+					"kind": "key",
+					"legend": "ББВ",
+					"english": "Close range, air",
+					"reading": "read",
+					"note": "inferred, as above"
+				},
+				{
+					"id": "mode_far_air",
+					"kind": "key",
+					"legend": "ДБВ",
+					"english": "Long range, air",
+					"reading": "read",
+					"note": "inferred, as above"
+				},
+				{
+					"id": "mode_intercept",
+					"kind": "key",
+					"legend": "НВД",
+					"english": "НВД",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "bright_head",
+					"kind": "knob",
+					"legend": "ЯРК\nКАИ",
+					"english": "Head-up display brightness",
+					"reading": "read"
+				},
+				{
+					"id": "bright_video",
+					"kind": "knob",
+					"legend": "ЯРК\nТВ",
+					"english": "Video brightness",
+					"reading": "read"
+				},
+				{
+					"id": "bright_panel",
+					"kind": "knob",
+					"legend": "ЯРК\nПВИ",
+					"english": "Up-front panel brightness",
+					"reading": "read"
+				},
+				{
+					"id": "radio",
+					"kind": "key",
+					"legend": "Р/С",
+					"english": "Radio",
+					"reading": "read"
+				},
+				{
+					"id": "side_go",
+					"kind": "key",
+					"legend": "ГО",
+					"english": "ГО",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "side_gd",
+					"kind": "key",
+					"legend": "ГД",
+					"english": "ГД",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "side_low",
+					"kind": "key",
+					"legend": "МВП",
+					"english": "Low-level flight",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "side_nm",
+					"kind": "key",
+					"legend": "Н/М",
+					"english": "Н/М",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "select_left_1",
+					"kind": "key",
+					"legend": "►",
+					"english": "Select line 1, left",
+					"reading": "read"
+				},
+				{
+					"id": "select_left_2",
+					"kind": "key",
+					"legend": "►",
+					"english": "Select line 2, left",
+					"reading": "read"
+				},
+				{
+					"id": "select_left_3",
+					"kind": "key",
+					"legend": "►",
+					"english": "Select line 3, left",
+					"reading": "read"
+				},
+				{
+					"id": "select_right_1",
+					"kind": "key",
+					"legend": "◄",
+					"english": "Select line 1, right",
+					"reading": "read"
+				},
+				{
+					"id": "select_right_2",
+					"kind": "key",
+					"legend": "◄",
+					"english": "Select line 2, right",
+					"reading": "read"
+				},
+				{
+					"id": "select_right_3",
+					"kind": "key",
+					"legend": "◄",
+					"english": "Select line 3, right",
+					"reading": "read"
+				},
+				{
+					"id": "volume_left",
+					"kind": "ring knob",
+					"legend": "",
+					"english": "Volume and channel, left radio",
+					"reading": "read",
+					"note": "striped rings on the panel's flank; ГРОМК and КАНАЛ on T-50-9's"
+				},
+				{
+					"id": "volume_right",
+					"kind": "ring knob",
+					"legend": "",
+					"english": "Volume and channel, right radio",
+					"reading": "read",
+					"note": "as the left one"
+				},
+				{
+					"id": "options",
+					"kind": "key",
+					"legend": "ОПЦ",
+					"english": "Options",
+					"reading": "read"
+				},
+				{
+					"id": "digit_1",
+					"kind": "key",
+					"legend": "ППМ\n1+",
+					"english": "Waypoint, 1",
+					"reading": "read"
+				},
+				{
+					"id": "digit_2",
+					"kind": "key",
+					"legend": "МРШ\n2",
+					"english": "Route, 2",
+					"reading": "read"
+				},
+				{
+					"id": "digit_3",
+					"kind": "key",
+					"legend": "ПНТ\n3",
+					"english": "Point, 3",
+					"reading": "read"
+				},
+				{
+					"id": "digit_4",
+					"kind": "key",
+					"legend": "ПЗК\n4",
+					"english": "ПЗК, 4",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "digit_5",
+					"kind": "key",
+					"legend": "ВЗВ\n5",
+					"english": "Return, 5",
+					"reading": "read"
+				},
+				{
+					"id": "correct",
+					"kind": "key",
+					"legend": "КОР",
+					"english": "Correction",
+					"reading": "read"
+				},
+				{
+					"id": "designate",
+					"kind": "key",
+					"legend": "ЦУ",
+					"english": "Target designation",
+					"reading": "read"
+				},
+				{
+					"id": "enter",
+					"kind": "key",
+					"legend": "ВВД",
+					"english": "Enter",
+					"reading": "read"
+				},
+				{
+					"id": "digit_6",
+					"kind": "key",
+					"legend": "ПЗ\n6",
+					"english": "Flight plan, 6",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "digit_7",
+					"kind": "key",
+					"legend": "ВСТ\n7",
+					"english": "Rendezvous, 7",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "digit_8",
+					"kind": "key",
+					"legend": "РМ\n8",
+					"english": "Beacon, 8",
+					"reading": "read"
+				},
+				{
+					"id": "digit_9",
+					"kind": "key",
+					"legend": "БРЖ\n9",
+					"english": "БРЖ, 9",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "digit_0",
+					"kind": "key",
+					"legend": "ПОС\n0−",
+					"english": "Landing, 0",
+					"reading": "read"
+				},
+				{
+					"id": "clear",
+					"kind": "key",
+					"legend": "ОЧС",
+					"english": "Clear",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "reset",
+					"kind": "key",
+					"legend": "СБР",
+					"english": "Reset",
+					"reading": "read"
+				}
+			]
+		},
+		{
+			"id": "display_left",
+			"english": "Left display",
+			"source": "inside-cockpit-zvezda-bench-whole",
+			"note": "Shows the navigation page on the bench. Keys unlettered, a three-armed mark on each; the page writes each key's legend beside it. Cut corners. Side keys counted on the navigation display's starboard side, the other sides taken alike.",
+			"controls": [
+				{
+					"id": "display_left_top_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_9",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 9",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_10",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 10",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_11",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 11",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_top_12",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, top key 12",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_9",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 9",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_10",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 10",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_11",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 11",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bottom_12",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, bottom key 12",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_port_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, port key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_starboard_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Left display, starboard key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_left_bright",
+					"kind": "knob",
+					"legend": "",
+					"english": "Display brightness",
+					"reading": "read",
+					"note": "in a lower corner"
+				}
+			]
+		},
+		{
+			"id": "display_right",
+			"english": "Right display",
+			"source": "inside-cockpit-zvezda-bench-whole",
+			"note": "Shows the flight and engines page on the bench. Keys unlettered, a three-armed mark on each; the page writes each key's legend beside it. Cut corners. Side keys counted on the navigation display's starboard side, the other sides taken alike.",
+			"controls": [
+				{
+					"id": "display_right_top_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_9",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 9",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_10",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 10",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_11",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 11",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_top_12",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, top key 12",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_9",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 9",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_10",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 10",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_11",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 11",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bottom_12",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, bottom key 12",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_port_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, port key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 7",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_starboard_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Right display, starboard key 8",
+					"reading": "read"
+				},
+				{
+					"id": "display_right_bright",
+					"kind": "knob",
+					"legend": "",
+					"english": "Display brightness",
+					"reading": "read",
+					"note": "in a lower corner"
+				}
+			]
+		},
+		{
+			"id": "display_small",
+			"english": "Small display",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "T-50-9's, on the starboard console's slope: 5 keys on top seen, 6 to port seen, 4 below seen; the bench has the same unit upright.",
+			"controls": [
+				{
+					"id": "display_small_top_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, top key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_top_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, top key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_top_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, top key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_top_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, top key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_top_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, top key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 5",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_port_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, port key 6",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_bottom_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, bottom key 1",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_bottom_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, bottom key 2",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_bottom_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, bottom key 3",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_bottom_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, bottom key 4",
+					"reading": "read"
+				},
+				{
+					"id": "display_small_starboard_1",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 1",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_starboard_2",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 2",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_starboard_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 3",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_starboard_4",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 4",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_starboard_5",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 5",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_starboard_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Small display, starboard key 6",
+					"reading": "part read"
+				},
+				{
+					"id": "display_small_bright",
+					"kind": "knob",
+					"legend": "",
+					"english": "Display brightness",
+					"reading": "read"
+				}
+			]
+		},
+		{
+			"id": "lights",
+			"english": "Exterior lights and gear",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "The pillar to port of the displays.",
+			"controls": [
+				{
+					"id": "nozzle_manual",
+					"kind": "toggle",
+					"legend": "ПР\nРУЧН",
+					"english": "ПР, manual",
+					"reading": "read",
+					"positions": [
+						"on",
+						"off"
+					],
+					"note": "in a yellow frame; what ПР stands for is unknown"
+				},
+				{
+					"id": "beam",
+					"kind": "toggle",
+					"legend": "ДАЛЬНИЙ\nАВТ\nБЛИЖНИЙ",
+					"english": "Beam: far, automatic, near",
+					"reading": "read",
+					"positions": [
+						"ДАЛЬНИЙ",
+						"АВТ",
+						"БЛИЖНИЙ"
+					]
+				},
+				{
+					"id": "headlights",
+					"kind": "toggle",
+					"legend": "ФАРЫ\nРУЛЕЖКА\nОТКЛ\nПОСАДКА",
+					"english": "Headlights: taxi, off, landing",
+					"reading": "read",
+					"positions": [
+						"РУЛЕЖКА",
+						"ОТКЛ",
+						"ПОСАДКА"
+					]
+				},
+				{
+					"id": "gear",
+					"kind": "lever",
+					"legend": "ШАССИ\nУБОРКА\nВЫПУСК",
+					"english": "Landing gear: up, down",
+					"reading": "read",
+					"positions": [
+						"УБОРКА",
+						"ВЫПУСК"
+					],
+					"note": "grey wheel for a knob"
+				},
+				{
+					"id": "gear_lamp",
+					"kind": "lamp",
+					"legend": "",
+					"english": "Lamp under the gear lever",
+					"reading": "read",
+					"note": "amber square, unlettered"
+				}
+			]
+		},
+		{
+			"id": "fuel",
+			"english": "Fuel panel",
+			"source": "inside-cockpit-maks2021-exhibit-cockpit",
+			"note": "The pillar to starboard of the displays: a red cover, a small switch and a knob, their lettering too small to read.",
+			"controls": [
+				{
+					"id": "fuel_dump",
+					"kind": "guarded toggle",
+					"legend": "АВАР СЛИВ\nТОПЛИВА",
+					"english": "Emergency fuel dump",
+					"reading": "guess",
+					"positions": [
+						"СЛИВ",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "pillar_switch",
+					"kind": "toggle",
+					"legend": "ОБОГРЕВ",
+					"english": "Nose sensor heating",
+					"reading": "guess",
+					"positions": [
+						"ОТКЛ",
+						"ВКЛ"
+					]
+				},
+				{
+					"id": "pillar_knob",
+					"kind": "knob",
+					"legend": "АВТ",
+					"english": "Fuel transfer",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "port_forward",
+			"english": "Port console, forward",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "The slope ahead of the throttles.",
+			"controls": [
+				{
+					"id": "gear_release",
+					"kind": "guarded toggle",
+					"legend": "РАЗБЛОК\nУБОРКИ\nШАССИ",
+					"english": "Gear retraction unlock",
+					"reading": "read"
+				},
+				{
+					"id": "control_reserve",
+					"kind": "guarded toggle",
+					"legend": "РЕЗЕРВ\nКСУ",
+					"english": "Flight control system, reserve",
+					"reading": "read",
+					"note": "red cover"
+				},
+				{
+					"id": "lock_own",
+					"kind": "toggle",
+					"legend": "ЗАХВАТ\nСВОЙ\nЧУЖОЙ",
+					"english": "Lock: friend, foe",
+					"reading": "part read",
+					"positions": [
+						"СВОЙ",
+						"ЧУЖОЙ"
+					],
+					"note": "the second word is half hidden"
+				},
+				{
+					"id": "side_gsv",
+					"kind": "key",
+					"legend": "ГСВ",
+					"english": "ГСВ",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "side_nvd",
+					"kind": "key",
+					"legend": "НВД",
+					"english": "НВД",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "console_nm",
+					"kind": "key",
+					"legend": "Н/М",
+					"english": "Н/М",
+					"reading": "read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "console_low",
+					"kind": "key",
+					"legend": "МВП",
+					"english": "Low-level flight",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "emission_stlp",
+					"kind": "toggle",
+					"legend": "СТЛП",
+					"english": "Emission: СТЛП",
+					"reading": "part read",
+					"positions": [
+						"on",
+						"ОТКЛ"
+					],
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "emission_optical",
+					"kind": "toggle",
+					"legend": "ОЭС",
+					"english": "Emission: optical sensor",
+					"reading": "read",
+					"positions": [
+						"on",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "emission_missile",
+					"kind": "toggle",
+					"legend": "РЛК\nАВТ",
+					"english": "Emission: radar, automatic",
+					"reading": "part read",
+					"positions": [
+						"АВТ",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "manoeuvre",
+					"kind": "toggle",
+					"legend": "МАНЕВР",
+					"english": "Manoeuvre",
+					"reading": "read"
+				},
+				{
+					"id": "row_1",
+					"kind": "key",
+					"legend": "ВКЛ",
+					"english": "Channel: on",
+					"reading": "guess"
+				},
+				{
+					"id": "row_2",
+					"kind": "key",
+					"legend": "АВТ",
+					"english": "Automatic",
+					"reading": "part read"
+				},
+				{
+					"id": "row_3",
+					"kind": "key",
+					"legend": "НЗАП",
+					"english": "НЗАП",
+					"reading": "part read",
+					"note": "meaning unknown: named by its letters"
+				},
+				{
+					"id": "row_4",
+					"kind": "key",
+					"legend": "СБРОС",
+					"english": "Channel: reset",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "parachute",
+			"english": "Braking parachute",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "On the port sill.",
+			"controls": [
+				{
+					"id": "parachute_release",
+					"kind": "button",
+					"legend": "СБРОС\nТП\nВЫПУСК",
+					"english": "Braking parachute: release",
+					"reading": "read",
+					"note": "yellow button"
+				},
+				{
+					"id": "parachute_deploy",
+					"kind": "button",
+					"legend": "ВЫПУСК",
+					"english": "Braking parachute: deploy",
+					"reading": "read",
+					"note": "in a deep collar"
+				}
+			]
+		},
+		{
+			"id": "throttle",
+			"english": "Throttles",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "One grip for both engines. Behind it two pull handles with yellow strips, unlettered in the photo.",
+			"controls": [
+				{
+					"id": "throttle",
+					"kind": "grip",
+					"legend": "",
+					"english": "Throttles",
+					"reading": "read"
+				},
+				{
+					"id": "throttle_cursor",
+					"kind": "button",
+					"legend": "",
+					"english": "Cursor",
+					"reading": "read"
+				},
+				{
+					"id": "throttle_button_1",
+					"kind": "button",
+					"legend": "",
+					"english": "Radio transmit",
+					"reading": "guess"
+				},
+				{
+					"id": "throttle_button_2",
+					"kind": "button",
+					"legend": "",
+					"english": "Countermeasures",
+					"reading": "guess"
+				},
+				{
+					"id": "throttle_paddle_1",
+					"kind": "paddle",
+					"legend": "",
+					"english": "Air brake",
+					"reading": "guess"
+				},
+				{
+					"id": "throttle_paddle_2",
+					"kind": "paddle",
+					"legend": "",
+					"english": "Autothrottle",
+					"reading": "guess"
+				},
+				{
+					"id": "handle_1",
+					"kind": "handle",
+					"legend": "",
+					"english": "Left engine fuel cut-off",
+					"reading": "guess"
+				},
+				{
+					"id": "handle_2",
+					"kind": "handle",
+					"legend": "",
+					"english": "Right engine fuel cut-off",
+					"reading": "guess"
+				},
+				{
+					"id": "throttle_view",
+					"kind": "hat",
+					"legend": "",
+					"english": "Helmet sight",
+					"reading": "guess"
+				},
+				{
+					"id": "throttle_top",
+					"kind": "button",
+					"legend": "",
+					"english": "Engine relight",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "fire",
+			"english": "Fire handles and master caution",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "The strip above the displays, to port and starboard.",
+			"controls": [
+				{
+					"id": "failure",
+					"kind": "lamp",
+					"legend": "СМ ОТКАЗ",
+					"english": "See failures",
+					"reading": "read",
+					"note": "yellow and black frame"
+				},
+				{
+					"id": "fire_left",
+					"kind": "guarded button",
+					"legend": "ПК+ОГНЕТ\nЛЕВ ДВИГ",
+					"english": "Fire extinguisher, left engine",
+					"reading": "read"
+				},
+				{
+					"id": "fire_right",
+					"kind": "guarded button",
+					"legend": "ПК+ОГНЕТ\nПРАВ ДВИГ",
+					"english": "Fire extinguisher, right engine",
+					"reading": "read"
+				},
+				{
+					"id": "annunciator_1",
+					"kind": "key",
+					"legend": "ТОПЛ",
+					"english": "Warning: fuel",
+					"reading": "guess",
+					"note": "dark when unlit"
+				},
+				{
+					"id": "annunciator_2",
+					"kind": "key",
+					"legend": "ГИДРО",
+					"english": "Warning: hydraulics",
+					"reading": "guess",
+					"note": "dark when unlit"
+				},
+				{
+					"id": "annunciator_3",
+					"kind": "key",
+					"legend": "ГЕНЕР",
+					"english": "Warning: generator",
+					"reading": "guess",
+					"note": "dark when unlit"
+				},
+				{
+					"id": "annunciator_4",
+					"kind": "key",
+					"legend": "ПОЖАР",
+					"english": "Warning: fire",
+					"reading": "guess",
+					"note": "dark when unlit"
+				}
+			]
+		},
+		{
+			"id": "refuel",
+			"english": "Refuelling and pedals",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "Below the displays, on the centre.",
+			"controls": [
+				{
+					"id": "probe",
+					"kind": "toggle",
+					"legend": "ШТАНГА\nВЫПУСК\nУБОРКА",
+					"english": "Refuelling probe: out, in",
+					"reading": "read",
+					"positions": [
+						"ВЫПУСК",
+						"УБОРКА"
+					]
+				},
+				{
+					"id": "probe_light",
+					"kind": "toggle",
+					"legend": "ФАРЫ",
+					"english": "Refuelling light",
+					"reading": "part read"
+				},
+				{
+					"id": "probe_valve",
+					"kind": "toggle",
+					"legend": "КРАНЫ\nОТКР\nЗАКР",
+					"english": "Fuel valves: open, shut",
+					"reading": "read",
+					"positions": [
+						"ОТКР",
+						"ЗАКР"
+					]
+				},
+				{
+					"id": "probe_emergency",
+					"kind": "guarded toggle",
+					"legend": "АВАР ВЫПУСК\nШТАНГИ",
+					"english": "Probe emergency extension",
+					"reading": "read"
+				},
+				{
+					"id": "pedals",
+					"kind": "toggle",
+					"legend": "РЕГУЛИР\nПЕДАЛЕЙ",
+					"english": "Pedal adjustment",
+					"reading": "read",
+					"positions": [
+						"forward",
+						"centre",
+						"aft"
+					]
+				}
+			]
+		},
+		{
+			"id": "recorder",
+			"english": "Video box",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "On the port windscreen post of T-50-9 only: a test fit, so left out of production.",
+			"controls": []
+		},
+		{
+			"id": "stick",
+			"english": "Stick",
+			"source": "inside-cockpit-zvezda-stick",
+			"note": "T-50-9's shows the head from behind; Sukhoi's simulator its port side and three of its legends.",
+			"controls": [
+				{
+					"id": "stick",
+					"kind": "grip",
+					"legend": "",
+					"english": "Stick",
+					"reading": "read"
+				},
+				{
+					"id": "trigger",
+					"kind": "trigger",
+					"legend": "",
+					"english": "Gun trigger",
+					"reading": "read"
+				},
+				{
+					"id": "weapon_release",
+					"kind": "button",
+					"legend": "",
+					"english": "Weapon release",
+					"reading": "part read",
+					"note": "red; two unread letters each side"
+				},
+				{
+					"id": "trim",
+					"kind": "hat",
+					"legend": "",
+					"english": "Trim",
+					"reading": "read"
+				},
+				{
+					"id": "sensor_control",
+					"kind": "hat",
+					"legend": "УПРАВЛ\nСТРОБОМ",
+					"english": "Radar cursor",
+					"reading": "read"
+				},
+				{
+					"id": "stick_button",
+					"kind": "button",
+					"legend": "",
+					"english": "Lock target",
+					"reading": "guess"
+				},
+				{
+					"id": "stick_manoeuvre",
+					"kind": "switch",
+					"legend": "МАНЕВР",
+					"english": "Manoeuvre",
+					"reading": "read"
+				},
+				{
+					"id": "autopilot_off",
+					"kind": "button",
+					"legend": "ОБНУЛ\nЗАДАЧ",
+					"english": "Clear task",
+					"reading": "part read"
+				},
+				{
+					"id": "stick_paddle",
+					"kind": "paddle",
+					"legend": "АВТ\nСТАРТ ТОРМОЗ",
+					"english": "Automatic start, brake",
+					"reading": "read"
+				},
+				{
+					"id": "stick_view",
+					"kind": "switch",
+					"legend": "",
+					"english": "Missile select",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "canopy",
+			"english": "Canopy",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "Starboard wall; the exhibit has a second red handle below the small display.",
+			"controls": [
+				{
+					"id": "canopy_jettison",
+					"kind": "handle",
+					"legend": "СБРОС ФОНАРЯ",
+					"english": "Canopy jettison",
+					"reading": "read"
+				},
+				{
+					"id": "canopy_lever",
+					"kind": "handle",
+					"legend": "",
+					"english": "Canopy lock",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "oxygen",
+			"english": "Seat and oxygen",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "On the seat, but for the red knob on its starboard side.",
+			"controls": [
+				{
+					"id": "eject",
+					"kind": "handle",
+					"legend": "ТЯНУТЬ ТОЛЬКО ПРИ\nКАТАПУЛЬТИРОВАНИИ",
+					"english": "Ejection handles",
+					"reading": "read"
+				},
+				{
+					"id": "oxygen_emergency",
+					"kind": "knob",
+					"legend": "КИСЛОРОД\nАВАРИЙНЫЙ",
+					"english": "Emergency oxygen",
+					"reading": "read"
+				},
+				{
+					"id": "harness_lock",
+					"kind": "lever",
+					"legend": "",
+					"english": "Harness lock: free, locked",
+					"reading": "guess",
+					"positions": [
+						"free",
+						"locked"
+					]
+				},
+				{
+					"id": "seat_height",
+					"kind": "toggle",
+					"legend": "",
+					"english": "Seat height",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "starboard_forward",
+			"english": "Starboard console, forward",
+			"source": "inside-cockpit-georgen-509-cockpit",
+			"note": "Behind the small display.",
+			"controls": [
+				{
+					"id": "jamming",
+					"kind": "toggle",
+					"legend": "ПОМЕХА\nАВТ\nЗАПРЕТ",
+					"english": "Jamming: automatic, inhibited",
+					"reading": "read",
+					"positions": [
+						"АВТ",
+						"ЗАПРЕТ"
+					]
+				},
+				{
+					"id": "stop",
+					"kind": "button",
+					"legend": "СТОП",
+					"english": "Stop",
+					"reading": "read"
+				},
+				{
+					"id": "receive",
+					"kind": "key",
+					"legend": "ПРМ",
+					"english": "Receive",
+					"reading": "read",
+					"note": "meaning inferred"
+				},
+				{
+					"id": "identify",
+					"kind": "key",
+					"legend": "ОПОЗН\nОБЗОР",
+					"english": "Identification scan",
+					"reading": "part read"
+				},
+				{
+					"id": "starboard_yellow",
+					"kind": "toggle",
+					"legend": "НАВЕД\nРУЧН",
+					"english": "Guidance: automatic, manual",
+					"reading": "guess",
+					"positions": [
+						"НАВЕД",
+						"РУЧН"
+					]
+				}
+			]
+		},
+		{
+			"id": "starboard_side",
+			"english": "Starboard side panel",
+			"source": "inside-cockpit-maks2021-exhibit-cockpit",
+			"note": "Counted, but too small to read: legends are to be guessed.",
+			"controls": [
+				{
+					"id": "side_1_1",
+					"kind": "toggle",
+					"legend": "ОБОГРЕВ",
+					"english": "Windscreen heating",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_1_2",
+					"kind": "toggle",
+					"legend": "ОБОГРЕВ",
+					"english": "Canopy heating",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_1",
+					"kind": "toggle",
+					"legend": "АККУМ",
+					"english": "Battery",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_2",
+					"kind": "toggle",
+					"legend": "ГЕНЕРАТОРЫ\nЛЕВ",
+					"english": "Left generator",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_3",
+					"kind": "toggle",
+					"legend": "ГЕНЕРАТОРЫ\nПРАВ",
+					"english": "Right generator",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_4",
+					"kind": "toggle",
+					"legend": "ТОПЛИВНЫЕ НАСОСЫ\n1",
+					"english": "Fuel pump 1",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_5",
+					"kind": "toggle",
+					"legend": "ТОПЛИВНЫЕ НАСОСЫ\n2",
+					"english": "Fuel pump 2",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_6",
+					"kind": "toggle",
+					"legend": "ТОПЛИВНЫЕ НАСОСЫ\n3",
+					"english": "Fuel pump 3",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_7",
+					"kind": "toggle",
+					"legend": "ТОПЛИВНЫЕ НАСОСЫ\n4",
+					"english": "Fuel pump 4",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_2_8",
+					"kind": "toggle",
+					"legend": "ВСУ",
+					"english": "Auxiliary power unit",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_3_1",
+					"kind": "toggle",
+					"legend": "ГИДРО",
+					"english": "Hydraulics",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_3_2",
+					"kind": "toggle",
+					"legend": "ППД",
+					"english": "Pitot heating",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_3_3",
+					"kind": "toggle",
+					"legend": "СТЕКЛО",
+					"english": "Rain removal",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_3_4",
+					"kind": "toggle",
+					"legend": "НАДДУВ",
+					"english": "Cabin pressure",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_3_5",
+					"kind": "toggle",
+					"legend": "ТЕМП КАБ",
+					"english": "Cabin temperature: warm, cool",
+					"reading": "guess",
+					"positions": [
+						"warm",
+						"cool"
+					]
+				},
+				{
+					"id": "side_3_6",
+					"kind": "toggle",
+					"legend": "КОНТРОЛЬ",
+					"english": "System test",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "side_dial",
+					"kind": "dial",
+					"legend": "",
+					"english": "Cabin altitude",
+					"reading": "guess"
+				},
+				{
+					"id": "side_end",
+					"kind": "toggle",
+					"legend": "АВАР",
+					"english": "Emergency pressure relief",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				}
+			]
+		},
+		{
+			"id": "starboard_console",
+			"english": "Starboard console",
+			"source": "inside-cockpit-maks2021-exhibit-cockpit",
+			"note": "Four plates in a row, counted but too small to read: legends are to be guessed.",
+			"controls": [
+				{
+					"id": "console_a_3",
+					"kind": "guarded toggle",
+					"legend": "ТАКТ СБРОС",
+					"english": "Stores jettison",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_a_4",
+					"kind": "toggle",
+					"legend": "ВЗРЫВ",
+					"english": "Fuzing: live, safe",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_a_5",
+					"kind": "toggle",
+					"legend": "ГЛАВН",
+					"english": "Master arm",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_a_6",
+					"kind": "key",
+					"legend": "ТЕСТ",
+					"english": "Weapons test",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_1",
+					"kind": "knob",
+					"legend": "ОТВЕТЧИК",
+					"english": "Transponder mode",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_2",
+					"kind": "toggle",
+					"legend": "",
+					"english": "Transponder power",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_b_3",
+					"kind": "key",
+					"legend": "",
+					"english": "Transponder identification",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_4",
+					"kind": "toggle",
+					"legend": "",
+					"english": "Transponder code: first, second",
+					"reading": "guess",
+					"positions": [
+						"1",
+						"2"
+					]
+				},
+				{
+					"id": "console_b_5",
+					"kind": "toggle",
+					"legend": "ВКЛ\nОТКЛ\nКОД",
+					"english": "Transponder code",
+					"reading": "guess",
+					"positions": [
+						"ВКЛ",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "console_c_1",
+					"kind": "toggle",
+					"legend": "ДЕНЬ\nНОЧЬ",
+					"english": "Lighting: day, night",
+					"reading": "guess",
+					"positions": [
+						"ДЕНЬ",
+						"НОЧЬ"
+					]
+				},
+				{
+					"id": "console_c_2",
+					"kind": "knob",
+					"legend": "ТАБЛО",
+					"english": "Warning light brightness",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_3",
+					"kind": "knob",
+					"legend": "ПАНЕЛИ",
+					"english": "Panel lighting",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_4",
+					"kind": "knob",
+					"legend": "ЗАЛИВ",
+					"english": "Flood lighting",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_5",
+					"kind": "knob",
+					"legend": "ПУЛЬТЫ",
+					"english": "Console lighting",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_6",
+					"kind": "knob",
+					"legend": "ДИСПЛЕИ",
+					"english": "Display brightness",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_7",
+					"kind": "knob",
+					"legend": "АНО",
+					"english": "Navigation lights",
+					"reading": "guess"
+				},
+				{
+					"id": "console_d_1",
+					"kind": "toggle",
+					"legend": "СВЯЗЬ",
+					"english": "Radio 1",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_2",
+					"kind": "toggle",
+					"legend": "",
+					"english": "Radio 2",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_3",
+					"kind": "toggle",
+					"legend": "ОБОГРЕВ",
+					"english": "Sensor heating",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_4",
+					"kind": "toggle",
+					"legend": "СВЯЗЬ",
+					"english": "Data link",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_5",
+					"kind": "toggle",
+					"legend": "",
+					"english": "Intercom",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_6",
+					"kind": "toggle",
+					"legend": "ОБОГРЕВ",
+					"english": "Suit heating",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "console_d_7",
+					"kind": "toggle",
+					"legend": "ВКЛ\nОТКЛ",
+					"english": "Voice warnings",
+					"reading": "guess",
+					"positions": [
+						"ВКЛ",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "console_b_6",
+					"kind": "key",
+					"legend": "",
+					"english": "Transponder digit 1",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_7",
+					"kind": "key",
+					"legend": "",
+					"english": "Transponder digit 2",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Transponder digit 3",
+					"reading": "guess"
+				},
+				{
+					"id": "console_b_9",
+					"kind": "key",
+					"legend": "",
+					"english": "Transponder check",
+					"reading": "guess"
+				},
+				{
+					"id": "console_c_8",
+					"kind": "key",
+					"legend": "",
+					"english": "Lamp test",
+					"reading": "guess"
+				}
+			]
+		},
+		{
+			"id": "port_console",
+			"english": "Port console",
+			"source": "none",
+			"note": "Aft of the throttles, which no photo shows: guessed after the starboard console.",
+			"controls": [
+				{
+					"id": "port_oxygen",
+					"kind": "knob",
+					"legend": "СМЕСЬ\nО2",
+					"english": "Oxygen mixture",
+					"reading": "guess"
+				},
+				{
+					"id": "port_console_1",
+					"kind": "toggle",
+					"legend": "КИСЛОРОД",
+					"english": "Oxygen supply",
+					"reading": "guess",
+					"positions": [
+						"ВКЛ",
+						"ОТКЛ"
+					]
+				},
+				{
+					"id": "port_console_2",
+					"kind": "toggle",
+					"legend": "ППК",
+					"english": "Anti-g suit",
+					"reading": "guess",
+					"positions": [
+						"on",
+						"off"
+					]
+				},
+				{
+					"id": "port_console_3",
+					"kind": "knob",
+					"legend": "СВЯЗЬ",
+					"english": "Intercom volume",
+					"reading": "guess"
+				},
+				{
+					"id": "port_console_4",
+					"kind": "toggle",
+					"legend": "ЗАПУСК ДВИГ\nЛЕВ",
+					"english": "Start left engine",
+					"reading": "guess"
+				},
+				{
+					"id": "port_console_5",
+					"kind": "toggle",
+					"legend": "ЗАПУСК ДВИГ\nПРАВ",
+					"english": "Start right engine",
+					"reading": "guess"
+				},
+				{
+					"id": "port_console_6",
+					"kind": "toggle",
+					"legend": "ЗАПУСК ДВИГ\nВСУ",
+					"english": "Start auxiliary power unit",
+					"reading": "guess"
+				}
+			]
+		}
+	]
+}
