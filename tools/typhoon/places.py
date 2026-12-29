@@ -64,7 +64,7 @@ def stations(e, h):
 			up -= way * (up @ way)
 			up /= np.linalg.norm(up)
 			at = np.array(nose) * [1, side, 1] + way * LUG + up * HALF
-			out[number] = {"mount": e(at), "forward": h(-way), "parts": [], "rounds": {f"recess_{number}": {"kind": "meteor", "mount": e(at), "forward": h(-way), "up": h(up)}}}
+			out[number] = {"mount": e(at), "forward": h(-way), "parts": [], "rounds": {"airframe": {"kind": "meteor", "mount": e(at), "forward": h(-way), "up": h(up)}}}
 	return {str(n): out[n] for n in sorted(out)}
 
 

@@ -2033,14 +2033,16 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
   // record what they are flown against; the bandit, alone, is somewhere else
   // by now than the radar last saw it.
   type Fed = { position: { x: number; y: number; z: number }; velocity: { x: number; y: number; z: number } }
-  function zones(wind = { x: 0, y: 0, z: 0 }) {
+  function zones(wind = { x: 0, y: 0, z: 0 }, second = false) {
     return new Function(
       'Radar', 'THREE', 'stores_amraams', 'stores_eject', 'sequence', 'departed',
       `const RADAR=new Radar();
        const MULTIPLAYER=false, has_enemy=true, remotes=new Map(), WORLD_WRAP=0, wrap_axis=(v)=>v, RADAR_FRAME=${FRAME};
        const bandit={ group:{ visible:true }, pos:{ x:0, y:6000, z:-30000 }, velx:0, vely:0, velz:250, fwd:{ x:0, y:0, z:1 }, speed:250, reheat:0.5 };
        const ownship={ pos:{ x:0, y:6000, z:0 }, velx:0, vely:0, velz:-250, speed:250, fwd:{ x:0, y:0, z:-1 }, loadout:{}, amraam:0 };
-       let sim_time=10, zone_at=0, zone=null, zone_track=null, heat_at=0, heat=null, heat_track=null, heat_prev=null;
+       let sim_time=10, zone_at=0, zone=null, zone_track=null, zone_wait=false, heat_at=0, heat=null, heat_track=null, heat_prev=null, heat_wait=false;
+       const asked=[], at=(time)=>{ sim_time=time; };   // what the second core was asked and has yet to answer, where there is one
+       const round_ladder_aside=(own,target,store,take)=>${second}&&!!asked.push({ take, target }), heater_ladder_aside=(own,target,swing,reheat,store,take)=>${second}&&!!asked.push({ take, target, swing });
        const fed={ amraam:null, heater:null, reheat:null, shooter:null, launcher:null };
        const round_ladder=(own,target)=>{ fed.launcher=own; fed.amraam=target; return { max:40000, escape:20000, minimum:800 }; };
        const heater_ladder=(own,target,swing,reheat)=>{ fed.shooter=own; fed.heater=target; fed.reheat=reheat; return { max:8000, escape:4000, minimum:500 }; };
@@ -2049,8 +2051,8 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
        ${/\nconst WARM_SPAN=[^\n]*/.exec(source)?.[0] ?? ''}
        ${lift('warm_place')} ${lift('aimed')} ${lift('search_target')} ${lift('airflow')} ${lift('radar_target')} ${lift('amraam_departure')} ${lift('launch_zone')} ${lift('heat_zone')} ${lift('ranging')} ${lift('heat_lead')} ${lift('track_range')}
        const warm=(tracks)=>{ search_tracks=tracks; designated=tracks.length?tracks[0].id:-1; };   // what the infrared sensor holds, the first of it designated
-       return { warm, RADAR, bandit, ownship, fed, launch_zone, heat_zone, ranging, heat_lead, track_range };`
-    )(Radar, THREE, stores_amraams, stores_eject, sequence, departed) as { warm(tracks: object[]): void; RADAR: Radar; bandit: { group: { visible: boolean } }; ownship: { velx: number; vely: number; velz: number; fwd: { x: number; y: number; z: number }; loadout: Record<string, { fixture: string; stores: string[] }>; amraam: number }; fed: { amraam: Fed | null; heater: Fed | null; reheat: number | null; shooter: Fed | null; launcher: Fed | null }; launch_zone(): { range: number; lead: { z: number } } | null; heat_zone(): { range: number } | null; ranging(): { range: number; closure: number } | null; heat_lead(): unknown; track_range(): number | null }
+       return { asked, at, warm, RADAR, bandit, ownship, fed, launch_zone, heat_zone, ranging, heat_lead, track_range };`
+    )(Radar, THREE, stores_amraams, stores_eject, sequence, departed) as { asked: { take(answer: object | null): void; target: Fed; swing?: Fed['velocity'] }[]; at(time: number): void; warm(tracks: object[]): void; RADAR: Radar; bandit: { group: { visible: boolean } }; ownship: { velx: number; vely: number; velz: number; fwd: { x: number; y: number; z: number }; loadout: Record<string, { fixture: string; stores: string[] }>; amraam: number }; fed: { amraam: Fed | null; heater: Fed | null; reheat: number | null; shooter: Fed | null; launcher: Fed | null }; launch_zone(): { range: number; lead: { z: number } } | null; heat_zone(): { range: number } | null; ranging(): { range: number; closure: number } | null; heat_lead(): unknown; track_range(): number | null }
   }
   // the trackfile's last fix: 40 km out two seconds ago, inside a scan frame, closing at 250 m/s
   const held = { id: 'bandit', x: 0, y: 6000, z: -40000, vx: 0, vy: 0, vz: 250, at: 0, hits: 1 }
@@ -2067,6 +2069,49 @@ describe('the launch zones fly the radar trackfile, not the jet', () => {
     expect(z.heat_zone()).not.toBeNull()
     expect(z.fed.heater!.velocity.z).toBe(250)
     expect(z.track_range()).toBeCloseTo(20000)
+  })
+  it.each(['launch_zone', 'heat_zone'] as const)('goes on with the last %s while the second core works out the next, and asks for one at a time', (call) => {
+    const z = zones(undefined, true)
+    z.RADAR.tracks = [held]
+    z.RADAR.ls = 'bandit'
+    z.RADAR.time = 2
+    const answer = (max: number) => ({ max, escape: 20000, minimum: 800 })
+    expect(z[call]()).toBeNull() // asked, and the game goes on without it
+    z.at(10.3)
+    expect(z[call]()).toBeNull()
+    expect(z.asked.length).toBe(1)
+    expect(z.fed.amraam ?? z.fed.heater).toBeNull() // and nothing is worked out on the game's own core
+    z.RADAR.time = 2.4 // the answer comes 0.4 s later: its range is to where he is by then
+    z.asked[0].take(answer(40000))
+    expect(z[call]()).toMatchObject({ max: 40000 })
+    expect(z[call]()!.range).toBeCloseTo(39400, 6)
+    expect(z.asked.length).toBe(1)
+    z.at(10.6) // half a second on it is asked for again, the last standing meanwhile
+    expect(z[call]()).toMatchObject({ max: 40000 })
+    expect(z.asked.length).toBe(2)
+    z.asked[1].take(answer(41000))
+    expect(z[call]()).toMatchObject({ max: 41000 })
+    z.at(11.2)
+    z[call]()
+    z.asked[2].take(null) // the second core died: nothing is held over, and the next is asked for at once
+    expect(z[call]()).toBeNull()
+    expect(z.asked.length).toBe(4)
+  })
+  it.each(['launch_zone', 'heat_zone'] as const)('keeps no %s asked for of one jet when another is held', (call) => {
+    const z = zones(undefined, true)
+    z.RADAR.time = 2
+    const warm = (id: string, speed: number) => ({ id, toward: { x: 0, y: 0, z: -1 }, velocity: { x: 0, y: 0, z: speed }, range: 20000 })
+    z.RADAR.sil = true
+    z.warm([warm('one', 250)])
+    z[call]()
+    z.at(10.4)
+    z.warm([warm('two', -250), warm('one', 250)]) // the first still held, but not aimed at
+    expect(z[call]()).toBeNull()
+    z.asked[0].take({ max: 1, escape: 1, minimum: 1 }) // the first jet's
+    expect(z[call]()).toBeNull()
+    expect(z.asked.length).toBe(2)
+    expect(z.asked[1].target.velocity.z).toBe(-250)
+    if (call === 'heat_zone') expect(z.asked[1].swing).toEqual({ x: 0, y: 0, z: 0 }) // not the change from one jet's velocity to the other's
   })
   it('flies the AMRAAM zone against the trackfile carried on, not the jet', () => {
     const z = zones()
