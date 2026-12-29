@@ -191,6 +191,7 @@ describe.skipIf(!there)('the switches', () => {
     expect(bucket.keys?.[2][1]).toBeCloseTo(0.0635)
     expect(lever.positions).toBe(3)
     for (const name of ['ejection_arm', 'chute_manual']) expect(points.joints[name].parent, name).toBe('seat_bucket')
+    expect(points.joints.ejection_arm.keys?.[1][1], 'armed, its LOCKED is turned from the pilot').toBeGreaterThan(Math.PI / 2)
   })
 
   it('moves the hands’ controls with the jet’s', () => {

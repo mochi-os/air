@@ -64,8 +64,10 @@ def build(m):
 	# --- the ejection lever beside the pan's port edge, its label toward the pilot: on flickr4542377490's lines of sight, 2.8 in over the
 	# panel beside it, which it clears with the seat at the bottom of its rails. flickr4133245772 has another seat's, at another angle. The
 	# photo's leans 14 degrees outboard: 5 leaves room for the gear handle's wheel as the seat rides up past it
+	# Up and forward it locks the seat, as both photos have it; armed it lies back and down along the bucket's side, its words underneath
+	# (ejectionsite.com/acesiitech.htm): how far down is a guess
 	flag = panels.face(panels.FACTS["gear"]).moved(4.33 * I, -2.89 * I, 2.8 * I, -5.0)
-	lever = m.control("ejection_arm", flag.at(0, -1.5 * I, -2), "rotate", flag.across, [[0, 0], [1, 0.9]], parent=node, positions=2, rest=0, grip=(flag.at(0, 0, 5), 20))
+	lever = m.control("ejection_arm", flag.at(0, -1.5 * I, -2), "rotate", flag.across, [[0, 0], [1, 2.53]], parent=node, positions=2, rest=0, grip=(flag.at(0, 0, 5), 20))
 	body = flag.moved(0, 0.3 * I)
 	m.solid(lever, "seat.arm", body, kit.rectangle(1.02 * I, 3.5 * I, 7), -5, 3, "metal", 1.2, foot=True)
 	m.solid(lever, "seat.arm.flag", flag, kit.rectangle(0.83 * I, 2.14 * I, 3), 2.5, 4.4, "yellow", 0.4)

@@ -28,6 +28,7 @@ WITHIN = ("cockpit", "pilot")     # nodes under the canopy, which wear its dark 
 stages.INSIDE = ("hud",)
 # Of the F/A-18C's plain colours only the flame's: its lenses' names are not ours, and its tail lamp's, "tail", is our tail's paint
 stages.FLAT = {"burner": stages.FLAT["burner"]}
+SKINS = ("body", "nose")     # the finishes of the gear doors' outsides, all that the gear shows with them shut: what folds behind wears another
 SOLID = ((-2.4, 0.0, 0.0), (1.0, 0.45, 0.0), (0.0, 0.0, 0.75))     # places inside the body, clear of the duct, the tailpipe and the wells
 WALLS = []     # the triangles of the build with every face that no gear moves
 plain, flood = stages.posed, stages.flood
@@ -50,6 +51,7 @@ def posed(model, joints, drives, images, owner=None):
 	out = [(name, tris, np.broadcast_to(stages.TINT, colours.shape).copy() if name.startswith(WITHIN) else colours, material, store)
 		for name, tris, colours, material, store in parts if material != "burner"]
 	glow = disc(DOCUMENT["points"]["nozzles"]["left"])     # its one engine is named to both sides
+	out = [(name, tris, colours, stages.STOWED if material in SKINS else material, store) for name, tris, colours, material, store in out]
 	return [*out, ("burner", glow, np.broadcast_to(np.array(stages.FLAT["burner"]), glow.shape).copy(), "burner", None)]
 
 
@@ -78,4 +80,4 @@ stages.posed, stages.flood = posed, walled
 if __name__ == "__main__":
 	DOCUMENT = json.loads(Path(sys.argv[2]).read_text())
 	WALLS.append(walls(sys.argv[5]))
-	stages.build(*sys.argv[1:5])
+	stages.build(*sys.argv[1:5], stages.STOWED)

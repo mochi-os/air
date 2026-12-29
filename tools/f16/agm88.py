@@ -71,20 +71,38 @@ def assemble():
 			m.loft("body", f"plate.{name}.bolt", q, "bolt", closed=True)
 			m.cap("body", f"plate.{name}.bolt.head", q[1], "bolt", np.mean(q[0], 0))
 	h = FACTS["hangers"]
-	stem, half = h["stem"] * INCH, h["half"] * INCH
-	for (name, tall) in zip(("forward", "aft"), h["high"]):     # each a stem and the flange the launcher's rail takes
-		a, b, top = h[name][0] * INCH, h[name][1] * INCH, R + tall * INCH
-		m.box("body", f"hanger.{name}.stem", (a, b), (-stem, stem), (R - 5, top - 7), "paint")
-		m.box("body", f"hanger.{name}.flange", (a, b), (-half, half), (top - 7.5, top), "paint", 1.5)
-		if name == "aft":     # its foot flares out over the skin
-			m.prism("body", "hanger.aft.foot", [(a - 9, [(-24, R - 4), (24, R - 4), (24, R - 1.5), (stem, R + 1), (-stem, R + 1), (-24, R - 1.5)]), (a + 6, [(-24, R - 4), (24, R - 4), (24, R), (stem, R + 9), (-stem, R + 9), (-24, R)]), (b + 9, [(-24, R - 4), (24, R - 4), (24, R), (stem, R + 9), (-stem, R + 9), (-24, R)])], "paint")
+	a, b, top = h["forward"][0] * INCH, h["forward"][1] * INCH, R + h["high"][0] * INCH     # a stem and the flange that runs inside the launcher's shoe
+	m.box("body", "hanger.forward.stem", (a, b), (-h["stem"] * INCH, h["stem"] * INCH), (R - 5, top - 7), "paint")
+	m.box("body", "hanger.forward.flange", (a, b), (-h["half"][0] * INCH, h["half"][0] * INCH), (top - 7.5, top), "paint", 1.5)
+	saddle(m, h)
 	post = h["umbilical"]     # what the launcher's cable plugs into
-	m.box("body", "umbilical", [v * INCH for v in post["at"]], (-post["half"] * INCH, post["half"] * INCH), (R - 4, R + post["high"] * INCH), "paint", 4)
+	rows = [[(s, y, z) for s, y in ((a, -w), (b, -w), (b, w), (a, w))] for z, (a, b), w in ((R - 4, np.array(post["at"]) * INCH, post["half"] * INCH), (R + post["high"] * INCH, np.array(post["top"]) * INCH, post["half"] * INCH * 0.8))]
+	m.loft("body", "umbilical", np.array(rows, float), "paint", closed=True, smooth=False)
+	m.cap("body", "umbilical.top", np.array(rows[1], float), "paint", np.mean(rows[0], 0))
 	strip = h["strip"]     # the cover over the cable that passes the motor
 	a, b, wide, top = strip["from"] * INCH, strip["to"] * INCH, strip["half"] * INCH, R + strip["high"] * INCH
 	low, full = stores.section((-wide, wide), (R - 3, R + 1), 1), stores.section((-wide, wide), (R - 3, top), 2.5)
 	m.prism("body", "strip", [(a, low), (a + 14, full), (b - 14, full), (b, low)], "paint")
 	return m
+
+
+def saddle(m, h):
+	"""The aft hanger: a wide foot on the skin either side, drawn in to a waist and out again to a flange, whose lips
+	close over the launcher's track from outside."""
+	(a, b), f = np.array(h["aft"]) * INCH, h["saddle"]
+	inner, lip, flange, foot, wide, top = f["inner"] * INCH, f["lip"] * INCH, f["flange"] * INCH, f["foot"] * INCH, h["half"][1] * INCH, R + h["high"][1] * INCH
+	skin = lambda y: math.sqrt(R**2 - y**2) - 3
+	up = top - flange
+	for name, k in (("right", 1), ("left", -1)):
+		rows = []
+		for t, grow, out in ((0, foot, 5), (0.12, foot * 0.6, 1), (0.35, foot * 0.2, -4), (0.62, -1.5, -7), (0.9, -1.0, -6)):
+			rows.append([(s, k * y, skin(y) + (up - skin(y)) * t) for s, y in ((a - grow, inner), (b + grow, inner), (b + grow, wide + out), (a - grow, wide + out))])
+		for z, trim in ((up, 0), (top - 1.5, 0), (top, 1.5)):
+			rows.append([(s, k * y, z) for s, y in ((a + trim, inner), (b - trim, inner), (b - trim, wide - trim), (a + trim, wide - trim))])
+		rows = np.array(rows, float)
+		m.loft("body", f"hanger.aft.{name}", rows, "paint", closed=True, smooth=False)
+		m.cap("body", f"hanger.aft.{name}.top", rows[-1], "paint", rows[0].mean(0))
+		m.box("body", f"hanger.aft.{name}.lip", (a + 1.5, b - 1.5), sorted((k * lip, k * (inner + 2))), (top - 14, top - 0.2), "paint", 1)
 
 
 def fins(m):
@@ -181,14 +199,13 @@ class Paint:
 def points(m):
 	at, h = m.engine, FACTS["hangers"]
 	reach, tips = stores.reached(m)
-	half = h["half"] * INCH
 	top = dict(zip(("forward", "aft"), (R + v * INCH for v in h["high"])))
 	return {
 		"length": round(LENGTH / 1000, 5), "diameter": 2 * R / 1000,
 		"nose": at((0, 0, 0)), "exit": at((LENGTH, 0, 0)), "gravity": [0.0, 0.0, 0.0],
 		"mount": at((h["forward"][0] * INCH, 0, R)),
 		"lugs": [at((h[n][0] * INCH, 0, R)) for n in top],
-		"hangers": {"about": "each hanger's front right and rear left top corners", **{n: [at((h[n][0] * INCH, half, z)), at((h[n][1] * INCH, -half, z))] for n, z in top.items()}},
+		"hangers": {"about": "each hanger's front right and rear left top corners", **{n: [at((h[n][0] * INCH, w * INCH, z)), at((h[n][1] * INCH, -w * INCH, z))] for (n, z), w in zip(top.items(), h["half"])}},
 		"fins": {"shaft": round((GRAVITY - FACTS["wing"]["hub"] * INCH) / 1000, 5), "tips": tips},
 		"reach": reach,
 	}

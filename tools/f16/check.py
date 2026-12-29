@@ -31,7 +31,7 @@ INCH = 0.0254
 GUESSES = {
 	"agm88.fin": (1, "how thick the HARM's fins are"),
 	"agm88.gravity": (1, "where the HARM balances"),
-	"agm88.hangers": (1, "the widths and heights of the HARM's hangers and of what its launcher's cable plugs into"),
+	"agm88.hangers": (1, "the forward hanger's width, both hangers' heights, the aft one's inner side, and how wide the post its launcher's cable plugs into is"),
 	"agm88.tail": (1, "how deep the cover stands in the HARM's nozzle"),
 	"agm88.wing": (1, "how thick the HARM's wings are"),
 	"facts.body.lines": (3, "the strake's underside ahead of FS 252 and the foot of the body's wall ahead of FS 215, which no photo reads"),
@@ -56,7 +56,7 @@ GUESSES = {
 	"facts.stores.launcher": (1, "the launcher's rail: its depth and its lips"),
 	"facts.stores.middle": (1, "the bomb rack's works and the bulge round it"),
 	"facts.stores.outer": (1, "where the outer pylon's box starts to widen"),
-	"facts.stores.harm": (1, "the HARM launcher's width, its shoes and what stands in its two ends"),
+	"facts.stores.harm": (1, "the HARM launcher's shoe and track where the hangers hide them, and what stands in its two ends"),
 	"facts.stores.seats": (1, "how close a missile's back lies under its rail"),
 	"facts.stores.sniper": (2, "the tracker under the Sniper; the point its head turns about and its two fields of view"),
 	"facts.stores.tip": (1, "how thick the wingtip light's bulb is"),

@@ -231,9 +231,9 @@ def harm(m, side, home, number, middle):
 		out, down = w - 0.3 + (wide - w + 0.3) * t, high - 0.02 - drop * t**2
 		edge = np.concatenate([np.column_stack([out, down]), np.column_stack([out, down - 0.16])[::-1]]) * [k, 1]
 		solid(m, node, f"{node}.skirt.{k}", [on(s, edge[:, 0], edge[:, 1]) for s in (a, b)], "launcher")
-		for i, (c, d, flange) in enumerate(f["shoes"]):     # a claw either side, under the hanger's flange
-			claw = np.array([(2.1, low + 0.1), (2.1, flange - 0.3), (1.9, flange - 0.5), (0.68, flange - 0.5), (0.68, flange - 0.06), (1.2, flange - 0.06), (1.2, low + 0.1)]) * [k, 1]
-			solid(m, node, f"{node}.shoe.{i}.{k}", [on(s, claw[:, 0], claw[:, 1]) for s in (c, d)], "rail")
+		c, d, flange = f["shoe"]     # a claw either side, under the forward hanger's flange
+		claw = np.array([(1.6, low + 0.1), (1.6, flange - 0.3), (1.45, flange - 0.5), (0.68, flange - 0.5), (0.68, flange - 0.06), (1.2, flange - 0.06), (1.2, low + 0.1)]) * [k, 1]
+		solid(m, node, f"{node}.shoe.{k}", [on(s, claw[:, 0], claw[:, 1]) for s in (c, d)], "rail")
 		ring = np.linspace(0, 2 * np.pi, 7)[:-1]
 		spots = [(s, low + 0.62) for s in np.arange(*f["bolts"]["run"], f["bolts"]["pitch"])] + [(s, h) for s in f["bolts"]["columns"] for h in np.linspace(low + 2.0, high - 2.4, 3)]
 		for i, (s, h) in enumerate(spots):
@@ -242,6 +242,10 @@ def harm(m, side, home, number, middle):
 			rest = high - drop * ((4.3 - w + 0.3) / (wide - w + 0.3)) ** 2
 			m.tube(node, f"{node}.screw.{i}.{k}", [on(s, k * 4.3, f["under"] - 0.5), on(s, k * 4.3, rest + 0.2)], 0.32, "steel", columns=8)
 			m.tube(node, f"{node}.pad.{i}.{k}", [on(s, k * 4.3, rest + 0.35), on(s, k * 4.3, rest - 0.1)], 0.75, "steel", columns=10)
+	c, d, lip = f["track"]     # a tee the aft hanger closes round from outside
+	tee = np.array([(0.72, low + 0.1), (0.72, lip), (1.6, lip), (1.6, lip - 0.3), (1.5, lip - 0.4)])
+	tee = np.concatenate([tee, tee[::-1] * [-1, 1]])
+	solid(m, node, f"{node}.track", [on(s, tee[:, 0], tee[:, 1]) for s in (c, d)], "rail")
 	for i in (-1, 1):     # the lugs the rack's outer hooks take
 		m.box(node, f"{node}.lug.{i}", on(middle + i * f["lugs"], 0, (high + f["under"]) / 2 + 0.1), (0.85, 0.32, (f["under"] - high) / 2 + 0.5), "steel", axes=[axis.s, axis.a, axis.h], bevel=0.12)
 
