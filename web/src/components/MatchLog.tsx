@@ -315,10 +315,14 @@ export function MatchLog({
         </abbr>
       )
     )
-  // What the pilot did to the ships, each kind counted by itself and named only
-  // where there is one: over a flight, and over all of them.
-  const ships = (
-    counts: Pick<MatchRow, 'disabled' | 'carriers' | 'destroyers' | 'hits'>
+  // What the pilot did to the ships and to the aircraft parked on the airfield,
+  // each kind counted by itself and named only where there is one: over a flight,
+  // and over all of them.
+  const struck = (
+    counts: Pick<
+      MatchRow,
+      'disabled' | 'carriers' | 'destroyers' | 'hits' | 'parked'
+    >
   ): string[] => {
     const kinds: [string, number][] = [
       [
@@ -331,6 +335,7 @@ export function MatchLog({
         counts.destroyers,
       ],
       [t({ message: 'Hits on ships', context: 'warships' }), counts.hits],
+      [t`Parked aircraft destroyed`, counts.parked],
     ]
     return kinds
       .filter(([, count]) => count > 0)
@@ -485,7 +490,7 @@ export function MatchLog({
           </span>
         ) : null}
         {totals
-          ? ships(totals).map((line) => <span key={line}>{line}</span>)
+          ? struck(totals).map((line) => <span key={line}>{line}</span>)
           : null}
       </div>
 
@@ -639,7 +644,7 @@ export function MatchLog({
               </TableCell>
               <TableCell>{reasonLabel(m.reason)}</TableCell>
               {/* The cheat and developer marks first, where they always sit,
-                  then what was done to the ships, then the last pass as the LSO wrote it up: the grade, its points and the wire
+                  then what was done to the ships and the parked aircraft, then the last pass as the LSO wrote it up: the grade, its points and the wire
                   translated, the shorthand verbatim - it is the same in every
                   language, like the radio calls - with each abbreviation
                   explained on hover, in the reader's language. The grade and wire hold
@@ -669,7 +674,7 @@ export function MatchLog({
                     <Wrench className='size-4' />
                   </span>
                 ) : null}
-                {ships(m).map((line) => (
+                {struck(m).map((line) => (
                   <span key={line} className='me-3 whitespace-nowrap'>
                     {line}
                   </span>
