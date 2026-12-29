@@ -44,11 +44,10 @@ bolts over its receptacle. Plain and guided bombs are in `../bombs`, the Navy's 
   `python3 -B paint.py FOLDER [KIND ...]` writes the charts for a look.
 - `lean.py`: a store in as few triangles as look the same, and without the faces its own shape hides, by the A-10C's `thin.py` and
   `unseen.py`; `build.py` does it unless given `--whole`.
-- `far.py`: a store's distant model, shaped by `../fa18c/decimate.py` from the closed solid a flood leaves of it: collapsed as it
-  is, a store of many open panels breaks into shards. Made from a build before its pictures are packed, held to it by
-  `../fa18c/farcheck.py`, packed by `../gltfpack-native -i FAR.glb -o PACKED.glb -cc -kn` and installed as `KIND-far-new.glb`.
-  `claude/scripts/air/stagemeasure.py --write rounds=KIND` then finds in the game where it takes over and writes `stages` into the
-  installed points file: carry that over when a new build is installed. The LUU-2 has none, being 2,622 triangles.
+- `../far.py KIND OUT.glb OUT.json FAR.glb`: a store's distant model, from a build before its pictures are packed, and a second one,
+  `KIND_open`, for a cluster bomb, whose fins spring open as it falls (`../bombs/README.md`, Distant model, has the packing and the
+  measuring). Carry the `stages` measured into the installed points file over when a new build is installed. The LUU-2 has none,
+  being 2,622 triangles.
 - `build.py`: `blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--whole] [--size N]
   [--cache DIR] [--images DIR]`. One atlas of colour and one of occlusion, roughness and metalness, on the material `paint`.
 - `look.py`: draws a store from any side or through a photo's camera, without Blender.

@@ -1,0 +1,184 @@
+{
+	"frame": {
+		"origin": {
+			"station": 32.113,
+			"about": "on the axis at the centre of gravity before firing; stations are inches aft of the fuze's tip"
+		}
+	},
+	"joints": {
+		"fin_1": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"fin_2": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"fin_3": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"seal": {
+			"motion": "show",
+			"drive": "hung",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1
+				]
+			]
+		},
+		"wing_1": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				0.0,
+				0.707107,
+				-0.707107
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.46328
+				]
+			]
+		},
+		"wing_2": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				0.0,
+				0.707107,
+				0.707107
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.46328
+				]
+			]
+		},
+		"wing_3": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				0.0,
+				-0.707107,
+				0.707107
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.46328
+				]
+			]
+		},
+		"wing_4": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				0.0,
+				-0.707107,
+				-0.707107
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.46328
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 1.86698,
+		"diameter": 0.06985,
+		"nose": [
+			0.81567,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.05131,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.0,
+			0.0
+		]
+	},
+	"stages": {
+		"far": 8.3
+	}
+}

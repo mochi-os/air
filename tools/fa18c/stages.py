@@ -73,7 +73,8 @@ def sample(image, uv):
 
 def flood(tris, voxel):
 	# A flood from outside the triangles' bounding box on a grid of this size: the grid's corner, which voxels
-	# the flood reaches, and the voxel each sample of each triangle lies in, with the triangle it belongs to
+	# the flood reaches, and the voxels each triangle passes through, with the triangle. A long thin one takes
+	# tens of thousands of samples, so they go a few million at a time
 	lo = tris.reshape(-1, 3).min(0) - 2 * voxel
 	dims = np.ceil((tris.reshape(-1, 3).max(0) + 2 * voxel - lo) / voxel).astype(int) + 1
 	solid = np.zeros(dims, bool)
@@ -86,11 +87,14 @@ def flood(tris, voxel):
 		u, v = np.meshgrid(np.arange(k + 1) / k, np.arange(k + 1) / k)
 		keep = (u + v) <= 1.0 + 1e-9
 		u, v = u[keep], v[keep]
-		pts = a[sel, None] + u[None, :, None] * (b - a)[sel, None] + v[None, :, None] * (c - a)[sel, None]
-		cells = np.floor((pts - lo) / voxel).astype(int)
-		solid[cells[..., 0], cells[..., 1], cells[..., 2]] = True
-		owner_points.append(cells.reshape(-1, 3))
-		owner.append(np.repeat(sel, cells.shape[1]))
+		for some in np.array_split(sel, len(sel) * len(u) // 2_000_000 + 1):
+			pts = a[some, None] + u[None, :, None] * (b - a)[some, None] + v[None, :, None] * (c - a)[some, None]
+			cells = np.floor((pts - lo) / voxel).astype(int)
+			who = np.unique(np.ravel_multi_index(np.moveaxis(cells, -1, 0), dims) + solid.size * np.arange(len(some))[:, None])
+			found = np.stack(np.unravel_index(who % solid.size, dims), 1)
+			solid[tuple(found.T)] = True
+			owner_points.append(found)
+			owner.append(some[who // solid.size])
 	air = ~solid
 	outside = np.zeros(dims, bool)
 	outside[0, :, :] = outside[-1, :, :] = outside[:, 0, :] = outside[:, -1, :] = outside[:, :, 0] = outside[:, :, -1] = True

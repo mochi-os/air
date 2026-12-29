@@ -13,24 +13,28 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import layout as plan  # noqa: E402
 import paint  # noqa: E402
 
 INCH = paint.INCH
 TEXEL = 0.02
 
 
-def plain(entry):
-	if isinstance(entry, dict):
-		return plain(entry["value"]) if "value" in entry else {k: plain(v) for k, v in entry.items() if not isinstance(v, str) or k in ("text", "name", "tag")}
-	return [plain(v) for v in entry] if isinstance(entry, list) else entry
-
-
-FACTS = {k: plain(v) for k, v in json.loads((HERE / "facts.json").read_text())["layout"].items()}
+TABLE = json.loads((HERE / "facts.json").read_text())
+FACTS = {kind: plan.of(TABLE, kind) for kind in TABLE["layout"]}
 
 
 PODS = [kind for kind in FACTS if "tubes" in FACTS[kind]]
 # how far off the axis each kind's stencils lie, inches
-RADII = {"hydra70": 1.375, "lau61": 8.0, "zuni": 2.53, "lau10": 6.95}
+RADII = {"hydra70": 1.375, "apkws": 1.375, "lau61": 8.0, "lau131": 5.06, "zuni": 2.53, "lau10": 6.95}
+
+# where each stretch of a rocket's skin that is lettered ends, inches aft of
+# its tip, and its finish
+STRETCHES = {
+	"hydra70": [(2.4, "fuze"), (3.11, "groove"), (13.31, "paint"), (1000, "white")],
+	"apkws": [(2.4, "fuze"), (3.11, "groove"), (13.31, "paint"), (14.48, "chrome"), (29.0, "section"), (1000, "white")],
+	"zuni": [(18.2, "paint"), (1000, "white")],
+}
 
 
 def layout(kind, **changes):
@@ -171,17 +175,17 @@ class Stencils(Plain):
 	def test_every_stencil_shows_on_its_sides_alone(self):
 		for kind in FACTS:
 			for marking in FACTS[kind]["stencils"]:
-				lay = layout(kind, stencils=[marking])
-				finish = "white" if marking["station"][0] > {"hydra70": 13, "zuni": 18}.get(kind, 1000) else "paint" if kind != "hydra70" else "fuze" if marking["station"][1] < 2.4 else "groove" if marking["station"][1] < 3.1 else "paint"
+				lay = layout(kind, stencils=[marking], lines=[])
+				finish = next(name for end, name in STRETCHES.get(kind, [(1000, "paint")]) if marking["station"][1] < end)
 				tone, tint = self.tone(lay, finish), paint.linear(marking["colour"])
 				for side in ("left", "right"):
 					where, normal = self.box(marking, kind, side, 160)
 					share = float((ink(painted(lay, finish, where, normal), tone) > 0.5 * np.abs(tint - tone).max()).mean())
 					if side in marking.get("sides", ("left", "right")):
-						self.assertGreater(share, 0.04, f"{kind} {marking['text']} on the {side}")
-						self.assertLess(share, 0.5, f"{kind} {marking['text']} on the {side}")
+						self.assertGreater(share, 0.04, f"{kind} {marking} on the {side}")
+						self.assertLess(share, 0.85 if "shape" in marking else 0.5, f"{kind} {marking} on the {side}")
 					else:
-						self.assertEqual(share, 0.0, f"{kind} {marking['text']} on the {side}")
+						self.assertEqual(share, 0.0, f"{kind} {marking} on the {side}")
 
 	def read(self, side, finish="paint", part="body", inward=False, **changes):
 		# the L laid on the pod's side, as a reader there sees it
@@ -216,6 +220,15 @@ class Stencils(Plain):
 			self.assertGreater(along[:30, -4:].mean(), 0.8, side)   # the foot along the line's aft edge
 			self.assertEqual(along[25:, :40].sum(), 0, side)
 
+	def test_a_shape_stands_as_it_is_drawn(self):
+		# an arrow's head at its box's upper left, as its reader on each side
+		# sees it
+		for side in ("left", "right"):
+			dark = self.read(side, shape=[[[0, 0], [1, 0], [0, 1]]])
+			self.assertTrue(dark[:20, :20].all(), side)
+			self.assertFalse(dark[-20:, -20:].any(), side)
+			self.assertAlmostEqual(dark.mean(), 0.5, delta=0.05)
+
 	def test_only_the_bodys_coated_skin_takes_it(self):
 		self.assertTrue(self.read("left").any())
 		self.assertFalse(self.read("left", part="seal").any())
@@ -226,6 +239,11 @@ class Stencils(Plain):
 		lay = layout("lau61", stencils=[marking])
 		where, normal = skin(np.linspace(30.05, 31.9, 40), np.linspace(264, 276, 40), 8.2)
 		self.assertEqual(ink(painted(lay, "paint", where, normal), self.tone(lay, "paint")).max(), 0)
+		# the skin wherever the layout says it stands over the ring
+		lay = layout("lau131", stencils=[marking])
+		for radius, any_ in ((5.06, True), (5.13, False)):
+			where, normal = skin(np.linspace(30.05, 31.9, 40), np.linspace(262, 278, 40), radius)
+			self.assertEqual(bool(ink(painted(lay, "paint", where, normal), self.tone(lay, "paint")).max() > 0.05), any_, radius)
 
 	def test_a_printers_pitch_gives_every_letter_one_cell(self):
 		wide = paint.lettered(["MMMMMMMM", "I I I I"], 800, 200, fixed=True)
@@ -264,6 +282,42 @@ class Stencils(Plain):
 		self.assertLess(faded[fresh > 0.1].mean(), 0.9 * fresh[fresh > 0.1].mean())
 
 
+class Lines(Plain):
+	# the lines round the covers in the APKWS's section: one drawn alone, 4 in
+	# long and 30 degrees either side of the left
+	def drawn(self, stations, rolls, finish="section", **changes):
+		line = {"station": [18.0, 22.0], "roll": [270], "half": 30, "corner": 0.0, "width": 0.05, "colour": [0, 0, 0], **changes}
+		lay = layout("apkws", stencils=[], lines=[line])
+		return ink(painted(lay, finish, *skin(stations, rolls, 1.375), texel=0.005), self.tone(lay, finish)) > 0.5 * self.tone(lay, finish).max()
+
+	def test_it_runs_round_its_cover_alone(self):
+		self.assertTrue(self.drawn([18.0, 22.0], np.linspace(241, 299, 60)).all())   # its two ends
+		self.assertTrue(self.drawn(np.linspace(18, 22, 60), [240, 300]).all())   # its two sides
+		self.assertFalse(self.drawn(np.linspace(18.1, 21.9, 30), np.linspace(243, 297, 30)).any())   # not its middle
+		self.assertFalse(self.drawn(np.linspace(17, 23, 30), [60, 90, 180, 235, 305]).any())
+		self.assertFalse(self.drawn([17.9, 22.1], np.linspace(241, 299, 60)).any())
+
+	def test_one_across_the_top_joins_up(self):
+		self.assertTrue(self.drawn([18.0], [350, 0, 10], roll=[0]).all())
+		self.assertEqual(self.drawn(np.linspace(17, 23, 7), [330, 30], roll=[0]).sum(), 10)
+
+	def test_its_corners_are_rounded(self):
+		edge = 270 + 30 - math.degrees(0.05 / 1.375)
+		self.assertTrue(self.drawn([18.0], [edge])[0, 0])
+		self.assertFalse(self.drawn([18.0], [edge], corner=0.4)[0, 0])
+		bend = 0.4 * (1 - math.sqrt(0.5))   # the middle of the corner's turn
+		self.assertTrue(self.drawn([18.0 + bend], [300 - math.degrees(bend / 1.375)], corner=0.4)[0, 0])
+
+	def test_a_dashed_one_is_drawn_and_left_by_turns(self):
+		side = self.drawn(np.linspace(18.02, 21.98, 400), [300], dash=[0.3, 0.1])[:, 0]
+		self.assertAlmostEqual(side.mean(), 0.75, delta=0.04)
+		self.assertAlmostEqual(np.count_nonzero(np.diff(side.astype(int)) == 1), 9, delta=1)
+
+	def test_the_section_alone_takes_it(self):
+		for finish in ("white", "worn", "metal"):
+			self.assertFalse(self.drawn([18.0, 22.0], [270], finish=finish).any(), finish)
+
+
 class Plates(Plain):
 	def spot(self, name, radius=8.0, n=120, spread=0.0, kind="lau61"):
 		plate = next(p for p in FACTS[kind]["plates"] if p["name"] == name)
@@ -273,7 +327,7 @@ class Plates(Plain):
 		return where.swapaxes(0, 1), normal.swapaxes(0, 1)   # rows down, columns aft, as it is read
 
 	def test_each_plate_is_lettered_on_its_own_colour(self):
-		for kind in PODS:
+		for kind in (kind for kind in PODS if "plates" in FACTS[kind]):
 			lay = layout(kind)
 			tone = self.tone(lay, "decal")
 			for plate in lay["plates"]:
@@ -345,11 +399,12 @@ class Bulkheads(Plain):
 
 	def test_every_mark_shows_on_its_own_bulkhead(self):
 		# on whichever of its fittings it stands
-		for kind, side, finish in (("lau61", "front", "dark"), ("lau61", "aft", "pale"), ("lau10", "front", "label"), ("lau10", "aft", "red"), ("lau10", "aft", "pale")):
+		for kind, side, finish in (("lau61", "front", "dark"), ("lau61", "aft", "pale"), ("lau131", "aft", "pale"), ("lau10", "front", "label"), ("lau10", "aft", "red"), ("lau10", "aft", "pale")):
 			for mark in FACTS[kind]["marks"][side]:
 				lay, name = layout(kind), f"{kind} {side} {mark} on {finish}"
 				lay["marks"][side] = [mark]
 				lay[side]["holes"] = []
+				lay["surfaces"][finish] = [0.5, 0]   # bare metal's handling marks are not lettering
 				self.assertGreater((self.read(side, mark, lay=lay, finish=finish) > 0.1).sum(), 10, name)
 				self.assertEqual(self.read(side, mark, lay=lay, finish=finish, station=30.0).max(), 0, f"{name} half way along")
 				lay["marks"][side] = []
@@ -387,6 +442,19 @@ class Bulkheads(Plain):
 			self.assertGreater(stem[columns.min() : columns.min() + 6].max(), 0.9, side)
 			self.assertEqual(dark[10:60, columns.min() + 22 :].sum(), 0, side)
 			self.assertGreater(dark[-10:-4, columns.min() : columns.max()].mean(), 0.8, side)
+
+	def test_a_turned_word_leans_to_its_readers_left(self):
+		# an I laid a quarter turn to the left lies level, its foot to the right
+		for side in ("front", "aft"):
+			lay = layout("lau61")
+			lay[side]["holes"] = []
+			upright, turned = ({"place": [2.0, 1.0], "size": [1.0, 1.0], "text": "L", **({"turn": t} if t else {})} for t in (0, 90))
+			dark = []
+			for mark in (upright, turned):
+				lay["marks"][side] = [mark]
+				dark.append(self.read(side, mark, spread=0.5, lay=lay) > 0.1)
+			self.assertGreater((np.rot90(dark[0]) == dark[1]).mean(), 0.97, side)
+			self.assertLess((np.rot90(dark[0], -1) == dark[1]).mean(), 0.9, side)
 
 	def test_the_small_holes(self):
 		for kind, side in ((kind, side) for kind in PODS for side in ("front", "aft")):

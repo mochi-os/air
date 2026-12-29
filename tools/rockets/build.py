@@ -16,16 +16,20 @@
 # its hinge on the `open` drive (`fin_1` on); and what the firing takes away,
 # the Hydra 70's tape round the fins and foil over the nozzle or the Zuni's
 # plug in it (`seal`, shown while its `hung` drive is 1: the copy that flies
-# hides it).
+# hides it). The APKWS (apkws) is the Hydra 70 with a guidance section between
+# its warhead and its motor, whose four wings lie folded inside it, each turning
+# about its forward end on the `open` drive (`wing_1` on).
 #
-# A pod (lau61 for the Hydra 70, lau10 for the Zuni): one node, `body`. Its
+# A pod (lau61 and lau131 for the Hydra 70, the second long enough for the
+# APKWS too; lau10 for the Zuni): one node, `body`. Its
 # skin, bare end rings, bulkheads and tubes are one closed surface, so an empty
 # pod is seen through; on it stand the lugs (MS3314, as ../bombs builds them)
 # and receptacles in their plates, the safety breaker, the access panel, the
-# plates, and on the bulkheads what its layout lists: the LAU-61's contact arms
+# plates, and on the bulkheads what its layout lists: the LAU-61's and LAU-131's contact arms
 # and switches aft, the LAU-10's intervalometer and detent-lift arms forward.
 # Its points file lists the tubes in firing order, each with where a loaded
-# rocket's origin stands in it.
+# rocket's origin stands in it, and the same for each other rocket it takes
+# (`loads`).
 #
 # The paint is an atlas (layout.atlas texels a side) baked over every part:
 # each finish's colour and what paint.py lays over them, their ambient
@@ -37,7 +41,7 @@
 # faces, every part a closed solid; --bakes FILE keeps the bakes for a look
 # at the paint without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: hydra70, lau61, zuni or lau10)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: hydra70, apkws, lau61, lau131, zuni or lau10)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -56,6 +60,8 @@ import cache  # noqa: E402
 import shading  # noqa: E402
 import hidden  # noqa: E402
 import islands  # noqa: E402
+import layout as plan  # noqa: E402
+from layout import value  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 
 
@@ -73,42 +79,27 @@ FACTS = json.loads(Path(option("--facts") or HERE / "facts.json").read_text())
 INCH = 0.0254
 
 
-def value(entry):
-	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
-
-
-def plain(entry):
-	# An entry with its sources stripped, at every depth: each {"value": ...}
-	# its value, each other table its keys' plain values (texts dropped)
-	if isinstance(entry, dict):
-		if "value" in entry:
-			return entry["value"]
-		return {k: plain(v) for k, v in entry.items() if not isinstance(v, str)}
-	return entry
-
-
 KIND = ARGS[0]
-SPEC = {"lug": FACTS["lau61"]["lug"], **FACTS[KIND]}   # both pods hang by the one lug
-LAYOUT = plain(FACTS["layout"][KIND])
+SPEC = {"lug": FACTS["lau61"]["lug"], **FACTS[KIND]}   # every pod hangs by the one lug
+LAYOUT = plan.of(FACTS, KIND)
 POD = "tubes" in LAYOUT
 FINISHES = painting.finishes(LAYOUT)
 SURFACES = LAYOUT["surfaces"]
 NODES, HINGES, JOINTS, MATERIALS = {}, {}, {}, {}
 
 
-def rocket():
-	# The rocket's own numbers, or those of the one the pod takes: its joints'
-	# stations, its end and its centre of gravity
-	name = LAYOUT.get("rocket", KIND)
+def rocket(name):
+	# A rocket's joints' stations, its end, its centre of gravity and its weight
 	spec = FACTS[name]
 	fuze = value(spec["fuze"]["length"])
 	shoulder = fuze + value(spec["warhead"])
-	tail = shoulder + value(spec["motor"])
+	neck = shoulder + value(spec.get("section", 0.0))   # where the motor starts
+	tail = neck + value(spec["motor"])
 	ahead = value(spec["gravity"] if "gravity" in spec else FACTS["layout"][name]["gravity"])   # cited, or guessed where no source gives it
-	return {"fuze": fuze, "shoulder": shoulder, "tail": tail, "gravity": tail - ahead, "weight": value(spec["weight"])}
+	return {"fuze": fuze, "shoulder": shoulder, "neck": neck, "tail": tail, "gravity": tail - ahead, "weight": value(spec["weight"])}
 
 
-ROCKET = rocket()
+ROCKET = rocket(LAYOUT.get("rocket", KIND))   # itself, or the one the pod takes
 
 
 def tubes():
@@ -512,6 +503,47 @@ def inside(p, loop):
 	return all(s > 0 for s in signs) or all(s < 0 for s in signs)
 
 
+# What stands at a bearing round a pod's ring: the whole ring, a bayonet slot
+# open to its edge, or one running on behind a strip of the edge left standing,
+# which the fairing's pin turns in behind
+WHOLE, OPEN, COVERED = 0, 1, 2
+
+
+def slot(face):
+	# The bayonet slots of the front or the aft ring: both rings' alike but for
+	# what the layout gives that ring alone
+	return {**LAYOUT["slots"], **LAYOUT["slots"].get(face, {})}
+
+
+def slotted():
+	# The bearings both rings' corners stand at, all the way round from the front
+	# ring's first slot, one at each end of every slot and of its mouth and none
+	# more than 4 deg from the next; and for each ring what stands between each
+	# and the next
+	spans = {}
+	for face in ("front", "aft"):
+		spec, spans[face] = slot(face), []
+		for k in range(spec["count"]):
+			start = spec["roll"] - spec["span"] / 2 + k * 360 / spec["count"]
+			low, high = spec.get("open", (0.0, spec["span"]))   # its mouth's ends from its own start
+			spans[face] += [(a, b, state) for a, b, state in ((start, start + low, COVERED), (start + low, start + high, OPEN), (start + high, start + spec["span"], COVERED)) if b - a > 1e-6]
+	first = spans["front"][0][0]
+	ends = []
+	for turn in sorted((roll - first) % 360 for face in spans for a, b, _ in spans[face] for roll in (a, b)):
+		if (not ends or turn - ends[-1] > 1e-6) and turn < 360 - 1e-6:
+			ends.append(turn)
+	rolls = []
+	for a, b in zip(ends, ends[1:] + [360.0]):
+		steps = math.ceil((b - a) / 4 - 1e-6)
+		rolls += [first + a + (b - a) * i / steps for i in range(steps)]
+
+	def state(face, roll):
+		return next((kind for a, b, kind in spans[face] if (roll - a) % 360 < b - a), WHOLE)
+
+	middles = [(a + b) / 2 for a, b in zip(rolls, rolls[1:] + [first + 360])]
+	return rolls, {face: [state(face, roll) for roll in middles] for face in spans}
+
+
 # Points round a tube's mouth
 MOUTH = LAYOUT["tubes"].get("sides", 32) if POD else 0
 
@@ -522,15 +554,9 @@ def shell():
 	# a bulkhead set back inside it, pierced by the tubes, which run through
 	# from bulkhead to bulkhead. Each ring's outer face is cut from its edge
 	# by the bayonet slots that take a fairing
-	ring, slots, spec = LAYOUT["ring"], LAYOUT["slots"], LAYOUT["tubes"]
+	ring, spec = LAYOUT["ring"], LAYOUT["tubes"]
 	length = value(SPEC["length"])
-	pitch = 360 / slots["count"]
-	rolls, cut = [], []
-	steps, clear = math.ceil(slots["span"] / 4), math.ceil((pitch - slots["span"]) / 4)   # corners 4 deg apart at most, in a slot and between two
-	for k in range(slots["count"]):
-		start = slots["roll"] - slots["span"] / 2 + k * pitch
-		rolls += [start + slots["span"] * i / steps for i in range(steps)] + [start + slots["span"] + (pitch - slots["span"]) * i / clear for i in range(clear)]
-		cut += [True] * steps + [False] * clear
+	rolls, cuts = slotted()
 	n = len(rolls)
 	vertices, faces, finishes, wraps = [], [], [], []
 
@@ -551,13 +577,15 @@ def shell():
 	centres = [(across, up) for _, across, up in tubes()]
 	edge = LAYOUT["edge"]
 	skins, mouths = [], []
-	for way, end, face, finish in ((1, 0.0, LAYOUT["faces"]["front"], "dark"), (-1, length, LAYOUT["faces"]["aft"], "pale")):
+	for way, end, face, finish, name in ((1, 0.0, LAYOUT["faces"]["front"], "dark", "front"), (-1, length, LAYOUT["faces"]["aft"], "pale", "aft")):
 		# way: +1 where stations run into the pod from this end, -1 at the aft
 		inner, outer = ring["radius"] - ring["wall"], ring["radius"]
+		slots, cut = slot(name), cuts[name]
 		bulkhead = loop(face, inner)
 		lip, rim = loop(end, inner), loop(end, outer)
 		stop, foot = loop(end + way * slots["length"], outer), loop(end + way * ring["width"], outer)
 		low, floor = loop(end, outer - slots["depth"]), loop(end + way * slots["length"], outer - slots["depth"])
+		strip, sill = (loop(end + way * slots["strip"], r) for r in (outer, outer - slots["depth"])) if "strip" in slots else ([], [])
 		shoulder, skin = loop(end + way * ring["width"], SKIN - edge), loop(end + way * (ring["width"] + edge), SKIN)
 		between(bulkhead, lip, "metal", FLAT)
 		between(stop, foot, "metal", ROUND)
@@ -565,15 +593,35 @@ def shell():
 		between(shoulder, skin, "paint", ROUND)
 		for i in range(n):
 			j = (i + 1) % n
-			if cut[i]:
+			before, here, after = cut[i - 1], cut[i], cut[j]
+
+			def past(state, line):
+				# a line's corners where the sector either side is of `state`
+				return ([line[j]] if after == state else []), ([line[i]] if before == state else [])
+
+			if here == OPEN:
+				ahead, behind = past(COVERED, sill)
 				add((lip[i], lip[j], low[j], low[i]), "metal")
-				add((low[i], low[j], floor[j], floor[i]), "metal", ROUND)
+				add([low[i], low[j]] + ahead + [floor[j], floor[i]] + behind, "metal", ROUND)
 				add((floor[i], floor[j], stop[j], stop[i]), "metal")
 			else:
-				add([lip[i], lip[j]] + ([low[j]] if cut[j] else []) + [rim[j], rim[i]] + ([low[i]] if cut[i - 1] else []), "metal")
-				add((rim[i], rim[j], stop[j], stop[i]), "metal", ROUND)
-			if cut[i] != cut[i - 1]:
-				add((rim[i], stop[i], floor[i], low[i]), "metal")
+				ahead, behind = past(OPEN, low)
+				add([lip[i], lip[j]] + ahead + [rim[j], rim[i]] + behind, "metal")
+				if here == COVERED:
+					add((rim[i], rim[j], strip[j], strip[i]), "metal", ROUND)
+					add((strip[i], strip[j], sill[j], sill[i]), "metal")
+					add((sill[i], sill[j], floor[j], floor[i]), "metal", ROUND)
+					add((floor[i], floor[j], stop[j], stop[i]), "metal")
+				else:
+					ahead, behind = past(COVERED, strip)
+					add([rim[i], rim[j]] + ahead + [stop[j], stop[i]] + behind, "metal", ROUND)
+			if here != before:
+				# the wall across the slot's end, or where its strip starts
+				add({
+					frozenset((WHOLE, OPEN)): lambda: (rim[i], stop[i], floor[i], low[i]),
+					frozenset((WHOLE, COVERED)): lambda: (strip[i], stop[i], floor[i], sill[i]),
+					frozenset((OPEN, COVERED)): lambda: (rim[i], strip[i], sill[i], low[i]),
+				}[frozenset((here, before))](), "metal")
 		skins.append(skin)
 		# the bulkhead round its tubes' mouths, each flaring from the bore
 		outline = [(inner * math.sin(math.radians(r)), inner * math.cos(math.radians(r))) for r in rolls]
@@ -604,10 +652,11 @@ def hexagon(station, across):
 	return [(station + across / 2 * math.cos(math.radians(60 * i)), across / 2 * math.sin(math.radians(60 * i))) for i in range(6)]
 
 
-def welled(station, hole):
-	# A six-sided plate on the pod's top line with a round well through it
+def welled(station, hole, across=None):
+	# A six-sided plate on the pod's top line with a round well through it, as
+	# wide as the lugs' unless it has a width `across` of its own
 	spec = LAYOUT["lugplate"]
-	outline, well = hexagon(station, spec["across"]), circle((station, 0), hole, 32)
+	outline, well = hexagon(station, across or spec["across"]), circle((station, 0), hole, 32)
 	flat = outline + well
 	low, high = SKIN - 0.15, SKIN + spec["thick"]
 	n = len(flat)
@@ -633,7 +682,7 @@ def topside():
 		out.append(standing(circle((station, 0), well - 0.03, 24), SKIN - 0.1, SKIN + 0.03) + ("black",))
 	for r in LAYOUT["receptacles"]:
 		s, connector = r["station"], r["connector"]
-		out.append(welled(s, r["opening"]) + ("paint",))
+		out.append(welled(s, r["opening"], r.get("across")) + ("paint",))
 		out.append(standing(circle((s, 0), connector, 24), SKIN - 0.1, SKIN + 0.14, 0.03) + ("metal",))
 		out.append(standing(circle((s, 0), connector - 0.08, 24), SKIN, SKIN + 0.15) + ("black",))
 		for i in range(5):
@@ -652,14 +701,9 @@ def topside():
 	return out
 
 
-def portside():
-	# The riveted access panel on the left side, the plates, and the seam round
-	# a pod that has one
+def panel(spec):
+	# The riveted access panel, a sheet lying on the skin
 	out = []
-	if "seam" in LAYOUT:
-		s, half, proud = LAYOUT["seam"]["station"], LAYOUT["seam"]["width"] / 2, SKIN + LAYOUT["seam"]["rise"]
-		out.append(revolved([(s - half, SKIN - 0.05, "paint"), (s - half, SKIN + 0.004, "paint"), (s - half * 0.4, proud, "paint"), (s + half * 0.4, proud, "paint"), (s + half, SKIN + 0.004, "paint"), (s + half, SKIN - 0.05, "paint")], 96, closed=True))
-	spec = LAYOUT["panel"]
 	(s0, s1), (r0, r1), corner, top = spec["station"], spec["roll"], spec["corner"], SKIN + spec["rise"]
 	v, f, w = sheet(columns(spec["station"], spec["roll"], SKIN, corner), SKIN - 0.05, top)
 	out.append((v, f, "paint", w))
@@ -671,7 +715,19 @@ def portside():
 		places += [(s, r0 + (r1 - r0) * (i + 1) / (spec["ends"] + 1)) for i in range(spec["ends"]) for s in (s0 + spec["inset"], s1 - spec["inset"])]
 	for s, r in places:
 		out.append(dome(point(s, top - 0.004, r), outward(r), spec["rivets"], 0.045) + ("paint",))
-	for plate in LAYOUT["plates"]:
+	return out
+
+
+def portside():
+	# On a pod that has them, the seam round it, the riveted access panel on its
+	# left side and the plates
+	out = []
+	if "seam" in LAYOUT:
+		s, half, proud = LAYOUT["seam"]["station"], LAYOUT["seam"]["width"] / 2, SKIN + LAYOUT["seam"]["rise"]
+		out.append(revolved([(s - half, SKIN - 0.05, "paint"), (s - half, SKIN + 0.004, "paint"), (s - half * 0.4, proud, "paint"), (s + half * 0.4, proud, "paint"), (s + half, SKIN + 0.004, "paint"), (s + half, SKIN - 0.05, "paint")], 96, closed=True))
+	if "panel" in LAYOUT:
+		out += panel(LAYOUT["panel"])
+	for plate in LAYOUT.get("plates", []):
 		v, f, w = sheet(columns(plate["station"], plate["roll"], SKIN, 0.08), SKIN - 0.03, SKIN + 0.025)
 		out.append((v, f, "decal", w))
 	return out
@@ -723,8 +779,8 @@ def detents():
 
 
 def contacts():
-	# The LAU-61's aft bulkhead: the firing-order dial, the maker's tag, each
-	# tube's contact arm and the sprung strip in its mouth
+	# The LAU-61's and the LAU-131's aft bulkhead: the firing-order dial, the
+	# maker's tag, each tube's contact arm and the sprung strip in its mouth
 	out, s = [], LAYOUT["faces"]["aft"]
 	dial = LAYOUT["dial"]
 	out.append(mounted(dial["plate"], s, 1, dial["thick"]) + ("arm",))
@@ -759,7 +815,7 @@ def contacts():
 			angles = [math.radians(start + (span / pieces - 3) * i / 4) for i in range(5)]
 			outline = [(a + r * math.cos(t), u + r * math.sin(t)) for r, turn in ((detents["radius"], angles), (LAYOUT["tubes"]["bore"] + 0.03, angles[::-1])) for t in turn]
 			ahead, behind = detents["station"]
-			out.append(prism(outline, lambda p, q: local(ahead, p, q), lambda p, q, d: local(behind + d, p, q)) + ("black",))
+			out.append(prism(outline, lambda p, q: local(ahead, p, q), lambda p, q, d: local(behind + d, p, q)) + ("brass" if "brass" in LAYOUT["finishes"] else "black",))
 	return out
 
 
@@ -801,6 +857,52 @@ def between(outer, inner):
 	return out
 
 
+def guidance(start):
+	# The APKWS's guidance section, from its warhead's shoulder to its motor's
+	# head: a ring of bright metal, the wings' stretch, the seeker's and
+	# servos', and two joints' rings, each between grooves
+	spec, path = LAYOUT["guidance"], []
+	for (s0, s1), radius, finish in spec["parts"]:
+		groove = spec["groove"]
+		path += [(start + s0, radius - groove, finish), (start + s0 + groove, radius, finish), (start + s1 - groove, radius, finish), (start + s1, radius - groove, finish)]
+	return path
+
+
+def wings():
+	# The APKWS's four wings, folded along inside the guidance section: each a
+	# plate standing edge on to the axis, with the seeker's pod half way along
+	# its outer edge, turning about a pin across its forward end until its tip
+	# stands half the cited span off the axis
+	if "wings" not in LAYOUT:
+		return
+	spec, count = LAYOUT["wings"], value(SPEC["wings"]["count"])
+	start, end = (ROCKET["shoulder"] + s for s in spec["station"])
+	(low, high), thick, eye = spec["radii"], spec["thick"] / 2, spec["eye"]
+	half, pivot = (low + high) / 2, start + spec["hinge"]
+	reach = math.hypot(end - pivot, high - half)
+	swing = math.asin((value(SPEC["wings"]["span"]) / 2 - half) / reach) - math.atan2(high - half, end - pivot)
+	section = [(low, thick * 0.3), (half, thick), (high, thick * 0.3), (high, -thick * 0.3), (half, -thick), (low, -thick * 0.3)]   # across it: thickest at its middle
+	n = len(section)
+	for k in range(count):
+		roll = spec["roll"] + 360 * k / count
+		beside = -outward(roll + 90)
+
+		def at(station, off, aside=0.0):
+			return point(station, off, roll) + beside * aside * INCH
+
+		ends = [at(start, r, a) for r, a in section] + [at(end - spec["rake"] * (high - r) / (high - low), r, a) for r, a in section]   # its tip raked, longest at its outer edge
+		plate = [tuple(range(n)), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+		pod = at(start + eye["along"], high - eye["radius"])
+		name = f"wing_{k + 1}"
+		node(name, [
+			(ends, plate, "metal"),
+			peg(pod, Vector((-1, 0, 0)), eye["radius"], eye["length"], 12) + ("metal",),
+			dome(pod, Vector((1, 0, 0)), eye["radius"] * 0.9, eye["radius"] * 0.6, 12) + ("glass",),
+		], origin=point(pivot, half, roll))
+		a = math.radians(roll)
+		JOINTS[name] = {"motion": "rotate", "drive": "open", "axis": [0.0, round(math.sin(a), 6) + 0.0, round(-math.cos(a), 6) + 0.0], "keys": [[0, 0], [1, round(swing, 5)]]}
+
+
 def hydra():
 	# The Hydra 70's outline from its fuze's tip to its nozzle's lip, each
 	# stretch with its finish
@@ -814,8 +916,10 @@ def hydra():
 	steps = 12
 	path += [(start + end * i / steps, line(end * i / steps), "paint") for i in range(steps + 1)]
 	path += [(shoulder - 0.03, SKIN, "paint"), (shoulder, SKIN - 0.03, "paint")]
-	head = shoulder + neck["length"]
-	path += [(shoulder, neck["radius"], "white"), (head, neck["radius"], "white"), (head + 0.03, SKIN, "white")]
+	if "guidance" in LAYOUT:
+		path += guidance(shoulder)
+	head = ROCKET["neck"] + neck["length"]
+	path += [(ROCKET["neck"], neck["radius"], "white"), (head, neck["radius"], "white"), (head + 0.03, SKIN, "white")]
 	g0, g1 = tube["groove"]
 	path += [(tube["gold"], SKIN, "gold"), (g0, SKIN, "gold"), (g0, SKIN - tube["depth"], "gold"), (g1, SKIN - tube["depth"], "gold"), (g1, SKIN, "gold"), (tube["end"], SKIN, "metal"), (tube["end"], nozzle["radius"], "metal")]
 	c0, c1 = nozzle["groove"]
@@ -974,7 +1078,7 @@ def seal():
 # roll its quarters part at: along a line of the skin's own corners, or a
 # face's triangles fall either side
 PIECE = 30.0
-SEAM = (LAYOUT["slots"]["roll"] - LAYOUT["slots"]["span"] / 2) % 90 if POD else 0.0
+SEAM = (slot("front")["roll"] - slot("front")["span"] / 2) % 90 if POD else 0.0
 # How finely a finish is laid out, against the skin's own texel: the tubes'
 # insides are dark and seldom seen, the plates' lettering is read close
 DENSITY = {"bore": 0.12, "graphite": 0.5, "decal": 3.0, "pale": 1.4, "tape": 0.7}
@@ -1247,16 +1351,16 @@ def atlas(folder=None, keep=None):
 
 
 def settled(where, part):
-	# The open fins' texels carried back to where they lie folded, so the
+	# The open fins' and wings' texels carried back to where they lie folded, so the
 	# painter works in the rocket's own frame at rest
 	out = where.copy()
 	for name, joint in JOINTS.items():
 		if joint["drive"] != "open":
 			continue
 		here = np.rint(part) == painting.PARTS[name]
-		hinge, back = np.array(HINGES[name]), -joint["keys"][-1][1]
-		y, z = out[here][:, 1] - hinge[1], out[here][:, 2] - hinge[2]
-		out[here] = np.stack([out[here][:, 0], hinge[1] + y * math.cos(back) - z * math.sin(back), hinge[2] + y * math.sin(back) + z * math.cos(back)], -1)
+		hinge, back, (x, y, z) = np.array(HINGES[name]), -joint["keys"][-1][1], joint["axis"]
+		axis, off = np.array([x, -z, y]), out[here] - hinge   # Blender's axes
+		out[here] = hinge + off * math.cos(back) + np.cross(axis, off) * math.sin(back) + axis * (off @ axis)[:, None] * (1 - math.cos(back))
 	return out
 
 
@@ -1299,6 +1403,12 @@ def dressed(parts, images):
 	m.name = "paint"
 
 
+def loaded(spec, seated):
+	# Where a rocket's origin stands in each tube, in firing order, its tip
+	# `seated` inches inside the front face
+	return [{"number": number, "place": exported(local(seated + spec["gravity"], a, u))} for number, a, u in sorted(tubes())]
+
+
 def points():
 	# The points file: the frame, the joints and the places the engine and the
 	# server need
@@ -1308,8 +1418,10 @@ def points():
 			"length": round(length * INCH, 5), "diameter": round(2 * SKIN * INCH, 5),
 			"nose": exported(local(0, 0, 0)), "tail": exported(local(length, 0, 0)), "gravity": exported(local(CG, 0, 0)), "empty": exported(local(LAYOUT["gravity"]["empty"], 0, 0)),
 			"mount": exported(local(middle, 0, SKIN)), "lugs": [exported(local(s, 0, SKIN)) for s in LUGS],
-			"tubes": [{"number": number, "place": exported(local(LAYOUT["seated"] + ROCKET["gravity"], a, u))} for number, a, u in sorted(tubes())],
+			"tubes": loaded(ROCKET, LAYOUT["seated"]),
 		}
+		if "loads" in LAYOUT:
+			out["loads"] = {name: {"tubes": loaded(rocket(name), seated)} for name, seated in LAYOUT["loads"].items()}
 		about = "on the axis at the centre of gravity with a rocket in every tube; stations are inches aft of the front ring's face"
 	else:
 		out = {
@@ -1329,6 +1441,7 @@ def main():
 	else:
 		node("body", round_() + springs())
 		fins()
+		wings()
 		seal()
 	if "--whole" not in sys.argv:
 		hidden.remove([o for o in bpy.data.objects if o.type == "MESH"], lambda o: o.name if o.name in JOINTS else None)

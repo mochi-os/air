@@ -20,12 +20,13 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "verify"))
 import check  # noqa: E402
+import layout as plan  # noqa: E402
 import model as verify  # noqa: E402
 import paint  # noqa: E402
 
 INCH = 0.0254
 FACTS = json.loads((HERE / "facts.json").read_text())
-LAYOUT = {kind: {k: check.value(v) for k, v in table.items()} for kind, table in FACTS["layout"].items()}
+LAYOUT = {kind: plan.of(FACTS, kind) for kind in FACTS["layout"]}
 PODS = [kind for kind in LAYOUT if "tubes" in LAYOUT[kind]]
 BUILT = {}
 
@@ -105,7 +106,7 @@ class Shape(unittest.TestCase):
 	def test_a_rocket_is_solid_and_turned_outward(self):
 		# stations inside its body, a point off the axis outside it, how far off
 		# the axis an open fin's tip reaches at the least, and how many it has
-		for kind, stations, clear, reach, fins in (("hydra70", (1.0, 5.0, 14.0, 40.0, 50.2), 1.5, 3.0, 3), ("zuni", (1.0, 4.0, 15.0, 24.0, 60.0, 86.5), 2.7, 5.0, 4)):
+		for kind, stations, clear, reach, fins in (("hydra70", (1.0, 5.0, 14.0, 40.0, 50.2), 1.5, 3.0, 3), ("apkws", (1.0, 5.0, 13.9, 31.0, 32.5, 58.5, 68.7), 1.5, 3.0, 3), ("zuni", (1.0, 4.0, 15.0, 24.0, 60.0, 86.5), 2.7, 5.0, 4)):
 			parts, points = self.model(kind, open=1.0)
 			tail, deep = self.centre - points["tail"][0] / INCH, LAYOUT[kind]["exit"]["depth"]
 			for station in stations:
@@ -122,6 +123,32 @@ class Shape(unittest.TestCase):
 				self.assertGreater(np.hypot(*middle[1:]), reach * INCH, f"{kind} {name}")
 				self.assertEqual(max(winding(fin, middle * [1, k, k] + [dx, 0, 0]) for k in (0.995, 0.99, 0.985) for dx in (-0.005, 0.005)), 1, f"{kind} {name}")
 
+	def test_the_apkwss_wings_fold_inside_it_and_open_out_and_back(self):
+		folded, points = self.model("apkws")
+		opened, _ = self.model("apkws", open=1.0)
+		spec, count = LAYOUT["apkws"]["wings"], check.value(FACTS["apkws"]["wings"]["count"])
+		names = [f"wing_{k + 1}" for k in range(count)]
+		self.assertEqual([n for n in folded if n.startswith("wing")], names)
+		shoulder = sum(plan.joints(FACTS, "apkws")[:1])
+		span = check.value(FACTS["apkws"]["wings"]["span"]) / 2
+		for k, name in enumerate(names):
+			at_rest, out = folded[name].reshape(-1, 3), opened[name].reshape(-1, 3)
+			self.assertLess(np.hypot(at_rest[:, 1], at_rest[:, 2]).max() / INCH, points["diameter"] / 2 / INCH - 0.05, name)
+			stations = self.centre - at_rest[:, 0] / INCH - shoulder
+			np.testing.assert_allclose([stations.min(), stations.max()], spec["station"], atol=0.05)
+			tip = out[np.argmax(np.hypot(out[:, 1], out[:, 2]))]
+			self.assertAlmostEqual(np.hypot(*tip[1:]) / INCH, span, delta=0.05)
+			# on its own bearing, behind its pin, which stays inside the body
+			bearing = math.degrees(math.atan2(tip[2], tip[1])) % 360
+			self.assertAlmostEqual(bearing, (spec["roll"] + 90 * k) % 360, delta=2.5, msg=name)
+			self.assertGreater(self.centre - tip[0] / INCH - shoulder, spec["station"][0] + 6, name)
+			fore = out[np.argmax(out[:, 0])]
+			self.assertLess(np.hypot(*fore[1:]) / INCH, 1.4, name)
+			middle = (tip * [1, 0.9, 0.9]) + [0.35 * INCH, 0, 0]
+			self.assertEqual(max(winding(opened[name], middle + [dx * INCH, 0, 0]) for dx in (-0.4, 0, 0.4, 0.8)), 1, name)
+			for other in names[:k]:
+				self.assertEqual(sum(winding(folded[other], p) != 0 for p in np.unique(at_rest.round(6), axis=0)), 0, f"{name} in {other}")
+
 	def test_the_zunis_folded_fins_lie_between_its_rings_and_clear_of_each_other(self):
 		parts, points = self.model("zuni")
 		tail, lay = self.centre - points["tail"][0] / INCH, LAYOUT["zuni"]
@@ -137,7 +164,7 @@ class Shape(unittest.TestCase):
 				self.assertLess(np.mean([winding(other, p) != 0 for p in corners[:: max(1, len(corners) // 120)]]), 0.02 if other is not parts["body"] else 0.25, f"fin_{k + 1}")
 
 	def test_a_nozzles_mouth_is_lobed(self):
-		for kind in ("hydra70", "zuni"):
+		for kind in ("hydra70", "apkws", "zuni"):
 			parts, points = self.model(kind)
 			mouth, exit = LAYOUT[kind]["mouth"], LAYOUT[kind]["exit"]
 			tail = self.centre - points["tail"][0] / INCH
@@ -185,7 +212,7 @@ class Shape(unittest.TestCase):
 		# points (right, up) in the solid between its tubes and in its skin, and
 		# one outside it
 		pitch = LAYOUT["lau61"]["tubes"]["pitch"]
-		for kind, stations, within, outside in (("lau61", (0.2, 5.0, 30.0, 56.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 7.9)), (0.0, 8.2)), ("lau10", (0.9, 5.0, 45.0, 93.7), ((0.0, 0.0), (0.0, 6.85)), (0.0, 7.2))):
+		for kind, stations, within, outside in (("lau61", (0.2, 5.0, 30.0, 56.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 7.9)), (0.0, 8.2)), ("lau131", (0.2, 5.0, 35.0, 67.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 4.95)), (0.0, 5.2)), ("lau10", (0.9, 5.0, 45.0, 93.7), ((0.0, 0.0), (0.0, 6.85)), (0.0, 7.2))):
 			parts, points = self.model(kind)
 			body = parts["body"]
 			tubes = np.array([t["place"][1:] for t in points["tubes"]])   # up, right
@@ -198,6 +225,25 @@ class Shape(unittest.TestCase):
 		# the LAU-10's bulkheads stand back from the ends of its rings
 		front, aft = LAYOUT["lau10"]["faces"]["front"], LAYOUT["lau10"]["faces"]["aft"]
 		self.assertEqual([winding(body, self.at(station, 0.0, -4.5)) for station in (front - 0.1, front + 0.1, aft - 0.1, aft + 0.1)], [0, 1, 1, 0])
+
+	def test_the_lau131s_slots_run_on_behind_a_strip_of_their_rings(self):
+		# just under each ring's face, round every slot: its mouth open from the
+		# ring's edge, the rest behind the strip alone, a floor under it all
+		parts, points = self.model("lau131")
+		body, lay, length = parts["body"], LAYOUT["lau131"], check.value(FACTS["lau131"]["length"])
+		solid = lambda station, roll, off: winding(body, self.at(station, off * math.sin(math.radians(roll)), off * math.cos(math.radians(roll))))
+		radius, seen = lay["ring"]["radius"], 0
+		for face, end, way in (("front", 0.0, 1), ("aft", length, -1)):
+			slot = {**lay["slots"], **lay["slots"][face]}
+			start, half, (low, high), depth = slot["roll"] - slot["span"] / 2, slot["span"] / 2, slot["open"], slot["depth"]
+			for k in range(slot["count"]):
+				turn = start + 360 * k / slot["count"]
+				mouth, shut, past = turn + (low + high) / 2, turn + (high + slot["span"] if low == 0 else low) / 2, turn - 4
+				for roll, edge, behind in ((mouth, 0, 0), (shut, 1, 0), (past, 1, 1)):
+					got = [solid(end + way * s, roll, radius - off) for s, off in ((slot["strip"] / 2, depth / 2), ((slot["strip"] + slot["length"]) / 2, depth / 2), (slot["length"] + 0.1, depth / 2), (slot["strip"] / 2, depth + 0.05), ((slot["strip"] + slot["length"]) / 2, depth + 0.05))]
+					self.assertEqual(got, [edge, behind, 1, 1, 1], f"{face} slot {k + 1} at roll {roll:.1f}")
+					seen += 1
+		self.assertEqual(seen, 24)
 
 	def test_every_lau10_tube_has_its_arm_beside_it(self):
 		# from its pin to the tube's edge, one to each tube, and none past the pin
@@ -215,16 +261,19 @@ class Shape(unittest.TestCase):
 			held.append(number)
 		self.assertEqual(sorted(held), [1, 2, 3, 4])
 
-	def test_every_lau61_tube_has_its_contact_arm_over_it(self):
-		parts, points = self.model("lau61")
-		numbers = [n for row in LAYOUT["lau61"]["tubes"]["numbers"] for n in row]
-		bearings = [b for row in LAYOUT["lau61"]["arms"]["pivots"] for b in reversed(row)]   # rows from the pod's left, the numbers' from its right
-		places = {t["number"]: np.array(t["place"][1:]) for t in points["tubes"]}
-		self.assertEqual(len(bearings), 19)
-		for number, bearing in zip(numbers, bearings):
-			# across the round's middle, from its pivot and no further
-			seen = [check.crossings(parts["body"], places[number] + np.array([math.sin(a), math.cos(a)]) * 0.7 * INCH, self.at(61, 0, 0)[0], self.at(58.7, 0, 0)[0]) for a in np.radians([bearing, bearing + 90, bearing + 180, bearing + 270])]
-			self.assertEqual([s > 0 for s in seen], [True, False, False, False], f"tube {number}")
+	def test_every_tube_has_its_contact_arm_over_it(self):
+		for kind, count in (("lau61", 19), ("lau131", 7)):
+			parts, points = self.model(kind)
+			lay = LAYOUT[kind]
+			numbers = [n for row in lay["tubes"]["numbers"] for n in row]
+			bearings = [b for row in lay["arms"]["pivots"] for b in reversed(row)]   # rows from the pod's left, the numbers' from its right
+			places = {t["number"]: np.array(t["place"][1:]) for t in points["tubes"]}
+			self.assertEqual(len(bearings), count)
+			behind, face = (self.at(lay["faces"]["aft"] + s, 0, 0)[0] for s in (2.36, 0.06))
+			for number, bearing in zip(numbers, bearings):
+				# across the round's middle, from its pivot and no further
+				seen = [check.crossings(parts["body"], places[number] + np.array([math.sin(a), math.cos(a)]) * 0.7 * INCH, behind, face) for a in np.radians([bearing, bearing + 90, bearing + 180, bearing + 270])]
+				self.assertEqual([n > 0 for n in seen], [True, False, False, False], f"{kind} tube {number}")
 
 
 class Painted(unittest.TestCase):
@@ -283,6 +332,16 @@ class Painted(unittest.TestCase):
 				(16.8, lay["brown"], "the brown band"), (21.0, finishes["white"], "the motor"), (54.5, finishes["metal"], "the nozzle's rim"), (54.9, finishes["gold"], "the nozzle's lip")):
 				self.close(self.seen("hydra70", station, roll, 3.0), want, f"{name} at roll {roll}")
 
+	def test_the_apkwss_paint_lies_where_the_photos_show_it(self):
+		lay, shoulder = LAYOUT["apkws"], plan.joints(FACTS, "apkws")[0]
+		finishes = lay["finishes"]
+		for roll in (12, 100, 192):   # clear of the lettering and of the covers' lines
+			for station, want, name in ((4.0, lay["yellowed"], "the yellow band"), (7.5, finishes["paint"], "the warhead"), (shoulder + 0.7, finishes["chrome"], "the bright ring"), (shoulder + 7.0, finishes["section"], "a wing cover"),
+				(shoulder + 12.3, finishes["section"], "the seeker's stretch"), (shoulder + 16.7, finishes["worn"], "the worn band"), (shoulder + 18.0, finishes["collar"], "the collar"), (shoulder + 19.5, finishes["white"], "the motor's neck"), (39.5, finishes["white"], "the motor")):
+				self.close(self.seen("apkws", station, roll, 3.0), want, f"{name} at roll {roll}")
+		dark = [paint.linear(self.seen("apkws", shoulder + 7.0, roll, 3.0)).sum() for roll in (0, 90, 180, 270)]
+		self.assertLess(max(dark), 0.75 * paint.linear(finishes["section"]).sum())   # where two covers meet
+
 	def test_the_zunis_paint_lies_where_the_photos_show_it(self):
 		lay = LAYOUT["zuni"]
 		finishes = lay["finishes"]
@@ -312,8 +371,20 @@ class Painted(unittest.TestCase):
 		self.close(self.seen("lau61", -5.0, 75, 7.2, way=1), finishes["dark"], "the front bulkhead")
 		self.close(self.seen("lau61", 65.0, 55, 6.9, way=-1), finishes["pale"], "the aft bulkhead")
 
+	def test_the_lau131s_paint_lies_where_the_photos_show_it(self):
+		lay = LAYOUT["lau131"]
+		finishes = lay["finishes"]
+		for roll in (30, 90, 180, 330):
+			self.close(self.seen("lau131", 45.0, roll, 12.0), finishes["paint"], f"the skin at roll {roll}")
+		for station in (1.3, 69.8):   # behind the bayonet slots
+			self.close(self.seen("lau131", station, 60, 12.0), finishes["metal"], f"the ring at {station}")
+		for roll in (60, 180, 300):   # between two tubes and the ring
+			self.close(self.seen("lau131", -5.0, roll, 4.35, way=1), finishes["dark"], f"the front bulkhead at roll {roll}")
+		for roll in (60, 180):   # clear of the fittings
+			self.close(self.seen("lau131", 80.0, roll, 4.45, way=-1), finishes["pale"], f"the aft bulkhead at roll {roll}")
+
 	def test_the_lettering_is_on_its_own_side_alone(self):
-		for kind, index, radius in (("lau61", 0, 8.0), ("lau10", 0, 6.95), ("lau10", 1, 6.95)):
+		for kind, index, radius in (("lau61", 0, 8.0), ("lau131", 2, 5.06), ("lau131", 4, 5.06), ("lau10", 0, 6.95), ("lau10", 1, 6.95)):
 			stencil = LAYOUT[kind]["stencils"][index]
 			(s0, s1), (a0, a1), (side,) = stencil["station"], stencil["arc"], stencil["sides"]
 			coat = paint.linear(LAYOUT[kind]["finishes"]["paint"]).sum()
@@ -325,7 +396,7 @@ class Painted(unittest.TestCase):
 			self.assertLess(dark[False], 0.005, f"{kind} {index}")
 
 	def test_each_wears_one_material_with_a_surface_of_its_own(self):
-		for kind, normal in (("hydra70", False), ("lau61", True), ("zuni", False), ("lau10", False)):
+		for kind, normal in ((kind, "bumps" in LAYOUT[kind]) for kind in LAYOUT):
 			document, images, *_ = self.models[kind]
 			materials = {m["name"]: m for m in document["materials"]}
 			self.assertEqual(set(materials), {"paint"})

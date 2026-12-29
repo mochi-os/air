@@ -17,6 +17,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "verify"))
 
 import check  # noqa: E402
+import layout as plan  # noqa: E402
 import model as verify  # noqa: E402
 from test_verify import guess_counts  # noqa: E402
 
@@ -72,16 +73,20 @@ def saved(root, nodes, joints, points):
 	return root / "m.glb", root / "m.json"
 
 
-# Each rocket's true sizes, inches, the last its fins' hinges' and its open
-# fins' tips' places off the axis; and each pod's, with its tubes' places (up,
-# right) and what it weighs, lb, empty and a round
+# Each rocket's true sizes, inches: `fins` their stations, then their hinges'
+# and their open tips' places off the axis, `wings` how many and how far across
+# open; and each pod's, with its tubes' places (up, right), what it weighs, lb,
+# empty and a round, and where the other rockets it takes stand
 ROCKETS = {
 	"hydra70": {"fuze": 3.103, "thick": 0.875, "warhead": 10.2, "motor": 41.7, "wide": 1.375, "count": 3, "ahead": 29.96, "swing": 148, "fins": (50.6, 53.5, 1.26, 3.397)},
+	"apkws": {"fuze": 3.103, "thick": 0.875, "warhead": 10.2, "section": 18.5, "motor": 41.7, "wide": 1.375, "count": 3, "ahead": 41.39, "swing": 148, "fins": (69.1, 72.0, 1.26, 3.397), "wings": 4, "span": 9.55},
 	"zuni": {"fuze": 2.07, "thick": 1.33, "warhead": 16.1, "motor": 76.31, "wide": 2.56, "count": 4, "ahead": 53.5, "swing": 132, "fins": (87.36, 94.2, 2.21, 5.242)},
 }
 PODS = {
 	"lau61": {"length": 59.8, "skin": 8.0, "count": 19, "bore": 1.415, "seat": 0.5, "middle": 23.35, "faces": (0.7, 58.64), "empty": 29.7, "weights": (155, 22.95),
 		"centres": [((2 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((3, 4, 5, 4, 3)) for k in range(n)], "round": "hydra70"},
+	"lau131": {"length": 71.1, "skin": 5.0615, "count": 7, "bore": 1.415, "seat": 12.0, "middle": 30.7, "faces": (0.7, 70.19), "empty": 35.3, "weights": (78, 22.95),
+		"centres": [((1 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((2, 3, 2)) for k in range(n)], "round": "hydra70", "loads": {"apkws": -6.5}},
 	"lau10": {"length": 94.92, "skin": 6.95, "count": 4, "bore": 2.59, "seat": -13.8, "middle": 34.92, "faces": (0.8, 93.9), "empty": 47.0, "weights": (113, 125.2),
 		"centres": [(up, right) for up in (2.8, -2.8) for right in (2.8, -2.8)], "round": "zuni"},
 }
@@ -90,18 +95,22 @@ PODS = {
 def balance_of(kind):
 	# how far behind its fuze's tip a rocket's centre of gravity lies
 	true = ROCKETS[kind]
-	return true["fuze"] + true["warhead"] + true["motor"] - true["ahead"]
+	return true["fuze"] + true["warhead"] + true.get("section", 0) + true["motor"] - true["ahead"]
 
 
-def rocket(root, kind="hydra70", turn=1.0, balance=0.0, **changes):
+def rocket(root, kind="hydra70", turn=1.0, balance=0.0, deep=0.0, **changes):
 	# A rocket about its centre of gravity: its body, `count` fins that lie
-	# along their chords folded and turn `turn` of the way to standing out
+	# along their chords folded and turn `turn` of the way to standing out, and
+	# its wings, folded along inside it (`deep` out from there)
 	true = {**ROCKETS[kind], **{k: v for k, v in changes.items() if k in ROCKETS[kind]}}
 	fuze, thick, wide, count = (true[k] for k in ("fuze", "thick", "wide", "count"))
 	shoulder = fuze + true["warhead"]
-	tail = shoulder + true["motor"]
+	neck = shoulder + true.get("section", 0)
+	tail = neck + true["motor"]
 	x = lambda station: tail - true["ahead"] + balance - station
-	path = [(0, 0.2), (0.78, thick), (fuze, thick), (fuze, 0.955), (fuze + 4.6, wide), (shoulder - 0.03, wide), (shoulder, 1.335), (shoulder + 2.6, 1.335), (shoulder + 2.7, wide), (tail - 5, wide), (tail - 5, 1.19), (tail, 1.33)]
+	path = [(0, 0.2), (0.78, thick), (fuze, thick), (fuze, 0.955), (fuze + 4.6, wide), (shoulder - 0.03, wide), (shoulder, 1.335), (neck + 2.6, 1.335), (neck + 2.7, wide), (tail - 5, wide), (tail - 5, 1.19), (tail, 1.33)]
+	if "section" in true:
+		path[7:7] = [(shoulder + 0.03, wide), (neck - 0.03, wide), (neck, 1.335)]
 	if kind == "zuni":
 		path = [(0, 0.55), (0.84, 0.6), (fuze, thick), (fuze, 1.38), (fuze + 9.4, 2.5), (shoulder - 0.03, 2.5), (shoulder, 2.47), (shoulder + 0.03, wide), (tail - 7.2, wide), (tail - 7.2, 1.83), (tail - 0.25, 1.83), (tail - 0.25, wide), (tail, wide - 0.04)]
 	nodes, joints = {"body": ((0, 0, 0), [turned([(x(s), r) for s, r in path])])}, {}
@@ -114,16 +123,25 @@ def rocket(root, kind="hydra70", turn=1.0, balance=0.0, **changes):
 		hinge = bearing @ np.array([0.0, off * INCH, 0.0])
 		nodes[f"fin_{k + 1}"] = (hinge, [((bearing @ around(swing) @ v.T).T, f)])
 		joints[f"fin_{k + 1}"] = {"motion": "rotate", "drive": "open", "axis": [1, 0, 0], "keys": [[0, 0], [1, -swing * turn]]}
+	for k in range(true.get("wings", 0)):
+		# a plate 8 in long about a pin at its forward end, half its depth in
+		roll, middle, high = math.radians(45 + 360 * k / ROCKETS[kind]["wings"]), 0.75 + deep, 0.45
+		v, f = block(-8.0, 0.0, -high, high, -0.05, 0.05)
+		bearing = np.asarray(verify.rotation(np.array([1.0, 0, 0]), roll))[:3, :3]
+		nodes[f"wing_{k + 1}"] = (bearing @ np.array([x(shoulder + 2) , middle, 0.0]) * INCH, [((bearing @ v.T).T, f)])
+		out = math.asin((true["span"] / 2 - middle) / math.hypot(8.0, high)) - math.atan2(high, 8.0)
+		joints[f"wing_{k + 1}"] = {"motion": "rotate", "drive": "open", "axis": [0, math.sin(roll), -math.cos(roll)], "keys": [[0, 0], [1, out]]}
 	points = {"nose": [x(0) * INCH, 0, 0], "tail": [x(tail) * INCH, 0, 0], "gravity": [0, 0, 0], "mount": [0, 0, 0]}
 	for name in set(points) & set(changes):
 		points[name] = [points[name][0] + changes[name] * INCH, 0, 0]
 	return saved(root, nodes, joints, points)
 
 
-def pod(root, kind="lau61", spacing=14.0, height=1.596, width=1.74, eye=0.72, crossbar=1.0, blade=0.422, short=False, capped=False, aside=0.0, lost=False, balance=0.0, **changes):
+def pod(root, kind="lau61", spacing=14.0, height=1.596, width=1.74, eye=0.72, crossbar=1.0, blade=0.422, short=False, capped=False, aside=0.0, lost=False, balance=0.0, stands=0.0, **changes):
 	# A pod about its loaded centre of gravity: its skin, its tubes right
 	# through it (`short` ends one before the aft bulkhead, `capped` closes
-	# one), two lugs, and a place for each tube's rocket
+	# one), two lugs, and a place for each tube's rocket, whichever it takes
+	# (`stands` moves the others')
 	true = {**PODS[kind], **{k: v for k, v in changes.items() if k in ("length", "skin", "count", "bore", "seat")}}
 	length, skin, middle, centres, (fore, aft) = (true[k] for k in ("length", "skin", "middle", "centres", "faces"))
 	behind, (bare, load), chosen = balance_of(true["round"]), true["weights"], len(centres) // 3
@@ -138,9 +156,11 @@ def pod(root, kind="lau61", spacing=14.0, height=1.596, width=1.74, eye=0.72, cr
 		pieces.append(turned([(x(fore), true["bore"]), (x(50.0 if short and i == chosen else aft), true["bore"])], centre, 32))
 		if capped and i == chosen:
 			pieces.append(disc(x(20.0), true["bore"], centre))
-	places = [{"number": len(centres) if lost and i == 0 else i + 1, "place": [(x(true["seat"]) - behind) * INCH, (up + (aside if i == chosen else 0)) * INCH, right * INCH]} for i, (up, right) in enumerate(centres)]
+	seated = lambda tip, reach: [{"number": len(centres) if lost and i == 0 else i + 1, "place": [(x(tip) - reach) * INCH, (up + (aside if i == chosen else 0)) * INCH, right * INCH]} for i, (up, right) in enumerate(centres)]
 	points = {"nose": [x(0) * INCH, 0, 0], "tail": [x(length) * INCH, 0, 0], "gravity": [0, 0, 0], "empty": [x(true["empty"]) * INCH, 0, 0], "mount": [x(middle) * INCH, skin * INCH, 0],
-		"lugs": [[x(middle + sign * spacing / 2) * INCH, skin * INCH, 0] for sign in (-1, 1)], "tubes": places}
+		"lugs": [[x(middle + sign * spacing / 2) * INCH, skin * INCH, 0] for sign in (-1, 1)], "tubes": seated(true["seat"], behind)}
+	if "loads" in true:
+		points["loads"] = {other: {"tubes": seated(tip + stands, balance_of(other))} for other, tip in true["loads"].items()}
 	for name, amount in changes.items():
 		if name in ("forward", "aft"):
 			points["lugs"][name == "aft"][0] += amount * INCH
@@ -178,6 +198,18 @@ class CheckTest(unittest.TestCase):
 		({"wide": 1.41}, {"the widest, fins folded and taped"}),
 		({"count": 2}, {"the fins standing out, open"}),
 	)
+	APKWS = (
+		({"fuze": 3.2, "motor": 41.603}, {"the fuze's tip to the warhead's front", "the section's end to the nozzle's end"}),
+		({"thick": 0.905}, {"the fuze across"}),
+		({"warhead": 10.3, "motor": 41.6}, {"the warhead's front to its shoulder", "the section's end to the nozzle's end"}),
+		({"section": 18.6, "motor": 41.6}, {"the warhead's shoulder to the motor's head", "the section's end to the nozzle's end"}),
+		({"motor": 41.0}, {"the fuze's tip to the nozzle's end", "the section's end to the nozzle's end"}),
+		({"wide": 1.41}, {"the widest, fins folded and taped"}),
+		({"count": 2}, {"the fins standing out, open"}),
+		({"wings": 3}, {"the wings standing out, open"}),
+		({"span": 9.7}, {"the open wings, tip to tip"}),
+		({"deep": 0.15}, {"the folded wings' reach inside the skin"}),
+	)
 	ZUNI = (
 		({"fuze": 2.17, "motor": 76.21}, {"the fuze's tip to the warhead's front", "the warhead's shoulder to the nozzle's end"}),
 		({"warhead": 16.2, "motor": 76.21}, {"the warhead's front to its shoulder", "the warhead's shoulder to the nozzle's end"}),
@@ -200,6 +232,14 @@ class CheckTest(unittest.TestCase):
 		({"bore": 1.38}, {"the narrowest bore across"}),
 		({"capped": True}, {"the tubes closed anywhere ahead of their contacts"}),
 		({"seat": 0.6}, {"the loaded rockets' tips aft of the front face, the least", "the loaded rockets' tips aft of the front face, the most"}),
+	)
+	LAU131 = (
+		({"length": 71.3}, {"the front ring's face to the aft ring's"}),
+		({"skin": 5.11}, {"the pod across its bare skin"}),
+		({"bore": 1.38}, {"the narrowest bore across"}),
+		({"capped": True}, {"the tubes closed anywhere ahead of their contacts"}),
+		({"seat": 12.1}, {"the loaded rockets' tips aft of the front face, the least", "the loaded rockets' tips aft of the front face, the most"}),
+		({"stands": 0.1}, {"each apkws's place off its tube's and its tip's, the most"}),
 	)
 	LAU10 = (
 		({"length": 95.1}, {"the front ring's face to the aft ring's"}),
@@ -230,7 +270,7 @@ class CheckTest(unittest.TestCase):
 	)
 
 	def test_each_miss_fails_its_own_rows(self):
-		for kind, cases in (("hydra70", self.HYDRA + self.ROCKET), ("zuni", self.ZUNI + self.ROCKET), ("lau61", self.LAU61 + self.POD), ("lau10", self.LAU10 + self.POD)):
+		for kind, cases in (("hydra70", self.HYDRA + self.ROCKET), ("apkws", self.APKWS + self.ROCKET), ("zuni", self.ZUNI + self.ROCKET), ("lau61", self.LAU61 + self.POD), ("lau131", self.LAU131 + self.POD), ("lau10", self.LAU10 + self.POD)):
 			reached = set()
 			for changes, rows in cases:
 				with self.subTest(kind=kind, **changes):
@@ -244,11 +284,38 @@ class CheckTest(unittest.TestCase):
 		# clear of the bore all round, the tubes clear of each other and the ring
 		for kind in PODS:
 			with self.subTest(kind=kind):
-				layout = {k: check.value(v) for k, v in check.FACTS["layout"][kind].items()}
+				layout = plan.of(check.FACTS, kind)
 				tubes, (up, right) = layout["tubes"], max(PODS[kind]["centres"], key=lambda c: math.hypot(*c))
-				self.assertGreater(tubes["bore"], check.FACTS[layout["rocket"]]["diameter"]["value"] / 2 + 0.02)
+				for name in (layout["rocket"], *layout.get("loads", {})):
+					self.assertGreater(tubes["bore"], check.FACTS[name]["diameter"]["value"] / 2 + 0.02)
 				self.assertGreater(tubes["pitch"], 2 * tubes["mouth"])
 				self.assertLess(math.hypot(up, right) + tubes["mouth"], layout["ring"]["radius"] - layout["ring"]["wall"])
+
+	def test_every_rocket_a_pod_takes_stands_on_the_one_stop(self):
+		# their tails level inside its aft face, however far their tips reach
+		loads = {kind: plan.of(check.FACTS, kind) for kind in PODS}
+		self.assertTrue(any("loads" in lay for lay in loads.values()))
+		for kind, lay in loads.items():
+			for other, tip in lay.get("loads", {}).items():
+				self.assertAlmostEqual(tip + check.total(other), lay["seated"] + check.total(lay["rocket"]), delta=0.03, msg=f"{kind} {other}")
+
+	def test_a_kind_on_another_takes_its_layout_moved(self):
+		# the APKWS's motor is the Hydra 70's, a section further aft; and a kind
+		# on the APKWS with a longer warhead moves the section's lines too
+		hydra, apkws = (plan.of(check.FACTS, kind) for kind in ("hydra70", "apkws"))
+		section = check.value(check.FACTS["apkws"]["section"])
+		np.testing.assert_allclose(apkws["fins"]["station"], np.add(hydra["fins"]["station"], section))
+		self.assertEqual({k: v for k, v in apkws["fins"].items() if k != "station"}, {k: v for k, v in hydra["fins"].items() if k != "station"})
+		self.assertEqual(apkws["ogive"], hydra["ogive"])
+		facts = json.loads(json.dumps(check.FACTS))
+		facts["other"] = {**facts["apkws"], "warhead": {"value": check.value(facts["apkws"]["warhead"]) + 1}}
+		facts["layout"]["other"] = {"base": {"value": "apkws"}}
+		other = plan.of(facts, "other")
+		np.testing.assert_allclose(other["fins"]["station"], np.add(apkws["fins"]["station"], 1))
+		for a, b in zip(apkws["lines"], other["lines"]):
+			np.testing.assert_allclose(b["station"], np.add(a["station"], 1))
+		aft = [b["station"][0] - a["station"][0] for a, b in zip(apkws["stencils"], other["stencils"])]
+		self.assertEqual({round(d, 6) for d in aft}, {0.0, 1.0})   # the warhead's own lettering stays
 
 	def test_a_model_without_its_lugs_fails(self):
 		# nothing standing over the skin measures nothing: a failure, not a pass
@@ -277,7 +344,7 @@ class CheckTest(unittest.TestCase):
 		# each source an entry names, and each photo its text does, is a
 		# reference fetch.py can bring back
 		text = (HERE / "facts.json").read_text()
-		cited = set(re.findall(r'"source": "([^"]+)"', text)) - {"photo match", "layout"} | set(re.findall(r"\bdvids\d+", text))
+		cited = set(re.findall(r'"source": "([^"]+)"', text)) - {"photo match", "layout"} | set(re.findall(r"\b(?:dvids\d+|ph[A-Z]\w+|arnold131\w+|ndiaapkws)", text))
 		self.assertGreater(len(cited), 8)
 		self.assertEqual(cited - {r["id"] for r in json.loads((HERE / "references.json").read_text())["references"]}, set())
 

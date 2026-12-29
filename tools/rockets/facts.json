@@ -64,6 +64,91 @@
 			"also": "ntsp: three built-in wrap-around fins"
 		}
 	},
+	"apkws": {
+		"about": "APKWS II: the Hydra 70 with the WGU-59/B guidance section let in between its warhead and its motor; the same M423 fuze, M151 warhead and Mk 66 Mod 4 motor, as the A-10C carries it (dvids9908697)",
+		"length": {
+			"value": 73.8,
+			"unit": "in",
+			"source": "ndiaapkws",
+			"where": "p5 and p6, all-up round",
+			"also": "its parts here add to 73.5: the same page gives the plain rocket 55.3, as far over its own parts' 55.0"
+		},
+		"diameter": {
+			"value": 2.75,
+			"unit": "in",
+			"source": "ntsp",
+			"where": "rocket motor table, Mk 66: 2.75",
+			"also": "ndiaapkws p6 gives both rockets 2.792 at their widest, the bourrelet's own band"
+		},
+		"weight": {
+			"value": 32.8,
+			"unit": "lb",
+			"source": "ndiaapkws",
+			"where": "p5, all-up round",
+			"also": "p6 rounds it to 32, against the plain rocket's 23"
+		},
+		"gravity": {
+			"value": 41.39,
+			"unit": "in",
+			"source": "ndiaapkws",
+			"where": "p6: longitudinal centre of gravity; from the rocket's aft end, as its 29.92 for the plain rocket is hydrainfo's 29.96 from there"
+		},
+		"fuze": {
+			"length": {
+				"value": 3.103,
+				"unit": "in",
+				"source": "tm43",
+				"where": "p4-3 drawing, M423: 4.003 overall, less p4-4's intrusion, 0.90"
+			},
+			"diameter": {
+				"value": 1.75,
+				"unit": "in",
+				"source": "tm43",
+				"where": "p4-4, M423 tabulated data"
+			}
+		},
+		"warhead": {
+			"value": 10.2,
+			"unit": "in",
+			"source": "idguideafghanistan1",
+			"where": "p194 drawing, M151: 10.20 to its shoulder, 12.90 with the threaded end in the motor",
+			"also": "tm43 p3-7 drawing: 12.9 overall"
+		},
+		"section": {
+			"value": 18.5,
+			"unit": "in",
+			"source": "designationr19",
+			"where": "the guidance section adds 18.5 in to the rocket",
+			"also": "ndiaapkws p6: 73.8 less the plain rocket's 55.3"
+		},
+		"motor": {
+			"value": 41.7,
+			"unit": "in",
+			"source": "tm43",
+			"where": "p5-15 drawing and p5-16: length"
+		},
+		"fins": {
+			"value": 3,
+			"unit": "count",
+			"source": "tm43",
+			"where": "p5-15: wrap-around fins (3)",
+			"also": "ntsp: three built-in wrap-around fins"
+		},
+		"wings": {
+			"count": {
+				"value": 4,
+				"unit": "count",
+				"source": "ndiaapkws",
+				"where": "p1, p4 and p7: four wings folding out of the section"
+			},
+			"span": {
+				"value": 9.55,
+				"unit": "in",
+				"source": "designationr19",
+				"where": "wing span, open"
+			}
+		}
+	},
 	"lau61": {
 		"about": "LAU-61C/A rocket launcher: 19 tubes, thermally coated, for fixed-wing aircraft; the pod the Navy's rocket training plan gives the F/A-18 with this rocket (the G/A, 76.54 in, is made for the longer APKWS)",
 		"length": {
@@ -164,6 +249,50 @@
 				"unit": "in",
 				"source": "ms3314b",
 				"where": "fig 1: R.203 +-.015"
+			}
+		}
+	},
+	"lau131": {
+		"about": "LAU-131A/A rocket launcher: seven tubes, painted, for fixed-wing aircraft; the LAU-131/A lengthened to take the APKWS, and the Air Force's (the Navy's LAU-68F/A is its twin with a thermal coating)",
+		"length": {
+			"value": 71.1,
+			"unit": "in",
+			"source": "arnold131aa",
+			"where": "technical profile (1,805.9 mm)"
+		},
+		"diameter": {
+			"value": 10.123,
+			"unit": "in",
+			"source": "arnold131page",
+			"where": "launcher dimensions, height and width",
+			"also": "arnold131aa rounds it to 10.1 (256.5 mm)"
+		},
+		"weight": {
+			"value": 78,
+			"unit": "lb",
+			"source": "arnold131aa",
+			"where": "technical profile (35.4 kg)",
+			"also": "arnold131page gives 75; its plain LAU-131/A weighs 65"
+		},
+		"capacity": {
+			"value": 7,
+			"unit": "count",
+			"source": "arnold131aa",
+			"where": "technical profile, 7 rockets"
+		},
+		"calibre": {
+			"value": 2.75,
+			"unit": "in",
+			"source": "arnold131page",
+			"where": "general: caliber 2.75 in / 70 mm"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 14.0,
+				"unit": "in",
+				"source": "ntsp",
+				"where": "2.75 inch rocket launchers use 14-inch suspension",
+				"also": "dvids8522089, solved as a camera: the two lugs' plates 14.07 apart"
 			}
 		}
 	},
@@ -718,6 +847,655 @@
 				"grain": 0.012,
 				"fade": 0.12,
 				"where": "the paint's mottle and grain and the lettering's fading, guessed as ../bombs' paint and lighter"
+			}
+		},
+		"apkws": {
+			"base": {
+				"value": "hydra70",
+				"source": "ndiaapkws",
+				"where": "p5 and p6: the Hydra 70's own fuze, warhead and motor, everything on the motor moved aft by the section's length"
+			},
+			"guidance": {
+				"value": {
+					"groove": 0.015,
+					"parts": [
+						[
+							[
+								0.0,
+								1.18
+							],
+							1.365,
+							"chrome"
+						],
+						[
+							[
+								1.18,
+								15.7
+							],
+							1.375,
+							"section"
+						],
+						[
+							[
+								15.7,
+								17.3
+							],
+							1.37,
+							"worn"
+						],
+						[
+							[
+								17.3,
+								18.5
+							],
+							1.375,
+							"collar"
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "the section's rings, [inches aft of the warhead's shoulder, radius, finish]: the bright ring the warhead screws into, the wings' and seeker's stretch, a worn bare band and the darker collar the motor screws into: dvids4274527, its stations by a one-dimensional projective fit on the motor's cited ones (0.06 in at the worst), and dvids4274510 on the section's own marks (0.05); none stands out from the rocket's width by as much as the photos show"
+			},
+			"wings": {
+				"value": {
+					"station": [
+						2.2,
+						10.7
+					],
+					"radii": [
+						0.35,
+						1.2
+					],
+					"thick": 0.18,
+					"roll": 45,
+					"hinge": 0.4,
+					"rake": 0.8,
+					"eye": {
+						"along": 3.6,
+						"radius": 0.17,
+						"length": 1.5
+					}
+				},
+				"source": "layout",
+				"where": "the four wings folded under their covers, [inches aft of the warhead's shoulder] and how far off the axis their edges lie: their length and place by the covers' dashed outlines, their pins at their forward ends and the seeker's pod half way along by ndiaapkws p1, p4 and p7; they turn as far as the cited span needs, 27 deg, near what p6's picture shows. Their depth, thickness and rake are guessed"
+			},
+			"lines": {
+				"value": [
+					{
+						"station": [
+							14.48,
+							24.42
+						],
+						"roll": [
+							45,
+							135,
+							225,
+							315
+						],
+						"half": 44.2,
+						"corner": 0.35,
+						"width": 0.035,
+						"colour": [
+							58,
+							58,
+							59
+						]
+					},
+					{
+						"station": [
+							15.45,
+							24.1
+						],
+						"roll": [
+							45,
+							135,
+							225,
+							315
+						],
+						"half": 19.8,
+						"corner": 0.02,
+						"width": 0.03,
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"dash": [
+							0.42,
+							0.14
+						]
+					},
+					{
+						"station": [
+							27.9,
+							28.9
+						],
+						"roll": [
+							290
+						],
+						"half": 24,
+						"corner": 0.2,
+						"width": 0.03,
+						"colour": [
+							58,
+							58,
+							59
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "lines on the section's skin: the four wing covers' edges, meeting at the top, sides and foot, the dashed outline on each and the small cover aft of them: dvids4274527, its stations by a one-dimensional projective fit on the motor's cited ones (0.06 in at the worst), and dvids4274510 on the section's own marks (0.05); round the body where dvids4274510 shows the covers' seams, the small cover's bearing by eye"
+			},
+			"finishes": {
+				"chrome": [
+					186,
+					184,
+					180
+				],
+				"section": [
+					104,
+					105,
+					107
+				],
+				"worn": [
+					134,
+					130,
+					122
+				],
+				"collar": [
+					82,
+					83,
+					85
+				],
+				"glass": [
+					52,
+					30,
+					44
+				],
+				"where": "sRGB, sampled in dvids4274527 and dvids4274510 against the motor's white; the seeker's glass by ndiaapkws p7's drawing"
+			},
+			"surfaces": {
+				"value": {
+					"chrome": [
+						0.3,
+						0.8
+					],
+					"section": [
+						0.55,
+						0
+					],
+					"worn": [
+						0.5,
+						0.5
+					],
+					"collar": [
+						0.55,
+						0
+					],
+					"glass": [
+						0.15,
+						0
+					]
+				},
+				"source": "layout",
+				"where": "how the section's finishes shine, [roughness, metalness]: guessed levels, as the Hydra 70's; the photos show a satin grey between bright metal"
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							17.25,
+							18.18
+						],
+						"arc": [
+							1.37,
+							1.51
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							21.5,
+							22.43
+						],
+						"arc": [
+							1.37,
+							1.51
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							17.25,
+							18.18
+						],
+						"arc": [
+							0.65,
+							0.79
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							21.5,
+							22.43
+						],
+						"arc": [
+							0.65,
+							0.79
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							17.25,
+							18.18
+						],
+						"arc": [
+							-0.79,
+							-0.65
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							21.5,
+							22.43
+						],
+						"arc": [
+							-0.79,
+							-0.65
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							17.25,
+							18.18
+						],
+						"arc": [
+							-1.51,
+							-1.37
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							21.5,
+							22.43
+						],
+						"arc": [
+							-1.51,
+							-1.37
+						],
+						"aft": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							30,
+							30,
+							31
+						],
+						"height": 0.9,
+						"text": [
+							"NO PUSH"
+						]
+					},
+					{
+						"station": [
+							26.4,
+							26.8
+						],
+						"arc": [
+							-0.8,
+							0.8
+						],
+						"upward": true,
+						"sides": [
+							"left"
+						],
+						"colour": [
+							176,
+							176,
+							172
+						],
+						"height": 0.6,
+						"text": [
+							"US PATENT NO.",
+							"ADDITIONAL PATENTS"
+						]
+					},
+					{
+						"station": [
+							13.6,
+							14.2
+						],
+						"arc": [
+							-0.9,
+							0.9
+						],
+						"upward": true,
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							44,
+							44,
+							45
+						],
+						"height": 0.6,
+						"text": [
+							"TORQUE WARHEAD",
+							"STRAP WRENCH HERE"
+						]
+					},
+					{
+						"station": [
+							27.47,
+							27.73
+						],
+						"arc": [
+							-0.13,
+							0.13
+						],
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							226,
+							226,
+							222
+						],
+						"shape": [
+							[
+								[
+									1.0,
+									0.5
+								],
+								[
+									0.983,
+									0.371
+								],
+								[
+									0.933,
+									0.25
+								],
+								[
+									0.854,
+									0.146
+								],
+								[
+									0.75,
+									0.067
+								],
+								[
+									0.629,
+									0.017
+								],
+								[
+									0.5,
+									0.0
+								],
+								[
+									0.371,
+									0.017
+								],
+								[
+									0.25,
+									0.067
+								],
+								[
+									0.146,
+									0.146
+								],
+								[
+									0.067,
+									0.25
+								],
+								[
+									0.017,
+									0.371
+								],
+								[
+									0.0,
+									0.5
+								],
+								[
+									0.017,
+									0.629
+								],
+								[
+									0.067,
+									0.75
+								],
+								[
+									0.146,
+									0.854
+								],
+								[
+									0.25,
+									0.933
+								],
+								[
+									0.371,
+									0.983
+								],
+								[
+									0.5,
+									1.0
+								],
+								[
+									0.629,
+									0.983
+								],
+								[
+									0.75,
+									0.933
+								],
+								[
+									0.854,
+									0.854
+								],
+								[
+									0.933,
+									0.75
+								],
+								[
+									0.983,
+									0.629
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							27.47,
+							27.73
+						],
+						"arc": [
+							-0.13,
+							0.13
+						],
+						"sides": [
+							"left",
+							"right"
+						],
+						"colour": [
+							24,
+							24,
+							25
+						],
+						"shape": [
+							[
+								[
+									0.5,
+									0.0
+								],
+								[
+									0.402,
+									0.01
+								],
+								[
+									0.309,
+									0.038
+								],
+								[
+									0.222,
+									0.084
+								],
+								[
+									0.146,
+									0.146
+								],
+								[
+									0.084,
+									0.222
+								],
+								[
+									0.038,
+									0.309
+								],
+								[
+									0.01,
+									0.402
+								],
+								[
+									0.0,
+									0.5
+								],
+								[
+									0.01,
+									0.598
+								],
+								[
+									0.038,
+									0.691
+								],
+								[
+									0.084,
+									0.778
+								],
+								[
+									0.146,
+									0.854
+								],
+								[
+									0.222,
+									0.916
+								],
+								[
+									0.309,
+									0.962
+								],
+								[
+									0.402,
+									0.99
+								],
+								[
+									0.5,
+									1.0
+								]
+							]
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "the section's lettering, reading aft: NO PUSH inside each long side of the dashed outlines, the patents' two lines round the body and the round balance mark: dvids4274527, its stations by a one-dimensional projective fit on the motor's cited ones (0.06 in at the worst), and dvids4274510 on the section's own marks (0.05); the bright ring's by ndiaapkws p1's drawing. The patents' number, too small to read, is left out; the bright ring's exact words are guessed"
 			}
 		},
 		"lau61": {
@@ -2129,6 +2907,1083 @@
 					33,
 					32
 				]
+			}
+		},
+		"lau131": {
+			"rocket": {
+				"value": "hydra70",
+				"source": "ntsp",
+				"where": "2.75 inch rocket launchers: the round every tube takes"
+			},
+			"loads": {
+				"value": {
+					"apkws": -6.5
+				},
+				"source": "photo match",
+				"where": "the other rocket its tubes take, and how far its tip lies aft of the front face, ahead of it here: 6.54 +-0.09 in in phApkwsPodWS (the starboard side of the front end, solved on the seven rockets' tips and the ring; 0.03 in rms), 6.6 on the maker's side view (arnold131aa); its tail then stands 4.1 in inside the aft face, as the Hydra 70's does in the LAU-61"
+			},
+			"seated": {
+				"value": 12.0,
+				"source": "layout",
+				"where": "how far a loaded Hydra 70's tip sits aft of the front face: both rockets' tails stand against the one stop, so the APKWS's place less the difference of their lengths"
+			},
+			"atlas": 2048,
+			"ring": {
+				"value": {
+					"width": 1.72,
+					"radius": 4.93,
+					"wall": 0.3,
+					"step": 0.13
+				},
+				"source": "photo match",
+				"where": "the bare end rings, 1.68 in long and 4.93 off the axis in phApkwsPodWS (the starboard side of the front end, solved on the seven rockets' tips and the ring; 0.03 in rms), 1.76 and 4.92 in dvids8522089 (the port side, 42 deg off broadside, solved as a camera on the pod's length and width, its rings and the rear face's fittings; 0.06 in rms); the wall by dvids494407 (the aft face, squared up from its seven tubes at 139 px/in); step: how far the skin stands out over them"
+			},
+			"edge": {
+				"value": 0.1,
+				"source": "photo match",
+				"where": "the skin's rounded end edges: phApkwsPodWS"
+			},
+			"slots": {
+				"value": {
+					"count": 4,
+					"span": 37.5,
+					"depth": 0.1,
+					"front": {
+						"roll": 11.5,
+						"open": [
+							21.5,
+							37.5
+						],
+						"strip": 0.3,
+						"length": 0.77
+					},
+					"aft": {
+						"roll": 78.5,
+						"open": [
+							0,
+							16
+						],
+						"strip": 0.5,
+						"length": 0.97
+					}
+				},
+				"source": "photo match",
+				"where": "the fairings' L-shaped bayonet slots, four round each ring, the front ones centred on rolls 101 and 281 and the aft ones the mirror of them, on 258: each open to the ring's edge for 16 deg and running on for 21 behind a strip of it, stations from that ring's own edge: phApkwsPodWS and dvids8522089, agreeing within 0.1 in and 2 deg on the front ring; the other two of each four are seen in part; their depth is guessed, the photos showing a floor but not how far in"
+			},
+			"faces": {
+				"value": {
+					"front": 0.7,
+					"aft": 70.19
+				},
+				"source": "photo match",
+				"where": "the bulkheads' stations: the aft 0.91 +-0.05 in inside the ring's edge (dvids8522089, where the switch and the rivets fall); the front guessed as the LAU-61's"
+			},
+			"tubes": {
+				"value": {
+					"rows": [
+						2,
+						3,
+						2
+					],
+					"pitch": 3.013,
+					"bore": 1.415,
+					"mouth": 1.46,
+					"flare": 0.08,
+					"numbers": [
+						[
+							7,
+							2
+						],
+						[
+							6,
+							1,
+							3
+						],
+						[
+							5,
+							4
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "rows top to bottom, each a tube's number from the pod's right to its left: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in), its tubes on the LAU-61's own pitch, bore and mouths; the numbers are guessed as the LAU-61's inner seven, none being painted on this one"
+			},
+			"lug": {
+				"value": 23.7,
+				"source": "photo match",
+				"where": "the forward lug's station (the aft 14 in behind): the plates' middles at 23.68 and 37.75 in dvids8522089 (the port side, 42 deg off broadside, solved as a camera on the pod's length and width, its rings and the rear face's fittings; 0.06 in rms); arnold131aa's three-quarter view has them there to its half inch"
+			},
+			"lugsink": {
+				"value": 0.4,
+				"source": "layout",
+				"where": "how far the lugs' legs run under their plates: guessed, hidden inside the pod"
+			},
+			"lugplate": {
+				"value": {
+					"across": 2.4,
+					"thick": 0.2,
+					"well": 0.93
+				},
+				"source": "photo match",
+				"where": "the plate each lug stands in, 2.2 and 2.45 in along: dvids8522089, seen from the side and so given the LAU-61's six sides"
+			},
+			"receptacles": {
+				"value": [
+					{
+						"station": 51.65,
+						"opening": 0.72,
+						"connector": 0.4,
+						"across": 3.1
+					}
+				],
+				"source": "photo match",
+				"where": "its one electrical connector, aft of the lugs (arnold131aa: the A/A has only the aft one), its plate from 50.1 to 53.2 in dvids8522089"
+			},
+			"breaker": {
+				"value": {
+					"station": 66.3,
+					"base": [
+						4.0,
+						2.6,
+						0.12
+					],
+					"body": [
+						2.67,
+						1.7,
+						0.68
+					],
+					"pin": 0.13,
+					"screws": 0.17
+				},
+				"source": "photo match",
+				"where": "the safety breaker's box on the top line, its body from 64.98 to 67.65 in dvids8522089; how wide it is and its pin's stub as the LAU-61's; its pin, ring and flag come off before flight and are left out"
+			},
+			"front": {
+				"value": {
+					"rivets": [
+						[
+							3.65,
+							2.12
+						],
+						[
+							-3.65,
+							2.12
+						],
+						[
+							0,
+							-4.24
+						]
+					],
+					"screws": [
+						[
+							3.04,
+							1.78
+						],
+						[
+							-3.04,
+							1.78
+						],
+						[
+							0,
+							-3.53
+						]
+					],
+					"holes": [
+						[
+							3.34,
+							1.94
+						],
+						[
+							-3.34,
+							1.94
+						],
+						[
+							0,
+							-3.9
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the front bulkhead's fittings: phApkwsPodWS shows the aft one's rivets and screws there too, in part"
+			},
+			"aft": {
+				"value": {
+					"rivets": [
+						[
+							3.65,
+							2.12
+						],
+						[
+							-3.65,
+							2.12
+						],
+						[
+							0,
+							-4.24
+						]
+					],
+					"screws": [
+						[
+							3.04,
+							1.78
+						],
+						[
+							-3.04,
+							1.78
+						],
+						[
+							0,
+							-3.53
+						]
+					],
+					"holes": [
+						[
+							3.34,
+							1.94
+						],
+						[
+							-3.34,
+							1.94
+						],
+						[
+							0,
+							-3.9
+						]
+					]
+				},
+				"source": "photo match",
+				"where": "[across, up] of the aft bulkhead's fittings: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in)"
+			},
+			"fittings": {
+				"value": {
+					"rivet": 0.145,
+					"crown": 0.05,
+					"screw": 0.16,
+					"proud": 0.03,
+					"hole": 0.06
+				},
+				"source": "photo match",
+				"where": "the domed rivets, the cross-head screws and the small holes: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in); how far they stand proud is guessed"
+			},
+			"switch": {
+				"value": {
+					"place": [
+						0,
+						4.25
+					],
+					"opening": 0.36,
+					"lever": [
+						0.09,
+						0.45
+					],
+					"lean": 28
+				},
+				"source": "photo match",
+				"where": "the RIPPLE and SINGLE switch in its opening at the top of the aft face, its lever leaning to SINGLE: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in)"
+			},
+			"dial": {
+				"value": {
+					"place": [
+						3.51,
+						-2.07
+					],
+					"knob": 0.22,
+					"plate": [
+						[
+							2.58,
+							-1.61
+						],
+						[
+							2.73,
+							-1.47
+						],
+						[
+							3.84,
+							-1.21
+						],
+						[
+							4.15,
+							-1.33
+						],
+						[
+							4.2,
+							-1.61
+						],
+						[
+							3.98,
+							-2.22
+						],
+						[
+							3.34,
+							-2.98
+						],
+						[
+							3.08,
+							-3.0
+						],
+						[
+							2.99,
+							-2.69
+						]
+					],
+					"screws": [
+						[
+							2.86,
+							-1.71
+						],
+						[
+							3.95,
+							-1.43
+						],
+						[
+							3.19,
+							-2.76
+						]
+					],
+					"thick": 0.06
+				},
+				"source": "photo match",
+				"where": "the firing-order switch's knob on its plate, low on the aft face's right: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in)"
+			},
+			"tag": {
+				"value": {
+					"corners": [
+						[
+							-4.34,
+							-1.36
+						],
+						[
+							-4.12,
+							-1.28
+						],
+						[
+							-3.1,
+							-3.08
+						],
+						[
+							-3.3,
+							-3.15
+						]
+					],
+					"thick": 0.03
+				},
+				"source": "photo match",
+				"where": "the maker's tag on the aft face: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in)"
+			},
+			"arms": {
+				"value": {
+					"pivots": [
+						[
+							-30,
+							-90
+						],
+						[
+							-90,
+							150,
+							-150
+						],
+						[
+							90,
+							150
+						]
+					],
+					"junction": 1.74,
+					"hinge": 2.05,
+					"width": 0.2,
+					"deep": 0.16,
+					"stand": 0.42,
+					"tip": 0.05,
+					"bracket": [
+						0.34,
+						0.3
+					],
+					"yellow": []
+				},
+				"source": "photo match",
+				"where": "one contact arm to a tube, hinged where three tubes meet and lying across its tube to the middle: rows top to bottom, each arm's bearing from its tube's centre in degrees turning left from the right as seen from behind (dvids494407 (the aft face, squared up from its seven tubes at 139 px/in)); how far they stand off the bulkhead is guessed as the LAU-61's"
+			},
+			"detents": {
+				"value": {
+					"radius": 1.22,
+					"thick": 0.09,
+					"span": 103,
+					"parts": 3,
+					"station": [
+						68.55,
+						69.55
+					]
+				},
+				"source": "photo match",
+				"where": "the brass-coloured sprung strip in each tube opposite its arm, in three pieces: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in); how deep it lies is guessed as the LAU-61's"
+			},
+			"gravity": {
+				"value": {
+					"empty": 35.3
+				},
+				"source": "layout",
+				"where": "the empty pod's centre of gravity: guessed 0.2 in ahead of its middle, as the LAU-61's"
+			},
+			"finishes": {
+				"paint": [
+					150,
+					151,
+					153
+				],
+				"metal": [
+					150,
+					136,
+					112
+				],
+				"lug": [
+					140,
+					128,
+					108
+				],
+				"arm": [
+					152,
+					147,
+					138
+				],
+				"dark": [
+					168,
+					160,
+					146
+				],
+				"bore": [
+					74,
+					72,
+					68
+				],
+				"pale": [
+					176,
+					168,
+					152
+				],
+				"box": [
+					104,
+					103,
+					104
+				],
+				"black": [
+					30,
+					30,
+					31
+				],
+				"brass": [
+					178,
+					142,
+					84
+				],
+				"where": "sRGB, sampled in dvids8522089 and phApkwsPodWS (the skin's light grey, the stained bare rings) and dvids494407 (the aft bulkhead, arms and strips); the front bulkhead bare too in phApkwsPodWS. Olive drab ones serve as well (dvids6274372); this is the grey"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.6,
+						0
+					],
+					"metal": [
+						0.45,
+						0.6
+					],
+					"lug": [
+						0.45,
+						0.6
+					],
+					"arm": [
+						0.45,
+						0.6
+					],
+					"dark": [
+						0.5,
+						0.4
+					],
+					"bore": [
+						0.45,
+						0
+					],
+					"pale": [
+						0.5,
+						0.4
+					],
+					"box": [
+						0.55,
+						0
+					],
+					"black": [
+						0.5,
+						0
+					],
+					"brass": [
+						0.4,
+						0.7
+					]
+				},
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed: a photo shows how sharp a highlight is, not its number. The skin a dull satin with a broad light along it (dvids8522089); the rings bare metal, worn and stained"
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							20.9,
+							32.95
+						],
+						"arc": [
+							-0.22,
+							2.27
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.77,
+						"weight": 0.03,
+						"text": [
+							"LAUNCHER ROCKET: LAU-131A/A",
+							"NSN: 1340-01-591-7914",
+							"SERIAL NO. 25131AA082"
+						]
+					},
+					{
+						"station": [
+							21.5,
+							32.6
+						],
+						"arc": [
+							0.66,
+							3.15
+						],
+						"sides": [
+							"right"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.77,
+						"weight": 0.03,
+						"text": [
+							"LAUNCHER ROCKET: LAU-131A/A",
+							"NSN: 1340-01-591-7914",
+							"SERIAL NO. 25131AA082"
+						]
+					},
+					{
+						"station": [
+							56.05,
+							59.14
+						],
+						"arc": [
+							1.13,
+							1.7
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.9,
+						"weight": 0.03,
+						"text": [
+							"WARNING"
+						]
+					},
+					{
+						"station": [
+							50.0,
+							50.45
+						],
+						"arc": [
+							-1.65,
+							0.83
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.7,
+						"weight": 0.03,
+						"text": [
+							"1.",
+							"",
+							"2.",
+							""
+						]
+					},
+					{
+						"station": [
+							50.6,
+							65.0
+						],
+						"arc": [
+							-1.65,
+							0.83
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.7,
+						"weight": 0.03,
+						"text": [
+							"SAFETY PIN ASSEMBLY NOT TO BE REMOVED UNTIL",
+							"AIRCRAFT IS READY FOR TAKE-OFF.",
+							"IMMEDIATELY AFTER AIRCRAFT LANDS, SAFETY PIN",
+							"ASSEMBLY TO BE REINSERTED IN RECEPTACLE."
+						]
+					},
+					{
+						"station": [
+							63.05,
+							63.95
+						],
+						"arc": [
+							1.0,
+							1.9
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0
+								],
+								[
+									0.86,
+									0.56
+								],
+								[
+									0.68,
+									0.42
+								],
+								[
+									0.24,
+									0.96
+								],
+								[
+									0.04,
+									0.8
+								],
+								[
+									0.48,
+									0.26
+								],
+								[
+									0.34,
+									0.14
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							2.58,
+							3.55
+						],
+						"arc": [
+							1.06,
+							1.76
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									0,
+									0.5
+								],
+								[
+									0.42,
+									0
+								],
+								[
+									0.42,
+									0.27
+								],
+								[
+									1,
+									0.27
+								],
+								[
+									1,
+									0.73
+								],
+								[
+									0.42,
+									0.73
+								],
+								[
+									0.42,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							3.66,
+							3.95
+						],
+						"arc": [
+							0.91,
+							1.91
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"UNLOCK"
+						]
+					},
+					{
+						"station": [
+							2.58,
+							3.55
+						],
+						"arc": [
+							-0.68,
+							0.02
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									0,
+									0.5
+								],
+								[
+									0.42,
+									0
+								],
+								[
+									0.42,
+									0.27
+								],
+								[
+									1,
+									0.27
+								],
+								[
+									1,
+									0.73
+								],
+								[
+									0.42,
+									0.73
+								],
+								[
+									0.42,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							3.66,
+							3.95
+						],
+						"arc": [
+							-0.67,
+							0.01
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"LOCK"
+						]
+					},
+					{
+						"station": [
+							66.82,
+							67.79
+						],
+						"arc": [
+							0.68,
+							1.38
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0.5
+								],
+								[
+									0.5800000000000001,
+									0
+								],
+								[
+									0.5800000000000001,
+									0.27
+								],
+								[
+									0,
+									0.27
+								],
+								[
+									0,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							66.42,
+							66.71
+						],
+						"arc": [
+							0.53,
+							1.53
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"UNLOCK"
+						]
+					},
+					{
+						"station": [
+							66.82,
+							67.79
+						],
+						"arc": [
+							-1.06,
+							-0.36
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0.5
+								],
+								[
+									0.5800000000000001,
+									0
+								],
+								[
+									0.5800000000000001,
+									0.27
+								],
+								[
+									0,
+									0.27
+								],
+								[
+									0,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							66.42,
+							66.71
+						],
+						"arc": [
+							-1.05,
+							-0.37
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"LOCK"
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "the left side's by dvids8522089 (the port side, 42 deg off broadside, solved as a camera on the pod's length and width, its rings and the rear face's fittings; 0.06 in rms), cast on the skin through its camera: the launcher's name and stock number, the safety pin's warning with the arrow up to the breaker, and at each end the fairing's arrows; the right side's three lines by phApkwsPodWS (the starboard side of the front end, solved on the seven rockets' tips and the ring; 0.03 in rms), its serial number taken for both sides"
+			},
+			"marks": {
+				"value": {
+					"aft": [
+						{
+							"place": [
+								-0.61,
+								4.0
+							],
+							"size": [
+								0.95,
+								0.2
+							],
+							"turn": -38,
+							"text": "RIPPLE"
+						},
+						{
+							"place": [
+								0.54,
+								4.0
+							],
+							"size": [
+								0.95,
+								0.2
+							],
+							"turn": 36,
+							"text": "SINGLE"
+						},
+						{
+							"place": [
+								-0.56,
+								4.28
+							],
+							"size": [
+								0.09,
+								0.09
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								0.49,
+								4.28
+							],
+							"size": [
+								0.09,
+								0.09
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								-0.8,
+								-4.28
+							],
+							"size": [
+								1.0,
+								0.14
+							],
+							"text": "LAU-131A/A"
+						}
+					],
+					"front": [],
+					"tag": "LAU-131A/A 1340-01-591-7914"
+				},
+				"source": "photo match",
+				"where": "the aft bulkhead's words, cut into it either side of the switch and turned to follow its opening, and the faint line at its foot: dvids494407 (the aft face, squared up from its seven tubes at 139 px/in); the tag's own line is guessed, too blurred to read"
+			},
+			"inks": {
+				"front": [
+					34,
+					33,
+					32
+				],
+				"aft": [
+					66,
+					60,
+					52
+				]
+			},
+			"wear": {
+				"speckle": 0.35,
+				"mottle": 0.05,
+				"grain": 0.02,
+				"fade": 0.2,
+				"where": "the skin's scuffs and the stencils' fading guessed as the LAU-61's coating and lighter; the dirt specked over the aft bulkhead by eye (dvids494407)"
 			}
 		},
 		"zuni": {

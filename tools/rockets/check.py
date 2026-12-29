@@ -13,7 +13,7 @@
 # the reason, so a new fact cannot go unchecked. Exits non-zero on a miss past
 # its tolerance.
 #
-# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: hydra70, lau61, zuni or lau10)
+# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: hydra70, apkws, lau61, lau131, zuni or lau10)
 import io, json, math, struct, sys
 from pathlib import Path
 
@@ -21,7 +21,10 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "verify"))
+sys.path.insert(0, str(HERE))
+import layout as plan  # noqa: E402
 import model as verify  # noqa: E402
+from layout import value  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 INCH = 0.0254
@@ -48,6 +51,21 @@ GUESSES = {
 	"layout.lau61.bumps.where": (1, "the coating's bumps' depth, as the bombs': a height can't be read off one photo's shading without knowing its light"),
 	"layout.lau61.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.lau61.wear.where": (2, "how dark the plates' sealer and the aft bulkhead's dirt are and how heavy the plates' rust stains, off one photo each; the coating's mottle and grain and the stencils' fading, as the bombs'"),
+	"layout.apkws.wings.where": (1, "the folded wings' depth, thickness and rake: no photo sees one out of its slot closer than the briefing's small pictures"),
+	"layout.apkws.lines.where": (1, "the small cover's bearing round the body: one photo sees it, on a rocket turned as it was held"),
+	"layout.apkws.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
+	"layout.apkws.stencils.where": (1, "the words on the bright ring: too small to read in any photo"),
+	"layout.lau131.slots.where": (1, "the bayonet slots' depth: the photos show a floor, not how far in"),
+	"layout.lau131.faces.where": (1, "how far inside its ring the front bulkhead stands: the loaded rockets hide it"),
+	"layout.lau131.tubes.where": (1, "the order the tubes fire in: no number is painted on this launcher, and no source found lists it"),
+	"layout.lau131.lugsink.where": (1, "how far the lugs' legs run under their plates: hidden inside the pod, so no photo can show it"),
+	"layout.lau131.fittings.where": (1, "how far the rivets and screws stand proud: seen only face on"),
+	"layout.lau131.arms.where": (1, "how far the contact arms stand off the bulkhead: seen only face on"),
+	"layout.lau131.detents.where": (1, "how deep in the tube the sprung strip lies: seen only face on"),
+	"layout.lau131.gravity.where": (1, "the empty pod's centre of gravity: no source found gives it"),
+	"layout.lau131.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
+	"layout.lau131.marks.where": (1, "the maker's tag's line: too blurred to read in the one photo of it"),
+	"layout.lau131.wear.where": (2, "the skin's scuffs, the stencils' fading and the aft bulkhead's dirt, as the LAU-61's"),
 	"layout.zuni.yellow.where": (1, "how wide the warhead's yellow band is: the manual says narrow, and the loaded rockets photographed carry smoke warheads"),
 	"layout.zuni.head.where": (1, "where the detent's groove and the contact band lie on the motor's front end: the launcher hides them on a loaded rocket, and the one photo is of the older motor"),
 	"layout.zuni.band.where": (1, "where along the motor its brown band lies: inside the launcher on every rocket photographed"),
@@ -75,6 +93,8 @@ GUESSES = {
 
 EXEMPT = {
 	"hydra70.weight": "a weight, not a shape: the jet's store catalogue takes it, and the pod's centre of gravity is worked from it",
+	"apkws.weight": "a weight, not a shape: the jet's store catalogue takes it",
+	"lau131.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
 	"lau61.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
 	"zuni.weight": "a weight, not a shape: the jet's store catalogue takes it, and the pod's centre of gravity is worked from it",
 	"lau10.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
@@ -83,10 +103,6 @@ EXEMPT = {
 	"lau61.lug.flare": "the lug's flare angle: part of the outline ../bombs/test_build.py holds to the same drawing",
 	"lau61.lug.crown": "the crown's rounding: half the bail's measured width (lug.blade)",
 }
-
-
-def value(entry):
-	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
 
 
 def leaves(table, path):
@@ -249,7 +265,7 @@ def atlas(sheet, size):
 
 
 def cited(kind):
-	# A kind's cited sizes; both pods hang by the one lug
+	# A kind's cited sizes; every pod hangs by the one lug
 	return {"lug": FACTS["lau61"]["lug"], **FACTS[kind]} if "lugs" in FACTS[kind] else FACTS[kind]
 
 
@@ -258,7 +274,7 @@ class Sheet:
 	def __init__(self, kind, glb, points):
 		self.kind, self.rows = kind, []
 		self.model, self.document = verify.Model(glb), json.loads(Path(points).read_text())
-		self.points, self.facts, self.layout = self.document["points"], leaves(cited(kind), kind), FACTS["layout"][kind]
+		self.points, self.facts, self.layout = self.document["points"], leaves(cited(kind), kind), plan.of(FACTS, kind)
 
 	def parts(self, **drives):
 		return self.model.parts(verify.pose(self.document["joints"], drives))
@@ -277,7 +293,9 @@ class Sheet:
 radial = lambda p: np.hypot(p[..., 1], p[..., 2])
 # the dip in a rocket's outline where its warhead ends: past which station, and
 # between which radii
-DIPS = {"hydra70": (8, 1.32, 1.35), "zuni": (12, 2.45, 2.475)}
+DIPS = {"hydra70": (8, 1.32, 1.35), "apkws": (8, 1.32, 1.35), "zuni": (12, 2.45, 2.475)}
+# how far a rocket's cited length may stand from its cited parts' together
+SLACK = {"hydra70": 0.15, "apkws": 0.32, "zuni": 0.15}
 
 
 def reach(fins, turned):
@@ -289,6 +307,19 @@ def reach(fins, turned):
 	return math.hypot(across * math.cos(back) - up * math.sin(back), across * math.sin(back) + up * math.cos(back) + hinge)
 
 
+def total(name):
+	# A rocket's length by its cited parts, tip to tail
+	facts = leaves(FACTS[name], name)
+	return sum(facts.get(f"{name}.{part}", 0.0) for part in ("fuze.length", "warhead", "section", "motor"))
+
+
+def behind(name):
+	# How far behind its tip a rocket's centre of gravity lies: cited, or
+	# guessed where no source gives it
+	facts = leaves(FACTS[name], name)
+	return total(name) - facts.get(f"{name}.gravity", value(FACTS["layout"][name].get("gravity")))
+
+
 def rocket(sheet):
 	folded, opened = sheet.parts(open=0.0, hung=1.0), sheet.parts(open=1.0, hung=0.0)
 	body = folded["body"].reshape(-1, 3)
@@ -296,7 +327,7 @@ def rocket(sheet):
 	station = lambda p: (front - p[:, 0]) / INCH
 	s, r = station(body), radial(body) / INCH
 	first = lambda chosen: float(s[chosen].min()) if chosen.any() else math.nan
-	sheet.cited("length", "the fuze's tip to the nozzle's end", (front - back) / INCH, 0.15)   # its cited parts add up to 0.12 in less
+	sheet.cited("length", "the fuze's tip to the nozzle's end", (front - back) / INCH, SLACK[sheet.kind])   # the Hydra 70's cited parts add up to 0.12 in less, the APKWS's to 0.30
 	everything = np.concatenate([t.reshape(-1, 3) for t in folded.values()])
 	sheet.cited("diameter", "the widest, fins folded and taped", 2 * radial(everything).max() / INCH, 0.03)
 	across = f"{sheet.kind}.fuze.diameter"   # the Zuni's is measured, not cited
@@ -307,7 +338,11 @@ def rocket(sheet):
 	past, low, high = DIPS[sheet.kind]
 	shoulder = first((s > past) & (r > low) & (r < high))
 	sheet.cited("warhead", "the warhead's front to its shoulder", shoulder - ogive, 0.03)
-	sheet.cited("motor", "the warhead's shoulder to the nozzle's end", (front - back) / INCH - shoulder, 0.05)
+	head = shoulder
+	if f"{sheet.kind}.section" in sheet.facts:
+		head = first((s > shoulder + 5) & (r > low) & (r < high))
+		sheet.cited("section", "the warhead's shoulder to the motor's head", head - shoulder, 0.03)
+	sheet.cited("motor", f"the {'warhead' if head == shoulder else 'section'}'s {'shoulder' if head == shoulder else 'end'} to the nozzle's end", (front - back) / INCH - head, 0.05)
 	# the fins open: how many stand out past the body, and how far their tips
 	# reach, where their hinges and curve put them with the chord straight out
 	fins = value(sheet.layout["fins"])
@@ -318,6 +353,11 @@ def rocket(sheet):
 	gaps = np.diff(np.append(bearings, bearings[:1] + 360))
 	sheet.cited("fins", "the fins standing out, open", int((gaps > 45).sum()), 0, "fins")
 	sheet.result("points", "the open fins' tips off the axis", reach(fins, value(sheet.layout["open"])), radial(out).max() / INCH if len(out) else math.nan, 0.08)
+	if "wings" in sheet.layout:
+		tips = {name: float(radial(t.reshape(-1, 3)).max()) / INCH for name, t in opened.items() if name.startswith("wing_")}
+		sheet.cited("wings.count", "the wings standing out, open", sum(tip > sheet.facts[f"{sheet.kind}.diameter"] / 2 + 1 for tip in tips.values()), 0, "wings")
+		sheet.cited("wings.span", "the open wings, tip to tip", 2 * min(tips.values(), default=math.nan), 0.05)
+		sheet.result("wings.span", "the folded wings' reach inside the skin", 0, sum(float(radial(t.reshape(-1, 3)).max()) / INCH > sheet.facts[f"{sheet.kind}.diameter"] / 2 - 0.05 for name, t in folded.items() if name.startswith("wing_")), 0, "wings")
 	if "gravity" in sheet.layout:   # guessed, no source giving it
 		sheet.result("points", "the origin ahead of the nozzle's end", value(sheet.layout["gravity"]), -back / INCH, 0.03)
 	else:
@@ -376,13 +416,16 @@ def pod(sheet):
 	numbers = sorted(t["number"] for t in sheet.points["tubes"])
 	sheet.cited("capacity", "the places numbered from 1 with none missing", len(numbers) if numbers == list(range(1, len(numbers) + 1)) else math.nan, 0, "tubes")
 	# a loaded rocket's tip, its own origin on the place
-	name = value(sheet.layout["rocket"])
-	round_ = leaves(FACTS[name], name)
-	tip = sum(round_[f"{name}.{k}"] for k in ("fuze.length", "warhead", "motor")) - round_.get(f"{name}.gravity", value(FACTS["layout"][name].get("gravity")))
+	name, seated = sheet.layout["rocket"], sheet.layout["seated"]
+	round_, tip = leaves(FACTS[name], name), behind(name)
 	tips = [(front - p[0]) / INCH - tip for p in places] or [math.nan]
-	seated = value(sheet.layout["seated"])
 	for what, pick in (("least", min), ("most", max)):
 		sheet.result("points", f"the loaded rockets' tips aft of the front face, the {what}", seated, pick(tips), 0.03)
+	# each other rocket it takes, in the same tubes
+	for other, stands in sheet.layout.get("loads", {}).items():
+		listed = sheet.points.get("loads", {}).get(other, {}).get("tubes", [])
+		miss = [math.dist(own["place"], (front - (stands + behind(other)) * INCH, *t["place"][1:])) for t, own in zip(sheet.points["tubes"], listed) if t["number"] == own["number"]]
+		sheet.result("points", f"each {other}'s place off its tube's and its tip's, the most", 0.0, max(miss) / INCH if len(miss) == len(numbers) else math.nan, 0.03)
 	# the origin: the centre of gravity with a rocket in every tube
 	empty, count, load, weight = value(sheet.layout["gravity"])["empty"], sheet.facts[f"{sheet.kind}.capacity"], round_[f"{name}.weight"], sheet.facts[f"{sheet.kind}.weight"]
 	balance = (weight * empty + count * load * (seated + tip)) / (weight + count * load)

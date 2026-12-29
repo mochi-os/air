@@ -41,7 +41,8 @@ MEANT = {      # (a store, a part of the jet): why it may touch it
 	("alq184", f"aileron_{side}_lower"): "the brake wide open stands 0.8 in (20 mm) into the duct on the pod's tail: each is where its own photos have it, to within more than that"
 	for side in ("left", "right")
 } | {("twin", f"pylon_{n}"): "the ejector's feet, drawn as far down as a bomb lets them, stand 0.6 in (15 mm) into its adapter's roof, unseen between the two" for n in (1, 11)} | {
-	("gbu31", f"pylon_{n}"): "the same feet stand 0.4 in (10 mm) into the strakes' saddle, which rises that far over the lugs' own skin" for n in (3, 4, 5, 7, 8, 9)}
+	("gbu31", f"pylon_{n}"): "the same feet stand 0.4 in (10 mm) into the strakes' saddle, which rises that far over the lugs' own skin" for n in (3, 4, 5, 7, 8, 9)} | {
+	(launcher, f"pylon_{n}"): "the same feet rest on the plates round its lugs, 0.02 in (0.5 mm) into them" for launcher in ("lau131", "lau131-apkws") for n in (3, 4, 8, 9)}
 
 
 def files(name):

@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 INCH = 0.0254
 DENSITY = 60   # pixels per inch a marking is drawn at before it is sampled
 # the parts build.py tells apart (each object's pass index)
-PARTS = {"body": 1, "seal": 2, "fin_1": 3, "fin_2": 4, "fin_3": 5, "fin_4": 6}
+PARTS = {"body": 1, "seal": 2, "fin_1": 3, "fin_2": 4, "fin_3": 5, "fin_4": 6, "wing_1": 7, "wing_2": 8, "wing_3": 9, "wing_4": 10}
 # how light a tube's wall stays far down it, against its mouth
 DEEP = 0.1
 
@@ -133,12 +133,24 @@ def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed
 	return np.asarray(ink, float) / 255
 
 
+def polygons(shapes, width, height):
+	# Polygons drawn flat in a box of `width` by `height` pixels, their corners in
+	# shares of it from its top left: coverage 0..1
+	width, height = max(2, round(width)), max(2, round(height))
+	ink = Image.new("L", (4 * width, 4 * height), 0)
+	for corners in shapes:
+		ImageDraw.Draw(ink).polygon([(4 * x * width, 4 * y * height) for x, y in corners], fill=255)
+	return np.asarray(ink.resize((width, height), Image.BOX), float) / 255
+
+
 def stencil(marking):
-	# A stencil's drawing, as its (station, arc) box holds it: an upward one
-	# drawn across the box's height, then turned a quarter so it runs up the
-	# arc, its first line forward
+	# A stencil's drawing, as its (station, arc) box holds it: a shape as it
+	# stands there; or its text, an upward one drawn across the box's height,
+	# then turned a quarter so it runs up the arc, its first line forward
 	(s0, s1), (a0, a1) = marking["station"], marking["arc"]
 	across, down = (s1 - s0) * DENSITY, (a1 - a0) * DENSITY
+	if "shape" in marking:
+		return polygons(marking["shape"], across, down)
 	style = {"share": marking.get("height", 0.78), "weight": marking.get("weight", 0.015), "fixed": marking.get("fixed", False)}
 	if marking.get("upward"):
 		return np.rot90(lettered(marking["text"], down, across, **style))
@@ -186,6 +198,25 @@ def sides(marking, station, roll, radius):
 	return out
 
 
+def lined(line, station, roll, radius, texel):
+	# How far a line round a cover covers each texel: the edge of a rectangle
+	# lying on the body, `half` degrees either side of each of its rolls, its
+	# corners rounded; dashed, `dash` inches drawn and left by turns
+	(s0, s1), high = line["station"], math.radians(line["half"]) * radius
+	out = np.zeros(station.shape)
+	for middle in line["roll"]:
+		arc = np.radians((roll - middle + 180) % 360 - 180) * radius
+		x, y = np.abs(station - (s0 + s1) / 2) - (s1 - s0) / 2 + line["corner"], np.abs(arc) - high + line["corner"]
+		away = np.hypot(np.maximum(x, 0), np.maximum(y, 0)) + np.minimum(np.maximum(x, y), 0) - line["corner"]
+		drawn = cover(line["width"] / 2 - np.abs(away), texel)
+		if "dash" in line:
+			on, off = line["dash"]
+			along = np.where(y > x, station - s0, arc + high) % (on + off)
+			drawn = drawn * cover(on / 2 - np.abs(along - on / 2), texel)
+		out = np.maximum(out, drawn)
+	return out
+
+
 # how much finer than a stencil a plate's or bulkhead's lettering is drawn
 FINE = 3
 
@@ -220,6 +251,9 @@ def bulkhead(layout, face, across, up, texel):
 	for mark in layout["marks"][face]:
 		(a, u), (wide, tall) = mark["place"], mark["size"]
 		x, y = (across - a) * way, up - u
+		if "turn" in mark:   # degrees to the left, as it is read
+			lean = math.radians(mark["turn"])
+			x, y = x * math.cos(lean) + y * math.sin(lean), y * math.cos(lean) - x * math.sin(lean)
 		if mark.get("dot"):
 			ink = np.maximum(ink, cover(wide / 2 - np.hypot(x, y), texel))
 		else:
@@ -286,11 +320,16 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 	# the stencils on the body's skin
 	radial = np.stack([np.zeros_like(roll), -np.sin(np.radians(roll)), np.cos(np.radians(roll))], -1)
 	facing = np.einsum("...i,...i->...", normal, radial) > 0.5
-	coated = np.isin(finish, [number[n] for n in ("paint", "white", "fuze", "groove") if n in number])
+	coated = np.isin(finish, [number[n] for n in ("paint", "white", "fuze", "groove", "section", "chrome") if n in number])
 	skin = (part == PARTS["body"]) & coated & facing
 	if "ring" in layout:   # the pod's own skin, not what stands on it
-		skin &= np.abs(off - (layout["ring"]["radius"] + 0.2)) < 0.05
+		size = layout["ring"]["radius"] + layout["ring"].get("step", 0.2)
+		skin &= np.abs(off - size) < 0.05
 	fade = 1 - wear.get("fade", 0.15) * noise(inches, 0.4, 3)
+	# the lines round the covers in a guidance section's skin
+	for line in layout.get("lines", []):
+		here = skin & (finish == number["section"])
+		over(here, linear(line["colour"]), lined(line, station[here], roll[here], off[here], texel))
 	for marking in layout.get("stencils", []):
 		s0, s1 = marking["station"]
 		here = skin & (station > s0) & (station < s1)
@@ -305,7 +344,6 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 	# skin, its colour, so where depth runs out at a distance the two agree
 	for spot in layout.get("plates", []):
 		(s0, s1), (r0, r1) = spot["station"], spot["roll"]
-		size = layout["ring"]["radius"] + 0.2
 		aside = np.maximum(np.maximum(s0 - station, station - s1), np.radians(np.maximum(r0 - roll, roll - r1)) * size)
 		under = skin & (aside < 0)
 		over(under, linear(layout["finishes"]["decal"]), np.ones(int(under.sum())), layout["surfaces"]["decal"])
