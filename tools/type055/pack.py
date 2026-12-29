@@ -7,7 +7,7 @@
 # geometry meshopt-compressed; then decoded by the game's own decoder and compared
 # with the build triangle by triangle. The marks of each other ship that wears her,
 # which the build wrote beside it (OUT-SHIP.jpg), go in the same KTX2 beside GAME.glb,
-# as GAME-SHIP.ktx2 (type055-new.glb: type055-SHIP-new.ktx2).
+# as GAME-SHIP.ktx2 (type055.glb: type055-SHIP.ktx2).
 #
 # usage: python3 -I pack.py OUT.glb OUT.json GAME.glb [--work DIR]
 #        python3 -I pack.py --marks OUT.glb GAME.glb   (those pictures alone)

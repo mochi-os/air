@@ -18,7 +18,7 @@ python3 -P far.py FOLDER hhq9=FOLDER/hhq9.glb                                # i
   body that widens along its length, and vanes in the motor's jet. The shared build has two sets of fins, `fins` and `wings`;
   the vanes are its `wings`, renamed `vane_...` in the finished model and points file.
 - **Drive**: `control` turns the four fins and the four vanes together, in degrees.
-- **In the game's files** it sits as `hhq9-new.glb` with its `.json` and `hhq9-far-new.glb`, which the model viewer lists
+- **In the game's files** it sits as `hhq9.glb` with its `.json` and `hhq9-far.glb`, which the model viewer lists
   (`web/src/game/type055.ts`).
 
 No drawing of it is published. Its shape is measured from one photo of a round leaving a Type 055 beside her own bridge, whose

@@ -518,7 +518,7 @@ def points(soup):
 
 def stages(folder):
 	# The size her distant model stands in below, as claude/scripts/air/stagemeasure.py measured it in the game into the
-	# file the game reads: type055-new.json until she is released. None before the first measurement
+	# file the game reads: type055.json, or type055-new.json for a build that has not taken over. None before the first measurement
 	found = next((p for p in (Path(folder, "type055.json"), Path(folder, "type055-new.json")) if p.exists()), None)
 	return json.loads(found.read_text()).get("stages") if found else None
 
