@@ -130,7 +130,7 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
-export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual'; rocket?: number; calibre?: number; missile?: boolean; captive?: boolean; mnemonics?: Record<string, string>; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
+export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charge?: number; diameter: number; name: string; pounds?: number; ship?: boolean; guidance?: 'gps' | 'laser' | 'dual' | 'wind'; rocket?: number; calibre?: number; missile?: boolean; captive?: boolean; mnemonics?: Record<string, string>; holds?: { store: string; count: number }; cluster?: 'burst' | 'plate' }> = {
   blu111: { mnemonic: '82LD', retard: false, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   bsu86: { mnemonic: '82XT', retard: true, charge: 89, diameter: 0.273, name: 'BLU-111', pounds: 500 },
   gbu38: { mnemonic: 'J-82', retard: false, charge: 89, diameter: 0.273, name: 'GBU-38', pounds: 500, guidance: 'gps' },
@@ -151,7 +151,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   lau68: { mnemonic: '68S', retard: false, diameter: 0.257, name: 'LAU-68 APKWS', holds: { store: 'apkws', count: 7 } },
   lau131: { mnemonic: '131S', retard: false, diameter: 0.257, name: 'LAU-131', holds: { store: 'hydra70', count: 7 } },
   'lau131-apkws': { mnemonic: 'APKWS', retard: false, diameter: 0.257, name: 'LAU-131 APKWS', holds: { store: 'apkws', count: 7 } },
-  apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75 },
+  apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75, guidance: 'laser' },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
   agm84d: { mnemonic: 'HPD', retard: false, diameter: 0.343, name: 'AGM-84D', missile: true, captive: true },
@@ -161,8 +161,8 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   bsu49: { mnemonic: 'MK82AIR', retard: true, charge: 87, diameter: 0.274, name: 'Mk 82', pounds: 500 },
   cbu87: { mnemonic: 'CBU87', retard: false, diameter: 0.396, name: 'CBU-87', pounds: 1000, cluster: 'burst' },
   cbu97: { mnemonic: 'CBU97', retard: false, diameter: 0.396, name: 'CBU-97', pounds: 1000, cluster: 'plate' },
-  cbu103: { mnemonic: 'CBU103', retard: false, diameter: 0.396, name: 'CBU-103', pounds: 1000, cluster: 'burst' },
-  cbu105: { mnemonic: 'CBU105', retard: false, diameter: 0.396, name: 'CBU-105', pounds: 1000, cluster: 'plate' },
+  cbu103: { mnemonic: 'CBU103', retard: false, diameter: 0.396, name: 'CBU-103', pounds: 1000, cluster: 'burst', guidance: 'wind' },
+  cbu105: { mnemonic: 'CBU105', retard: false, diameter: 0.396, name: 'CBU-105', pounds: 1000, cluster: 'plate', guidance: 'wind' },
   agm65d: { mnemonic: 'AGM65D', retard: false, charge: 31, diameter: 0.305, name: 'AGM-65D', missile: true, captive: true },
   agm65e: { mnemonic: 'MAV', retard: false, charge: 46, diameter: 0.305, name: 'AGM-65E', missile: true, captive: true },
   agm65g: { mnemonic: 'AGM65G', retard: false, charge: 46, diameter: 0.305, name: 'AGM-65G', missile: true, captive: true },
@@ -260,9 +260,9 @@ const RANK: string[] = (() => {
 })()
 
 // options lists the store ids one place of a station's fixture accepts, always
-// including empty. The F/A-18C's cheeks are radar-missile positions (AIM-120C
-// only), its centreline never carries a missile, and every rail or twin point is
-// a LAU-127 carrying both families. A bomb hangs on a wing pylon's BRU-32,
+// including empty. The F/A-18C's cheeks and inboard pylons take the AIM-120C and
+// no Sidewinder, its outboard stations both, and its centreline never carries a
+// missile. A bomb hangs on a wing pylon's BRU-32,
 // stations 2, 3, 7 and 8, and some of them in a pair on a BRU-33 hung there,
 // which alone carries rocket pods, or the GBU-38 on a BRU-55.
 export function options(station: number, fixture: string, kind: string = STANDARD, place = 0): string[] {
@@ -422,12 +422,12 @@ export function normalize(raw: unknown, kind: string = STANDARD): Loadout {
 
 export const PRESETS: Record<string, Loadout> = {
   gun: normalize({}),
+  // Six Sidewinders, the tips' and a pair on each outboard station, as the
+  // server's own Fox 2 fit (world/games/air/aircraft/fa18c/stations.go).
   fox2: normalize({
     1: { fixture: 'rail', stores: ['9m'] },
-    2: { fixture: 'rail', stores: ['9m'] },
-    3: { fixture: 'pylon', stores: ['9m'] },
-    7: { fixture: 'pylon', stores: ['9m'] },
-    8: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'twin', stores: ['9m', '9m'] },
+    8: { fixture: 'twin', stores: ['9m', '9m'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
   // Ten AMRAAMs and no tank (#234): twins on both wing stations each side and
@@ -473,7 +473,7 @@ export const SHOWCASE: Loadout = normalize({
 
 // FITS are a developer's loadouts beyond the presets (#17): three tanks, a
 // starboard-only tank (the port/starboard sign check), the ten-round AMRAAM
-// twin fit, the ten-heater fit (#27), and the JDAMs on the wing pylons, GBU-38s
+// twin fit, and the JDAMs on the wing pylons, GBU-38s
 // outboard and GBU-32s inboard, pairs on BRU-33 racks, BLU-111s outboard and
 // GBU-12s inboard, pairs of GBU-38s on BRU-55s, pairs of rocket pods outboard of BLU-111s, and the targeting
 // pod on the left cheek and on the centreline, all flown only where
@@ -495,14 +495,6 @@ const FITS: Record<string, Loadout> = {
     6: { fixture: 'rail', stores: ['120c'] },
     7: { fixture: 'twin', stores: ['120c', '120c'] },
     8: { fixture: 'twin', stores: ['120c', '120c'] },
-    9: { fixture: 'rail', stores: ['9m'] },
-  }),
-  heat: normalize({
-    1: { fixture: 'rail', stores: ['9m'] },
-    2: { fixture: 'twin', stores: ['9m', '9m'] },
-    3: { fixture: 'twin', stores: ['9m', '9m'] },
-    7: { fixture: 'twin', stores: ['9m', '9m'] },
-    8: { fixture: 'twin', stores: ['9m', '9m'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
   guided: normalize({
@@ -659,6 +651,31 @@ export function request(
 // Fox 2, guns-only becomes Gun.
 export function migrate(missiles: boolean): Loadout {
   return structuredClone(missiles ? PRESETS.fox2 : PRESETS.gun)
+}
+
+// FORMER is the F/A-18C's Fox 2 as it was saved until 2026-12-29: single
+// Sidewinders on all four wing stations, the inboard two of which take none now.
+const FORMER: Record<string, { fixture: string; stores: string[] }> = {
+  1: { fixture: 'rail', stores: ['9m'] },
+  2: { fixture: 'rail', stores: ['9m'] },
+  3: { fixture: 'pylon', stores: ['9m'] },
+  7: { fixture: 'pylon', stores: ['9m'] },
+  8: { fixture: 'rail', stores: ['9m'] },
+  9: { fixture: 'rail', stores: ['9m'] },
+}
+
+// updated is a saved loadout brought up to the present presets: one saved as the
+// former Fox 2 is the Fox 2 of today, so it keeps its six rounds, and any other is
+// as it was.
+export function updated(raw: unknown, kind: string = STANDARD): unknown {
+  if (kind !== STANDARD || !raw || typeof raw !== 'object') return raw
+  const saved = raw as Record<string, { fixture?: unknown; stores?: unknown } | undefined>
+  const same = stations(kind).every((station) => {
+    const slot = saved[String(station)], was = FORMER[station]
+    const held = Array.isArray(slot?.stores) ? slot.stores.filter(Boolean) : []
+    return (slot?.fixture || '') === (was?.fixture ?? '') && held.join() === (was?.stores ?? []).join()
+  })
+  return same ? PRESETS.fox2 : raw
 }
 
 // matches reports which preset a loadout equals, or "" for a custom fill: the
@@ -1070,21 +1087,9 @@ function hornet(station: number, ground: boolean): Outcome[] {
     return [
       { id: '', slot: { fixture: '', stores: [] } },
       { id: 'tank', slot: { fixture: 'pylon', stores: ['tank'] } },
-      { id: '9m', slot: { fixture: 'pylon', stores: ['9m'] } },
-      { id: '9m2', slot: { fixture: 'twin', stores: ['9m', '9m'] } },
       { id: '120c', slot: { fixture: 'pylon', stores: ['120c'] } },
       { id: '120c2', slot: { fixture: 'twin', stores: ['120c', '120c'] } },
       { id: 'pylon', slot: { fixture: 'pylon', stores: [''] } },
-      {
-        id: 'twin1',
-        slot: { fixture: 'twin', stores: ['9m', ''] },
-        hidden: true,
-      },
-      {
-        id: 'twin1b',
-        slot: { fixture: 'twin', stores: ['', '9m'] },
-        hidden: true,
-      },
       {
         id: '120c1',
         slot: { fixture: 'twin', stores: ['120c', ''] },
@@ -1093,16 +1098,6 @@ function hornet(station: number, ground: boolean): Outcome[] {
       {
         id: '120c1b',
         slot: { fixture: 'twin', stores: ['', '120c'] },
-        hidden: true,
-      },
-      {
-        id: 'mixed',
-        slot: { fixture: 'twin', stores: ['9m', '120c'] },
-        hidden: true,
-      },
-      {
-        id: 'mixedb',
-        slot: { fixture: 'twin', stores: ['120c', '9m'] },
         hidden: true,
       },
       {

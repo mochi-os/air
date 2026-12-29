@@ -173,12 +173,30 @@ def rotated(marking):
 	return np.rot90(ink, way), np.rot90(fill, way)
 
 
-def sample(image, u, v):
+def averaged(image, texel):
+	# a marking's drawing with each place the average over a texel's width
+	# (inches) round it, and the margin of pixels that adds on every side
+	margin = max(0, round((texel * DENSITY - 1) / 2))
+	wide = 2 * margin + 1
+	for axis in (0, 1) if margin else ():
+		total = np.cumsum(np.pad(image, [(wide, wide - 1) if k == axis else (0, 0) for k in (0, 1)]), axis)
+		image = (np.take(total, range(wide, total.shape[axis]), axis) - np.take(total, range(total.shape[axis] - wide), axis)) / wide
+	return image, margin
+
+
+def sample(image, u, v, texel=0.0):
 	# bilinear sample of a marking's drawing at (u across, v down), 0..1;
-	# outside it, nothing
+	# outside it, nothing. Over a texel's width (inches) where one is given: a
+	# line finer than a texel then fades rather than break into dashes, and a
+	# letter's edges are smooth
 	h, w = image.shape
 	x, y = u * w - 0.5, v * h - 0.5
 	inside = (u >= 0) & (u <= 1) & (v >= 0) & (v <= 1)
+	if texel:
+		image, margin = averaged(image, texel)
+		x, y = x + margin, y + margin
+		h, w = image.shape
+		inside = (x >= -0.5) & (x <= w - 0.5) & (y >= -0.5) & (y <= h - 0.5)
 	x0, y0 = np.clip(np.floor(x).astype(int), 0, w - 1), np.clip(np.floor(y).astype(int), 0, h - 1)
 	x1, y1 = np.clip(x0 + 1, 0, w - 1), np.clip(y0 + 1, 0, h - 1)
 	fx, fy = np.clip(x - x0, 0, 1), np.clip(y - y0, 0, 1)
@@ -233,6 +251,7 @@ def markings(layout, station, roll, radius, size):
 		turn = np.radians(((roll - ring.get("phase", 0) + pitch / 2) % pitch) - pitch / 2) * radius
 		d = np.hypot(station - ring["station"], turn)
 		lay(np.clip((ring["radius"] - d) / np.maximum(size, 0.02) + 0.5, 0, 1) * 0.85, linear(ring.get("colour", [20, 22, 26])), ink, ink_colour)
+	texel = float(np.median(size)) if m.get("smooth") and np.size(size) else 0.0
 	for marking in m.get("stencils", []):
 		drawn, filled = rotated(marking)
 		colour = linear(marking.get("colour", m.get("ink", [30, 30, 32])))
@@ -240,8 +259,8 @@ def markings(layout, station, roll, radius, size):
 		opacity = marking.get("opacity", 0.9)
 		for u, v in sides(marking, station, roll, radius):
 			if filled.any():
-				lay(sample(filled, u, v), label, fill, fill_colour)
-			lay(sample(drawn, u, v) * opacity, colour, ink, ink_colour)
+				lay(sample(filled, u, v, texel), label, fill, fill_colour)
+			lay(sample(drawn, u, v, texel) * opacity, colour, ink, ink_colour)
 	return ink, ink_colour, fill, fill_colour
 
 
@@ -249,7 +268,7 @@ def markings(layout, station, roll, radius, size):
 UP = {"forward": (1, 0, 0), "aft": (-1, 0, 0)}
 
 
-def plates(layout, centre, inches, normal, part):
+def plates(layout, centre, inches, normal, part, size=0.0):
 	# The markings on flat faces off the body's skin (layout.markings.plates):
 	# for each, the texels it covers, its ink and colour, a label's fill and
 	# colour. `on` names the part (fins, or the fittings), `rolls` where it
@@ -261,6 +280,7 @@ def plates(layout, centre, inches, normal, part):
 	# away from the axis as it runs aft, so that it lies along a swept edge on
 	# either face
 	black = layout.get("markings", {}).get("ink", [30, 30, 32])
+	texel = float(np.median(size)) if layout.get("markings", {}).get("smooth") else 0.0
 	for marking in layout.get("markings", {}).get("plates", []):
 		(s0, s1), (a0, a1) = marking["station"], marking["across"]
 		fin = marking["on"] == "fins"
@@ -286,8 +306,8 @@ def plates(layout, centre, inches, normal, part):
 					across, above = across * math.cos(t) + above * math.sin(t), above * math.cos(t) - across * math.sin(t)
 				u, v = across / wide + 0.5, 0.5 - above / tall
 				ink, fill = draw(dict(marking, station=[0, wide], arc=[0, tall]))
-				yield (here, sample(ink, u, v) * marking.get("opacity", 0.9), linear(marking.get("colour", black)),
-					sample(fill, u, v), linear(marking.get("fill", [225, 226, 222])))
+				yield (here, sample(ink, u, v, texel) * marking.get("opacity", 0.9), linear(marking.get("colour", black)),
+					sample(fill, u, v, texel), linear(marking.get("fill", [225, 226, 222])))
 
 
 def edges(outline, station, span):
@@ -386,7 +406,7 @@ def colour(layout, centre, albedo, occlusion, where, normal, part, size):
 		painted = painted + (fill_colour * shaded - painted) * fill[..., None]
 		painted = painted + (ink_colour * shaded - painted) * (ink * fade)[..., None]
 		out[skin] = painted
-	for here, ink, ink_colour, fill, fill_colour in plates(layout, centre, inches, normal, part):
+	for here, ink, ink_colour, fill, fill_colour in plates(layout, centre, inches, normal, part, size):
 		shaded = (0.45 + 0.55 * occlusion[here])[:, None]
 		painted = out[here]
 		painted = painted + (fill_colour * shaded - painted) * fill[:, None]

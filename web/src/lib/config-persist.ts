@@ -9,8 +9,8 @@
 // the seed on a fresh account, and persist it), a saved config -> APPLY,
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
-import { migrate, normalize, setup } from '../game/stores'
-import { DEFAULT_CONFIG, FRESH, record, settle, succeed, untag, type MissionConfig, type StationSlot } from './config'
+import { migrate, normalize, setup, updated } from '../game/stores'
+import { DEFAULT_CONFIG, FRESH, record, settle, succeed, untag, type MissionConfig } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -103,7 +103,8 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // under it, every retired key gone, the stores map normalized for the aircraft it
 // is armed for (a legacy save
 // carries the retired missiles boolean and no stores map, and migrates to the
-// matching preset, #17), a bandit saved under a tier's former name renamed, and
+// matching preset, #17, and one saved as a preset that has changed takes the
+// present one), a bandit saved under a tier's former name renamed, and
 // a dispenser split kept only where it is a number the pilot set (#233): any
 // other, and a save from before the slider, flies the fight's own (#221), and
 // the key and stick bindings brought up to the present controls (settle,
@@ -113,7 +114,7 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   const legacy = saved as Partial<MissionConfig> & { missiles?: boolean }
   const hand = untag(legacy.armed)
-  const stores = normalize(legacy.stores ?? migrate(legacy.missiles !== false), hand?.kind)
+  const stores = normalize(updated(legacy.stores, hand?.kind) ?? migrate(legacy.missiles !== false), hand?.kind)
   const kept = stripRetired(legacy) as Partial<MissionConfig>
   const bandit = TIERS.get(String(kept.bandit))
   if (bandit) kept.bandit = bandit
@@ -130,7 +131,7 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
     if (!own || !record(entry) || !record(entry.stores)) continue
     const fuel = typeof entry.fuel === 'number' && Number.isFinite(entry.fuel) && entry.fuel > 0 ? entry.fuel : setup(own.kind).fuel[FRESH[own.start]]
     const split = typeof entry.chaff === 'number' && Number.isFinite(entry.chaff) ? entry.chaff : null
-    loadouts[name] = { stores: normalize(entry.stores as Record<string, StationSlot>, own.kind), fuel, chaff: split }
+    loadouts[name] = { stores: normalize(updated(entry.stores, own.kind), own.kind), fuel, chaff: split }
   }
   const armed = hand ? legacy.armed : undefined
   return { ...DEFAULT_CONFIG, ...rest, stores, ...own, loadouts, armed } as MissionConfig

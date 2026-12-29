@@ -257,6 +257,27 @@ describe('the partial a flush applies', () => {
     expect(absorb({ callsign: 'x' }).stores).toEqual(normalize(migrate(true)))
   })
 
+  // The F/A-18C's inboard stations took Sidewinders until 2026-12-29, and its
+  // Fox 2 hung one on each: a player who saved it keeps six rounds.
+  it('gives a save of the former Fox 2 the present one, in hand and kept, and leaves any other as it was', () => {
+    const single = (fixture: string) => ({ fixture, stores: ['9m'] })
+    const bare = { fixture: '', stores: [] as string[] }
+    const former = { 1: single('rail'), 2: single('rail'), 3: single('pylon'), 4: bare, 5: bare, 6: bare, 7: single('pylon'), 8: single('rail'), 9: single('rail') }
+    const kept = { stores: former, fuel: 5000, chaff: null }
+    const saved = (stores: unknown, more = {}) => absorb({ stores, ...more } as unknown as Partial<MissionConfig>)
+    const whole = saved(former, { armed: 'bvr', loadouts: { merge: kept, 'f16c52:merge': kept } })
+    expect(whole.stores).toEqual(PRESETS.fox2)
+    expect(whole.loadouts.merge).toEqual({ ...kept, stores: PRESETS.fox2 })
+    expect(whole.loadouts['f16c52:merge']?.stores).toEqual(normalize(former, 'f16c52')) // another jet's own stations
+    // the pilot's own fit, with a tank, one round short or on another rail, loses the inboard rounds and no more
+    for (const change of [{ 5: { fixture: 'pylon', stores: ['tank'] } }, { 9: { fixture: 'rail', stores: [''] } }, { 2: { fixture: 'twin', stores: ['9m', ''] } }]) {
+      const own = { ...former, ...change }
+      expect(saved(own).stores).toEqual(normalize(own))
+      expect(saved(own).stores['3']).toEqual({ fixture: 'pylon', stores: [''] })
+    }
+    expect(saved(PRESETS.fox3).stores).toEqual(PRESETS.fox3)
+  })
+
   it('brings saved key and stick bindings up to the present controls', () => {
     const whole = absorb({ keys: { 'view.padlock': 'KeyP' }, sticks: { pad: { axes: {}, buttons: { repeater: '3' } } } })
     expect(whole.keys).toMatchObject({ 'view.weapon': 'KeyP' })

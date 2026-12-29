@@ -41,7 +41,9 @@ own launchers, racks and pylons are part of `fa18c.glb` (../fa18c), not these.
   feet sunk in the body, the fixed wings' roots and the skin under the harness cover; a movable fin's root stays,
   since turned it stands off the body. A fitting behind the seeker's glass is marked `"glazed": true`: it is a
   node of its own (`seeker`), kept whole, and the sky's shading reaches it through the glass. A round's `sides` gives its
-  body another count of flat sides than 24 (the Maverick, twice as thick, has 48). `"even": true` lays the whole atlas
+  body another count of flat sides than 24 (the Maverick, twice as thick, has 48). Its `ramp` lets a flush intake's
+  floor into the skin (the Harpoon's), rows of station, half its width in degrees and depth; a wing's `section.tip` thins it
+  to the thickness given at its tip. `"even": true` lays the whole atlas
   at one scale: without it a skin whose rings lie far apart is one island the body's whole length, and the fins and
   fittings come out about a third as fine as the body, or less.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the joints, screw rows, stencils, placards,
@@ -53,7 +55,8 @@ own launchers, racks and pylons are part of `fa18c.glb` (../fa18c), not these.
   and a fine grain at the spreads the photos measure, grime by the joints and lugs, smudges round the lifting
   points, scuffs, the wings' and fins' leading edges and tips worn toward bare metal, faded stencils. A stencil's or
   plate's `stencil` breaks its closed letters down the middle as a spray stencil's bridges do (their width as a share
-  of the letters' size) and `spacing` stands them further apart, a plate's `turn` tilts it to lie along a swept edge, and a screw row's `head` gives its screws
+  of the letters' size) and `spacing` stands them further apart, a plate's `turn` tilts it to lie along a swept edge, `smooth` averages every
+  marking over a texel's width, so that a line finer than one fades rather than break into dashes, and a screw row's `head` gives its screws
   a colour of their own inside a dark rim. `bands` paint the body between two stations in any finish, and a fin's
   `paint` names its own.
 - The surface map, for a round whose layout has `surface`: a second image worn by every material but the glass, its red

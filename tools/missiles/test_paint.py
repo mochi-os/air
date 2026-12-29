@@ -224,6 +224,45 @@ class TurnTest(unittest.TestCase):
 			self.assertAlmostEqual(math.degrees(math.atan2(2 * (s * r).mean(), (s * s).mean() - (r * r).mean()) / 2), 30, delta=1)
 
 
+class SmoothTest(unittest.TestCase):
+	# lines 0.056 in wide on texels of 0.07 in: along the body's side, and on a slant over a fin's face
+	def body(self, smooth, phase):
+		s, r, _, _ = skin(np.arange(0, 6, 0.07), 270 + np.degrees(np.arange(-1, 1, 0.07) / R))
+		line = {"station": [0, 6], "arc": [phase - 0.028, phase + 0.028], "kind": "label", "line": 0, "sides": ["left"]}
+		cover = paint.markings({"markings": {"stencils": [line], "smooth": smooth}}, s, r, np.full(s.shape, R), np.full(s.shape, 0.07))[2]
+		return cover.sum(1)[5:-5]
+
+	def fin(self, smooth):
+		x, z = np.meshgrid(np.arange(0.5, 5.5, 0.07), np.arange(8, 12, 0.07), indexing="ij")
+		inches = np.stack([-x, np.zeros_like(x), z], -1)
+		normal = np.zeros(x.shape + (3,))
+		normal[..., 1] = -1
+		plate = {"on": "fins", "rolls": [0], "station": [0, 6], "across": [9.972, 10.028], "kind": "label", "line": 0, "turn": 20}
+		cover = np.zeros(x.shape)
+		for here, _, _, fill, _ in paint.plates({"markings": {"plates": [plate], "smooth": smooth}}, 0.0, inches, normal, np.full(x.shape, paint.PARTS["fin"]), np.full(x.shape, 0.07)):
+			cover[here] = np.maximum(cover[here], fill)
+		return cover
+
+	def test_a_line_finer_than_a_texel_is_unbroken_and_covers_its_share(self):
+		cover = self.fin(True).sum(1)[8:-8]
+		self.assertGreater(cover.min(), 0.6)
+		self.assertAlmostEqual(cover.mean() * 0.07 * math.cos(math.radians(20)), 0.056, delta=0.002)
+		self.assertEqual(self.fin(False).sum(1)[8:-8].min(), 0)   # each place read at its middle alone, it breaks
+
+	def test_a_line_on_the_body_keeps_its_share_wherever_it_falls_among_the_texels(self):
+		phases = np.arange(0, 0.07, 0.01)
+		covers = np.array([self.body(True, phase).mean() for phase in phases])
+		self.assertGreater(covers.min(), 0.5)
+		self.assertAlmostEqual(covers.mean() * 0.07, 0.056, delta=0.002)
+		self.assertEqual(min(self.body(False, phase).max() for phase in phases), 0)
+
+	def test_nothing_is_averaged_unless_asked_for(self):
+		image = np.random.default_rng(1).random((9, 12))
+		u, v = np.meshgrid((np.arange(12) + 0.5) / 12, (np.arange(9) + 0.5) / 9)
+		np.testing.assert_allclose(paint.sample(image, u, v), image)
+		np.testing.assert_allclose(paint.sample(np.ones((40, 40)), np.array([0.5, 0.0, -0.03]), np.array([0.5, 0.5, 0.5]), 5 / 60), [1, 0.5, 0.26], atol=0.06)
+
+
 class EdgesTest(unittest.TestCase):
 	outline = [[133.0, 3.5], [133.3, 4.6], [137.7, 9.15], [145.05, 9.15], [144.9, 3.5]]
 

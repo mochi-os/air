@@ -230,14 +230,14 @@ describe('normalize', () => {
 })
 
 describe('presets', () => {
-  it('fox2 is six rounds: tips plus four wing singles', () => {
+  it('fox2 is six rounds: the tips and a pair on each outboard station', () => {
     expect(rounds(PRESETS.fox2).map((r) => r.name)).toEqual([
       '9m9',
       '9m1',
       '9m8a',
       '9m2a',
-      '9m7a',
-      '9m3a',
+      '9m8b',
+      '9m2b',
     ])
   })
   it('fox3 is tip heaters and ten AMRAAMs, the cheeks and four twins, with no tank (#234)', () => {
@@ -337,7 +337,7 @@ describe('shear', () => {
     expect(lo['8']).toEqual({ fixture: '', stores: [] })
     expect(lo['9'].stores.filter(Boolean)).toEqual([])
     expect(rounds(lo)).toEqual(rounds(PRESETS.fox2).filter(({ station }) => station < 8))
-    expect(rounds(PRESETS.fox2).length - rounds(lo).length).toBe(2)
+    expect(rounds(PRESETS.fox2).length - rounds(lo).length).toBe(3)
     expect([lo['1'], lo['2']]).toEqual([PRESETS.fox2['1'], PRESETS.fox2['2']])
     expect(shear(lo, [])).toEqual(lo)
   })
@@ -406,12 +406,12 @@ describe('mask', () => {
     expect(has(one, '9m9')).toBe(false)
     expect(has(one, '9m1')).toBe(true)
     const spent = mask(PRESETS.fox2, 6, BOOK)
-    for (const name of ['9m1', '9m9', '9m2a', '9m8a', '9m3a', '9m7a'])
+    for (const name of ['9m1', '9m9', '9m2a', '9m8a', '9m2b', '9m8b'])
       expect(has(spent, name)).toBe(false)
-    expect(has(spent, 'rail2')).toBe(true) // empty rails stay, with their drag
-    expect(has(spent, 'pylon3')).toBe(true)
-    for (const name of ['shoulder2b', 'shoulder3b', 'shoulder7b', 'shoulder8b'])
-      expect(has(spent, name)).toBe(true)
+    expect(has(spent, 'twin2')).toBe(true) // empty rails stay, with their drag
+    const single = mask(normalize({ 2: { fixture: 'rail', stores: ['9m'] }, 8: { fixture: 'rail', stores: ['9m'] } }), 2, BOOK)
+    for (const name of ['9m2a', '9m8a']) expect(has(single, name), name).toBe(false)
+    for (const name of ['rail2', 'rail8', 'shoulder2b', 'shoulder8b']) expect(has(single, name), name).toBe(true)
   })
   it('keeps tanks and fixtures regardless of fired count', () => {
     const has = (m: number, name: string) =>
@@ -460,13 +460,13 @@ describe('fitting', () => {
     fitted.forEach((kind, point) => { if (!named.has(point)) expect(kind, `point ${point}`).toBe(-1) })
   })
   it('tells a twin from a pylon on the same point', () => {
-    const twin = normalize({ 3: { fixture: 'twin', stores: ['120c', '9m'] } })
+    const twin = normalize({ 3: { fixture: 'twin', stores: ['120c', '120c'] } })
     const pylon = normalize({ 3: { fixture: 'pylon', stores: ['tank'] } })
     expect(at('twin3').bit).toBe(at('pylon3').bit)
     expect(fitting(twin, BOOK)[at('twin3').bit]).toBe(at('twin3').kind)
     expect(fitting(pylon, BOOK)[at('pylon3').bit]).toBe(at('pylon3').kind)
     expect(fitting(twin, BOOK)[at('120c3a').bit]).toBe(at('120c3a').kind)
-    expect(fitting(twin, BOOK)[at('9m3b').bit]).toBe(at('9m3b').kind)
+    expect(fitting(twin, BOOK)[at('120c3b').bit]).toBe(at('120c3b').kind)
     // the same point, read back through the mask, names what the loadout hangs there
     const bit = 2 ** at('twin3').bit
     expect(masked(bit, twin, BOOK)).toEqual(['twin3'])
@@ -483,11 +483,11 @@ describe('weight', () => {
     )
     expect(w.fuel).toBe(1010)
   })
-  it('the Fox 2 singles carry their empty inboard LAU-7s', () => {
-    // 2 tips + outboard rails + inboard pylons + 4 wing AIM-9s + 4 empty LAU-7s
-    expect(weight(PRESETS.fox2, BOOK).hardware).toBe(
-      86 * 2 + 179 * 2 + 136 * 2 + 86 * 4 + 41 * 4
-    )
+  it('the Fox 2 fit is two twins, and a single AIM-9 carries its empty inboard LAU-7', () => {
+    // 2 tips + 2 twins + 4 wing AIM-9s
+    expect(weight(PRESETS.fox2, BOOK).hardware).toBe(86 * 2 + 290 * 2 + 86 * 4)
+    // 2 tips + a rail, its AIM-9 and its empty LAU-7
+    expect(weight(normalize({ 1: { fixture: 'rail', stores: ['9m'] }, 2: { fixture: 'rail', stores: ['9m'] }, 9: { fixture: 'rail', stores: ['9m'] } }), BOOK).hardware).toBe(86 * 2 + 179 + 86 + 41)
   })
   it('the Fox 3 fit carries no fuel outside the jet (#234)', () => {
     // 2 tips + 4 twins + 2 cheek ejectors + 10 AMRAAMs
@@ -542,6 +542,10 @@ describe('outcomes', () => {
         expect(lo[String(station)]).toEqual(entry.slot)
       }
     }
+  })
+  it('offers a Sidewinder on the tips and the outboard stations alone', () => {
+    const offered = (station: number) => outcomes(station, true).filter((o) => o.slot.stores.includes('9m') && !o.hidden).map((o) => o.id)
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(offered)).toEqual([['9m'], ['9m', '9m2'], [], [], [], [], [], ['9m', '9m2'], ['9m']])
   })
   it('every normalized slot resolves to some outcome', () => {
     // the setup can only write outcomes, but older configs wrote raw slots —
@@ -663,10 +667,9 @@ describe('entries', () => {
   })
   it('a single AIM-9 on a wing pylon carries the empty LAU-7 on its inboard shoulder', () => {
     expect(entries(2, { fixture: 'rail', stores: ['9m'] })).toEqual(['rail2', '9m2a', 'shoulder2b'])
-    expect(entries(3, { fixture: 'pylon', stores: ['9m'] })).toEqual(['pylon3', '9m3a', 'shoulder3b'])
     // a single AIM-120 rides the LAU-115's own rail; a twin's rails are in its own entry
     expect(entries(8, { fixture: 'rail', stores: ['120c'] })).toEqual(['rail8', '120c8'])
-    expect(entries(7, { fixture: 'twin', stores: ['9m', ''] })).toEqual(['twin7', '9m7a'])
+    expect(entries(8, { fixture: 'twin', stores: ['9m', ''] })).toEqual(['twin8', '9m8a'])
     expect(entries(9, { fixture: 'rail', stores: ['9m'] })).toEqual(['9m9'])
   })
   it("the cheeks' rail is the LAU-116 ejector and the centreline's pylon the SUU-62", () => {
@@ -709,17 +712,23 @@ describe('amraam (#27)', () => {
     expect(lo['2'].stores).toEqual(['120c', '120c']) // the twin's LAU-127 points carry the pair
     expect(entries(2, lo['2'])).toEqual(['twin2', '120c2a', '120c2b'])
   })
-  it('the inboards carry heaters too: singles on the LAU-115C, pairs on its twin rails', () => {
-    expect(options(3, 'twin')).toEqual(['', '9m', '120c'])
-    expect(options(7, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
+  it('the outboards alone carry heaters under the wing, single or in pairs, and the inboards AMRAAMs', () => {
+    for (const station of [2, 8]) {
+      expect(options(station, 'rail')).toEqual(['', '9m', '120c'])
+      expect(options(station, 'twin')).toEqual(['', '9m', '120c'])
+    }
+    for (const station of [3, 7]) expect(options(station, 'twin')).toEqual(['', '120c'])
+    expect(options(7, 'pylon')).toEqual(['', 'tank', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
     const lo = normalize({
+      2: { fixture: 'twin', stores: ['9m', '120c'] },
       3: { fixture: 'twin', stores: ['9m', '120c'] },
       7: { fixture: 'pylon', stores: ['9m'] },
       5: { fixture: 'pylon', stores: ['9m'] },
     })
-    expect(lo['3'].stores).toEqual(['9m', '120c']) // a mixed pair is real carriage, kept
-    expect(entries(3, lo['3'])).toEqual(['twin3', '9m3a', '120c3b'])
-    expect(entries(7, lo['7'])).toEqual(['pylon7', '9m7a', 'shoulder7b'])
+    expect(lo['2'].stores).toEqual(['9m', '120c']) // a mixed pair is real carriage, kept
+    expect(entries(2, lo['2'])).toEqual(['twin2', '9m2a', '120c2b'])
+    expect(entries(3, lo['3'])).toEqual(['twin3', '120c3b']) // the AMRAAM beside it stays
+    expect(entries(7, lo['7'])).toEqual(['pylon7'])
     expect(lo['5'].stores).toEqual(['']) // the centreline never carries a missile
     expect(entries(7, { fixture: 'twin', stores: ['120c', '120c'] })).toEqual([
       'twin7',
@@ -727,12 +736,10 @@ describe('amraam (#27)', () => {
       '120c7b',
     ])
   })
-  it('the 9M order steps inboard after the outboard ring, starboard seeding', () => {
+  it('the 9M order is the tips, then the outboard pairs, a round from each side in turn, starboard first', () => {
     const lo = normalize({
       1: { fixture: 'rail', stores: ['9m'] },
       2: { fixture: 'twin', stores: ['9m', '9m'] },
-      3: { fixture: 'twin', stores: ['9m', '9m'] },
-      7: { fixture: 'pylon', stores: ['9m'] },
       8: { fixture: 'twin', stores: ['9m', '9m'] },
       9: { fixture: 'rail', stores: ['9m'] },
     })
@@ -743,9 +750,6 @@ describe('amraam (#27)', () => {
       '9m2a',
       '9m8b',
       '9m2b',
-      '9m7a',
-      '9m3a',
-      '9m3b',
     ])
   })
   it('amraams fires cheeks, then outboard rails, then inboard pylons, port first', () => {
@@ -808,22 +812,21 @@ describe('amraam (#27)', () => {
   it('the setup offers the pair outcomes and represents hand-built partials', () => {
     expect(outcomes(2).find((o) => o.id === '120c2' && !o.hidden)).toBeTruthy()
     expect(outcomes(3).find((o) => o.id === '120c2' && !o.hidden)).toBeTruthy()
-    expect(outcomes(3).find((o) => o.id === '9m' && !o.hidden)).toBeTruthy()
-    expect(outcomes(7).find((o) => o.id === '9m2' && !o.hidden)).toBeTruthy()
+    expect(outcomes(8).find((o) => o.id === '9m2' && !o.hidden)).toBeTruthy()
     expect(outcome(2, { fixture: 'twin', stores: ['120c', '120c'] })).toBe(
       '120c2'
     )
     expect(outcome(3, { fixture: 'twin', stores: ['120c', ''] })).toBe('120c1')
-    expect(outcome(3, { fixture: 'twin', stores: ['9m', ''] })).toBe('twin1')
-    expect(outcome(7, { fixture: 'pylon', stores: ['9m'] })).toBe('9m')
+    expect(outcome(2, { fixture: 'twin', stores: ['9m', ''] })).toBe('twin1')
+    expect(outcome(8, { fixture: 'rail', stores: ['9m'] })).toBe('9m')
     expect(outcome(8, { fixture: 'twin', stores: ['9m', '120c'] })).toBe(
       'mixed'
     )
     expect(outcomes(8).find((o) => o.id === 'mixed')?.hidden).toBe(true)
-    expect(outcomes(3).find((o) => o.id === 'mixedb')?.hidden).toBe(true)
+    expect(outcomes(2).find((o) => o.id === 'mixedb')?.hidden).toBe(true)
   })
   it('the inboard pylons trade fuel for magazine; the centreline never carries one', () => {
-    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
     expect(options(5, 'pylon')).toEqual(['', 'tank'])
     expect(entries(7, { fixture: 'pylon', stores: ['120c'] })).toEqual([
       'pylon7',
@@ -930,7 +933,7 @@ describe('air-to-ground stores', () => {
   it('gives the outboard pylon nothing but air-to-ground stores', () => {
     expect(options(2, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
     expect(options(8, 'pylon')).toEqual(['', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
-    expect(options(3, 'pylon')).toEqual(['', 'tank', '9m', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
+    expect(options(3, 'pylon')).toEqual(['', 'tank', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
   })
 
   it('keeps a bomb through normalize, and drops what an outboard pylon cannot carry', () => {

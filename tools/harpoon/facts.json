@@ -1,0 +1,1276 @@
+{
+	"about": "The AGM-84D Harpoon the F/A-18C carries (claude/plans/air-ground.md). Stations are the Navy's own missile stations in inches, whose zero lies 9.63 in ahead of the nose (ship-air-1975); rolls are degrees from the top toward starboard. Our own measurements are off photos whose cameras were solved on the drawing's stations and diameter (references/research).",
+	"agm84d": {
+		"length": {
+			"value": 151.52,
+			"unit": "in",
+			"source": "ship-air-1975",
+			"where": "the air-launched missile's nose and tail stations, 9.63 and 161.15"
+		},
+		"diameter": {
+			"value": 13.5,
+			"unit": "in",
+			"source": "ship-air-1975",
+			"where": "the same drawing's body, 13.50 dia"
+		},
+		"span": {
+			"value": 36.0,
+			"unit": "in",
+			"source": "ship-air-1975",
+			"where": "the same drawing, 91.5 cm across the wings; designation-systems gives 91.4 cm (36 in)"
+		},
+		"weight": {
+			"value": 1200,
+			"unit": "lb",
+			"source": "designation-systems-m84",
+			"where": "Specifications, AGM-84D: 540 kg (1200 lb). NAVEDTRA 14313 gives the AGM-84A, with the lighter fuel, 1,160 lb"
+		}
+	},
+	"layout": {
+		"wear": {
+			"value": {
+				"sections": 0.03,
+				"mottle": 0.03,
+				"grain": 0.012,
+				"seams": 0.05,
+				"smudges": 0.0,
+				"scuffs": 0.0,
+				"edges": 0.0,
+				"edge": 0.3,
+				"fade": 0.06,
+				"bare": [150, 152, 156]
+			},
+			"measured": "The shared missiles' wear (../missiles/facts.json, layout.wear): the same service, the same crews."
+		},
+		"agm84d": {
+			"sides": 48,
+			"even": true,
+			"fair": {
+				"value": [23.3, 0.7],
+				"about": "the radome's outline is faired up to this station, a ring at least every so many inches"
+			},
+			"zero": {
+				"value": 9.63,
+				"unit": "in",
+				"source": "ship-air-1975",
+				"where": "the nose's station"
+			},
+			"gravity": {
+				"value": 83.4,
+				"guessed": "midway between its lugs, where an ejector's two feet push it off level"
+			},
+			"mount": {
+				"value": 83.4,
+				"source": "ship-air-1975",
+				"where": "midway between the lugs, on the top of the body"
+			},
+			"lugs": {
+				"value": [68.4, 98.4],
+				"unit": "in",
+				"source": "ship-air-1975",
+				"where": "the forward and aft lugs' stations, 30 in apart"
+			},
+			"profile": {
+				"value": [[9.63, 0.0], [9.7, 0.14], [10.1, 0.68], [10.6, 1.26], [11.3, 2.02], [12.2, 3.02], [13.3, 4.02], [14.6, 4.84], [16.1, 5.53], [17.8, 6.09], [19.6, 6.46], [21.5, 6.68], [23.3, 6.75], [154.0, 6.75], [155.5, 6.62], [157.0, 6.4], [158.5, 6.12], [160.0, 5.78], [161.15, 5.48]],
+				"measured": "dvids9703706: the radome fitted to its silhouette above and below, 0.08 in, its point the least certain; dvids7365962 and dvids9703706: the tail's, from the last fin aft, 0.1 in; the body between is the drawing's diameter"
+			},
+			"radome": {
+				"value": {
+					"end": 23.3,
+					"colour": [158, 167, 167]
+				},
+				"measured": "dvids9703706: the joint, 0.05 in. dvids7487365: a tenth brighter than the body behind it in linear light"
+			},
+			"bands": {
+				"value": [[47.96, 49.88, "explosive"], [142.0, 143.85, "propellant"]],
+				"measured": "dvids7365962 and dvids9703706, within 0.05 in; the brown's forward edge is brushed by hand"
+			},
+			"ramp": {
+				"value": {
+					"roll": 180,
+					"reach": 37.5,
+					"rows": [[88.6, 11.0, 0.0], [90.0, 12.2, 0.22], [112.8, 27.0, 1.25], [113.7, 27.5, 1.25], [113.75, 27.5, 0.0]]
+				},
+				"measured": "dvids7487365, in flight from below: where the intake's flush ramp starts and ends and how it widens, 0.5 in",
+				"guessed": "how deep it is let in, from the shade along its side; no photo looks into it"
+			},
+			"wings": {
+				"value": {
+					"outline": [[84.95, 6.7], [96.13, 17.97], [111.08, 17.97], [114.79, 6.7]],
+					"section": {
+						"leading": 0.3,
+						"full": 1.15,
+						"run": 6.0,
+						"tip": {
+							"leading": 0.16,
+							"full": 0.42
+						}
+					},
+					"roots": [
+						[[84.95, 0.2, 0.16, 6.8, 0.12, 6.86], [85.6, 0.26, 0.22, 6.82, 0.17, 7.42], [86.5, 0.34, 0.3, 6.85, 0.2, 8.3], [87.2, 0.4, 0.36, 6.88, 0.22, 9.0], [87.78, 0.45, 0.41, 6.9, 0.25, 9.57], [89.45, 0.58, 0.54, 6.95, 0.41, 9.57], [89.52, 2.0, 0.55, 6.95, 0.42, 9.57], [92.0, 2.0, 0.75, 6.98, 0.58, 9.57], [94.32, 2.0, 0.93, 7.03, 0.7, 9.57]],
+						[[94.38, 2.0, 0.97, 7.05, 0.95, 7.9], [102.62, 2.0, 0.97, 7.05, 0.95, 7.9]]
+					]
+				},
+				"measured": "dvids9703706: three wings' corners, 0.05 in, and with dvids7365962 the glove's and the clamp's edges, 0.2 in; dvids7365973, head-on: how thick they are at the root and the tip, 0.15 in",
+				"guessed": "how far back of its leading edge a wing reaches its full thickness"
+			},
+			"fins": {
+				"value": {
+					"outline": [[146.9, 6.95], [153.98, 18.0], [159.55, 18.0], [158.48, 6.95]],
+					"hinge": 152.8,
+					"section": {
+						"leading": 0.2,
+						"full": 0.75,
+						"run": 2.6,
+						"tip": {
+							"leading": 0.12,
+							"full": 0.3
+						}
+					},
+					"parts": [
+						{
+							"post": {
+								"centre": 152.8,
+								"radius": 0.67,
+								"bottom": -0.9,
+								"top": 1.05
+							}
+						}
+					]
+				},
+				"measured": "dvids9703706: two fins' corners, 0.15 in, and the shaft each turns on, 0.05 in",
+				"guessed": "their thickness, in the wings' proportion"
+			},
+			"nozzle": {
+				"value": {
+					"exit": 4.75,
+					"throat": 3.0,
+					"depth": 5.0,
+					"liner": [58, 56, 54]
+				},
+				"guessed": "dvids7487365 shows a broad dark opening in the tail and no more: how far it runs in and narrows"
+			},
+			"paint": {
+				"value": [148, 157, 159],
+				"measured": "dvids7487365: nine tenths as bright in linear light as the F/A-18C's drop tank beside it, sunlit alike, and a little warmer; the tank as FS 36375 (../fa18c/facts.json, layout.paint lower)"
+			},
+			"atlas": 2048,
+			"finishes": {
+				"value": {
+					"metal": [118, 116, 110],
+					"window": [98, 85, 78],
+					"explosive": [222, 186, 40],
+					"propellant": [84, 50, 40],
+					"sheen": {
+						"metallic": 0.4,
+						"roughness": 0.45
+					}
+				},
+				"measured": "dvids7487365: the altimeter's two windows, half as bright as the body; dvids7365962: the bands",
+				"guessed": "the lugs' and screws' sheen"
+			},
+			"surface": {
+				"value": {
+					"finishes": {
+						"paint": [0.52, 0.0],
+						"radome": [0.45, 0.0],
+						"metal": [0.45, 0.35],
+						"liner": [0.8, 0.0],
+						"window": [0.5, 0.0],
+						"explosive": [0.5, 0.0],
+						"propellant": [0.5, 0.0]
+					},
+					"bare": [0.45, 0.45],
+					"mottle": 0.05
+				},
+				"guessed": "how rough and how metallic each finish is, which no photo gives without its lighting"
+			},
+			"fittings": {
+				"value": [
+					{
+						"name": "top_strap",
+						"decal": [[33.0, -43, 43], [37.6, -43, 43]],
+						"proud": 0.05,
+						"paint": "paint"
+					},
+					{
+						"name": "joint_cover_left",
+						"decal": [[43.1, -67.5, -50], [46.75, -67.5, -50]],
+						"proud": 0.05,
+						"paint": "paint"
+					},
+					{
+						"name": "joint_cover_right",
+						"decal": [[42.9, 54, 70], [45.9, 54, 70]],
+						"proud": 0.05,
+						"paint": "paint"
+					},
+					{
+						"name": "altimeter",
+						"housing": {
+							"flank": [[29.25, 6.72], [31.4, 7.4], [35.85, 7.4], [37.2, 6.98], [39.15, 6.98], [39.55, 6.72]],
+							"middle": [[33.3, 7.4], [35.1, 6.89], [37.3, 6.89], [37.36, 6.98]],
+							"edge": 35,
+							"reach": 24,
+							"bevel": 0.095,
+							"window": [34.7, 37.25]
+						},
+						"paint": "paint"
+					},
+					{
+						"name": "altimeter_screws_fore",
+						"post": {
+							"centre": 31.9,
+							"radius": 0.13,
+							"bottom": 0,
+							"top": 0.67
+						},
+						"rolls": [163.5, 196.5],
+						"paint": "metal"
+					},
+					{
+						"name": "altimeter_screws_aft",
+						"post": {
+							"centre": 38.75,
+							"radius": 0.13,
+							"bottom": 0,
+							"top": 0.25
+						},
+						"rolls": [165.3, 194.7],
+						"paint": "metal"
+					},
+					{
+						"name": "aft_window",
+						"decal": [[77.35, 154.5, 205.5], [80.85, 154.5, 205.5]],
+						"proud": 0.03,
+						"paint": "window"
+					},
+					{
+						"name": "lug_fore_ring",
+						"post": {
+							"centre": 68.4,
+							"radius": 1.4,
+							"bottom": -0.2,
+							"top": 0.07
+						},
+						"paint": "metal"
+					},
+					{
+						"name": "lug_fore",
+						"bail": [[-1.05, 6.5], [-1.05, 8.5], [-0.8, 9.05], [0.8, 9.05], [1.05, 8.5], [1.05, 6.5]],
+						"wide": 0.52,
+						"stations": [67.8, 69.0],
+						"bevel": 0.07,
+						"paint": "metal"
+					},
+					{
+						"name": "spine",
+						"ridge": [[92.3, 1.2, 0.9, 6.8], [94.2, 2.45, 1.75, 7.22], [126.0, 2.55, 1.75, 7.28], [146.0, 2.5, 1.7, 7.16], [152.0, 2.4, 1.6, 7.04], [156.2, 2.2, 1.45, 6.84], [157.6, 2.0, 1.3, 6.3]],
+						"shoulder": [0.55, 0.28],
+						"paint": "paint"
+					},
+					{
+						"name": "lug_aft_ring",
+						"post": {
+							"centre": 98.4,
+							"radius": 1.35,
+							"bottom": 0.3,
+							"top": 0.56
+						},
+						"paint": "metal"
+					},
+					{
+						"name": "lug_aft",
+						"bail": [[-1.05, 6.9], [-1.05, 8.6], [-0.8, 9.17], [0.8, 9.17], [1.05, 8.6], [1.05, 6.9]],
+						"wide": 0.52,
+						"stations": [97.8, 99.0],
+						"bevel": 0.07,
+						"paint": "metal"
+					},
+					{
+						"name": "umbilical",
+						"post": {
+							"centre": 113.35,
+							"radius": 0.74,
+							"bottom": 0.3,
+							"top": 1.28
+						},
+						"bevel": 0.06,
+						"paint": "metal"
+					},
+					{
+						"name": "umbilical_pins",
+						"post": {
+							"centre": 113.35,
+							"radius": 0.55,
+							"bottom": 1.2,
+							"top": 1.3
+						},
+						"paint": "window"
+					},
+					{
+						"name": "spine_bolts",
+						"heads": [112.0, 115.4, 118.3, 121.2, 124.6, 128.0, 131.7, 135.6, 139.5],
+						"face": "spine",
+						"share": 0.45,
+						"radius": 0.2,
+						"proud": 0.09,
+						"paint": "metal"
+					},
+					{
+						"name": "root_nose",
+						"ridge": [[83.35, 0.3, 0.22, 6.84], [83.6, 0.48, 0.4, 7.0], [84.2, 0.6, 0.5, 7.12], [85.5, 0.64, 0.54, 7.16], [89.52, 0.64, 0.56, 7.18]],
+						"rolls": [45, 315],
+						"paint": "paint"
+					},
+					{
+						"name": "root_screws",
+						"heads": [90.35, 95.2, 97.05, 98.3, 100.3],
+						"face": "roots",
+						"share": 0.48,
+						"radius": 0.21,
+						"proud": 0.05,
+						"rolls": [45, 135, 225, 315],
+						"paint": "metal"
+					},
+					{
+						"name": "stud",
+						"post": {
+							"centre": 87.45,
+							"radius": 0.34,
+							"bottom": -0.05,
+							"top": 0.1
+						},
+						"rolls": [59.5, 118.5, 241.5, 300.5],
+						"paint": "metal"
+					},
+					{
+						"name": "intake",
+						"bulge": [[113.7, 0.35, 38], [114.2, 0.72, 38], [115.0, 0.91, 38], [116.5, 0.99, 37.5], [118.5, 1.06, 36.5], [120.0, 1.08, 35.5], [122.2, 1.04, 33.5], [124.6, 0.95, 31], [126.3, 0.86, 28.5], [128.5, 0.71, 24.5], [130.0, 0.6, 21], [131.1, 0.52, 17.5]],
+						"flange": 0.06,
+						"edge": 43,
+						"paint": "paint"
+					},
+					{
+						"name": "belly_block",
+						"ridge": [[128.6, 1.6, 1.3, 6.9], [129.4, 1.9, 1.55, 7.32], [132.8, 1.9, 1.55, 7.22], [135.4, 1.9, 1.55, 7.1], [136.6, 1.7, 1.4, 6.72]],
+						"rolls": [180],
+						"paint": "paint"
+					},
+					{
+						"name": "boattail_fairing",
+						"ridge": [[145.2, 1.5, 1.2, 6.6], [146.6, 2.4, 1.9, 6.97], [152.0, 2.4, 1.9, 6.97], [155.0, 2.1, 1.6, 6.76], [156.6, 1.6, 1.2, 6.3]],
+						"rolls": [180],
+						"paint": "paint"
+					},
+					{
+						"name": "band_cover_left_upper",
+						"decal": [[140.2, -58, -50], [142.9, -58, -50]],
+						"proud": 0.08,
+						"paint": "paint"
+					},
+					{
+						"name": "band_cover_left_lower",
+						"decal": [[140.2, -130, -122], [142.9, -130, -122]],
+						"proud": 0.08,
+						"paint": "paint"
+					},
+					{
+						"name": "band_cover_right",
+						"decal": [[140.1, 87, 94.5], [142.8, 87, 94.5]],
+						"proud": 0.08,
+						"paint": "paint"
+					},
+					{
+						"name": "intake_screw_0",
+						"post": {
+							"centre": 114.9,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_1",
+						"post": {
+							"centre": 115.9,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_2",
+						"post": {
+							"centre": 117.9,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_3",
+						"post": {
+							"centre": 119.6,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_4",
+						"post": {
+							"centre": 120.9,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_5",
+						"post": {
+							"centre": 122.3,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_6",
+						"post": {
+							"centre": 123.5,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_7",
+						"post": {
+							"centre": 124.6,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_8",
+						"post": {
+							"centre": 125.6,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_9",
+						"post": {
+							"centre": 126.6,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_10",
+						"post": {
+							"centre": 127.6,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					},
+					{
+						"name": "intake_screw_11",
+						"post": {
+							"centre": 128.7,
+							"radius": 0.1,
+							"bottom": -0.02,
+							"top": 0.08
+						},
+						"rolls": [139, 221],
+						"paint": "metal"
+					}
+				],
+				"measured": "dvids9703706, dvids7365962 and dvids7487365, unrolled on the skin: every part's stations and rolls, 0.1 in on the sides and 0.5 in on the belly; the lugs', the spine's and the intake's heights off the first two's outlines, 0.1 in; the altimeter's housing off its edges and outline in all three, 0.1 in off the axis and 0.3 in along it; dvids6193477: the lugs' form",
+				"guessed": "how proud the thin plates and screws stand and the spine's section"
+			},
+			"markings": {
+				"value": {
+					"ink": [34, 34, 36],
+					"seam": 0.045,
+					"smooth": true,
+					"seams": [23.3, 46.89, 83.17, 151.5],
+					"screws": [
+						{
+							"stations": [22.6, 23.8],
+							"rolls": [44.5, 89, 134, 226, 271, 315.5],
+							"radius": 0.13
+						},
+						{
+							"stations": [46.2],
+							"rolls": [0, 18, 36, 54, 72, 90, 108, 126, 144, 162, 180, 198, 216, 234, 252, 270, 288, 306, 324, 342],
+							"radius": 0.28,
+							"head": [122, 122, 118]
+						},
+						{
+							"stations": [82.5],
+							"rolls": [22.5, 33.75, 45.0, 56.25, 67.5, 78.75, 90.0, 101.25, 112.5, 123.75, 135.0, 146.25, 157.5, 168.75, 180.0, 191.25, 202.5, 213.75, 225.0, 236.25, 247.5, 258.75, 270.0, 281.25, 292.5, 303.75, 315.0, 326.25, 337.5],
+							"radius": 0.32,
+							"head": [72, 72, 74]
+						},
+						{
+							"stations": [150.8],
+							"rolls": [22.5, 33.75, 45.0, 56.25, 67.5, 78.75, 90.0, 101.25, 112.5, 123.75, 135.0, 146.25, 157.5, 168.75, 180.0, 191.25, 202.5, 213.75, 225.0, 236.25, 247.5, 258.75, 270.0, 281.25, 292.5, 303.75, 315.0, 326.25, 337.5],
+							"radius": 0.3,
+							"head": [72, 72, 74]
+						},
+						{
+							"stations": [25.4],
+							"rolls": [240],
+							"radius": 0.17
+						},
+						{
+							"stations": [37.9],
+							"rolls": [224, 315],
+							"radius": 0.17
+						},
+						{
+							"stations": [24.7],
+							"rolls": [63],
+							"radius": 0.17
+						},
+						{
+							"stations": [26.3, 30.3, 32.8, 39.9, 44.4],
+							"rolls": [93],
+							"radius": 0.14
+						},
+						{
+							"stations": [44.4],
+							"rolls": [84.5],
+							"radius": 0.14
+						},
+						{
+							"stations": [34.2, 36.4, 37.7],
+							"rolls": [139.5],
+							"radius": 0.18
+						},
+						{
+							"stations": [37.5],
+							"rolls": [47.5],
+							"radius": 0.17
+						},
+						{
+							"stations": [33.6, 35.3, 36.85],
+							"rolls": [37, 323],
+							"radius": 0.2
+						},
+						{
+							"stations": [78.1, 80.8],
+							"rolls": [66, 78, 90, 101.5, 113, 247, 258.5, 270, 282, 294],
+							"radius": 0.19,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [79.45],
+							"rolls": [66, 113, 247, 294],
+							"radius": 0.19,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [87.35, 88.55],
+							"rolls": [79, 101, 259, 281],
+							"radius": 0.19,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [108.0, 110.25],
+							"rolls": [249.5, 264, 276, 291.5],
+							"radius": 0.14
+						},
+						{
+							"stations": [133.3],
+							"rolls": [234, 240.5, 246.5, 253, 259],
+							"radius": 0.2,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [134.3, 135.25, 136.2, 137.2],
+							"rolls": [234, 259],
+							"radius": 0.2,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [138.15],
+							"rolls": [234, 256.5],
+							"radius": 0.2,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [138.65],
+							"rolls": [238.5, 244, 250],
+							"radius": 0.2,
+							"head": [176, 152, 104]
+						},
+						{
+							"stations": [131.8],
+							"rolls": [233, 247, 260, 273, 308],
+							"radius": 0.1
+						},
+						{
+							"stations": [133.4, 138.0],
+							"rolls": [273],
+							"radius": 0.13
+						},
+						{
+							"stations": [139.4, 141.1],
+							"rolls": [263, 276],
+							"radius": 0.13
+						},
+						{
+							"stations": [133.35],
+							"rolls": [31, 39.5, 47.3],
+							"radius": 0.18,
+							"head": [72, 72, 74]
+						},
+						{
+							"stations": [139.75],
+							"rolls": [29.5, 38.7, 47],
+							"radius": 0.18,
+							"head": [72, 72, 74]
+						},
+						{
+							"stations": [134.25, 135.1, 136.0, 137.1, 138.0, 138.85],
+							"rolls": [47.2],
+							"radius": 0.18,
+							"head": [72, 72, 74]
+						},
+						{
+							"stations": [134.4, 136.4, 138.4],
+							"rolls": [71, 111],
+							"radius": 0.11
+						},
+						{
+							"stations": [135.5, 137.5],
+							"rolls": [91],
+							"radius": 0.11
+						},
+						{
+							"stations": [131.9],
+							"rolls": [75, 107.5],
+							"radius": 0.24,
+							"head": [150, 158, 160]
+						},
+						{
+							"stations": [141.0],
+							"rolls": [61],
+							"radius": 0.24,
+							"head": [122, 122, 118]
+						},
+						{
+							"stations": [141.0],
+							"rolls": [76.5, 105.5],
+							"radius": 0.13
+						},
+						{
+							"stations": [140.0, 143.5],
+							"rolls": [91],
+							"radius": 0.14
+						},
+						{
+							"stations": [156.5],
+							"rolls": [90, 270],
+							"radius": 0.18
+						}
+					],
+					"stencils": [
+						{
+							"station": [65.17, 65.23],
+							"down": [-90, 62],
+							"kind": "label",
+							"line": 0,
+							"fill": [128, 136, 138],
+							"sides": ["left", "right"]
+						},
+						{
+							"station": [65.2, 77.7],
+							"down": [-29.2, -28.8],
+							"kind": "label",
+							"line": 0,
+							"fill": [128, 136, 138],
+							"sides": ["left", "right"]
+						},
+						{
+							"station": [65.2, 77.7],
+							"down": [27.8, 28.2],
+							"kind": "label",
+							"line": 0,
+							"fill": [128, 136, 138],
+							"sides": ["left", "right"]
+						},
+						{
+							"station": [77.68, 77.74],
+							"down": [-29, 28],
+							"kind": "label",
+							"line": 0,
+							"fill": [128, 136, 138],
+							"sides": ["left", "right"]
+						},
+						{
+							"station": [77.8, 81.1],
+							"down": [-26.5, 26.5],
+							"sides": ["left", "right"],
+							"kind": "box",
+							"line": 0.05,
+							"opacity": 0.6
+						},
+						{
+							"station": [86.25, 89.7],
+							"down": [-16, 15.5],
+							"sides": ["left", "right"],
+							"kind": "box",
+							"line": 0.06,
+							"opacity": 0.75
+						},
+						{
+							"station": [107.2, 111.8],
+							"down": [-28, 23.5],
+							"sides": ["left"],
+							"kind": "box",
+							"line": 0.05,
+							"opacity": 0.38
+						},
+						{
+							"station": [96.5, 105.2],
+							"down": [3, 18],
+							"sides": ["right"],
+							"kind": "box",
+							"line": 0.05,
+							"opacity": 0.38
+						},
+						{
+							"station": [132.9, 139.15],
+							"down": [8, 39.8],
+							"sides": ["left"],
+							"kind": "box",
+							"line": 0.07,
+							"opacity": 0.8
+						},
+						{
+							"station": [132.9, 140.2],
+							"down": [-68, -39.5],
+							"sides": ["right"],
+							"kind": "box",
+							"line": 0.07,
+							"opacity": 0.8
+						},
+						{
+							"station": [131.2, 142.0],
+							"down": [-26, 28.5],
+							"sides": ["right"],
+							"kind": "box",
+							"line": 0.05,
+							"opacity": 0.25
+						},
+						{
+							"station": [138.7, 143.8],
+							"down": [-17, 12],
+							"sides": ["left"],
+							"kind": "box",
+							"line": 0.05,
+							"opacity": 0.25
+						},
+						{
+							"station": [34.1, 38.3],
+							"down": [-20.5, -11],
+							"text": ["76301"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.07
+						},
+						{
+							"station": [29.9, 41.9],
+							"down": [-8.5, 7.2],
+							"text": ["AGM-84D-1"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.045,
+							"spacing": 0.14,
+							"stencil": 0.07
+						},
+						{
+							"station": [31.0, 41.1],
+							"down": [10.5, 20],
+							"text": ["1657AS0104-1"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.07
+						},
+						{
+							"station": [31.8, 36.1],
+							"down": [-34, -25],
+							"text": ["30003"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.07
+						},
+						{
+							"station": [28.0, 39.7],
+							"down": [-13, 2.5],
+							"text": ["AGM-84D-1"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.045,
+							"spacing": 0.14,
+							"stencil": 0.07
+						},
+						{
+							"station": [28.5, 39.3],
+							"down": [10, 19],
+							"text": ["1657AS0100-52"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.07
+						},
+						{
+							"station": [46.95, 47.85],
+							"down": [-9.5, 19],
+							"text": ["DESTEX"],
+							"sides": ["left", "right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"upward": true,
+							"stencil": 0.07,
+							"opacity": 0.75
+						},
+						{
+							"station": [51.8, 62.5],
+							"down": [-57, -38],
+							"text": ["WARHEAD SECT WAU-3B/B", "P.N. 1657AS0509-2", "SERNO 041877"],
+							"sides": ["left"],
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.06,
+							"opacity": 0.75
+						},
+						{
+							"station": [52.0, 60.5],
+							"down": [-78, -44],
+							"text": ["HARPOON", "MISSILE BODY", "GM-84D-1A", "1657AS0500-52", "018845"],
+							"sides": ["right"],
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.06,
+							"opacity": 0.8
+						},
+						{
+							"station": [43.9, 45.4],
+							"down": [34.8, 39.2],
+							"text": ["STUD", "LOCATION"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [43.7, 45.1],
+							"down": [-36, -32],
+							"text": ["STUD", "LOCATION"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [132.4, 133.8],
+							"down": [-25, -21],
+							"text": ["STUD", "LOCATION"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [132.5, 133.1],
+							"down": [12, 22],
+							"text": ["STUD", "LOCATION"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"upward": true
+						},
+						{
+							"station": [78.35, 80.6],
+							"down": [-21.6, -14.6],
+							"text": ["WARNING", "CONCEALED", "PYROTECHNIC"],
+							"sides": ["left", "right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"colour": [168, 38, 36],
+							"kind": "box",
+							"line": 0.05,
+							"inset": 0.14
+						},
+						{
+							"station": [78.4, 80.4],
+							"down": [-2.8, -0.8],
+							"text": ["1657AS0536-1"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [78.4, 80.4],
+							"down": [-2.8, -0.8],
+							"text": ["1657AS0537-2"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [134.3, 136.5],
+							"down": [0.2, 3.4],
+							"text": ["CAUTION"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.04,
+							"spacing": 0.08,
+							"colour": [168, 38, 36]
+						},
+						{
+							"station": [134.4, 136.3],
+							"down": [4.2, 6.2],
+							"text": ["PYRO CIRCUIT"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"station": [107.9, 110.6],
+							"down": [31, 39],
+							"text": ["HARD POINT", "109.28"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.05
+						},
+						{
+							"station": [106.8, 111.55],
+							"down": [26, 41.5],
+							"bracket": 0.16,
+							"gap": 0.4,
+							"fill": [34, 34, 36],
+							"sides": ["left"]
+						},
+						{
+							"station": [139.75, 141.4],
+							"down": [49, 61],
+							"text": ["HARD", "POINT", "141.15"],
+							"sides": ["left"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.05
+						},
+						{
+							"station": [139.3, 141.85],
+							"down": [45.5, 63.5],
+							"bracket": 0.2,
+							"gap": 0.35,
+							"fill": [34, 34, 36],
+							"sides": ["left"]
+						},
+						{
+							"station": [139.75, 141.35],
+							"down": [26.3, 35.8],
+							"text": ["HARD", "POINT", "141.12"],
+							"sides": ["right"],
+							"stretch": true,
+							"align": "centre",
+							"weight": 0.03,
+							"spacing": 0.08,
+							"stencil": 0.05
+						},
+						{
+							"station": [139.2, 141.8],
+							"down": [23.2, 38.6],
+							"bracket": 0.2,
+							"gap": 0.35,
+							"fill": [34, 34, 36],
+							"sides": ["right"]
+						},
+						{
+							"station": [43.95, 44.85],
+							"down": [-9.4, -1.7],
+							"kind": "disc",
+							"colour": [206, 206, 203],
+							"sides": ["right"]
+						},
+						{
+							"station": [34.8, 35.4],
+							"down": [39.5, 44.6],
+							"kind": "disc",
+							"colour": [190, 194, 194],
+							"opacity": 0.7,
+							"sides": ["left"]
+						},
+						{
+							"station": [112.0, 113.3],
+							"arc": [-9.3, -8.0],
+							"kind": "disc",
+							"colour": [16, 16, 17],
+							"sides": ["left"]
+						}
+					],
+					"plates": [
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [96.45, 98.61],
+							"across": [8.57, 8.629999999999999],
+							"kind": "label",
+							"line": 0,
+							"fill": [120, 127, 129],
+							"opacity": 0.7,
+							"turn": 40.3
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [98.35, 102.31],
+							"across": [9.21, 9.27],
+							"kind": "label",
+							"line": 0,
+							"fill": [120, 127, 129],
+							"opacity": 0.7,
+							"turn": -2.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [100.54, 102.52],
+							"across": [8.51, 8.569999999999999],
+							"kind": "label",
+							"line": 0,
+							"fill": [120, 127, 129],
+							"opacity": 0.7,
+							"turn": 39.5
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [88.7, 109.6],
+							"across": [10.07, 10.13],
+							"kind": "label",
+							"line": 0,
+							"fill": [150, 156, 158],
+							"opacity": 0.45
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [109.1, 111.9],
+							"across": [14.58, 14.62],
+							"kind": "label",
+							"line": 0,
+							"fill": [110, 116, 118],
+							"opacity": 0.45
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 315],
+							"station": [109.1, 110.95],
+							"across": [16.25, 16.65],
+							"text": ["041877"],
+							"stretch": true,
+							"weight": 0.03,
+							"spacing": 0.08,
+							"opacity": 0.75
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [98.8, 99.9],
+							"across": [7.98, 8.46],
+							"kind": "disc",
+							"colour": [60, 60, 60]
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [98.95, 99.45],
+							"across": [8.06, 8.38],
+							"kind": "disc",
+							"colour": [150, 152, 152]
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [99.85, 100.95],
+							"across": [8.7, 8.95],
+							"text": ["UNLOCK"],
+							"stretch": true,
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [98.95, 100.0],
+							"across": [9.4, 9.62],
+							"text": ["LOCKED"],
+							"stretch": true,
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [97.55, 97.83],
+							"across": [7.96, 8.24],
+							"kind": "disc",
+							"colour": [120, 104, 80]
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [101.18, 101.46],
+							"across": [8.64, 8.92],
+							"kind": "disc",
+							"colour": [120, 104, 80]
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 315],
+							"station": [156.15, 157.95],
+							"across": [16.15, 16.55],
+							"text": ["041877"],
+							"stretch": true,
+							"weight": 0.03,
+							"spacing": 0.08,
+							"opacity": 0.75
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [154.2, 157.1],
+							"across": [7.25, 7.95],
+							"text": ["TORQUE BOLT", "UNTIL HEAD SLIPS"],
+							"stretch": true,
+							"weight": 0.03,
+							"spacing": 0.08
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [152.4, 153.0],
+							"across": [9.87, 10.47],
+							"kind": "port"
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [150.52499999999998, 152.375],
+							"across": [10.325, 10.375],
+							"kind": "label",
+							"line": 0,
+							"fill": [122, 129, 131],
+							"opacity": 0.6,
+							"turn": 54.5
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [152.0, 154.5],
+							"across": [10.975, 11.025],
+							"kind": "label",
+							"line": 0,
+							"fill": [122, 129, 131],
+							"opacity": 0.6,
+							"turn": -5.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [153.075, 154.925],
+							"across": [10.025, 10.075000000000001],
+							"kind": "label",
+							"line": 0,
+							"fill": [122, 129, 131],
+							"opacity": 0.6,
+							"turn": 60.0
+						},
+						{
+							"on": "fins",
+							"rolls": [45, 135, 225, 315],
+							"station": [150.97500000000002, 153.625],
+							"across": [9.395, 9.445],
+							"kind": "label",
+							"line": 0,
+							"fill": [122, 129, 131],
+							"opacity": 0.6,
+							"turn": -5.0
+						}
+					]
+				},
+				"measured": "dvids9703706 (port) and dvids7365962 (starboard), unrolled on the skin: every stencil, screw and panel, 0.1 in; ship-air-1975: the joints. The joint and part numbers are the drawing numbers the rounds carry; their serial numbers are ours",
+				"guessed": "the panels on the starboard side a tripod hides, as the port's; what the smallest lettering says"
+			}
+		}
+	}
+}

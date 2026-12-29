@@ -104,6 +104,6 @@ describe('a recording made before the catalogue split', () => {
   it('burns its round first in the launch order, by today\'s name', () => {
     expect(replayed('tip9')).toEqual({ first: '9m9', burning: ['9m9'] })
     expect(replayed('tip1+9m2')).toEqual({ first: '9m2a', burning: ['9m1', '9m2a'] })
-    expect(replayed('9m3a')).toEqual({ first: '9m3a', burning: ['9m3a'] }) // today's names as they are
+    expect(replayed('9m2b')).toEqual({ first: '9m2b', burning: ['9m2b'] }) // today's names as they are
   })
 })

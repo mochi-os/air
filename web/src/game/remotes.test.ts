@@ -956,7 +956,7 @@ describe("another jet's jettisoned stores", () => {
     expect(names(2, pair, 'rack')).toEqual(['bru332', 'blu1112c', 'blu1112d'])
     expect(names(2, pair, 'stores')).toEqual(['blu1112c', 'blu1112d'])
     expect(names(2, { fixture: 'pylon', stores: ['blu111'] }, 'rack')).toEqual(['pylon2', 'blu1112'])
-    expect(names(3, { fixture: 'pylon', stores: ['9m'] }, 'stores')).toEqual(['9m3a', 'shoulder3b'])
+    expect(names(8, { fixture: 'rail', stores: ['9m'] }, 'stores')).toEqual(['9m8a', 'shoulder8b'])
     expect(names(1, { fixture: 'rail', stores: ['9m'] }, 'rack')).toEqual([])
   })
 })

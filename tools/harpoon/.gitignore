@@ -1,0 +1,11 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The Harpoon build's sources: the manifest and the cited facts are tracked; the fetched
+# reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+references/

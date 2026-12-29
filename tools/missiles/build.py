@@ -196,20 +196,52 @@ def covered():
 	return rolls, stations
 
 
+def sunk(rolls):
+	# The body's skin let in as a flush intake's ramp is (layout.ramp): `rows`
+	# of (station, half its width in degrees, how deep its floor lies), about
+	# `roll`, between which its sides and floor run straight. Answers, for a
+	# station, the rolls of that ring's corners and how far each is let in: the
+	# columns within `reach` of the ramp's middle stand at shares of its width
+	# instead of the body's own places, two at each side, so that every ring has
+	# as many corners and the ramp's edges run through none of the skin's faces
+	ramp = LAYOUT.get("ramp")
+	if not ramp:
+		return lambda s: [(roll, 0.0) for roll in rolls]
+	middle, reach, rows = ramp["roll"], ramp["reach"], ramp["rows"]
+	turned_from = lambda roll: (roll - middle + 180) % 360 - 180
+	outside = sorted((r for r in map(turned_from, rolls) if abs(r) > reach - 1e-6))
+	before, after = [r for r in outside if r < 0], [r for r in outside if r > 0]
+
+	def places(s):
+		s = min(max(s, rows[0][0]), rows[-1][0])
+		half, deep = rows[-1][1:]
+		for (s0, h0, d0), (s1, h1, d1) in zip(rows, rows[1:]):
+			if s0 <= s <= s1:
+				share = (s - s0) / ((s1 - s0) or 1)
+				half, deep = h0 + (h1 - h0) * share, d0 + (d1 - d0) * share
+				break
+		floor = [(half * k / 4, deep) for k in range(-4, 5)]
+		inner = [(-(half + reach) / 2, 0.0), (-half, 0.0)] + floor + [(half, 0.0), ((half + reach) / 2, 0.0)]
+		return [((middle + r) % 360, d) for r, d in [(r, 0.0) for r in before] + inner + [(r, 0.0) for r in after]]
+	return places
+
+
 def body():
 	# The body of revolution: the profile's (station, radius) knots, a ring at
 	# each, closed at the nose by its point and at the tail by a flat end;
 	# the glass ahead of layout.dome, a radome's white ahead of its end, the
-	# bands where layout.bands puts them
+	# bands where layout.bands puts them, let in where layout.ramp says
 	profile = [tuple(k) for k in LAYOUT["profile"]]
 	# SIDES meridians round, and one inside each side of a cut fitting
 	extra, under = covered()
 	rolls = sorted({360 * i / SIDES for i in range(SIDES)} | extra)
+	places = sunk(rolls)
+	rolls = [roll for roll, _ in places(0.0)]
 	n = len(rolls)
 	# rings at the bands' edges too, so a band ends on a ring, inside a cut
 	# fitting's ends, and with `even` where the atlas cuts the skin
 	cuts = sorted({s for band in LAYOUT.get("bands", []) for s in band[:2]} | ({LAYOUT["dome"]} if "dome" in LAYOUT else set())
-		| ({LAYOUT["radome"]["end"]} if "radome" in LAYOUT else set()) | under
+		| ({LAYOUT["radome"]["end"]} if "radome" in LAYOUT else set()) | under | {row[0] for row in LAYOUT.get("ramp", {}).get("rows", [])}
 		| ({s for piece in pieces() for s in piece} if EVEN else set()))
 	knots = sorted(set(profile) | {(s, radius_at(profile, s)) for s in cuts if profile[0][0] < s < profile[-1][0]})
 	vertices, faces, paints = [], [], []
@@ -220,9 +252,9 @@ def body():
 			vertices.append(point(s))
 			continue
 		ring = []
-		for roll in rolls:
+		for roll, deep in places(s):
 			ring.append(len(vertices))
-			vertices.append(point(s, r, roll))
+			vertices.append(point(s, r - deep, roll))
 		rings.append(ring)
 	for (s0, _), (s1, _), a, b in zip(knots, knots[1:], rings, rings[1:]):
 		if "dome" in LAYOUT and s1 <= LAYOUT["dome"] + 1e-6:
@@ -300,11 +332,12 @@ def wedge(spec):
 	# thick at its leading edge, thickening to `full` over `run` inches aft
 	# of it and full to its trailing edge, its outline's corners leading
 	# root, leading tip, trailing tip, trailing root; as an outline with the
-	# run's line between, each corner's thickness and the two planar caps
+	# run's line between, each corner's thickness and the two caps. `tip` gives
+	# the tip its own `leading` and `full`, for one that thins along its span
 	(lr, lt, tt, tr), sec = spec["outline"], spec["section"]
-	run = sec["run"]
+	run, tip = sec["run"], sec.get("tip", sec)
 	outline = [lr, lt, [lt[0] + run, lt[1]], tt, tr, [lr[0] + run, lr[1]]]
-	thickness = [sec["leading"], sec["leading"]] + [sec["full"]] * 4
+	thickness = [sec["leading"], tip["leading"], tip["full"], tip["full"], sec["full"], sec["full"]]
 	return outline, thickness, [[0, 1, 2, 5], [5, 2, 3, 4]]
 
 

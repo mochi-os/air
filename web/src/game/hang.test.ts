@@ -131,6 +131,10 @@ describe('the Harpoon', () => {
     expect(rounds(5, slot)).toEqual([])
     expect(seat({ rounds: {}, store }, rounds(2, slot)[0])).toEqual({ kind: 'agm84d', mount: store.top, forward: store.forward, up: store.up })
   })
+  it('has its model and its distant one listed, wherever their files are', () => {
+    const there = (name: string) => [name, `${name}-new`].some((file) => existsSync(fileURLToPath(new URL(`../assets/${file}.glb`, import.meta.url))))
+    expect([Boolean(models.agm84d), Boolean(models.agm84d?.far)]).toEqual([there('agm84d'), there('agm84d-far')])
+  })
   it.skipIf(!models.agm84d)('is as wide as its model, whose mount lies on the top of its body', () => {
     const at = models.agm84d!.points.points as unknown as { diameter: number; mount: number[] }
     expect(Math.abs(at.diameter - braced(2, slot))).toBeLessThan(0.001)
@@ -375,8 +379,8 @@ describe('parts', () => {
     const built = new Set(nodes.map((node) => node.name))
     expect(doc.points.stores.filter((name) => !built.has(name))).toEqual([])
     const loadouts = [...Object.values(PRESETS), normalize({
-      2: { fixture: 'twin', stores: ['9m', '120c'] }, 3: { fixture: 'twin', stores: ['120c', '9m'] }, 4: { fixture: 'rail', stores: ['120c'] },
-      5: { fixture: 'pylon', stores: ['tank'] }, 6: { fixture: 'rail', stores: ['120c'] }, 7: { fixture: 'pylon', stores: ['9m'] }, 8: { fixture: 'rail', stores: ['120c'] },
+      2: { fixture: 'twin', stores: ['9m', '120c'] }, 3: { fixture: 'twin', stores: ['120c', '120c'] }, 4: { fixture: 'rail', stores: ['120c'] },
+      5: { fixture: 'pylon', stores: ['tank'] }, 6: { fixture: 'rail', stores: ['120c'] }, 7: { fixture: 'pylon', stores: ['120c'] }, 8: { fixture: 'rail', stores: ['9m'] },
     }), normalize({
       2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: [''] }, 5: { fixture: 'pylon', stores: [''] },
       7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: [''] },

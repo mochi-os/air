@@ -225,6 +225,71 @@ class SidesTest(unittest.TestCase):
 			self.assertAlmostEqual(winding(part, spot), held, 3)
 
 
+class RampTest(unittest.TestCase):
+	# A flush intake's ramp let into the belly, level with the skin where it begins, widening and deepening aft to a step
+	# up again; the AIM-120C is given one, for the tests
+	RAMP = {"roll": 180, "reach": 50, "rows": [[60.0, 5.0, 0.0], [70.0, 15.0, 0.5], [76.0, 25.0, 0.9], [76.1, 25.0, 0.0]]}
+
+	@classmethod
+	def setUpClass(cls):
+		facts = json.loads((HERE / "facts.json").read_text())
+		cls.radius = facts["aim120c"]["diameter"]["value"] / 2
+		facts["layout"]["aim120c"]["ramp"] = {"value": cls.RAMP, "measured": "a test"}
+		path = Path(BUILT["dir"].name) / "ramp.json"
+		path.write_text(json.dumps(facts))
+		glb, points = build("ramp", "--draft", "--whole", "--facts", str(path))
+		document = json.loads(points.read_text())
+		cls.body = verify.Model(str(glb)).parts(verify.pose(document["joints"], {}))["body"]
+		cls.nose = document["points"]["nose"][0] / INCH
+
+	def solid(self, station, roll, deep):
+		r, a = self.radius - deep, math.radians(roll)
+		return winding(self.body, np.array([self.nose - station, r * math.cos(a), r * math.sin(a)]) * INCH) > 0.5
+
+	def test_its_floor_lies_as_deep_as_its_rows_say(self):
+		for station, half, floor in ((65.0, 10.0, 0.25), (70.0, 15.0, 0.5), (73.0, 20.0, 0.7), (75.9, 24.8, 0.893)):
+			for roll in (180.0, 180 - half * 0.75, 180 + half * 0.75):
+				self.assertFalse(self.solid(station, roll, floor - 0.06), f"{station} at {roll}: open down to its floor")
+				self.assertTrue(self.solid(station, roll, floor + 0.08), f"{station} at {roll}: solid under its floor")
+
+	def test_it_is_let_in_between_its_sides_and_its_ends_alone(self):
+		for station, half in ((65.0, 10.0), (73.0, 20.0)):
+			for side in (1, -1):
+				self.assertFalse(self.solid(station, 180 + side * (half - 1), 0.12))
+				self.assertTrue(self.solid(station, 180 + side * (half + 1), 0.12))
+		for station, roll in ((59.0, 180), (76.6, 180), (70.0, 0), (70.0, 90)):
+			self.assertTrue(self.solid(station, roll, 0.12), f"{station} at {roll}")
+
+	def test_the_skin_stays_one_closed_surface(self):
+		_, corner = np.unique(np.round(self.body.reshape(-1, 3), 6), axis=0, return_inverse=True)
+		edges = {}
+		for a, b, c in corner.reshape(-1, 3).tolist():
+			self.assertEqual(len({a, b, c}), 3)
+			for edge in ((a, b), (b, c), (c, a)):
+				edges[edge] = edges.get(edge, 0) + 1
+		self.assertEqual([e for e, n in edges.items() if n != 1 or edges.get(e[::-1]) != 1], [])
+
+
+class TipTest(unittest.TestCase):
+	def test_a_wing_thins_along_its_span_to_the_thickness_given_its_tip(self):
+		facts = json.loads((HERE / "facts.json").read_text())
+		wings = facts["layout"]["aim9m"]["wings"]["value"]
+		wings["section"]["tip"] = {"leading": 0.1, "full": 0.25}
+		root, tip = wings["outline"][3][1], wings["outline"][2][1]
+		path = Path(BUILT["dir"].name) / "tip.json"
+		path.write_text(json.dumps(facts))
+		glb, points = build("tip", "--draft", "--whole", "--facts", str(path), missile="aim9m")
+		document = json.loads(points.read_text())
+		part, nose = verify.Model(str(glb)).parts(verify.pose(document["joints"], {}))["wing_upper_right"], document["points"]["nose"][0] / INCH
+		span, normal = np.array([0, 1, 1]) / math.sqrt(2), np.array([0, -1, 1]) / math.sqrt(2)
+		for off in (5.0, 8.0, tip - 0.3):   # aft of the run, where it has its full thickness
+			half = (0.65 + (0.25 - 0.65) * (off - root) / (tip - root)) / 2
+			for side in (1, -1):
+				for across, held in ((half - 0.03, True), (half + 0.03, False)):
+					spot = (np.array([nose - 106.0, 0, 0]) + span * off + normal * side * across) * INCH
+					self.assertEqual(winding(part, spot) > 0.5, held, f"{off} in out, {side * across:.2f} in off the wing's plane")
+
+
 class EvenTest(unittest.TestCase):
 	def test_an_even_atlas_lays_every_part_at_the_bodys_scale(self):
 		# millimetres a texel, the middle of each part's surface; and no face of the skin runs past the longest piece it is unrolled in
