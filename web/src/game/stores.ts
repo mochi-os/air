@@ -798,14 +798,14 @@ export function throws(station: number, kind: string = STANDARD): boolean {
 
 // tanked is the stations a loadout hangs a fuel tank on, which the key that drops the tanks clears.
 export function tanked(loadout: Loadout, kind: string = STANDARD): number[] {
-  return stations(kind).filter((station) => throws(station, kind) && !!loadout[String(station)]?.stores?.some((id) => /^tank/.test(id)))
+  return stations(kind).filter((station) => throws(station, kind) && !!loadout[String(station)]?.stores?.some((id) => CLASS[id] === 'fuel'))
 }
 
 // jettison returns a new loadout with a station's departure applied: 'stores'
 // empties the mounts and the fixture stays, 'rack' clears the fixture with
 // everything on it (the real RACK/LCHR position — rail missiles leave only
-// this way, the rail has no ejector), down to the pylon where a rack hangs on
-// one. A jammed rack keeps its stores and goes with them. Mirrors
+// this way, the rail has no ejector), down to the pylon where it hangs on one
+// that stays, as all the F/A-18C's do. A jammed rack keeps its stores and goes with them. Mirrors
 // world/games/air/stores/stores.go Jettison, and
 // world/games/air/stores.go for the jam.
 export function jettison(
@@ -819,8 +819,9 @@ export function jettison(
   const slot = out[String(station)]
   if (slot.jammed && what === 'stores') return out
   delete slot.jammed
+  const fixture = fixture_of(station, slot.fixture, kind), whole = !!fixture?.whole && slot.stores.some(Boolean) // an F-16 wing tank's pylon goes with it either way
   slot.stores = slot.stores.map(() => '')
-  if (what === 'rack') slot.fixture = fixture_of(station, slot.fixture, kind)?.leaves ?? ''
+  if (what === 'rack' || whole) slot.fixture = fixture?.leaves ?? ''
   return normalize(out, kind) // a cleared fixture exposes zero points — keep the shape legal
 }
 

@@ -64,7 +64,7 @@ import { oleo, flatten, stroke, REACH, PACE } from './oleo'
 import { copy as skins_copy } from './skins'
 import { rig as joints_rig, pose as joints_pose, bays as joints_bays, stow as joints_stow, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, stand as hang_stand, needed as hang_needed } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, owned as hang_owned, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, stand as hang_stand, needed as hang_needed } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, incoming as rwr_incoming, arrived as rwr_arrived, band as rwr_band, ships_heard, SHIP as RWR_SHIP } from './rwr'
@@ -5834,7 +5834,7 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 		const hung=hang_parts(station,slot,SURFACE||ground_rule,carriage); for(const p of hung) shown.add(p);
 		if(carriage) Object.assign(braces,hang_closed(station,slot,(x.points.hardpoints||{})[String(station)])); else braces[station]=hang_braced(station,slot);
 		for(const name of stores_entries(station,slot,st.aircraft)){
-			const own=carriage?(carriage.parts[name]||{}).parts||[]:name.startsWith("tank")?hung.filter(p=>p.startsWith("tank")):stores_hardware(name,st.aircraft)&&!round_kinds[name.slice(0,-1)]?hung.filter(p=>!p.startsWith("tank")):[];   // a BRU-33, the targeting pod and its pylon are models of their own, no part of the jet
+			const own=carriage?(carriage.parts[name]||{}).parts||[]:hang_owned(station,slot,name,hung,st.aircraft);
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
 		const hardpoint=(x.points.hardpoints||{})[String(station)];
 		for(const r of hang_rounds(station,slot,carriage)){ const proto=missile_protos[r.kind], seat=hang_seat(hardpoint,r), part=x.object.getObjectByName(r.part);
@@ -5852,7 +5852,7 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 			const folded=Object.values(MISSILE_POINTS[r.kind].joints||{}).some(joint=>joint.drive==="fold");   // its distant stage has its wings spread
 			rounds.push({ name:r.name, kind:r.kind, folded, position:at.position.clone(), quaternion:at.quaternion.clone() });   // where the distant stages lay it, in the model's own frame
 			piece.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
-			host.add(piece); nodes[r.name]=piece; } }
+			host.add(piece); nodes[r.name]=piece; if(carriage) delete parts[r.name]; } }   // another aircraft's round falls without its launcher
 	x.shown=shown; x.braces=braces; x.rounds=rounds; st.racks={ nodes, parts };
 	stages_loadout(st);
 	if(st.group.userData.player){ layer_own_group(st.group); }   // fresh children need the cockpit-pass layer
@@ -5918,7 +5918,7 @@ const falling=[];   // free-falling jettisoned pieces: {piece, vel, spin, age}, 
 function separate_debris(st, names, more=[]){   // more: parts of the airframe itself (a wing, panel_fall)
 	const nodes=(st.racks&&st.racks.nodes)||{}, parts=(st.racks&&st.racks.parts)||{};
 	const went=node=>{ for(let o=node;o;o=o.parent) if(o.userData.shorn) return true; return false; };   // with the wing it hung on (panel_show), which fell with it aboard
-	const leaving=[...names.flatMap(name=>nodes[name]?[nodes[name]]:parts[name]||[]),...more];   // what hangs on a rack that goes too falls in the rack's copy
+	const leaving=[...names.flatMap(name=>[...(nodes[name]?[nodes[name]]:[]),...(parts[name]||[])]),...more];   // what hangs on a rack that goes too falls in the rack's copy
 	for(const node of leaving){ if(!node.visible||!node.parent||leaving.includes(node.parent)||went(node)) continue;   // a round, or the parts its catalog name drops (a fixture's hardware, a tank): each falls as a copy of itself (claude/plans/air-fa18c.md #9)
 		const piece=node.clone(true);
 		node.parent.updateWorldMatrix(true,false);
@@ -6313,12 +6313,13 @@ function bomb_wet(at){ _sunk.x=at.x; _sunk.y=at.y; _sunk.z=at.z; return theatre.
 if(DEV_MODE) (dev_global as any).dev_release=(stations:number[])=>({ released:bomb_release(stations), falling:[...bombs].map(([number,b])=>({ number, store:b.store, position:b.position.toArray(), velocity:b.velocity.toArray() })) });   // dev: a release of any stations, and the bombs falling
 function bombs_clear(){ for(const b of bombs.values()) if(b.piece) scene.remove(b.piece); bombs.clear(); flares_shine(0); bomb_ends.length=0; bomb_owed=null; bomb_asked.length=0; release_train=null; }
 // departure_names lists the catalog entries a jettison removes from a slot —
-// the debris to spawn. 'stores' keeps the fixture hardware on the jet, and
-// 'rack' the pylon a rack hung on.
+// the debris to spawn. 'stores' keeps the fixture hardware on the jet, but for a
+// pylon that goes with its tank, as the F-16's wing ones do, and 'rack' the pylon
+// it hung on where that stays, as all the F/A-18C's do.
 function departure_names(station, slot, what){ const kind=ownship.aircraft, key=String(station);
 	if(!stores_throws(station,kind)) return [];   // the F/A-18C's wingtips never jettison
-	const kept=new Set(stores_entries(station,stores_jettison({ [key]:slot },station,what,kind)[key],kind));
-	return stores_entries(station,slot,kind).filter(name=>!kept.has(name)&&!(what==="stores"&&stores_hardware(name,kind))); }
+	const left=stores_jettison({ [key]:slot },station,what,kind)[key], kept=new Set(stores_entries(station,left,kind));
+	return stores_entries(station,slot,kind).filter(name=>!kept.has(name)&&!(what==="stores"&&left.fixture===slot.fixture&&stores_hardware(name,kind))); }
 // jettison_stations applies a departure to the ownship and tells the server.
 // what: 'stores' drops the mounts, 'rack' the fixture and all on it.
 function jettison_stations(stations, what){

@@ -955,7 +955,9 @@ describe("another jet's jettisoned stores", () => {
     const pair = { fixture: 'bru33', stores: ['blu111', 'blu111'] }
     expect(names(2, pair, 'rack')).toEqual(['bru332', 'blu1112c', 'blu1112d'])
     expect(names(2, pair, 'stores')).toEqual(['blu1112c', 'blu1112d'])
-    expect(names(2, { fixture: 'pylon', stores: ['blu111'] }, 'rack')).toEqual(['pylon2', 'blu1112'])
+    expect(names(2, { fixture: 'pylon', stores: ['blu111'] }, 'rack')).toEqual(['blu1112'])
+    expect(names(2, { fixture: 'rail', stores: ['9m'] }, 'rack')).toEqual(['rail2', '9m2a', 'shoulder2b'])
+    expect(names(2, { fixture: 'pylon', stores: [''] }, 'rack')).toEqual([]) // bare already: no departure to send
     expect(names(8, { fixture: 'rail', stores: ['9m'] }, 'stores')).toEqual(['9m8a', 'shoulder8b'])
     expect(names(1, { fixture: 'rail', stores: ['9m'] }, 'rack')).toEqual([])
   })

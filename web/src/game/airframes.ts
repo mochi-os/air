@@ -49,6 +49,7 @@ export interface Fixture {
   alike?: boolean // its places take one store between them
   jammer?: boolean // the pod the jet's jammer comes in, without which it has none
   sole?: boolean // a jet carries one of this name, whichever station takes it: a targeting pod
+  whole?: boolean // goes with what it holds, however that is thrown off: a tank's pylon with the charges in its own top
 }
 
 // Station is one hard point, or one bay. The first fixture is its default.

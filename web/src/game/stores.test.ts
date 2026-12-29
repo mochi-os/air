@@ -349,9 +349,12 @@ describe('jettison', () => {
     expect(lo['5']).toEqual({ fixture: 'pylon', stores: [''] })
     expect(lo['2']).toEqual(TANKED['2']) // untouched stations survive verbatim
   })
-  it('rack drop clears the fixture with everything on it', () => {
+  it('rack drop clears the fixture with everything on it, down to the pylon', () => {
     const lo = jettison(TANKED, 2, 'rack')
-    expect(lo['2']).toEqual({ fixture: '', stores: [] })
+    expect(lo['2']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(jettison(lo, 2, 'rack')).toEqual(lo) // which stays, however often it is pressed
+    expect(jettison(TANKED, 5, 'rack')['5']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(jettison(PRESETS.fox3, 4, 'rack')['4']).toEqual({ fixture: '', stores: [] }) // a cheek has none
   })
   it("finds each aircraft's own tanks, and never the weapons beside them", () => {
     const pylon = (...stores: string[]) => ({ fixture: 'pylon', stores })
@@ -359,7 +362,17 @@ describe('jettison', () => {
     expect(tanked({ 3: pylon('tank'), 5: pylon('blu111'), 7: pylon('tank') })).toEqual([3, 7])
     expect(tanked({ 3: pylon('mk82'), 4: pylon('tank'), 5: pylon('gbu38'), 7: pylon('mk82'), 8: pylon('tank') }, 'a10c')).toEqual([4, 8])
     expect(tanked({ 9: pylon('tank'), 10: pylon('tank') }, 'f22')).toEqual([9, 10])
+    expect(tanked({ 4: pylon('tank'), 5: pylon('belly'), 6: pylon('tank') }, 'f16c52')).toEqual([4, 5, 6]) // its middle one is another size, by another name
     expect(tanked({}, 'sr22')).toEqual([])
+  })
+  it("an F-16's wing tank takes its pylon with it, its middle one leaves it", () => {
+    const pylon = (...stores: string[]) => ({ fixture: 'pylon', stores })
+    const lo = normalize({ 4: pylon('tank'), 5: pylon('belly'), 6: pylon('') }, 'f16c52')
+    for (const what of ['stores', 'rack'] as const) {
+      expect(jettison(lo, 4, what, 'f16c52')['4']).toEqual({ fixture: '', stores: [] })
+      expect(jettison(lo, 5, what, 'f16c52')['5']).toEqual(pylon(''))
+    }
+    expect(jettison(lo, 6, 'stores', 'f16c52')['6']).toEqual(pylon(''))
   })
   it('wingtips never jettison', () => {
     const lo = jettison(PRESETS.fox2, 9, 'rack')
@@ -1113,9 +1126,9 @@ describe('air-to-ground stores', () => {
     expect(spent(normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] } }), book)).toEqual([0, 0, 0, 0])
     expect(spent(normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [0, 4] } }), book)).toEqual([0, 0, 0, 4])
   })
-  it('jettisons a bomb as a store, and its pylon with RACK/LCHR', () => {
+  it('jettisons a bomb as a store, and never its pylon', () => {
     expect(jettison(STRIKE, 2, 'stores')['2']).toEqual({ fixture: 'pylon', stores: [''] })
-    expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: '', stores: [] })
+    expect(jettison(STRIKE, 8, 'rack')['8']).toEqual({ fixture: 'pylon', stores: [''] })
   })
 
   it('names the BLU-111 82LD on the stores page and BLU-111 · 500lb in the setup, a low-drag bomb with no retarding tail and 89 kg of explosive, 0.273 m across', () => {
