@@ -502,6 +502,11 @@ describe('the start position', () => {
     }
   })
 
+  it('names Midway to an aircraft that starts nowhere else', () => {
+    for (const aircraft of ['h125', 'sr22'])
+      expect(position({ ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft, start: 'runway', end: '06' }).shown[0], aircraft).toEqual(['field', [places[0]]])
+  })
+
   it('starts behind the tanker as a place of its own, for developers', () => {
     const free: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'fa18c', start: 'air' }
     const { shown, pick } = position(free)

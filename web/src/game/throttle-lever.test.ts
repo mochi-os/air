@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { opposite } from '../lib/config'
 
 // A physical lever that has lost its control - the keyboard or ATC took the
 // throttle, or the stick dropped out for a frame - takes it back softly, where it
@@ -188,7 +189,7 @@ describe('an approach start keeps its trimmed power until the lever meets it', (
     return new Function('start', 'travel', 'trimmed', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
       const pad={axes:[travel*2-1]}, read_gamepad=()=>pad, pad_bindings=()=>({axes:{throttle:"0"}}), mission_start=()=>start, locked_out=()=>false;
       const ownship={ throttle:trimmed, burner:0 };
-      const throttle_dry=()=>false;
+      const throttle_dry=()=>false, own_aircraft=()=>"fa18c", rotorcraft=()=>false;
       ${set}
       ${seed}
       ${lever}
@@ -258,7 +259,7 @@ describe('an untouched lever at the start', () => {
       const pad={axes:[axis]}, bind={axes:{throttle:"0"}}, read_gamepad=()=>pad, pad_bindings=()=>bind, mission_start=()=>"joust", locked_out=()=>false;
       const test_active=false, sim_time=10, test_idle=0, ownship={ throttle:spawned, burner:0 };
       const throttle_travel=()=>(ownship.burner??0)>0?0.75+0.25*ownship.burner:Math.min(1,ownship.throttle??0)*0.75;
-      const throttle_dry=()=>false;
+      const throttle_dry=()=>false, own_aircraft=()=>"fa18c", rotorcraft=()=>false;
       ${set}
       ${seed}
       ${lever}
@@ -299,6 +300,79 @@ describe('an untouched lever at the start', () => {
   it('cancels the wait when ATC engages, and draws no lever on the gauge while it waits', () => {
     expect(source).toContain('if(pad_levers.throttle){ pad_levers.throttle.armed=false; pad_levers.throttle.rest=undefined; pad_levers.throttle.seed=false; } } else atc_flash=glance;')
     expect(source).toContain('if(lever&&!lever.armed&&!lever.seed&&lever.last!==undefined){')
+  })
+})
+
+// A helicopter's collective is pulled up for power, where a throttle is pushed
+// forward, so the stick's throttle axis is read the other way round in one while
+// the setting is on. A lever parked where a jet idles then stands at the top of
+// the collective, so there it waits to be moved through the collective's setting.
+describe("a helicopter's collective on the stick's throttle", () => {
+  const read = (pattern: RegExp) => pattern.exec(source)?.[0] ?? ''
+  const lever = read(/\nfunction pad_lever\([\s\S]*?\n\treturn travel; \}[^\n]*\n/)
+  const seed = read(/\nfunction approach_start\(\)\{[\s\S]*?\nfunction throttle_from_lever\(\)\{[\s\S]*?\n\tthrottle_lever\(power\); \}\n/)
+  const set = read(/\nfunction throttle_lever\([\s\S]*?\n\t[^\n]*\}[^\n]*\n/)
+  const frame = read(/\n\t\t\{ const yielded=test_active\|\|sim_time<test_idle[\s\S]*?\n\t\t\t\tthrottle_lever\(lever\);[^\n]*\n/)
+  const bindings = read(/\nfunction pad_bindings\([\s\S]*?\n\tpad_resolved=\{[^\n]*\n/)
+  type Flight = { armed: boolean; lever_wait: boolean; throttle: number; cfg: { collective?: boolean }; step(axis: number): number }
+  // A flight begun with the collective or throttle at `held` and the stick's
+  // throttle axis at `axis`, -1 full forward; step moves it and answers with the power.
+  const begin = (aircraft: string, axis: number, held: number, collective?: boolean) => {
+    if (!lever || !seed || !set || !frame || !bindings) throw new Error('the throttle lever code not found in engine.ts')
+    return new Function('aircraft', 'axis', 'held', 'collective', 'opposite', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
+      const pad={id:"stick",mapping:"",axes:[axis]}, cfg={collective}, UNSET={}, deviceDefaults=()=>({axes:{throttle:"0"},buttons:{}}), read_gamepad=()=>pad, mission_start=()=>"runway", locked_out=()=>false;
+      const own_aircraft=()=>aircraft, rotorcraft=(kind)=>kind==="h125", throttle_dry=()=>true, test_active=false, sim_time=10, test_idle=0, ownship={ throttle:held, burner:0 };
+      const throttle_travel=()=>ownship.throttle;
+      let pad_resolved=null;
+      ${bindings}
+      ${set}
+      ${seed}
+      ${lever}
+      throttle_from_lever();
+      return { cfg, get armed(){ return !!pad_levers.throttle?.armed; }, get lever_wait(){ return lever_wait; }, get throttle(){ return ownship.throttle; },
+        step(a){ pad.axes[0]=a; const bind=pad_bindings(pad); ${frame} return ownship.throttle; } };`)(aircraft, axis, held, collective, opposite) as Flight
+  }
+
+  it('raises the collective as the lever is pulled back, and with the setting off as it is pushed forward', () => {
+    const flight = begin('h125', -1, 0) // forward: down
+    expect([flight.armed, flight.throttle]).toEqual([true, 0])
+    expect(flight.step(-0.5)).toBeCloseTo(0.25)
+    expect(flight.step(1)).toBeCloseTo(1)
+    const off = begin('h125', 1, 0, false)
+    expect(off.step(0.5)).toBeCloseTo(0.25)
+  })
+
+  it('leaves the throttle of every other aircraft as it is bound', () => {
+    expect(begin('fa18c', 1, 0.85).throttle).toBe(0)
+    expect(begin('fa18c', -1, 0).throttle).toBe(1)
+  })
+
+  it('waits for a lever parked up, until it has been put down', () => {
+    const flight = begin('h125', 1, 0) // where a jet idles
+    expect([flight.armed, flight.lever_wait, flight.throttle]).toEqual([false, true, 0])
+    for (let axis = 1; axis > -0.88; axis -= 0.04) expect(flight.step(axis)).toBe(0)
+    expect(flight.lever_wait).toBe(true)
+    expect(flight.step(-0.96)).toBeCloseTo(0.02) // an end stop that reads short
+    expect([flight.armed, flight.lever_wait]).toEqual([true, false])
+    expect(flight.step(-0.8)).toBeCloseTo(0.1)
+  })
+
+  it('waits in the air until the lever meets the collective it was trimmed at', () => {
+    const flight = begin('h125', -1, 0.5)
+    expect([flight.lever_wait, flight.throttle]).toEqual([true, 0.5])
+    let axis = -1
+    for (; axis < 0.3 && !flight.armed; axis += 0.04) flight.step(axis)
+    expect(flight.armed).toBe(true)
+    expect(Math.abs(flight.throttle - 0.5)).toBeLessThan(0.03)
+  })
+
+  it('does not jump when the setting is changed in flight', () => {
+    const flight = begin('h125', -1, 0)
+    flight.step(-0.95)
+    expect(flight.step(-0.6)).toBeCloseTo(0.2)
+    flight.cfg.collective = false
+    expect(flight.step(-0.6)).toBeCloseTo(0.2)
+    expect(flight.armed).toBe(false)
   })
 })
 

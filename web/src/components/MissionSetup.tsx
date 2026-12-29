@@ -241,10 +241,11 @@ function AircraftChoice({
 // The free flight's Position (#167): the place it starts - Midway Island or
 // aboard the carrier - then the starting point there: a runway end, a
 // catapult, parking, an approach, or in the air over Midway. An aircraft that
-// does not work from the carrier is offered Midway's points alone, and a start
-// of hers in hand is shown and flown as the runway; the saved one is left as it
-// was, for the next aircraft that can use it. Developers have a third place:
-// behind the KC-30A, in an aircraft that can take its fuel (game/tanker.ts).
+// does not work from the carrier is offered Midway's points alone, still under
+// the place's name, and a start of hers in hand is shown and flown as the
+// runway; the saved one is left as it was, for the next aircraft that can use
+// it. Developers have a third place: behind the KC-30A, in an aircraft that can
+// take its fuel (game/tanker.ts).
 type Place = 'field' | 'ship' | 'tanker'
 // point is the second select's value: the start, with the runway end, catapult
 // or takeoff run it uses, the last of a carrier with fewer than the one saved.
@@ -314,13 +315,11 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
         <Label className='text-muted-foreground text-xs font-medium'>
           <Trans context='flight start'>Position</Trans>
         </Label>
-        {places.length > 1 && (
-          <Picker
-            value={place}
-            onChange={(v) => choose(first[v])}
-            options={places}
-          />
-        )}
+        <Picker
+          value={place}
+          onChange={(v) => choose(first[v])}
+          options={places}
+        />
         {points[place].length > 0 && <Picker value={point({ ...config, start: flown }, lanes)} onChange={choose} options={points[place]} />}
       </div>
 

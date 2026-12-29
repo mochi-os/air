@@ -18,6 +18,7 @@ import {
   rearm,
   start_of,
   TAB_FIELDS,
+  opposite,
   CHATTER,
   HOLD,
   LEVELS,
@@ -140,6 +141,12 @@ describe('DEFAULT_CONFIG', () => {
       }
     }
     expect(missing).toEqual([])
+  })
+})
+
+describe('opposite', () => {
+  it('reads an axis the other way round, and leaves an unbound one unbound', () => {
+    expect(['5', '-5', '0', '-0', ''].map(opposite)).toEqual(['-5', '5', '-0', '0', ''])
   })
 })
 
@@ -577,7 +584,7 @@ describe('settle', () => {
   it('is laid on every config the engine takes, a visitor\'s cache included, as well as on a load', () => {
     const engine = readFileSync(fileURLToPath(new URL('../game/engine.ts', import.meta.url)), 'utf8')
     const sanitize = engine.slice(engine.indexOf('function sanitize_cfg(){'), engine.indexOf('\nlet dev_cursor'))
-    expect(engine).toContain("import { deviceDefaults, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM, weapons_of } from '../lib/config'") // earth.ts has a settle of its own
+    expect(engine).toContain("import { deviceDefaults, opposite, unreachable, settle as keys_settle, succeed as sticks_succeed, slot as pad_slot, HOLD as PAD_HOLD, LEVELS as PAD_LEVELS, CHATTER as PAD_CHATTER, PHANTOM as PAD_PHANTOM, weapons_of } from '../lib/config'") // earth.ts has a settle of its own
     expect(sanitize).toContain('\n\tif(cfg.keys&&typeof cfg.keys==="object") cfg.keys=keys_settle(cfg.keys);')
     expect(sanitize).toContain('\n\tif(cfg.sticks&&typeof cfg.sticks==="object") cfg.sticks=sticks_succeed(cfg.sticks); }')
     expect(sanitize).toContain('\n\tdelete cfg.vantage;') // the weapon view's camera choice, retired with its key (#315)

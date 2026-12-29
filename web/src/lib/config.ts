@@ -453,6 +453,10 @@ export function bindings(map: unknown, buttons = false): Record<string, string> 
   return kept
 }
 
+// opposite is an axis binding read the other way round.
+export const opposite = (binding: string): string =>
+  binding === '' ? '' : binding.startsWith('-') ? binding.slice(1) : '-' + binding
+
 // profileBindings resolves an imported joystick profile against a device's
 // defaults, or null when the file is not one, or declares bindings and not one
 // of them can be read. Both maps merge OVER the defaults - a profile exported
@@ -622,6 +626,7 @@ export interface MissionConfig {
   opponent: string // and the bandit's, single player's
   joystick: string // menu-selected stick id ('' = first connected)
   sticks: Record<string, StickBindings> // per-device axis/button maps, keyed by pad id
+  collective: boolean // a helicopter's collective reads the stick's throttle axis the other way round: pulled back it climbs, as the real lever does
   keys: Record<string, string> // keyboard remaps: action -> key code (defaults live in the engine's KEYS table)
   start: 'air' | 'runway' | 'apron' | 'final' | 'carrier' | 'deck' | 'groove' | 'case1' | 'case2' | 'case3' | 'tanker' | 'landing' // landing = legacy saved value, read as case2 (#205); apron and deck the parked starts, final and groove the approaches (#133); tanker behind the KC-30A, for developers (game/tanker.ts)
   cold: boolean // a parked start cold and dark rather than ready (#133); inert for every other start
@@ -817,7 +822,7 @@ export function seedStart(
 // config.test.ts pins the invariant.
 export const TAB_FIELDS: Record<string, string[]> = {
   general: ['callsign', 'registration', 'record', 'english', 'developer'],
-  controls: ['joystick', 'sticks'],
+  controls: ['joystick', 'sticks', 'collective'],
   keys: ['keys'],
   sound: ['sound', 'volume'],
   graphics: [
@@ -845,6 +850,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   joystick: '',
   sticks: {},
   keys: {},
+  collective: true,
   start: 'air',
   cold: false,
   end: '06',

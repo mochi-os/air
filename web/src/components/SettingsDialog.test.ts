@@ -10,6 +10,7 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_CONFIG, type MissionConfig } from '../lib/config'
+import { develop } from '../lib/developer'
 
 // The mapping tabs rendered on their own, as MissionSetup.test.ts renders the menu.
 vi.mock('@mochi/web/context/theme-provider.tsx', () => ({ ThemeProvider: ({ children }: { children: ReactNode }) => children, useTheme: () => ({ theme: 'light', setTheme: () => {} }) }))
@@ -92,6 +93,14 @@ describe('the mapping tabs, by function or key by key and button by button', () 
     const far = { ...config, sticks: { test: { axes: {}, buttons: { ...buttons, gear: '29' } } } } as MissionConfig
     expect(buttonRows(render(JoystickPanel, far, 'binding'))[29]).toEqual(['Button 30', 'Landing gear', 'None']) // past them, still listed
     expect(render(JoystickPanel, config, 'function')).toContain('>Flight<')
+  })
+
+  it("offers the collective's sense where a helicopter may be flown, on until it is turned off", () => {
+    const row = (config: MissionConfig) => /Helicopter collective reverses throttle[\s\S]*?aria-checked="(\w+)"/.exec(render(JoystickPanel, config, 'function'))?.[1]
+    expect(row(DEFAULT_CONFIG)).toBeUndefined()
+    develop(true)
+    expect([row(DEFAULT_CONFIG), row({ ...DEFAULT_CONFIG, collective: false })]).toEqual(['true', 'false'])
+    develop(false)
   })
 
   it('offers the view beside each search, one choice for both tabs, kept between visits', () => {

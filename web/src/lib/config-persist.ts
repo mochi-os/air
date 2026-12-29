@@ -147,6 +147,7 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
 export const DEVICE: readonly (keyof MissionConfig)[] = [
   'joystick',
   'sticks',
+  'collective',
   'keys',
   'sound',
   'volume',

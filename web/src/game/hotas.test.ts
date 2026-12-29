@@ -537,7 +537,7 @@ describe('the weapon select switch', () => {
 // again only when the stick or its saved map changes.
 describe("the stick's bindings", () => {
   it('are resolved once for a stick and its saved map, and again when either changes', () => {
-    const r = new Function(`let made=0; const cfg={ sticks:{} };
+    const r = new Function(`let made=0; const cfg={ sticks:{} }, own_aircraft=()=>"fa18c", rotorcraft=()=>false;
       const deviceDefaults=()=>{ made++; return { axes:{ roll:"a0", pitch:"a1" }, buttons:{ fire:"b0" } }; };
       ${[lift('UNSET'), lift('pad_resolved'), lift('pad_bindings')].join('\n')}
       const pad={ id:"stick", mapping:"" }, other={ id:"pedals", mapping:"standard" };

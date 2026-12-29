@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from '@mochi/web/components/ui/select'
 import { Slider } from '@mochi/web/components/ui/slider'
+import { Switch } from '@mochi/web/components/ui/switch'
 import {
   Tabs,
   TabsContent,
@@ -56,7 +57,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
-import { lettered } from '../game/aircraft'
+import { helicopters, lettered } from '../game/aircraft'
 import { available } from '../game/ground'
 import { KEY_DEFAULTS, pretty } from '../game/keys'
 import { LONGEST, REGISTRATION, tidy } from '../game/registration'
@@ -188,6 +189,7 @@ const AXIS_ROWS: { id: string; label: MessageDescriptor }[] = [
   { id: 'antenna', label: msg`Antenna elevation` },
 ]
 const LEVERS = new Set(['throttle', 'speedbrake', 'antenna'])
+const COLLECTIVE = msg`Helicopter collective reverses throttle`
 
 function AxisMeter({ live }: { live: number }) {
   const percent = Math.round(live * 100)
@@ -629,6 +631,7 @@ export function JoystickPanel({
   const axisHits = AXIS_ROWS.filter((row) =>
     shows(row.label, axes[row.id] ?? '', 'axis')
   )
+  const collective = helicopters() && shows(COLLECTIVE, '', 'axis')
   const buttonHits = BUTTON_ROWS.filter(
     (row) => offered(row) && shows(row.label, buttons[row.id] ?? '', 'button')
   )
@@ -762,7 +765,7 @@ export function JoystickPanel({
         </div>
       </section>
 
-      <section hidden={axisHits.length === 0}>
+      <section hidden={axisHits.length === 0 && !collective}>
         <SectionLabel>
           <Trans>Axis calibration and mapping</Trans>
         </SectionLabel>
@@ -890,6 +893,21 @@ export function JoystickPanel({
               </div>
             )
           })}
+          {collective && (
+            <div className='flex items-center justify-between gap-3'>
+              <Label
+                htmlFor='collective'
+                className='text-foreground cursor-pointer text-xs font-medium'
+              >
+                {i18n._(COLLECTIVE)}
+              </Label>
+              <Switch
+                id='collective'
+                checked={config.collective !== false}
+                onCheckedChange={(v) => set('collective', v)}
+              />
+            </div>
+          )}
         </div>
       </section>
 
@@ -1013,7 +1031,7 @@ export function JoystickPanel({
         </div>
       </section>
 
-      {axisHits.length === 0 && buttonsShown === 0 && (
+      {axisHits.length === 0 && !collective && buttonsShown === 0 && (
         <NoMatch query={query} />
       )}
     </div>

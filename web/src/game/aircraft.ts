@@ -10,6 +10,7 @@
 // page offers one not released.
 
 import { developing } from '../lib/developer'
+import { rotorcraft } from './rotorcraft'
 import { airframe, STANDARD } from './airframes'
 
 export { STANDARD }
@@ -84,6 +85,11 @@ export function planned(open: boolean = developer(), catalogue = CATALOGUE): Pla
 // in its own language.
 export function lettered(open: boolean = developer(), catalogue = CATALOGUE): boolean {
   return offered(open, catalogue).some((a) => a.lettered)
+}
+
+// helicopters reports whether a page may fly one.
+export function helicopters(open: boolean = developer(), catalogue = CATALOGUE): boolean {
+  return offered(open, catalogue).some((a) => rotorcraft(a.kind))
 }
 
 // choose is the aircraft a page flies for the one asked for: that one where it
