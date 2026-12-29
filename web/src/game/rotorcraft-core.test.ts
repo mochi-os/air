@@ -41,6 +41,11 @@ function after(seconds: number, compose: (words: Float64Array) => void) {
   return { gas: state[layout.engine], least, most, governor: state[layout.rundown] }
 }
 
+it('is set for a hover as the core has it standing, last of a ground start', () => {
+  const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+  expect(engine).toMatch(/\n\tflight_set\(b\); if\(ownship\.speed<1\) flight_poise\(\);[^\n]*\n\tsync_core\(flight_get\(\)\);\n\}/)
+})
+
 describe.skipIf(!built)("a helicopter's start, against the flight core", () => {
   beforeAll(async () => {
     const require = createRequire(import.meta.url)

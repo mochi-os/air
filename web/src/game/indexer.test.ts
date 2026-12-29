@@ -411,7 +411,7 @@ const foldfn = /\nconst FOLD_HANDLE=[^\n]*\nlet fold_handle="lock";\nfunction fo
 interface Pit {
   squish?: number; speed?: number; deck?: number; ground?: boolean; canopyTarget?: number; foldTarget?: number; gearTarget?: number; hookTarget?: number
   probeTarget?: number; lights?: boolean; parking?: boolean; alt_radar?: boolean; declutter?: number; fuel_dump?: boolean; sil?: boolean
-  hook_bypass?: string; flap_select?: number; peak_g?: number; index?: number; on?: boolean; bingo?: boolean; fuellow?: boolean
+  hook_bypass?: string; flap_select?: number; flaps?: boolean; peak_g?: number; index?: number; on?: boolean; bingo?: boolean; fuellow?: boolean
   exterior?: Partial<Panel>; handle?: string; fold?: number; gone?: boolean; essential?: boolean; armed?: boolean; canopy?: number; trim?: number; cranked?: boolean
 }
 interface Pressed {
@@ -428,7 +428,7 @@ function press(action: string, direction: number, state: Pit = {}): Pressed {
     let canopy_gone=!!state.gone, cranked=!!state.cranked, seat_armed=state.armed??true; const buses={ essential:state.essential??true };
     let gear_emergency=!!state.emergency, parking=!!state.parking, alt_radar=!!state.alt_radar, declutter=state.declutter??0, fuel_dump=!!state.fuel_dump, hook_bypass=state.hook_bypass??"carrier", flap_select=state.flap_select??0, flap_armed=0, peak_g=state.peak_g??1, law_index=state.index??200, radalt_on=state.on??true, radalt_test=-Infinity, radalt_greet=false, camera_test=-Infinity, lights_clicked=-Infinity, sari_clicked=-Infinity, sari_trim=state.trim??0, sari_pulled=-Infinity;
     const D2R=Math.PI/180; ${saritrim}
-    const THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}, RADAR={ sil:!!state.sil }, bingo_low=()=>!!state.bingo, fuel_low=()=>!!state.fuellow, sim_time=10, glance=10, notices=[], notice=(t)=>notices.push(t), translate=(t)=>t, on_ground=()=>state.ground??true, masters=[], set_master=(m)=>masters.push(m);
+    const THREE={MathUtils:{clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v))}}, RADAR={ sil:!!state.sil }, bingo_low=()=>!!state.bingo, fuel_low=()=>!!state.fuellow, sim_time=10, glance=10, notices=[], notice=(t)=>notices.push(t), translate=(t)=>t, on_ground=()=>state.ground??true, masters=[], set_master=(m)=>masters.push(m), flap_lever=()=>state.flaps??true;
     ${handlefn} ${pressfn} ${indexfn} ${foldfn} ${crankfn} ${footingfn}
     fold_handle=state.handle??"lock"; ownship.fold=state.fold??0;
     pit_press(action, direction);
@@ -691,6 +691,7 @@ describe('the clickable switches', () => {
     expect(press('flaps', -1, { flap_select: 2 }).flap_select).toBe(2)
     expect(press('flaps', 1, { flap_select: 1 }).flap_select).toBe(0)
     expect(press('flaps', 1, { flap_select: 0 }).flap_select).toBe(0)
+    expect(press('flaps', -1, { flaps: false })).toMatchObject({ flap_select: 0, flap_armed: 0 }) // an aircraft without one
   })
 
   it('toggle the two-position controls on either button', () => {
