@@ -7159,19 +7159,18 @@ function place_on_cat(i=cat_idx){
 	const hd=cat.heading*D2R, fx=Math.cos(hd), fz=-Math.sin(hd);
 	const fwd=new THREE.Vector3(fx*c+fz*s,0,-fx*s+fz*c);
 	const nose=spots===SHIP.catapults?(AIRCRAFT_MODELS[own_aircraft()]||AIRCRAFT_MODELS.fa18c).nose||5.3:0;
-	const wx=sx-fwd.x*nose, wz=sz-fwd.z*nose;   // park the origin one nose-gear length behind the shuttle, or on a run's mark
-	const dy=carrier_model?deck_y_at(carrier_model,wx,wz,CARRIER.deckY):CARRIER.deckY;
-	ownship.pos.set(wx, dy+stance_of(), wz); ownship.fwd.copy(fwd); ownship.vel_dir.copy(fwd);
-	const r=new THREE.Vector3().crossVectors(fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,fwd).normalize();
-	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd,u,r)); }
+	stood_on(sx-fwd.x*nose,sz-fwd.z*nose,fwd); }   // park the origin one nose-gear length behind the shuttle, or on a run's mark
+// deck_up is the way square to the deck of the ship in hand, as the waves have her lie now
+function deck_up(){ return new THREE.Vector3(0,1,0).applyQuaternion(carrier_turn); }
+// stood_on stands the jet over (x, z) on the deck of the ship in hand, square to it as she lies now, heading along fwd
+function stood_on(x,z,fwd){ const up=deck_up(), y=carrier_model?deck_y_at(carrier_model,x,z,deck_plane(x,z)):deck_plane(x,z), r=new THREE.Vector3().crossVectors(fwd,up).normalize(), along=new THREE.Vector3().crossVectors(up,r);
+	ownship.pos.set(x,y,z).addScaledVector(up,stance_of()); ownship.fwd.copy(along); ownship.vel_dir.copy(along);
+	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along,up,r)); }
 // place_parked: the deck's parking spot (#133, SHIP.parking: where the nose wheel stands, in the deck frame and with
 // the heading the catapults' spots use, positive to port), on the starboard side aft of the island
 function place_parked(){ const p=SHIP.parking, h=p.heading*D2R, O=carrier_world(0,0), F=carrier_world(Math.cos(h),-Math.sin(h)), wheel=carrier_world(p.x,p.z);
 	const fwd=new THREE.Vector3(F.x-O.x,0,F.z-O.z).normalize(), nose=(AIRCRAFT_MODELS[own_aircraft()]||AIRCRAFT_MODELS.fa18c).nose||5.3;
-	const wx=wheel.x-fwd.x*nose, wz=wheel.z-fwd.z*nose, dy=carrier_model?deck_y_at(carrier_model,wx,wz,CARRIER.deckY):CARRIER.deckY;
-	ownship.pos.set(wx,dy+stance_of(),wz); ownship.fwd.copy(fwd); ownship.vel_dir.copy(fwd);
-	const r=new THREE.Vector3().crossVectors(fwd,world_up).normalize(), u=new THREE.Vector3().crossVectors(r,fwd).normalize();
-	ownship.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd,u,r)); }
+	stood_on(wheel.x-fwd.x*nose,wheel.z-fwd.z*nose,fwd); }
 // init_carrier_model loads a ship's full model and hangs it, and what the engine builds on her deck, on her rig
 async function init_carrier_model(b){ b.loading=true; const url=b.SHIP.url;
 	let file, marks=null; try{ file=await ship_file(url,ship_parse); if(b.SHIP.markings) marks=await make_tex({ bytes:new Uint8Array(await asset_bytes(b.SHIP.markings)), mime:b.SHIP.markings.includes(".ktx2")?"image/ktx2":"image/jpeg" },true); }
@@ -13028,13 +13027,16 @@ const _seat=new THREE.Vector3();
 function seated(){ const o=flight_get(); ownship.pos.add(_seat.set(o[STATE.center]||0,o[STATE.center+1]||0,o[STATE.center+2]||0).applyQuaternion(ownship.q)); }
 // rested stands a ground spawn as the core rests it under its weight: the datum at its height over the surface under
 // it and the attitude pitched as its struts settle, the heading kept (#188). A constant stance is a clean jet's: a
-// loaded one, placed there, sank 3 cm as its struts took the weight.
+// loaded one, placed there, sank 3 cm as its struts took the weight. On a ship it stands square to her deck as the
+// waves have her lie, or its wheels start in the deck and over it, and it is thrown; and on a catapult as far ahead as
+// its engines draw the holdback out, or they drag it there.
 const _level=new THREE.Vector3(), _across=new THREE.Vector3(), _above=new THREE.Vector3(), _basis=new THREE.Matrix4();
 function rested(){ const g=ground_height(ownship.pos.x,ownship.pos.z), o=flight_get(), height=o[STATE.rest], pitch=o[STATE.rest+1]||0;
 	if(!(g>-1e8)||!(height>0)) return false;
-	ownship.pos.y=g+height;
-	_level.set(ownship.fwd.x,0,ownship.fwd.z).normalize(); _across.crossVectors(_level,world_up).normalize();
-	ownship.fwd.copy(_level).multiplyScalar(Math.cos(pitch)).addScaledVector(world_up,Math.sin(pitch));
+	const up=_ground_kind==="deck"?with_ship(ship_under(ownship.pos.x,ownship.pos.z),deck_up):world_up;
+	_level.copy(ownship.fwd).addScaledVector(up,-ownship.fwd.dot(up)).normalize(); _across.crossVectors(_level,up).normalize();
+	ownship.pos.addScaledVector(up,height-(ownship.pos.y-g)*up.y).addScaledVector(_level,o[STATE.strain]||0);
+	ownship.fwd.copy(_level).multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
 	ownship.q.setFromRotationMatrix(_basis.makeBasis(ownship.fwd,_above.crossVectors(_across,ownship.fwd).normalize(),_across));
 	return true; }
 function flight_push(){   // deliver the ownship pose to the core: trimmed level flight when airborne, a composed state on the ground / in a test
@@ -13094,8 +13096,9 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 	b[STATE.wow]=0; b[STATE.contact]=-1;
 	b[STATE.touch]=0; b[STATE.touch+1]=0; b[STATE.touch+2]=0; b[STATE.touch+3]=0;
 	flight_set(b);   // at the datum first: the core weighs the centre and the rest for the fuel and tanks just set
-	if(ownship.speed<1&&rested()){ b[STATE.attitude]=ownship.q.w; b[STATE.attitude+1]=ownship.q.x; b[STATE.attitude+2]=ownship.q.y; b[STATE.attitude+3]=ownship.q.z; }
+	if(ownship.speed<1) rested();
 	seated(); b[STATE.position]=ownship.pos.x; b[STATE.position+1]=ownship.pos.y; b[STATE.position+2]=ownship.pos.z;
+	b[STATE.attitude]=ownship.q.w; b[STATE.attitude+1]=ownship.q.x; b[STATE.attitude+2]=ownship.q.y; b[STATE.attitude+3]=ownship.q.z;   // after both, which read the core's state back into the same words
 	flight_set(b); sync_core(flight_get());
 }
 // mains_fore_aft: where the main wheels stand on the carrier, fore and aft: the aftmost of the two legs' contacts

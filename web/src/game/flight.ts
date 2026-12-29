@@ -86,8 +86,9 @@ export const STATE = {
   spin: 141, // the spin recovery display's stick direction: -1 STICK LEFT, +1 STICK RIGHT, 0 no display (NATOPS 2.8.2.6.2)
   center: 142, // x y z: the centre of mass from the datum, body axes (m) - position is the centre, and the airframe is drawn and placed from its datum, position less the attitude's turn of this (#188)
   rest: 145, // height pitch: how the jet stands at rest on level ground under its weight now, the datum's height (m) and the pitch (rad, nose up) - where a ground spawn is placed (#188)
+  strain: 147, // how far ahead of its spot on a catapult it stands there, m: its engines draw the holdback out
 } as const
-const EXTRA = 13
+const EXTRA = 14
 
 const DT = 1 / 240 // the core's step: what the server and multiplayer prediction always fly
 const CAP = 30 // accumulator cap: tab throttling must not spiral into replay storms
@@ -214,7 +215,7 @@ interface Core {
   racks?(index: number, mask: number, fitting?: string): boolean | string
   bandit_mode?(): string
   bandit_journal?(): string
-  plan?(): string
+  plan?(speed?: number): string
   steer?(): boolean | string
   condition?(condition: string): string
   conditions?(): string
@@ -556,8 +557,7 @@ let held = 0
 // flight_plan sets single player's ships under way from the jet's clock, at
 // the speed held if one was set.
 export function flight_plan(): void {
-  core?.plan?.()
-  if (held > 0) core?.speed?.(held)
+  core?.plan?.(held)
 }
 
 // flight_speed holds single player's ships to a speed from developer code, so

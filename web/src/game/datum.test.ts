@@ -54,8 +54,8 @@ describe('datum wiring', () => {
     // flight.ts pulls in the UI kit, so its layout is read as text too: the
     // three words follow the spin display's, where wasm/main.go emits them
     const flight = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(flight).toMatch(/\n {2}spin: 141,[^\n]*\n {2}center: 142,[^\n]*\n {2}rest: 145,/)
-    expect(flight).toMatch(/\nconst EXTRA = 13\n/)
+    expect(flight).toMatch(/\n {2}spin: 141,[^\n]*\n {2}center: 142,[^\n]*\n {2}rest: 145,[^\n]*\n {2}strain: 147,/)
+    expect(flight).toMatch(/\nconst EXTRA = 14\n/)
     expect(source).toMatch(/ownship\.center\?\?=new THREE\.Vector3\(\)\)\.set\(out\[STATE\.center\]/)
     expect(source.match(/bandit\.center\?\?=new THREE\.Vector3\(\)\)\.set\(w\[STATE\.center\]/g)?.length).toBe(2)
   })
@@ -77,7 +77,7 @@ describe('datum wiring', () => {
     // the air starts seat after the loadout goes on, the ground start after the state that weighs the tanks
     expect(push.match(/flight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\); seated\(\);/g)?.length).toBe(2)
     // the ground start stands on the core's rest, then seats: the rest's pitch turns the centre too
-    expect(push).toMatch(/flight_set\(b\);[^\n]*\n\tif\(ownship\.speed<1&&rested\(\)\)[^\n]*\n\tseated\(\); b\[STATE\.position\]=ownship\.pos\.x;/)
+    expect(push).toMatch(/flight_set\(b\);[^\n]*\n\tif\(ownship\.speed<1\) rested\(\);\n\tseated\(\); b\[STATE\.position\]=ownship\.pos\.x;/)
   })
 })
 
@@ -86,18 +86,22 @@ describe('datum wiring', () => {
 describe('rested', () => {
   const from = source.indexOf('const _level=')
   const to = source.indexOf('\treturn true; }', from) + '\treturn true; }'.length
-  const lift = (ground: number, words: Record<number, number>, fwd: THREE.Vector3) => {
+  const lift = (ground: number, words: Record<number, number>, fwd: THREE.Vector3, deck?: THREE.Vector3) => {
     const ownship = { pos: new THREE.Vector3(4, 99, -7), fwd: fwd.clone(), q: new THREE.Quaternion() }
-    const STATE = { rest: 135 }
+    const STATE = { rest: 135, strain: 137 }
     const out: number[] = []
     for (const [k, v] of Object.entries(words)) out[Number(k)] = v
-    const rested = new Function('THREE', 'world_up', 'ownship', 'STATE', 'ground_height', 'flight_get', `${source.slice(from, to)}; return rested;`)(
+    const rested = new Function('THREE', 'world_up', 'ownship', 'STATE', 'ground_height', 'flight_get', '_ground_kind', 'ship_under', 'with_ship', 'deck_up', `${source.slice(from, to)}; return rested;`)(
       THREE,
       new THREE.Vector3(0, 1, 0),
       ownship,
       STATE,
       () => ground,
-      () => out
+      () => out,
+      deck ? 'deck' : 'runway',
+      () => 'ship',
+      (ship: string, ask: () => THREE.Vector3) => (ship === 'ship' ? ask() : undefined),
+      () => deck
     ) as () => boolean
     return { ok: rested(), ownship }
   }
@@ -112,6 +116,21 @@ describe('rested', () => {
     // the attitude carries the body's nose along that line, its wings level
     expect(new THREE.Vector3(1, 0, 0).applyQuaternion(ownship.q).distanceTo(ownship.fwd)).toBeLessThan(1e-12)
     expect(new THREE.Vector3(0, 0, 1).applyQuaternion(ownship.q).y).toBeCloseTo(0, 12)
+  })
+
+  it('stands the jet square to a deck the waves lean, as far ahead as its engines draw the holdback out', () => {
+    const up = new THREE.Vector3(0.02, 1, -0.04).normalize()
+    const heading = new THREE.Vector3(0.6, 0, -0.8)
+    const { ownship } = lift(19.5, { 135: 2.54, 136: -0.03, 137: 0.4 }, heading, up)
+    const foot = new THREE.Vector3(4, 19.5, -7) // the deck under the spot
+    expect(ownship.pos.clone().sub(foot).dot(up)).toBeCloseTo(2.54, 9)
+    expect(Math.asin(ownship.fwd.dot(up))).toBeCloseTo(-0.03, 9)
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(ownship.q).dot(up)).toBeCloseTo(0, 9)
+    // it goes ahead along the deck and nowhere else, from where it stood square over the deck
+    const along = heading.clone().addScaledVector(up, -heading.dot(up)).normalize()
+    const was = new THREE.Vector3(4, 99, -7)
+    const moved = ownship.pos.clone().sub(was).addScaledVector(up, -ownship.pos.clone().sub(was).dot(up))
+    expect(moved.distanceTo(along.multiplyScalar(0.4))).toBeLessThan(1e-9)
   })
 
   it('leaves the spawn alone over the sea or before the core reports a rest', () => {

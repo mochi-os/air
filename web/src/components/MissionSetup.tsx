@@ -984,6 +984,15 @@ function CreditsDialog() {
             >
               {/* jsx-text-ok: brand name */}
               NOAA NCEI
+            </a>{' '}
+            <a
+              className='text-primary hover:underline'
+              href='https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field'
+              target='_blank'
+              rel='noopener noreferrer'
+            >
+              {/* jsx-text-ok: names */}
+              IGRF-14, IAGA
             </a>
           </p>
           <p className='leading-relaxed'>

@@ -441,22 +441,33 @@ describe('several ships at sea', () => {
 })
 
 describe('spotting on the catapult under way', () => {
-  it('puts the nose gear on the shuttle and the jet down the track as the ship heads now, not as the map charts it', () => {
-    const spot = new Function(
+  const spotted = (pitch: number, roll: number) =>
+    new Function(
       'THREE',
       `const D2R=Math.PI/180, SHIP={ catapults:[{ x:48, z:-0.6, heading:1.6 }] }, CARRIER={ x:-8500, z:-2500, deckY:19.9 };
-      const AIRCRAFT_MODELS={ fa18c:{ nose:5.3 } }, own_aircraft=()=>"fa18c", carrier_model=null, cat_idx=0, stance_of=()=>2.46, world_up=new THREE.Vector3(0,1,0);
+      const AIRCRAFT_MODELS={ fa18c:{ nose:5.3 } }, own_aircraft=()=>"fa18c", carrier_model=null, cat_idx=0, stance_of=()=>2.46, _deck_rise=new THREE.Vector3();
       const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(), vel_dir:new THREE.Vector3(), q:new THREE.Quaternion() };
       let CARRIER_YD=20*D2R+0.9, CARRIER_C=Math.cos(CARRIER_YD), CARRIER_S=Math.sin(CARRIER_YD);   // the ship has turned 0.9 rad from its charted heading
+      const carrier_turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),CARRIER_YD).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(${roll},0,${pitch})));   // as the waves have her lie
       const deck_starts=()=>SHIP.catapults;
-      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('place_on_cat')}
+      ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('deck_plane')}${lift('deck_up')}${lift('stood_on')}${lift('place_on_cat')}
       place_on_cat(0);
+      const aboard=ownship.pos.clone().sub(new THREE.Vector3(CARRIER.x,CARRIER.deckY,CARRIER.z)).applyQuaternion(carrier_turn.clone().invert()), facing=v=>v.applyQuaternion(ownship.q).applyQuaternion(carrier_turn.clone().invert());
       const nose={ x:ownship.pos.x+ownship.fwd.x*5.3, z:ownship.pos.z+ownship.fwd.z*5.3 };
-      return { fa:carrier_fore_aft(nose.x,nose.z), lat:carrier_lateral(nose.x,nose.z), heading:Math.atan2(-ownship.fwd.z,ownship.fwd.x)-CARRIER_YD };`
-    )(THREE) as { fa: number; lat: number; heading: number }
+      return { fa:carrier_fore_aft(nose.x,nose.z), lat:carrier_lateral(nose.x,nose.z), heading:Math.atan2(-ownship.fwd.z,ownship.fwd.x)-CARRIER_YD, height:aboard.y, nose:facing(new THREE.Vector3(1,0,0)).y, wing:facing(new THREE.Vector3(0,0,1)).y };`
+    )(THREE) as { fa: number; lat: number; heading: number; height: number; nose: number; wing: number }
+  it('puts the nose gear on the shuttle and the jet down the track as the ship heads now, not as the map charts it', () => {
+    const spot = spotted(0, 0)
     expect(spot.fa).toBeCloseTo(48, 6)
     expect(spot.lat).toBeCloseTo(-0.6, 6)
     expect(spot.heading).toBeCloseTo((1.6 * Math.PI) / 180, 6) // the catapult's own heading on the deck
+  })
+
+  it('stands the jet square to a deck the waves lean, its stance over it', () => {
+    const spot = spotted(0.02, 0.04)
+    expect(spot.height).toBeCloseTo(2.46, 2)
+    expect(spot.nose).toBeCloseTo(0, 9)
+    expect(spot.wing).toBeCloseTo(0, 9)
   })
 
   // Handed to the core at rest over the sea, a jet on the deck of a ship under way had the deck run 0.2 m out from
@@ -465,16 +476,23 @@ describe('spotting on the catapult under way', () => {
   const pushed = (speed: number) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, asked=null, cold_start=false; const b=new Float64Array(117);
     const ownship={ flown:true, grounded:true, speed:${speed}, throttle:0, pos:{ x:-18457, y:22.4, z:7484 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotor_running=()=>false, piston_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
+    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>{ if(sent) b.set(sent); return b; }, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotor_running=()=>false, piston_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
     const flight_footing=(x,y,z)=>{ asked=[x,y,z]; return { x:2.44, y:0, z:-0.89 }; };   // the deck's own velocity where the jet sits
-    const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
+    const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>{ flight_get(); ownship.q={ w:0.8, x:0, y:0, z:0.6 }; }, seated=()=>{ flight_get(); };   // the loadout and the stance (#188), which read the core's state back into the words being laid
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
-    flight_push(); return { velocity:sent.slice(3,6), asked };`)() as { velocity: number[]; asked: number[] }
+    flight_push(); return { velocity:sent.slice(3,6), attitude:sent.slice(6,10), asked };`)() as { velocity: number[]; attitude: number[]; asked: number[] }
   it("hands the core a jet spotted on the deck moving with her deck, not at rest over the sea", () => {
     const parked = pushed(0)
     expect(parked.velocity).toEqual([2.44, 0, -0.89])
     expect(parked.asked).toEqual([-18457, expect.closeTo(22.4, 9), 7484]) // the deck's velocity where the jet is, its wheels rested on the deck
     expect(pushed(10).velocity).toEqual([12.44, 0, -0.89]) // a composed roll on the deck rolls over it
+  })
+
+  // The attitude the jet rests at was written before the core's state was read back over it, and never reached the core:
+  // each start on a catapult dropped its nose 1.8 degrees onto its gear in the first half second.
+  it('hands the core the attitude the jet rests at', () => {
+    expect(pushed(0).attitude).toEqual([0.8, 0, 0, 0.6])
+    expect(pushed(10).attitude).toEqual([1, 0, 0, 0]) // a composed state keeps its own
   })
 })
 
@@ -912,7 +930,7 @@ describe.skipIf(!built)('the carrier speed developer code sets', () => {
 
   it('is kept from mission to mission, and offered only in developer mode where single player steers the ship', () => {
     const client = readFileSync(fileURLToPath(new URL('./flight.ts', import.meta.url)), 'utf8')
-    expect(client).toMatch(/export function flight_plan\(\): void \{\n {2}core\?\.plan\?\.\(\)\n {2}if \(held > 0\) core\?\.speed\?\.\(held\)\n\}/)
+    expect(client).toMatch(/export function flight_plan\(\): void \{\n {2}core\?\.plan\?\.\(held\)\n\}/)
     expect(client).toMatch(/if \(speed && speed > 0\) held = speed\n/)
     expect(source).toMatch(/speed: \(knots\) => \{ if \(!DEV_MODE \|\| MULTIPLAYER \|\| playback\) return null; const now = flight_speed\(knots \? knots \* 0\.514444 : undefined\); return now === null \? null : now \/ 0\.514444 \},/)
   })
