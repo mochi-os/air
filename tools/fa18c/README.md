@@ -709,9 +709,11 @@ flying round with once they are small on screen (engine.ts, distance stages): a 
 silhouette, then a dot; a round has its distant stage and then only its trail. Each stage stands in below the size
 (reference pixels long, 1/1080 of the view's height) its model's data file names (`fa18c.json`'s `stages.medium` and
 `stages.far`, each missile's `stages.far`), as `claude/scripts/air/stagemeasure.py` measured it
-in the game: built for 80 px down, they stand in unseen only to about 2.5 px, so the medium stage is not drawn and
-the far one only just before the dot. Measure again after building either a model or a stage, and build the game
-after.
+in the game (2026-12-29: the medium stage from 5.0 px, 3.2 km away in the HUD view, the far one from 4.7 px, the AIM-9M's from 7.0,
+the AIM-9X's from 6.6 and the AIM-120C's from 5.6). A stage cut from an older paint stands in unseen only at half
+that size or less, so build the stages again after a repaint as after a change of shape. The medium stage is drawn
+over a narrow band, and on the drones, which have no full model on. Measure again after building either a model or a
+stage, and build the game after.
 Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
 
 ```
@@ -721,13 +723,15 @@ blender -b --factory-startup --python-exit-code 1 -P decimate.py -- PARTS.glb FA
 blender -b --factory-startup --python-exit-code 1 -P decimate.py -- ROUNDS.glb ROUNDSFAR.glb
 python3 -I farcheck.py -v FAR.glb POSE.json --rounds ROUNDSFAR.glb BUILT/aim{9m,9x,120c}.glb
 cp FAR.glb far-unpacked.glb; cp ROUNDSFAR.glb rounds-unpacked.glb             # gltfpack runs sandboxed, seeing only this repository
-~/bin/bwrap-build ../gltfpack-native -i far-unpacked.glb -o ../../web/src/assets/fa18c-far.glb -cc -kn
-~/bin/bwrap-build ../gltfpack-native -i rounds-unpacked.glb -o ../../web/src/assets/rounds-far.glb -cc -kn
+~/bin/bwrap-build ../gltfpack-native -i far-unpacked.glb -o ../../web/src/assets/packing.glb -cc -kn
+mv ../../web/src/assets/packing.glb ../../web/src/assets/fa18c-far.glb       # never written in place: other copies of the repository may link to the file
+~/bin/bwrap-build ../gltfpack-native -i rounds-unpacked.glb -o ../../web/src/assets/packing.glb -cc -kn
+mv ../../web/src/assets/packing.glb ../../web/src/assets/rounds-far.glb
 rm far-unpacked.glb rounds-unpacked.glb
 ```
 
 - **`stages.py`** - poses our model gear up and gear down through its points file, every store part shown but not
-  what stands inside the engines (`WORKS`), and
+  what stands inside the engines (`WORKS`), nor, gear up, what the shut doors hide (`STOWED`), and
   colours every corner from its material's own image. It splits the airframe, what moves with the gear, the
   nozzles' glow, and each store part (named as its "show" joint: `pylon_2`, `tank_5` ...), and drops the faces
   a voxel flood from outside never reaches; a store part is flooded with the airframe round it alone, since
@@ -740,12 +744,15 @@ rm far-unpacked.glb rounds-unpacked.glb
   airframe's hundreds of separate panels break into shards; remeshed as they are, the open skin thickens into
   two walls a grid apart, which the collapse pushes through each other, holes from outside (both seen
   2026-12-09). Snapped to the nearest point instead of along the normal, a thin slab's edge gathers onto one
-  line in faces of no area. The jet's own parts collapse symmetrically about the centreline. Loose pieces
+  line in faces of no area. Every other part is collapsed as it is and then painted from the faces it had, or the dark
+  joint lines at its edges, where the corners left to it stand, spread over all of it. The jet's own parts collapse symmetrically about the centreline. Loose pieces
   under a hundredth of the file's size are dropped, never a part's largest. A part left over its budget fails
   the run.
 - **`farcheck.py`** - every stage and every store part present and within budget, nearly every vertex on the
   posed jet (a store part on its own part), the airframe and far stages spanning the bare jet with equal areas
-  either side of the centreline, the far colours matching the airframe's; and each round on its model.
+  either side of the centreline, every part's mean colour that of the skin it was cut from (`pose.json`'s `colours`) and
+  the far stage's the airframe's; and each round on its model and in its colours: a stage that fails on its colour alone
+  is older than the paint.
   `-v` writes `views.png` (side, top and front of each stage beside the full jet): look at it, and at the
   stages in the model viewer (`fa18c-far.glb`, with the Stores button; `rounds-far.glb`), before calling a
   build done, and beside the full model at the sizes the engine switches them, where a stage must not change the

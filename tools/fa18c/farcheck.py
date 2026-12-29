@@ -6,7 +6,8 @@ they stand in for (pose.json, our model posed as the engine draws it, every stor
   place     nearly every vertex lies on the posed jet (gear up for airframe, up, burner, far and the
             store parts; gear down for down), each store part on its own part, and each stage spans
             the jet as the full model does
-  colour    the stages carry the jet's colours: their area-weighted mean is the full model's
+  colour    the stages carry the jet's colours: each part's area-weighted mean is that of the skin it was cut from
+            (stages.py), the far silhouette's the airframe's, and a round's its model's
 and, given --rounds, the rounds' distant stage (rounds-far.glb) against each round's model: every
 round there, within its budget, on its model and spanning it.
 -v also draws side, top and front views of each stage and of the full jet to views.png.
@@ -24,7 +25,7 @@ ROUND = 0.02              # metres: a round's distant stage lies within this of 
 SIDES = 0.05              # how far a stage's port and starboard areas may differ, as a share of either
 NEAR, ON = 0.10, 0.97     # this share of a stage's vertices lies within NEAR metres of the posed jet
 SPAN = 0.30               # metres a stage's extent may fall short of the full jet's
-COLOUR = 0.08             # how far a stage's mean linear colour may stray from the full jet's
+COLOUR = 0.08             # how far a stage's mean linear colour may stray from what it stands in for
 
 
 def load(path):
@@ -104,6 +105,11 @@ def area_mean(tris, cols):
     return (cols.mean(1) * area[:, None]).sum(0) / max(area.sum(), 1e-9)
 
 
+def strays(name, mean, skin):
+    # the failure of a part whose mean colour is not its skin's, if it is one
+    return [f'{name} colour {np.round(mean, 3).tolist()} strays from its skin {np.round(skin, 3).tolist()}'] if np.abs(mean - np.array(skin)).max() > COLOUR else []
+
+
 def check(far_path, pose_path, verbose=False):
     failures = []
     stages = load(far_path); pose = json.loads(Path(pose_path).read_text())
@@ -122,6 +128,7 @@ def check(far_path, pose_path, verbose=False):
         share = on(tris.reshape(-1, 3), surface_points, NEAR)
         if share < ON: failures.append(f'{name}: only {share:.1%} of its vertices on the posed {"part" if name in stores else "jet"}')
         print(f'{name}: {len(tris)} triangles, {share:.1%} on the posed {"part" if name in stores else "jet"}')
+        if name in pose.get('colours', {}): failures += strays(name, area_mean(tris, cols), pose['colours'][name])
     extra = sorted(set(stages) - set(['airframe', 'up', 'down', 'burner', 'far'] + stores))
     if extra: failures.append(f'parts pose.json does not name: {extra}')
     for name in ('airframe', 'far'):
@@ -141,21 +148,22 @@ def check(far_path, pose_path, verbose=False):
 
 
 def rounds(far_path, models):
-    # each round's distant stage against its own model: there, within its budget, on it and spanning it
-    sys.path.insert(0, str(HERE.parent / 'verify'))
-    import model as mod
+    # each round's distant stage against its own model: there, within its budget, on it, spanning it and in its colours
+    sys.path[:0] = [str(HERE.parent / 'verify'), str(HERE)]
+    import model as mod, stages as cut
     failures = []
     stages = load(far_path)
     for path in models:
         name = Path(path).stem
         if name not in stages: failures.append(f'{name} missing'); continue
-        tris = stages[name][0]
+        tris, cols = stages[name]
         whole = mod.Model(path).triangles()
         if len(tris) > BUDGET[name]: failures.append(f'{name}: {len(tris)} triangles, over {BUDGET[name]}')
         share = on(tris.reshape(-1, 3), surface(whole, ROUND / 2), ROUND)
         if share < ON: failures.append(f'{name}: only {share:.1%} of its vertices on its model')
         span, want = np.ptp(tris.reshape(-1, 3), 0), np.ptp(whole.reshape(-1, 3), 0)
         if (want - span).max() > 0.1 * want.max(): failures.append(f'{name}: spans {np.round(span, 3).tolist()} m of {np.round(want, 3).tolist()}')
+        failures += strays(name, area_mean(tris, cols), area_mean(*cut.skin(path)[:2]))
         print(f'{name}: {len(tris)} triangles, {share:.1%} on its model, spanning {np.round(span, 3).tolist()} of {np.round(want, 3).tolist()} m')
     extra = sorted(set(stages) - {Path(p).stem for p in models})
     if extra: failures.append(f'rounds the models do not name: {extra}')

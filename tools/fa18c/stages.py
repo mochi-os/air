@@ -8,7 +8,7 @@
 # (PARTS.glb), and the posed jet farcheck.py checks the stages against (POSE.json,
 # in the format it reads):
 #   airframe   everything that does not move with the gear and no loadout hides, gear up
-#   up, down   what moves with the gear (legs, wheels, doors), in each pose
+#   up, down   what moves with the gear (legs, wheels, doors), in each pose; of the gear stowed, what the shut doors leave to be seen (STOWED)
 #   burner     the nozzles' glowing faces
 #   <store>    each part the loadout shows or hides (a "show" joint on the stores
 #              drive: pylon_2, rack_3, tank_5 ...), named as its joint, so a distant
@@ -61,6 +61,10 @@ INSIDE = ("cockpit", "pilot", "display")
 # What stands inside the engines, seen from near alone: the turbines, which would take the burner's stage's few
 # triangles from the pipe that glows, and the fans at the ducts' ends
 WORKS = ("turbine_", "fan_")
+# The finish of all the gear shows with its doors shut: the skins of the doors. The legs and wheels fold within a voxel or
+# two of them, so the flood takes those for the outside too, and they would leave the doors few of the stage's triangles
+# and stand out through them once thinned
+STOWED = "paint"
 
 
 def sample(image, uv):
@@ -277,7 +281,14 @@ def joined(pieces):
 	return np.concatenate([t for t, _ in pieces]), np.concatenate([c for _, c in pieces])
 
 
-def build(model_path, points_path, parts_path, pose_path):
+def mean(tris, colours):
+	# The triangles' mean colour, each by its area
+	area = np.linalg.norm(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]), axis=1)
+	return (colours.mean(1) * area[:, None]).sum(0) / max(area.sum(), 1e-9)
+
+
+def build(model_path, points_path, parts_path, pose_path, stowed=None):
+	# stowed names the one finish that shows of the gear folded behind shut doors, None where a jet's legs or wheels show too
 	model = mod.Model(model_path)
 	joints = mod.joints(json.loads(Path(points_path).read_text()))
 	images = atlases(model_path)
@@ -302,7 +313,8 @@ def build(model_path, points_path, parts_path, pose_path):
 		elif material == "burner":
 			groups["burner"].append((tu, cu))
 		elif np.abs(tu - td).max() > 1e-5:
-			groups["up"].append((tu, cu))
+			if stowed is None or material == stowed:
+				groups["up"].append((tu, cu))
 			groups["down"].append((td, cd))
 		else:
 			groups["airframe"].append((tu, cu))
@@ -340,23 +352,27 @@ def build(model_path, points_path, parts_path, pose_path):
 		mine = outside[near.sum():]
 		parts[name] = (tris[mine], colours[mine])
 		print(f"stages: {name}: {mine.sum()} of {len(mine)} triangles face the outside")
+	pose["colours"] = {name: mean(*part).tolist() for name, part in parts.items() if name not in ("hull", "outline")}   # farcheck.py holds each stage to them
 	write(parts_path, parts)
 	Path(pose_path).write_text(json.dumps(pose))
 	print(f"stages: wrote {parts_path} and {pose_path}")
 
 
+def skin(path):
+	# A round's whole model at rest, coloured and flooded: the triangles that face the outside, their colours, and how many it has in all
+	tris, colours = joined([(t, c) for _, t, c, _, _ in posed(mod.Model(path), {}, {}, atlases(path))])
+	mine = exterior(tris, ROUND)
+	return tris[mine], colours[mine], len(mine)
+
+
 def rounds(parts_path, models):
-	# Each round's whole model at rest, coloured and flooded, one part named for its file (aim9m.glb: aim9m)
+	# Each round's outside, one part named for its file (aim9m.glb: aim9m)
 	parts = {}
 	for path in models:
-		model = mod.Model(path)
-		images = atlases(path)
-		shown = posed(model, {}, {}, images)
-		tris, colours = joined([(t, c) for _, t, c, _, _ in shown])
-		mine = exterior(tris, ROUND)
+		tris, colours, whole = skin(path)
 		name = Path(path).stem
-		parts[name] = (tris[mine], colours[mine])
-		print(f"stages: {name}: {mine.sum()} of {len(mine)} triangles face the outside")
+		parts[name] = (tris, colours)
+		print(f"stages: {name}: {len(tris)} of {whole} triangles face the outside")
 	write(parts_path, parts)
 	print(f"stages: wrote {parts_path}")
 
@@ -365,4 +381,4 @@ if __name__ == "__main__":
 	if sys.argv[1] == "rounds":
 		rounds(sys.argv[2], sys.argv[3:])
 	else:
-		build(*sys.argv[1:5])
+		build(*sys.argv[1:5], STOWED)

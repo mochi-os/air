@@ -48,6 +48,8 @@ SOLID = ' solid '
 SYMMETRIC = ('airframe', 'up', 'down', 'burner', 'far')
 PLANAR = 1.0     # degrees: faces this near coplanar are merged before the collapse
 SMOOTH = 40.0    # degrees: edges sharper than this stay hard
+REACH = 0.05     # metres: how far off a part collapsed from its own faces the rays that paint it start: past the few
+                 # centimetres its faces wander from the skin, and short of the part beside it
 SMALL = 0.01     # a loose piece whose extent is under this share of the whole file's largest extent is dropped: at
                  # the largest size a stage was built to be drawn at (80 px for a 17 m jet, 0.21 m a pixel) it is under a pixel, and
                  # every piece costs the collapse triangles it cannot merge away
@@ -91,7 +93,8 @@ SHARES = [[(3 * n + 1) / 27 for n in (i, j, 8 - i - j)] for i in range(9) for j 
 def paint(o, source, reach):
     # Each corner of o takes the mean colour of the faces of source that rays from outside meet over its third of the
     # triangle: from reach out along the face's normal, back along it. A remesh's own colours come from whatever face lies
-    # nearest, the wells and the cockpit under the skin as readily as the skin, and smear dark over the spine; and
+    # nearest, the wells and the cockpit under the skin as readily as the skin, and smear dark over the spine; a collapse
+    # of the faces themselves keeps the corners on their edges, whose dark joint lines then spread over the whole of a door; and
     # a corner read at its own point alone spreads a lamp's lens or a stencil it lands on over a wing's worth of skin.
     tree = BVHTree.FromObject(source, bpy.context.evaluated_depsgraph_get())
     mesh = source.data
@@ -134,8 +137,8 @@ def weld(o):
     bm.to_mesh(o.data); bm.free()
 
 def collapse(o, budget, shell=None, small=0.0, symmetric=False, snap=SNAP):
-    # o reduced to its budget; shaped from a solid (shell: the solid's object and its grid), a new object in
-    # o's place, which is deleted
+    # o reduced to its budget and painted from the faces it had; shaped from a solid (shell: the solid's object and
+    # its grid), a new object in o's place, which is deleted
     weld(o)
     source = None
     if shell:
@@ -157,6 +160,8 @@ def collapse(o, budget, shell=None, small=0.0, symmetric=False, snap=SNAP):
         m.use_negative_direction = m.use_positive_direction = True; m.project_limit = snap
         bpy.ops.object.modifier_apply(modifier=m.name)
     have = triangles(o)
+    if have > budget and not shell:
+        source = o.copy(); source.data = o.data.copy(); bpy.context.collection.objects.link(source)
     dropped = specks(o, small) if small and have > budget else 0
     if have > budget and not shell:
         bpy.context.view_layer.objects.active = o
@@ -173,7 +178,7 @@ def collapse(o, budget, shell=None, small=0.0, symmetric=False, snap=SNAP):
         if triangles(o) > 0.99 * before: break
     missed = 0
     if source:
-        missed = paint(o, source, 2 * size)   # far enough to start outside the skin the collapse wanders from, near enough to miss a neighbouring surface
+        missed = paint(o, source, 2 * size if shell else REACH)   # from a solid, far enough to start outside the skin the collapse wanders from, near enough to miss a neighbouring surface
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(SMOOTH))
     print(f'decimate: {o.name}: {have} -> {triangles(o)} triangles (budget {budget}), {dropped} vertices in specks dropped'

@@ -28,8 +28,9 @@ def box(lo, hi):
 	return v[np.array(faces)]
 
 
-def glb(path, parts, colour=True):
-	# an indexed glTF binary, one node and mesh per part ({name: (n, 3, 3) triangles}), grey vertex colours
+def glb(path, parts, colour=True, paint=None):
+	# an indexed glTF binary, one node and mesh per part ({name: (n, 3, 3) triangles}), grey vertex colours, or a
+	# material of that grey
 	data, views, accessors, meshes, nodes = bytearray(), [], [], [], []
 
 	def add(array, kind, component, target):
@@ -45,10 +46,11 @@ def glb(path, parts, colour=True):
 		if colour:
 			attributes["COLOR_0"] = add(np.full((len(points), 3), 0.3), "VEC3", 5126, 34962)
 		index = add(np.arange(len(points)), "SCALAR", 5125, 34963)
-		meshes.append({"name": name, "primitives": [{"attributes": attributes, "indices": index}]})
+		meshes.append({"name": name, "primitives": [{"attributes": attributes, "indices": index, **({"material": 0} if paint else {})}]})
 		nodes.append({"name": name, "mesh": len(meshes) - 1})
 	document = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes,
 		"meshes": meshes, "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(data)}]}
+	if paint: document["materials"] = [{"name": "paint", "pbrMetallicRoughness": {"baseColorFactor": [paint, paint, paint, 1]}}]
 	text = json.dumps(document).encode()
 	text += b" " * ((4 - len(text) % 4) % 4)
 	Path(path).write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(data)) + struct.pack("<II", len(text), 0x4E4F534A)
@@ -120,6 +122,18 @@ class FarcheckTest(unittest.TestCase):
 		failures = self.check(staged(pylon_9=STORES["pylon_2"]))
 		self.assertTrue(any("does not name" in f and "pylon_9" in f for f in failures), failures)
 
+	def test_a_stage_that_wears_another_paint_than_the_jet_fails(self):
+		# every part here is a grey of 0.3: a jet of about that passes, and one repainted since its stages were built does
+		# not, nor one part of it whose colour went astray as it was cut
+		def failures(**colours):
+			with tempfile.TemporaryDirectory() as folder:
+				glb(Path(folder) / "far.glb", staged())
+				(Path(folder) / "pose.json").write_text(json.dumps({**pose(), "colours": {**{name: [0.25, 0.3, 0.35] for name in ("airframe", "up", "down", "burner", *STORES)}, **colours}}))
+				return farcheck.check(Path(folder) / "far.glb", Path(folder) / "pose.json")
+		self.assertEqual(failures(), [])
+		for name in ("airframe", "up", "pylon_2"):
+			self.assertEqual([f.partition(" strays")[0] for f in failures(**{name: [0.3, 0.3, 0.42]})], [f"{name} colour [0.3, 0.3, 0.3]"])
+
 	def test_a_store_part_over_its_budget_fails(self):
 		many = np.concatenate([STORES["pylon_2"]] * 6)   # 72 triangles, against a pylon's 70
 		self.assertTrue(any(f.startswith("pylon_2: 72 triangles, over") for f in self.check(staged(pylon_2=many))))
@@ -152,10 +166,10 @@ class AtlasesTest(unittest.TestCase):
 
 
 class RoundsTest(unittest.TestCase):
-	def check(self, stage):
+	def check(self, stage, paint=0.3):
 		with tempfile.TemporaryDirectory() as folder:
 			model = box((-1.4, -0.06, -0.06), (1.4, 0.06, 0.06))
-			glb(Path(folder) / "aim9m.glb", {"body": model}, colour=False)
+			glb(Path(folder) / "aim9m.glb", {"body": model}, colour=False, paint=paint)
 			glb(Path(folder) / "rounds.glb", stage)
 			return farcheck.rounds(Path(folder) / "rounds.glb", [Path(folder) / "aim9m.glb"])
 
@@ -165,6 +179,10 @@ class RoundsTest(unittest.TestCase):
 	def test_a_round_off_its_model_fails(self):
 		failures = self.check({"aim9m": box((-1.4, -0.06, -0.06), (1.4, 0.06, 0.06)) + np.array([0, 0.1, 0])})
 		self.assertTrue(any("on its model" in f for f in failures), failures)
+
+	def test_a_round_repainted_since_its_stage_was_cut_fails(self):
+		failures = self.check({"aim9m": box((-1.4, -0.06, -0.06), (1.4, 0.06, 0.06))}, paint=0.5)
+		self.assertEqual(failures, ["aim9m colour [0.3, 0.3, 0.3] strays from its skin [0.5, 0.5, 0.5]"])
 
 	def test_a_missing_round_and_a_stray_one_fail(self):
 		failures = self.check({"aim120c": box((-1.4, -0.06, -0.06), (1.4, 0.06, 0.06))})
@@ -212,20 +230,48 @@ class StagesTest(unittest.TestCase):
 		self.assertGreater(wall.sum(), 100)
 		self.assertTrue((np.einsum("ij,ij->i", normals[wall][:, 1:], centre[wall][:, 1:]) < 0).all())
 
-	def test_what_stands_inside_the_engines_is_left_out(self):
-		# the turbine's triangles in no part, the pipe's round it in the burner's
-		def soup(name, tris, material):
-			return (name, tris, np.zeros((len(tris), 3, 3)), material, None)
-		turbine = box((-3, -0.1, -0.1), (-2.9, 0.1, 0.1))
-		parts = [soup("fuselage", JET["body"], "paint"), soup("burner_left", BURNER, "burner"), soup("turbine_left", turbine, "burner"), soup("fan_left", turbine, "paint")]
+	def build(self, up, down, *more):
+		# the parts and the pose stages.py writes of these pieces (name, triangles, material, colour), gear up and gear down
+		def soup(pieces):
+			return [(name, tris, np.full((len(tris), 3, 3), colour), material, None) for name, tris, material, colour in pieces]
 		written = {}
-		with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.multiple(stages, atlases=lambda path: {}, posed=lambda *a: parts, owners=lambda *a: None, hull=lambda tris, size: tris,
-				write=lambda path, parts: written.update(parts), create=True), unittest.mock.patch.object(stages.mod, "Model", lambda path: None), unittest.mock.patch.object(stages.mod, "joints", lambda points: {}):
+		with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.multiple(stages, atlases=lambda path: {}, posed=lambda model, joints, drives, *a: soup(down if drives.get("gear") else up), owners=lambda *a: None,
+				hull=lambda tris, size: tris, write=lambda path, parts: written.update(parts), create=True), unittest.mock.patch.object(stages.mod, "Model", lambda path: None), unittest.mock.patch.object(stages.mod, "joints", lambda points: {}):
 			points = Path(folder) / "points.json"
 			points.write_text("{}")
-			stages.build("model.glb", points, Path(folder) / "parts.glb", Path(folder) / "pose.json")
+			stages.build("model.glb", points, Path(folder) / "parts.glb", Path(folder) / "pose.json", *more)
+			return written, json.loads((Path(folder) / "pose.json").read_text())
+
+	def test_what_stands_inside_the_engines_is_left_out(self):
+		# the turbine's triangles in no part, the pipe's round it in the burner's
+		turbine = box((-3, -0.1, -0.1), (-2.9, 0.1, 0.1))
+		parts = [("fuselage", JET["body"], "paint", 0), ("burner_left", BURNER, "burner", 0), ("turbine_left", turbine, "burner", 0), ("fan_left", turbine, "paint", 0)]
+		written, _ = self.build(parts, parts)
 		self.assertEqual(len(written["burner"][0]), len(BURNER))
 		self.assertLessEqual(len(written["airframe"][0]), len(JET["body"]))
+
+	def test_of_the_stowed_gear_only_the_doors_skins_are_kept(self):
+		# a wheel folded a hand's breadth behind its door, whose skin is painted as the jet is and whose lining is white
+		body = ("fuselage", JET["body"], "paint", 0.2)
+		def gear(down):
+			return [("door", box((0, -0.64, -0.2), (0.4, -0.62, 0.2)) - [0, down, 0], "paint", 0.2), ("door_lining", box((0, -0.62, -0.2), (0.4, -0.61, 0.2)) - [0, down, 0], "white", 0.8),
+				("wheel", box((0.1, -0.58, -0.1), (0.3, -0.52, 0.1)) - [0, down, 0], "rubber", 0.1)]
+		written, _ = self.build([body, *gear(0)], [body, *gear(1)], stages.STOWED)
+		self.assertGreater(len(written["up"][0]), 0)
+		self.assertEqual(set(np.unique(written["up"][1]).tolist()), {0.2})
+		self.assertEqual(set(np.unique(written["down"][1]).tolist()), {0.1, 0.2, 0.8})
+		# a jet whose stowed wheels show keeps them, asked for nothing
+		self.assertEqual(set(np.unique(self.build([body, *gear(0)], [body, *gear(1)])[0]["up"][1]).tolist()), {0.1, 0.2, 0.8})
+
+	def test_the_pose_tells_the_colour_of_each_parts_skin(self):
+		# a white box shut inside the body is not seen, nor the wing's end against it, and counts for nothing; a face counts by its area
+		inside = ("tub", box((-1, -0.1, -0.1), (1, 0.1, 0.1)), "paint", 1.0)
+		parts = [("fuselage", JET["body"], "paint", 0.2), ("wing", JET["wing_port"], "paint", 0.4), inside, ("burner_left", BURNER, "burner", 0)]
+		_, told = self.build([*parts, ("door", GEAR["down"], "paint", 0.6)], [*parts, ("door", GEAR["down"] - [0, 1, 0], "paint", 0.6)])
+		body, wing = 2 * (8 * 1 + 8 * 1 + 1 * 1), 2 * (2 * 4.5 + 0.1 * 4.5) + 2 * 0.1
+		self.assertEqual(set(told["colours"]), {"airframe", "up", "down", "burner"})
+		self.assertTrue(np.allclose(told["colours"]["airframe"], (0.2 * body + 0.4 * wing) / (body + wing), atol=2e-3), told["colours"])
+		self.assertTrue(np.allclose(told["colours"]["up"], 0.6) and np.allclose(told["colours"]["burner"], 0), told["colours"])
 
 	def test_a_hidden_show_joint_hides_what_hangs_under_it(self):
 		model = Model(self.TREE)
