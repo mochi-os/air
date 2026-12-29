@@ -14,10 +14,10 @@ import { turning, type Turning } from './rotorcraft-disc'
 import type { Disc } from './rotorcraft-wash'
 
 // built is each model tools/h125 has built, by its file's name, to its url: the
-// helicopter, the cockpit its pilot sees and its distant stages. A build sits
-// beside the game as h125-new.glb, h125-cockpit-new.glb and h125-far-new.glb
-// until it ships, kept out of git, so a clone without one lists none.
-const files = import.meta.glob<string>('../assets/h125{,-cockpit,-far}-new.glb', { query: '?url', import: 'default', eager: true })
+// helicopter, the cockpit its pilot sees and its distant stages. The cockpit
+// is still in development, as h125-cockpit-new.glb: kept out of git, so a clone
+// without it lists none.
+const files = import.meta.glob<string>(['../assets/h125{,-far}.glb', '../assets/h125-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // shown is a build as the model viewer shows it: standing with its rotors
@@ -75,12 +75,12 @@ export const ROTORS: Record<'main' | 'tail', Turning> = {
 const EYE = [1.62, 0.465, 0.355]
 
 type Document = { points: Record<string, unknown>; joints: unknown; stages?: Record<string, number> }
-const documents = Object.values(import.meta.glob<Document>('../assets/h125-new.json', { import: 'default', eager: true }))
+const documents = Object.values(import.meta.glob<Document>('../assets/h125.json', { import: 'default', eager: true }))
 
 // row is its entry in engine.ts AIRCRAFT_MODELS, null where its model or points
 // file is not built.
 export const row = (() => {
-  const document = documents[0], url = built['h125-new.glb'], far = built['h125-far-new.glb']
+  const document = documents[0], url = built['h125.glb'], far = built['h125-far.glb']
   if (!document?.points || !url) return null
   const exhaust = (document.points.exhaust as { end: number[] }).end
   return {
@@ -94,6 +94,7 @@ export const row = (() => {
     flames: true, // it has none: no burner's cones
     whole: true, // value is asked first
     lining: 'trim', // its cabin's walls, which its cockpit's model leaves to it
+    centroid: true, // its red, white and blue lie side by side on one sheet, and run together when it is a few pixels long (model.ts)
     fixed: true, // its skids never retract
     value,
     advance: (moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, _pulled?: number, _rounds?: unknown, clear?: readonly number[]) => advance(moving, words, dt, clear),

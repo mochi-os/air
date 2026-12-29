@@ -1,0 +1,1501 @@
+{
+	"frame": {
+		"origin": {
+			"station": 3320.0,
+			"side": 0.0,
+			"height": 1500.0
+		},
+		"unit": "m"
+	},
+	"preview": {
+		"azimuth": 38,
+		"elevation": 5
+	},
+	"joints": {
+		"cross_tubes": {
+			"motion": "morph",
+			"morphs": {
+				"right": {
+					"drive": "skid.right",
+					"keys": [
+						[
+							-0.1,
+							-1
+						],
+						[
+							0.3,
+							3
+						]
+					]
+				},
+				"left": {
+					"drive": "skid.left",
+					"keys": [
+						[
+							-0.1,
+							-1
+						],
+						[
+							0.3,
+							3
+						]
+					]
+				}
+			}
+		},
+		"door_front_left": {
+			"motion": "rotate",
+			"axis": [
+				0.44053,
+				-0.88878,
+				-0.12653
+			],
+			"drive": "door.front.left",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.4312
+				]
+			]
+		},
+		"door_front_right": {
+			"motion": "rotate",
+			"axis": [
+				-0.44053,
+				0.88878,
+				-0.12653
+			],
+			"drive": "door.front.right",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.4312
+				]
+			]
+		},
+		"door_hold_left": {
+			"motion": "rotate",
+			"axis": [
+				0.98275,
+				0.03434,
+				-0.18172
+			],
+			"drive": "door.hold.left",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.7453
+				]
+			]
+		},
+		"door_hold_rear": {
+			"motion": "rotate",
+			"axis": [
+				0.96491,
+				-0.00702,
+				-0.2625
+			],
+			"drive": "door.hold.rear",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.7453
+				]
+			]
+		},
+		"door_hold_right": {
+			"motion": "rotate",
+			"axis": [
+				-0.98003,
+				0.02942,
+				-0.19668
+			],
+			"drive": "door.hold.right",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.7453
+				]
+			]
+		},
+		"door_rear_left": {
+			"motion": "slide",
+			"axis": [
+				-1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "door.rear.left",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					0.15,
+					0
+				],
+				[
+					1,
+					0.98
+				]
+			]
+		},
+		"door_rear_left_out": {
+			"motion": "slide",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "door.rear.left",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					0.15,
+					0.085
+				],
+				[
+					1,
+					0.085
+				]
+			]
+		},
+		"door_rear_right": {
+			"motion": "rotate",
+			"axis": [
+				0.18254,
+				-0.9827,
+				0.03131
+			],
+			"drive": "door.rear.right",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.4312
+				]
+			]
+		},
+		"hook_beam": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "hook.open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.3963
+				]
+			]
+		},
+		"hook_fore": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.0,
+				-1.0
+			],
+			"drive": "hook.fore",
+			"keys": [
+				[
+					-0.8,
+					-0.8
+				],
+				[
+					0.8,
+					0.8
+				]
+			]
+		},
+		"hook_side": {
+			"motion": "rotate",
+			"axis": [
+				-1.0,
+				0.0,
+				-0.0
+			],
+			"drive": "hook.side",
+			"keys": [
+				[
+					-0.6,
+					-0.6
+				],
+				[
+					0.6,
+					0.6
+				]
+			]
+		},
+		"mirror_pan": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				-0.0
+			],
+			"drive": "mirror.pan",
+			"keys": [
+				[
+					-0.8,
+					-0.8
+				],
+				[
+					0.8,
+					0.8
+				]
+			]
+		},
+		"mirror_tilt": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.0,
+				-1.0
+			],
+			"drive": "mirror.tilt",
+			"keys": [
+				[
+					-0.6,
+					-0.6
+				],
+				[
+					0.6,
+					0.6
+				]
+			]
+		},
+		"pitch_rod_1": {
+			"motion": "slide",
+			"axis": [
+				0.02967,
+				0.99956,
+				0.0
+			],
+			"drive": "rotor.pitch.1",
+			"keys": [
+				[
+					-0.6,
+					-0.069
+				],
+				[
+					0.6,
+					0.069
+				]
+			]
+		},
+		"pitch_rod_2": {
+			"motion": "slide",
+			"axis": [
+				0.02967,
+				0.99956,
+				0.0
+			],
+			"drive": "rotor.pitch.2",
+			"keys": [
+				[
+					-0.6,
+					-0.069
+				],
+				[
+					0.6,
+					0.069
+				]
+			]
+		},
+		"pitch_rod_3": {
+			"motion": "slide",
+			"axis": [
+				0.02967,
+				0.99956,
+				0.0
+			],
+			"drive": "rotor.pitch.3",
+			"keys": [
+				[
+					-0.6,
+					-0.069
+				],
+				[
+					0.6,
+					0.069
+				]
+			]
+		},
+		"rotor_main": {
+			"motion": "rotate",
+			"axis": [
+				-0.02967,
+				-0.99956,
+				-0.0
+			],
+			"drive": "rotor.main",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"rotor_main_arm_1": {
+			"motion": "morph",
+			"morphs": {
+				"flap": {
+					"drive": "rotor.flap.1",
+					"keys": [
+						[
+							-0.2,
+							-2
+						],
+						[
+							0.2,
+							2
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_arm_2": {
+			"motion": "morph",
+			"morphs": {
+				"flap": {
+					"drive": "rotor.flap.2",
+					"keys": [
+						[
+							-0.2,
+							-2
+						],
+						[
+							0.2,
+							2
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_arm_3": {
+			"motion": "morph",
+			"morphs": {
+				"flap": {
+					"drive": "rotor.flap.3",
+					"keys": [
+						[
+							-0.2,
+							-2
+						],
+						[
+							0.2,
+							2
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_blade_1_flap": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "rotor.flap.1",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_1_lag": {
+			"motion": "rotate",
+			"axis": [
+				-0.02967,
+				-0.99956,
+				-0.0
+			],
+			"drive": "rotor.lag.1",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_1_pitch": {
+			"motion": "rotate",
+			"axis": [
+				0.99956,
+				-0.02967,
+				-0.0
+			],
+			"drive": "rotor.pitch.1",
+			"keys": [
+				[
+					-0.6,
+					-0.6
+				],
+				[
+					0.6,
+					0.6
+				]
+			],
+			"morphs": {
+				"droop": {
+					"drive": "rotor.main.speed",
+					"keys": [
+						[
+							0,
+							1.0
+						],
+						[
+							1,
+							0.9706
+						],
+						[
+							2,
+							0.892
+						],
+						[
+							3,
+							0.7859
+						],
+						[
+							4,
+							0.6737
+						],
+						[
+							5,
+							0.5692
+						],
+						[
+							6,
+							0.4785
+						],
+						[
+							8,
+							0.3404
+						],
+						[
+							10,
+							0.2483
+						],
+						[
+							13,
+							0.1635
+						],
+						[
+							17,
+							0.1026
+						],
+						[
+							24,
+							0.0542
+						],
+						[
+							42,
+							0.0184
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_blade_2_flap": {
+			"motion": "rotate",
+			"axis": [
+				0.86564,
+				-0.02569,
+				0.5
+			],
+			"drive": "rotor.flap.2",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_2_lag": {
+			"motion": "rotate",
+			"axis": [
+				-0.02967,
+				-0.99956,
+				-0.0
+			],
+			"drive": "rotor.lag.2",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_2_pitch": {
+			"motion": "rotate",
+			"axis": [
+				-0.49978,
+				0.01483,
+				0.86603
+			],
+			"drive": "rotor.pitch.2",
+			"keys": [
+				[
+					-0.6,
+					-0.6
+				],
+				[
+					0.6,
+					0.6
+				]
+			],
+			"morphs": {
+				"droop": {
+					"drive": "rotor.main.speed",
+					"keys": [
+						[
+							0,
+							1.0
+						],
+						[
+							1,
+							0.9706
+						],
+						[
+							2,
+							0.892
+						],
+						[
+							3,
+							0.7859
+						],
+						[
+							4,
+							0.6737
+						],
+						[
+							5,
+							0.5692
+						],
+						[
+							6,
+							0.4785
+						],
+						[
+							8,
+							0.3404
+						],
+						[
+							10,
+							0.2483
+						],
+						[
+							13,
+							0.1635
+						],
+						[
+							17,
+							0.1026
+						],
+						[
+							24,
+							0.0542
+						],
+						[
+							42,
+							0.0184
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_blade_3_flap": {
+			"motion": "rotate",
+			"axis": [
+				-0.86564,
+				0.02569,
+				0.5
+			],
+			"drive": "rotor.flap.3",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_3_lag": {
+			"motion": "rotate",
+			"axis": [
+				-0.02967,
+				-0.99956,
+				-0.0
+			],
+			"drive": "rotor.lag.3",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_blade_3_pitch": {
+			"motion": "rotate",
+			"axis": [
+				-0.49978,
+				0.01483,
+				-0.86603
+			],
+			"drive": "rotor.pitch.3",
+			"keys": [
+				[
+					-0.6,
+					-0.6
+				],
+				[
+					0.6,
+					0.6
+				]
+			],
+			"morphs": {
+				"droop": {
+					"drive": "rotor.main.speed",
+					"keys": [
+						[
+							0,
+							1.0
+						],
+						[
+							1,
+							0.9706
+						],
+						[
+							2,
+							0.892
+						],
+						[
+							3,
+							0.7859
+						],
+						[
+							4,
+							0.6737
+						],
+						[
+							5,
+							0.5692
+						],
+						[
+							6,
+							0.4785
+						],
+						[
+							8,
+							0.3404
+						],
+						[
+							10,
+							0.2483
+						],
+						[
+							13,
+							0.1635
+						],
+						[
+							17,
+							0.1026
+						],
+						[
+							24,
+							0.0542
+						],
+						[
+							42,
+							0.0184
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_blades": {
+			"motion": "show",
+			"drive": "rotor.main.speed",
+			"keys": [
+				[
+					0,
+					1
+				],
+				[
+					31.9,
+					1
+				],
+				[
+					32,
+					0
+				]
+			]
+		},
+		"rotor_main_disc": {
+			"motion": "show",
+			"drive": "rotor.main.speed",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					31.9,
+					0
+				],
+				[
+					32,
+					1
+				]
+			],
+			"morphs": {
+				"cone": {
+					"drive": "rotor.cone",
+					"keys": [
+						[
+							-0.1,
+							-1
+						],
+						[
+							0.3,
+							3
+						]
+					]
+				}
+			}
+		},
+		"rotor_main_disc_fore": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.0,
+				-1.0
+			],
+			"drive": "rotor.tilt.fore",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_main_disc_side": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				-0.0,
+				0.0
+			],
+			"drive": "rotor.tilt.side",
+			"keys": [
+				[
+					-0.5,
+					-0.5
+				],
+				[
+					0.5,
+					0.5
+				]
+			]
+		},
+		"rotor_tail": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "rotor.tail",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"rotor_tail_blade_1": {
+			"motion": "rotate",
+			"axis": [
+				-0.65354,
+				-0.7569,
+				-0.0
+			],
+			"drive": "rotor.tail.pitch",
+			"keys": [
+				[
+					-0.4,
+					-0.4
+				],
+				[
+					0.4,
+					0.4
+				]
+			]
+		},
+		"rotor_tail_blade_2": {
+			"motion": "rotate",
+			"axis": [
+				0.65354,
+				0.7569,
+				0.0
+			],
+			"drive": "rotor.tail.pitch",
+			"keys": [
+				[
+					-0.4,
+					-0.4
+				],
+				[
+					0.4,
+					0.4
+				]
+			]
+		},
+		"rotor_tail_blades": {
+			"motion": "show",
+			"drive": "rotor.tail.speed",
+			"keys": [
+				[
+					0,
+					1
+				],
+				[
+					46.9,
+					1
+				],
+				[
+					47,
+					0
+				]
+			]
+		},
+		"rotor_tail_disc": {
+			"motion": "show",
+			"drive": "rotor.tail.speed",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					46.9,
+					0
+				],
+				[
+					47,
+					1
+				]
+			]
+		},
+		"rotor_tail_seesaw": {
+			"motion": "rotate",
+			"axis": [
+				0.7569,
+				-0.65354,
+				0.0
+			],
+			"drive": "rotor.tail.seesaw",
+			"keys": [
+				[
+					-0.3,
+					-0.3
+				],
+				[
+					0.3,
+					0.3
+				]
+			]
+		},
+		"rotor_tail_slider": {
+			"motion": "slide",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "rotor.tail.pitch",
+			"keys": [
+				[
+					-0.4,
+					-0.036
+				],
+				[
+					0.4,
+					0.036
+				]
+			]
+		},
+		"scissors_lower": {
+			"motion": "rotate",
+			"axis": [
+				-0.86564,
+				0.02569,
+				0.5
+			],
+			"drive": "rotor.scissors",
+			"keys": [
+				[
+					-0.05,
+					0.70279
+				],
+				[
+					-0.04,
+					0.52461
+				],
+				[
+					-0.03,
+					0.37268
+				],
+				[
+					-0.02,
+					0.23752
+				],
+				[
+					-0.01,
+					0.11426
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.01,
+					-0.10713
+				],
+				[
+					0.02,
+					-0.2084
+				],
+				[
+					0.03,
+					-0.30473
+				],
+				[
+					0.04,
+					-0.39675
+				],
+				[
+					0.05,
+					-0.48491
+				]
+			]
+		},
+		"scissors_upper": {
+			"motion": "rotate",
+			"axis": [
+				0.86564,
+				-0.02569,
+				-0.5
+			],
+			"drive": "rotor.scissors",
+			"keys": [
+				[
+					-0.05,
+					-0.30106
+				],
+				[
+					-0.04,
+					-0.22784
+				],
+				[
+					-0.03,
+					-0.16383
+				],
+				[
+					-0.02,
+					-0.10561
+				],
+				[
+					-0.01,
+					-0.05137
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.01,
+					0.04925
+				],
+				[
+					0.02,
+					0.09693
+				],
+				[
+					0.03,
+					0.14348
+				],
+				[
+					0.04,
+					0.18929
+				],
+				[
+					0.05,
+					0.23469
+				]
+			]
+		},
+		"skid_left": {
+			"motion": "slide",
+			"axis": [
+				0.0,
+				0.94386,
+				-0.33035
+			],
+			"drive": "skid.left",
+			"keys": [
+				[
+					-0.1,
+					-0.1
+				],
+				[
+					0.3,
+					0.3
+				]
+			]
+		},
+		"skid_right": {
+			"motion": "slide",
+			"axis": [
+				0.0,
+				0.94386,
+				0.33035
+			],
+			"drive": "skid.right",
+			"keys": [
+				[
+					-0.1,
+					-0.1
+				],
+				[
+					0.3,
+					0.3
+				]
+			]
+		},
+		"sling": {
+			"motion": "show",
+			"drive": "stores",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1
+				]
+			]
+		},
+		"slip_string": {
+			"motion": "rotate",
+			"axis": [
+				0.591,
+				0.80667,
+				0.0
+			],
+			"drive": "slip",
+			"keys": [
+				[
+					-1.2,
+					-1.2
+				],
+				[
+					1.2,
+					1.2
+				]
+			]
+		},
+		"swashplate_fore": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.0,
+				-1.0
+			],
+			"drive": "rotor.cyclic.fore",
+			"keys": [
+				[
+					-0.4,
+					-0.4
+				],
+				[
+					0.4,
+					0.4
+				]
+			]
+		},
+		"swashplate_height": {
+			"motion": "slide",
+			"axis": [
+				0.02967,
+				0.99956,
+				0.0
+			],
+			"drive": "rotor.collective",
+			"keys": [
+				[
+					-0.6,
+					-0.069
+				],
+				[
+					0.6,
+					0.069
+				]
+			]
+		},
+		"swashplate_rotating": {
+			"motion": "rotate",
+			"axis": [
+				-0.02967,
+				-0.99956,
+				-0.0
+			],
+			"drive": "rotor.main",
+			"keys": [
+				[
+					-3.141592653589793,
+					-3.141592653589793
+				],
+				[
+					3.141592653589793,
+					3.141592653589793
+				]
+			]
+		},
+		"swashplate_side": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				-0.0,
+				0.0
+			],
+			"drive": "rotor.cyclic.side",
+			"keys": [
+				[
+					-0.4,
+					-0.4
+				],
+				[
+					0.4,
+					0.4
+				]
+			]
+		},
+		"window_front_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				-0.0
+			],
+			"drive": "window.front.left",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.10294
+				]
+			]
+		},
+		"window_front_right": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-1.0,
+				0.0
+			],
+			"drive": "window.front.right",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					0.13113
+				]
+			]
+		}
+	},
+	"points": {
+		"skids": {
+			"right": {
+				"fore": [
+					1.12,
+					-1.465,
+					1.078
+				],
+				"aft": [
+					-0.995,
+					-1.465,
+					1.08
+				]
+			},
+			"left": {
+				"fore": [
+					1.12,
+					-1.465,
+					-1.078
+				],
+				"aft": [
+					-0.995,
+					-1.465,
+					-1.08
+				]
+			}
+		},
+		"tail_skid": [
+			-7.37,
+			-0.778,
+			-0.0
+		],
+		"ground": [
+			-0.08,
+			-1.465,
+			-0.0
+		],
+		"rotors": {
+			"main": {
+				"hub": [
+					-0.08,
+					1.614,
+					-0.0
+				],
+				"axis": [
+					0.02967,
+					0.99956,
+					0.0
+				],
+				"radius": 5.345,
+				"hinge": 0.205,
+				"blades": 3,
+				"sense": "clockwise from above"
+			},
+			"tail": {
+				"hub": [
+					-6.332,
+					0.342,
+					0.485
+				],
+				"axis": [
+					-0.0,
+					0.0,
+					1.0
+				],
+				"radius": 0.93,
+				"blades": 2,
+				"sense": "top going aft"
+			}
+		},
+		"hook": {
+			"hung": [
+				0.12,
+				-0.8,
+				-0.0
+			],
+			"load": [
+				0.12,
+				-1.208,
+				-0.0
+			]
+		},
+		"mirror": {
+			"centre": [
+				2.88,
+				-0.855,
+				0.65
+			],
+			"facing": [
+				-0.92912,
+				0.30504,
+				-0.20903
+			],
+			"radius": 0.084
+		},
+		"exhaust": {
+			"end": [
+				-2.188,
+				0.78,
+				-0.0
+			],
+			"direction": [
+				-0.99288,
+				0.11915,
+				-0.0
+			]
+		},
+		"stores": [
+			"sling"
+		],
+		"carriage": {
+			"sling1": {
+				"parts": [
+					"sling"
+				]
+			}
+		},
+		"lights": {
+			"landing": {
+				"position": [
+					1.19,
+					-0.90117,
+					0.0
+				],
+				"node": "fittings",
+				"colour": "white"
+			},
+			"position_left": {
+				"position": [
+					-4.943,
+					0.071,
+					-1.273
+				],
+				"node": "lamps",
+				"colour": "red"
+			},
+			"position_right": {
+				"position": [
+					-4.943,
+					0.071,
+					1.273
+				],
+				"node": "lamps",
+				"colour": "green"
+			},
+			"position_tail": {
+				"position": [
+					-7.448,
+					0.2,
+					-0.0
+				],
+				"node": "lamps",
+				"colour": "white"
+			},
+			"strobe": {
+				"position": [
+					-7.446,
+					1.714,
+					0.008
+				],
+				"node": "lamps",
+				"colour": "red"
+			}
+		},
+		"landmarks": {
+			"beacon": [
+				-7.446,
+				1.726,
+				0.008
+			],
+			"blade_1_tip": [
+				-5.42265,
+				1.77257,
+				-0.0
+			],
+			"blade_2_tip": [
+				2.59132,
+				1.53472,
+				-4.62891
+			],
+			"blade_3_tip": [
+				2.59132,
+				1.53472,
+				4.62891
+			],
+			"light_left": [
+				-4.943,
+				0.071,
+				-1.286
+			],
+			"light_right": [
+				-4.943,
+				0.071,
+				1.286
+			],
+			"light_tail": [
+				-7.446,
+				0.2,
+				-0.0
+			]
+		}
+	},
+	"stages": {
+		"medium": 5.3,
+		"far": 20.2
+	}
+}

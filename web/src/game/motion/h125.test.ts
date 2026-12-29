@@ -10,8 +10,8 @@ import { CYCLE, motion } from './h125'
 // flight.ts asks it for one function, and the package needs a page
 vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
 
-// The points file is built and kept out of git: without one there is nothing to move.
-const [points] = Object.values(import.meta.glob<Aircraft>('../../assets/h125-new.json', { import: 'default', eager: true }))
+// The points file is built with the model, by tools/h125.
+const [points] = Object.values(import.meta.glob<Aircraft>('../../assets/h125.json', { import: 'default', eager: true }))
 
 describe.skipIf(!points)("the H125's motion in the model viewer", () => {
   it('starts at rest, takes every part through its travel and stops its rotors again', () => {

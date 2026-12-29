@@ -15,7 +15,7 @@ vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: stri
 import { row } from './h125'
 import { outfit, type Carriage } from './hang'
 
-const file = fileURLToPath(new URL('../assets/h125-new.glb', import.meta.url))
+const file = fileURLToPath(new URL('../assets/h125.glb', import.meta.url))
 const points = row?.exterior.points.points as unknown as { stores?: string[]; carriage: Carriage['parts']; hardpoints: Record<string, never> } | undefined
 
 describe.runIf(points?.stores && existsSync(file))('the sling hook', () => {

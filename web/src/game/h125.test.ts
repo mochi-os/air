@@ -115,7 +115,7 @@ describe('what is heard', () => {
 })
 
 // the built model, whose parts these drives turn
-const file = fileURLToPath(new URL('../assets/h125-new.glb', import.meta.url))
+const file = fileURLToPath(new URL('../assets/h125.glb', import.meta.url))
 interface Node { name: string; children?: number[]; translation?: [number, number, number]; mesh?: number }
 function tree(): Object3D {
   const raw = readFileSync(file), { nodes, scenes } = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)).toString()) as { nodes: Node[]; scenes: { nodes: number[] }[] }
@@ -171,6 +171,9 @@ describe.runIf(row && existsSync(file))('the built model', () => {
     for (const side of ['left', 'right']) expect(all[`skid_${side}`].axis[1]).toBeCloseTo(1 / Math.hypot(1, 0.35), 3)
     const { points } = row!.exterior.points as unknown as { points: { ground: number[] } }
     expect(points.ground[1]).toBeCloseTo(FEET[0][1], 2)
+  })
+  it('has its paint read inside each face, so that its colours stay apart when it is a few pixels long', () => {
+    expect(row!.centroid).toBe(true)
   })
   it('shows its blades standing and the discs turning, and in the viewer the blades', () => {
     const model = tree(), parts = rig(model, joints()), there = (name: string) => model.getObjectByName(name)!.visible

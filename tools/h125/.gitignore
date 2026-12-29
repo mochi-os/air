@@ -1,0 +1,16 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The H125 build's sources: the manifest, the cited facts, the placements and the photos' marks are tracked; the fetched
+# reference files are not (fetch.py downloads them, checked by hash)
+!references.json
+!facts.json
+!photos.json
+!layout.json
+!interior.json
+!shape.json
+!cockpit/*.json
+references/
