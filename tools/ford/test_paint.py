@@ -35,6 +35,9 @@ def inside(point, outline):
 	return result
 
 
+LIGHT = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
 class Paint(unittest.TestCase):
 	def render(self, *markings):
 		return paint.render({**LAYOUT, "markings": list(markings)})
@@ -305,6 +308,27 @@ class Paint(unittest.TestCase):
 		self.assertGreater(lin[int(1 / 10 * 100) :, int(14.6 / 20 * 200) : int(18.4 / 20 * 200)].min(), 0.98)   # none on the panel
 		self.assertGreater(lin[int(8.7 / 10 * 100) :, int(10.5 / 20 * 200) :].min(), 0.98)   # none off the deck, past z 3.5
 		self.assertLess(self.at_lin(lin, -4.0, 4.0), 0.7)     # on the elevator
+
+	def test_colours_measured_against_the_deck(self):
+		# what the photos show as so many times the deck's light (facts.json, layout.notes deckwear, deckwear2
+		# and overhead), in linear light, whatever paint the deck wears; and the deck's own share of the white
+		facts = json.loads((Path(paint.HERE) / "facts.json").read_text())["layout"]
+		lin = lambda c: paint.linear(np.array(c, np.float32))
+		deck = lin(facts["paint"]["deck"])
+		self.assertAlmostEqual(float((deck @ LIGHT) / (lin(facts["paint"]["white"]) @ LIGHT)), 0.188, delta=0.004)
+		for suffix, ratio in {"_track_plates": (1.15, 1.15, 1.14), "_track_rails": (1.22, 1.22, 1.22),
+			"_deflector_panel": (2.07, 1.56, 1.12), "_cover_centre": None}.items():
+			found = [m for m in facts["markings"] if m["name"].endswith(suffix)]
+			self.assertTrue(found, suffix)
+			for m in found:
+				if ratio:
+					np.testing.assert_allclose(lin(m["colour"]) / deck, ratio, atol=0.03, err_msg=m["name"])
+				else:
+					self.assertLessEqual(float((lin(m["colour"]) / deck).max()), 1.02, m["name"])
+		tops = [d for g in facts["weathering"]["groups"] for d in g.get("decks", [])]
+		self.assertEqual(len(tops), 14)
+		for d in tops:
+			np.testing.assert_allclose(np.array(d["colour"]) / deck, (1.18, 1.08, 0.99), atol=0.03, err_msg=d["name"])
 
 	def test_deck_covers_are_filled(self):
 		# the barricade's trays and hatches and the bow's hatch (facts.json): each a filled cover, its rim, its frame

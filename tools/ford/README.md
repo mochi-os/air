@@ -368,8 +368,8 @@ blender -b --factory-startup --python-use-system-env -P build.py -- OUT.glb OUT.
   tools that read the game's model (`raycheck.py`, `skyprobe.py`) decode it through `pack.plain()`.
 - **The distant model:** `web/src/assets/ford-far.glb`, from the same build by `python3 -I far.py OUT.glb OUT.json
   ford-far.glb`, once the game's own model is packed, whose paints' order it reads. Below her far size (`ford.json`'s
-  `stages.far`, 34 px as `claude/scripts/air/stagemeasure.py --write carrier=ford` measured it: about 9.1 km in the HUD
-  view's 60 degrees, back to the full model at about 8.0 km) the engine draws it in place of
+  `stages.far`, 25.7 px as `claude/scripts/air/stagemeasure.py --write carrier=ford` measured it: about 12 km in the HUD
+  view's 60 degrees, back to the full model at about 10.6 km) the engine draws it in place of
   every part of the full model but the deck, its skirt and underside (`CARRIER_KEEP`), in one call against some 150.
   Those are a part of their own in it (`deck`), drawn until the full model has loaded. It is the build posed as the
   game draws it (the whips lowered), each corner coloured by the mean paint of the faces it is on, read all over them
