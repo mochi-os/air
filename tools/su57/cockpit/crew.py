@@ -19,7 +19,8 @@ HEAD = EYE + [66, 0, 14]      # the middle of the helmet
 FRAME = seat.Frame(seat.PLACE, 14.0)      # his trunk leans less than the seat: his neck then meets the photos' helmet
 BACK = seat.Frame(seat.PLACE, seat.TILT)
 LEAST = 40.0      # the smallest part kept, corner to corner
-FINE = ("screw", "nut", "key", "knob", "lens", "toggle", "button", "hat", "guard")      # left out whatever their size
+FINE = ("screw", "nut", "key", "knob", "lens", "toggle", "button", "hat", "guard",      # left out whatever their size
+	"fitting.beside", "fitting.binding", "fitting.display", "fitting.footwell", "fitting.hose", "fitting.lamp", "fitting.spring", "seat.hose")
 OFF = ("seat.shoulder", "seat.lap", "seat.buckle", "seat.release", "seat.clasp", "seat.cushion.seam", "seat.rivet", "seat.tag")      # the straps are on the pilot
 SIDES = ((1, "right"), (-1, "left"))
 SHEET = 4096

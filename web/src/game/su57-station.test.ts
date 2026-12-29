@@ -304,7 +304,7 @@ describe.skipIf(!there)('with its points file', () => {
     expect(high[1]).toBeGreaterThan(0.03)
     expect(low[1]).toBeCloseTo(-high[1], 6)
     expect([lever.positions, lever.springs, lever.flown]).toEqual([3, [0, 2], undefined])
-    expect(Object.entries(points.joints).filter(([, one]) => (one as { parent?: string }).parent === 'seat_bucket').map(([name]) => name).sort()).toEqual(['eject', 'harness_lock', 'seat_height'])
+    expect(Object.entries(points.joints).filter(([, one]) => (one as { parent?: string }).parent === 'seat_bucket').map(([name]) => name).sort()).toEqual(['eject', 'harness_lock', 'oxygen_emergency', 'seat_height'])
   })
   it('lights the lamps the file names', () => {
     const { made, f } = begin()

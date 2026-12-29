@@ -104,6 +104,70 @@ def cushion(m, f, node, name, middle, along, over, wide, long, thick, finish, ro
 	return on
 
 
+def padded(m, node, name, place, half, low, high, thick, finish, round_=26.0, crown=0.25, seams=(), pins=(), bands=(), columns=20, rows=18, piping="pad", skirt=18.0, bulge=None):
+	# A stuffed pad of any outline: `half` as wide either side of its middle, from low(y) to high(y) along it. place(y, v, h) gives
+	# its places, h the way it faces. seams: [(polyline of (y, v), how deep, how wide), ...] sewn into it; pins, bands: columns and
+	# rows the seams need. Gives back height(y, v), the pad's own over its base
+	level = lambda e: e if callable(e) else (lambda y: np.full_like(np.asarray(y, float), e))
+	low, high = level(low), level(high)
+	ease = lambda n: (lambda t: np.sign(t) * (1 - (1 - np.abs(t)) ** 1.7))(np.linspace(-1, 1, n + 1))
+	y = np.unique(np.round(np.concatenate([ease(columns) * half, [p + o for p in pins for o in (-7, -2.5, 0, 2.5, 7)]]), 3))
+	t = np.unique(np.round(np.concatenate([(ease(rows) + 1) / 2, [p + o for p in bands for o in (-0.02, -0.006, 0, 0.006, 0.02)]]), 5))
+	e = np.linspace(-half, half, 161)
+	s = np.linspace(0, 1, 121)
+	ends = lambda x: np.stack([np.full_like(s, x), low(np.array([x])) * (1 - s) + high(np.array([x])) * s], 1)
+	rim = np.concatenate([np.stack([e, low(e)], 1), ends(half), np.stack([e, high(e)], 1)[::-1], ends(-half)[::-1]])
+
+	def near(a, b, line):
+		# How far places are from a line of places
+		q, line = np.stack([np.ravel(a), np.ravel(b)], 1), np.asarray(line, float)
+		best = np.full(len(q), 1e9)
+		for c, d in zip(line[:-1], line[1:]):
+			w = d - c
+			k = np.clip(((q - c) @ w) / max(w @ w, 1e-9), 0, 1)
+			best = np.minimum(best, np.hypot(*(q - c - k[:, None] * w).T))
+		return best.reshape(np.shape(a))
+
+	def height(a, b):
+		a, b = np.broadcast_arrays(np.asarray(a, float), np.asarray(b, float))
+		d = near(a, b, np.vstack([rim, rim[:1]])[::4])
+		h = thick * ((1 - crown) * np.sqrt(np.clip(1 - (1 - np.minimum(d / round_, 1)) ** 2, 0, 1)) + crown * np.sin(np.pi / 2 * np.minimum(d / (half * 0.85), 1)))
+		if bulge:
+			h = h + bulge(a, b) * np.minimum(d / round_, 1)
+		for line, deep, wide in seams:
+			h = h - deep * np.exp(-(near(a, b, line) / wide) ** 2) * np.minimum(d / 8, 1)
+		return h
+	b = low(y)[None] * (1 - t[:, None]) + high(y)[None] * t[:, None]
+	a = np.broadcast_to(y, b.shape)
+	middle = place(np.array(0.0), np.array((low(np.zeros(1))[0] + high(np.zeros(1))[0]) / 2), np.array(-400.0))
+	m.loft(node, name, place(a, b, height(a, b)), finish, inside=middle)
+	line = np.concatenate([np.stack([a[0], b[0]], 1), np.stack([a[1:, -1], b[1:, -1]], 1), np.stack([a[-1, -2::-1], b[-1, -2::-1]], 1), np.stack([a[-2:0:-1, 0], b[-2:0:-1, 0]], 1)])
+	m.loft(node, f"{name}.edge", np.array([place(line[:, 0], line[:, 1], np.full(len(line), h)) for h in (0.0, -skirt)]), finish, closed=True, smooth=False)
+	if piping:
+		ring = place(line[:, 0], line[:, 1], np.full(len(line), 0.6))
+		m.tube(node, f"{name}.piping", np.vstack([ring, ring[:2]]), 2.3, piping, 6)
+	return height
+
+
+def ribbon(m, node, name, places, faces, wide, finish, thick=2.2, count=0):
+	# Webbing laid along places on a surface, each with the way the surface looks there
+	n = count or max(len(places) * 4, 8)
+	places, faces = np.asarray(places, float), np.asarray(faces, float)
+	step = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(places, axis=0), axis=1))])
+	p, f = smooth(places, n, closed=False), np.stack([np.interp(np.linspace(0, step[-1], n), step, faces[:, k]) for k in range(3)], 1)
+	way = np.gradient(p, axis=0)
+	side = np.cross(way, f)
+	side /= np.linalg.norm(side, axis=1, keepdims=True)
+	over = np.cross(side, way)
+	over *= (np.sign((over * f).sum(1)) / np.linalg.norm(over, axis=1))[:, None]
+	w = side * wide / 2
+	rows = np.stack([p + w + over * thick, p - w + over * thick, p - w, p + w], 1)
+	m.loft(node, name, rows, finish, closed=True, smooth=False)
+	m.cap(node, f"{name}.a", rows[0], finish, p[1])
+	m.cap(node, f"{name}.b", rows[-1], finish, p[-2])
+	return p, over, side
+
+
 def strap(m, f, node, name, line, wide, finish, over=None, thick=2.4):
 	# A webbing band along a line of places, its flat side facing `over` (a way, or one a place)
 	p = smooth(np.asarray(line, float), max(len(line) * 5, 8), closed=False)

@@ -10,7 +10,7 @@ carries, each a file of its own.
 blender -b --factory-startup --python-exit-code 1 -P build.py -- OUT.glb OUT.json FEATURES.json [--draft] [--cache FOLDER]
 blender -b --factory-startup --python-exit-code 1 -P build.py -- OUT.glb OUT.json --missile r77m|r74m2|kh58|kh69 [--draft] [--cache FOLDER]
 blender -b --factory-startup --python-exit-code 1 -P cockpit/build.py -- OUT.glb OUT.json [--quick] [--cache FOLDER] [--images FOLDER]
-python3 -B cockpit/sight.py [FOLDER]
+python3 -B cockpit/sight.py [FOLDER] [--part K/N]
 python3 -I check.py guesses | aircraft OUT.glb OUT.json MISSILES | missile NAME OUT.glb OUT.json
 python3 -I ../fa18c/fetch.py --catalogue references.json [ID ...]
 python3 -B far.py aircraft OUT.glb OUT.json FAR.glb
@@ -54,8 +54,8 @@ A missile is laid with its centre of gravity on the same origin.
   side bay, 2 and 3 the left of the forward and aft main bays, 4 and 5 the right of the aft and forward, 6 the right
   side bay. `build.py`: the Blender end of all this.
 - `cockpit/`: the cockpit, in millimetres in the same frame. `cockpit.json` lists its controls and their legends, and
-  `cockpit/panels.json` where each stands. `shell.py`, `front.py`, `panels.py`, `hands.py` and `seat.py` make the parts
-  with `kit.py` and `forms.py`; `lining.py` paints them, `blend.py` is the Blender end and `build.py` its main.
+  `cockpit/panels.json` where each stands. `shell.py`, `front.py`, `panels.py`, `hands.py`, `seat.py` and `fittings.py` make the
+  parts with `kit.py` and `forms.py`; `lining.py` paints them, `blend.py` is the Blender end and `build.py` its main.
   `crew.py`: the pilot, and what an outside view sees through the glass, which the airframe's build carries.
   `sight.py` fails on a line of sight that slips past the lining, from the pilot's eye or from outside, and on a panel,
   a control or a legend that something lies over.

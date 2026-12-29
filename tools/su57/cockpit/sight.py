@@ -3,7 +3,7 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# python3 sight.py [PICTURE_FOLDER]: is the cockpit closed? From the eye, over the head's travel, every sight line that
+# python3 sight.py [PICTURE_FOLDER] [--one | --part K/N]: is the cockpit closed? (--part: the Kth of N shares, to run side by side) From the eye, over the head's travel, every sight line that
 # meets nothing of the cockpit has to leave the skin through glass. One that would meet the skin's inside is a leak,
 # drawn magenta, counted and placed. A panel whose face lies under the lining round it is a fault too. numpy and Pillow only.
 import sys
@@ -189,15 +189,16 @@ def covered(m, near=40.0):
 if __name__ == "__main__":
 	m = build.model()
 	where, paint = look.triangles(m, ("pane",))
-	folder = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+	folder = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else None
+	share_, shares = map(int, sys.argv[sys.argv.index("--part") + 1].split("/")) if "--part" in sys.argv else (1, 1)
 	total, places = 0, []
-	for name, share, deep, under in buried(m):
+	for name, share, deep, under in buried(m) if share_ == 1 else ():
 		print(f"{name}: {share:.0%} of its face lies under the lining, by up to {deep:.1f} mm, and {under or 'nothing on it'}", flush=True)
 		total += 1
-	for words, share, deep in covered(m):
+	for words, share, deep in covered(m) if share_ == 1 else ():
 		print(f"legend {words}: {share:.0%} of it lies under something, by up to {deep:.1f} mm", flush=True)
 		total += 1
-	for h, head in enumerate(HEADS if "--one" not in sys.argv else HEADS[:1]):
+	for h, head in list(enumerate(HEADS if "--one" not in sys.argv else HEADS[:1]))[share_ - 1::shares]:
 		eye = np.array(shell.EYE) + head
 		row = 0
 		for yaw, pitch in VIEWS:
@@ -210,7 +211,7 @@ if __name__ == "__main__":
 		print(f"head {head}: {row} leaking lines of {len(VIEWS) * SIZE[0] * SIZE[1]}", flush=True)
 		total += row
 	row = slits = 0
-	for target, a, e in OUTSIDE if "--one" not in sys.argv else OUTSIDE[:1]:
+	for target, a, e in (OUTSIDE if "--one" not in sys.argv else OUTSIDE[:1])[share_ - 1::shares]:
 		a, e = np.radians([a, e])
 		at = np.array(target) + 6000 * np.array([-np.cos(a) * np.cos(e), np.sin(a) * np.cos(e), np.sin(e)])
 		picture, bad = through(where, paint, at, target)

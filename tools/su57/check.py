@@ -39,7 +39,8 @@ GUESSES = {
 	},
 	"cockpit": {
 		"crew: its heading", "hands: its heading", "lining: its heading", "shell: its heading",      # how he sits; the pedals' form; sheens; the floor and what lies behind the seat
-		"front.GLASS", "seat.PLACE", "seat.RISE", "seat.build", "shell.FLOOR", "shell.AFT", "shell.CREST", "sight.HEADS",      # the head-up glass's lean, the seat's, its strap ends' lugs and hose's coupling, a heel's height, the unit's slot, the shield's height, the head's travel
+		"fittings: its heading", "fittings.beside", "fittings.boxes", "fittings.bulkhead", "fittings.covers", "fittings.dimmer", "fittings.footwell", "fittings.gusset", "fittings.under",      # what no photo shows of the consoles' black units, behind the seat, on the walls, round the feet and under the displays, after its neighbours and Sukhoi's practice
+		"front.GLASS", "hands.pedals", "seat.PLACE", "seat.RISE", "seat.harness", "seat.port", "seat.starboard", "shell.FLOOR", "shell.AFT", "shell.CREST", "sight.HEADS",      # the head-up glass's lean, the links and rods of the pedals, the seat's lean, how the straps lie, what its side boxes hold, a heel's height, the unit's slot, the shield's height, the head's travel
 		"panels.pillar_starboard", "panels.port_console", "panels.port_forward", "panels.starboard_console", "panels.starboard_corner", "panels.starboard_forward", "panels.starboard_side",
 		"legends.canopy: 1", "legends.fire: 4", "legends.fuel: 3", "legends.oxygen: 2", "legends.port_console: 7", "legends.port_forward: 2", "legends.starboard_console: 28",      # after the Su-35's cockpit practice and what a legend's neighbours do
 		"legends.starboard_forward: 1", "legends.starboard_side: 18", "legends.stick: 2", "legends.throttle: 8",

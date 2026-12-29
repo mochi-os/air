@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from cockpit import fittings
 from cockpit import kit
 from cockpit import panels
 from cockpit.forms import SIDES, Frame, across, smooth
@@ -127,6 +128,23 @@ def foot(s):
 	return np.interp(s, *FOOT.T)
 
 
+def looked(p, a, b, toward):
+	# The way a surface through a place and two beside it looks, on the side a place lies
+	n = np.cross(a - p, b - p)
+	n /= np.linalg.norm(n)
+	return p, n * (np.sign(n @ (np.asarray(toward, float) - p)) or 1)
+
+
+def lining(mix, count, depth):
+	# Places on a frame laid under the skin: by the share of the way up it and the share across it. depth: (share, how deep) of its section
+	shares, deep = np.transpose(depth)
+	def web(x, k):
+		pick = lambda x, k: np.array([np.interp(np.clip(x, 0, 1) * (count - 1), np.arange(count), c) for c in mix(k, np.interp(k, shares, deep)).T])
+		p = pick(x, k)
+		return looked(p, pick(x + 0.01, k) if x < 0.98 else pick(x - 0.01, k), pick(x, k + 0.05), (p[0], 0, 800))
+	return web
+
+
 # --- the arch ----------------------------------------------------------------------
 def arch(m):
 	# The windscreen's rear frame from inside: a pale ledge the canopy shuts on, three dark ribs of its seal, a broad
@@ -151,6 +169,7 @@ def arch(m):
 			if (EYE - p * q) @ f.normal < 0:
 				f = kit.Face(p * q, (p - ahead) * q, (up - p) * q)
 			m.screw("fixed", f"arch.screw.{word}.{i}", f, 0, 0, 3.4)
+	fittings.tabs(m, lining(mix, n, [(0, 17), (0.05, 26), (0.4, 34), (0.76, 34)]), EYE)
 	# the lifting handle over the middle and the lamp ahead of it
 	top = mix(0.4, 30)[-1]
 	m.box("fixed", "arch.bracket", top + [0, 0, -7], (22, 34, 8), "wall", bevel=3)
@@ -163,10 +182,20 @@ ROOM = {4: 500.0, 5: 503.0}      # how far out the port wall stands beside the f
 WALL = 468.0      # how far out the side panel over the console stands at its top
 
 
+PORT = ((3780, 3880, 3960, 4050, 4130), (600, 440, 474, 511, 600))      # its edge to port: cast on its own level off 509
+
+
 def shelf(s):
-	# The step under the sill: how far out, how high
+	# The sill's tread: how far out its inner edge is, how high
 	z = sill(s) - 26
 	return np.minimum(half(s, z, 14) - 44, np.interp(s, [3300, 3800, 4000, 4300, 5080], [430, 445, 500, 520, 540])), z
+
+
+def recess(s):
+	# How far out the wall stands at the tread, clear of the skin: 509's plug and hose lie in there
+	z = sill(s) - 22
+	y = half(s, z, 17)
+	return y - np.interp(s, [3780, 3840], [1, 0]) * np.maximum(y - shelf(s)[0] - 8, 0)
 
 
 def section(s):
@@ -175,7 +204,7 @@ def section(s):
 	top = foot(s) + 7 + np.interp(s, [3930, 3960, 4010, 4050], [0, 28, 28, 0])      # a little over the glass's edge, and in behind the arch's foot
 	outer = half(s, top, 1.2)
 	low = np.interp(s, [3300, 3800, 4000, 4500, 5080], [640, 690, 712, 716, 716])
-	return np.array([np.stack([s, outer, top], 1), np.stack([s, half(s, top - 12, 16), top - 12], 1), np.stack([s, y + 8, z + 4], 1), np.stack([s, y, z - 6], 1), np.stack([s, np.minimum(y, WALL + 4), low], 1), np.stack([s, np.full_like(s, 440), np.full_like(s, 628)], 1), np.stack([s, np.full_like(s, 440), np.full_like(s, 470)], 1)])
+	return np.array([np.stack([s, outer, top], 1), np.stack([s, half(s, top - 12, 16), top - 12], 1), np.stack([s, recess(s), z + 4], 1), np.stack([s, y, z - 2], 1), np.stack([s, np.minimum(y, WALL + 4), low], 1), np.stack([s, np.full_like(s, 440), np.full_like(s, 628)], 1), np.stack([s, np.full_like(s, 440), np.full_like(s, 470)], 1)])
 
 
 def walls(m):
@@ -187,7 +216,9 @@ def walls(m):
 			for row, i in zip(p, (k, k + 1)):
 				if side < 0 and i in ROOM:      # the port one gives way to the panel beside it, as the photo of 509 has it
 					row[:, 1] += np.interp(s, [3740, 3780, 3940, 3980], [0, 1, 1, 0]) * (-ROOM[i] - row[:, 1])
-			m.loft("fixed", f"wall.side.{k}.{word}", p, "wall", inside=(4200, side * 900, 640), smooth=True)
+				if side < 0 and i == 3:
+					row[:, 1] = np.maximum(row[:, 1], -np.interp(s, *PORT))
+			m.loft("fixed", f"wall.side.{k}.{word}", p, "tread" if k == 2 else "wall", inside=(4200, side * 900, 640), smooth=True)
 	# the console carried on to it: at its outer edge's level, and forward of its end on its own slope, under the panel
 	quad(m, "console.deck.left", (3700, -434, 626), (4010, -434, 626), (4010, -506, 626), (3700, -506, 626), "panel", (3900, -470, 2000))
 	quad(m, "console.deck.slope.left", (3700, -434, 626), (3934, -434, 626), (3934, -330, 548), (3700, -330, 548), "panel", (3900, -380, 2000))
@@ -195,7 +226,7 @@ def walls(m):
 	aft = s >= 4050      # the canopy's own ledge and seal go on along the sill
 	a = s[aft]
 	ledge = np.array([np.stack([a, half(a, foot(a), 2), foot(a) + 1], 1), np.stack([a, half(a, foot(a), 26), foot(a) - 3], 1), np.stack([a, half(a, foot(a), 27), foot(a) - 12], 1)])
-	m.pair("fixed", "sill.ledge", ledge, "sill", inside=(4200, 0, -4000), smooth=False)
+	m.pair("fixed", "sill.ledge", ledge, "seal", inside=(4200, 0, -4000), smooth=False)
 	ribs = []
 	for k in range(3):
 		ribs += [np.stack([a, half(a, foot(a), 27 + k * 7), foot(a) - 8], 1), np.stack([a, half(a, foot(a), 28.5 + k * 7), foot(a) - 1], 1), np.stack([a, half(a, foot(a), 32 + k * 7), foot(a) - 1], 1), np.stack([a, half(a, foot(a), 33.5 + k * 7), foot(a) - 9], 1)]
@@ -214,6 +245,23 @@ def walls(m):
 		quad(m, f"footwell.beside.front.{word}", (3300, side * 296, 486), (3300, side * 446, 486), (3300, side * float(min(half(3300, 696, 4), 460)), 696), (3300, side * 296, 730), "dark", (4000, 0, 600))
 	quad(m, "footwell.front", (3050, -300, FLOOR), (3050, 300, FLOOR), (3050, 300, 760), (3050, -300, 760), "dark", (4000, 0, 500))
 	quad(m, "footwell.top", (3050, -300, 700), (3050, 300, 700), (3600, 300, 700), (3600, -300, 700), "dark", (3300, 0, 0))
+
+	def side_(station, strip, down):
+		# A place on a strip of the walls and the way it looks
+		pick = lambda s, k: (lambda r: r[strip] * (1 - k) + r[strip + 1] * k)(section(np.array([float(s)]))[:, 0])
+		p = pick(station, down)
+		return looked(p, pick(station + 5, down), pick(station, down + 0.1), (station, 0, 900))
+	fittings.runs(m, lambda s, z: half(s, z, 17))
+	fittings.lamps(m)
+	fittings.studs(m, side_)
+	fittings.covers(m, side_)
+	fittings.boxes(m)
+	fittings.beside(m)
+	fittings.parachute(m)
+	fittings.footwell(m, FLOOR)
+	fittings.shelf(m)
+	fittings.under(m)
+	fittings.edges(m)
 
 
 def quad(m, name, a, b, c, d, finish, toward=EYE, node="fixed", thick=0.0):
@@ -296,6 +344,9 @@ def shield(m):
 	low[..., 1] -= [0, 0, 0, 0, 1.5, 2.5, 2.5, 3]
 	m.pair("fixed", "shield.under", low, "black", inside=(3500, 0, 3000), smooth=False)
 	m.pair("fixed", "shield.edge", np.array([rows[0], low[0]]), "black", facing=(1, 0, 0), smooth=False)
+	bound = rows[0][rows[0][:, 1] >= 104]      # corded from the head-up unit's side out
+	step = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(bound, axis=0), axis=1))])
+	fittings.shade(m, np.stack([np.interp(np.arange(0, step[-1], 14), step, bound[:, k]) for k in range(3)], 1))
 	for side, word in SIDES:
 		q = np.array([1, side, 1])
 		for i, (a, u) in enumerate(((0.35, 3.5), (1.6, 3.55), (0.4, 4.5), (1.7, 4.5), (0.5, 5.5), (1.6, 5.6))):      # its screws, in rows and columns of the sheet
@@ -341,6 +392,15 @@ def canopy(m):
 	mixed = lambda k, d: under(a, turn(low + (high - low) * k), d)
 	rows = np.array([mixed(0.0, 2), mixed(0.0, 26), mixed(0.25, 28), mixed(0.8, 24), mixed(1.0, 14), mixed(1.0, 1.5)])
 	m.pair(node, "canopy.side", rows, "wall", inside=(4500, 900, 900), smooth=False)
+	bow, rail = lining(mix, n, [(0.04, 25), (0.2, 27), (0.7, 27), (0.94, 24), (1.08, 12)]), lining(mixed, len(a), [(0, 26), (0.25, 28), (0.8, 24), (1.0, 14)])
+	fittings.pockets(m, node, bow)
+	fittings.gusset(m, node, bow, rail)
+
+	def hooded(station, share):
+		pick = lambda s, t: under(s, np.arctan2(half(s, sill(s) + 6, 0), sill(s) + 6 - CENTRE) * t, 22).ravel()
+		p = pick(station, share)
+		return looked(p, pick(station + 5, share), pick(station, share + 0.02 if share < 0.9 else share - 0.02), (station, 0, 900))
+	fittings.hood(m, node, rail, hooded)
 	# the opaque hood behind the glass, from the glass's rear edge and what is left of the sill's strip aft
 	sc, tc = edge("glass", (4820, 1075), (5030, 1360), 16)
 	foot_ = np.linspace(0, 1, 5)[:-1]
@@ -399,6 +459,7 @@ def behind(m):
 	deck = np.array(deck, float)
 	m.loft("fixed", "deck", deck, "black", inside=(5200, 0, -3000), smooth=False)
 	m.loft("fixed", "deck.lip", np.array([deck[0], deck[0] + [2, 0, -46]]), "black", inside=(6000, 0, 900), smooth=False)
+	fittings.bulkhead(m, lean, STEP[1])
 	for side, word in SIDES:
 		m.box("fixed", f"deck.rib.{word}", (5140, side * 250, 1085), (150, 12, 22), "black", bevel=3)
 		m.tube("fixed", f"jack.{word}", [(5010, side * 330, 960), (5230, side * 330, 1080)], [24, 24], "wall", columns=20)

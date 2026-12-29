@@ -214,6 +214,42 @@ def finer(image, rows, columns, size):
 	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
 
 
+def edges(where, facing, island, reach=3):
+	# How near each texel lies to an edge that stands out, 1 on it to 0 at `reach` texels: where a neighbour on its island looks
+	# another way and lies below its face. Worked in bands of rows
+	size = island.shape[0]
+	out = np.zeros((size, size), np.float32)
+	for start in range(0, size, 256):
+		a, b = max(start - reach, 0), min(start + 256 + reach, size)
+		p, n, own = where[a:b], facing[a:b].astype(np.float32) / 127, island[a:b]
+		near = np.zeros(own.shape, np.float32)
+		for axis in (0, 1):
+			for by in range(1, reach + 1):
+				one, two = (slice(None),) * axis + (slice(None, -by),), (slice(None),) * axis + (slice(by, None),)
+				turned = (own[one] == own[two]) & (own[one] >= 0) & ((n[one] * n[two]).sum(-1) < 0.83) & (((p[two] - p[one]) * (n[one] - n[two])).sum(-1) < 0)
+				near[one] = np.maximum(near[one], turned * np.float32(1 - (by - 1) / reach))
+				near[two] = np.maximum(near[two], turned * np.float32(1 - (by - 1) / reach))
+		out[start : start + 256] = near[start - a : start - a + min(256, size - start)]
+	return out
+
+
+def grooved(depths, covered, texel):
+	# The relief as a normal map at half its size, green up the picture. depths: how deep each texel lies, mm, rows up from the bottom.
+	# Islands stand a gap apart, so a texel's covered neighbours are its own island's
+	size = depths.shape[0]
+	out = np.empty((size // 2, size // 2, 3), np.uint8)
+	for start in range(0, size, 512):      # in bands, a row over each side
+		rows = np.arange(start - 1, min(start + 512, size) + 1) % size
+		h, on = depths[rows].astype(np.float32) / -texel, covered[rows]
+		n = np.ones((len(rows), size, 3), np.float32)
+		for axis in (0, 1):
+			both = np.roll(on, 1, axis) & np.roll(on, -1, axis) & on
+			n[..., 1 - axis] = np.where(both, (np.roll(h, 1, axis) - np.roll(h, -1, axis)) / 2, 0)
+		n = n[1:-1] / np.linalg.norm(n[1:-1], axis=2)[..., None]
+		out[start // 2 : (start + len(n)) // 2] = (n * 127.5 + 127.5).reshape(len(n) // 2, 2, size // 2, 2, 3).mean((1, 3)) + 0.5
+	return out
+
+
 def picture(array, file, quality):
 	# An image from rows that run up from the bottom, packed into the scene
 	from PIL import Image

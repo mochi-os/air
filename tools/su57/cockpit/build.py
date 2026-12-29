@@ -37,7 +37,7 @@ ORIGIN = np.array([12000.0, 0.0, 100.0])      # the exterior's, facts.json
 SHEETS = {"cockpit": 4096, "cockpit_shell": 4096, "cockpit_seat": 4096}
 MESHES = {"cockpit": "panels", "cockpit_shell": "panels_shell", "cockpit_seat": "panels_seat", "display": "screens", "lights": "lenses", "glass": "combiner"}
 PLAIN = {"screen": "display", "lens": "lights", "glass": "glass"}
-SHELL = {"wall": 0.6, "floor": 0.5, "footwell": 0.4, "console": 0.7, "bulkhead": 0.25, "deck": 0.4, "jack": 0.4, "pillar": 1.0, "pedestal": 0.8, "shield": 0.9, "sill": 0.9, "canopy": 0.8, "arch": 1.0, "mirror": 0.9}      # the words' shares of a texel
+SHELL = {"wall": 0.6, "floor": 0.5, "footwell": 0.4, "console": 0.7, "bulkhead": 0.25, "deck": 0.4, "jack": 0.4, "pillar": 1.0, "pedestal": 0.8, "shield": 0.9, "sill": 0.9, "canopy": 0.8, "arch": 1.0, "mirror": 0.9, "fitting": 0.8}      # the words' shares of a texel
 WORKED = ("seat", "stick", "throttle", "pedal", "hat", "button")      # what the third sheet holds, by the names' first word
 AROUND = ("stick_", "throttle_", "seat_")      # the joints a hand reaches round
 
@@ -255,7 +255,7 @@ def main():
 	placed = {n: (blender(j["at"]), j["parent"]) for n, j in m.joints.items()}
 	sizes = {k: v // 4 if quick else v for k, v in SHEETS.items()}
 	solid = lambda node: node != "pane"
-	dress = blend.Dress("su57_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses={"rest": ({}, solid, solid)}, facing=True)
+	dress = blend.Dress("su57_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses={"rest": ({}, solid, solid)}, facing=True, worn=True, relief=("cockpit_seat",))
 	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES, dark)
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

@@ -216,7 +216,7 @@
 			["plate", [[-45, -97], [116, -97], [114, -47], [-43, -47]], {"high": 1.8, "radius": 3}],
 			["plate", [[-48, -188], [116, -188], [116, -102], [-46, -102]], {"high": 1.8, "radius": 3}],
 			["plate", [[-48, -270], [116, -270], [116, -193], [-48, -193]], {"high": 1.8, "radius": 3}],
-			["plate", [[-46, -410], [112, -410], [112, -282], [-46, -282]], {"high": 2.4, "radius": 3, "finish": "black"}],
+			["plate", [[-46, -410], [96, -410], [96, -282], [-46, -282]], {"high": 2.4, "radius": 3, "finish": "black"}],
 			["knob", "console_b_1", 102, -82, {"radius": 11, "tall": 15, "points": [-90, -45, 0, 45, 90], "rest": 2}],
 			["text", "ОТВЕТЧИК", 100, -62, {"height": 2.6}],
 			["toggle", "console_b_2", 76, -76, {"shape": "tip", "cap": "yellow", "nut": 8, "tall": 17, "rest": 0}],
@@ -349,21 +349,6 @@
 			["text", "ПРАВ", -62, -250, {"height": 2.6}],
 			["text", "ВСУ", -36, -250, {"height": 2.6}],
 			["screws", [[38, -156], [-106, -156], [38, -256], [-106, -256], [38, 80], [-60, 82], [-104, -110], [-104, 20]], {"radius": 2.6}]
-		]
-	},
-	"parachute": {
-		"note": "On the port sill, 509 alone: two buttons in striped rings, their place cast on the sill to 20 mm",
-		"middle": [3905, -452, 730],
-		"across": [-0.12, 0.86, -0.5],
-		"up": [-0.985, -0.1, 0.06],
-		"thick": 8,
-		"outline": [[26, -48], [26, 48], [-26, 48], [-26, -48]],
-		"parts": [
-			["key", "parachute_deploy", 0, 20, {"size": 15, "rim": 2, "finish": "red", "proud": 4}],
-			["text", "ВЫПУСК", 0, 35, {"height": 3.0}],
-			["key", "parachute_release", 0, -20, {"size": 15, "rim": 2, "finish": "red", "proud": 4}],
-			["text", "СБРОС ТП", 0, -5, {"height": 3.0}],
-			["screws", [[20, 42], [-20, 42], [20, -42], [-20, -42]], {"radius": 2.4}]
 		]
 	}
 }

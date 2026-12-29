@@ -31,11 +31,13 @@ class Dress:
 	# shown, baked)}: moves {node: (turn, shift)} from where it is built, in
 	# Blender's axes, shown and baked choosing nodes; pose(island, finish) -> the
 	# one a face takes its shade from. facing: paint also takes each texel's face's
-	# normal, a stretch of the sheet at a time
-	def __init__(self, name, sheets, sheet, share, colours, surfaces, paint, reach=0.5, shaded=2048, poses=None, pose=None, facing=False):
+	# normal, a stretch of the sheet at a time; worn: and how near it lies to an edge that stands out; relief: the sheets whose
+	# paint also gives each texel's depth, mm, laid as a normal map
+	def __init__(self, name, sheets, sheet, share, colours, surfaces, paint, reach=0.5, shaded=2048, poses=None, pose=None, facing=False, worn=False, relief=()):
 		self.name, self.sheets, self.sheet, self.share, self.colours, self.surfaces, self.paint, self.reach, self.shaded = name, sheets, sheet, share, colours, surfaces, paint, reach, shaded
 		every = lambda node: True
 		self.poses, self.pose, self.facing = poses or {"rest": ({}, every, every)}, pose or (lambda island, finish: "rest"), facing
+		self.worn, self.relief = worn, relief
 
 
 def laid(parts, rig, dress, draft=False, folder=None, bends=(), images=None, dark=()):
@@ -276,6 +278,8 @@ def painted(parts, objects, corners, texel, made, dress, folder, images, dark):
 			if own.any():
 				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
 		del rows, columns, which
+		near = sheets.edges(where, facing, island).reshape(-1) if dress.worn else None
+		depths = np.zeros(size * size, np.float16) if name in dress.relief else None
 		to, of = sheets.spread(covered)
 		image, sheen, total = np.zeros((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8), np.zeros(3)
 		sheen[:] = (255, 140, 0)
@@ -285,8 +289,11 @@ def painted(parts, objects, corners, texel, made, dress, folder, images, dark):
 		for a in range(0, len(at), stretch):
 			own = slice(a, a + stretch)
 			more = (facing.reshape(-1, 3)[at[own]],) if dress.facing else ()
-			colour, surface = dress.paint(spots[at[own]].astype(float), worn[own], names, laid[own], islands, texel[name], name, *more)
+			more += (near[at[own]],) if dress.worn else ()
+			colour, surface, *deep = dress.paint(spots[at[own]].astype(float), worn[own], names, laid[own], islands, texel[name], name, *more)
 			total += colour.sum(0, dtype=float)
+			if depths is not None:
+				depths[at[own]] = deep[0]
 			for b in range(0, len(colour), 1 << 21):
 				image[at[own][b : b + (1 << 21)]] = chart.encoded(colour[b : b + (1 << 21)]) * 255 + 0.5
 			sheen[at[own], 1:] = np.clip(surface, 0, 1) * 255 + 0.5
@@ -295,15 +302,16 @@ def painted(parts, objects, corners, texel, made, dress, folder, images, dark):
 		image[empty] = (chart.encoded(total / len(at)) * 255 + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]
 		half = sheen.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3)).astype(np.uint8)
-		wear(made[name], sheets.picture(image.reshape(size, size, 3), place / f"{dress.name}_{name}.jpg", 91), sheets.picture(half, place / f"{dress.name}_{name}_surface.jpg", 88))
+		relief = None if depths is None else sheets.picture(sheets.grooved(depths.reshape(size, size), covered, texel[name]), place / f"{dress.name}_{name}_relief.jpg", 94)
+		wear(made[name], sheets.picture(image.reshape(size, size, 3), place / f"{dress.name}_{name}.jpg", 91), sheets.picture(half, place / f"{dress.name}_{name}_surface.jpg", 88), relief)
 		print(f"{name}: painted, {covered.mean():.0%} of its texels, {texel[name]:.2f} mm each", flush=True)
 
 	for name, size in dress.sheets.items():
 		sheet(name, size)
 
 
-def wear(material, colour, surface):
-	# A material's colour, and its occlusion, roughness and metalness from one image as glTF packs them
+def wear(material, colour, surface, relief=None):
+	# A material's colour, its occlusion, roughness and metalness from one image as glTF packs them, and its relief as a normal map
 	nodes, links = material.node_tree.nodes, material.node_tree.links
 	shader = nodes["Principled BSDF"]
 	texture = nodes.new("ShaderNodeTexImage")
@@ -324,3 +332,9 @@ def wear(material, colour, surface):
 	settings = nodes.new("ShaderNodeGroup")
 	settings.node_tree = group
 	links.new(split.outputs["Red"], settings.inputs["Occlusion"])
+	if relief is not None:
+		relief.colorspace_settings.name = "Non-Color"
+		texture, turned = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeNormalMap")
+		texture.image = relief
+		links.new(texture.outputs["Color"], turned.inputs["Color"])
+		links.new(turned.outputs["Normal"], shader.inputs["Normal"])
