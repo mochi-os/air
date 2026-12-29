@@ -203,14 +203,17 @@ describe("the SR22's systems", () => {
     expect(systems.told(s, given).supplies.protection).toBe('normal')
   })
 
-  it('warns of the stall before it comes, with the flaps up and down', () => {
+  it('warns of the stall between 10 and 5 kt before it, with the flaps up and down', () => {
+    // the body's angle that far over the stall at 3,600 lb and the forward limit, as TestBuffet flies it (world/games/air/aircraft/sr22)
+    const OVER = { 10: [8.1, 7, 5.4], 5: [9.4, 8.5, 7.4] }
     for (const angle of [0, 16, 35.5]) {
       const own = core()
       own[STATE.trailing] = own[STATE.trailing + 1] = angle * D
       const at = (alpha: number) => { const { s, given } = bench({ flight: flying({ own, alpha: alpha * D, airspeed: 65 * KNOT }) }); return systems.told(s, given) }
+      const slow = (over: number) => OVER[over as 5 | 10][angle === 0 ? 0 : angle === 16 ? 1 : 2]
       const stall = angle === 0 ? systems.WING.stall[0] : angle === 16 ? systems.WING.stall[1] : systems.WING.stall[2]
-      expect(at(stall - 5).stalling, `${angle}`).toBe(false)
-      expect(at(stall - 1).stalling, `${angle}`).toBe(true)
+      expect(at(slow(10)).stalling, `${angle}`).toBe(false)
+      expect(at(slow(5)).stalling, `${angle}`).toBe(true)
       expect(at(stall).lift, `${angle}`).toBeCloseTo(1, 6)
     }
   })
@@ -492,13 +495,12 @@ describe.skipIf(!existsSync(`${path}.json`))("the SR22's cockpit in use", () => 
     expect(said.some((clip) => clip.includes('clock'))).toBe(true)
   })
 
-  it('hears its motors run: the fans while powered, the shaker and the airframe near the stall', () => {
+  it('hears its motors run: the fans while powered, the shaker near the stall', () => {
     const { station, run } = sit()
     run(1)
-    expect(station.heard!()).toEqual({ starter: false, flaps: false, fan: true, shaker: false, buffet: 0 })
+    expect(station.heard!()).toEqual({ starter: false, flaps: false, fan: true, shaker: false })
     run(1, { alpha: 19 * D, airspeed: 58 * KNOT })
     expect(station.heard!()).toMatchObject({ shaker: true })
-    expect(station.heard!()!.buffet).toBeGreaterThan(0)
   })
   it("hears the flaps' motor while they travel, and the starter while it turns the engine", () => {
     const { station, run, theirs } = sit()

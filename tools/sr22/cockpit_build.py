@@ -34,6 +34,7 @@ WEIGHT = {"dark": 0.35, "headliner": 0.45, "carpet": 0.6, "speckle": 0.6, "footw
 AROUND = ("stick_", "seat_", "armrest")   # what a hand reaches round
 VARIANTS = {"sr22": ["variant_sr22"], "sr22t": ["variant_sr22t"]}   # what only one of the two has, by the joint that shows it
 REACH, SAMPLES = 1.6, 64
+SEWN = 0.7   # of the sky the leather beside it sees, what a line of stitching drawn down into it sees: a guess
 OFF = 0.0001   # metres a surface may move as its triangles are thinned: under a pixel from the seat, looked at closely
 SMOOTH = float(np.cos(np.radians(32)))
 
@@ -120,6 +121,44 @@ def brush(soup):
 		colour += (DUST - colour) * dust[:, None]
 		return np.clip(colour, 0, 1), np.clip(rough, 0.05, 1), np.clip(metal, 0, 1), relief
 	return lay
+
+
+def sewn(soup, sky, reach=(0.4, 1.6)):
+	"""The sheets' shares of the sky with the stitching's taken from the leather beside it on the same bone, within about the first reach, in inches, or
+	the next where the eye sees none so near. A stitch is half sunk in the hide and about a texel wide: baked for itself, it came out black wherever a
+	texel's middle lay under the leather."""
+	paint, bone = np.array(soup.paint), np.unique(soup.node, return_inverse=True)[1]
+	around = np.array(list(itertools.product((-1, 0, 1), repeat=3)))
+	found = {}
+	for name, shade in sky.items():
+		_, index, _ = sheets.raster(soup, name, shade.shape[::-1])
+		for finish in ("leather", "seam"):
+			y, x, t, where, _ = sheets.places(soup, np.where((index >= 0) & (paint[index] == finish), index, -1), shade.shape[::-1], slice(0, len(shade)))
+			found[name, finish] = y, x, t, where
+	light, many = ({n: np.zeros(len(found[n, "seam"][0])) for n in sky} for _ in range(2))
+	for cell in np.array(reach) * INCH:
+		def packed(where, t, step=0):
+			at = np.floor(where / cell).astype(np.int64) + 1024 + step
+			return ((at[:, 0] * 4096 + at[:, 1]) * 4096 + at[:, 2]) * 4096 + bone[t]
+		keys, shades = (np.concatenate(v) for v in zip(*((packed(where, t), sky[name][y, x].astype(float)) for (name, finish), (y, x, t, where) in found.items() if finish == "leather")))
+		keys, own = np.unique(keys, return_inverse=True)
+		total, count = np.bincount(own, shades), np.bincount(own)
+		for name in sky:
+			_, _, t, where = found[name, "seam"]
+			left = np.flatnonzero(many[name] == 0)
+			for step in around if len(left) else ():
+				key = packed(where[left], t[left], step)
+				i = np.minimum(np.searchsorted(keys, key), len(keys) - 1)
+				hit = keys[i] == key
+				light[name][left] += np.where(hit, total[i], 0)
+				many[name][left] += np.where(hit, count[i], 0)
+	out = {n: v.copy() for n, v in sky.items()}
+	for name in sky:
+		y, x, _, where = found[name, "seam"]
+		if (many[name] == 0).any():
+			raise ValueError(f"{name}: {(many[name] == 0).sum()} texels of stitching with no leather beside them, the first at {where[many[name] == 0][0] / INCH} in")
+		out[name][y, x] = light[name] / np.maximum(many[name], 1) * SEWN + 0.5
+	return out
 
 
 # --- the mesh ---------------------------------------------------------------------------------
@@ -367,8 +406,10 @@ def main():
 	sky = None
 	if not draft:
 		half = {n: (size // 2, size // 2) for n in names}
-		key, bake = sheets.occlusion(types.SimpleNamespace(places=fewer.apart(soup.places), normals=soup.normals, uv=soup.uv, wears=soup.wears), half, np.array(soup.node) != "fixed", REACH, SAMPLES, options.get("scratch"))
-		sky = {n: np.repeat(np.repeat(evened(soup, n, v), 2, 0), 2, 1) for n, v in sheets.kept(options.get("cache"), "occlusion-cockpit", key, bake).items()}
+		on = np.array(soup.paint) != "seam"   # the stitching throws no shade: the leather under it, black for a texel's width, broke it into dashes
+		key, bake = sheets.occlusion(types.SimpleNamespace(places=fewer.apart(soup.places)[on], normals=soup.normals[on], uv=soup.uv[on], wears=np.array(soup.wears)[on].tolist()), half, np.array(soup.node)[on] != "fixed", REACH, SAMPLES, options.get("scratch"))
+		sky = sewn(soup, {n: evened(soup, n, v) for n, v in sheets.kept(options.get("cache"), "occlusion-cockpit", key, bake).items()})
+		sky = {n: np.repeat(np.repeat(v, 2, 0), 2, 1) for n, v in sky.items()}
 		tell("shaded")
 	with tempfile.TemporaryDirectory(dir=options.get("scratch")) as folder:
 		made = sheets.pictures(soup, {n: (size, size) for n in names}, texel, sky, {n: lambda: brush(soup) for n in names}, cockpit.FINISHES["black"][0], folder, quality=(100, 100, 94))

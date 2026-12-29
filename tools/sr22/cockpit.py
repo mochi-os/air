@@ -733,12 +733,12 @@ def doors(m):
 	"""What stands on each door's inside: armrest, handle and pocket; and the footwell's side pockets ahead of the seats."""
 	for side, sign in (("left", -1), ("right", 1)):
 		wall = lambda s, w, by: np.array([s, w, sign * (room(s, w) - by)])
-		rows = []
+		rows, section = [], fine([(-1, 0.0), (-0.95, 0.4), (-0.75, 0.78), (-0.4, 0.96), (0.1, 1.0), (0.55, 0.96), (0.85, 0.78), (0.98, 0.4), (1, 0.0)], 4)
 		for s in np.concatenate([np.linspace(137.5, 140.7, 9), np.linspace(143, 154, 4), np.linspace(156.8, 160, 9)]):
 			t = np.clip(min((s - 137.4) / 3.2, (160.1 - s) / 3.2), 0, 1)
 			k = np.sqrt(1 - (1 - t) ** 2)
 			deep, half = 0.1 + 2.5 * k, 0.35 + 1.25 * k
-			rows.append([wall(s, 105.8 + h * half, d * deep) for h, d in ((-1, 0.0), (-0.95, 0.4), (-0.75, 0.78), (-0.4, 0.96), (0.1, 1.0), (0.55, 0.96), (0.85, 0.78), (0.98, 0.4), (1, 0.0))])
+			rows.append([wall(s, 105.8 + h * half, d * deep) for h, d in section])
 		loft(m, "fixed", rows, "leather")
 		f = Face(wall(134.6, 105.8, 0.1), [sign, 0, 0], UP)   # its latch, ahead of the armrest
 		f = f if f.normal[2] * sign < 0 else Face(f.middle, -f.across, UP)
@@ -872,7 +872,7 @@ def unfolded(q, out, by):
 	raise ValueError("an outline folds over however little it is moved")
 
 
-def cushioned(m, node, outline, line, half, finish, bolster=0.0, rim=1.1, columns=17, seams=()):
+def cushioned(m, node, outline, line, half, finish, bolster=0.0, rim=1.1, columns=33, seams=()):   # 17 columns turned the rim in three flats, which showed from the seat
 	"""A cushion: its side outline [FS, WL] carried across it, drawn in at its edges and swelled toward them; `half` one width or a function of a point."""
 	q = fine(outline, 3, True)
 	area = np.sum(q[:, 0] * np.roll(q[:, 1], -1) - q[:, 1] * np.roll(q[:, 0], -1))
@@ -1288,16 +1288,16 @@ def jacks(m):
 		m.text(word, a, u, v + 0.38, 0.11, out=0.016)
 	start, end, half, high = r["from"] + 3.0, r["to"], r["half"], r["high"]
 	m.joint("armrest", [end - 0.4, high - 1.1, 0], "rotate", RIGHT, [[0, 0.0], [1, float(np.radians(-70))]], grip=([start + 0.4, high - 0.3, 0], 1.0), smooth=True, rest=0)
-	path = np.linspace(start, end, 9)
+	rise = 0.8 * np.linspace(0, 1, 7) ** 2   # its ends turn in over 0.8 in
+	drawn = lambda s: 1 - np.sqrt(np.clip(min(s - start, end - s) / 0.8, 0, 1))
 	rows = []
-	for s in path:
-		t = min((s - start) / 0.8, (end - s) / 0.8, 1.0)
-		w, h = half * (0.9 + 0.1 * np.sqrt(max(t, 0))), high - 0.35 * (1 - np.sqrt(max(t, 0)))
+	for s in np.concatenate([start + rise, np.linspace(start, end, 5)[1:-1], end - rise[::-1]]):
+		w, h = half * (1 - 0.1 * drawn(s)), high - 0.35 * drawn(s)
 		ring = rounded([(-w, 100.7), (w, 100.7), (w, h), (-w, h)], 0.5, 5)
 		rows.append([[s, y, x] for x, y in ring])
 	loft(m, "armrest", rows, "leather")
 	for sign in (-1, 1):
-		m.put("armrest", hose([[s, high - 0.02, sign * (half - 0.75)] for s in np.linspace(start + 0.5, end - 0.5, 8)], 0.035, 6), "seam")
+		m.put("armrest", hose([[s, high - 0.35 * drawn(s) - 0.01, sign * (half - 0.75)] for s in np.concatenate([np.linspace(start + 0.2, start + 0.8, 5), np.linspace(start, end, 5)[1:-1], np.linspace(end - 0.8, end - 0.2, 5)])], 0.035, 6), "seam")
 
 
 def breakers(m):

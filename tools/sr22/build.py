@@ -249,7 +249,7 @@ def evened(soup, name, shade, turns=2):
 			w = np.exp(np.float32(-(x * x + y * y) / 8) - ((out[there] - out[here]) / 32) ** 2) * (island[there] == island[here])
 			total[here] += w * out[there]
 			weight[here] += w
-		out = np.where((island >= 0) & (out > 0), total / np.maximum(weight, 1e-6), out)
+		out = np.where(island >= 0, total / np.maximum(weight, 1e-6), out)
 	return (out + 0.5).astype(np.uint8)
 
 

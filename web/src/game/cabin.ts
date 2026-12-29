@@ -16,7 +16,6 @@ export interface Heard {
   flaps: boolean // their motor
   fan: boolean // the avionics' cooling
   shaker: boolean // the stick's, near the stall
-  buffet: number // how hard the airframe shakes, 0 to 1
 }
 export type Motor = 'starter' | 'flaps' | 'fan' | 'shaker'
 export const MOTORS: Record<Motor, { shape: (d: Float32Array) => void; level: number; outside: number }> = {

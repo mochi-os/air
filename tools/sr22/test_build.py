@@ -199,6 +199,22 @@ class Shade(unittest.TestCase):
 		self.assertEqual(out[92:102, 32:42].max(), 0)
 
 
+	def test_a_deep_shade_holds_no_black_specks(self):
+		"""Where a texel sees a little sky, some of its samples find none: that one is evened with the rest and not left black among them."""
+		sys.path[:0] = [str(HERE), str(HERE.parent)]
+		import build
+		import numpy as np
+		uv = np.array([[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]], float) * 0.9 + 0.05
+		soup = types.SimpleNamespace(uv=uv, wears=["paint"] * 2, island=np.zeros(2, int))
+		random = np.random.default_rng(7)
+		for share in (0.015, 0.03, 0.06):
+			shade = (random.binomial(64, share, (128, 128)) / 64 * 255 + 0.5).astype(np.uint8)
+			self.assertGreater((shade[16:112, 16:112] == 0).mean(), 0.01)   # the bake's own specks
+			out = build.evened(soup, "paint", shade).astype(float)[16:112, 16:112]
+			self.assertGreater(out.min(), share * 255 * 0.3)
+			self.assertLess(abs(out.mean() / (share * 255) - 1), 0.2)
+
+
 class Bled(unittest.TestCase):
 	def test_no_seam_rings(self):
 		"""A glossy island on a sheet of another finish keeps its own gloss right up to its edge."""

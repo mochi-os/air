@@ -6,7 +6,7 @@
 # the panels' boxes. A few seconds.
 #
 # usage: python3 -I test_cockpit.py
-import os, sys, unittest
+import os, sys, types, unittest
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,6 +81,52 @@ class Outlines(unittest.TestCase):
 			middle = ring - ring.mean(0)
 			across = np.linalg.svd(middle, full_matrices=False)[2][:2]
 			self.assertEqual(crossings(middle @ across.T, True), 0, f"{node} at {ring.mean(0).round(1)}")
+
+
+class Leather(unittest.TestCase):
+	def turns(self, **more):
+		"""The most a seat cushion's section turns from one strip to the next, in degrees, along its level middle."""
+		rows, loft = [], cockpit.loft
+		cockpit.loft = lambda m, node, r, *rest: rows.append(np.asarray(r, float))
+		try:
+			g = exterior.FACTS["cabin"]["seats"]["front"]
+			cockpit.cushioned(cockpit.Pit(), "fixed", g["cushion"], 0.0, lambda p: cockpit.F["seat"]["cushion"][0], "leather", 0.55, 1.4, **more)
+		finally:
+			cockpit.loft = loft
+		section = rows[0][:, np.argmin(np.abs(rows[0][len(rows[0]) // 2] - [143.0, 97.5, 0]).sum(1))]
+		way = np.diff(section, axis=0)
+		way /= np.linalg.norm(way, axis=1)[:, None]
+		return np.degrees(np.arccos(np.clip((way[1:] * way[:-1]).sum(1), -1, 1))).max()
+
+	def test_a_cushion_turns_its_edge_without_flats(self):
+		self.assertGreater(self.turns(columns=17), 30)
+		self.assertLess(self.turns(), 23)
+
+	def test_stitching_takes_its_shade_from_the_leather_beside_it(self):
+		import cockpit_build
+		# a leather plate 4 in across, half in deep shade, and stitching along it a hundredth of an inch under its face
+		inch, plate = cockpit_build.INCH, np.array([[[0, 0, 0], [4, 0, 0], [4, 0, 4]], [[0, 0, 0], [4, 0, 4], [0, 0, 4]]], float)
+		strip = plate * [1, 1, 0.02] + [0, -0.01, 2]
+		flat = lambda v: v[..., [0, 2]] / 4 * 0.45
+		uv = np.concatenate([flat(plate) + 0.02, flat(plate) * [1, 0.05] + [0.02, 0.8]])
+		places = np.concatenate([plate, strip]) * inch
+		soup = types.SimpleNamespace(places=places, normals=np.tile([0.0, 1, 0], (4, 3, 1)), uv=uv, wears=["hide"] * 4, paint=["leather"] * 2 + ["seam"] * 2, node=["fixed"] * 4, island=np.array([0, 0, 1, 1]))
+		shade = np.zeros((128, 128), np.uint8)
+		across = (np.arange(128) + 0.5) / 128
+		shade[:, across < 0.245], shade[:, across >= 0.245] = 40, 200
+		shade[100:] = 0   # as the bake leaves stitching under the hide
+		out = cockpit_build.sewn(soup, {"hide": shade})["hide"]
+		_, index, _ = cockpit_build.sheets.raster(soup, "hide", (128, 128))
+		y, x = np.nonzero(index >= 2)
+		self.assertGreater(len(y), 40)
+		for side, light in ((across[x] < 0.16, 40), (across[x] > 0.33, 200)):
+			self.assertLess(np.abs(out[y, x][side] - light * cockpit_build.SEWN).max(), 2)
+		self.assertTrue((out[index < 2] == shade[index < 2]).all())
+		soup.places[2:, :, 0] += 1.3 * inch   # its right end 1.3 in past the hide, which the eye sees no nearer
+		self.assertLess(np.abs(cockpit_build.sewn(soup, {"hide": shade})["hide"][y, x][across[x] > 0.44] - 200 * cockpit_build.SEWN).max(), 2)
+		soup.places[2:, :, 0] += 9 * inch
+		with self.assertRaises(ValueError):
+			cockpit_build.sewn(soup, {"hide": shade})
 
 
 if __name__ == "__main__":

@@ -301,19 +301,18 @@ export function pass(s: Systems, g: Given, dt: number): void {
 // ---- what the display unit is told ----
 
 // WING is the body's angle to the air, degrees, at which the wing lifts nothing and
-// at which it stalls, flaps up, half and full: the flight core's own.
-export const WING = { nothing: [-2.7, -6, -9.5], stall: [21, 20.9, 20.7] } as const
+// at which it stalls, flaps up, half and full: the flight core's own. warning is
+// where its horn sounds, the angle it has 7 kt before the stall, slowed gently: the
+// flight manuals say between 5 and 10 (section 4, Stalls).
+export const WING = { nothing: [-2.7, -6, -9.5], stall: [21, 20.9, 20.7], warning: [8.9, 8, 6.7] } as const
 // heard is what of it is heard in the cabin: the starter, the flaps' motor while they
-// are on their way, the avionics' fans, and near the stall the stick's shaker and the
-// airframe, shaking a little as the warning comes and hard past the stall. The levels are ours.
-export function heard(s: Systems, g: Given, told: Pick<unit.Flight, 'lift' | 'stalling'>): Heard {
+// are on their way, the avionics' fans, and near the stall the stick's shaker. The
+// airframe's own shaking is the flight core's.
+export function heard(s: Systems, g: Given, told: Pick<unit.Flight, 'stalling'>): Heard {
   return {
     starter: cranking(s, g), flaps: Math.abs(flaps(g) - g.flap) > 0.02 && fed(s, g, 'd4'), fan: fed(s, g, 'c7') || fed(s, g, 'd7'), shaker: told.stalling,
-    buffet: clamp((told.lift - WARNS + 0.02) / 0.3, 0, 1),
   }
 }
-
-const WARNS = 0.88 // the share of the stall's angle at which the stall warning sounds
 
 // placed is where the aircraft is, in radians as the unit counts them: the game gives degrees.
 export const placed = (f: Flight) => ({ latitude: f.position.latitude * D, longitude: f.position.longitude * D, altitude: f.position.altitude })
@@ -351,7 +350,7 @@ export function told(s: Systems, g: Given): unit.Flight {
     time: f.day * 86400 + f.clock, place: here, position: fed(s, g, 'b11') || fed(s, g, 'c11'), pressure: pressed(f), setting: f.sea * 100, height: f.radar, grounded: f.grounded,
     pitch: f.pitch, roll: f.roll, heading: f.heading, turn: s.turn, slip: f.side, load: f.load,
     airspeed: f.airspeed, true: f.true, quickening: s.quickening, track: f.track, speed: f.groundspeed, climb: f.climb,
-    lift, stalling: moving && lift > WARNS && fed(s, g, 'b3'), spinning: moving && lift > 1.1 && omega > 1.2,
+    lift, stalling: moving && f.alpha / D > by(WING.warning) && fed(s, g, 'b3'), spinning: moving && lift > 1.1 && omega > 1.2,
     outside: f.outside, wind: { from: f.wind.from, speed: f.wind.speed }, flap, lever: g.flap,
     trim: f.own ? -f.own[TRIM] / (THROW.up * reach(f.airspeed)) : 0, trimming: fed(s, g, 'b1'),
     engine: {
