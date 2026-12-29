@@ -91,13 +91,14 @@ def cover(distance, size):
 	return np.clip(distance / max(size, 1e-9) + 0.5, 0, 1)
 
 
-def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed=False):
+def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed=False, filled=False):
 	# Lettering drawn flat in a box of `width` by `height` pixels: coverage
 	# 0..1. Each line fills its share of the box's height, drawn large in
 	# Pillow's own font, its strokes thickened by `weight` of its size either
 	# side, cropped to its ink, and no wider than the box; from its left, or
 	# its middle. `fixed`: a printer's fixed pitch, every character in a cell
-	# of its own, the longest line filling the box
+	# of its own, the longest line filling the box; `filled`: letters so broad
+	# that each line runs the box's width
 	width, height = max(2, round(width)), max(2, round(height))
 	ink = Image.new("L", (width, height), 0)
 	pitch = height / max(len(lines), 1)
@@ -127,7 +128,7 @@ def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed
 		ImageDraw.Draw(glyphs).text((2 - box[0], 2 - box[1]), text, font=font, fill=255, stroke_width=stroke, stroke_fill=255)
 		glyphs = glyphs.crop(glyphs.getbbox() or (0, 0, 1, 1))
 		tall = max(1, round(pitch * share))
-		wide = max(1, min(round(glyphs.width * tall / glyphs.height), width))
+		wide = width if filled else max(1, min(round(glyphs.width * tall / glyphs.height), width))
 		glyphs = glyphs.resize((wide, tall), Image.LANCZOS)
 		ink.paste(255, (round((width - wide) / 2) if middle else 0, round(i * pitch + (pitch - tall) / 2)), glyphs)
 	return np.asarray(ink, float) / 255
@@ -217,13 +218,21 @@ def lined(line, station, roll, radius, texel):
 	return out
 
 
+def beyond(along, across, corner):
+	# How far outside a rectangle each texel lies, from how far it is past its
+	# ends and its sides, its corners rounded: less than nothing inside it
+	past = np.maximum(along, across)
+	return np.where((along > -corner) & (across > -corner), np.hypot(along + corner, across + corner) - corner, past) if corner else past
+
+
 # how much finer than a stencil a plate's or bulkhead's lettering is drawn
 FINE = 3
 
 
 def plate(items, wide, tall):
 	# A plate's lettering drawn whole, `wide` by `tall` inches: its items'
-	# boxes, frames and polygons in shares of it, from its forward top corner
+	# boxes, frames and polygons in shares of it, from its forward top corner;
+	# a "filled" box's lines run its whole width
 	density = DENSITY * FINE
 	w, h = round(wide * density), round(tall * density)
 	ink = Image.new("L", (w, h), 0)
@@ -237,7 +246,7 @@ def plate(items, wide, tall):
 		else:
 			x0, y0, x1, y1 = item["box"]
 			across, down = (x1 - x0) * w, (y1 - y0) * h
-			drawn = np.rot90(lettered(item["text"], down, across, 0.9)) if item.get("upward") else lettered(item["text"], across, down)
+			drawn = np.rot90(lettered(item["text"], down, across, 0.9)) if item.get("upward") else lettered(item["text"], across, down, filled=item.get("filled", False))
 			drawn = Image.fromarray((drawn * 255).astype(np.uint8))
 			ink.paste(255, (round(x0 * w), round(y0 * h)), drawn)
 	return np.asarray(ink, float) / 255
@@ -326,9 +335,9 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		size = layout["ring"]["radius"] + layout["ring"].get("step", 0.2)
 		skin &= np.abs(off - size) < 0.05
 	fade = 1 - wear.get("fade", 0.15) * noise(inches, 0.4, 3)
-	# the lines round the covers in a guidance section's skin
+	# the lines round the covers in a guidance section's skin, or a pod's panel
 	for line in layout.get("lines", []):
-		here = skin & (finish == number["section"])
+		here = skin & (finish == number[line.get("finish", "section")])
 		over(here, linear(line["colour"]), lined(line, station[here], roll[here], off[here], texel))
 	for marking in layout.get("stencils", []):
 		s0, s1 = marking["station"]
@@ -341,10 +350,12 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 	black = linear([34, 33, 32])
 	# the pod's plates: the sealer brushed round each, dark on the coating;
 	# their own lettering on their rust-stained faces; and under each, on the
-	# skin, its colour, so where depth runs out at a distance the two agree
+	# skin, its colour, so where depth runs out at a distance the two agree. One
+	# on the pod's right reads forward, any other aft
 	for spot in layout.get("plates", []):
 		(s0, s1), (r0, r1) = spot["station"], spot["roll"]
-		aside = np.maximum(np.maximum(s0 - station, station - s1), np.radians(np.maximum(r0 - roll, roll - r1)) * size)
+		turned = roll - 360 * (roll > (r0 + r1) / 2 + 180)   # one across the top line runs from under 0
+		aside = beyond(np.maximum(s0 - station, station - s1), np.radians(np.maximum(r0 - turned, turned - r1)) * size, spot.get("corner", 0.0))
 		under = skin & (aside < 0)
 		over(under, linear(layout["finishes"]["decal"]), np.ones(int(under.sum())), layout["surfaces"]["decal"])
 		rim = skin & (aside >= 0) & (aside < 0.7)
@@ -353,8 +364,10 @@ def colour(layout, centre, finish, occlusion, where, normal, part, texel):
 		if here.any():
 			drawn = softened(plate(layout["lettering"][spot["name"]], s1 - s0, math.radians(r1 - r0) * size), DENSITY * FINE, texel / 3)
 			rust = noise(inches[here], 0.9, 21) * 0.7 + noise(inches[here], 0.3, 22) * 0.3
-			over(here, linear(layout["stain"]), wear.get("stain", 0.7) * np.clip((rust - 0.48) / 0.3, 0, 1), [0.9, 0])
-			over(here, black, sample(drawn, (station[here] - s0) / (s1 - s0), (r1 - roll[here]) / (r1 - r0)) * 0.9)
+			if "stain" in layout:
+				over(here, linear(layout["stain"]), wear.get("stain", 0.7) * np.clip((rust - 0.48) / 0.3, 0, 1), [0.9, 0])
+			along, down = (station[here] - s0) / (s1 - s0), (r1 - turned[here]) / (r1 - r0)
+			over(here, black, sample(drawn, *((1 - along, 1 - down) if 0 < (r0 + r1) / 2 < 180 else (along, down))) * 0.9)
 	# the bulkheads' lettering and holes
 	for face, name, way in (("front", "dark", 1), ("aft", "pale", -1)):
 		if "marks" not in layout:

@@ -40,9 +40,9 @@ GRID = 0.012       # metres, the flood's at most: a sheet fin is a cell or two t
 ACROSS = 40        # the flood's cells across the narrowest way through a small store, a rocket, whose grid is finer
 FLOOD = {"lau61": 0.006}     # and where that is too coarse: the arm in each of its empty tubes grows to a cell across and stops the tube
 TRIANGLES = 600     # a shape's, where BUDGET does not say: what one draw call holds hardly counts beside the call
-BUDGET = {"hydra70": 160, "zuni": 200, "apkws": 600, "lau61": 8500, "lau61_open": 2400, "lau10": 2100, "lau10_open": 600, "lau131": 3500, "lau131_open": 900, "lau131-apkws": 3500, "lau131-apkws_open": 900, "bru33": 1000, "bru55": 1000, "bsu86": 1000}
-ROCKET = {"lau61": "hydra70", "lau10": "zuni", "lau131": "hydra70", "lau131-apkws": "apkws"}     # what each pod is loaded with
-BANDS = {"lau61": 12, "lau10": 12, "lau131": 12, "lau131-apkws": 12}     # pods whose rockets show in their tubes, each drawn as a round body of so many bands
+BUDGET = {"hydra70": 160, "zuni": 200, "apkws": 600, "lau61": 8500, "lau61_open": 2400, "lau10": 2100, "lau10_open": 600, "lau131": 3500, "lau131_open": 900, "lau131-apkws": 3500, "lau131-apkws_open": 900, "lau68": 3500, "lau68_open": 900, "bru33": 1000, "bru55": 1000, "bsu86": 1000}
+ROCKET = {"lau61": "hydra70", "lau10": "zuni", "lau131": "hydra70", "lau131-apkws": "apkws", "lau68": "apkws"}     # what each pod is loaded with
+BANDS = {"lau61": 12, "lau10": 12, "lau131": 12, "lau131-apkws": 12, "lau68": 12}     # pods whose rockets show in their tubes, each drawn as a round body of so many bands
                    # (turned): shaped with the pod, their noses lose the rings their paint changes at
 SIDES = 10         # a round body's: less than SMOOTH (fa18c/decimate.py) from one to the next, so that it shades round
 VIEWS = [(a, 0) for a in range(0, 360, 45)] + [(a, e) for e in (-50, 50) for a in range(45, 360, 90)] + [(0, 90), (0, -90)]     # degrees round it and above it, that it is compared from

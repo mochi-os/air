@@ -26,7 +26,7 @@ FACTS = {kind: plan.of(TABLE, kind) for kind in TABLE["layout"]}
 
 PODS = [kind for kind in FACTS if "tubes" in FACTS[kind]]
 # how far off the axis each kind's stencils lie, inches
-RADII = {"hydra70": 1.375, "apkws": 1.375, "lau61": 8.0, "lau131": 5.06, "zuni": 2.53, "lau10": 6.95}
+RADII = {"hydra70": 1.375, "apkws": 1.375, "lau61": 8.0, "lau131": 5.06, "lau68": 5.06, "zuni": 2.53, "lau10": 6.95}
 
 # where each stretch of a rocket's skin that is lettered ends, inches aft of
 # its tip, and its finish
@@ -95,7 +95,7 @@ class Plain(unittest.TestCase):
 
 	def test_every_finish_wears_its_colour(self):
 		for kind in FACTS:
-			lay = layout(kind)
+			lay = layout(kind, plates=[])   # none over the place looked at
 			for name in paint.finishes(lay):
 				where, normal = skin([lay["faces"]["front"] if name == "bore" else 29.0], [100.0], 1.0)   # a tube's at its mouth
 				within = 0.12 if lay["surfaces"][name][1] else 1e-9   # the bare metals' handling marks
@@ -256,6 +256,16 @@ class Stencils(Plain):
 				self.assertEqual(wide[100:, (k + 1) * 100 : (k + 2) * 100].sum(), 0)
 		self.assertLess(loose[100:].any(0).nonzero()[0].max(), 500)
 
+	def test_a_filled_line_runs_its_boxs_width(self):
+		filled, loose = (paint.lettered(["LAUNCHER", "NSN"], 800, 100, filled=way).astype(bool) for way in (True, False))
+		for half in (slice(0, 50), slice(50, 100)):
+			self.assertGreater(np.ptp(filled[half].any(0).nonzero()[0]), 790)
+			self.assertLess(np.ptp(loose[half].any(0).nonzero()[0]), 400)
+		np.testing.assert_array_equal(filled.any(1), loose.any(1))   # as tall either way
+		drawn = paint.plate([{"box": [0.1, 0.1, 0.9, 0.4], "text": ["NSN"], "filled": True}], 12.0, 2.5)
+		across = drawn.any(0).nonzero()[0] / drawn.shape[1]
+		np.testing.assert_allclose([across.min(), across.max()], [0.1, 0.9], atol=0.01)
+
 	def test_a_stencil_marked_fixed_keeps_the_pitch(self):
 		marking = {"station": [0.0, 8.0], "arc": [0.0, 1.0], "text": ["MMMMMMMM", "I"], "height": 0.8}
 		for fixed, first in ((True, 20), (False, 0)):
@@ -320,7 +330,7 @@ class Lines(Plain):
 
 class Plates(Plain):
 	def spot(self, name, radius=8.0, n=120, spread=0.0, kind="lau61"):
-		plate = next(p for p in FACTS[kind]["plates"] if p["name"] == name)
+		plate = FACTS[kind]["plates"][name] if isinstance(name, int) else next(p for p in FACTS[kind]["plates"] if p["name"] == name)
 		(s0, s1), (r0, r1) = plate["station"], plate["roll"]
 		wide = math.degrees(spread / 8.0)
 		where, normal = skin(np.linspace(s0 - spread, s1 + spread, n + 2)[1:-1], np.linspace(r1 + wide, r0 - wide, n + 2)[1:-1], radius)
@@ -330,10 +340,12 @@ class Plates(Plain):
 		for kind in (kind for kind in PODS if "plates" in FACTS[kind]):
 			lay = layout(kind)
 			tone = self.tone(lay, "decal")
-			for plate in lay["plates"]:
-				where, normal = self.spot(plate["name"], RADII[kind] + 0.03, kind=kind)
-				dark = ink(painted(lay, "decal", where, normal), tone) > 0.3
+			for i, plate in enumerate(lay["plates"]):
+				where, normal = self.spot(i, RADII[kind] + 0.03, kind=kind)
+				dark = ink(painted(lay, "decal", where, normal), tone) > 0.12
 				self.assertGreater(dark.mean(), 0.02, f"{kind} {plate['name']}")
+				# on both halves of it round the body, one across the top line too
+				self.assertGreater(min(half.sum() for half in np.array_split(dark, 2)), 0, f"{kind} {plate['name']}")
 				self.assertLess(dark.mean(), 0.5, f"{kind} {plate['name']}")
 				np.testing.assert_allclose(painted(lay, "decal", where, normal)[~dark].max(0), tone, atol=1e-9)
 
@@ -346,6 +358,44 @@ class Plates(Plain):
 		self.assertLess(columns.min(), 3)
 		self.assertGreater(dark[20:90, :12].mean(), 0.8)
 		self.assertEqual(dark[20:80, 40:].sum(), 0)
+
+	def test_one_on_the_right_reads_forward(self):
+		# each of the LAU-68's names, seen by someone facing it: rows from its
+		# upper edge, columns from their left, aft on the right side
+		lay = layout("lau68", plates=[{**plate, "corner": 0.0} for plate in FACTS["lau68"]["plates"]])
+		lay["lettering"]["name"] = [{"box": [0.0, 0.0, 1.0, 1.0], "text": ["L"]}]
+		read = []
+		for i, right in ((0, True), (1, False)):
+			where, normal = self.spot(i, 5.09, kind="lau68")
+			dark = ink(painted(lay, "decal", where, normal), self.tone(lay, "decal")) > 0.12
+			dark = dark[::-1, ::-1] if right else dark
+			rows, columns = np.nonzero(dark)
+			self.assertLess(columns.min(), 3)
+			self.assertGreater(dark[20:90, :2].mean(), 0.8)   # its stem, a plate this long
+			self.assertEqual(dark[20:80, 40:].sum(), 0)
+			read.append(dark)
+		self.assertLess((read[0] != read[1]).mean(), 0.02)
+
+	def test_a_rounded_corner_shows_the_coat(self):
+		# under a label and just outside its corner, but for one with none
+		(s0, s1), (r0, r1) = FACTS["lau68"]["plates"][0]["station"], FACTS["lau68"]["plates"][0]["roll"]
+		where, normal = skin([s0 + 0.1, (s0 + s1) / 2, s1 - 0.1], [r0 + 1, r1 - 1], 5.06)
+		for corner, seen in ((0.7, [True, False, True]), (0.0, [False, False, False])):
+			lay = layout("lau68", stencils=[], lines=[])
+			lay["plates"] = [{**lay["plates"][0], "corner": corner}]
+			coat = ink(painted(lay, "paint", where, normal), self.tone(lay, "paint")).max(1)
+			self.assertEqual([bool(c < 1e-9) for c in coat], seen, corner)
+
+	def test_a_dark_line_runs_round_the_lau68s_panel(self):
+		lay = layout("lau68", stencils=[], plates=[])
+		tone, (s0, s1), (r0, r1) = self.tone(lay, "paint"), *(lay["panel"][k] for k in ("station", "roll"))
+		middle, half = (s0 + s1) / 2, (r0 + r1) / 2
+		shade = lambda s, r: float(ink(painted(lay, "paint", *skin([s], [r], 5.06)), tone).max())
+		off = math.degrees(0.05 / 5.06)
+		for s, r in ((s0 - 0.05, half), (s1 + 0.05, half), (middle, r0 - off), (middle, r1 + off)):
+			self.assertGreater(shade(s, r), 0.1)
+		for s, r in ((s0 - 0.3, half), (s1 + 0.3, half), (middle, r0 - 6 * off), (middle, r1 + 6 * off), (middle, half)):
+			self.assertLess(shade(s, r), 1e-9)
 
 	def test_the_skin_under_a_plate_wears_its_colour(self):
 		lay = layout("lau61")
@@ -399,7 +449,7 @@ class Bulkheads(Plain):
 
 	def test_every_mark_shows_on_its_own_bulkhead(self):
 		# on whichever of its fittings it stands
-		for kind, side, finish in (("lau61", "front", "dark"), ("lau61", "aft", "pale"), ("lau131", "aft", "pale"), ("lau10", "front", "label"), ("lau10", "aft", "red"), ("lau10", "aft", "pale")):
+		for kind, side, finish in (("lau61", "front", "dark"), ("lau61", "aft", "pale"), ("lau131", "aft", "pale"), ("lau68", "aft", "pale"), ("lau10", "front", "label"), ("lau10", "aft", "red"), ("lau10", "aft", "pale")):
 			for mark in FACTS[kind]["marks"][side]:
 				lay, name = layout(kind), f"{kind} {side} {mark} on {finish}"
 				lay["marks"][side] = [mark]

@@ -95,6 +95,7 @@ describe('a twin rack', () => {
     expect(rounds(8, pair).map((r) => r.rack?.side)).toEqual([undefined, 'right', 'left'])
     expect(rounds(3, { fixture: 'bru33', stores: ['', 'lau61'] })).toEqual([{ name: 'bru333', part: 'ejector_3', kind: 'bru33' }, { name: 'lau613d', part: 'ejector_3', kind: 'lau61', rack: { name: 'bru333', kind: 'bru33', side: 'right' } }])
     expect(rounds(7, { fixture: 'bru33', stores: ['lau10', ''] })[1]).toEqual({ name: 'lau107c', part: 'ejector_7', kind: 'lau10', rack: { name: 'bru337', kind: 'bru33', side: 'right' } })
+    expect(rounds(8, { fixture: 'bru33', stores: ['', 'lau68'] })[1]).toEqual({ name: 'lau688d', part: 'ejector_8', kind: 'lau68', rack: { name: 'bru338', kind: 'bru33', side: 'left' } })
   })
   it('is the smart BRU-55 for a pair of GBU-38s, hung, seated and gripping in the same way', () => {
     const smart = { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }, was = models.bru55

@@ -20,7 +20,7 @@
 # its warhead and its motor, whose four wings lie folded inside it, each turning
 # about its forward end on the `open` drive (`wing_1` on).
 #
-# A pod (lau61 and lau131 for the Hydra 70, the second long enough for the
+# A pod (lau61, lau131 and lau68 for the Hydra 70, the second long enough for the
 # APKWS too; lau10 for the Zuni): one node, `body`. Its
 # skin, bare end rings, bulkheads and tubes are one closed surface, so an empty
 # pod is seen through; on it stand the lugs (MS3314, as ../bombs builds them)
@@ -41,7 +41,7 @@
 # faces, every part a closed solid; --bakes FILE keeps the bakes for a look
 # at the paint without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: hydra70, apkws, lau61, lau131, zuni or lau10)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: hydra70, apkws, lau61, lau131, lau68, zuni or lau10)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -718,9 +718,9 @@ def panel(spec):
 	return out
 
 
-def portside():
-	# On a pod that has them, the seam round it, the riveted access panel on its
-	# left side and the plates
+def fitted():
+	# On a pod that has them, the seam round it, the riveted access panel low on
+	# one side and the plates
 	out = []
 	if "seam" in LAYOUT:
 		s, half, proud = LAYOUT["seam"]["station"], LAYOUT["seam"]["width"] / 2, SKIN + LAYOUT["seam"]["rise"]
@@ -728,7 +728,7 @@ def portside():
 	if "panel" in LAYOUT:
 		out += panel(LAYOUT["panel"])
 	for plate in LAYOUT.get("plates", []):
-		v, f, w = sheet(columns(plate["station"], plate["roll"], SKIN, 0.08), SKIN - 0.03, SKIN + 0.025)
+		v, f, w = sheet(columns(plate["station"], plate["roll"], SKIN, plate.get("corner", 0.08)), SKIN - 0.03, SKIN + 0.025)
 		out.append((v, f, "decal", w))
 	return out
 
@@ -1420,7 +1420,7 @@ def points():
 			"mount": exported(local(middle, 0, SKIN)), "lugs": [exported(local(s, 0, SKIN)) for s in LUGS],
 			"tubes": loaded(ROCKET, LAYOUT["seated"]),
 		}
-		if "loads" in LAYOUT:
+		if LAYOUT.get("loads"):
 			out["loads"] = {name: {"tubes": loaded(rocket(name), seated)} for name, seated in LAYOUT["loads"].items()}
 		about = "on the axis at the centre of gravity with a rocket in every tube; stations are inches aft of the front ring's face"
 	else:
@@ -1437,7 +1437,7 @@ def main():
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	if POD:
-		node("body", [shell()] + topside() + portside() + bulkheads(), crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
+		node("body", [shell()] + topside() + fitted() + bulkheads(), crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
 	else:
 		node("body", round_() + springs())
 		fins()

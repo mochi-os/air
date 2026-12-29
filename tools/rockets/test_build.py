@@ -212,7 +212,7 @@ class Shape(unittest.TestCase):
 		# points (right, up) in the solid between its tubes and in its skin, and
 		# one outside it
 		pitch = LAYOUT["lau61"]["tubes"]["pitch"]
-		for kind, stations, within, outside in (("lau61", (0.2, 5.0, 30.0, 56.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 7.9)), (0.0, 8.2)), ("lau131", (0.2, 5.0, 35.0, 67.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 4.95)), (0.0, 5.2)), ("lau10", (0.9, 5.0, 45.0, 93.7), ((0.0, 0.0), (0.0, 6.85)), (0.0, 7.2))):
+		for kind, stations, within, outside in (("lau61", (0.2, 5.0, 30.0, 56.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 7.9)), (0.0, 8.2)), *((launcher, (0.2, 5.0, 35.0, 67.5), ((pitch / 2, pitch / 2 / math.sqrt(3)), (0.0, 4.95)), (0.0, 5.2)) for launcher in ("lau131", "lau68")), ("lau10", (0.9, 5.0, 45.0, 93.7), ((0.0, 0.0), (0.0, 6.85)), (0.0, 7.2))):
 			parts, points = self.model(kind)
 			body = parts["body"]
 			tubes = np.array([t["place"][1:] for t in points["tubes"]])   # up, right
@@ -226,24 +226,35 @@ class Shape(unittest.TestCase):
 		front, aft = LAYOUT["lau10"]["faces"]["front"], LAYOUT["lau10"]["faces"]["aft"]
 		self.assertEqual([winding(body, self.at(station, 0.0, -4.5)) for station in (front - 0.1, front + 0.1, aft - 0.1, aft + 0.1)], [0, 1, 1, 0])
 
-	def test_the_lau131s_slots_run_on_behind_a_strip_of_their_rings(self):
+	def test_the_seven_tube_launchers_slots_run_on_behind_a_strip_of_their_rings(self):
 		# just under each ring's face, round every slot: its mouth open from the
 		# ring's edge, the rest behind the strip alone, a floor under it all
-		parts, points = self.model("lau131")
-		body, lay, length = parts["body"], LAYOUT["lau131"], check.value(FACTS["lau131"]["length"])
-		solid = lambda station, roll, off: winding(body, self.at(station, off * math.sin(math.radians(roll)), off * math.cos(math.radians(roll))))
-		radius, seen = lay["ring"]["radius"], 0
-		for face, end, way in (("front", 0.0, 1), ("aft", length, -1)):
-			slot = {**lay["slots"], **lay["slots"][face]}
-			start, half, (low, high), depth = slot["roll"] - slot["span"] / 2, slot["span"] / 2, slot["open"], slot["depth"]
-			for k in range(slot["count"]):
-				turn = start + 360 * k / slot["count"]
-				mouth, shut, past = turn + (low + high) / 2, turn + (high + slot["span"] if low == 0 else low) / 2, turn - 4
-				for roll, edge, behind in ((mouth, 0, 0), (shut, 1, 0), (past, 1, 1)):
-					got = [solid(end + way * s, roll, radius - off) for s, off in ((slot["strip"] / 2, depth / 2), ((slot["strip"] + slot["length"]) / 2, depth / 2), (slot["length"] + 0.1, depth / 2), (slot["strip"] / 2, depth + 0.05), ((slot["strip"] + slot["length"]) / 2, depth + 0.05))]
-					self.assertEqual(got, [edge, behind, 1, 1, 1], f"{face} slot {k + 1} at roll {roll:.1f}")
-					seen += 1
-		self.assertEqual(seen, 24)
+		for kind in ("lau131", "lau68"):
+			parts, points = self.model(kind)
+			body, lay, length = parts["body"], LAYOUT[kind], check.value(FACTS[kind]["length"])
+			solid = lambda station, roll, off: winding(body, self.at(station, off * math.sin(math.radians(roll)), off * math.cos(math.radians(roll))))
+			radius, seen = lay["ring"]["radius"], 0
+			for face, end, way in (("front", 0.0, 1), ("aft", length, -1)):
+				slot = {**lay["slots"], **lay["slots"][face]}
+				start, half, (low, high), depth = slot["roll"] - slot["span"] / 2, slot["span"] / 2, slot["open"], slot["depth"]
+				for k in range(slot["count"]):
+					turn = start + 360 * k / slot["count"]
+					mouth, shut, past = turn + (low + high) / 2, turn + (high + slot["span"] if low == 0 else low) / 2, turn - 4
+					for roll, edge, behind in ((mouth, 0, 0), (shut, 1, 0), (past, 1, 1)):
+						got = [solid(end + way * s, roll, radius - off) for s, off in ((slot["strip"] / 2, depth / 2), ((slot["strip"] + slot["length"]) / 2, depth / 2), (slot["length"] + 0.1, depth / 2), (slot["strip"] / 2, depth + 0.05), ((slot["strip"] + slot["length"]) / 2, depth + 0.05))]
+						self.assertEqual(got, [edge, behind, 1, 1, 1], f"{kind} {face} slot {k + 1} at roll {roll:.1f}")
+						seen += 1
+			self.assertEqual(seen, 24)
+
+	def test_the_lau68s_panel_stands_on_its_right_alone(self):
+		parts, points = self.model("lau68")
+		self.assertNotIn("loads", points)   # the APKWS alone, by its own tubes
+		(s0, s1), (r0, r1) = LAYOUT["lau68"]["panel"]["station"], LAYOUT["lau68"]["panel"]["roll"]
+		proud = check.value(FACTS["lau68"]["diameter"]) / 2 + LAYOUT["lau68"]["panel"]["rise"] / 2
+		at = lambda station, roll: winding(parts["body"], self.at(station, proud * math.sin(math.radians(roll)), proud * math.cos(math.radians(roll))))
+		middle, turn = (s0 + s1) / 2 + 0.4, (r0 + r1) / 2 + 3   # clear of the rivets
+		self.assertEqual([at(middle, turn), at(s0 + 0.2, turn), at(s1 - 0.2, turn), at(middle, r0 + 2), at(middle, r1 - 2)], [1] * 5)
+		self.assertEqual([at(middle, 360 - turn), at(s0 - 0.2, turn), at(s1 + 0.2, turn), at(middle, r0 - 3), at(middle, r1 + 3)], [0] * 5)
 
 	def test_every_lau10_tube_has_its_arm_beside_it(self):
 		# from its pin to the tube's edge, one to each tube, and none past the pin
@@ -262,7 +273,7 @@ class Shape(unittest.TestCase):
 		self.assertEqual(sorted(held), [1, 2, 3, 4])
 
 	def test_every_tube_has_its_contact_arm_over_it(self):
-		for kind, count in (("lau61", 19), ("lau131", 7)):
+		for kind, count in (("lau61", 19), ("lau131", 7), ("lau68", 7)):
 			parts, points = self.model(kind)
 			lay = LAYOUT[kind]
 			numbers = [n for row in lay["tubes"]["numbers"] for n in row]
@@ -383,8 +394,20 @@ class Painted(unittest.TestCase):
 		for roll in (60, 180):   # clear of the fittings
 			self.close(self.seen("lau131", 80.0, roll, 4.45, way=-1), finishes["pale"], f"the aft bulkhead at roll {roll}")
 
+	def test_the_lau68s_paint_lies_where_the_photos_show_it(self):
+		lay = LAYOUT["lau68"]
+		finishes = lay["finishes"]
+		for station, roll in ((45.0, 30), (45.0, 90), (45.0, 180), (45.0, 330), (62.0, 118), (57.0, 122)):   # its panel wears the coat too
+			self.close(self.seen("lau68", station, roll, 12.0), finishes["paint"], f"the skin at {station}, roll {roll}")
+		for station, roll in ((31.0, 110), (31.0, 250), (32.6, 0)):   # its labels, clear of their lettering
+			self.close(self.seen("lau68", station, roll, 12.0), finishes["decal"], f"the label at {station}, roll {roll}")
+		(s0, _), (r0, _) = lay["plates"][0]["station"], lay["plates"][0]["roll"]
+		self.close(self.seen("lau68", s0 + 0.1, r0 + math.degrees(0.1 / 5.06), 12.0), finishes["paint"], "outside a label's rounded corner")
+		for station in (1.3, 69.8):
+			self.close(self.seen("lau68", station, 60, 12.0), finishes["metal"], f"the ring at {station}")
+
 	def test_the_lettering_is_on_its_own_side_alone(self):
-		for kind, index, radius in (("lau61", 0, 8.0), ("lau131", 2, 5.06), ("lau131", 4, 5.06), ("lau10", 0, 6.95), ("lau10", 1, 6.95)):
+		for kind, index, radius in (("lau61", 0, 8.0), ("lau131", 2, 5.06), ("lau131", 4, 5.06), ("lau68", 0, 5.06), ("lau10", 0, 6.95), ("lau10", 1, 6.95)):
 			stencil = LAYOUT[kind]["stencils"][index]
 			(s0, s1), (a0, a1), (side,) = stencil["station"], stencil["arc"], stencil["sides"]
 			coat = paint.linear(LAYOUT[kind]["finishes"]["paint"]).sum()

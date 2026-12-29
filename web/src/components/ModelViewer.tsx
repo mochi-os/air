@@ -128,6 +128,7 @@ const LOADOUTS: { name: string; stores: Loadout }[] = [
   { name: 'pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: Array(2).fill(station === 3 || station === 7 ? 'gbu12' : 'blu111') }]))) },
   { name: 'smart pairs', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }]))) },
   { name: 'rockets', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: station === 3 || station === 7 ? ['lau10', 'lau61'] : ['lau61', 'lau61'] }]))) },
+  { name: 'APKWS', stores: normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'bru33', stores: ['lau68', 'lau68'] }]))) },
   // the targeting pod, on the left cheek's own pylon and on the centreline's
   { name: 'cheek pod', stores: normalize({ 4: { fixture: 'litening', stores: [] } }) },
   { name: 'centreline pod', stores: normalize({ 5: { fixture: 'litening', stores: [] } }) },
@@ -484,7 +485,7 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 // shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2}.json'], { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
   const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]

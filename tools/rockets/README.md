@@ -5,14 +5,16 @@ scripts from cited facts and photo measurements, each its own file with its own 
 the M423 fuze, M151 warhead and Mk 66 Mod 4 motor; `lau61`, the LAU-61C/A, the Navy's 19-tube launcher for it; `zuni`,
 a 5 in Zuni with the Mk 24 general-purpose warhead and Mk 71 Mod 1 motor; `lau10`, the LAU-10C/A, its four-tube
 launcher, as it flies with its nose and tail fairings left off; `apkws`, the laser-guided Hydra 70, the same fuze, warhead
-and motor with the WGU-59/B guidance section between them; and `lau131`, the LAU-131A/A, the Air Force's seven-tube
-launcher, long enough for either rocket. A pod's points file lists its tubes in firing order and
+and motor with the WGU-59/B guidance section between them; `lau131`, the LAU-131A/A, the Air Force's seven-tube
+launcher, long enough for either rocket; and `lau68`, the LAU-68F/A, the Navy's twin of it under a thermal coating, for
+the APKWS. A pod's points file lists its tubes in firing order and
 where a rocket's origin stands in each, so the pod is modelled empty and its rounds are copies of the rocket. The
 LAU-61G/A, 16.7 in (425 mm) longer, is the Navy's launcher for the APKWS, not this one.
 
 The LAU-131 takes two rockets, so its points file gives its Hydra 70's `tubes` and under `loads.apkws` the APKWS's:
 the longer rocket stands 11.4 in (0.29 m) further forward in the same tubes. `../bombs/pack.py` writes that load out as a
-points file of its own, `lau131-apkws.json`, and the game hangs it as a second store on the one model.
+points file of its own, `lau131-apkws.json`, and the game hangs it as a second store on the one model. The LAU-68 takes the APKWS alone here, so its
+`tubes` are that rocket's.
 
 ## Files
 
@@ -35,7 +37,8 @@ points file of its own, `lau131-apkws.json`, and the game hangs it as a second s
   slots its fairings lock into (`slotted()`), the aft ring's running on behind a strip of its edge.
 - `layout.py`: a kind's `layout` as the build, the check and the tests read it. One that names another as its `base` (the
   APKWS, the Hydra 70) takes that one's outlines, marks and wear, moved to where the part now stands, and lays its own
-  over them; a variant with another warhead or nose is made the same way.
+  over them; a variant with another warhead or nose is made the same way. A pod on another (the LAU-68, the LAU-131)
+  takes its parts where they stand, with lettering of its own.
 - `paint.py`: the paint over the atlas's bakes, plain numpy and Pillow: the bands, the stencils, the plates' and
   bulkheads' lettering, the foil's holes, stains, sealer and dirt, and the coating's mottle, grain and bumps. A
   stencil reads aft on the left and forward on the right; `aft` ones read aft on both, as a rocket's do; `upward` ones
@@ -49,7 +52,7 @@ points file of its own, `lau131-apkws.json`, and the game hangs it as a second s
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py KIND OUT.glb OUT.json      (KIND: hydra70, apkws, lau61, lau131, zuni or lau10)
+    python3 -I check.py KIND OUT.glb OUT.json      (KIND: hydra70, apkws, lau61, lau131, lau68, zuni or lau10)
 
 The painted build wears one material, `paint`, so each node draws in one call. `../bombs/pack.py` makes it ready for the
 game (`../bombs/README.md`, Pack), and
@@ -70,6 +73,6 @@ gravity, a rocket's before firing and a pod's with a rocket in every tube. The p
     python3 -I test_paint.py
     python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 1800 python3 -I test_build.py
 
-`test_build.py` builds all six with Blender and probes their solids by winding number, the arm over or beside each
+`test_build.py` builds every kind with Blender and probes their solids by winding number, the arm over or beside each
 tube, the nozzles' lobes and the foil or plug in them, the Zuni's folded fins, the APKWS's folded wings, the paint through the model's own UVs, that no part's texels are another's, that
 two builds make the same bytes, and what the atlas's cache hangs on.

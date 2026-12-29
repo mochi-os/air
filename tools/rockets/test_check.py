@@ -87,6 +87,8 @@ PODS = {
 		"centres": [((2 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((3, 4, 5, 4, 3)) for k in range(n)], "round": "hydra70"},
 	"lau131": {"length": 71.1, "skin": 5.0615, "count": 7, "bore": 1.415, "seat": 12.0, "middle": 30.7, "faces": (0.7, 70.19), "empty": 35.3, "weights": (78, 22.95),
 		"centres": [((1 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((2, 3, 2)) for k in range(n)], "round": "hydra70", "loads": {"apkws": -6.5}},
+	"lau68": {"length": 71.1, "skin": 5.0625, "count": 7, "bore": 1.415, "seat": -6.5, "middle": 30.7, "faces": (0.7, 70.19), "empty": 35.3, "weights": (92, 32.8),
+		"centres": [((1 - i) * 3.013 * math.sqrt(3) / 2, ((n - 1) / 2 - k) * 3.013) for i, n in enumerate((2, 3, 2)) for k in range(n)], "round": "apkws"},
 	"lau10": {"length": 94.92, "skin": 6.95, "count": 4, "bore": 2.59, "seat": -13.8, "middle": 34.92, "faces": (0.8, 93.9), "empty": 47.0, "weights": (113, 125.2),
 		"centres": [(up, right) for up in (2.8, -2.8) for right in (2.8, -2.8)], "round": "zuni"},
 }
@@ -239,8 +241,8 @@ class CheckTest(unittest.TestCase):
 		({"bore": 1.38}, {"the narrowest bore across"}),
 		({"capped": True}, {"the tubes closed anywhere ahead of their contacts"}),
 		({"seat": 12.1}, {"the loaded rockets' tips aft of the front face, the least", "the loaded rockets' tips aft of the front face, the most"}),
-		({"stands": 0.1}, {"each apkws's place off its tube's and its tip's, the most"}),
 	)
+	LOADS = (({"stands": 0.1}, {"each apkws's place off its tube's and its tip's, the most"}),)   # one that takes another rocket too
 	LAU10 = (
 		({"length": 95.1}, {"the front ring's face to the aft ring's"}),
 		({"skin": 7.0}, {"the pod across its bare skin"}),
@@ -270,7 +272,7 @@ class CheckTest(unittest.TestCase):
 	)
 
 	def test_each_miss_fails_its_own_rows(self):
-		for kind, cases in (("hydra70", self.HYDRA + self.ROCKET), ("apkws", self.APKWS + self.ROCKET), ("zuni", self.ZUNI + self.ROCKET), ("lau61", self.LAU61 + self.POD), ("lau131", self.LAU131 + self.POD), ("lau10", self.LAU10 + self.POD)):
+		for kind, cases in (("hydra70", self.HYDRA + self.ROCKET), ("apkws", self.APKWS + self.ROCKET), ("zuni", self.ZUNI + self.ROCKET), ("lau61", self.LAU61 + self.POD), ("lau131", self.LAU131 + self.LOADS + self.POD), ("lau68", self.LAU131 + self.POD), ("lau10", self.LAU10 + self.POD)):
 			reached = set()
 			for changes, rows in cases:
 				with self.subTest(kind=kind, **changes):
@@ -316,6 +318,20 @@ class CheckTest(unittest.TestCase):
 			np.testing.assert_allclose(b["station"], np.add(a["station"], 1))
 		aft = [b["station"][0] - a["station"][0] for a, b in zip(apkws["stencils"], other["stencils"])]
 		self.assertEqual({round(d, 6) for d in aft}, {0.0, 1.0})   # the warhead's own lettering stays
+
+	def test_a_pod_on_its_twin_takes_its_layout_as_it_stands(self):
+		# the LAU-68 is the LAU-131's parts where they are, in its own coat and
+		# with its own lettering in place of the other's
+		twin, own, table = plan.of(check.FACTS, "lau131"), plan.of(check.FACTS, "lau68"), check.FACTS["layout"]["lau68"]
+		for name in twin:
+			if name not in table:
+				self.assertEqual(own[name], twin[name], name)
+		for name in ("finishes", "surfaces"):
+			self.assertEqual(own[name], {**twin[name], **plan.plain(table[name])})
+		self.assertNotEqual(own["finishes"]["paint"], twin["finishes"]["paint"])
+		self.assertEqual(own["stencils"], table["stencils"]["value"])
+		self.assertNotIn("131", json.dumps([own[name] for name in ("stencils", "marks", "lettering")]))
+		self.assertFalse(own["loads"])
 
 	def test_a_model_without_its_lugs_fails(self):
 		# nothing standing over the skin measures nothing: a failure, not a pass

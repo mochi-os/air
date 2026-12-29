@@ -296,6 +296,50 @@
 			}
 		}
 	},
+	"lau68": {
+		"about": "LAU-68F/A rocket launcher: the Navy's and Marines' twin of the LAU-131A/A, seven tubes long enough for the APKWS, under a thermal coating; two on a BRU-33 beneath a Marine F/A-18C (usnHornetLau68). It hangs loaded with the APKWS alone here, the LAU-61 serving for the plain rockets",
+		"length": {
+			"value": 71.1,
+			"unit": "in",
+			"source": "arnold68fa",
+			"where": "technical profile (1,805.9 mm)"
+		},
+		"diameter": {
+			"value": 10.125,
+			"unit": "in",
+			"source": "arnold68page",
+			"where": "technical specification (25.7 cm)",
+			"also": "arnold68fa rounds it to 10.1 (256.5 mm)"
+		},
+		"weight": {
+			"value": 92,
+			"unit": "lb",
+			"source": "arnold68fa",
+			"where": "technical profile, unloaded weight (41.7 kg)",
+			"also": "arnold68page the same"
+		},
+		"capacity": {
+			"value": 7,
+			"unit": "count",
+			"source": "arnold68fa",
+			"where": "technical profile, 7 rockets"
+		},
+		"calibre": {
+			"value": 2.75,
+			"unit": "in",
+			"source": "arnold68fa",
+			"where": "general: caliber 2.75 in / 70 mm"
+		},
+		"lugs": {
+			"spacing": {
+				"value": 14.0,
+				"unit": "in",
+				"source": "ntsp",
+				"where": "2.75 inch rocket launchers use 14-inch suspension",
+				"also": "arnold68side, solved as a camera: the two lugs 14 apart to a pixel, 0.1"
+			}
+		}
+	},
 	"zuni": {
 		"about": "5 in Zuni folding-fin rocket: Mk 188 Mod 0 point-detonating fuze (the later FMU-90/B and Mk 352 with its adapter make the same length), Mk 24 Mod 0 general-purpose warhead, Mk 71 Mod 1 wrap-around-fin motor",
 		"length": {
@@ -3446,7 +3490,7 @@
 						"text": [
 							"LAUNCHER ROCKET: LAU-131A/A",
 							"NSN: 1340-01-591-7914",
-							"SERIAL NO. 25131AA082"
+							"SERIAL NO. 00131ZZ417"
 						]
 					},
 					{
@@ -3471,7 +3515,7 @@
 						"text": [
 							"LAUNCHER ROCKET: LAU-131A/A",
 							"NSN: 1340-01-591-7914",
-							"SERIAL NO. 25131AA082"
+							"SERIAL NO. 00131ZZ417"
 						]
 					},
 					{
@@ -3897,7 +3941,7 @@
 					}
 				],
 				"source": "photo match",
-				"where": "the left side's by dvids8522089 (the port side, 42 deg off broadside, solved as a camera on the pod's length and width, its rings and the rear face's fittings; 0.06 in rms), cast on the skin through its camera: the launcher's name and stock number, the safety pin's warning with the arrow up to the breaker, and at each end the fairing's arrows; the right side's three lines by phApkwsPodWS (the starboard side of the front end, solved on the seven rockets' tips and the ring; 0.03 in rms), its serial number taken for both sides"
+				"where": "the left side's by dvids8522089 (the port side, 42 deg off broadside, solved as a camera on the pod's length and width, its rings and the rear face's fittings; 0.06 in rms), cast on the skin through its camera: the launcher's name and stock number, the safety pin's warning with the arrow up to the breaker, and at each end the fairing's arrows; the right side's three lines by phApkwsPodWS (the starboard side of the front end, solved on the seven rockets' tips and the ring; 0.03 in rms), its serial number made up, the same on both sides"
 			},
 			"marks": {
 				"value": {
@@ -3984,6 +4028,740 @@
 				"grain": 0.02,
 				"fade": 0.2,
 				"where": "the skin's scuffs and the stencils' fading guessed as the LAU-61's coating and lighter; the dirt specked over the aft bulkhead by eye (dvids494407)"
+			}
+		},
+		"lau68": {
+			"base": {
+				"value": "lau131",
+				"source": "arnold68page",
+				"where": "the maker's own words: it resembles the LAU-131A/A but for its thermal coating. arnold68side bears it out: the LAU-131's bayonet slots fall on its own to a degree, and its lugs' and receptacle's plates within half an inch, and dvids4274524 shows the same aft face. Its breaker's box is shorter there, 1.8 in on a plate of 2.9; usnHornetLau68 shows one as long as the LAU-131's, which is kept"
+			},
+			"rocket": {
+				"value": "apkws",
+				"source": "arnold68page",
+				"where": "extended length for use with APKWS II; seven of them in each launcher in usnHornetLau68"
+			},
+			"loads": {
+				"value": {},
+				"source": "layout",
+				"where": "no other rocket: the F/A-18C has the LAU-61 for the plain ones"
+			},
+			"seated": {
+				"value": -6.5,
+				"source": "photo match",
+				"where": "how far the APKWS's tip lies aft of the front face, ahead of it here, as in the LAU-131 (phApkwsPodWS); the rockets of usnHornetLau68 wear a longer fuze than the M423 and stand out 7.9"
+			},
+			"panel": {
+				"value": {
+					"station": [
+						59.5,
+						67.65
+					],
+					"roll": [
+						99.2,
+						144.6
+					],
+					"corner": 1.0,
+					"rise": 0.06,
+					"rivets": 0.16,
+					"inset": 0.37,
+					"along": 5,
+					"ends": 2
+				},
+				"source": "photo match",
+				"where": "the riveted access panel low on the right side, over the firing-order switch: arnold68side's broadside, solved as a camera on the launcher's outline, end rings, lugs and bayonet slots (0.5 px rms at 8.4 px/in), its fourteen rivets each cast; usnHornetLau68, solved as a camera on the near launcher's outline, end rings and slots (1.0 px rms at 9 px/in) has its forward top corner within 0.4 in of it, and dvids4274524 shows its aft end"
+			},
+			"lines": {
+				"value": [
+					{
+						"finish": "paint",
+						"station": [
+							59.5,
+							67.65
+						],
+						"roll": [
+							121.9
+						],
+						"half": 22.7,
+						"corner": 1.0,
+						"width": 0.2,
+						"colour": [
+							52,
+							50,
+							50
+						]
+					}
+				],
+				"source": "photo match",
+				"where": "the dark gap round the panel's edge, a tenth of an inch of it clear of the panel: arnold68side, dvids4274524 and usnHornetLau68"
+			},
+			"plates": {
+				"value": [
+					{
+						"name": "name",
+						"station": [
+							20.7,
+							32.7
+						],
+						"roll": [
+							85,
+							113.2
+						],
+						"corner": 0.7
+					},
+					{
+						"name": "name",
+						"station": [
+							20.7,
+							32.7
+						],
+						"roll": [
+							246.8,
+							275
+						],
+						"corner": 0.7
+					},
+					{
+						"name": "data",
+						"station": [
+							25.5,
+							33.0
+						],
+						"roll": [
+							-29,
+							29
+						],
+						"corner": 0.5
+					}
+				],
+				"source": "photo match",
+				"where": "the yellow labels: the one with its name on the right side and the one across the top between the lugs, usnHornetLau68, solved as a camera on the near launcher's outline, end rings and slots (1.0 px rms at 9 px/in). The left side's is guessed as the right's. arnold68side wears a longer one with a stencil on it from 15.5 to 33.4, its name again in large letters below, and a pale warning beside its breaker, none of which the Hornet's shows"
+			},
+			"lettering": {
+				"value": {
+					"name": [
+						{
+							"box": [
+								0.083,
+								0.115,
+								0.956,
+								0.335
+							],
+							"text": [
+								"LAUNCHER ROCKET  LAU-68F/A"
+							],
+							"filled": true
+						},
+						{
+							"box": [
+								0.083,
+								0.42,
+								0.68,
+								0.64
+							],
+							"text": [
+								"NSN 1340-01-599-7001"
+							],
+							"filled": true
+						}
+					],
+					"data": [
+						{
+							"box": [
+								0.05,
+								0.07,
+								0.95,
+								0.17
+							],
+							"text": [
+								"NAVAL AIR SYSTEMS COMMAND"
+							]
+						},
+						{
+							"box": [
+								0.05,
+								0.25,
+								0.95,
+								0.35
+							],
+							"text": [
+								"LAUNCHER ROCKET  LAU-68F/A"
+							]
+						},
+						{
+							"box": [
+								0.05,
+								0.43,
+								0.75,
+								0.53
+							],
+							"text": [
+								"NSN 1340-01-599-7001"
+							]
+						},
+						{
+							"box": [
+								0.05,
+								0.61,
+								0.8,
+								0.71
+							],
+							"text": [
+								"SHIPPING WT EMPTY 92 LB"
+							]
+						},
+						{
+							"box": [
+								0.05,
+								0.79,
+								0.45,
+								0.89
+							],
+							"text": [
+								"MFR 3A2N7"
+							]
+						}
+					]
+				},
+				"source": "photo match",
+				"where": "the labels' lettering in shares of each, as it reads: the name's two lines, in broad letters that run 10.4 and 7.1 in, usnHornetLau68; the one across the top guessed as the LAU-61's data plate, too grazing there to read"
+			},
+			"marks": {
+				"value": {
+					"aft": [
+						{
+							"place": [
+								-0.61,
+								4.0
+							],
+							"size": [
+								0.95,
+								0.2
+							],
+							"turn": -38,
+							"text": "RIPPLE"
+						},
+						{
+							"place": [
+								0.54,
+								4.0
+							],
+							"size": [
+								0.95,
+								0.2
+							],
+							"turn": 36,
+							"text": "SINGLE"
+						},
+						{
+							"place": [
+								-0.56,
+								4.28
+							],
+							"size": [
+								0.09,
+								0.09
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								0.49,
+								4.28
+							],
+							"size": [
+								0.09,
+								0.09
+							],
+							"dot": true
+						},
+						{
+							"place": [
+								-0.8,
+								-4.28
+							],
+							"size": [
+								1.0,
+								0.14
+							],
+							"text": "LAU-68F/A"
+						}
+					],
+					"front": [],
+					"tag": "LAU-68F/A 1340-01-599-7001"
+				},
+				"source": "photo match",
+				"where": "the LAU-131's, with its own name at the foot of the aft bulkhead, where arnold68aft has LAU-68D/A; the tag's line is guessed, a real one's being its maker's lot number"
+			},
+			"finishes": {
+				"paint": [
+					154,
+					163,
+					170
+				],
+				"decal": [
+					152,
+					150,
+					108
+				],
+				"where": "sRGB. The coating the jet's own grey, FS 36375: it and the pylon above it read alike in the sun in usnHornetLau68 (238,239,234 and 229,230,224) and in the shade (78,82,91 and 67,77,87). The labels by their share of the coat beside them there, in linear light, 0.97, 0.83 and 0.38"
+			},
+			"surfaces": {
+				"value": {
+					"paint": [
+						0.62,
+						0
+					],
+					"decal": [
+						0.5,
+						0
+					]
+				},
+				"source": "layout",
+				"where": "how each finish shines, [roughness, metalness]. The levels are guessed: the coating is smooth, with a broad soft light along it (arnold68side, dvids4274524), not the LAU-61's dull grain; the labels as the LAU-61's plates"
+			},
+			"stencils": {
+				"value": [
+					{
+						"station": [
+							56.05,
+							59.14
+						],
+						"arc": [
+							1.13,
+							1.7
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.9,
+						"weight": 0.03,
+						"text": [
+							"WARNING"
+						]
+					},
+					{
+						"station": [
+							50.0,
+							50.45
+						],
+						"arc": [
+							-1.65,
+							0.83
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.7,
+						"weight": 0.03,
+						"text": [
+							"1.",
+							"",
+							"2.",
+							""
+						]
+					},
+					{
+						"station": [
+							50.6,
+							65.0
+						],
+						"arc": [
+							-1.65,
+							0.83
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"height": 0.7,
+						"weight": 0.03,
+						"text": [
+							"SAFETY PIN ASSEMBLY NOT TO BE REMOVED UNTIL",
+							"AIRCRAFT IS READY FOR TAKE-OFF.",
+							"IMMEDIATELY AFTER AIRCRAFT LANDS, SAFETY PIN",
+							"ASSEMBLY TO BE REINSERTED IN RECEPTACLE."
+						]
+					},
+					{
+						"station": [
+							63.05,
+							63.95
+						],
+						"arc": [
+							1.0,
+							1.9
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0
+								],
+								[
+									0.86,
+									0.56
+								],
+								[
+									0.68,
+									0.42
+								],
+								[
+									0.24,
+									0.96
+								],
+								[
+									0.04,
+									0.8
+								],
+								[
+									0.48,
+									0.26
+								],
+								[
+									0.34,
+									0.14
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							2.58,
+							3.55
+						],
+						"arc": [
+							1.06,
+							1.76
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									0,
+									0.5
+								],
+								[
+									0.42,
+									0
+								],
+								[
+									0.42,
+									0.27
+								],
+								[
+									1,
+									0.27
+								],
+								[
+									1,
+									0.73
+								],
+								[
+									0.42,
+									0.73
+								],
+								[
+									0.42,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							3.66,
+							3.95
+						],
+						"arc": [
+							0.91,
+							1.91
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"UNLOCK"
+						]
+					},
+					{
+						"station": [
+							2.58,
+							3.55
+						],
+						"arc": [
+							-0.68,
+							0.02
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									0,
+									0.5
+								],
+								[
+									0.42,
+									0
+								],
+								[
+									0.42,
+									0.27
+								],
+								[
+									1,
+									0.27
+								],
+								[
+									1,
+									0.73
+								],
+								[
+									0.42,
+									0.73
+								],
+								[
+									0.42,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							3.66,
+							3.95
+						],
+						"arc": [
+							-0.67,
+							0.01
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"LOCK"
+						]
+					},
+					{
+						"station": [
+							66.82,
+							67.79
+						],
+						"arc": [
+							0.68,
+							1.38
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0.5
+								],
+								[
+									0.5800000000000001,
+									0
+								],
+								[
+									0.5800000000000001,
+									0.27
+								],
+								[
+									0,
+									0.27
+								],
+								[
+									0,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							66.42,
+							66.71
+						],
+						"arc": [
+							0.53,
+							1.53
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"UNLOCK"
+						]
+					},
+					{
+						"station": [
+							66.82,
+							67.79
+						],
+						"arc": [
+							-1.06,
+							-0.36
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"shape": [
+							[
+								[
+									1,
+									0.5
+								],
+								[
+									0.5800000000000001,
+									0
+								],
+								[
+									0.5800000000000001,
+									0.27
+								],
+								[
+									0,
+									0.27
+								],
+								[
+									0,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									0.73
+								],
+								[
+									0.5800000000000001,
+									1
+								]
+							]
+						]
+					},
+					{
+						"station": [
+							66.42,
+							66.71
+						],
+						"arc": [
+							-1.05,
+							-0.37
+						],
+						"sides": [
+							"left"
+						],
+						"colour": [
+							36,
+							36,
+							38
+						],
+						"upward": true,
+						"height": 0.9,
+						"weight": 0.02,
+						"text": [
+							"LOCK"
+						]
+					}
+				],
+				"source": "layout",
+				"where": "the safety pin's warning and the fairings' arrows on the left side: guessed as the LAU-131's, no photo showing this one's left side"
+			},
+			"bumps": {
+				"value": {
+					"size": 0.16,
+					"depth": 0.002
+				},
+				"source": "photo match",
+				"where": "the coating's faint orange-peel: its size dvids4274524, where the sun grazes it; its depth is guessed as half the LAU-61's, which looks far rougher"
+			},
+			"wear": {
+				"speckle": 0.35,
+				"mottle": 0.04,
+				"grain": 0.012,
+				"fade": 0.15,
+				"seal": 0.0,
+				"where": "the coating's mottle and grain and the lettering's fading guessed as the LAU-131's and a little cleaner; no sealer round the labels, which are stuck on"
 			}
 		},
 		"zuni": {

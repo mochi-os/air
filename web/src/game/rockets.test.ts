@@ -97,7 +97,7 @@ describe('the rockets in a pod', () => {
 
 describe('a pod on the jet', () => {
   it('needs its rockets\' model beside its own, and no other store does', () => {
-    expect(['lau61', 'lau10', 'lau131', 'lau131-apkws', 'blu111', 'suu25'].map((kind) => needed(KINDS[kind]))).toEqual([['lau61', 'hydra70'], ['lau10', 'zuni'], ['lau131', 'hydra70'], ['lau131-apkws', 'apkws'], ['blu111'], ['suu25']])
+    expect(['lau61', 'lau10', 'lau68', 'lau131', 'lau131-apkws', 'blu111', 'suu25'].map((kind) => needed(KINDS[kind]))).toEqual([['lau61', 'hydra70'], ['lau10', 'zuni'], ['lau68', 'apkws'], ['lau131', 'hydra70'], ['lau131-apkws', 'apkws'], ['blu111'], ['suu25']])
   })
   it.skipIf(!built.lau61)('takes the rockets its own place has left, one of two on a rack told from the other', () => {
     const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'], spent: [18, 4] } }), model = rocket()
@@ -126,8 +126,22 @@ describe('a pod on the jet', () => {
     stock(pod, 'lau131-apkws', 'lau131-apkws2', 2, normalize({ 2: { fixture: 'pylon', stores: ['lau131-apkws'], spent: [2] } }, 'a10c')['2'], rocket(), 'a10c')
     expect(drawn(pod)!.triangles / 2).toBe(5)
   })
+  it.skipIf(!built.lau68 || !built['lau131-apkws'])('hangs the Navy\'s launcher as its twin, the same tubes with the same rockets as far out', () => {
+    const [navy, twin] = [built.lau68!.points.points, built['lau131-apkws']!.points.points]
+    const from = (one: typeof navy, x: number) => one.nose![0] - x // of its own front face: a heavier launcher's centre lies elsewhere
+    expect(navy.tubes!.map(({ number }) => number)).toEqual(twin.tubes!.map(({ number }) => number))
+    navy.tubes!.forEach(({ place }, k) => {
+      expect(place.slice(1)).toEqual(twin.tubes![k].place.slice(1))
+      expect(from(navy, place[0])).toBeCloseTo(from(twin, twin.tubes![k].place[0]), 4)
+    })
+    expect(from(navy, navy.mount[0])).toBeCloseTo(from(twin, twin.mount[0]), 4)
+    expect(built.lau68!.url).not.toBe(built['lau131-apkws']!.url)
+    const pod = new THREE.Group()
+    stock(pod, 'lau68', 'lau682d', 2, normalize({ 2: { fixture: 'bru33', stores: ['lau68', 'lau68'], spent: [0, 3] } })['2'], rocket())
+    expect(drawn(pod)!.triangles / 2).toBe(4)
+  })
   it('is listed with its rocket where they are built', () => {
-    for (const kind of ['lau61', 'hydra70', 'lau10', 'zuni', 'lau131', 'apkws'] as const) {
+    for (const kind of ['lau61', 'hydra70', 'lau10', 'zuni', 'lau68', 'lau131', 'apkws'] as const) {
       const there = [kind, `${kind}-new`].some((name) => existsSync(fileURLToPath(new URL(`../assets/${name}.glb`, import.meta.url))))
       expect(!!built[kind], kind).toBe(there)
     }

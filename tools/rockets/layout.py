@@ -7,7 +7,9 @@
 # another with a section let in behind its warhead (the APKWS, a Hydra 70 with
 # its guidance section), or with another warhead, names that one as its
 # `base`: it takes the base's layout, each part's own moved to where the part
-# now stands, and lays its own over it.
+# now stands, and lays its own over it. A pod that is another's twin (the
+# LAU-68, a LAU-131 under a coating) does the same, its parts all staying where
+# they are and its lettering its own.
 import copy
 
 # the base's stations aft of its warhead, by entry: on the entry itself, or
@@ -47,13 +49,15 @@ def of(facts, kind):
 	if "base" not in own:
 		return own
 	base = own["base"]
-	(shoulder, neck), (section, motor) = joints(facts, base), (round(new - old, 6) for new, old in zip(joints(facts, kind), joints(facts, base)))   # its joints, and how far each moves
 	out = of(facts, base)
-	for name, keys in MOTOR.items():
-		out[name] = moved(out[name], motor) if keys is None else {**out[name], **{k: moved(out[name][k], motor) for k in keys}}
-	for marking in out["stencils"] + out.get("lines", []):
-		start = marking["station"][0]
-		marking["station"] = moved(marking["station"], motor if start > neck else section if start > shoulder else 0.0)
+	pod = "tubes" in out
+	if not pod:
+		(shoulder, neck), (section, motor) = joints(facts, base), (round(new - old, 6) for new, old in zip(joints(facts, kind), joints(facts, base)))   # its joints, and how far each moves
+		for name, keys in MOTOR.items():
+			out[name] = moved(out[name], motor) if keys is None else {**out[name], **{k: moved(out[name][k], motor) for k in keys}}
+		for marking in out["stencils"] + out.get("lines", []):
+			start = marking["station"][0]
+			marking["station"] = moved(marking["station"], motor if start > neck else section if start > shoulder else 0.0)
 	for name, entry in own.items():
-		out[name] = {**out[name], **entry} if name in ("finishes", "surfaces") else out[name] + entry if name == "stencils" else entry
+		out[name] = {**out[name], **entry} if name in ("finishes", "surfaces") else out[name] + entry if name == "stencils" and not pod else entry
 	return out

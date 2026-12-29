@@ -101,6 +101,9 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // to aim. calibre is its size in inches, as the setup writes it.
 // lau10 is the LAU-10C/A pod of four 5 in Zunis, 10S by the same rule, and zuni one of
 // them in flight, whose range is given as 5 miles (Designation-Systems).
+// lau68 is the LAU-68F/A, the Navy's LAU-131A/A under a thermal coating, 68S as the
+// guide writes a LAU-68. It is offered with seven APKWS alone (apkws, below), the
+// LAU-61 serving for the plain rockets, so its label names them.
 // lau131 is the A-10C's LAU-131A/A launcher of seven 2.75 in rockets and lau131-apkws
 // the same with seven APKWS, which fly unguided as yet and so are worth firing no
 // further than the plain ones.
@@ -140,6 +143,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   hydra70: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'Hydra 70', rocket: 6000, calibre: 2.75 },
   lau10: { mnemonic: '10S', retard: false, diameter: 0.353, name: 'LAU-10', holds: { store: 'zuni', count: 4 } },
   zuni: { mnemonic: 'RKT', retard: false, charge: 4.31, diameter: 0.13, name: 'Zuni', rocket: 8000, calibre: 5 },
+  lau68: { mnemonic: '68S', retard: false, diameter: 0.257, name: 'LAU-68 APKWS', holds: { store: 'apkws', count: 7 } },
   lau131: { mnemonic: '131S', retard: false, diameter: 0.257, name: 'LAU-131', holds: { store: 'hydra70', count: 7 } },
   'lau131-apkws': { mnemonic: 'APKWS', retard: false, diameter: 0.257, name: 'LAU-131 APKWS', holds: { store: 'apkws', count: 7 } },
   apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75 },

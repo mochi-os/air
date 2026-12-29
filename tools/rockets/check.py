@@ -13,7 +13,7 @@
 # the reason, so a new fact cannot go unchecked. Exits non-zero on a miss past
 # its tolerance.
 #
-# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: hydra70, apkws, lau61, lau131, zuni or lau10)
+# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: hydra70, apkws, lau61, lau131, lau68, zuni or lau10)
 import io, json, math, struct, sys
 from pathlib import Path
 
@@ -66,6 +66,13 @@ GUESSES = {
 	"layout.lau131.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
 	"layout.lau131.marks.where": (1, "the maker's tag's line: too blurred to read in the one photo of it"),
 	"layout.lau131.wear.where": (2, "the skin's scuffs, the stencils' fading and the aft bulkhead's dirt, as the LAU-61's"),
+	"layout.lau68.plates.where": (1, "the left side's label: no photo found shows that side"),
+	"layout.lau68.lettering.where": (1, "the lines of the label across the top: seen only along its face"),
+	"layout.lau68.marks.where": (1, "the maker's tag's line: the one legible is a lot number, on a LAU-68D/A"),
+	"layout.lau68.surfaces.where": (1, "how each finish shines, as numbers: the photos show which is the sharper light, and nothing gives its level"),
+	"layout.lau68.stencils.where": (1, "the left side's stencils: no photo found shows that side"),
+	"layout.lau68.bumps.where": (1, "the coating's bumps' depth: a height can't be read off one photo's shading without knowing its light"),
+	"layout.lau68.wear.where": (1, "the coating's mottle and grain and the lettering's fading, as the LAU-131's"),
 	"layout.zuni.yellow.where": (1, "how wide the warhead's yellow band is: the manual says narrow, and the loaded rockets photographed carry smoke warheads"),
 	"layout.zuni.head.where": (1, "where the detent's groove and the contact band lie on the motor's front end: the launcher hides them on a loaded rocket, and the one photo is of the older motor"),
 	"layout.zuni.band.where": (1, "where along the motor its brown band lies: inside the launcher on every rocket photographed"),
@@ -95,6 +102,7 @@ EXEMPT = {
 	"hydra70.weight": "a weight, not a shape: the jet's store catalogue takes it, and the pod's centre of gravity is worked from it",
 	"apkws.weight": "a weight, not a shape: the jet's store catalogue takes it",
 	"lau131.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
+	"lau68.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
 	"lau61.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
 	"zuni.weight": "a weight, not a shape: the jet's store catalogue takes it, and the pod's centre of gravity is worked from it",
 	"lau10.weight": "a weight, not a shape: the jet's store catalogue takes it, and the origin's place is worked from it",
@@ -375,8 +383,10 @@ def pod(sheet):
 	faces = value(sheet.layout["faces"])
 	at = lambda station: front - station * INCH
 	sheet.cited("length", "the front ring's face to the aft ring's", (front - back) / INCH, 0.05)
-	# across, where nothing stands on the skin
-	bare = verify.cut(tris, (at(22.0), 0, 0), (1, 0, 0)).reshape(-1, 3)
+	# across, where nothing stands on the skin: ahead of the forward lug, or of the label there
+	labelled = [plate["station"] for plate in sheet.layout.get("plates", [])]
+	station = next(s for s in (22.0, 16.0) if not any(low - 0.5 < s < high + 0.5 for low, high in labelled))
+	bare = verify.cut(tris, (at(station), 0, 0), (1, 0, 0)).reshape(-1, 3)
 	skin = radial(bare).max() / INCH if len(bare) else math.nan
 	sheet.cited("diameter", "the pod across its bare skin", 2 * skin, 0.05)
 	# the lugs, all that stands an inch clear of the skin
