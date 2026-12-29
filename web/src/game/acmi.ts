@@ -68,6 +68,7 @@ export interface Recorded {
   data?: Flight // per-sample flight data: TacView graphs these natively
   condition?: string // a ship's, where it has changed since the last sample that carried it (condition.ts written)
   arms?: string // what a ship's weapons have done since then (arms.ts written)
+  lie?: string // how she lies in the water: how deep, m, and the slopes of the sea across her (condition.ts rode)
   round?: Round // a missile in flight (#33 debrief): its guidance state and, on its last sample, its fate
 }
 
@@ -96,6 +97,7 @@ interface Round {
   // radar round's own midcourse support.
   support?: boolean
   motor?: boolean // the motor still burns this step (#205): a replay lights the round's flame from it
+  sustaining?: boolean // and it is a ducted rocket's past its boost, written as Motor=2
   burst?: number // the fuse's CONTINUOUS closest approach, metres — written with the fate (#58)
   closure?: number // relative speed at detonation, m/s
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
@@ -593,6 +595,7 @@ export function stamp(fight: {
   aircraft?: string // the aircraft flown (aircraft.ts), '' or absent for the standard one
   passes?: string // the sortie's passes as the LSO wrote them up, '' or absent when none was flown
   wind?: string // the day's surface wind as from/knots, e.g. 070/25
+  sea?: number // the sea's clock as the recording began, s, so that a replay has its waves where they were
 }): { kind: string; match: Match } {
   const joust = !fight.multiplayer && fight.mode === 'joust'
   // The kind names the fight for the title, the history row and the file: a
@@ -636,6 +639,7 @@ export function stamp(fight: {
       // The landings, last of all: "OK (H) X 3 wire | BOLTER LO IC | ...".
       passes: fight.passes ?? '',
       wind: fight.wind ?? '',
+      sea: fight.sea === undefined ? '' : fight.sea.toFixed(2), // i18n-format-ok: written to a file, never shown to a user
       aircraft: fight.aircraft ?? '',
     },
   }
@@ -979,7 +983,7 @@ function writer(): (sample: Sample, out: string[]) => void {
       if (r) {
         let guide = r.seeker !== undefined ? `,Seeker=${field(r.seeker)}` : ''
         if (r.support !== undefined) guide += `,Support=${r.support ? 1 : 0}`
-        if (r.motor !== undefined) guide += `,Motor=${r.motor ? 1 : 0}`
+        if (r.motor !== undefined) guide += `,Motor=${r.motor ? (r.sustaining ? 2 : 1) : 0}`
         if (r.least !== undefined) guide += `,Least=${round(r.least, 1)}`
         if (r.reason) {
           guide += `,Reason=${field(r.reason)}`
@@ -1006,6 +1010,7 @@ function writer(): (sample: Sample, out: string[]) => void {
         }
       }
       if (o.condition) line += `,Condition=${text(o.condition)}`
+      if (o.lie) line += `,Lie=${o.lie}`
       if (o.arms) line += `,Arms=${text(o.arms)}`
       const properties = `${o.name}|${o.label}|${o.colour}|${o.kind}|${o.mode ?? ''}|${o.skill ?? ''}|${o.registration ?? ''}|${r ? `${r.shooter}>${r.target ?? ''}` : ''}`
       if (declared.get(o.id) !== properties) {

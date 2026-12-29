@@ -339,6 +339,7 @@ describe('the STORES page in A/G', () => {
     const navigate={ coordinates:(p)=>({ latitude:p.x, longitude:p.z }), angle:(v,letters)=>letters[0]+v, measure:(m)=>Math.round(m/0.3048)+" FT" };
     const x={ fillText:(s,px,py)=>{ text.push([String(s),px,py]); inks.push([String(s),x.fillStyle]); }, strokeRect:(...r)=>boxes.push(r), moveTo:(...p)=>lines.push(p), lineTo:(...p)=>lines.push(p), measureText:(s)=>({ width:String(s).length*10 }),
       save(){}, restore(){}, beginPath(){}, closePath(){}, stroke(){}, fill(){} };
+    const bays_of=()=>({ barred:()=>false });
     ${lift('sms_label')} ${lift('sms_ground')} ${lift('sms_ready')} ${lift('release_ready')} ${lift('arm_status')} ${lift('ddi_sms_ground')} ${lift('rocket_format')} ${lift('sms_press')} ${lift('ufc_bomb_page')} ${lift('ufc_bomb_close')} ${lift('ground_sync')} ${lift('ddi_legend')} ${lift('ddi_sms')}
     ${['guided_ready', 'guided_salvo', 'guided_mode', 'guided_cue', 'guided_rows', 'guided_crossed', 'guided_format', 'guided_display', 'guided_press', 'guided_power'].map(lift).join(' ')}
     ${o.setup ?? ''}

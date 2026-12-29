@@ -106,6 +106,7 @@ export interface Controls {
   lean: number // -1..1 held roll-trim rate, +1 = right wing down
   reset: boolean // one-shot: zero the trim datums, re-datum the hold
   onspeed: boolean // one-shot: the pitch trim alone back to on-speed (NATOPS 2.9.2.1: the autopilot disengaged in the landing configuration)
+  automatic?: boolean // the automatic throttle engaged: the Rafale's law then holds the path, and not the angle of attack the throttle holds
   reverted: boolean // mission computer 1 lost: the g limiter at 7.5 g whatever the weight, and no roll rate limiting for stores (NATOPS 2.8.2.2, 25.1)
   mixture?: number // a piston engine's mixture lever, 0 full rich to 1 cut off
   eject?: boolean // the eject control, held from the pull: it pulls an aircraft's own parachute, and the core ignores it on a jet
@@ -230,7 +231,8 @@ interface Core {
   vessels?(): string
   speed?(held: number): number | string
   carrier?(time: number, ship: number): number[] | null | string
-  deck?(time: number, ship: number): [number, number, number, number, number, number, number] | null | string
+  deck?(time: number, ship: number): number[] | null | string
+  lying?(time: number, ship: number): number[] | null | string
   reframe?(latitude: number, longitude: number): string | null
   infrared_sight?(input: Uint8Array, output: Uint8Array, own: string, target: string): string | null
   ranging_take?(input: Uint8Array, output: Uint8Array): string | null
@@ -410,6 +412,7 @@ function fill(controls: Controls, count: number): void {
     (controls.dump ? 1 : 0) |
     (controls.parachute ? 8388608 : 0) |
     (controls.doors ? 16777216 : 0) |
+    (controls.automatic ? 33554432 : 0) |
     (controls.port ? 256 : 0) |
     (controls.starboard ? 512 : 0) |
     (controls.fire ? 1024 : 0) |
@@ -683,12 +686,28 @@ export function flight_carrier(time: number, ship = 0) {
 
 // flight_deck is where a ship floats at a time on the jet's clock, in the
 // engine's frame: her deck reference point and the attitude of her deck (x to
-// the bow, y up, z to starboard), level on the curved sea. Null before the
-// core is up, or from a core without a ship.
-export function flight_deck(time: number, ship = 0): { position: { x: number; y: number; z: number }; quaternion: { x: number; y: number; z: number; w: number } } | null {
+// the bow, y up, z to starboard), as the waves move her on the curved sea; and
+// steady, the same as she would lie on a calm, which her landing lights hold to.
+// Null before the core is up, or from a core without a ship.
+interface Berth {
+  position: { x: number; y: number; z: number }
+  quaternion: { x: number; y: number; z: number; w: number }
+}
+export function flight_deck(time: number, ship = 0): (Berth & { steady: Berth | null }) | null {
   const pose = core?.deck?.(time, ship)
   if (!Array.isArray(pose) || pose.length < 7 || !pose.every(Number.isFinite)) return null
-  return { position: { x: pose[0], y: pose[1], z: pose[2] }, quaternion: { w: pose[3], x: pose[4], y: pose[5], z: pose[6] } }
+  const berth = (k: number): Berth => ({ position: { x: pose[k], y: pose[k + 1], z: pose[k + 2] }, quaternion: { w: pose[k + 3], x: pose[k + 4], y: pose[k + 5], z: pose[k + 6] } })
+  return { ...berth(0), steady: pose.length < 14 ? null : berth(7) }
+}
+
+// flight_lying is how a ship lies in the water at a time, by her wounds and the
+// waves: how much deeper than she is drawn, m, and the slopes of the sea across
+// her, bow and starboard side down positive. Null as flight_deck, or from a core
+// whose ships no wave moves.
+export function flight_lying(time: number, ship = 0): { sink: number; trim: number; list: number } | null {
+  const lie = core?.lying?.(time, ship)
+  if (!Array.isArray(lie) || lie.length < 3 || !lie.every(Number.isFinite)) return null
+  return { sink: lie[0], trim: lie[1], list: lie[2] }
 }
 
 // flight_reframe moves everything the core holds into the engine's new frame,
@@ -1442,6 +1461,7 @@ export interface RoundState {
   least: number // closest approach to the target so far, m
   struck: { x: number; y: number; z: number } // where the target stood as the warhead fired: the burst is read against him there
   burning: boolean // the motor still burns: the flame drawn at its nozzle
+  sustaining: boolean // and it is a ducted rocket's past its boost: a smaller flame and thinner smoke
   searching: boolean // a VISUAL shot still hunting, its seeker yet to take anything (#307)
   reason: string // why it went loose (#345), one of REASONS, '' while it guides
   held: boolean // its seeker is on a chaff cloud or a flare
@@ -1538,6 +1558,7 @@ export function round_step(
     least: o[14],
     struck: { x: o[15], y: o[16], z: o[17] },
     burning: o[18] > 0.5,
+    sustaining: o[18] > 1.5,
     searching: o[19] > 0.5,
     reason: REASONS[o[20] - 1] ?? '',
     held: o[21] > 0.5,

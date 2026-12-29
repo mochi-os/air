@@ -40,6 +40,8 @@ const arms = (more: Partial<Arms>): Arms => ({
   fire: [],
   burst: [],
   decoys: [],
+  filled: [],
+  struck: [],
   gone: [],
   ...more,
 })
@@ -72,6 +74,8 @@ describe('read', () => {
       fire: [['gun', 12, 4, 0.7, 900]],
       burst: [[1, 2, 3, 13, 3]],
       decoys: [['decoy_port', 2, 14, 100, 60, 5, 17]],
+      filled: [['launcher_bow', 612.5]],
+      struck: [[16.25, 40.5, 12, -3.25]],
       gone: [['ceptor', 3]],
       radar: [15, 1, [0, 3], [3], 12700],
     }
@@ -93,6 +97,8 @@ describe('read', () => {
           bloom: 17,
         },
       ],
+      filled: [{ mount: 'launcher_bow', time: 612.5 }],
+      struck: [{ time: 16.25, at: [40.5, 12, -3.25] }],
       gone: [['ceptor', 3]],
       radar: {
         time: 15,
@@ -129,6 +135,8 @@ describe('read', () => {
       launch: 'x',
       fire: [['gun', 1, '2', 3, 4]],
       burst: [[1, 2, 3, Infinity, 5]],
+      filled: [['launcher_bow'], [3, 4], ['launcher_bow', '5']],
+      struck: [[1, 2, 3], [1, 2, null, 4], ['gun', 1, 2, 3, 4], 5],
     })
     expect(got).toEqual(arms({}))
   })
@@ -159,12 +167,14 @@ describe('read', () => {
         ['gun', 0, 5, 0, 0],
       ],
       burst: [[1e30, 0, 0, 0, 1e9]],
+      struck: [[1, 1e30, -1e30, 3]],
       decoys: [['d', 1, 50, 0, 0, 0, 20]],
       gone: Array.from({ length: 5000 }, (_, k) => ['c', k]),
     })!
     expect(got.fire[0]).toMatchObject({ rounds: 10000, rate: 200, speed: 3000 })
     expect(got.fire[1].rate).toBeGreaterThan(0)
     expect(got.burst[0]).toMatchObject({ at: [1e7, 0, 0], charge: 1000 })
+    expect(got.struck[0].at).toEqual([200, -200, 3])
     expect(got.decoys[0].bloom).toBeGreaterThan(50)
     expect(got.gone).toHaveLength(256)
   })
@@ -298,6 +308,72 @@ describe('lids', () => {
     ).toBe(1)
   })
 
+  it("take the covers off a launcher's tubes as their missiles leave, and put them on again once it is filled", () => {
+    const [mouth, tube] = [
+      [0, 10, 0] as [number, number, number],
+      (n: number) => `cells launcher_port ${n}`,
+    ]
+    const armed = {
+      ...ship,
+      mounts: [
+        { name: 'launcher_port', covers: 'port_covers', muzzles: [mouth, mouth, mouth] },
+        { name: 'launcher', covers: 'covers', muzzles: [mouth, mouth, mouth] },
+        { name: 'open', muzzles: [mouth] }, // one whose tubes have no covers
+      ],
+    }
+    const off = (battery: Battery, now: number) => [
+      ...lids(battery, armed, now).keys(),
+    ]
+    // told to a newcomer, then as it happens
+    const battery = heard(90, { gone: [['launcher_port', 1]] })
+    told(
+      battery,
+      arms({
+        launch: [
+          launch('launcher_port', 2),
+          launch('launcher', 3),
+          launch('open', 1),
+          launch('ceptor', 1),
+        ],
+      }),
+      99
+    )
+    expect(off(battery, 99.9)).toEqual([tube(1)])
+    const all = ['cells ceptor 1', tube(1), tube(2), 'cells launcher 3']
+    expect(off(battery, 100)).toEqual(all)
+    expect(off(battery, 650)).toEqual(all)
+    // filled, and in the same word its first missile since: the other launcher and the cell stay as they were
+    told(
+      battery,
+      arms({
+        filled: [{ mount: 'launcher_port', time: 700 }],
+        launch: [launch('launcher_port', 3, 700)],
+      }),
+      700
+    )
+    expect(off(battery, 700)).toEqual([
+      'cells ceptor 1',
+      tube(3),
+      'cells launcher 3',
+    ])
+    // the other filled, whose name begins the first's
+    const other = heard(90, {
+      gone: [
+        ['launcher', 2],
+        ['launcher_port', 1],
+      ],
+      launch: [launch('launcher', 3, 80), launch('launcher_port', 2, 80)],
+    })
+    told(other, arms({ filled: [{ mount: 'launcher', time: 700 }] }), 700)
+    expect(off(other, 700)).toEqual([tube(1), tube(2)])
+    expect(standing(battery, 0, 700).gone.sort()).toEqual([
+      ['ceptor', 1],
+      ['launcher', 3],
+      ['launcher_port', 3],
+      ['open', 1],
+    ])
+  })
+
   it('leave alone a launch from what is no cell of hers', () => {
     expect(
       lids(
@@ -319,11 +395,11 @@ describe('due', () => {
     ...more,
   })
   const run = (battery: Battery, from: number, to: number, step = 1 / 60) => {
-    const seen = { rounds: 0, launch: 0, thrown: 0, burst: 0, clouds: 0 }
+    const seen = { rounds: 0, launch: 0, thrown: 0, burst: 0, struck: 0, clouds: 0 }
     for (let t = from; t <= to; t += step) {
       const d = due(battery, t)
       seen.rounds += d.rounds.reduce((n, r) => n + r.count, 0)
-      for (const k of ['launch', 'thrown', 'burst', 'clouds'] as const)
+      for (const k of ['launch', 'thrown', 'burst', 'struck', 'clouds'] as const)
         seen[k] += d[k].length
     }
     return seen
@@ -356,6 +432,10 @@ describe('due', () => {
       burst: [
         { at: [0, 0, 0] as [number, number, number], time: 100, charge: 3 },
       ],
+      struck: [99.95, 100, 100.05].map((time) => ({
+        time,
+        at: [0, 10, 0] as [number, number, number],
+      })),
       decoys: [
         {
           from: 'd',
@@ -371,6 +451,7 @@ describe('due', () => {
       launch: 1,
       thrown: 1,
       burst: 1,
+      struck: 3,
       clouds: 1,
     })
     expect(run(heard(104, more), 104, 110)).toEqual({
@@ -378,6 +459,7 @@ describe('due', () => {
       launch: 0,
       thrown: 0,
       burst: 0,
+      struck: 0,
       clouds: 1,
     }) // the cloud still hangs there
     expect(run(heard(103 + CLOUD, more), 103 + CLOUD, 200).clouds).toBe(0)
@@ -406,7 +488,12 @@ describe('a recording', () => {
     open: null,
   }
   const hinged = { ...cover, number: 2, hinge: 90, open: 100 }
-  const ship = { cells: [cover, hinged], vents: [] }
+  const muzzles = [1, 2].map((x) => [x, 10, 0] as [number, number, number])
+  const ship = {
+    cells: [cover, hinged],
+    vents: [],
+    mounts: [{ name: 'm', covers: 'm_covers', muzzles }],
+  }
   // a flight whose clock is 5000 s ahead of its recording's: what is told, and the recording's samples a second apart
   const story: [number, Partial<Arms>][] = [
     [5010.4, { aim: [aim(5010.3, 40, 10, [20, 0])] }],
@@ -430,6 +517,12 @@ describe('a recording', () => {
       },
     ],
     [5013.2, { burst: [{ at: [4, 5, 6], time: 5013.2, charge: 3 }] }],
+    [5013.6, { struck: [5013.55, 5013.6].map((time) => ({ time, at: [40, 12, -3] })) }],
+    [5014.2, { launch: [{ from: 'm', number: 1, time: 5014.2, round: 3 }] }],
+    [5015.2, { launch: [{ from: 'm', number: 2, time: 5015.2, round: 4 }] }],
+    // filled, and a second later fired again: the replay hears of a launch before it comes
+    [5017.2, { filled: [{ mount: 'm', time: 5017.2 }] }],
+    [5018.1, { launch: [{ from: 'm', number: 1, time: 5018.1, round: 5 }] }],
   ]
   const record = () => {
     let next = 0
@@ -471,16 +564,16 @@ describe('a recording', () => {
   it('shows her as the flight did, wherever it is wound to and as often', () => {
     const r = reel(record())
     const seen = (from: number, to: number) => {
-      const sums = { rounds: 0, launch: 0, thrown: 0, burst: 0, clouds: 0 }
+      const sums = { rounds: 0, launch: 0, thrown: 0, burst: 0, struck: 0, clouds: 0 }
       for (let t = from; t <= to; t += 1 / 60) {
         const d = due(wound(r, t), t)
         sums.rounds += d.rounds.reduce((n, v) => n + v.count, 0)
-        for (const k of ['launch', 'thrown', 'burst', 'clouds'] as const)
+        for (const k of ['launch', 'thrown', 'burst', 'struck', 'clouds'] as const)
           sums[k] += d[k].length
       }
       return sums
     }
-    const all = { rounds: 3, launch: 2, thrown: 1, burst: 1, clouds: 1 }
+    const all = { rounds: 3, launch: 5, thrown: 1, burst: 1, struck: 2, clouds: 1 }
     expect(seen(0, 20)).toEqual(all)
     expect(seen(0, 20)).toEqual(all) // wound back and shown again
     for (const t of [10.8, 11.5, 13, 19]) {
@@ -489,7 +582,7 @@ describe('a recording', () => {
         6
       )
     }
-    for (const t of [11.7, 12.3, 12.7, 15, 19])
+    for (const t of [11.7, 12.3, 12.7, 14.5, 16, 17.5, 19])
       expect(lids(wound(r, t), ship, t)).toEqual(
         new Map(
           [...lids(flown(t + 5000), ship, t + 5000)].map(([k, v]) => [
@@ -498,6 +591,11 @@ describe('a recording', () => {
           ])
         )
       )
+    const tubes = (t: number) =>
+      [...lids(wound(r, t), ship, t).keys()].filter((k) => k.includes(' m '))
+    expect([14, 14.5, 16, 17.5, 19, 16].map((t) => tubes(t).length)).toEqual([
+      0, 1, 2, 0, 1, 2,
+    ])
     expect(lids(wound(r, 5), ship, 5).size).toBe(0)
     expect(lids(wound(r, 500), ship, 500).get('cells c 1')).toBe(1) // jumped to, long after
   })
@@ -721,10 +819,10 @@ describe('in the game', () => {
   })
 
   it('is heard from the match and the core, given to a newcomer, drawn each frame, and kept in a recording and drawn from it', () => {
-    expect(source).toMatch(/case "arms": ship_armed\(e\.arms\); break;/)
+    expect(source).toMatch(/case "arms": .*else ship_armed\(e\.arms\); break;/)
     expect(source).toContain('for(const a of flight_arms()) ship_armed(a);')
     expect(source).toContain(
-      'for(const a of net.welcome.spawn.ships?.arms??[]) if(!ship_batteries.has(a?.ship)) ship_armed(a);'
+      'for(const a of net.welcome.spawn.ships?.arms??[]) ship_armed(a);'
     )
     expect(source).toContain('ship_conditions.clear(); ship_batteries.clear();')
     expect(source).toContain('ships_each(ship_works); ships_fight();')

@@ -30,6 +30,7 @@ import {
   transmittance,
   TRANSMITTANCE,
 } from './atmosphere'
+import { LIFTED } from './bending'
 import { DEGREE, tangent } from './earth'
 import { DAY as MOON_DAY, NIGHT as MOON_NIGHT, OBSERVER } from './moon'
 import { FACETS, FRAGMENT } from './ocean'
@@ -441,10 +442,11 @@ describe('the wiring', () => {
     const start = engine.indexOf('{ const chunk=THREE.ShaderChunk,')
     const block = engine.slice(
       start,
-      engine.indexOf('\n', engine.indexOf('swap("fog_fragment"', start))
+      engine.indexOf('\n', engine.indexOf('swap("project_vertex"', start))
     )
     const chunks: Record<string, string> = { ...THREE.ShaderChunk }
-    new Function('THREE', 'AIR_FOG', block)({ ShaderChunk: chunks }, FOG)
+    new Function('THREE', 'AIR_FOG', 'LIFTED', block)({ ShaderChunk: chunks }, FOG, LIFTED)
+    expect(chunks.project_vertex).toContain(`gl_Position = projectionMatrix * mvPosition; ${LIFTED('mvPosition')}`) // and the air bends their light, whatever three draws
     expect(chunks.fog_vertex).toContain(
       'vFogDepth = length( mvPosition.xyz ); vFogHeight = cameraPosition.y + ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).y;'
     )
@@ -469,7 +471,7 @@ describe('the wiring', () => {
 
   it('hazes the sea through the air between it and the eye, in linear light, becoming the far sea the dome draws past its rim', () => {
     expect(sea).toMatch(
-      /vec3 way=-V;\n\t*if\(dist>70000\.0\) col=mix\(col,sea_far\(way,L\)\*hour,smoothstep\(70000\.0,112000\.0,dist\)\);\n\t*gl_FragColor=vec4\(shown\(sea_air\(way,dist\/1000\.0,col,L,u_cloud_flat,u_shadow_hour\),u_exposure\),1\.0\); \}$/
+      /float off; vec3 way=at_straight\(normalize\(v_seen-cameraPosition\),off\);[^\n]*\n\t*if\(dist>70000\.0\) col=mix\(col,sea_far\(way,L\)\*hour,smoothstep\(70000\.0,112000\.0,dist\)\);\n\t*gl_FragColor=vec4\(shown\(sea_air\(way,dist\/1000\.0,col,L,u_cloud_flat,u_shadow_hour\),u_exposure\),1\.0\); \}$/
     )
     expect(engine).toMatch(
       /return mix\(mist,own\*at_between\(AT_GROUND\+u_altitude,d\.y,t\)\+air,at_mist\(AT_GROUND\+u_altitude,d\.y,t\)\); \}/
@@ -482,7 +484,7 @@ describe('the wiring', () => {
 
   it('hazes the clouds by what the air between the eye and each sample takes, under a sky with sun in it', () => {
     expect(engine).toMatch(
-      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\)\*at_mist\(AT_GROUND\+u_altitude,ray\.y,ts\/1000\.0\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),uFlat\*uOvc\);/
+      /float hz=mix\(1\.0-dot\(at_between\(AT_GROUND\+u_altitude,level,ts\/1000\.0\),vec3\(0\.2126,0\.7152,0\.0722\)\)\*at_mist\(AT_GROUND\+u_altitude,level,ts\/1000\.0\),clamp\(1\.0-exp\(-ts\*ts\*1\.5e-9\),0\.0,0\.985\),uFlat\*uOvc\);/
     )
   })
 
@@ -500,7 +502,7 @@ describe('the wiring', () => {
       /moment_light\(tod_preset\); moon_place\(tod_preset\); air_settle\(false\); light_settle\(false\); \}/
     )
     expect(engine).toMatch(
-      /\tair_step\(\);[^\n]*\n\tsky_view_render\(camera\.position\.y\);/
+      /\tsun_see\(false\); air_step\(\);[^\n]*\n\tsky_view_render\(camera\.position\.y\);/
     )
     expect(engine).toMatch(/u_aerosol:\{value:air_aerosol\}/)
   })
@@ -827,9 +829,9 @@ describe('the sun', () => {
   const shader = engine.slice(engine.indexOf('const SKY_SHOWN='), engine.indexOf('const sky_mat'))
 
   it('is drawn its own size, 0.53 degrees across, with a pixel-soft edge', () => {
-    const m = /float a=length\(cross\(d,sun\)\), disc=dot\(d,sun\)>0\.0\?1\.0-smoothstep\(([\d.]+)-blur,\1\+blur,a\):0\.0;/.exec(shader)
+    const m = /float a=length\(cross\(from,u_sun_place\)\), disc=dot\(from,u_sun_place\)>0\.0&&sea<=0\.0\?1\.0-smoothstep\(([\d.]+)-blur,\1\+blur,a\):0\.0;/.exec(shader)
     expect(m, 'the disc in sky_dome').not.toBeNull()
-    expect(shader).toMatch(/return col\+suncol\*1\.4\*disc\*u_sun_disc; \}/)   // by night the slot holds the moon's face instead
+    expect(shader).toMatch(/return col\+suncol\*u_sun_tint\*1\.4\*disc\*u_sun_disc; \}/)   // by night the slot holds the moon's face instead
     const radius = Number(m![1])
     expect(Math.asin(radius) * 2 * (180 / Math.PI)).toBeCloseTo(0.533, 2)   // the sun's mean angular diameter from the Earth
     // The disc against the angle from the sun, as the shader draws it, at a pixel of 0.09 degrees.
@@ -877,7 +879,7 @@ describe("the sun's glare", () => {
     expect(hold, 'the angle, held at the disc').not.toBeNull()
     expect(pass).toContain('angle=sqrt(angle*angle+u_core*u_core);')   // the sun's own angle by day, when u_core is 0 (moon_place)
     expect(Number(hold![1])).toBeCloseTo((Math.asin(0.004651) * 180) / Math.PI, 2)
-    expect(engine).toContain('else glare_mat.uniforms.u_veil.value.copy(sun_glare); }')   // by day the veil's source is the sun's own beam
+    expect(engine).toContain('if(day) glare_mat.uniforms.u_veil.value.copy(sun_glare); else')   // by day the veil's source is the sun's own beam (sun_air)
     // Against white paint under the same day light (TOD.day): the beam, and flat ground's light over pi.
     const day = /\tday: {2}\{ sky:[\d.]+, sun:\[([\d.]+),([\d.]+),([\d.]+)\], sunCol:(0x[0-9a-f]+), sunI:([\d.]+),.*?hs:(0x[0-9a-f]+),.*?hi:([\d.]+),\s*ac:(0x[0-9a-f]+),\s*ai:([\d.]+),/.exec(engine)
     expect(day, 'TOD.day').not.toBeNull()
@@ -899,7 +901,7 @@ describe("the sun's glare", () => {
     expect(share, "the cloud's share in lit()").not.toBeNull()
     expect(Number(share![1])).toBeGreaterThanOrEqual(Number(/if\(t>t1\|\|tr<([\d.]+)\) break;/.exec(engine)![1]))   // thick cloud, where the march stops, passes nothing
     expect(Number(share![1]) + Number(share![2])).toBeCloseTo(1, 9)   // and a clear sky all of it
-    const m = /if\(u_sun_disc>0\.5\)\{ vec3 c=f\/\(cloud\.rgb\+min\(u_disc\*1\.4,vec3\(1\.0\)\)\*cloud\.a\); return through\*smoothstep\(([\d.]+),([\d.]+),min\(c\.r,min\(c\.g,c\.b\)\)\); \}/.exec(pass)
+    const m = /if\(u_sun_disc>0\.5\)\{ vec3 c=f\/\(cloud\.rgb\+min\(u_disc\*u_sun_tint\*1\.4,vec3\(1\.0\)\)\*cloud\.a\); return through\*smoothstep\(([\d.]+),([\d.]+),min\(c\.r,min\(c\.g,c\.b\)\)\); \}/.exec(pass)
     expect(m, 'the day branch of lit()').not.toBeNull()
     // a pixel over the disc, behind a cloud of a light (premultiplied, as displayed) and a transmittance
     const lit = (pixel: number[], cloud = 0, passes = 1) => {
@@ -966,15 +968,37 @@ describe('the moon', () => {
     const TOD = { day: { sky: 4.5 }, night: { sky: 0.1 } }
     const sun = new THREE.Vector3(0, 0.866, 0.5).normalize()
     const theatre = { frame: tangent(OBSERVER.latitude * DEGREE, OBSERVER.longitude * DEGREE) } // the engine's frame over where the moments were seen from
-    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'MOON_GLOW', 'MOON_GLOW_CORE', 'atmosphere_uniforms', 'moon_faces', 'sun_dir', 'glare_mat', 'sun_glare', 'sky_moon', 'sky_seen', 'theatre',
+    new Function('THREE', 'TOD', 'MOON_DAY', 'MOON_NIGHT', 'MOON_NIGHT_GAIN', 'MOON_GLOW', 'MOON_GLOW_CORE', 'atmosphere_uniforms', 'moon_faces', 'sun_place', 'glare_mat', 'sun_glare', 'sky_moon', 'sky_seen', 'theatre',
       `const _moon_up=new THREE.Vector3();\n${lift('moon_place')}\nmoon_place(TOD.${hour});`)(
       THREE, TOD, MOON_DAY, MOON_NIGHT, Number(gain![1]), Number(glow![1]), Number(glow![2]), atmosphere, { day: 'day face', night: 'night face' }, sun, glare, ocean.uniforms.u_beam.value, sky_moon, sky_seen, theatre)
     return { u: atmosphere, glare: glare.uniforms, beam: ocean.uniforms.u_beam.value, sun, gain: Number(gain![1]), glow: Number(glow![1]), core: Number(glow![2]) }
   }
 
+  it('is dimmed and reddened, and the sun before it, by the air it stands low in: none at the slot the hours are set for, all once it has set', () => {
+    const made = tables(haze(OBSERVER.latitude, OBSERVER.longitude, MOON_DAY.time))
+    const air = (hour: 'day' | 'night', elevation: number, height = 100) => {
+      const u = { u_sun_tint: { value: new THREE.Color() } }, veil = new THREE.Color(), beam = new THREE.Color(2.4, 2.2, 1.9), glare = new THREE.Color()
+      const TOD = { day: { sun: [0, 0.866, 0.5] }, night: {} }, e = elevation * DEGREE
+      new Function('TOD', 'tod_preset', 'air_tables', 'air_sunlight', 'camera', 'sun_dir', 'sun_left', 'sun_glare', 'sun_beam', 'atmosphere_uniforms', 'glare_mat', 'MOON_GLOW', `${lift('sun_air')}\nsun_air();`)(
+        TOD, TOD[hour], made, sunlight, { position: { y: height } }, { x: 0, y: Math.sin(e), z: Math.cos(e) }, new THREE.Color(), glare, beam, u, { uniforms: { u_veil: { value: veil } } }, 0.0033)
+      return { veil: veil.toArray(), glare: glare.toArray(), tint: u.u_sun_tint.value.toArray(), beam: beam.toArray() }
+    }
+    const noon = air('day', 60), low = air('day', 5), rim = air('day', 0), set = air('day', -2)
+    noon.veil.forEach((v, i) => expect(v).toBeCloseTo(noon.beam[i], 4))
+    noon.tint.forEach((v) => expect(v).toBeCloseTo(1, 4))
+    expect(noon.glare).toEqual(noon.veil) // the glass's beam and the glare's are one
+    expect(air('day', 80).veil).toEqual(noon.beam) // never more than the hour was set for
+    expect(low.veil[0]).toBeLessThan(noon.veil[0])
+    expect(rim.veil[0]).toBeLessThan(low.veil[0] / 3)
+    for (const at of [low, rim]) { expect(at.tint[0]).toBe(1); expect(at.tint[1]).toBeLessThan(1); expect(at.tint[2]).toBeLessThan(at.tint[1]) }
+    expect(set.veil).toEqual([0, 0, 0])
+    expect(air('night', 60).veil[0]).toBeCloseTo(0.0033, 6)
+    expect(air('night', 0).veil[0]).toBeLessThan(0.0033 / 5)
+  })
+
   it("adds its light to the sky's before the tone, through the air in front of it", () => {
     expect(shader).toContain(
-      'vec3 moon=moon_light(d,blur)*at_transmittance(AT_GROUND+u_altitude,max(d.y,0.0));'
+      'vec3 moon=moon_light(from,blur)*at_transmittance(AT_GROUND+u_altitude,max(d.y,0.0));'
     )
     expect(shader).toContain(
       'vec3 col=shown(sea>0.0?sea_air(d,sea,sea_far(d,sun),sun,0.0,1.0):at_sky(d,sun)*u_illuminance+moon,exposure);'
@@ -993,14 +1017,13 @@ describe('the moon', () => {
   })
 
   it("puts the noon's crescent where it stood, at its true light against the sky, beside the sun's disc", () => {
-    const { u, glare, beam } = place('day')
+    const { u, glare } = place('day')
     expect(u.u_moon.value).toBe('day face')
     expect(u.u_sun_disc.value).toBe(1)
     expect(u.u_moon_radius.value).toBe(MOON_DAY.radius)
     for (const [got, want] of [[u.u_moon_dir.value, MOON_DAY.direction], [u.u_moon_up.value, MOON_DAY.up], [u.u_moon_right.value, MOON_DAY.right]] as const)
       got.toArray().forEach((c, i) => expect(c).toBeCloseTo(want[i], 5))
     expect(u.u_moon_gain.value.x).toBeCloseTo(MOON_DAY.scale * 4.5, 9)   // radiance per unit sun light, in the sky table's units
-    expect(glare.u_veil.value.toArray()).toEqual(beam.toArray())   // the sun's glare, from its beam
     expect(glare.u_core.value).toBe(0)   // held level only at its disc
   })
 
@@ -1014,7 +1037,6 @@ describe('the moon', () => {
     expect(u.u_moon_gain.value.x).toBe(gain)
     const mean = MOON_NIGHT.mean * gain
     expect(glare.u_moon_mean.value.r).toBeCloseTo(mean, 9)
-    expect(glare.u_veil.value.r).toBe(glow)
     expect(glare.u_core.value).toBe(core)
     const veil = (degrees: number) => { const a = Math.hypot(Math.max(degrees, 0.27), core); return glow * (10 / a ** 3 + (5 / a ** 2 + 0.05 / a) * 1.0256 + 0.00125) }
     expect(veil(0)).toBeLessThan(mean / 5)   // under the disc's own light

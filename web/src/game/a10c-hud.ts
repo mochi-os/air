@@ -9,7 +9,7 @@
 // by its ladder and 54.1 across by its round reticle, which is 50 mils wide. That
 // frame shows the gun's reticle, the ladder below the horizon, the tape and both
 // columns. The other modes' symbols and what each does follow the simulator manual's
-// words (dcs-a10c2-guide), their sizes guessed.
+// words (dcs-a10c2-manual), their sizes guessed.
 //
 // Pure: the station says how the jet flies and gives a pen. Places are the tangents
 // of angles off the jet's own line, x right and y up; the gun's own line lies 41 mils
@@ -52,7 +52,8 @@ export interface State {
   ranges: Vector[] // where its rounds pass 4,000, 8,000 and 12,000 feet
   clear: number // s to the height the gun's run must end at
   profile: { name: string; stations: string; release: string } | null // the bomb, rocket or missile chosen
-  fall: Impact | null // its bomb's
+  fall: Impact | null // its bomb's, or its rocket's
+  rocket: boolean // a rocket is chosen
   least: number // m: the shortest range to let it go from
   release: { off: number; time: number } | null // to a marked place: rad the way to it lies right of the path, s until it goes
   missile: { toward: Vector | null; range: number | null; least: number; most: number; status: string } | null // a Maverick's
@@ -284,19 +285,25 @@ function plus(pen: Pen, x: number, y: number, caret: number | null): void {
 // bomb is where the one chosen would land if let go now, a line up from it to the
 // marker with the least range's staple on it. While that lies under the glass the
 // ring waits at its foot, dashed. Toward a place marked, a line to steer by with the
-// cue that comes down it as the time to let go does.
+// cue that comes down it as the time to let go does. A rocket is aimed as the gun is, by
+// the ring alone, RKT under it and, past the range bar's reach, how far it would go.
 function bomb(pen: Pen, s: State, jet: Seen, x: number, y: number): void {
   const at = s.fall && place(jet, s.fall.toward), share = 1 / jet.scale, r = t(RING) * share
   if (!at || !at.ahead) return
   const cx = within(at.x, FIELD.left + r, FIELD.right - r), cy = within(at.y, FIELD.bottom + r, FIELD.top - r), seen = cx === at.x && cy === at.y
   const long = Math.hypot(cx - x, cy - y) || 1, dx = (cx - x) / long, dy = (cy - y) / long, close = s.fall!.range < s.least
-  reticle(pen, cx, cy, s.fall!.range, seen ? s.least / SPAN : null, share)
-  if (close) cross(pen, cx, cy, t(0.6))
-  if (long > r) for (let k = 0, from = t(0.3), to = long - r, step = seen ? to : t(0.7); from + k * step < to; k++) {
+  if (s.rocket) {
+    const near = s.fall!.range < SPAN, under = cy - r - t(0.77)
+    reticle(pen, cx, cy, s.mode === 'CCIP' && near ? s.fall!.range : null, null, share)
+    if (seen) pen.text('RKT', cx, under, SMALL, 'center', 0)
+    if (seen && s.mode === 'CCIP' && !near) pen.text(distance(s.fall!.range), cx, under - t(0.62), SMALL, 'center', 0)
+  } else reticle(pen, cx, cy, s.fall!.range, seen ? s.least / SPAN : null, share)
+  if (close && !s.rocket) cross(pen, cx, cy, t(0.6))
+  if (long > r && !s.rocket) for (let k = 0, from = t(0.3), to = long - r, step = seen ? to : t(0.7); from + k * step < to; k++) {
     const a = from + k * step, b = Math.min(to, seen ? to : a + t(0.4))
     pen.line(x + dx * a, y + dy * a, x + dx * b, y + dy * b)
   }
-  if (seen && long > r + t(1)) {
+  if (seen && long > r + t(1) && !s.rocket) {
     const up = within(1 - s.least / Math.max(s.fall!.range, 1), 0.05, 0.95) * (long - r), px = x + dx * (long - r - up), py = y + dy * (long - r - up)
     pen.path([px - dy * t(0.3) + dx * t(0.2), py + dx * t(0.3) + dy * t(0.2), px - dy * t(0.3), py + dx * t(0.3), px + dy * t(0.3), py - dx * t(0.3), px + dy * t(0.3) + dx * t(0.2), py - dx * t(0.3) + dy * t(0.2)])
   }

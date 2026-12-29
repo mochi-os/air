@@ -56,6 +56,7 @@ describe('parseDarts', () => {
         store: '9m',
         radar: false,
         burning: false,
+        sustaining: false,
         number: 0,
         target: -1,
         seeker: 0,
@@ -72,6 +73,7 @@ describe('parseDarts', () => {
         store: '9m',
         radar: false,
         burning: false,
+        sustaining: false,
         number: 0,
         target: -1,
         seeker: 0,
@@ -180,6 +182,22 @@ describe('parseDarts', () => {
       ])
     )
     expect(out.map((d) => d.burning)).toEqual([true, false, false])
+  })
+
+  it("reads a ducted rocket's stage from the high bit of the missile's number", () => {
+    const meteor = MISSILES.meteor.number
+    const out = parseDarts(
+      concat([
+        dart([1, 2, 3], [4, 5, 6], 1, 1, 0, 0xff, meteor), // its boost
+        dart([1, 2, 3], [4, 5, 6], 2, 1, 0, 0xff, meteor | 0x80), // sustaining
+        dart([1, 2, 3], [4, 5, 6], 3, 0, 0, 0xff, meteor | 0x80), // burnt out: nothing sustains
+      ])
+    )
+    expect(out.map((d) => [d.store, d.burning, d.sustaining])).toEqual([
+      ['meteor', true, false],
+      ['meteor', true, true],
+      ['meteor', false, false],
+    ])
   })
 
   it('drops any dart with a non-finite float (NaN/Inf from an opaque byte string)', () => {

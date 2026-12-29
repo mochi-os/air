@@ -84,7 +84,7 @@ function splashing(ground: boolean, verdicts: Record<number, Verdict>) {
      const blasts=[], crashes=[], destroyed=[];
      const cheat=()=>false, audio_hit=()=>{}, hit_sparks=()=>{ sparks++; }, battle_aim=(jet)=>jet, MULTIPLAYER=false, playback=null, TANKER_HULK=29, jets_other=()=>[bandit];
      const battle_blast=(target,burst,aim,identity,tick,klass,closing)=>{ blasts.push({ target, identity, klass, closing }); return verdicts[target]; };
-     const crash_ownship=(why,killer)=>crashes.push([why,killer]), bandit_destroy=(why)=>destroyed.push(why);
+     const crash_ownship=(why,killer)=>crashes.push([why,killer]), bandit_destroy=(why)=>destroyed.push(why), flight_parked_burst=()=>{};
      ${['hulk_of', 'foes', 'jet_sparks', 'jet_destroy', 'splash'].map(lift).join('\n')}
      return (prey, identity) => { splash({ x:5, y:3000, z:0 }, 1.4, { vx:600, vy:0, vz:0 }, identity, prey==='pilot'?ownship:prey==='bandit'?bandit:{});
        return { blasts, crashes, destroyed, own_kills, hit_flash, sparks }; };`

@@ -122,6 +122,7 @@ export interface Mount {
   heading: number
   laid?: number
   muzzles?: Point[]
+  covers?: string // the node of the covers over its muzzles, each off from when its missile leaves until the mount is filled again (lids.ts)
 }
 
 // Tubes that do not move

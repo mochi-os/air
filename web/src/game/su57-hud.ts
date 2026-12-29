@@ -154,13 +154,18 @@ export function draw(pen: Pen, s: State, seen: Sight, scale = 1): void {
     mark(sight.path, 0, 0.48, 0, 1.1)
     for (const a of [-1, 1]) mark(sight.path, a * 0.48, 0, a * 1.1, 0)
   }
-  if (!fight && !(s.weapon === 'gun' && s.armed)) return
+  const surface = s.mode === 'far_surface' || s.mode === 'near_surface'
+  if (!fight && !surface && !(s.weapon === 'gun' && s.armed)) return
 
   // the weapon and how many are left
   if (s.weapon) {
     text(store(s, s.weapon), 7.6, -4.85, 0.6, 'right')
     text(String(s.weapon === 'gun' ? s.gun : s.rounds.filter((r) => r.name === s.weapon).length), 7.6, -5.8, 0.65, 'right')
     if (!s.armed) line(4.2, -5.3, 7.8, -5.3) // struck through while the master switch is off
+  }
+  if (surface && s.weapon !== 'gun') {
+    if (s.launch) text(word(s, 'launch'), 0, -4.6, 0.9, 'centre')
+    return
   }
   if (sight.aim && s.weapon) {
     if (s.weapon === 'gun') {

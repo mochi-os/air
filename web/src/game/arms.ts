@@ -8,7 +8,7 @@
 // where each decoy is. engine.ts poses the joints and draws the smoke and flame. Times are on
 // the clock the ships steam by; angles in degrees as the joints take them, from rest.
 import { schedule } from './joints'
-import { type Cell, type Kind, named } from './lids'
+import { type Cell, type Covered, type Kind, named } from './lids'
 import { numbered } from './missiles'
 import type { Launcher, Mount, Ship } from './ship'
 
@@ -53,6 +53,12 @@ export interface Decoy {
   hover?: { way: Point; lasts: number } // one that then stays, or moves off by itself: its speed along the chart's axes, m/s, and for how long
 }
 
+// Struck is a jet's gun round that has gone into her: some of them, enough to show
+export interface Struck {
+  time: number
+  at: Point // in her own frame, metres
+}
+
 // Signal is what a ship's radars and her jammer do from a time on, until the next
 export interface Signal {
   time: number
@@ -69,12 +75,15 @@ export interface Arms {
   fire: Fire[]
   burst: Burst[]
   decoys: Decoy[]
-  gone: [group: string, number: number][] // covers that have left, told to a newcomer
+  filled: { mount: string; time: number }[] // launchers whose tubes have all been filled again
+  struck: Struck[]
+  gone: [group: string, number: number][] // covers that have left and tubes that stand empty, told to a newcomer
   radar?: Signal
 }
 
 const MOST = 256 // of anything in one event
 const FAR = 1e7
+const LONG = 200 // m, farther than any ship reaches from her middle
 
 const real = (v: unknown): v is number =>
   typeof v === 'number' && Number.isFinite(v)
@@ -177,6 +186,14 @@ export function read(value: unknown): Arms | null {
         }),
       })
     ),
+    filled: rows(v.filled, 1, 1).map(({ name, n: [time] }) => ({
+      mount: name,
+      time,
+    })),
+    struck: rows(v.struck, 0, 4).map(({ n: [time, ...at] }) => ({
+      time,
+      at: at.map((k) => held(k, -LONG, LONG)) as Point,
+    })),
     gone: rows(v.gone, 1, 1).map(({ name, n: [number] }) => [name, number]),
     ...(radar && { radar }),
   }
@@ -199,7 +216,8 @@ export interface Battery {
   fire: Kept<Fire>[]
   burst: Kept<Burst>[]
   decoys: Kept<Decoy>[]
-  launched: Map<string, number> // when a missile last left each cell
+  struck: Kept<Struck>[]
+  launched: Map<string, number> // when a missile last left each cell, or each tube of a launcher since it was filled
   gone: Set<string> // covers that had left before she was first told of
   radar: Signal | null // what was last said of her radars
 }
@@ -210,6 +228,7 @@ export const quiet = (): Battery => ({
   fire: [],
   burst: [],
   decoys: [],
+  struck: [],
   launched: new Map(),
   gone: new Set(),
   radar: null,
@@ -248,6 +267,7 @@ export function told(battery: Battery, arms: Arms, now: number): void {
   battery.launch = fresh(battery.launch, arms.launch)
   battery.fire = fresh(battery.fire, arms.fire)
   battery.burst = fresh(battery.burst, arms.burst)
+  battery.struck = fresh(battery.struck, arms.struck)
   battery.decoys = fresh(
     battery.decoys,
     arms.decoys,
@@ -257,6 +277,13 @@ export function told(battery: Battery, arms: Arms, now: number): void {
     battery.launched.set(named('cells', l.from, l.number), l.time)
   for (const [group, number] of arms.gone)
     battery.gone.add(named('cells', group, number))
+  for (const { mount, time } of arms.filled) {
+    const hers = (name: string) => name.split(' ')[1] === mount
+    for (const [name, at] of battery.launched)
+      if (hers(name) && at < time) battery.launched.delete(name)
+    for (const name of battery.gone)
+      if (hers(name)) battery.gone.delete(name)
+  }
   if (arms.radar && !(battery.radar && battery.radar.time > arms.radar.time))
     battery.radar = arms.radar
 }
@@ -293,10 +320,11 @@ export function opened(launch: number, now: number): number {
 
 // lids are the lids and hatches that stand open at a time, by name (lids.ts named): that of each
 // cell a missile leaves, with the exhaust hatch of its group nearest it. A cover without a hinge
-// goes as its missile leaves, and is gone from then on
+// goes as its missile leaves, and is gone from then on; those of a launcher's tubes are on again
+// once it is filled
 export function lids(
   battery: Battery,
-  ship: { cells: Cell[]; vents: Cell[] },
+  ship: { cells: Cell[]; vents: Cell[]; mounts?: Covered[] },
   now: number
 ): Map<string, number> {
   const out = new Map<string, number>()
@@ -320,14 +348,18 @@ export function lids(
       .sort((a, b) => off(a) - off(b))[0]
     if (vent) open('vents', vent, share)
   }
-  if (battery.gone.size || battery.launched.size)
-    for (const { group, number, hinge } of ship.cells) {
-      if (hinge !== null) continue
+  if (battery.gone.size || battery.launched.size) {
+    const bare = (group: string, number: number) => {
       const name = named('cells', group, number)
       const at = battery.launched.get(name)
       if (battery.gone.has(name) || (at !== undefined && now >= at))
         out.set(name, 1)
     }
+    for (const { group, number, hinge } of ship.cells)
+      if (hinge === null) bare(group, number)
+    for (const { name, covers, muzzles } of ship.mounts ?? [])
+      if (covers) muzzles?.forEach((_, i) => bare(name, i + 1))
+  }
   return out
 }
 
@@ -380,19 +412,20 @@ export function hovers(
 }
 
 // Due is what has happened since it was last asked: the rounds that left each gun, the missiles
-// and the decoys that left, the shells that burst, and the decoys whose clouds have opened, each
-// told once. What is heard of late is left out, but for a cloud, which still hangs there
+// and the decoys that left, the shells that burst, the jets' gun rounds that struck her, and the
+// decoys whose clouds have opened, each told once. What is heard of late is left out, but for a cloud, which still hangs there
 export interface Due {
   rounds: { fire: Fire; count: number }[]
   begun: Fire[] // the bursts whose first round has left
   launch: Launch[]
   thrown: Decoy[]
   burst: Burst[]
+  struck: Struck[]
   clouds: Decoy[]
 }
 
 export function due(battery: Battery, now: number): Due {
-  const out: Due = { rounds: [], begun: [], launch: [], thrown: [], burst: [], clouds: [] }
+  const out: Due = { rounds: [], begun: [], launch: [], thrown: [], burst: [], struck: [], clouds: [] }
   for (const fire of battery.fire) {
     const total = left(fire, now)
     const from = Math.max(fire.drawn ?? 0, left(fire, now - LATE))
@@ -409,6 +442,7 @@ export function due(battery: Battery, now: number): Due {
   }
   once(battery.launch, out.launch)
   once(battery.burst, out.burst)
+  once(battery.struck, out.struck)
   once(battery.decoys, out.thrown)
   for (const decoy of battery.decoys) {
     if (decoy.drawn === 2 || decoy.hover || now < decoy.bloom) continue
@@ -515,8 +549,8 @@ export function leaves(
 }
 
 // standing is how her weapons stand at a time, without what has been: each mount's last report,
-// the decoys still out, and the cells whose missiles have left, whose covers are gone if they
-// have no hinge
+// the decoys still out, and the cells and tubes whose missiles have left, whose covers are gone if
+// they have no hinge
 export function standing(battery: Battery, ship: number, now: number): Arms {
   const left = [...battery.launched].flatMap(([name, at]) =>
     at <= now ? [name] : []
@@ -531,6 +565,8 @@ export function standing(battery: Battery, ship: number, now: number): Arms {
     fire: [],
     burst: [],
     decoys: battery.decoys.filter((v) => hovers(v, now)),
+    filled: [],
+    struck: [],
     gone,
   }
 }
@@ -584,6 +620,10 @@ export function written(list: readonly Arms[], now: number): string {
           : []),
       ])
     ),
+    filled: list.flatMap((a) => a.filled.map((v) => [v.mount, when(v.time)])),
+    struck: list.flatMap((a) =>
+      a.struck.map((v) => [when(v.time), ...v.at.map((n) => tidy(n, 1))])
+    ),
     gone: list.flatMap((a) => a.gone),
   }
   return JSON.stringify(
@@ -629,6 +669,8 @@ export function reel(
       fire: [],
       burst: [],
       decoys: [],
+      filled: [],
+      struck: [],
       gone: [],
     }
     const later = <T extends { time: number }>(v: T): T => ({
@@ -639,10 +681,12 @@ export function reel(
       list.push({ time: at, arms: { ...none, ...arms } })
     if (heard.gone.length) add(time, { gone: heard.gone })
     for (const v of heard.aim.map(later)) add(v.time, { aim: [v] })
+    for (const v of heard.filled.map(later)) add(v.time, { filled: [v] })
     for (const v of heard.launch.map(later))
       add(v.time - AHEAD, { launch: [v] })
     for (const v of heard.fire.map(later)) add(v.time, { fire: [v] })
     for (const v of heard.burst.map(later)) add(v.time, { burst: [v] })
+    for (const v of heard.struck.map(later)) add(v.time, { struck: [v] })
     for (const v of heard.decoys.map(later))
       add(v.time, { decoys: [{ ...v, bloom: v.bloom + time }] })
   }

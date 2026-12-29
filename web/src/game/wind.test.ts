@@ -165,9 +165,9 @@ describe("the sea's frame", () => {
   it('lays every pattern from the eye, where the disc stands on it', () => {
     const laid = (x: number, z: number, chart: V, time = 0) => {
       const place = () => ({ x: 0, y: 0, set(x: number, y: number) { this.x = x; this.y = y } })
-      const uniforms = { u_laid: { value: CASCADES.map(place) }, u_octave_laid: { value: OCTAVES.map(() => ({ x: 0, y: 0, z: 0, w: 0, set(x: number, y: number, z: number, w: number) { Object.assign(this, { x, y, z, w }) } })) }, u_wander_laid: { value: place() }, u_foam_laid: { value: place() }, u_gust_laid: { value: place() }, u_time: { value: time } }
-      new Function('ocean_mat', 'ocean', 'chart', 'downwind', 'CASCADES', 'OCTAVES', 'ROLLING', 'FOAM_TILE', 'GUST', 'waves', 'SEA_PERIOD', `${lift('sea_lay')}\nsea_lay();`)(
-        { uniforms }, { position: { x, z } }, { x: chart.x, z: chart.y }, { value: trades }, CASCADES, OCTAVES, ROLLING, 38, GUST, { wind: { speed: 12.9 } }, 131072)
+      const uniforms = { u_laid: { value: CASCADES.map(place) }, u_octave_laid: { value: OCTAVES.map(() => ({ x: 0, y: 0, z: 0, w: 0, set(x: number, y: number, z: number, w: number) { Object.assign(this, { x, y, z, w }) } })) }, u_wander_laid: { value: place() }, u_foam_laid: { value: place() }, u_gust_laid: { value: place() }, u_time: { value: time }, u_size: { value: 256 } }
+      new Function('ocean_mat', 'ocean', 'homeward_into', '_sea_place', 'downwind', 'CASCADES', 'OCTAVES', 'ROLLING', 'FOAM_TILE', 'GUST', 'waves', 'SEA_PERIOD', `${lift('sea_lay')}\nsea_lay();`)(
+        { uniforms }, { position: { x, z } }, (p: { x: number; z: number }) => ({ x: p.x + chart.x, z: p.z + chart.y }), {}, { value: trades }, CASCADES, OCTAVES, ROLLING, 38, GUST, { wind: { speed: 12.9 } }, 131072)
       return uniforms
     }
     // a wave at a place on the sea is the same whichever way the eye and the frame's shift share it out
@@ -349,7 +349,7 @@ describe('the weapons fly through the air', () => {
     const dressed: unknown[][] = []
     const bandit = { ...jet(gale), amraam: 2, msl: 2 }
     new Function('missiles', 'has_enemy', 'MULTIPLAYER', 'local_offset', 'airflow', 'round_launch', 'update_rails', 'bandit_remaining', 'bandit', 'ownship', 'WORLD_WRAP', 'dress_round', 'aim', 'hunting',
-      `const amraam_departure=()=>({ name:'120c5' }), round_words=()=>undefined, round_record=()=>({ name:'120c' });\n${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
+      `const sequence=()=>({ amraams:['120c5'] }), departed=()=>0, stores_eject=()=>false, store_position=()=>null, round_words=()=>undefined, round_record=()=>({ name:'120c' });\n${lift('amraam_departure')}\n${lift('launch_bandit_round')}\nlaunch_bandit_round(aim,hunting);`)(
       missiles, true, false, () => ({ x: 0, y: 3000, z: 0 }), airflow(gale), (_slot: number, _at: W, velocity: W, given: Estimate, estimated: boolean, hunted?: boolean) => { launched = velocity; estimate = given; seeker = !estimated; boresight = hunted ?? false }, () => {}, () => 2, bandit,
       { pos: { x: 30000, y: 3000, z: 0 }, velx: -250, vely: 0, velz: 0 }, 0, (...a: unknown[]) => dressed.push(a), aim, hunting)
     return { missiles, launched: launched as W | null, estimate: estimate as Estimate | null, seeker, boresight: boresight as boolean | null, dressed, bandit }
@@ -613,7 +613,7 @@ describe('the rounds read the jets at their own time', () => {
     const behind: number[] = []
     const run = new Function(
       'step_missiles',
-      `let missile_acc=0;\n${lift('update_missiles')}\nreturn update_missiles;`
+      `let missile_acc=0, missile_due=0;\n${lift('update_missiles')}\nreturn update_missiles;`
     )((_dt: number, b: number) => behind.push(b))
     run(2.5 / 60)
     expect(behind).toHaveLength(2)

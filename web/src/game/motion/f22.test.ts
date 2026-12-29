@@ -12,7 +12,7 @@ import { motion, SLAT, SURFACES } from './f22'
 const DEGREE = Math.PI / 180
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const core = local('../../../../../../world/games/air/aircraft/f22/f22.go')
-const model = local('../../assets/f22-new.json')
+const model = local('../../assets/f22.json')
 const BAYS = ['main.left', 'main.right', 'side.left', 'side.right']
 const LAUNCHERS = { main: ['1', '2', '3', '4', '5', '6'], side: ['side.left', 'side.right'] }
 

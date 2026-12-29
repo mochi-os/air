@@ -47,12 +47,12 @@ export const GROUP = 8 // stretches of the path to a group: the shader skips a g
 export const GROUPS = (POINTS - 1) / GROUP
 export const HULL = 21 // the shader's waterline: up to 42 stations, two to a vec4
 export const REACH = 10 // hull lengths astern of the stem the Kelvin waves are drawn to
-export const BAND = 2.6 // the wash's greatest half-width, in hull breadths at its age (see WAKE)
-export const STREAK = 400 // m: the length the wash's streaks repeat over along the track
-export const LANE = 1200 // m: the same for the long patches its white lies in from afar
+export const BAND = 1.3 // the wash's greatest half-width, in hull breadths at its age (see WAKE)
+export const LANE = 1200 // m: the length the long lanes the wash lies in repeat over along the track
+export const LANE_OVER = 1875 // m: and for those laid over them, which meet them again only after 30 km
 export const WANDER = 3000 // m: the same for the wandering of its edges
 export const TRAIL = 2048 // texels of her trail: the water's age and her speed when her stern churned it, by distance astern
-export const LAID = 60000 // m: how far the stern's travel is counted before it starts again, whole repeats of all three, so it starts again unseen
+export const LAID = 240000 // m: how far the stern's travel is counted before it starts again, whole repeats of all three; the foam's threads alone are laid anew then, after four hours at 30 kt
 
 // Pose is the ship at a moment: her reference point, heading (radians, as the
 // flight core counts them: forward is (cos, -sin)) and speed through the water.
@@ -116,6 +116,40 @@ function ago(i: number) {
   return i <= bend
     ? CLOSE * (i / bend) ** 2
     : CLOSE + ((AGE - CLOSE) * (i - bend)) / (POINTS - 1 - bend)
+}
+
+// needed is the points of a path [x, z, run, ...] her way cannot do without: its
+// ends, and those it bends at. Every one left out lies within a hand's breadth of
+// the line between those kept near her stern, and half a metre far astern. From
+// each point kept, the next is the furthest whose line passes within reach of all
+// between: the directions that do narrow with each point passed.
+function needed(swept: number[][]) {
+  const kept = swept.slice(0, 1)
+  for (let from = 0; from + 1 < swept.length; ) {
+    const [x, z] = swept[from]
+    let way: number[] | null = null
+    let least = -Infinity
+    let most = Infinity
+    let to = from + 1
+    for (let i = from + 1; i < swept.length; i++) {
+      const [dx, dz] = [swept[i][0] - x, swept[i][1] - z]
+      if (!way && Math.hypot(dx, dz) > 0.01) way = [dx, dz]
+      if (way) {
+        const size = Math.hypot(way[0], way[1])
+        const ahead = (dx * way[0] + dz * way[1]) / size
+        if (ahead <= 0) break
+        const lean = (dz * way[0] - dx * way[1]) / size / ahead
+        if (lean < least || lean > most) break
+        const off = Math.min(0.02 + 0.0005 * swept[i][2], 0.5) / ahead
+        least = Math.max(least, lean - off)
+        most = Math.min(most, lean + off)
+      }
+      to = i
+    }
+    kept.push(swept[to])
+    from = to
+  }
+  return kept
 }
 
 // point is a place in the ship's own frame (fore-aft, to starboard) in the world.
@@ -266,19 +300,20 @@ export class Wake {
     )
   }
 
-  // path writes the shader's uniforms: points (POINTS of [x, z, run, age]:
-  // where her stern was, relative to her reference point now, the distance
-  // along the path to it, and
-  // how long ago, from now back AGE, closer together near the ship where the
-  // wake is busiest), trail (TRAIL of [age, speed]: how long ago her stern
+  // path writes the shader's uniforms: points (up to POINTS of [x, z, run,
+  // age]: where her stern was, relative to her reference point now, the
+  // distance along the path to it, and how long ago, from now back AGE, closer
+  // together near the ship where the wake is busiest, and only those her way
+  // bends at (needed), since every pixel in reach searches them), trail (TRAIL of [age, speed]: how long ago her stern
   // passed, and how fast she went, every step metres astern along the way it
   // went, read from her whole history, so that what she did at a moment lies
   // in the water where she did it, not wherever the points fall) and groups
   // (GROUPS of [x, z, radius, reach]: a circle about each run of GROUP
   // stretches, and how far off it anything they draw reaches - the wash, and
   // the Kelvin waves out to REACH hull lengths; a negative radius is a group
-  // past the path's end). Returns how many points it wrote, a circle holding
-  // everything drawn, the bow wave included, the Kelvin waves' reach, her
+  // past the path's end). Returns how many points it wrote, a box along her way
+  // holding everything drawn, the bow wave included (the way it lies, and its
+  // middle and half its size along and across that), the Kelvin waves' reach, her
   // speed now, how far her stern has travelled and the trail's step.
   path(
     time: number,
@@ -315,10 +350,8 @@ export class Wake {
         ? blend(sample, current, (t - newest) / (time - newest))
         : current
     }
-    let count = 0
     let run = 0
-    const xs: number[] = []
-    const zs: number[] = []
+    const swept: number[][] = []
     for (let i = 0; i < POINTS; i++) {
       const age = ago(i)
       const pose = i === 0 ? current : when(time - age)
@@ -326,12 +359,13 @@ export class Wake {
       const stern = point(pose, waterline.stern, lateral)
       const x = stern.x - now.x
       const z = stern.z - now.z
-      if (count) run += Math.hypot(x - xs[count - 1], z - zs[count - 1])
-      points.set([x, z, run, age], count * 4)
-      xs.push(x)
-      zs.push(z)
-      count++
+      const before = swept[swept.length - 1]
+      if (before) run += Math.hypot(x - before[0], z - before[1])
+      swept.push([x, z, run, age])
     }
+    const kept = needed(swept)
+    const count = kept.length
+    kept.forEach((p, i) => points.set(p, i * 4))
     points.fill(0, count * 4)
     // The trail, back from her stern now through every sample of her history.
     const way = [{ run: 0, age: 0, speed: Math.max(speed, 0) }]
@@ -361,8 +395,17 @@ export class Wake {
     const reach = REACH * length
     const kelvin = (along: number) => 0.3536 * Math.min(along + length, reach)
     const band = BAND * beam * (2.0 + 0.5 * Math.sqrt(AGE / 60)) * 1.05
-    let low = [-length - 60, -length - 60]
-    let high = [length + 60, length + 60]
+    // The box lies along the line from her stern now to where the path ends, about the hull and the sea against it at least
+    const end = kept[count - 1] ?? [0, 0]
+    const begun = kept[0] ?? [0, 0]
+    const gone = Math.hypot(end[0] - begun[0], end[1] - begun[1])
+    const axis =
+      gone > 1
+        ? [(end[0] - begun[0]) / gone, (end[1] - begun[1]) / gone]
+        : [Math.cos(now.heading), -Math.sin(now.heading)]
+    const low = [-length - 60, -length - 60]
+    const high = [length + 60, length + 60]
+    const straight = count <= 2 // nothing is drawn past the ends of a straight path but about the hull
     for (let k = 0; k < GROUPS; k++) {
       const from = k * GROUP
       const to = Math.min(from + GROUP, count - 1)
@@ -373,28 +416,29 @@ export class Wake {
       let gl = [Infinity, Infinity]
       let gh = [-Infinity, -Infinity]
       for (let i = from; i <= to; i++) {
-        gl = [Math.min(gl[0], xs[i]), Math.min(gl[1], zs[i])]
-        gh = [Math.max(gh[0], xs[i]), Math.max(gh[1], zs[i])]
+        gl = [Math.min(gl[0], kept[i][0]), Math.min(gl[1], kept[i][1])]
+        gh = [Math.max(gh[0], kept[i][0]), Math.max(gh[1], kept[i][1])]
       }
       const centre = [(gl[0] + gh[0]) / 2, (gl[1] + gh[1]) / 2]
       const radius = Math.hypot(gh[0] - gl[0], gh[1] - gl[1]) / 2
       const far = Math.max(kelvin(points[to * 4 + 2]), band)
       groups.set([centre[0], centre[1], radius, far], k * 4)
-      low = [
-        Math.min(low[0], centre[0] - radius - far),
-        Math.min(low[1], centre[1] - radius - far),
-      ]
-      high = [
-        Math.max(high[0], centre[0] + radius + far),
-        Math.max(high[1], centre[1] + radius + far),
-      ]
+      for (let i = from; i <= to; i++) {
+        const [x, z] = kept[i]
+        const along = x * axis[0] + z * axis[1]
+        const across = z * axis[0] - x * axis[1]
+        const past = straight ? 0 : far
+        low[0] = Math.min(low[0], along - past)
+        high[0] = Math.max(high[0], along + past)
+        low[1] = Math.min(low[1], across - far)
+        high[1] = Math.max(high[1], across + far)
+      }
     }
-    const centre = [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2]
-    const radius = Math.hypot(high[0] - low[0], high[1] - low[1]) / 2
     return {
       count,
-      centre,
-      radius,
+      axis,
+      middle: [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2],
+      half: [(high[0] - low[0]) / 2, (high[1] - low[1]) / 2],
       reach,
       speed,
       travelled: this.travelled,
@@ -425,37 +469,106 @@ export interface Drawn extends ReturnType<Wake['path']> {
 // row lays a ship's numbers in her row, after the path's points and groups,
 // which path writes in place at its start.
 export function row(out: Float32Array, shape: ReturnType<typeof hull>, drawn: Drawn) {
+  const boxed = drawn.turn - Math.atan2(drawn.axis[1], drawn.axis[0]) // from the engine's axes to the box's
   out.set(shape.stations, STATIONS * 4)
   out.set(
     [
-      ...[drawn.centre[0], drawn.centre[1], drawn.radius, drawn.reach],
-      ...[drawn.origin[0], drawn.origin[1], Math.cos(drawn.turn), Math.sin(drawn.turn)],
-      ...[0, 0, drawn.heading, drawn.speed],
+      ...[drawn.origin[0], drawn.origin[1], drawn.middle[0], drawn.middle[1]],
+      ...[Math.cos(boxed), Math.sin(boxed), drawn.half[0], drawn.half[1]],
+      ...[Math.cos(drawn.turn), Math.sin(drawn.turn), drawn.heading, drawn.speed],
       ...shape.span,
       ...shape.screws,
       ...[shape.beam, shape.screw, drawn.travelled, drawn.step],
-      ...[drawn.count, shape.bow[0], shape.bow[1], 0],
+      ...[drawn.count, shape.bow[0], shape.bow[1], drawn.reach],
     ],
     NUMBERS * 4
   )
 }
 
-// WAKE is the sea's fragment shader's share: its uniforms, and wakes_at, which
-// reads what the ships do to the sea at a point of the engine's frame for a
-// pixel px metres across - the foam, the churned water's pale green, how far the
-// ripples are smoothed (slick), and the Kelvin waves' slope, as the sea's lean
-// (the minus gradient of height): the most of any ship's, the slopes together.
-// Only a ship whose wake's circle holds the point has her numbers read, into the
-// names below, and wake_at draws hers, at a point relative to her reference point.
-// It reads the sea's own clock, chart and wind (u_time, u_chart and SEA_CLOCK's
-// u_downwind and sea_drift), so it follows SEA_CLOCK in the sea's shader.
-export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake_ships; uniform float u_wake_sea;
-	int wake_row=0; vec2 wake_origin; vec4 wake_bounds,wake_ship,hull_span,wake_screws; float wake_step,wake_count,wake_travelled,hull_beam,wake_screw; vec2 wake_bow;   // the ship being drawn
+// WAKE_SHAPE is what both of the sea's shaders read of the ships: their numbers, the way
+// each went, and the waves she raises.
+export const WAKE_SHAPE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake_ships;
+	int wake_row=0; vec2 wake_origin; vec4 wake_ship,hull_span,wake_screws; float wake_step,wake_count,wake_travelled,hull_beam,wake_screw,wake_reach; vec2 wake_bow;   // the ship being drawn
 	vec4 wake_number(int i){ return texelFetch(u_wakes,ivec2(i,wake_row),0); }
 	vec2 trail_at(float along){   // how long ago her stern passed a place along metres astern on its way, and how fast she went
 		float k=clamp(along/max(wake_step,1.0e-4),0.0,${TRAIL - 1}.0), i=min(floor(k),${TRAIL - 2}.0);
 		return mix(texelFetch(u_trail,ivec2(int(i),wake_row),0).rg,texelFetch(u_trail,ivec2(int(i)+1,wake_row),0).rg,k-i); }
 	vec2 hull_station(int j){ vec4 h=wake_number(${STATIONS}+j/2); return j-(j/2)*2==0?h.xy:h.zw; }
+	bool wake_of(int k, vec2 at, out vec2 p){   // takes a ship's numbers up for a point, which it carries into the axes her track is laid in, about her reference point; false where nothing of hers reaches
+		wake_row=k; vec4 place=wake_number(${NUMBERS}), box=wake_number(${NUMBERS + 1}); p=at-place.xy;
+		vec2 within=abs(vec2(box.x*p.x-box.y*p.y,box.y*p.x+box.x*p.y)-place.zw); if(within.x>box.z||within.y>box.w) return false;
+		vec4 numbers=wake_number(${NUMBERS + 5}), last=wake_number(${NUMBERS + 6}); wake_origin=place.xy; wake_ship=wake_number(${NUMBERS + 2}); p=vec2(wake_ship.x*p.x-wake_ship.y*p.y,wake_ship.y*p.x+wake_ship.x*p.y); hull_span=wake_number(${NUMBERS + 3}); wake_screws=wake_number(${NUMBERS + 4});
+		hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz; wake_reach=last.w;
+		return wake_count>=1.0; }
+	// The stretch of the path the stern swept nearest a point, skipping each group of stretches whose reach the point lies
+	// past, and those that begin further back than most. Ahead of the stern the first stretch runs on unclamped, so the
+	// hull's own length is measured along it. A point nearer a skipped group than to anything found lies past everything's reach.
+	bool wake_way(vec2 p, float most, out float along, out float side, out vec2 dir){   // how far astern along the path, how far to one side, and the way astern there
+		float best=1.0e20, skipped=1.0e20, f=0.0; int nearest=-1; along=side=0.0; dir=vec2(0.0); if(wake_count<2.0) return false;
+		for(int k=0;k<${GROUPS};k++){
+			vec4 group=wake_number(${POINTS}+k); if(group.z<0.0||wake_number(k*${GROUP}).z>most) break;
+			float gap=length(p-group.xy)-group.z;
+			if(gap>group.w){ skipped=min(skipped,gap); continue; }
+			for(int j=0;j<${GROUP};j++){
+				int i=k*${GROUP}+j; if(float(i)+1.0>=wake_count) break;
+				vec2 a=wake_number(i).xy, e=wake_number(i+1).xy-a; float l2=dot(e,e); if(l2<1.0e-4) continue;   // a ship standing still sweeps no path
+				float g=dot(p-a,e)/l2; g=i==0?min(g,1.0):clamp(g,0.0,1.0);
+				vec2 d=p-a-e*g; float d2=dot(d,d);
+				if(d2<best){ best=d2; nearest=i; f=g; } } }
+		if(nearest<0||skipped*skipped<best) return false;
+		vec4 a=wake_number(nearest), b=wake_number(nearest+1); vec2 e=b.xy-a.xy; float l=length(e); dir=e/l; vec2 d=p-a.xy-e*f;
+		along=a.z+f*l; side=dir.x*d.y-dir.y*d.x; return true; }
+	// The waves she raises, as high as they stand over the sea, metres. Each is left out as it grows too fine for what
+	// reads it, fine metres apart: a pixel, or the sea's own mesh.
+	float bow_height(float back, float lateral, float v, float fine){   // the bow wave's surface at a point of her frame (see wake_at)
+		float aft=max(back,0.0), ahead=min(back,0.0), wide=1.0+0.15*aft, seen=sqrt(wide*wide+fine*fine), d=(lateral-0.3536*aft)/seen;
+		float peak=wake_bow.x*v*v/(9.81*(1.0+v/wake_bow.y));   // 2.2 tan a / cos a for her entrance a, and F over her draught (bow())
+		return peak*wide/seen*exp(-0.25*ahead*ahead-aft/(12.0+0.107*v*v)-d*d); }
+	vec2 bow_lean(float back, float lateral, float v, float fine){   // and how steeply it rises there, per metre aft and out to her side, as a share of its height
+		float aft=max(back,0.0), wide=1.0+0.15*aft, seen=sqrt(wide*wide+fine*fine), d=(lateral-0.3536*aft)/seen;
+		return vec2(-0.5*min(back,0.0)+smoothstep(-0.5,0.5,back)*(0.15*fine*fine/(wide*seen*seen)-1.0/(12.0+0.107*v*v)+2.0*d*(0.3536+0.15*d*wide/seen)/seen),-2.0*d/seen); }
+	float stern_height(float along, float y, float v){   // the water closes in behind her transom: a hollow, and a hump past it, which her transverse waves run on from
+		float tall=0.05*v*v/9.81, s=along/max(0.9*v*v/9.81,1.0), broad=y/(0.45*hull_beam);
+		return tall*(exp(-3.0*(s-1.0)*(s-1.0))-0.7*exp(-8.0*s*s))*exp(-broad*broad)*smoothstep(-2.0,0.0,along); }
+	// The Kelvin waves, x astern of the stem and y off the track: two systems meet each point inside the 19.47 degree
+	// wedge, the transverse and the divergent, each the wave whose phase is stationary there. A wave running at theta to
+	// the track keeps pace with the ship at k = k0 / cos^2(theta); for a point off to one side the stationary one leans
+	// the other way, tan(theta) = -t, so its phase is k0 (x - y t) q and it slopes along (1, -t) / q. The transverse ones
+	// begin at the stem on a crest, and so dip along her side half a wavelength aft of it.
+	float ship_waves(float x, float y, float speed, float fine, out vec2 slope, out vec2 crest){   // their height; their lean astern and away from the track; and the divergent ones' phase, as its cosine, and how much of them is seen
+		float waterline=hull_span.y-hull_span.x, froude=speed/sqrt(9.81*waterline), steep=0.2*smoothstep(0.06,0.30,froude); slope=crest=vec2(0.0);
+		if(steep<=0.0||x<=0.0||x>=wake_reach||y>=0.3536*x) return 0.0;
+		float k0=9.81/max(speed*speed,0.25); if(k0*fine>=1.5) return 0.0;   // every one of them too fine
+		float r=y/x, disc=sqrt(max(1.0-8.0*r*r,0.0));
+		float decay=sqrt(waterline/max(x,0.5*waterline))*(1.0-smoothstep(0.6*wake_reach,wake_reach,x))*(1.0-smoothstep(0.3536*x-max(0.044*x,6.0),0.3536*x,y))*smoothstep(0.0,0.5*waterline,x);   // dying away into the wedge's edge rather than stopping at it, where the sea's shading and the crests' white ended on a straight line, and growing over her first half length, where the bow wave itself is the wave
+		float t=2.0*r/(1.0+disc), q=sqrt(1.0+t*t), phase=k0*(x-y*t)*q, a=0.35*steep*decay*(1.0-smoothstep(0.5,1.5,k0*q*q*fine));
+		slope+=a*sin(phase)*vec2(1.0,-t)/q; float height=a*cos(phase)/(k0*q*q);
+		t=(1.0+disc)/(4.0*max(r,1.0e-4)); q=sqrt(1.0+t*t); phase=k0*(x-y*t)*q; float resolved=1.0-smoothstep(0.5,1.5,k0*q*q*fine); a=steep*decay*resolved;
+		slope+=a*sin(phase)*vec2(1.0,-t)/q; crest=vec2(cos(phase),decay*resolved);
+		return 0.45*(height+a*cos(phase)/(k0*q*q)); }   // their slopes are drawn steeper than they stand, as the sea's are from the air`
+
+// WAKE_RISE is the sea's vertex shader's share: how high every ship's waves raise the sea at a point of the engine's
+// frame, for a mesh whose points there stand gap metres apart
+export const WAKE_RISE = `${WAKE_SHAPE}
+	float wakes_rise(vec2 at, float gap){ float rise=0.0; if(gap>60.0) return 0.0;   // so far off that her longest waves are finer than the mesh
+		for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; vec2 p; if(!wake_of(k,at,p)) continue;
+			if(length(p)>wake_reach+hull_span.y) continue;
+			float c=cos(wake_ship.z), s=sin(wake_ship.z), v=wake_ship.w, fore=p.x*c-p.y*s, across=p.x*s+p.y*c, along, side; vec2 dir, slope, crest;
+			if(v>0.5&&fore<hull_span.y+50.0&&abs(across)<140.0){ vec2 stem=hull_station(int(hull_span.w)-1); rise+=bow_height(hull_span.y-fore,abs(across-0.5*(stem.x+stem.y)),v,gap); }
+			if(wake_way(p,wake_reach,along,side,dir)){ float speed=trail_at(along).y; rise+=ship_waves(along+hull_span.y-hull_span.x,abs(side),speed,gap,slope,crest)+stern_height(along,abs(side),speed); } }
+		return rise; }`
+
+// WAKE is the sea's fragment shader's share: its uniforms, and wakes_at, which
+// reads what the ships do to the sea at a point of the engine's frame for a
+// pixel whose sides on the sea are dx and dy - the foam, the churned water's pale green, how far the
+// ripples are smoothed (slick), and the slope of the waves she raises, as the sea's
+// lean (the minus gradient of height): the most of any ship's, the slopes together.
+// Only a ship whose wake's circle holds the point has her numbers read (wake_of),
+// and wake_at draws hers, at a point relative to her reference point.
+// It reads the sea's own clock, chart and wind (u_time, u_chart and SEA_CLOCK's
+// u_downwind and sea_drift), so it follows SEA_CLOCK in the sea's shader.
+export const WAKE = `${WAKE_SHAPE}
+	uniform float u_wake_sea; vec2 wake_dx,wake_dy; float wake_px;   // the pixel's sides on the sea, and its greater one
 	bool hull_at(float fore, out vec2 sides){   // the hull's port and starboard z at a fore-aft station, false off its ends
 		float f=(fore-hull_span.x)/hull_span.z; if(f<0.0||f>hull_span.w-1.0) return false;
 		float i=min(floor(f),hull_span.w-2.0); sides=mix(hull_station(int(i)),hull_station(int(i)+1),f-i); return true; }
@@ -465,16 +578,25 @@ export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake
 		float board=across>0.5*(sides.x+sides.y)?1.0:-1.0; facing=vec2(0.0,board);   // the side, by the transom
 		if(hull_at(fore-4.0,aft)) facing=normalize(board>0.0?vec2(aft.y-sides.y,4.0):vec2(sides.x-aft.x,-4.0));   // the side's outward normal
 		return board>0.0?across-sides.y:sides.x-across; }
-	float bow_height(float back, float lateral, float v){   // the bow wave's surface at a point of her frame, metres (see wake_at)
-		float aft=max(back,0.0), ahead=min(back,0.0), d=(lateral-0.3536*aft)/(1.0+0.15*aft);
-		float peak=wake_bow.x*v*v/(9.81*(1.0+v/wake_bow.y));   // 2.2 tan a / cos a for her entrance a, and F over her draught (bow())
-		return peak*exp(-0.25*ahead*ahead-aft/(12.0+0.107*v*v)-d*d); }
+	float eddy(vec2 at, float size){ return textureGrad(u_detail,at/size,wake_dx/size,wake_dy/size).b-0.5; }   // eddies a sixth to a twentieth of size across, about nothing
+	// Foam on moving water is drawn out into threads along the edges of its eddies, and the water welling up inside them
+	// is clear. froth is the cover the foam gives water so white, 1 a sheet of it, in eddies so many metres across laid
+	// in the water, which turn where they lie while it is still stirred: it opens from the threads' gaps as it goes, and
+	// its last threads fade rather than stand out. As the eddies grow too fine for the pixel it becomes the even cover
+	// that whitens the sea as much.
+	float froth(float white, vec2 at, float size, float stirred){
+		if(white<=0.02) return 0.0; white=(0.15+0.85*white)*smoothstep(0.02,0.12,white); float fine=smoothstep(0.03,0.13,wake_px/size), even=clamp(1.25*(white-0.18),0.0,0.93); if(fine>=1.0) return even;
+		vec2 bent=vec2(eddy(at,2.7*size),eddy(at.yx+71.0,2.3*size))*0.27*size; float turn=6.2831853*(fract(u_time/8.0)+4.0*eddy(at,1.9*size));
+		at+=bent+stirred*0.014*size*vec2(cos(turn),sin(turn));
+		float m=0.62*abs(eddy(at,size))+0.38*mix(abs(eddy(mat2(0.80,0.60,-0.60,0.80)*at+0.4*bent,0.37*size)),0.085,smoothstep(0.03,0.13,wake_px/(0.37*size)));
+		float close=1.0-smoothstep(0.03,0.13,wake_px/(0.13*size)); if(close>0.0) m=mix(m,0.72*m+0.28*abs(eddy(mat2(0.45,-0.89,0.89,0.45)*at+17.0,0.13*size)),close);   // and finer threads yet, near the eye
+		float bare=0.95-1.2*white; return mix(smoothstep(bare,bare+0.75,1.0-m/0.25)*smoothstep(0.02,0.45,white),even,fine); }
 	void wake_at(vec2 p, float px, out float foam, out float air, out float slick, out vec2 lean){
 		foam=0.0; air=0.0; slick=0.0; lean=vec2(0.0);
-				float waterline=hull_span.y-hull_span.x, sea=u_wake_sea; vec2 world=p+wake_origin+u_chart;   // the foam's pattern is read where it lies on the sea's chart, which she moves through
+		float waterline=hull_span.y-hull_span.x, sea=u_wake_sea; vec2 world=p+wake_origin+u_chart;   // the foam's pattern is read where it lies on the sea's chart, which she moves through
 		// The bow wave and the sea against her, in the ship's own frame.
-		vec2 rel=p-wake_ship.xy; float c=cos(wake_ship.z), s=sin(wake_ship.z), v=wake_ship.w;
-		float fore=rel.x*c-rel.y*s, across=rel.x*s+rel.y*c, breaking=smoothstep(5.0,15.0,sea);
+		float c=cos(wake_ship.z), s=sin(wake_ship.z), v=wake_ship.w;
+		float fore=p.x*c-p.y*s, across=p.x*s+p.y*c, breaking=smoothstep(5.0,15.0,sea);
 		if((v>0.5||breaking>0.0)&&fore>hull_span.x-4.0&&fore<hull_span.y+50.0&&abs(across)<140.0){
 			vec2 stem=hull_station(int(hull_span.w)-1); float middle=0.5*(stem.x+stem.y), back=hull_span.y-fore;
 			vec2 facing; float outside=hull_off(fore,across,middle,facing);
@@ -485,16 +607,16 @@ export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake
 			// as v^2 at low speed and nearer v at high. It broadens as it runs aft and dies away over her bow's own 12 m
 			// and a sixth of its wavelength, 2 pi v^2/g; ahead of the stem and at it, only a point. A bow as fine as hers
 			// (an entrance under 25 degrees) makes a bow wave that overturns at any speed, so it breaks as soon as it
-			// stands at all, its white growing with its height to all white at 0.8 m, in patches laid in the water. It is
-			// one smooth surface,
-			// with no parts and no cut: its slope shades the sea, and wherever it ends it frays out into the sea.
-			float lateral=abs(across-middle), height=bow_height(back,lateral,v);
-			float rise=bow_height(back+0.5,lateral,v)-bow_height(back-0.5,lateral,v), rise_across=bow_height(back,lateral+0.5,v)-bow_height(back,abs(lateral-0.5),v);   // per metre aft and out to her side
-			vec2 gradient=-rise*vec2(c,-s)+(across>middle?1.0:-1.0)*rise_across*vec2(s,c);   // aft is against her heading
-			lean-=gradient*min(1.0,0.35/max(length(gradient),1.0e-4));
-			float broken=smoothstep(0.05,0.8,height);
-			float lumps=clamp(0.5+2.5*(0.5*texture2D(u_detail,world/29.0).b+0.5*texture2D(u_detail,world/11.0).b-0.5),0.0,1.0);   // the same lumps as her wash's white
-			foam=smoothstep(1.0-broken,1.25-broken,lumps);
+			// stands at all, its white growing with its height to all white at 1.3 m. It is one smooth surface, with no
+			// parts and no cut: it raises the sea, its slope shades it, and wherever it ends it frays out into the sea.
+			float lateral=abs(across-middle), height=bow_height(back,lateral,v,px);
+			if(height>0.002){ vec2 rise=height*bow_lean(back,lateral,v,px), gradient=-rise.x*vec2(c,-s)+(across>middle?1.0:-1.0)*rise.y*vec2(s,c);   // aft is against her heading
+				lean-=gradient*min(1.0,0.35/max(length(gradient),1.0e-4)); }
+			// What broke stays in the water as she goes on: water inside the ridge met it where the ridge stands as far out,
+			// and has the white it was given there, less what has gone since.
+			float met=lateral/0.3536, broken=smoothstep(0.2,1.3,height);
+			if(met<back) broken=max(broken,0.7*smoothstep(0.2,1.3,bow_height(met,lateral,v,0.0))*exp(-(back-met)/(3.0*max(v,0.5))));
+			float thrown=0.0;
 			if(breaking>0.0&&outside<45.0){   // what is thrown off her never reaches further
 				// The sea's crests run downwind at about 0.8 of the wind's speed, a wavelength of 2 pi c^2 / g apart, their
 				// lines wandering. Each breaks white against the hull as it meets her, more where the hull faces into it,
@@ -509,31 +631,13 @@ export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake
 				float forward=exp(-max(hull_span.y-then,0.0)/(0.1*waterline));   // the bow, whose flare meets a sea from ahead however fine her waterline is there
 				float exposed=max(sqrt(max(dot(faced,up),0.0)),forward*max(up.x,0.0)), spread=1.5+4.0*breaking*exposed*since;
 				float hard=smoothstep(0.35,0.65,texture2D(u_detail,vec2(floor(phase)*0.137,dot(world,vec2(-u_downwind.y,u_downwind.x))/120.0)).b);
-				float burst=min(2.0*breaking*(0.15+0.85*exposed)*(0.6+0.4*hard)*exp(-since/(1.0+exposed))*smoothstep(0.0,1.5,since),1.0);
-				// Its white is the water the crest broke, in patches thinning out at a ragged edge as it falls back and spreads,
-				// never a sheet: a sheet whitened full on the crest's straight line, the sea's foam turning even faint white full.
-				float thrown=burst*(1.0-smoothstep(0.5*spread,spread,off+0.8*spread*(texture2D(u_detail,world/29.0).b-0.5)))*step(-0.5,off);
-				foam=max(foam,smoothstep(1.0-2.0*thrown,1.3-2.0*thrown,smoothstep(0.3,0.7,texture2D(u_detail,world/11.0).b))); } }   // the patches about twice as much of the water as the white is strong, faint white a scatter of them
-		if(wake_count<2.0) return;
-		// The stretch of the path the stern swept nearest the point, skipping each group of stretches whose reach the
-		// point lies past. Ahead of the stern the first stretch runs on unclamped, so the hull's own length is
-		// measured along it. A point nearer a skipped group than to anything found lies past everything's reach.
-		float best=1.0e20, skipped=1.0e20, f=0.0; int nearest=-1;
-		for(int k=0;k<${GROUPS};k++){
-			vec4 group=wake_number(${POINTS}+k); if(group.z<0.0) break;
-			float gap=length(p-group.xy)-group.z;
-			if(gap>group.w){ skipped=min(skipped,gap); continue; }
-			for(int j=0;j<${GROUP};j++){
-				int i=k*${GROUP}+j; if(float(i)+1.0>=wake_count) break;
-				vec2 a=wake_number(i).xy, e=wake_number(i+1).xy-a; float l2=dot(e,e); if(l2<1.0e-4) continue;   // a ship standing still sweeps no path
-				float g=dot(p-a,e)/l2; g=i==0?min(g,1.0):clamp(g,0.0,1.0);
-				vec2 d=p-a-e*g; float d2=dot(d,d);
-				if(d2<best){ best=d2; nearest=i; f=g; } } }
-		if(nearest<0||skipped*skipped<best) return;
-		// How far astern along the path, how far to one side, how old the water there is and how fast the ship was going
-		// when she churned it.
-		vec4 a=wake_number(nearest), b=wake_number(nearest+1); vec2 e=b.xy-a.xy; float l=length(e); vec2 dir=e/l, d=p-a.xy-e*f;
-		float along=a.z+f*l, side=dir.x*d.y-dir.y*d.x, y=abs(side); vec2 trail=trail_at(along); float age=trail.x, speed=trail.y;
+				float burst=min(2.0*breaking*(0.3+0.7*exposed)*(0.6+0.4*hard)*exp(-since/(1.0+exposed))*smoothstep(0.0,1.5,since),1.0);
+				// Its white is the water the crest broke, thinning out at a ragged edge as it falls back and spreads, never a sheet.
+				thrown=burst*(1.0-smoothstep(0.5*spread,spread,off+0.8*spread*eddy(world,29.0)))*step(-0.5,off); }
+			float white=max(broken,min(1.25*thrown,0.85)); if(white>0.0) foam=froth(white*(0.9+0.5*eddy(world,71.0)),world,34.0,1.0); }
+		float along, side; vec2 dir; if(!wake_way(p,1.0e9,along,side,dir)) return;
+		// How old the water there is and how fast the ship was going when she churned it.
+		float y=abs(side); vec2 trail=trail_at(along); float age=trail.x, speed=trail.y;
 		float oldest=wake_number(int(wake_count)-1).w, fade=1.0-smoothstep(0.7*oldest,oldest,age);
 		// The screws' wash: at full power twice her breadth, as broad as the flight deck above it, within her own
 		// breadth astern of the transom it leaves at half that, and spreading slowly on, about two and a half times
@@ -549,67 +653,51 @@ export const WAKE = `uniform highp sampler2D u_wakes,u_trail; uniform int u_wake
 		if(y<${BAND}*spread&&behind>0.0){
 			float water=wake_travelled-along, churn=clamp(0.35*smoothstep(0.3,2.5,speed)+speed*speed/150.0,0.0,1.0), slow=max(speed,0.3);
 			float white=max((35.0+3.5*speed)/(1.0+sea/20.0),100.0/slow), green=max((70.0+5.0*speed)/(1.0+sea/20.0),300.0/slow), calm=max(1200.0*(1.0+0.07*speed)/(1.0+sea*sea/25.0),600.0/slow);
-			float streak=textureGrad(u_detail,vec2(water/${STREAK}.0,side/30.0),vec2(px/${STREAK}.0,0.0),vec2(0.0,px/30.0)).b;   // streaks along the track a few metres across
-			float lanes=textureGrad(u_detail,vec2(water/${LANE}.0,side/90.0),vec2(px/${LANE}.0,0.0),vec2(0.0,px/90.0)).b;   // and lanes of them, ten across the wash
+			// Lanes along the track, two sets of them laid over each other so that neither is seen to come round again
+			float lanes=0.5*(textureGrad(u_detail,vec2(water/${LANE}.0,side/90.0),vec2(px/${LANE}.0,0.0),vec2(0.0,px/90.0)).b+textureGrad(u_detail,vec2(water/${LANE_OVER}.0+0.37,side/140.0+0.21),vec2(px/${LANE_OVER}.0,0.0),vec2(0.0,px/140.0)).b);
 			float wander=textureGrad(u_detail,vec2(water/${WANDER}.0,0.31),vec2(px/${WANDER}.0,0.0),vec2(0.0,px/${WANDER}.0)).b;   // the texture's ripples run 6-24 to its tile: a 3 km tile wanders the edges every few hundred metres
-			float width=spread*(0.7+0.6*wander)*(1.0+0.35*(texture2D(u_detail,world/53.0).b-0.5)+0.8*(texture2D(u_detail,world/260.0).b-0.5));   // its edges lumpy with eddies about a breadth across
-			core=(1.0-smoothstep(0.3*width,0.5*width,y))*behind; float wide=(1.0-smoothstep(0.45*width,0.7*width,y))*behind;
+			float uneven=eddy(world,1300.0), width=spread*(0.7+0.6*wander)*(1.0+0.12*eddy(world,170.0)+0.45*eddy(world,310.0));   // its edges lumpy with eddies up to a breadth across
+			core=(1.0-smoothstep(0.25*width,0.55*width,y))*behind; float wide=(1.0-smoothstep(0.40*width,0.75*width,y))*behind;
 			// The white is the screws' and the hull's work, and it does not go all at once. Behind her stern the wash is
 			// white across its breadth, thinning to boils at steerage way. At speed its middle clears first. The races, the
 			// stream behind each screw, about its breadth at first and spreading as it ages into its neighbours, stay
 			// white longer, lines along it; and longest of all the white lies in a band along each of its edges, where
 			// the water churned against her sides meets the sea, which at speed runs on for kilometres. How long it
 			// lasts differs from stretch to stretch of the water, so wherever it ends it frays out raggedly.
-			// The white lies in patches fixed in the water, which thin and go out one by one as it ages: a patch is
-			// white while its noise (spread to 0-1 about its middle) stands above what the freshness has fallen to, and
-			// the fainter the less fresh the water, so its last patches fade out rather than standing out bright. They
-			// are read at the finest scale the pixel resolves: lumps a few metres across close to, patches tens of
-			// metres across and streaked along the track from afar. Only beyond that is the white the share of the
-			// water they would cover. Both are handed to the sea scaled to the cover it draws foam opaque at, so that a
-			// patch's strength and the share show as they are rather than all white.
+			// The foam lies on the water in threads (froth), which its eddies turn while it is still stirred and which part
+			// as it goes; too far off to be told apart, it is the share of the water they would cover.
 			// Its pale green wells up in boils.
 			float races=0.0;
 			if(wake_screw>0.0){
 				float r=0.35*wake_screw+0.6*sqrt(age), seen=sqrt(r*r+0.25*px*px);   // a race's half-breadth, and as the pixel sees it
-				for(int i=0;i<4;i++){ float o=wake_screws[i]; if(o<0.0) continue;
+				for(int i=0;i<4;i++){ float o=wake_screws[i]; if(o<0.0) continue; o*=mix(1.0,0.5+wander,min(age/50.0,1.0));   // the old ones wander as the edges do
 					float d=(y-o)/seen; races=1.0-(1.0-races)*(1.0-r/seen*exp(-d*d)); } }
-			float last=white*(0.8+0.4*smoothstep(0.3,0.7,lanes)), edge=y*(0.9+0.2*lanes)/max((0.45+0.15*power)*width,1.0);   // how long its white lasts here; 0 on her track, 1 at the white's edge
-			float rim=(edge-0.78)/0.16, within=(1.0-smoothstep(0.8,1.0,edge))*behind;
-			float fresh=clamp(1.6*sqrt(churn)*within*max(max(exp(-age/((1.0-0.4*power)*last)),(0.3+0.7*power)*exp(-rim*rim-age/(3.0*last))),power*races*exp(-age/(2.0*last))),0.0,1.0);
-			float fine=clamp(0.5+5.0*(0.65*streak+0.35*texture2D(u_detail,world/45.0).b-0.5),0.0,1.0);
-			float coarse=clamp(0.5+5.0*(0.5*lanes+0.5*texture2D(u_detail,world/240.0).b-0.5),0.0,1.0);
-			float lumps=mix(fine,coarse,smoothstep(0.5,3.0,px));
-			float cover=0.6*mix(smoothstep(1.0-fresh,1.25-fresh,lumps)*smoothstep(0.1,0.8,fresh),fresh,smoothstep(8.0,24.0,px));   // 0.6: the cover the sea draws its foam opaque at
-			float boils=smoothstep(0.3,0.7,texture2D(u_detail,world/150.0).b);
-			foam=max(foam,cover*min(1.0,2.0*churn)*fade);
-			air=sqrt(churn)*max(exp(-age/green)*core*(0.4+0.3*streak+0.5*boils),power*races*behind*exp(-age/(1.5*green)))*fade;
-			slick=clamp(0.35*smoothstep(0.3,2.5,speed)+speed/12.0,0.0,1.0)*exp(-age/calm)*wide*fade; }
-		// The Kelvin waves, x astern of the stem and y off the track: two systems meet each point inside the
-		// 19.47 degree wedge, the transverse and the divergent, each the wave whose phase is stationary there. A
-		// wave running at theta to the track keeps pace with the ship at k = k0 / cos^2(theta); for a point off to
-		// one side the stationary one leans the other way, tan(theta) = -t, so its phase is k0 (x - y t) q and it
-		// slopes along (1, -t) / q.
-		float froude=speed/sqrt(9.81*waterline), x=along+waterline, steep=0.2*smoothstep(0.06,0.30,froude);
-		if(steep>0.0&&x>0.0&&x<wake_bounds.w&&y<0.3536*x){
-			float k0=9.81/max(speed*speed,0.25), r=y/x, disc=sqrt(max(1.0-8.0*r*r,0.0));
-			float decay=sqrt(waterline/max(x,0.5*waterline))*(1.0-smoothstep(0.6*wake_bounds.w,wake_bounds.w,x))*(1.0-0.85*core)*fade*(1.0-smoothstep(0.3536*x-max(0.044*x,6.0),0.3536*x,y))*smoothstep(0.0,0.5*waterline,x);   // dying away into the wedge's edge rather than stopping at it, where the sea's shading and the crests' white ended on a straight line, and growing over her first half length, where the bow wave itself is the wave
-			vec2 off=vec2(-dir.y,dir.x)*(side<0.0?-1.0:1.0);
-			float t=2.0*r/(1.0+disc), q=sqrt(1.0+t*t), phase=k0*(x-y*t)*q;
-			lean+=0.35*steep*decay*(1.0-smoothstep(0.5,1.5,k0*q*q*px))*sin(phase)*(dir-off*t)/q;
-			t=(1.0+disc)/(4.0*max(r,1.0e-4)); q=sqrt(1.0+t*t); phase=k0*(x-y*t)*q;
-			float resolved=1.0-smoothstep(0.5,1.5,k0*q*q*px);
-			lean+=steep*decay*resolved*sin(phase)*(dir-off*t)/q;
-			// At speed the divergent waves stand up steepest along the wedge's edges, where they meet the transverse ones,
-			// and their crests break there for a few hull lengths astern: the white V that marks a fast ship from afar.
-			float cusp=smoothstep(0.15,0.30,froude)*smoothstep(0.22,0.33,r)*(1.0-smoothstep(waterline,3.0*waterline,x));
-			if(cusp>0.0) foam=max(foam,cusp*decay*resolved*smoothstep(0.6,0.95,cos(phase))*smoothstep(0.35,0.65,texture2D(u_detail,world/37.0).b)); } }
-	void wakes_at(vec2 at, float px, out float foam, out float air, out float slick, out vec2 lean){
-		foam=0.0; air=0.0; slick=0.0; lean=vec2(0.0);
-		for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; wake_row=k;
-			wake_bounds=wake_number(${NUMBERS}); vec4 frame=wake_number(${NUMBERS + 1}); vec2 p=at-frame.xy; p=vec2(frame.z*p.x-frame.w*p.y,frame.w*p.x+frame.z*p.y);   // into the axes her track is laid in
-			if(length(p-wake_bounds.xy)>wake_bounds.z) continue;
-			vec4 numbers=wake_number(${NUMBERS + 5}), last=wake_number(${NUMBERS + 6}); wake_origin=frame.xy; wake_ship=wake_number(${NUMBERS + 2}); hull_span=wake_number(${NUMBERS + 3}); wake_screws=wake_number(${NUMBERS + 4});
-			hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz;
-			if(wake_count<1.0) continue;
-			float own_foam,own_air,own_slick; vec2 own_lean; wake_at(p,px,own_foam,own_air,own_slick,own_lean);
+			float last=white*(0.8+0.4*smoothstep(0.3,0.7,lanes))*(1.0+1.2*uneven), edge=y*(0.9+0.2*lanes)/max((0.45+0.15*power)*width,1.0);   // how long its white lasts here; 0 on her track, 1 at the white's edge
+			float worn=age/(3.3*last), spent=age/(2.5*last);   // the edges' white and the races' hold for a while, then go
+			float rim=(edge-0.64)/0.2, within=(1.0-smoothstep(0.45,1.15,edge))*behind;   // thinning out through its threads to nothing, with no edge of its own
+			float fresh=min(1.6*sqrt(churn),1.0)*within*max(max(0.95*exp(-age/((1.0-0.4*power)*last)),(0.28+0.6*power)*exp(-rim*rim-worn*sqrt(worn))),0.85*power*races*exp(-spent*sqrt(spent)))*(0.88+0.75*eddy(vec2(water/1.6,side),97.0));   // and mottled as its boils well up
+			float stirred=exp(-age/20.0);
+			// The eddies of old water are drawn out along the track: a second pattern takes over from the first as it ages, each
+			// laid where it is in the water, since one stretched as it aged would stream through the water instead.
+			float drawn=smoothstep(8.0,45.0,age), lace=0.0; fresh*=0.9+0.6*(lanes-0.5);
+			if(drawn<1.0) lace=froth(fresh,vec2(water,side),46.0,stirred);
+			if(drawn>0.0) lace=mix(lace,froth(fresh,vec2(0.4*water+23.0,side),46.0,stirred),drawn);
+			foam=max(foam,lace*min(1.0,2.0*churn)*fade);
+			float boils=clamp(0.5+2.2*eddy(world,150.0),0.0,1.0);
+			air=sqrt(churn)*max(exp(-age/green)*core*(0.45+0.8*boils),power*races*behind*exp(-age/(1.5*green)))*(1.0+1.6*uneven)*fade;
+			slick=clamp(0.35*smoothstep(0.3,2.5,speed)+speed/12.0,0.0,1.0)*exp(-age/calm)*wide*(0.85+0.9*uneven)*fade;
+			lean+=0.5*churn*stirred*core*(textureGrad(u_detail,world/37.0+0.02*vec2(cos(6.2831853*fract(u_time/4.0)),sin(6.2831853*fract(u_time/4.0))),wake_dx/37.0,wake_dy/37.0).rg-0.5); }   // the water boiling up behind her
+		vec2 slope, crest; ship_waves(along+waterline,y,speed,px,slope,crest); float kept=(1.0-0.85*core)*fade;
+		lean+=kept*(slope.x*dir+slope.y*vec2(-dir.y,dir.x)*(side<0.0?-1.0:1.0));
+		if(along>-3.0&&along<max(2.5*speed*speed/9.81,2.8)&&y<1.2*hull_beam){   // past these the hollow and the hump are gone (stern_height)
+			float hump=stern_height(along+0.5,y,speed)-stern_height(along-0.5,y,speed), hump_across=stern_height(along,y+0.5,speed)-stern_height(along,abs(y-0.5),speed);
+			lean-=hump*dir+hump_across*vec2(-dir.y,dir.x)*(side<0.0?-1.0:1.0); }
+		// At speed the divergent waves stand up steepest out toward the wedge's edges, where they meet the transverse ones,
+		// and along the tops of the highest a thin white line comes and goes: long, faint and broken.
+		float x=along+waterline, cusp=smoothstep(0.15,0.30,speed/sqrt(9.81*waterline))*smoothstep(0.10,0.30,y/max(x,1.0))*(1.0-smoothstep(1.5*waterline,5.0*waterline,x));
+		if(cusp*crest.y>0.0) foam=max(foam,0.4*cusp*min(crest.y,1.0)*kept*smoothstep(0.78,1.0,crest.x+0.3*eddy(world,83.0))*smoothstep(-0.05,0.35,eddy(world,2300.0)+0.35*eddy(world,610.0))); }
+	void wakes_at(vec2 at, vec2 dx, vec2 dy, out float foam, out float air, out float slick, out vec2 lean){
+		foam=0.0; air=0.0; slick=0.0; lean=vec2(0.0); wake_dx=dx; wake_dy=dy; wake_px=max(length(dx),length(dy));
+		for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; vec2 p; if(!wake_of(k,at,p)) continue;
+			float own_foam,own_air,own_slick; vec2 own_lean; wake_at(p,wake_px,own_foam,own_air,own_slick,own_lean);
 			foam=max(foam,own_foam); air=max(air,own_air); slick=max(slick,own_slick); lean+=own_lean; } }`

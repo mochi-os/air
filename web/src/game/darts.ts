@@ -17,6 +17,7 @@ export type Dart = {
   store: string // which missile it is, by its store id
   radar: boolean // radar-guided (#27), rather than a heat-seeker
   burning: boolean // the motor still burns: the flame drawn at its nozzle
+  sustaining: boolean // and it is a ducted rocket's past its boost: a smaller flame and thinner smoke
   number: number // the round's own name (its launch count, low 16 bits): what keeps one RWR symbol per round as it closes (#253)
   // What the weapon view shows of the recipient's own AIM-120 (#298), sent on
   // no other round: the slot it goes for (-1 for none), its seeker's phase
@@ -50,7 +51,8 @@ export const DART_MOST = 6
 // bit 4 as the third say why, its REASONS number, #345), number u16, target u8 (0xff for none, and on every round
 // not his own AIM-120; its high bit his round's datalink lost, #346, as the
 // server's slots stop at 127), which missile it is u8 (its record's number,
-// missiles.ts) — all little-endian, matching the server's dart_record.
+// missiles.ts; its high bit that the motor burning is a ducted rocket's past its
+// boost) — all little-endian, matching the server's dart_record.
 export const DART_STRIDE = 30
 
 // parseDarts decodes darts from the missile byte string. A length that is not a
@@ -82,7 +84,7 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
     ]
     if (!position.every(Number.isFinite) || !velocity.every(Number.isFinite))
       continue
-    const record = numbered(view.getUint8(base + 29))
+    const record = numbered(view.getUint8(base + 29) & 0x7f)
     if (!record) continue
     const from = view.getUint8(base + 24)
     const flags = view.getUint8(base + 25)
@@ -94,6 +96,7 @@ export function parseDarts(missiles: Uint8Array): Dart[] {
       store: record.name,
       radar: record.radar !== undefined,
       burning: (flags & 1) !== 0,
+      sustaining: (flags & 1) !== 0 && (view.getUint8(base + 29) & 0x80) !== 0,
       number: view.getUint16(base + 26, true),
       target: view.getUint8(base + 28) === 0xff ? -1 : view.getUint8(base + 28) & 0x7f,
       seeker: (flags >> 2) & 3,

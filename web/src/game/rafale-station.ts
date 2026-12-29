@@ -12,7 +12,7 @@
 // switch lets go, the caption windows' words, which no photo can be read for, and the
 // levers beside the throttle taken as each engine's start and stop.
 import type { Points } from './cockpit'
-import { built } from './rafale'
+import { model as named } from './rafale'
 import * as hud from './rafale-hud'
 import * as screens from './rafale-screens'
 import { ordered, type Caution, type Cockpit, type Entry, type Face, type Flight, type Game, type Station, type Wire } from './station'
@@ -272,7 +272,8 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/rafale-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['rafale-cockpit-new.glb']
+const documents = import.meta.glob<Points>('../assets/rafale-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/rafale-cockpit.json'] ?? documents['../assets/rafale-cockpit-new.json']) as Points | undefined
+const model = named('rafale-cockpit')
 // cockpit is the jet's, once tools/rafale has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null

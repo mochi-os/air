@@ -68,6 +68,18 @@ describe('what lies on the world', () => {
     for (const s of seen) if (over(s)) expect(s.said, String(s.at)).toBe(false)
     expect(seen.filter((s) => s.said).length).toBeGreaterThan(10)
   })
+  it('names an airfield clear of the headings along the horizon, from far off to near, banked or level', () => {
+    const TALL = 14
+    for (const roll of [0, 25, -40]) for (const below of [0.5, 1, 2, 2.5, 3, 4, 6]) for (const at of [70, 71.5, 73, 78]) {
+      const body = facing(73, 0, roll), d = drawn(face({ flight: flight({ heading: 73 * D, pitch: 0, roll: roll * D }) }), about({ body, airports: [{ name: 'PMDY', toward: toward(at, -below) }] }), 1)
+      const name = d.words.find((w) => w.words === 'PMDY'), level = ({ x, y }: { x: number; y: number }): Spot => [x * Math.cos(roll * D) - y * Math.sin(roll * D), y * Math.cos(roll * D) + x * Math.sin(roll * D)]
+      expect(name, `${roll} ${below} ${at}`).toBeDefined()
+      const [x, y] = level(name!), figures = d.words.filter((w) => /^(0[1-9]|[12]\d|3[0-6])$/.test(w.words)).map(level).filter((p) => Math.abs(p[1] + (1.75 * D) / DOT) < 3)
+      expect(figures.length).toBeGreaterThan(1)
+      for (const [a, b] of figures) if (Math.abs(a - x) < 40) expect(Math.abs(b - y), `${roll} ${below} ${at}`).toBeGreaterThan(TALL)
+      expect(y).toBeLessThan(-TALL / 2) // nor does the horizon cross it
+    }
+  })
   it('stands where the world does, however it is turned and zoomed', () => {
     for (const [pitch, roll] of [[0, 0], [6, 20], [-12, -40], [3, 170]]) for (const scale of [1, 0.4, 1.3]) {
       const body = facing(73, pitch, roll), path = toward(75, pitch - 3), field = toward(66, -2)

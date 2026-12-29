@@ -1558,6 +1558,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       const air_scene = new THREE.Scene(), air = new THREE.Group(); air.add(mesh('air', 0))
       const wreckage = new THREE.Group(); wreckage.add(mesh('wreckage', 0))
       const reflector = new THREE.Group(); reflector.add(mesh('reflector', 0))
+      const shimmer = new THREE.Scene(); shimmer.add(mesh('shimmer', 0))
       const mirror = { pieces: o.mirrors ? [{}] : [], camera: new THREE.PerspectiveCamera(), world: { name: 'mirror world' } }
       mirror.camera.layers.set(PIT)
       type Pass = { into: unknown; view: unknown; layers: number; planes: number; clear: boolean; meshes: string[]; lights: number }
@@ -1579,10 +1580,10 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
         },
       }
       const drawn = new Set<THREE.Material>()
-      new Function('renderer', 'scene', 'camera', 'cfg', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'CLOUDS', 'cloud_find', 'cloud_room', 'cloud_shade', 'cloud_map', 'air_scene', 'air_samples', 'wreckage', 'reflectors',
+      new Function('renderer', 'scene', 'camera', 'cfg', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'CLOUDS', 'cloud_find', 'cloud_room', 'cloud_shade', 'cloud_map', 'air_scene', 'air_samples', 'wreckage', 'reflectors', 'shimmer',
         `${lift('warm_pass')}; ${lift('warm_programs')}; return warm_programs;`)(
         renderer, scene, camera, { view: o.view, effects_quality: 2, clouds: o.clouds }, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, rt_hist, comp_scene, false,
-        (view: string) => { log.push(`live ${view}`); return true }, mirror, () => log.push('targets'), { cumulus: { flat: 0 }, stratus: { flat: 1 } }, cloud_find, cloud_room, cloud_shade, cloud_map, air_scene, () => air, { samples: () => wreckage }, { samples: () => reflector })(drawn)
+        (view: string) => { log.push(`live ${view}`); return true }, mirror, () => log.push('targets'), { cumulus: { flat: 0 }, stratus: { flat: 1 } }, cloud_find, cloud_room, cloud_shade, cloud_map, air_scene, () => air, { samples: () => wreckage }, { samples: () => reflector }, { scene: shimmer })(drawn)
       return { made, log, drawn, camera, renderer, held, planes, frame_target, fs_cam, rt_march, rt_hist, mirror }
     }
     const hud = passes({ view: 'hud' })
@@ -1590,27 +1591,29 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       [hud.frame_target, hud.camera, 1 | (1 << OWN), 0, false, ['world', 'jet'], 1], // onto the screen on the eye's layers, what it shows, the sun gathered once
       [hud.frame_target, hud.camera, 1 | (1 << OWN), 0, false, ['wreckage'], 1], // what a kill would leave, under the same sun
       [hud.frame_target, hud.camera, 1 | (1 << OWN), 0, false, ['reflector'], 1], // and a ship's floating decoy
+      [hud.frame_target, hud.camera, 1 | (1 << OWN), 0, false, ['shimmer'], 0], // the hot air over a ship's funnels, which no lamp lights
       [hud.frame_target, hud.camera, 1 | (1 << OWN), 0, false, ['air'], 0]]) // and what hangs in the air over it, which no lamp lights
-    expect(hud.drawn.size).toBe(5)
+    expect(hud.drawn.size).toBe(6)
     expect([hud.camera.layers.mask, hud.renderer.getRenderTarget(), hud.renderer.clippingPlanes, hud.renderer.autoClear]).toEqual([1 << 7, hud.held, hud.planes, true]) // all put back
     const pit = passes({ view: 'cockpit', mirrors: true })
     expect(pit.made.map((p) => [p.into, p.view, p.layers, p.meshes])).toEqual([
       [pit.frame_target, pit.camera, 1, ['world']], // the jet left to the cockpit's own passes (pit_warm)
       [pit.frame_target, pit.camera, 1, ['wreckage']],
       [pit.frame_target, pit.camera, 1, ['reflector']],
+      [pit.frame_target, pit.camera, 1, ['shimmer']],
       [pit.frame_target, pit.camera, 1, ['air']],
       [pit.mirror.world, pit.mirror.camera, 1, ['world']], // and the mirrors' world
       [pit.mirror.world, pit.mirror.camera, 1, ['wreckage']], // with a kill in it
       [pit.mirror.world, pit.mirror.camera, 1, ['air']]])
     expect(pit.log).toEqual(['live cockpit', 'targets'])
-    expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(4)
-    expect(passes({ view: 'map', mirrors: true }).made.map((p) => p.layers)).toEqual([1 | (1 << OWN), 1 | (1 << OWN), 1 | (1 << OWN), 1 | (1 << OWN)]) // the map shows the jet, and no mirrors
+    expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(5)
+    expect(passes({ view: 'map', mirrors: true }).made.map((p) => p.layers)).toEqual(Array(5).fill(1 | (1 << OWN))) // the map shows the jet, and no mirrors
     const clouds = passes({ view: 'hud', clouds: 'stratus' })
-    expect(clouds.made.slice(4).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
+    expect(clouds.made.slice(5).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
       [clouds.rt_march, clouds.fs_cam, ['march'], 0], [clouds.rt_hist[0], clouds.fs_cam, ['history'], 0], [clouds.frame_target, clouds.fs_cam, ['blend'], 0]]) // the clouds' march, history and blend
     expect(clouds.log).toEqual(['size'])
     const cumulus = passes({ view: 'hud', clouds: 'cumulus' })
-    expect(cumulus.made.slice(4).map((p) => [(p.into as { name: string }).name, p.meshes[0]])).toEqual([['close', 'find'], ['close', 'room'], ['light', 'shade'], ['march', 'march'], ['history', 'history'], ['frame', 'blend']]) // and, of cumulus, what lays the cloud map
+    expect(cumulus.made.slice(5).map((p) => [(p.into as { name: string }).name, p.meshes[0]])).toEqual([['close', 'find'], ['close', 'room'], ['light', 'shade'], ['march', 'march'], ['history', 'history'], ['frame', 'blend']]) // and, of cumulus, what lays the cloud map
   })
 
   it('readies the first frame as it will be drawn, and lists the images of what it draws', () => {

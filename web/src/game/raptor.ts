@@ -3,14 +3,14 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The F-22A Raptor (claude/plans/air-f22.md) while it is made: what tools/f22
-// has built, by file name, kept out of git beside the game's models, so a clone
-// without it lists none.
+// The F-22A Raptor (claude/plans/air-f22.md): what tools/f22 has built, by file
+// name. Its cockpit is still being made, kept out of git as f22-cockpit-new, so
+// a clone lists none.
 import type { Object3D } from 'three'
 
 import { built as rounds, type Carriage, type Hardpoint, type Kind } from './hang'
 
-const urls = import.meta.glob<string>(['../assets/f22-new.glb', '../assets/f22-far-new.glb', '../assets/f22-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/f22.glb', '../assets/f22-far.glb', '../assets/f22-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -121,20 +121,20 @@ export const CONTACTS = {
   right: { attach: [-0.3937, -1.8727, 1.63068], radius: 0.4166, travel: 0.5, strut: 1.6e6, tyre: 2e6, limit: 0 },
 }
 
-const documents = import.meta.glob<{ points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }>('../assets/f22-new.json', { import: 'default', eager: true })
+const documents = import.meta.glob<{ points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }>('../assets/f22.json', { import: 'default', eager: true })
 const [document] = Object.values(documents)
 if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['f22-new.glb']
+  document && built['f22.glb']
     ? {
         ...(built['f22-cockpit-new.glb'] && { cockpit: () => import('./raptor-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
-        far: built['f22-far-new.glb'],
+        far: built['f22-far.glb'],
         stages: document.stages,
         length: 18.92,
-        exterior: { url: built['f22-new.glb'], points: document },
+        exterior: { url: built['f22.glb'], points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 1.83, // where the core stands it with full internal fuel
         flames: true,

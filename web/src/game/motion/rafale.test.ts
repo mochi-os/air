@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import type { Aircraft } from '../cycle'
 import { motion } from './rafale'
 
-const file = fileURLToPath(new URL('../../assets/rafale-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../../assets/rafale.json', import.meta.url))
 
 describe.runIf(existsSync(file))('the Rafale in motion', () => {
   it('takes each surface to the ends of the flight model’s throw, by the names its joints read', () => {

@@ -264,11 +264,41 @@ ${lift('explosion_at')}
     const jet = { velx: 200, vely: -60, velz: 0 }
     const land = burst('ground', undefined, 30, { jet, land: 30 })
     expect(land.calls).toEqual([['fuel', 100, 33, 0, 1, { x: 70, y: 0, z: 0 }, 6]])
-    expect(land.blazes).toEqual([[100, 0, false]])
+    expect(land.blazes).toEqual([[100, 0, false, jet]])
     const sea = burst('water', undefined, -4, { jet })
     expect(sea.calls.map((c) => c[0])).toEqual(['fuel', 'spout'])
-    expect(sea.blazes).toEqual([[100, 0, true]])
+    expect(sea.blazes).toEqual([[100, 0, true, jet]])
     expect(burst('ground', undefined, 20, { jet, land: 20, deck: true }).blazes).toEqual([])
+  })
+
+  // How long a fire lasts for a jet that came down on the sea, or on land, in seconds, chance taken at its middle.
+  const lasts = (jet: object, water = true, chance = 0.5) =>
+    new Function(
+      'jet',
+      `const bandit={ velx:0, vely:-80, velz:100 }, bandit_words=[400, 100, 0], STATE={ fuel:0, wing:1, centre:2 }, STANDARD='fa18c', blazes=[], BLAZES=12, sim_time=50;
+       const Math=Object.assign(Object.create(globalThis.Math), { random:()=>${chance} }), airframe=(kind)=>({ fuel:{ fa18c:4900, sr22:250 }[kind] }), jet_named=(st)=>st.aircraft||STANDARD, surface_under=()=>0;
+       ${/\nconst TANKER_ABOARD=[^\n]*\n/.exec(source)?.[0] ?? ''}
+       ${lift('way_of')}
+${lift('blaze_fuel')}
+${lift('blaze_long')}
+${lift('blaze_lay')}
+       blaze_lay(0, 0, ${water}, jet==='bandit'?bandit:jet); return blazes[0].until-50;`
+    )(jet) as number
+
+  it('burns on the sea for as long as the fuel left and the way the jet hit give it', () => {
+    const steep = { velx: 60, vely: -250, velz: 0 }, usual = { velx: 100, vely: -80, velz: 0 }, shallow = { velx: 120, vely: -10, velz: 0 }
+    const within = (seconds: number, least: number, most: number) => { expect(seconds).toBeGreaterThanOrEqual(least); expect(seconds).toBeLessThanOrEqual(most) }
+    within(lasts({ ...steep, fuel: 2450 }), 20, 40) // most of it goes up in the fireball
+    within(lasts({ ...usual, fuel: 400 }), 20, 40) // little left to burn
+    within(lasts({ ...usual, fuel: 2450 }), 60, 120)
+    within(lasts({ ...shallow, fuel: 4900 }), 180, 240)
+    within(lasts({ ...usual, tanker: true, told: { velocity: { x: 100, y: -80, z: 0 } } }), 180, 240)
+    for (const chance of [0, 1]) { within(lasts({ ...shallow, fuel: 12000, external: 4000 }, true, chance), 20, 240); within(lasts({ ...steep, fuel: 0 }, true, chance), 20, 240) }
+    expect(lasts({ ...shallow, fuel: 3000, external: 1900 })).toBeCloseTo(lasts({ ...shallow, fuel: 4900 }), 6) // its outside tanks count
+    expect(lasts(usual)).toBeCloseTo(lasts({ ...usual, fuel: 2450 }), 6) // a jet whose fuel nobody told of has half its tanks
+    expect(lasts({ ...usual, aircraft: 'sr22' })).toBeCloseTo(lasts({ ...usual, fuel: 125 }), 6)
+    expect(lasts('bandit' as unknown as object)).toBeCloseTo(lasts({ ...usual, fuel: 500 }), 6) // the bandit's own count
+    within(lasts({ ...steep, fuel: 100 }, false), 240, 360) // ashore its wreck burns on, whatever it carried
   })
 
   // burst_under with the land, the deck or the open sea under the burst, the sea 4 m under the frame's level there.

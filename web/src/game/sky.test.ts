@@ -178,7 +178,7 @@ describe('the stars as drawn', () => {
     expect(shader).toContain('gl_PointSize=v_light.g>0.0?size*sqrt(over)*u_scale:0.0;')
   })
   it("dims and reddens them by the air before them, and puts out those it leaves past the eye's reach", () => {
-    expect(shader).toContain('air=at_transmittance(AT_GROUND+u_altitude,d.y)/at_transmittance(AT_GROUND,1.0);')
+    expect(shader).toContain('air=sea>0.0?vec3(0.0):at_transmittance(AT_GROUND+u_altitude,way.y)/at_transmittance(AT_GROUND,1.0);')
     expect(shader).toContain('float left=pow(brightness,1.0/0.3)*dot(air,vec3(0.2126,0.7152,0.0722));')
     expect(shader).toContain('vec3 shown=brightness*pow(air,vec3(0.3));')
     expect(shader).toContain('colour*shown/over*smoothstep(1.0/400.0,1.9/400.0,left)')

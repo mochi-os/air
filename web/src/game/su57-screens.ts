@@ -89,6 +89,7 @@ export interface State {
   gun: number // rounds left
   weapon: string // the one selected: a missile's name, "gun" or ""
   armed: boolean
+  launch: boolean // a missile for the surface is chosen and can go now: it has no zone to judge a shot by
   zone: Zone | null
   radio: [string, string]
   code: string // the transponder's
@@ -683,6 +684,7 @@ function air(c: Context, screens: Screens, s: State, w: number): void {
     [s.scan.on ? word(s, 'scan') : word(s, 'silent'), s.scan.on ? `±${whole(s.scan.azimuth / D)}°` : '', s.scan.on ? C.green : C.yellow],
     [s.weapon ? store(s, s.weapon) : '-', s.weapon === 'gun' ? String(s.gun) : s.weapon ? String(s.rounds.filter((r) => r.name === s.weapon).length) : '', s.armed ? C.green : C.grey],
   ])
+  if (s.launch) text(c, word(s, 'launch'), f.x, 916, 30, C.green, 'centre')
   if (!chosen?.ranged) return
   const far = Math.hypot(chosen.north, chosen.east), bearing = Math.atan2(chosen.east, chosen.north)
   const closing = s.true * Math.cos(bearing - s.track) - chosen.speed * Math.cos(chosen.heading - bearing)

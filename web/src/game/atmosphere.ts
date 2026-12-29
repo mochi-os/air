@@ -500,7 +500,6 @@ export function radiance(
 }
 
 // The sunlight reaching an altitude, per unit of sun illuminance outside the air.
-// Read by the tests alone, which hold the transmittance table to it.
 export function sunlight(t: Tables, altitude: number, sun: Vector): Vector {
   return transmittance(
     t.optical,

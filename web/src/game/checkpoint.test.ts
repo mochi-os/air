@@ -47,7 +47,7 @@ describe('when a flight saves', () => {
 describe('the save queue', () => {
   it('stores the row before its recording, and holds each save until the one before it has finished', async () => {
     calls.length = 0
-    const row = { world: 'local', title: '', session: 'local-1', mode: 'joust', team: '', started: 1, ended: 2, reason: FLYING, players: '2', kills: 0, deaths: 0, cheated: 0, developer: 0, grade: '', remarks: '', wire: 0, passes: 0, traps: 0, points: 0, scored: 0, disabled: 0, carriers: 0, destroyers: 0, hits: 0 }
+    const row = { world: 'local', title: '', session: 'local-1', mode: 'joust', team: '', started: 1, ended: 2, reason: FLYING, players: '2', kills: 0, deaths: 0, cheated: 0, developer: 0, grade: '', remarks: '', wire: 0, passes: 0, traps: 0, points: 0, scored: 0, disabled: 0, carriers: 0, destroyers: 0, hits: 0, parked: 0 }
     void save(row, { session: 'local-1', started: 1, text: 'first' })
     void save(null, { session: 'local-1', started: 1, text: 'final' })
     await settle()
@@ -84,7 +84,7 @@ function engine(setup: string) {
     'checkpoint_due',
     'tally',
     `let running=true, playback=false, MULTIPLAYER=false, DEV_MODE=false, sim_time=0, glance=0, mission_zero=0, checkpoint_at=-Infinity, onExit=null;
-     const cfg={ task:'joust', cheats:{} }; let own_kills=0, own_deaths=0; const passes=[]; const mission_began=1700; const toll_row=()=>({ carriers:2 });
+     const cfg={ task:'joust', cheats:{} }; let own_kills=0, own_deaths=0; const passes=[]; const mission_began=1700; const toll_row=()=>({ carriers:2 }), lot_row=()=>({ parked:3 });
      let net=null, match_started=0, session_over=false, match_mode='furball', rendered=''; const join={ server:'world', title:'Match', session:'world-session' }; const remotes=new Map();
      const saves=[], rows=[];
      const checkpoint_save=(row,replay)=>{ saves.push([row,replay]); }, net_record=(row)=>rows.push(row);

@@ -77,6 +77,32 @@ describe("a trail's marks", () => {
     expect(t.mark().port).toBe(0)
   })
 
+  // A ship's missile climbs from rest: its marks, a step apart, lay within centimetres of each other and the wind strung them out sideways.
+  it('leaves the marks of a round just lit so far apart that the strips between them do not turn over each other', () => {
+    const size = 2.6, wind = 13, now = 5, t = new Trail('motor', new THREE.Color(1, 1, 1), 64, 0.04, undefined, 0, 2 * size)
+    for (let k = 0; k <= 60; k++) { t.lay(k / 60, mark(0, { middle: { x: 0, y: 75 * (k / 60) ** 2, z: 0 }, wind: { x: wind, y: 0, z: 0 }, life: 85 })); if (k === 0) t.begun = -Infinity }
+    const stand = Array.from({ length: t.marks }, (_, k) => t.mark(t.marks - 1 - k)).map((m) => ({ x: m.middle.x + wind * (now - m.time), y: m.middle.y }))
+    const runs = stand.slice(1).map((s, k) => ({ x: s.x - stand[k].x, y: s.y - stand[k].y })), half = 0.5 * size * 5
+    expect(runs.length).toBeGreaterThan(8)
+    for (const [k, run] of runs.slice(1, -1).entries()) { // the last still follows the round
+      const turn = Math.atan2(run.y, run.x) - Math.atan2(runs[k].y, runs[k].x)
+      expect(half * Math.abs(turn)).toBeLessThan(Math.min(Math.hypot(run.x, run.y), Math.hypot(runs[k].x, runs[k].y)))
+    }
+  })
+
+  it('gives a round that has not moved yet a way, without which its first strip is not drawn', () => {
+    const t = new Trail('motor', new THREE.Color(1, 1, 1), 8, 0.04)
+    t.lay(0, { ...mark(0), way: { x: 0, y: 0, z: 0 } })
+    expect(t.mark().way).toEqual({ x: 0, y: 1, z: 0 })
+  })
+
+  it('leaves a mark at least every third of a second, however slowly its round goes', () => {
+    const t = new Trail('motor', new THREE.Color(1, 1, 1), 64, 0.04, undefined, 0, 5)
+    for (let k = 0; k <= 120; k++) t.lay(k / 60, mark(k / 60))
+    for (let k = 0; k < t.marks - 1; k++) expect(t.mark(k).time - t.mark(k + 1).time).toBeLessThan(0.34)
+    expect(t.marks).toBeGreaterThan(5)
+  })
+
   it('is carried whole into another frame, and cleared whole', () => {
     const t = contrail(8)
     for (let k = 0; k < 11; k++) t.lay(k * 0.16, mark(k * 40))
@@ -188,13 +214,26 @@ describe('the strips', () => {
   })
 
   it('run on past the marks they meet at, each going as the next comes, so that together they are one smoke', () => {
-    const part = /float part=(.*?);/.exec(new Trail('thread', new THREE.Color(), 2, 1).material.fragmentShader)![1]
-    const share = new Function('smoothstep', 'vPart', `return ${part}`) as (step: unknown, past: { x: number; y: number }) => number
+    const shader = new Trail('thread', new THREE.Color(), 2, 1).material.fragmentShader
+    const [start, end, ends, part] = [/vec2 ends=vec2\((.*?),(.*?)\), steep/, /\n\tends=(.*?);/, /float part=(.*?);/].flatMap((line) => line.exec(shader)!.slice(1))
     const step = (low: number, high: number, x: number) => THREE.MathUtils.smoothstep(x, low, high)
+    // how round its ends are, the reach of one in pixels, and how much of each end's reach a pixel takes
+    const share = (past: { x: number; y: number }, round = 1, pixels = 1, steep = { x: 1, y: 1 }) => {
+      const vPart = { ...past, z: round, w: pixels }
+      const run = (code: string, more: Record<string, unknown> = {}) => new Function('vPart', 'smoothstep', 'mix', 'max', 'vec2', ...Object.keys(more), `return ${code}`)(vPart, step, THREE.MathUtils.lerp, Math.max, (x: number) => x, ...Object.values(more)) as number
+      const [x, y] = [start, end].map((code, k) => run(ends, { ends: run(code), steep: k ? steep.y : steep.x }))
+      return run(part, { ends: { x, y } })
+    }
     const marks = [-20, 0, 5, 30], reach = [3, 2, 4, 1] // m along the trail, and how far the strips run on at each
     for (let at = -8; at <= 24; at += 0.5) {
-      const strips = [0, 1, 2].map((k) => share(step, { x: (at - marks[k]) / reach[k], y: (at - marks[k + 1]) / reach[k + 1] }))
+      const strips = [0, 1, 2].map((k) => share({ x: (at - marks[k]) / reach[k], y: (at - marks[k + 1]) / reach[k + 1] }))
       expect(strips[0] + strips[1] + strips[2]).toBeCloseTo(1, 9)
+    }
+    // Square across, by the pixel: the first strip is short for its width and bends at the mark, so that it runs out of its
+    // reach too soon by 40 in 100, and the second too late by 20. Each still begins a pixel before the mark or ends one after.
+    for (let at = -1; at <= 1; at += 0.25) {
+      const first = share({ x: 50, y: 1 - 1.4 * (1 - at) }, 0, 1, { x: 1.4, y: 1.4 }), second = share({ x: -1 + 0.8 * (at + 1), y: -50 }, 0, 1, { x: 0.8, y: 0.8 })
+      expect(first + second).toBeCloseTo(1, 9)
     }
   })
 })
@@ -219,5 +258,26 @@ describe("a motor's smoke", () => {
     expect(marks[1][4]).toBeGreaterThan(1.7)
     expect(marks[6][4]).toBeLessThan(1.2)
     expect(marks[19][4]).toBeCloseTo(1, 2)
+  })
+
+  // Laid at the round's own steps alone, it ended up to 15 m short of the flame, by as much as the picture was past the last step.
+  it('ends at the tail in every picture, in slow motion and where a picture takes more than one step', () => {
+    const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+    const lift = (name: string) => new RegExp(`\\nfunction ${name}\\([^]*?\\n(?:\\}|(?=\\S))`).exec(engine)![0]
+    const fly = (rate: number, frame: number) =>
+      new Function('Trail', 'rate', 'frame', `
+        let sim_time=5, presenting=true, missile_acc=0, missile_time=0; const MULTIPLAYER=false, playback=null, compression=rate, bandit=null, at=()=>({ x:0, y:0, z:0, copy(){} }), ownship={ group:{ position:at() } }, presented=at;
+        const MOTORS={ missile:{ size:1, thick:.42, life:12, flame:2, room:320 } }, SMOKE_EVERY=.04, MOTOR_EXIT={}, smoke_light=null, trails=new Set(), air_scene={ add(){} }, trail_wind=at, darts_pool=[], fox3_pool=[], falling=[], bombs=new Map(), round_kinds={}, round_judge=()=>{};
+        const m={ active:true, motor:true, px:0, py:0, pz:0, vx:900, vy:0, vz:0, mesh:{ userData:{}, position:{ x:0, y:0, z:0, set(x,y,z){ this.x=x; this.y=y; this.z=z; } } } }, missiles=[m];
+        ${lift('round_smoke')} ${lift('smoke_follow')} ${lift('rounds_frame')} ${lift('slowed')} ${lift('smooth_poses')} ${lift('update_missiles')}
+        function step_missiles(h){ m.px+=m.vx*h; m.mesh.position.set(m.px,0,0); round_smoke(m,true,m.px,0,0,m.vx,0,0); }
+        const gaps=[]; for(let k=0;k<90;k++){ let left=frame*rate; while(left>1e-9){ const h=Math.min(left,1/60); left-=h; presenting=left<=1e-9; sim_time+=h; update_missiles(h); }
+          presenting=true; smooth_poses(); rounds_frame(); if(m.smoke) gaps.push(m.mesh.position.x-m.smoke.mark().middle.x); }
+        return gaps;`)(Trail, rate, frame) as number[]
+    for (const [rate, frame] of [[0.25, 1 / 60], [0.25, 1 / 144], [1, 1 / 60], [1, 1 / 50], [1, 1 / 144], [4, 1 / 60]]) {
+      const gaps = fly(rate, frame)
+      expect(gaps.length, `${rate}x`).toBeGreaterThan(40)
+      for (const gap of gaps) expect(gap, `${rate}x at ${Math.round(1 / frame)} a second`).toBeCloseTo(1.7, 1)
+    }
   })
 })

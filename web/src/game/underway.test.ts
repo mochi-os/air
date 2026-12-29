@@ -44,6 +44,7 @@ interface Pose {
   closed: boolean
   y?: number // her deck reference's height in the frame: on the curved sea away from where she was built, not the charted one
   lean?: number // her bow up off the frame's level, rad: the curved sea under her, seen from a frame anchored elsewhere
+  steady?: { position: { x: number; y: number; z: number }; quaternion: { x: number; y: number; z: number; w: number } } // where a calm would have her
 }
 interface Grid {
   data: Float32Array
@@ -76,7 +77,8 @@ interface Lens {
   tdz: number
   apx: number
   apz: number
-  chart: { x: number; z: number; tdx: number; tdz: number; apx: number; apz: number }
+  dy?: number
+  chart: { x: number; z: number; tdx: number; tdz: number; apx: number; apz: number; dy?: number; deck?: number }
 }
 interface Harness {
   scene: THREE.Scene
@@ -119,7 +121,7 @@ function harness(): Harness {
     const flight_carrier=(t,n)=>posed(t,n)??null;
     const flight_deck=(t,n)=>{ const p=posed(t,n); if(!p) return null;   // the ship on her heading, level on a flat sea unless the pose sets her lower and leaning, as the curved sea does
       const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),p.heading).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),p.lean??0));
-      return { position:{ x:p.x, y:p.y??19.9, z:p.z }, quaternion:{ x:q.x, y:q.y, z:q.z, w:q.w } }; };
+      return { position:{ x:p.x, y:p.y??19.9, z:p.z }, quaternion:{ x:q.x, y:q.y, z:q.z, w:q.w }, steady:p.steady??null }; };
     const nav={ stations:[{ channel:74, band:"X", x:0, z:0 }, { channel:12, band:"X", x:5, z:5 }] };
     const ownship={ pos:new THREE.Vector3(), fwd:new THREE.Vector3(1,0,0), vel_dir:new THREE.Vector3(1,0,0), q:new THREE.Quaternion() };
     let carrier_ols=null, deck_grid=null, carrier_far, carrier_shuttles, carrier_jbds, ship_lights, ship_floods, ship_sun, ship_casters, ship_uniforms, ship_drawn, ship_bound, wake, wake_shape, STRIP_UFA, STRIP_ULAT;
@@ -262,6 +264,39 @@ describe('the carrier under way', () => {
     const low = spot(-30, 10, h.carrier.deckY + 10) // half way through the fade
     h.deck_carry(low, NOW - 0.1)
     expect(h.carrier_fore_aft(low.pos.x, low.pos.z)).toBeCloseTo(-30 - 0.75, 1) // the spot it held 1.5 m aft of the live one, carried half way
+  })
+
+  it('carries a jet parked on her with a deck the waves move, square to it', () => {
+    const h = harness()
+    h.poses.set(NOW, { x: -18000, z: 7000, heading: 0.4, closed: false, y: 21.4, lean: 0.02 })
+    h.poses.set(NOW - 0.1, { x: -18001, z: 7000.5, heading: 0.4, closed: false, y: 21.1, lean: 0.015 })
+    h.ships_pose(NOW - 0.1)
+    const local = new THREE.Vector3(60, 2.5, 20)
+    const jet: Remote = { pos: local.clone().applyQuaternion(h.turn()).add(new THREE.Vector3(h.carrier.x, h.carrier.deckY, h.carrier.z)), group: new THREE.Object3D() }
+    jet.group.quaternion.copy(h.turn())
+    h.ships_pose(NOW)
+    h.deck_carry(jet, NOW - 0.1)
+    const back = h.turn().clone().invert()
+    expect(jet.pos.clone().sub(new THREE.Vector3(h.carrier.x, h.carrier.deckY, h.carrier.z)).applyQuaternion(back).distanceTo(local)).toBeLessThan(1e-6)
+    expect(jet.group.quaternion.angleTo(h.turn())).toBeLessThan(1e-6)
+  })
+
+  it('holds the lens and the path a pilot flies still while the waves move her deck', () => {
+    const h = harness()
+    const lens = h.with_charted(() => {
+      const td = h.carrier_world(-60, -12), at = h.carrier_world(-80, -30)
+      return { x: at.x, z: at.z, tdx: td.x, tdz: td.z, apx: 1, apz: 0, dy: 19.9, chart: { x: at.x, z: at.z, tdx: td.x, tdz: td.z, apx: 1, apz: 0, dy: 19.9, deck: 19.9 } }
+    })
+    h.lens(lens)
+    const steady = { position: { x: -18000, y: 19.7, z: 7000 }, quaternion: { x: 0, y: 0, z: 0, w: 1 } }
+    h.poses.set(NOW, { x: -18000, z: 7000, heading: 0.4, closed: false, steady })
+    h.ships_pose(NOW)
+    const calm = { ...lens }
+    h.poses.set(NOW + 1, { x: -17999.6, z: 7000.3, heading: 0.4, closed: false, y: 22.3, lean: 0.03, steady })
+    h.ships_pose(NOW + 1)
+    expect(h.carrier.deckY).toBe(22.3)
+    for (const k of ['x', 'z', 'tdx', 'tdz', 'dy'] as const) expect(lens[k]).toBeCloseTo(calm[k], 6)
+    expect(lens.dy).toBeCloseTo(19.7, 6)
   })
 
   it('carries a start laid against the ship before the core came up, once only', () => {
@@ -430,7 +465,7 @@ describe('spotting on the catapult under way', () => {
   const pushed = (speed: number) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, asked=null, cold_start=false; const b=new Float64Array(117);
     const ownship={ flown:true, grounded:true, speed:${speed}, throttle:0, pos:{ x:-18457, y:22.4, z:7484 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotor_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
+    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotor_running=()=>false, piston_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
     const flight_footing=(x,y,z)=>{ asked=[x,y,z]; return { x:2.44, y:0, z:-0.89 }; };   // the deck's own velocity where the jet sits
     const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
@@ -466,7 +501,7 @@ describe('the carrier under way in recordings', () => {
   it('replays a recording without the ship against the ship where the map charts it', () => {
     expect(lift('playback_arm')).toMatch(/\n\tships_recorded\(\); \}\n$/)
     expect(lift('ships_recorded')).toMatch(/ships_each\(b=>\{ carrier_place\(chart_point\(HOME\.sea\(CHART\.x,CHART\.z\)\.point\),Math\.PI\/2-CHART\.yaw\);/)
-    expect(lift('carrier_pose')).toMatch(/carrier_hang\(d\.position,d\.quaternion\);/)
+    expect(lift('carrier_pose')).toMatch(/carrier_hang\(d\.position,d\.quaternion,d\.steady\);/)
   })
 })
 

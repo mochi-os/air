@@ -25,7 +25,7 @@ const toward = (right: number, up: number): Vector => ({ x: Math.sin(right * D) 
 
 const attack = (more: Partial<State> = {}): State => ({
   path: toward(1, -22), heading: 0, airspeed: 166, reading: '', load: 1.4, altitude: 1481, source: 'B', radar: 180, alert: false, mode: 'GUNS', arm: 'ARM', gun: { load: 'HEI', rounds: 950 }, sight: 0,
-  shot: { toward: toward(1.5, -24), range: 1.5 * MILE, time: 3 }, ranges: [], clear: 9, profile: null, fall: null, least: 600, release: null, missile: null, seeker: null, ready: false, shots: [],
+  shot: { toward: toward(1.5, -24), range: 1.5 * MILE, time: 3 }, ranges: [], clear: 9, profile: null, fall: null, rocket: false, least: 600, release: null, missile: null, seeker: null, ready: false, shots: [],
   steer: { number: 51, name: 'SE POD CK', bearing: 0.04, range: 11 * MILE, time: 104, altitude: 1064 }, mark: null, depression: null, written: null, hack: null, clock: 22582, time: 0.1, ...more,
 } as State)
 
@@ -53,6 +53,16 @@ test('its capitals stand as high as the real display’s, and as close together'
   for (const small of ['1.4', 'HEI/950', 'ARM', '51/SE POD CK', ':01:44', '06:16:22']) expect(high(small), small).toBeCloseTo(0.42, 2)
   for (const [said, wide] of [['4860', 0.34], ['HEI/950', 0.268], ['51/SE POD CK', 0.27], ['06:16:22', 0.259]] as const) expect(Math.abs(words.find((w) => w.said === said)!.wide / said.length / D - wide), said).toBeLessThan(0.02)
   expect(LEGIBLE.letter / D).toBeCloseTo(0.42, 2)
+})
+
+test('a rocket is aimed by the ring alone, with its range in figures only past the bar’s reach', () => {
+  const at = (miles: number, rocket: boolean, mode: Mode = 'CCIP') => drawn(attack({ mode, rocket, shot: null, fall: { toward: toward(1.5, -24), range: miles * MILE, time: 9 } }), looking(-20))
+  const [near, far, bomb, marked] = [at(1.5, true), at(3, true), at(3, false), at(1.5, true, 'CCRP')], said = (of: typeof near) => of.words.map((w) => w.said)
+  expect([said(near).includes('RKT'), said(near).includes('1.5')]).toEqual([true, false])
+  expect([said(far).includes('RKT'), said(far).includes('3.0')]).toEqual([true, true])
+  expect(said(bomb).includes('RKT')).toBe(false)
+  expect(far.lines.length).toBeLessThan(bomb.lines.length) // no line up to the marker, nor its staple
+  expect([said(marked).includes('RKT'), marked.lines.length < near.lines.length]).toEqual([true, true]) // nor the bar when it is fired by a place marked
 })
 
 test('no word at its sides or its foot runs into another, or off the glass', () => {

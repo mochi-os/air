@@ -3,6 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { existsSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
@@ -12,13 +13,29 @@ vi.mock('./preload', () => ({ asset: async () => new Uint8Array() }))
 vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
 
+import { PISTONS } from './cirrus-systems'
 import { SIZE, STATE } from './flight'
 import { centroid } from './model'
+import { rest } from './lift'
 import { ROWS } from './rows'
-import { advance, clean, CONTACTS, ENGINES, rows, SHEDS, sound, value } from './sr22'
+import { advance, clean, CONTACTS, ENGINES, rows, running, SHEDS, sound, value } from './sr22'
 import { setup } from './stores'
 
 const still = { surfaces: null, toe: 0, pressure: 0, bays: null, launchers: null, gun: 0, receptacle: 0 } as unknown as Parameters<typeof value>[1]
+const at = (name: string) => fileURLToPath(new URL(`../assets/${name}`, import.meta.url))
+interface Core { init: (given: string) => string; set: (state: Uint8Array) => string | undefined; frame: (input: Uint8Array, output: Uint8Array) => string }
+interface Go { importObject: WebAssembly.Imports; run: (instance: WebAssembly.Instance) => Promise<void> }
+async function core(): Promise<Core> {
+  const held = globalThis as unknown as { Go: new () => Go; air_flight?: Core }
+  if (!held.air_flight) {
+    createRequire(import.meta.url)(at('wasm_exec.js'))
+    const go = new held.Go(), { instance } = await WebAssembly.instantiate(readFileSync(at('flight.wasm')), go.importObject)
+    void go.run(instance)
+    while (!held.air_flight) await new Promise((next) => setTimeout(next, 5))
+  }
+  return held.air_flight
+}
+
 const own = ['wheel.nose', 'wheel.left', 'wheel.right', 'oleo.nose', 'oleo.left', 'oleo.right'] // read as any aircraft's
 
 // rolling is the core's state on the ground at a speed ahead, m/s, heading
@@ -107,6 +124,49 @@ describe('the SR22 as the game draws it', () => {
     words[STATE.fuel] = 0
     expect(sound('sr22', words)).toMatchObject({ power: 0, blades: 3 })
     expect(sound('sr22t', null)).toMatchObject({ blades: 4, power: 0.7 })
+  })
+
+  it('has its engine as the flight core does', () => {
+    const go = readFileSync('../../../world/games/air/aircraft/sr22/piston.go', 'utf8'), [natural, boosted] = go.split('var boosted = ')
+    const of = (text: string, name: string) => Number(new RegExp(`\\b${name}: *([\\d.]+),`).exec(text)?.[1])
+    const turned = (list: string) => boosted.split('\n').map((line) => /^\te\.([\w., ]+?) = (.*?)(?: \/\/.*)?$/.exec(line)).find((m) => m?.[1].split(/, (?:e\.)?/).includes(list))
+    const own = (name: string) => { const m = turned(name)!; return m[2].split(', ')[m[1].split(/, (?:e\.)?/).indexOf(name)] }
+    for (const [name, key] of [['Pressure', 'pressure'], ['Back', 'back'], ['Heat', 'heat'], ['Friction', 'friction'], ['Dead', 'dead'], ['Rich', 'rich']] as const) {
+      expect(PISTONS.sr22[key], `sr22 ${name}`).toBe(of(natural, name))
+      expect(PISTONS.sr22t[key], `sr22t ${name}`).toBe(Number(own(name)))
+    }
+  })
+
+  // Put on the runway as the engine puts it, by its own lines, and flown on the game's own core.
+  it.runIf(existsSync(at('flight.wasm'))).each(['sr22', 'sr22t'])('has the %s idling from the moment it stands on the runway, and stopped when cold and dark', async (kind) => {
+    const push = /\n\t(\{ const spool=cold_start[^\n]*\n[^\n]*\n)[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*rotor_running[^\n]*(\n\tif\(ownship\.speed<1\) piston_running[^\n]*)/.exec(readFileSync('src/game/engine.ts', 'utf8'))
+    expect(push).toBeTruthy()
+    const compose = new Function('STATE', 'IDLE', 'cold_start', 'ownship', 'airframe', 'engine_rest', 'piston_running', 'b', push![1] + push![2])
+    const c = await core(), words = new Float64Array(SIZE), input = new Float64Array(17), out = new Float64Array(SIZE + 16)
+    const turning = (cold: boolean) => {
+      const shore = [[-4000, -2000], [4000, -2000], [4000, 2000], [-4000, 2000]].map(([x, z]) => ({ x, z }))
+      expect(c.init(JSON.stringify({ aircraft: kind, environment: { seed: 1 }, world: { sea: -100, fields: [{ strips: [{ a: { x: -3000 }, b: { x: 3000 }, width: 46 }], coast: shore }] } }))).toBe('')
+      words.fill(0)
+      words[STATE.position + 1] = 1.6
+      words[STATE.attitude] = words[STATE.extension] = 1
+      words[STATE.fuel] = 200
+      words[STATE.ship] = words[STATE.catapult] = words[STATE.wire] = -1
+      compose(STATE, 0.06, cold, { aircraft: kind, speed: 0, throttle: 0 }, () => ({ engines: 1 }), rest, running, words)
+      c.set(new Uint8Array(words.buffer))
+      const seen: number[] = []
+      for (let pass = 1; pass <= 150; pass++) {
+        input[6] = pass
+        input[7] = 8
+        expect(c.frame(new Uint8Array(input.buffer), new Uint8Array(out.buffer))).toBe('')
+        seen.push((out[STATE.engine] * ENGINES[kind].speed * 30) / Math.PI)
+      }
+      return seen
+    }
+    const idle = turning(false)
+    expect(Math.min(...idle)).toBeGreaterThan(600) // the manuals' check: 600 to 750 rpm
+    expect(Math.max(...idle)).toBeLessThan(750)
+    expect(Math.max(...turning(true))).toBeLessThan(5)
+    expect(running('fa18c', words, STATE)).toBe(false)
   })
 
   it('lets the nosewheel trail through a turn either way, on any heading, and straightens it in the air', () => {

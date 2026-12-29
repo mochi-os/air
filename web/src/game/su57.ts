@@ -13,7 +13,7 @@ import type { Carriage, Kind, Seat } from './hang'
 import type { Jet as Other } from './raptor'
 
 const files = import.meta.glob<string>(
-  ['../assets/su57-new.glb', '../assets/su57-far-new.glb', '../assets/su57-cockpit-new.glb', '../assets/su57-parachute-new.glb', '../assets/r77m-new.glb', '../assets/r74m2-new.glb', '../assets/kh58-new.glb', '../assets/kh69-new.glb'],
+  ['../assets/su57{,-far,-cockpit,-parachute}.glb', '../assets/{r77m,r74m2,kh58,kh69}.glb'],
   { query: '?url', import: 'default', eager: true }
 )
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
@@ -131,19 +131,19 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/su57-new.json', { import: 'default', eager: true }))
+const [document] = Object.values(import.meta.glob<Document>('../assets/su57.json', { import: 'default', eager: true }))
 if (document) document.points.carriage = carriage(document.points)
-const [canopies] = Object.values(import.meta.glob<Layout>('../assets/su57-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
+const [canopies] = Object.values(import.meta.glob<Layout>('../assets/su57-parachute.json', { import: 'default', eager: true })) as (Layout | undefined)[]
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['su57-new.glb']
+  document && built['su57.glb']
     ? {
-        far: built['su57-far-new.glb'],
+        far: built['su57-far.glb'],
         stages: document.stages,
         length: 20.1,
-        exterior: { url: built['su57-new.glb'], points: document },
+        exterior: { url: built['su57.glb'], points: document },
         cockpit: () => import('./su57-station').then((module) => module.cockpit), // its own (station.ts), loaded with its model
         nose: CONTACTS.nose.attach[0],
         stance: 2.05, // where the core stands it with full internal fuel
@@ -151,7 +151,7 @@ export const row =
         flame: 1.34, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 142.2 kN to 78.7
         contacts: CONTACTS,
         value,
-        ...(canopies && built['su57-parachute-new.glb'] && { drogue: { url: built['su57-parachute-new.glb'], layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
+        ...(canopies && built['su57-parachute.glb'] && { drogue: { url: built['su57-parachute.glb'], layout: canopies } }), // its braking parachutes (drogue.ts), made fast at the points file's place
         vector: (jet: Jet) => [vector(jet, 'left'), vector(jet, 'right')],
         swing,
         // by the pilot's lights' order (engine.ts exterior_lights)

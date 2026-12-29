@@ -20,7 +20,7 @@ const SHIP: Region[] = [
 ]
 const harm = (...fires: [number, number][]) => SHIP.map((_, i) => ({ wreck: fires[i]?.[0] ?? 0, fire: fires[i]?.[1] ?? 0, flooding: 0 }))
 const g = grid(SHIP)!
-const ZHUHAI = fileURLToPath(new URL('../assets/type055-new.json', import.meta.url)) // not in the repository
+const ZHUHAI = fileURLToPath(new URL('../assets/type055.json', import.meta.url))
 const cell = (x: number, y: number, z: number) => {
   const [i, j, k] = [x, y, z].map((v, a) => Math.floor(((v - g.low[a]) / g.size[a]) * g.counts[a]))
   return i + g.counts[0] * (j + g.counts[1] * k)

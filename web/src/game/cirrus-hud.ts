@@ -105,6 +105,7 @@ export function outside(a: Spot, b: Spot, rooms: readonly Room[]): [Spot, Spot][
   }
   return parts.map(([p, q]) => [[a[0] + dx * p, a[1] + dy * p], [a[0] + dx * q, a[1] + dy * q]])
 }
+const FIGURES = (1.75 * D) / DOT // dots the headings' figures stand over the horizon
 const inside = ([x, y]: Spot, room: Room, clear = 0) => x > room.left - clear && x < room.right + clear && y > room.top - clear && y < room.bottom + clear
 
 // edge is a line between two places in the world, from the pilot, as the glass shows it: the part ahead of them.
@@ -151,7 +152,7 @@ export function draw(on: Pen, f: Face, s: Sight, scale = 1): void {
       const off = signed(k * 10 * D - north), way = f.flight.heading + off
       if (Math.abs(off) > 70 * D || Math.abs(pitch) > 45 * D) continue
       const mark = (up: number) => spot({ x: Math.sin(way) * Math.cos(up), y: Math.sin(up), z: -Math.cos(way) * Math.cos(up) })
-      const foot = mark(0), head = mark(0.75 * D * scale), words = mark(1.75 * D * scale)
+      const foot = mark(0), head = mark(0.75 * D * scale), words = mark(FIGURES * DOT * scale)
       if (!foot || !head || !words) continue
       if (!TAPES.some((room) => inside(foot, room))) line(foot, head)
       if (!TAPES.some((room) => inside(words, room, 12))) write(String(k || 36).padStart(2, '0'), words[0], words[1], 'center', 14)
@@ -177,7 +178,8 @@ export function draw(on: Pen, f: Face, s: Sight, scale = 1): void {
     for (const { name, toward } of s.airports) { // a sign on a post, so that the field under it shows
       const foot = spot(toward)
       if (!foot) continue
-      const head: Spot = [foot[0] - 46 * n, foot[1] - 46 * c]
+      const over = -(foot[0] * n + foot[1] * c) - at(0), rise = Math.max(46, FIGURES + 8 - over) // over the horizon; its name clear of the headings along that
+      const head: Spot = [foot[0] - rise * n, foot[1] - rise * c]
       if (TAPES.some((room) => inside(foot, room, 20) || inside(head, room, 30))) continue
       if ([foot, head].some(([x, y]) => Math.hypot(x, y - ROSE.middle) < ROSE.radius + 40)) continue // its name would stand among the compass's
       line(foot, head)

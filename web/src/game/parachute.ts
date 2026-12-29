@@ -23,6 +23,20 @@ export function gentle(parachute: Parachute | undefined, state: ArrayLike<number
   return !!parachute && sink <= parachute.sink && hung(state).seconds >= parachute.full
 }
 
+// ditch is how high over where it will float an aircraft let down on the sea
+// stands, m, some seconds after its flight ended so far over that. A flight ends
+// a little over the water (engine.ts SEA), so it falls on at its own rate until
+// the water takes its hull, goes under, and comes up to float.
+const DITCH = {
+  falls: 8.4, // m/s, as the flight core lets the SR22 down
+  meets: 0.5, // m over where it floats at which the water takes its hull, whose belly hangs so far under its datum
+  stops: 4, // 1/s, how hard the water stops it, guessed
+}
+export function ditch(over: number, seconds: number): number {
+  const { falls, meets, stops } = DITCH, met = Math.min(over, meets), since = seconds - (over - met) / falls
+  return since < 0 ? over - falls * seconds : (met + (stops * met - falls) * since) * Math.exp(-stops * since)
+}
+
 // control is what an aircraft's eject control works: its pilot's seat, its own
 // parachute, or nothing.
 export function control(kind: string): 'seat' | 'parachute' | '' {

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { type Cell, copies, laid, type Lidded, named } from './lids'
+import { type Cell, copies, has, laid, type Lidded, named, parted } from './lids'
 import { type Any, read } from './ship'
 
 // A lid 1.3 m long, reaching aft of its hinge, and what is drawn of it: its hinge, its
@@ -92,6 +92,83 @@ const ship: Lidded = {
   },
 }
 
+// A launcher of three tubes, tilted, whose covers are two triangles each, not in the tubes' order
+const tilt = new THREE.Matrix4().makeRotationZ(0.3).setPosition(10, 5, 2)
+const mouths = [-1, 0, 1].map((z) => [1.05, 0, z] as [number, number, number])
+const armed = {
+  ...ship,
+  mounts: [
+    {
+      name: 'launcher_port',
+      covers: 'launcher_port_covers',
+      muzzles: mouths.map(
+        (v) =>
+          new THREE.Vector3(...v).applyMatrix4(tilt).toArray() as [
+            number,
+            number,
+            number,
+          ]
+      ),
+    },
+    { name: 'launcher_open', muzzles: mouths },
+  ],
+}
+const order = [2, 0, 1] // which tube each pair of triangles lies over
+const caps = () => {
+  const shape = new THREE.BufferGeometry()
+  const corners = order.flatMap((n) =>
+    [
+      [-0.1, -0.1],
+      [0.1, -0.1],
+      [0.1, 0.1],
+      [-0.1, 0.1],
+    ].flatMap(([y, z]) => [1, y, mouths[n][2] + z])
+  )
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3))
+  shape.setIndex([0, 4, 8].flatMap((k) => [k, k + 1, k + 2, k, k + 2, k + 3]))
+  return shape
+}
+
+describe('has', () => {
+  it("knows her cells, her hatches and a covered launcher's tubes, and nothing else", () => {
+    const found = (
+      [
+        ['cells', 'cells_forward', 2],
+        ['cells', 'cells_forward', 3],
+        ['vents', 'cells_forward', 1],
+        ['vents', 'cells_aft', 1],
+        ['cells', 'launcher_port', 1],
+        ['cells', 'launcher_port', 3],
+        ['cells', 'launcher_port', 0],
+        ['cells', 'launcher_port', 4],
+        ['vents', 'launcher_port', 1],
+        ['cells', 'launcher_open', 1],
+      ] as const
+    ).map(([kind, group, number]) => has(armed, kind, group, number))
+    expect(found).toEqual([
+      ...[true, false, true, false],
+      ...[true, true, false, false, false, false],
+    ])
+    expect(has(ship, 'cells', 'launcher_port', 1)).toBe(false)
+  })
+})
+
+describe('parted', () => {
+  it('gives each tube the triangles that lie nearest its mouth, and each to one tube alone', () => {
+    const shape = caps()
+    const at = (k: number) =>
+      new THREE.Vector3()
+        .fromBufferAttribute(shape.getAttribute('position'), k)
+        .toArray()
+    const found = parted(shape.index!.array, at, mouths)
+    expect(found).toEqual(
+      [0, 1, 2].map((tube) =>
+        [0, 1, 2, 3, 4, 5].map((k) => order.indexOf(tube) * 6 + k)
+      )
+    )
+  })
+})
+
 describe('copies', () => {
   it('has every cell and hatch once, under the lid it is copied from', () => {
     const found = copies(ship).map((v) => [v.node, v.list.map((c) => c.name)])
@@ -146,7 +223,11 @@ describe('the lids in the game', () => {
       'lid_copies',
       'lid_laid',
       'lid_named',
+      'lid_had',
+      'lid_parted',
       'SHIP',
+      'caps',
+      'tilt',
       `
       const fresh=()=>({ SHIP, lids:new Map(), carrier_model:null, ship_drawn:{ map:"drawn" } }), one=fresh(), two=fresh(); let hand=one, carrier_model=null, ship_drawn=one.ship_drawn; const sailing=[one,two];
       const ship_take=(b)=>{ hand.carrier_model=carrier_model; hand.ship_drawn=ship_drawn; hand=b; ({ carrier_model, ship_drawn }=b); };
@@ -156,9 +237,10 @@ describe('the lids in the game', () => {
       const material=new THREE.MeshStandardMaterial({ name:"mounts" }), plate=new THREE.BoxGeometry(1.3,0.1,1.3).translate(-0.65,-0.05,0);
       const built=()=>{ const grp=new THREE.Group(), scene=new THREE.Group(), hull=new THREE.Group(); grp.position.set(900,0,-400); grp.rotation.y=0.7; grp.add(scene); scene.add(hull);
         for(const name of ["cell_lid_strike","cell_lid_cover","cell_lid_hatch"]){ const node=new THREE.Group(), mesh=new THREE.Mesh(plate,material); node.name=name; mesh.position.y=0.02; node.position.set(3,-4,5); node.add(mesh); hull.add(node); }
+        const lifts=new THREE.Group(), covers=new THREE.Mesh(caps,material); lifts.name="launcher_port_elevation"; tilt.decompose(lifts.position,lifts.quaternion,lifts.scale); covers.name="launcher_port_covers"; lifts.add(covers); hull.add(lifts);
         grp.updateMatrixWorld(true); return grp; };
       return { one, two, material, plate, dress:(b)=>with_ship(b,()=>{ const grp=built(); ship_lids(grp); carrier_model=grp; return grp; }), ship_lid, ship_lids_shut, drawn:(b)=>with_ship(b,()=>ship_drawn.map) };`
-    )(THREE, copies, laid, named, ship)
+    )(THREE, copies, laid, named, has, parted, armed, caps(), tilt)
   const mesh = (grp: THREE.Object3D, node: string) =>
     grp.getObjectByName(node + '_copies') as THREE.InstancedMesh
   // where the top's middle of a lid is, in the ship's own frame
@@ -220,6 +302,44 @@ describe('the lids in the game', () => {
     )
     mesh(grp, 'cell_lid_cover').getMatrixAt(0, each)
     expect(each.determinant()).toBe(0)
+  })
+
+  it("takes a launcher's covers off one by one and puts them on again, on one ship alone", () => {
+    const e = engine()
+    e.ship_lid(e.one, 'cells', 'launcher_port', 3, 1) // fired before her full model was there
+    const [first, second] = [e.dress(e.one), e.dress(e.two)].map(
+      (g: THREE.Object3D) =>
+        g.getObjectByName('launcher_port_covers') as THREE.Mesh
+    )
+    expect(first.parent!.name).toBe('launcher_port_elevation') // still tilting with it
+    const whole = [...caps().index!.array]
+    // which tubes still have a cover: each pair of triangles as it was, or of no size at all
+    const on = (m: THREE.Mesh) => {
+      const index = [...m.geometry.index!.array]
+      return [0, 1, 2].filter((tube) => {
+        const k = order.indexOf(tube) * 6
+        const [now, was] = [index, whole].map((v) => v.slice(k, k + 6))
+        const gone = now.every((v) => v === now[0])
+        expect(gone || now.join() === was.join()).toBe(true)
+        return !gone
+      })
+    }
+    expect([on(first), on(second)]).toEqual([
+      [0, 1],
+      [0, 1, 2],
+    ])
+    expect(e.ship_lid(e.one, 'cells', 'launcher_port', 1, 1)).toBe(true)
+    expect([on(first), on(second)]).toEqual([[1], [0, 1, 2]])
+    expect([e.drawn(e.one), e.drawn(e.two)]).toEqual([null, 'drawn'])
+    e.ship_lid(e.one, 'cells', 'launcher_port', 3, 0)
+    expect(on(first)).toEqual([1, 2])
+    e.ship_lids_shut(e.one)
+    expect(on(first)).toEqual([0, 1, 2])
+    expect(first.geometry.getAttribute('position')).toBe(
+      second.geometry.getAttribute('position')
+    ) // the corners are still shared
+    expect(e.ship_lid(e.one, 'cells', 'launcher_port', 4, 1)).toBe(false)
+    expect(e.ship_lid(e.one, 'cells', 'launcher_open', 1, 1)).toBe(false)
   })
 
   it('is done as each ship is dressed, before her paints are laid, and undone as a flight begins', () => {

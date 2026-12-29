@@ -49,6 +49,28 @@ export const ENGINES: Record<string, { speed: number; low: number; blades: numbe
   sr22: { speed: (2700 * Math.PI) / 30, low: 14.1 / RADIAN, blades: 3, full: 1 },
   sr22t: { speed: (2500 * Math.PI) / 30, low: 14.8 / RADIAN, blades: 4, full: 36.5 / 29.92 },
 }
+
+// IDLES are each engine turning over with its throttle shut, standing at sea
+// level, as the flight core settles to it (piston.go Settle): shares of its
+// rated speed and of the sea's pressure.
+const IDLES: Record<string, { speed: number; manifold: number }> = {
+  sr22: { speed: 0.245, manifold: 0.318 },
+  sr22t: { speed: 0.27, manifold: 0.292 },
+}
+// running puts its engine in a state being composed for an aircraft standing:
+// turning over, or `cold`, stopped with the air's own pressure in the manifold,
+// its blades on their fine stop either way. A jet's words, a few hundredths of
+// its speed and an empty manifold, are slower than any piston engine turns.
+// False, and nothing written, for an aircraft without one.
+export function running(kind: string, words: Float64Array | number[], layout: { engine: number; rundown: number }, cold = false): boolean {
+  const idle = IDLES[kind]
+  if (!idle) return false
+  words[layout.engine] = cold ? 0 : idle.speed
+  words[layout.engine + 1] = cold ? 1 : idle.manifold
+  words[layout.rundown] = ENGINES[kind].low
+  return true
+}
+
 const CRUISE = 10 / RADIAN // the blades' pitch over their fine stop where the core does not fly the aircraft: a cruise's, guessed
 const WHEELBASE = 2.06 // m, the nosewheel ahead of the main wheels
 const CASTOR = 85 / RADIAN // the nosewheel's travel either way (flight manual, section 7)

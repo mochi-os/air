@@ -44,8 +44,8 @@ const fahrenheit = (c: number) => c * 1.8 + 32
 // piston.go, whose words these are): rad/s, W, N m and kg/J.
 interface Piston { speed: number; power: number; pressure: number; back: number; heat: number; friction: number; dead: number; draw: number; idle: number; rich: number; deck: number }
 export const PISTONS: Record<Kind, Piston> = {
-  sr22: { speed: (2700 * Math.PI) / 30, power: 310 * HORSE, pressure: 1.4681, back: 0.3729, heat: 0.457, friction: 0.0376, dead: 200, draw: (23.7 * HOUR) / (310 * HORSE), idle: 1.5 * HOUR, rich: 1.117, deck: 0 },
-  sr22t: { speed: (2500 * Math.PI) / 30, power: 315 * HORSE, pressure: 1.135, back: 0, heat: 1, friction: 0.25, dead: 150, draw: (23.3 * HOUR) / (315 * HORSE), idle: 1.5 * HOUR, rich: 1.43, deck: 36.5 / 29.92 / 0.98 },
+  sr22: { speed: (2700 * Math.PI) / 30, power: 310 * HORSE, pressure: 1.4681, back: 0.3729, heat: 0.457, friction: 0.0376, dead: 213, draw: (23.7 * HOUR) / (310 * HORSE), idle: 1.5 * HOUR, rich: 1.117, deck: 0 },
+  sr22t: { speed: (2500 * Math.PI) / 30, power: 315 * HORSE, pressure: 1.135, back: 0, heat: 1, friction: 0.25, dead: 145, draw: (23.3 * HOUR) / (315 * HORSE), idle: 1.5 * HOUR, rich: 1.43, deck: 36.5 / 29.92 / 0.98 },
 }
 const TURNS = 0.03 // the share of its rated speed at which a turning engine fires
 

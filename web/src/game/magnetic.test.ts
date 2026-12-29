@@ -24,6 +24,19 @@ const TESTS = [
   [2027.5, 100, 0, 120, 37711.5, -148.7, -9969.8, -14.81, -0.23],
   [2027.5, 100, -80, 240, 5984.0, 14760.1, -49317.7, -72.1, 67.93],
 ]
+// The British Geological Survey's calculator for IGRF-14 (geomag.bgs.ac.uk, asked on 2026-12-28): date, height above the
+// ellipsoid in km, latitude and longitude in degrees, then X, Y and Z in nT and the inclination and declination in degrees.
+const REFERENCE: [Date, ...number[]][] = [
+  [new Date(Date.UTC(1900, 0, 1)), 0, 80, 0, 7216, -3429, 53942, 81.576, -25.417],
+  [new Date(Date.UTC(1900, 0, 1)), 0, 51.48, 0, 17716, -5229, 43623, 67.05, -16.444],
+  [new Date(Date.UTC(1912, 6, 1)), 100, 0, 120, 36680, 1324, -10881, -16.513, 2.068],
+  [new Date(Date.UTC(1945, 0, 1)), 0, -80, 240, 5302, 14689, -60190, -75.455, 70.153],
+  [new Date(Date.UTC(1942, 5, 4)), 0, 28.2072, -177.3735, 26797, 4645, 24946, 42.529, 9.835],
+  [new Date(Date.UTC(1967, 9, 1)), 0, -33.9, 18.4, 11345, -5062, -26947, -65.25, -24.046],
+  [new Date(Date.UTC(1985, 0, 1)), 10, 36.95, -76.3, 20815, -3351, 49303, 66.848, -9.145],
+  [new Date(Date.UTC(2003, 6, 2)), 0, 64, -22, 12415, -4001, 50575, 75.537, -17.862],
+  [new Date(Date.UTC(2022, 6, 2)), 0, 28.2072, -177.3735, 26884, 3405, 24416, 42.019, 7.219],
+]
 const at = (latitude: number, longitude: number, altitude = 0) => ({ latitude: latitude * DEGREE, longitude: longitude * DEGREE, altitude })
 const MIDWAY = at(28.2072, -177.3735)
 
@@ -53,9 +66,29 @@ describe('the World Magnetic Model', () => {
     expect(variation(at(32.7, -117.2), 2026.83) / DEGREE).toBeCloseTo(10.9, 0)
   })
 
-  it('holds a date outside 2025-2030 to the nearer end of the model', () => {
+  it("gives an earlier date the International Geomagnetic Reference Field's, as the British Geological Survey works it out", () => {
+    for (const [date, height, latitude, longitude, x, y, z, inclination, declination] of REFERENCE) {
+      const place = at(latitude, longitude, height * 1000), f = field(place, year(date)), where = `${date.toISOString()} ${height} km ${latitude} ${longitude}`
+      expect(Math.abs(f.north - x), where).toBeLessThan(1)
+      expect(Math.abs(f.east - y), where).toBeLessThan(1)
+      expect(Math.abs(f.down - z), where).toBeLessThan(1)
+      expect(Math.abs(variation(place, year(date)) / DEGREE - declination), where).toBeLessThan(0.003)
+      expect(Math.abs(dip(f) / DEGREE - inclination), where).toBeLessThan(0.003)
+    }
+  })
+
+  it('passes from the one model to the other at 2025 with no step a compass shows, and back', () => {
+    for (const place of [MIDWAY, at(51.5, 0), at(-34, 18), at(64, -22), at(0, 120)]) {
+      const now = variation(place, 2025)
+      expect(Math.abs(variation(place, 2025 - 1e-6) - now) / DEGREE).toBeLessThan(0.05)
+      expect(variation(place, 2025)).toBe(now) // the older model's coefficients are not left behind
+    }
+  })
+
+  it('holds a date outside 1900-2030 to the nearer end', () => {
     expect(variation(MIDWAY, 2031)).toBe(variation(MIDWAY, 2030))
-    expect(variation(MIDWAY, 2020)).toBe(variation(MIDWAY, 2025))
+    expect(variation(MIDWAY, 1850)).toBe(variation(MIDWAY, 1900))
+    expect(variation(MIDWAY, 2020)).not.toBe(variation(MIDWAY, 2025))
   })
 
   it('counts a date as a year and its fraction, UTC', () => {

@@ -13,6 +13,7 @@
 // through the round trail behind it, so that it is as thick as it is deep, and
 // has its lumps in the same places from every side.
 import * as THREE from 'three'
+import { LIFTED } from './bending'
 
 export interface Place {
   x: number
@@ -145,6 +146,8 @@ const CLOUDY = {
   motor: { old: '-0.3,1.6', torn: '3.0,20.0', wide: '48.0', across: '24.0', fine: '20.0', round: '8.0', large: '1.8,6.0', small: '0.6,2.2', wind: '260.0', sway: '0.15+0.9' },
   thread: { old: '-0.4,0.7', torn: '1.0,6.0', wide: '24.0', across: '13.0', fine: '7.0', round: '4.2', large: '1.0,3.5', small: '0.25,1.0', wind: '110.0', sway: '0.25+1.1' },
 }
+// begins is whether a kind's trail starts as thick as it goes on: a contrail thins out at its ends.
+const begins = (kind: Kind) => kind === 'motor' || kind === 'thread'
 const cloudy = (kind: Kind) => (kind === 'line' ? null : CLOUDY[kind])
 const REACH = (kind: Kind) => (kind === 'line' ? '1.25' : '1.6') // how far past its edge its lumps may stand, in its half widths
 
@@ -160,7 +163,7 @@ uniform vec3 uSun;
 uniform highp sampler3D tNoise;
 varying float vAlong, vAcross, vRadius, vThick, vAge, vGraze, vSeed, vCalm, vPixel;
 varying vec3 vNear;      // from the eye to its middle
-varying vec2 vPart;      // how far past the marks it starts and ends at, in the reach of each one's rounding
+varying vec4 vPart;      // how far past the marks it starts and ends at, in the reach of each one's rounding; how round its ends are; and that reach in pixels
 varying vec4 vTurn;      // the strip's two ways across, side to side and towards the eye, each as so much level and so much up
 varying vec2 vLight;     // how far each faces the sun
 #include <fog_pars_vertex>
@@ -228,16 +231,22 @@ void main(){
 	float least=far*uPixel*1.8; vRadius=0.5*width;
 	if(width<least){ thick*=width/least; width=least; vRadius=0.5*least; }   // under a pixel and a half it would break into dots: held there, and as much thinner
 	vGraze=far/max(across,1e-3); vCalm=1.0/(1.0+0.10*(vGraze-1.0)*(vGraze-1.0)); vPixel=far*uPixel*min(vGraze,30.0); vGraze=mix(min(vGraze,4.0),min(1.0/max(turned,1e-3),${DEEPEST}),round_);   // seen along it, its lumps close up into teeth
-	float past=vRadius*(ahead<${LEAST}?1e-3:max(round_,1e-3)), there=beyond<${LEAST}?1e-3*vRadius:beside*max(broad,0.5*least);   // none past the end before the eye
+	// Strips that meet pass from one to the other over a pixel either side of the mark at least: over less, a pixel its
+	// edges share between them, as they are smoothed, is weighed for each where the other is, and shows the gap.
+	vec3 seen=(viewMatrix*vec4(at,1.0)).xyz, edge=mat3(viewMatrix)*side, onward=mat3(viewMatrix)*on; float before_=max(-seen.z,${LEAST});
+	vec2 lies=edge.xy+seen.xy*edge.z/before_, goes=onward.xy+seen.xy*onward.z/before_;   // its end and the way past it, as the picture has them: off the middle of it a pixel is fewer metres than straight ahead
+	float pixel=before_*uPixel*length(lies)/max(abs(lies.x*goes.y-lies.y*goes.x),0.1*length(lies));
+	float past=ahead<${LEAST}?1e-3*vRadius:max(vRadius*round_,pixel), there=beyond<${LEAST}?1e-3*vRadius:max(beside*max(broad,0.5*least),length(cameraPosition-other)*uPixel);   // none past the end before the eye
 	float deep=abs((viewMatrix*vec4(on,0.0)).z)*past, kept_=min(1.0,(max(ahead,${LEAST})-0.1)/max(deep,1e-6)), reach=turned*length(run)+past*kept_;   // nor any of it behind the eye
-	vPart=end?vec2(reach/there,kept_):vec2(-kept_,-reach/there);
+	vPart=vec4(end?vec2(reach/there,kept_):vec2(-kept_,-reach/there),round_,past/pixel);
 	vAlong=mix(way.w,offWay.w,slid); vAcross=position.z*${REACH(kind)}; vThick=thick; vAge=mix(age,uTime-off.w,slid); vSeed=uSeed+position.x*0.37;
 	vTurn=vec4(dot(side,level),dot(side,up),dot(toward,level),dot(toward,up));
 	vLight=vec2(dot(side,uSun),dot(toward,uSun));
 	vNear=at-cameraPosition;
 	vec3 mvAt=at+side*vRadius*vAcross+on*(end?past:-past)*kept_;
 	vec4 mvPosition=viewMatrix*vec4(mvAt,1.0);
-	gl_Position=none?vec4(2.0,2.0,2.0,1.0):projectionMatrix*mvPosition;
+	gl_Position=projectionMatrix*mvPosition; ${LIFTED('mvPosition')}
+	if(none) gl_Position=vec4(2.0,2.0,2.0,1.0);
 	${NEARBY}
 	#include <fog_vertex>
 }`
@@ -248,14 +257,19 @@ uniform vec3 uColour, uShade;
 uniform float uPixel, uClear;
 varying float vAlong, vAcross, vRadius, vThick, vAge, vGraze, vSeed, vCalm, vPixel;
 varying vec3 vNear;
-varying vec2 vPart;
+varying vec4 vPart;
 varying vec4 vTurn;
 varying vec2 vLight;
 #include <fog_pars_fragment>
 ${VEIL}
 void main(){
 	float x=vAcross*vRadius, reach=${REACH(kind)}*vRadius, room=reach*reach-x*x;
-	float part=smoothstep(-1.0,1.0,vPart.x)-smoothstep(-1.0,1.0,vPart.y);   // with the strips either side of it, one in all
+	// Its share where it meets the strips either side of it, one in all. Square across, it passes to them over the two
+	// pixels about the mark, counted in pixels from its own end: one short for its width whose ends lie askew has them
+	// nearer each other on one side than the other, and by its length alone the shares would not come to one.
+	vec2 ends=vec2(vPart.x+1.0,1.0-vPart.y), steep=vec2(length(vec2(dFdx(vPart.x),dFdy(vPart.x))),length(vec2(dFdx(vPart.y),dFdy(vPart.y))));
+	ends=mix(ends/max(steep*vPart.w,vec2(1e-6)),ends,smoothstep(0.0,0.1,vPart.z));
+	float part=smoothstep(0.0,2.0,ends.x)+smoothstep(0.0,2.0,ends.y)-1.0;
 	if(vThick<0.003||room<=0.0||part<=0.0) discard;
 	float deep=sqrt(room), step_=2.0*deep/${cloudy(kind) ? '7.0' : '3.0'}, pixel=vPixel;   // the metres along it under a pixel
 ${
@@ -263,6 +277,11 @@ ${
     ? `	float old=smoothstep(${cloudy(kind)!.old},vAge), torn=smoothstep(${cloudy(kind)!.torn},vAge);
 	float large=(1.0-smoothstep(${cloudy(kind)!.large},pixel))*vCalm, small=(1.0-smoothstep(${cloudy(kind)!.small},pixel))*vCalm;   // lumps finer than the pixels are left out, or they would sparkle`
     : `	float small=1.0-smoothstep(0.6,2.5,pixel);`
+}
+${
+  begins(kind)
+    ? `	float begun=smoothstep(0.0,3.0,vAlong/vRadius); begun*=begun;   // it thickens from where it was lit over some three times its half width: any quicker, so thick a smoke looks cut off square`
+    : ''
 }
 	float through=1.0, sunlit=0.0;
 	for(int k=0;k<${cloudy(kind) ? '7' : '3'};k++){
@@ -281,7 +300,7 @@ ${
 		float dense=smoothstep(0.0,0.9,1.0-edge+0.7*curl)*(1.0+1.6*curl);
 		float lit=exp(-0.4*max(sqrt(max(1.0-edge*edge+sun*sun,0.0))-sun,0.0));`
 }
-		float taken=1.0-exp(-vThick*max(dense,0.0)*step_/vRadius*vGraze*part);
+		float taken=1.0-exp(-vThick*${begins(kind) ? 'begun*' : ''}max(dense,0.0)*step_/vRadius*vGraze*part);
 		sunlit+=through*taken*lit; through*=1.0-taken;
 	}
 	float alpha=1.0-through; if(alpha<0.004) discard;
@@ -348,7 +367,11 @@ export class Trail {
   // room is how many marks it holds, one every so many seconds; clear is how far
   // off, m, it is all there: nearer it goes, to nothing at a fifth of that. What
   // the eye's own jet leaves ahead of the eye passes it too fast to be seen.
-  constructor(kind: Kind, colour: THREE.Color, readonly room: number, readonly every: number, seed = Math.random(), clear = 0) {
+  // apart is how far, m, the newest goes from the one before it until another is
+  // left, for as long as the two are still taken as of one trail: marks a slow
+  // round leaves closer than its smoke is wide are strung out by the wind, and
+  // the strips between them turn over each other like the ribs of a fan.
+  constructor(kind: Kind, colour: THREE.Color, readonly room: number, readonly every: number, seed = Math.random(), clear = 0, readonly apart = 0) {
     this.words = new Float32Array((room + 3) * WORDS) // a strip reads four marks in a row: the last is kept again before the first, and the first two past the last, where the ring closes
     this.empty()
     this.buffer = new THREE.InstancedInterleavedBuffer(this.words, WORDS, 1)
@@ -373,7 +396,8 @@ export class Trail {
   lay(time: number, mark: Mark): void {
     const w = this.words, was = this.newest
     let k = was
-    if (this.marks === 0 || time - this.begun >= this.every) {
+    const since = time - this.begun
+    if (this.marks === 0 || (since >= this.every && (since >= 0.5 * waited(this.every) || this.gone() >= this.apart))) {
       k = (was + 1) % this.room
       this.newest = k
       this.begun = time
@@ -382,7 +406,8 @@ export class Trail {
     const before = (((k - 1 + this.room) % this.room) + 1) * WORDS, o = (k + 1) * WORDS, m = mark.middle
     const gap = this.marks > 1 ? Math.hypot(m.x - w[before], m.y - w[before + 1], m.z - w[before + 2]) : 0
     const along = (this.marks > 1 ? w[before + 11] : 0) + Math.min(gap, JUMP)
-    w.set([m.x, m.y, m.z, time, mark.half.x, mark.half.y, mark.half.z, mark.life, mark.way.x, mark.way.y, mark.way.z, along, mark.wind.x, mark.wind.y, mark.wind.z, kept(mark.port, mark.starboard)], o)
+    const still = !mark.way.x && !mark.way.y && !mark.way.z // a round not yet moving: no way at all would leave its first strip undrawn, and the smoke cut off square
+    w.set([m.x, m.y, m.z, time, mark.half.x, mark.half.y, mark.half.z, mark.life, mark.way.x, still ? 1 : mark.way.y, mark.way.z, along, mark.wind.x, mark.wind.y, mark.wind.z, kept(mark.port, mark.starboard)], o)
     this.last = time
     this.end = Math.max(this.end, time + mark.life)
     this.send(k + 1)
@@ -392,6 +417,13 @@ export class Trail {
       this.send(again)
     }
     this.mesh.geometry.instanceCount = this.marks
+  }
+
+  // gone is how far the newest has got from the one before it.
+  private gone(): number {
+    if (this.marks < 2) return Infinity
+    const one = this.mark(1).middle, two = this.mark().middle
+    return Math.hypot(two.x - one.x, two.y - one.y, two.z - one.z)
   }
 
   // empty has every mark one left long ago.

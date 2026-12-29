@@ -10,8 +10,10 @@ import { airframe } from './airframes'
 import { STATE } from './flight'
 import { built as rounds, KINDS, type Carriage, type Kind, type Rack, type Side } from './hang'
 
-const files = import.meta.glob<string>(['../assets/a10c-new.glb', '../assets/a10c-cockpit-new.glb', '../assets/a10c-far-new.glb'], { query: '?url', import: 'default', eager: true })
+const files = import.meta.glob<string>('../assets/a10c{,-cockpit,-far}{,-new}.glb', { query: '?url', import: 'default', eager: true })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+// model is one of them, the finished one where there is one, or <name>-new.glb while it is made.
+export const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // The flight core's own figures (world/games/air/aircraft/a10c a10c.go): the flaps' whole
 // travel, and the gun's rate over its seven barrels.
@@ -142,20 +144,21 @@ export interface Points {
   [name: string]: unknown
 }
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/a10c-new.json', { import: 'default', eager: true })) as (Document | undefined)[]
+const documents = import.meta.glob<Document>('../assets/a10c{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/a10c.json'] ?? documents['../assets/a10c-new.json']) as Document | undefined
 
 if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone without its
 // model.
 export const row =
-  document && built['a10c-new.glb']
+  document && model('a10c')
     ? {
-        ...(built['a10c-cockpit-new.glb'] && { cockpit: () => import('./a10c-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
-        far: built['a10c-far-new.glb'], // its distant stages, once built
+        ...(model('a10c-cockpit') && { cockpit: () => import('./a10c-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        far: model('a10c-far'), // its distant stages, once built
         stages: document.stages,
         length: 16.26, // 53 ft 4 in
-        exterior: { url: built['a10c-new.glb'], points: document },
+        exterior: { url: model('a10c')!, points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 2.54, // where the core stands it with full internal fuel
         flames: true, // it has none: no burner's cones

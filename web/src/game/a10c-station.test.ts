@@ -500,6 +500,15 @@ describe.skipIf(!there)('the state behind the displays', () => {
     expect(station.needles(f, mine).course.set).toBeCloseTo(0.8)
   })
 
+  it('names a launcher by its rockets, and aims them as rockets', () => {
+    const with_rockets = (name: string) => flying({ ...bombing, weapon: { ...bombing.weapon!, name, station: 2, count: 7, toward: { x: 0, y: -0.6, z: -0.8 } }, loads: [{ station: 2, fixture: 'pylon', name, count: 7 }] })
+    for (const [name, shown] of [['lau131', 'M151'], ['lau131-apkws', 'AGR-20A']]) {
+      expect(station.picture(with_rockets(name), own()).stores.find((one) => one.station === 2)).toMatchObject({ name: shown, use: 'rocket' })
+      expect(station.glass(with_rockets(name), own(), flat).rocket).toBe(true)
+    }
+    expect(station.glass(bombing, own(), flat).rocket).toBe(false)
+  })
+
   it('counts to a bomb’s release over the place steered to', () => {
     const mine = own(), toward: Vector = { x: 0, y: -0.6, z: -0.8 }
     mine.delivery = 'CCRP'

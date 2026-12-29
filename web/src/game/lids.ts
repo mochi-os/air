@@ -51,6 +51,52 @@ export function named(kind: Kind, group: string, number: number): string {
   return `${kind} ${group} ${number}`
 }
 
+// Covered is a launcher that trains and elevates. One whose tubes are closed until they are fired
+// names the node of her model that holds all its covers, which go as their missiles leave and are
+// on again once it is filled. Each lies over the muzzle nearest it, whose place in the list,
+// counted from 1, is its number
+export interface Covered {
+  name: string
+  covers?: string
+  muzzles?: Point[]
+}
+
+// has tells whether a ship has such a lid: over a launch cell or a tube ("cells"), or a hatch
+export function has(
+  ship: Pick<Lidded, Kind> & { mounts?: Covered[] },
+  kind: Kind,
+  group: string,
+  number: number
+): boolean {
+  return (
+    ship[kind].some((v) => v.group === group && v.number === number) ||
+    (kind === 'cells' &&
+      !!ship.mounts?.some(
+        (m) => m.covers && m.name === group && !!m.muzzles?.[number - 1]
+      ))
+  )
+}
+
+// parted sorts the triangles of a launcher's covers by the muzzle nearest each one's middle: for
+// each muzzle, where in the index its corners stand. at is where a corner is, in the muzzles' frame
+export function parted(
+  index: ArrayLike<number>,
+  at: (corner: number) => Point,
+  muzzles: Point[]
+): number[][] {
+  const out: number[][] = muzzles.map(() => [])
+  for (let i = 0; i + 2 < index.length; i += 3) {
+    const [a, b, c] = [at(index[i]), at(index[i + 1]), at(index[i + 2])]
+    let [least, nearest] = [Infinity, 0]
+    muzzles.forEach((m, n) => {
+      const off = Math.hypot(...m.map((v, k) => (a[k] + b[k] + c[k]) / 3 - v))
+      if (off < least) [least, nearest] = [off, n]
+    })
+    out[nearest].push(i, i + 1, i + 2)
+  }
+  return out
+}
+
 // copies are the lids to draw, by the pattern they are copied from
 export function copies(ship: Lidded): (Pattern & { list: Copy[] })[] {
   const all = (['cells', 'vents'] as const).flatMap((kind) =>

@@ -3,14 +3,17 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The Rafale EH and its stores (claude/plans/air-rafale.md) while they are
-// made: what tools/rafale has built, by file name, kept out of git beside the
-// game's models, so a clone without them lists none.
+// The Rafale EH and its stores (claude/plans/air-rafale.md): what tools/rafale
+// has built, by file name, each as <name>.glb once it is finished and
+// <name>-new.glb, out of git, while it is made. A clone without them lists none.
 import type { Carriage, Hardpoint, Kind } from './hang'
 
-const urls = import.meta.glob<string>(['../assets/rafale-new.glb', '../assets/rafale-*-new.glb', '../assets/mica-*-new.glb', '../assets/hammer-new.glb', '../assets/scalp-new.glb', '../assets/at730-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/{rafale,mica-infrared,mica-radar}{,-far}{,-new}.glb', '../assets/rafale-{cockpit,parked}{,-new}.glb', '../assets/{hammer,scalp,at730}{,-new}.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// model is one of them, the finished one where there is one.
+export const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 // Points is what is read here of the model's points file (tools/rafale
 // build.py), metres in the jet's frame: x forward, y up, z to starboard.
@@ -65,19 +68,20 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/rafale-new.json', { import: 'default', eager: true }))
+const documents = import.meta.glob<Document>('../assets/rafale{,-new}.json', { import: 'default', eager: true })
+const document = documents['../assets/rafale.json'] ?? documents['../assets/rafale-new.json']
 if (document) document.points.carriage = carriage(document.points)
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone
 // without its model.
 export const row =
-  document && built['rafale-new.glb']
+  document && model('rafale')
     ? {
         stages: document.stages,
         length: 15.3,
-        far: built['rafale-far-new.glb'], // its distant stages, once built
-        exterior: { url: built['rafale-new.glb'], points: document },
-        ...(built['rafale-cockpit-new.glb'] && { cockpit: () => import('./rafale-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        far: model('rafale-far'), // its distant stages, once built
+        exterior: { url: model('rafale')!, points: document },
+        ...(model('rafale-cockpit') && { cockpit: () => import('./rafale-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
         nose: CONTACTS.nose.attach[0],
         stance: 1.82, // where the core stands it with full internal fuel
         flames: true,

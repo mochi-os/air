@@ -8,7 +8,7 @@
 // countermeasures' four windows, the radios' and the clock. The map page's chart,
 // rings and words, the threat scope, the pod's page asleep and the repeater's green
 // letters follow frames of a real one (tools/a10/references.json, dvidsv953583); what
-// each page holds follows the simulator manual's words (dcs-a10c2-guide). Where most
+// each page holds follows the simulator manual's words (dcs-a10c2-manual). Where most
 // words stand on a page, the chart's colours by height and the radios' own windows are
 // guesses.
 //

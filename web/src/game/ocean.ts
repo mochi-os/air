@@ -7,6 +7,7 @@
 // variance of those it cannot (out of Cox and Munk's whole) widens the reflection, turns it to the
 // facets the eye can see and spreads the sun's glint, so the near sea becomes the far one without a
 // line between them. All of it is in the scene's linear light, as the land's materials are lit.
+import { LIFTED, RAISED } from './bending'
 import { SEA as WASH } from './rotorcraft-wash'
 import { CASCADES, ROUGH } from './spectrum'
 
@@ -28,19 +29,21 @@ export const OCTAVES = [
   { length: 2650, turn: 0.639, slope: 0.21, speed: 10 },
 ] // m, a tile's side; radians its crests' axis is turned from the wind; how steep; m/s it runs downwind, as its waves' groups do
 
+export const SHELTER = 0.12 // the share of the waves the reef leaves the lagoon
 const BED = 0.7, // the reflectance a full channel of the lagoon's picture stands for
   SWELL = 11 // s, the swell's period, which the surf's arrival is laid in
 
-export const VERTEX = `uniform float u_water_half,u_water_on,u_size; uniform vec2 u_mesh,u_curve,u_home_shift; uniform vec4 u_home; uniform sampler2D u_calm; varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
+export const VERTEX = (wake: string) => `uniform float u_water_half,u_water_on,u_size; uniform vec2 u_mesh,u_curve,u_home_shift; uniform vec4 u_home; uniform sampler2D u_calm; varying vec3 v_world,v_seen; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${LAID} uniform sampler2D u_displacement0,u_displacement1,u_displacement2;
+		${wake}
 		vec3 cascade(sampler2D map, int c, float gap){ return textureLod(map,(position.xz+u_laid[c])/LENGTHS[c],log2(max(2.0*u_size*gap/LENGTHS[c],1.0))).xyz; }   // the mip whose texels are twice the local vertex spacing: the waves the mesh cannot carry average away
 		void main(){ vec4 wp=modelMatrix*vec4(position,1.0);
 		vec2 home=u_home_shift+vec2(u_home.x*wp.x+u_home.z*wp.z, u_home.y*wp.x+u_home.w*wp.z);
 		vec2 sag=2.0*wp.xz*u_curve; float fall=wp.x*wp.x*u_curve.x+wp.z*wp.z*u_curve.y;
 		float ring=length(position.xz), gap=max(u_mesh.x*ring,u_mesh.y*ring);   // the disc's rings stand apart as their distance
 		float calm=0.0; if(u_water_on>0.5) calm=texture2D(u_calm,clamp((home+u_water_half)/(2.0*u_water_half),0.0,1.0)).r;
-		vec3 d=(cascade(u_displacement0,0,gap)+cascade(u_displacement1,1,gap)+cascade(u_displacement2,2,gap))*mix(1.0,0.12,calm);
-		wp.xz+=d.xz; wp.y+=d.y-fall; v_height=d.y; v_calm=calm; v_flat=position.xz; v_sag=sag; v_world=wp.xyz; v_plan=home; gl_Position=projectionMatrix*viewMatrix*wp; }`
+		vec3 d=(cascade(u_displacement0,0,gap)+cascade(u_displacement1,1,gap)+cascade(u_displacement2,2,gap))*mix(1.0,${SHELTER},calm);
+		wp.xz+=d.xz; d.y+=wakes_rise(wp.xz,gap); wp.y+=d.y-fall; v_height=d.y; v_calm=calm; v_flat=position.xz; v_sag=sag; v_world=wp.xyz; v_plan=home; vec4 view=viewMatrix*wp; gl_Position=projectionMatrix*view; ${LIFTED('view')} v_seen=wp.xyz+vec3(0.0,${RAISED('view')},0.0); }`
 
 // What the sea shows with nothing resolved, at a distance or past its mesh: shared with the sky's dome.
 export const FACETS = `
@@ -63,7 +66,7 @@ export const FRAGMENT = (chunks: {
   clock: string
   wake: string
 }) => `uniform vec4 u_flares[2]; uniform vec3 u_flare_colour; uniform vec3 u_sun,u_beam; uniform float u_exposure,u_time,u_water_half,u_water_on,u_body,u_glitter,u_size,u_cloud_flat,u_foam_debug; uniform int u_facets; uniform vec2 u_chart,u_foam_laid,u_gust_laid,u_wander_laid; uniform vec4 u_octave_laid[${OCTAVES.length}]; uniform sampler2D u_water,u_surf,u_foam,u_breakers,u_detail,u_rough;   // u_rough: the slopes of the waves longer than a length (spectrum.ts rough)
-		varying vec3 v_world; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
+		varying vec3 v_world,v_seen; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${chunks.shadow}
 		${chunks.atmosphere}
 		${chunks.sky}
@@ -96,7 +99,7 @@ export const FRAGMENT = (chunks: {
 		void main(){ vec3 sight=v_world-cameraPosition; float dist=length(sight); vec3 V=-sight/dist, L=normalize(u_sun);
 			vec2 wx=dFdx(v_world.xz), wy=dFdy(v_world.xz), ox=dFdx(v_flat), oy=dFdy(v_flat);
 			float wake_foam,wake_air,wake_slick; vec2 wake_lean;
-			wakes_at(v_world.xz,max(length(wx),length(wy)),wake_foam,wake_air,wake_slick,wake_lean);
+			wakes_at(v_world.xz,wx,wy,wake_foam,wake_air,wake_slick,wake_lean);
 			float wash_foam,wash_ruffled; vec2 wash_lean; wash_at(v_world.xz,wx,wy,wash_foam,wash_ruffled,wash_lean);
 			if(u_foam_debug>3.5){ gl_FragColor=vec4(clamp(wake_foam,0.0,1.0),clamp(wake_slick,0.0,1.0),clamp(length(wake_lean)*8.0,0.0,1.0),clamp(wake_air,0.0,1.0)); return; }
 			// Gusts: the wind lies in patches and streaks kilometres long, and roughens the sea under each
@@ -148,7 +151,7 @@ export const FRAGMENT = (chunks: {
 			vec2 foamed=rolling<1.0?slopes(u_breakers,0,v_flat+torn,ox,oy).rg*(1.0-rolling)*(1.0-v_calm)*(1.0-wake_slick)*(1.0+0.6*gust):vec2(0.0);   // a cap lies on the wave that broke, so it goes with the cascades
 			float crest=clamp(v_height*0.22,0.0,1.0)*smoothstep(1600.0,200.0,dist);
 			float through=pow(max(dot(-V.xz,L.xz)/max(length(V.xz)*length(L.xz),1.0e-4),0.0),2.0);   // a low sun beyond a crest shines through it to the eye
-			reflectance+=vec3(0.004,0.05,0.052)*crest*(0.35+0.9*through)*(1.0-0.85*L.y)+vec3(0.022,0.085,0.098)*clamp(foamed.g,0.0,1.0)*0.4+vec3(0.05,0.20,0.19)*wake_air*0.8;
+			reflectance+=vec3(0.004,0.05,0.052)*crest*(0.35+0.9*through)*(1.0-0.85*L.y)+vec3(0.022,0.085,0.098)*clamp(foamed.g,0.0,1.0)*0.4+vec3(0.042,0.105,0.112)*wake_air*0.8;
 			vec3 water=reflectance*falling*0.3183;
 			// The sky the facets mirror; a ray sent down meets the next wave, whose own reflection of the sky it takes
 			float F=fresnel(max(dot(N,V),0.0));
@@ -179,6 +182,6 @@ export const FRAGMENT = (chunks: {
 			vec3 white=vec3(0.74,0.86,0.97)*(0.66+0.28*tile.g+0.26*fleck.r)*(sun*(0.55+0.45*max(dot(N,L),0.0)/max(L.y,0.05))+dome+u_flare_colour*flares)*0.3183;
 			col=mix(col,white,clamp(mask,0.0,0.96));
 			col*=hour;
-			vec3 way=-V;
+			float off; vec3 way=at_straight(normalize(v_seen-cameraPosition),off);   // as the sky's dome draws the sea past the mesh
 			if(dist>70000.0) col=mix(col,sea_far(way,L)*hour,smoothstep(70000.0,112000.0,dist));
 			gl_FragColor=vec4(shown(sea_air(way,dist/1000.0,col,L,u_cloud_flat,u_shadow_hour),u_exposure),1.0); }`

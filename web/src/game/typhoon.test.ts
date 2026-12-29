@@ -33,14 +33,15 @@ describe('carriage', () => {
     const points = {
       hardpoints: {
         1: { parts: ['rail_1'], rounds: { rail_1: seat('asraam') } }, 3: { parts: ['pylon_3', 'rail_3'], rounds: { rail_3: seat('asraam') } },
-        5: { parts: ['pylon_5', 'tank_5'] }, 9: { parts: [], rounds: { recess_9: seat('meteor') } },
+        5: { parts: ['pylon_5', 'tank_5'] }, 9: { parts: [], rounds: { airframe: seat('meteor') } }, 10: { parts: [], rounds: { airframe: seat('meteor') } },
       },
     } as unknown as Points
     expect(carriage(points)).toEqual({
       rail1: { parts: ['rail_1'] }, asraam1: { round: { part: 'rail_1', kind: 'asraam' } },
       rail3: { parts: ['pylon_3', 'rail_3'] }, asraam3: { round: { part: 'rail_3', kind: 'asraam' } },
       pylon5: { parts: ['pylon_5'] }, tank5: { parts: ['tank_5'] },
-      meteor9: { round: { part: 'recess_9', kind: 'meteor' } }, '120c9': { round: { part: 'recess_9', kind: 'aim120c' } },
+      meteor9: { round: { part: 'airframe', kind: 'meteor' } }, '120c9': { round: { part: 'airframe', kind: 'aim120c' } },
+      meteor10: { round: { part: 'airframe', kind: 'meteor' } }, '120c10': { round: { part: 'airframe', kind: 'aim120c' } },
     })
   })
 })

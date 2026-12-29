@@ -1033,8 +1033,8 @@ describe('air-to-ground stores', () => {
     expect(slot(['mk82'], [3])).toBeUndefined()
   })
   it('fires a rack of two rocket pods side by side, the outboard first, and counts each pod by itself', () => {
-    expect(['lau61', 'lau10', 'hydra70', 'suu25', 'blu111', 'nothing'].map(rockets)).toEqual([19, 4, 0, 0, 0, 0])
-    expect(['lau61', 'lau10', 'hydra70', 'suu25', 'blu111', 'nothing'].map(reach)).toEqual([6000, 8000, 0, 0, 0, 0])
+    expect(['lau61', 'lau10', 'lau131', 'lau131-apkws', 'hydra70', 'suu25', 'blu111', 'nothing'].map(rockets)).toEqual([19, 4, 7, 7, 0, 0, 0, 0])
+    expect(['lau61', 'lau10', 'lau131', 'lau131-apkws', 'hydra70', 'suu25', 'blu111', 'nothing'].map(reach)).toEqual([6000, 8000, 6000, 6000, 0, 0, 0, 0])
     const load = normalize({ 2: { fixture: 'bru33', stores: ['lau61', 'lau61'] }, 3: { fixture: 'pylon', stores: ['blu111'] } }), slot = load['2']
     const names = (at: typeof slot) => stocked(2, at).map((held) => held.name)
     expect(names(slot).slice(0, 4)).toEqual(['lau612c', 'lau612d', 'lau612c', 'lau612d'])
@@ -1351,10 +1351,10 @@ describe('the names of the missiles', () => {
   })
   // A missile without a name of its own is written as the F/A-18C's, and a replay
   // then flies that: the ships' missiles hang on no jet, so nothing else asks for
-  // theirs. The AGM-88 flies and is recorded as a bomb.
+  // theirs. The AGM-88 and the Kh-58 fly and are recorded as bombs.
   it("names every missile the game flies, the ships' own too, and gives each back", () => {
     for (const [id, record] of Object.entries(RECORDS)) {
-      if (id === 'agm88') continue
+      if (id === 'agm88' || id === 'kh58') continue
       const { name } = written(id)
       expect(identity(name), id).toBe(id)
       expect(guidance(name), id).toBe(record.radar ? 'radar' : 'heater')

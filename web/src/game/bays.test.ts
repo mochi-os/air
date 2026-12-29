@@ -26,6 +26,9 @@ function until(b: Bays, done: () => boolean): number {
 }
 
 describe('bays', () => {
+  it('say how long a shut one takes to be ready, launcher and all, and nothing for a station outside', () => {
+    expect([4, 3, 8, 1].map((station) => new Bays(LIST).delay(station))).toEqual([0.9, 1.1, 1.1, 0])
+  })
   it('holds a round inside until its doors and launcher are out, and shuts by itself', () => {
     for (const [station, ready, shut] of [[4, 0.9, 1.2], [3, 1.1, 1.9], [8, 1.1, 1.3]]) {
       const b = new Bays(LIST), s = b.states[b.of(station)]

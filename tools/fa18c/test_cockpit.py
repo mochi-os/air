@@ -3000,11 +3000,11 @@ class BandTest(unittest.TestCase):
 
 
 CLEAR = r"""
-import json, sys
+import json, sys, types
 sys.path.insert(0, %(here)r)
 import bpy
 import numpy as np
-import cockpit as d
+import cockpit as d, sight
 args = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -3050,15 +3050,12 @@ moving = d.riding(joints, ["lever"])
 out = {"moving": sorted(moving), "travelling": int(d.travelling(o, moving).sum()), "groups": groups.count("hand")}
 place = lambda: [list(v.co) for v in mesh.vertices]
 before = place()
-shown = []
-unwrapped = d.unwrapped
-d.unwrapped = lambda o, sees, spec: (shown.append(list(sees)), unwrapped(o, sees, spec))[1]
 
 
-def shade(clear):
+def shade(clear, states=(sight.SEEN,) * 44):
 	target = material.node_tree.nodes.new("ShaderNodeTexImage")
 	material.node_tree.nodes.active = target
-	baked = d.bakes(o, spec, target, (), clear)
+	baked = d.bakes(o, spec, target, states, clear)
 	material.node_tree.nodes.remove(target)
 	have = np.rint(baked["finish"]) == 1
 	w = baked["where"] - np.array(eye)
@@ -3072,14 +3069,37 @@ def shade(clear):
 out["rest"] = shade(None)
 out["clear"] = shade(lambda: d.cleared([o], moving))
 out["restored"] = place() == before
+# the box that stays, left out as if nothing saw it, the other seen in a mirror alone, and the first tile kept for its shade
+out["cut"] = shade(None, [sight.SHADE] + [sight.SEEN] * 31 + [sight.GLIMPSED] * 6 + [sight.OUT] * 6)
+def share(p):
+	points = [mesh.uv_layers.active.data[i].uv for i in p.loop_indices]
+	return (abs(sum(a.x * b.y - b.x * a.y for a, b in zip(points, points[1:] + points[:1]))) / 2 / p.area) ** 0.5 * (p.center - eye).length
+out["sharp"] = [share(p) for p in mesh.polygons[:38]]
+out["corners"] = [sorted({tuple(mesh.uv_layers.active.data[i].uv) for i in p.loop_indices}) for p in mesh.polygons]
 try:
 	with d.cleared([o], moving):
 		out["lifted"] = max(v[2] for v in place()) - max(v[2] for v in before)
 		raise KeyError
 except KeyError:
 	out["restored after a fault"] = place() == before
-out["shown"] = shown
 out["keys"] = [d.keyed(o, [o], spec).hex(), d.keyed(o, [o], spec, moving).hex(), d.keyed(o, [o], spec, {"post"}).hex()]
+# two warped faces side by side under the eye, alike but for the corner their lists start at, so that one is cut into
+# triangles along the line between its high corners, a ridge, and the other between its low ones, a dip; and over each a
+# lid that the ridge alone stands through
+vertices, faces = [], []
+for y, start in ((-0.2, 0), (0.2, 1)):
+	base = len(vertices)
+	corners = [(-1, -1, 0.02), (1, -1, -0.02), (1, 1, 0.02), (-1, 1, -0.02)]
+	vertices += [(eye.x + 0.1 * i, y + 0.1 * j, F + h) for i, j, h in corners] + [(eye.x + 0.14 * i, y + 0.14 * j, F + 1.4 * h + 0.005) for i, j, h in corners] + [(eye.x, y, F + 0.005)]
+	faces += [tuple(base + (k + start) %% 4 for k in range(4))] + [(base + 4 + k, base + 4 + (k + 1) %% 4, base + 8) for k in range(4)]
+warped = bpy.data.meshes.new("warped")
+warped.from_pydata(vertices, [], faces)
+o = bpy.data.objects.new("warped", warped)
+o.vertex_groups.new(name="fixed").add(range(len(vertices)), 1.0, "REPLACE")
+warped.calc_loop_triangles()
+out["cuts"] = [sorted(max(vertices[i][2] for i in e) > F for e in [set(a.vertices) & set(b.vertices)])[0] for a, b in [[t for t in warped.loop_triangles if t.polygon_index == p] for p in (0, 5)]]
+sight.LOOKS, sight.BROAD = 0, 0.05
+out["warped"] = d.sighted(types.SimpleNamespace(joints={}, hinges={}, mirrors=[]), [o])[0]
 open(args[0], "w").write(json.dumps(out))
 """
 
@@ -3114,12 +3134,26 @@ class ClearTest(unittest.TestCase):
 			self.assertAlmostEqual(clear["occlusion"][part][0], rest["occlusion"][part][0], delta=0.05, msg=part)
 			self.assertLess(clear["occlusion"][part][0], 0.4, part)
 
-	def test_the_floor_it_hides_is_drawn_as_one_the_eye_sees(self):
-		rest, clear = self.out["shown"]
-		tiles, hand, post = slice(0, 32), slice(32, 38), slice(38, 44)
-		self.assertGreater(sum(clear[tiles]), sum(rest[tiles]))
-		self.assertEqual(clear[hand], rest[hand])   # its underside no more seen for being lifted over the eye
-		self.assertEqual(clear[post], rest[post])
+	def test_a_face_nothing_sees_takes_no_texels_and_still_shades_the_bakes(self):
+		cut, rest, corners = self.out["cut"]["occlusion"], self.out["rest"]["occlusion"], self.out["corners"]
+		self.assertEqual(cut["post under"][1], 0)   # no texel of the box left out
+		self.assertAlmostEqual(cut["post floor"][0], rest["post floor"][0], delta=0.05)   # the floor under it as dark
+		self.assertEqual(corners[38:], [[[-1, -1]]] * 6)   # which the build takes off (trimmed())
+		self.assertEqual(corners[0], [[0, 0]])   # kept for its shade: one point of the atlas
+		for uv in corners[1:38]:
+			self.assertEqual(len(uv), 4)
+
+	def test_a_warped_face_is_judged_as_the_file_cuts_it(self):
+		# in the game the ridge stands through the lid, which hides the dip
+		self.assertEqual(self.out["cuts"], [True, False])
+		self.assertEqual(self.out["warped"][0], 3)
+		self.assertLess(self.out["warped"][5], 2)
+		self.assertEqual([self.out["warped"][k] for k in (1, 2, 3, 4, 6, 7, 8, 9)], [3] * 8)
+
+	def test_what_only_a_mirror_shows_is_painted_small(self):
+		tile, top = self.out["sharp"][10], self.out["sharp"][33]
+		hidden = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["paint"]["hidden"]
+		self.assertAlmostEqual(top / tile, hidden, delta=0.2 * hidden)
 
 	def test_every_part_goes_back_where_it_was(self):
 		self.assertTrue(self.out["restored"])
@@ -3771,24 +3805,52 @@ mesh.from_pydata([tuple(v) for v in vertices], [], faces)
 squares = bpy.data.objects.new("squares", mesh)
 bpy.context.scene.collection.objects.link(squares)
 mesh.uv_layers.new(name="UVMap")
-d.unwrapped(squares, sees, {"hidden": 0.15, "distance": {"near": 12.0, "far": 60.0}, "margin": 3, "atlas": 1024})
+d.unwrapped(squares, sees, {"hidden": 0.15, "distance": {"near": 12.0, "far": 60.0}, "longest": 16.0, "margin": 3, "atlas": 1024})
 uv = mesh.uv_layers.active.data
 def area(p):
 	points = [uv[i].uv for i in p.loop_indices]
 	return abs(sum(a.x * b.y - b.x * a.y for a, b in zip(points, points[1:] + points[:1]))) / 2
 result["areas"] = [area(p) for p in mesh.polygons]
 result["facing"] = [p.normal.dot(eye - p.center) > 0 for p in mesh.polygons]
-# the sight lines: a square behind another mesh's square
-def square(name, middle):
-	h = 0.5 * d.INCH
-	vs = [middle + Vector((0, -h, -h)), middle + Vector((0, h, -h)), middle + Vector((0, h, h)), middle + Vector((0, -h, h))]
-	m = bpy.data.meshes.new(name)
-	m.from_pydata([tuple(v) for v in vs], [], [(3, 2, 1, 0)])
-	x = bpy.data.objects.new(name, m)
+# the same squares with two of them left out of the atlas
+d.unwrapped(squares, sees, {"hidden": 0.15, "distance": {"near": 12.0, "far": 60.0}, "longest": 16.0, "margin": 3, "atlas": 1024}, [True, False, True, True, False, True])
+result["left"] = [[tuple(uv[i].uv) for i in p.loop_indices] for p in mesh.polygons]
+# a strip 64 inches long, a cell an inch, beside a square of 4: whole, then divided at 16
+def strip():
+	vs, fs = [], []
+	for k in range(65):
+		vs += [eye + Vector((30.0, 32.0 - k, 0.0)) * d.INCH, eye + Vector((30.0, 32.0 - k, 2.0)) * d.INCH]
+	fs += [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(64)]
+	fs.append(tuple(range(len(vs), len(vs) + 4)))
+	vs += [eye + Vector((30.0, y, z)) * d.INCH for y, z in ((-2, 10), (-2, 14), (2, 14), (2, 10))]
+	m = bpy.data.meshes.new("strip")
+	m.from_pydata([tuple(v) for v in vs], [], fs)
+	x = bpy.data.objects.new("strip", m)
 	bpy.context.scene.collection.objects.link(x)
+	m.uv_layers.new(name="UVMap")
 	return x
-far, near = square("far", eye + ahead * 40 * d.INCH), square("near", eye + ahead * 20 * d.INCH)
-result["seen"] = {"alone": d.seen(far, [eye])[0], "behind": d.seen(far, [eye], [near])[0], "front": d.seen(near, [eye], [far])[0]}
+result["strips"] = {}
+for longest in (1000.0, 16.0):
+	x = strip()
+	d.unwrapped(x, [True] * 65, {"hidden": 0.15, "distance": {"near": 12.0, "far": 12.0}, "longest": longest, "margin": 3, "atlas": 1024})
+	owner = d.islands(x.data, "UVMap")
+	inches = [sum(1 for k in range(64) if owner[k] == i) for i in dict.fromkeys(owner[:64])]
+	layer = x.data.uv_layers.active.data
+	square_ = [layer[i].uv for i in x.data.polygons[64].loop_indices]
+	result["strips"][str(longest)] = {"lengths": inches, "side": max((a - b).length for a, b in zip(square_, square_[1:]))}
+# a painted mesh losing the faces its UVs leave out: a roof of two slopes shaded round its ridge, and a face beside it
+roof = bpy.data.meshes.new("roof")
+roof.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 1), (0, 1, 1), (1, 2, 0), (0, 2, 0), (3, 0, 0), (4, 0, 0), (4, 1, 0)], [], [(0, 1, 2, 3), (3, 2, 4, 5), (6, 7, 8)])
+roof.polygons.foreach_set("use_smooth", [True] * 3)
+held = bpy.data.objects.new("roof", roof)
+bpy.context.scene.collection.objects.link(held)
+layer = roof.uv_layers.new(name="UVMap").data
+for p, out_ in zip(roof.polygons, (False, True, False)):
+	for i in p.loop_indices:
+		layer[i].uv = (d.CUT, d.CUT) if out_ else (0.25 * i / 16, 0.5)
+before = [list(n.vector) for n in roof.corner_normals]
+gone = d.trimmed(held)
+result["roof"] = {"gone": gone, "faces": [len(p.vertices) for p in roof.polygons], "vertices": len(roof.vertices), "before": before[:4] + before[8:], "after": [list(n.vector) for n in roof.corner_normals], "again": d.trimmed(held)}
 open(out, "w").write(json.dumps(result))
 """
 
@@ -3839,8 +3901,29 @@ class RegionTest(unittest.TestCase):
 		self.assertAlmostEqual(a45 / a90, (60 / 45) ** 2, delta=0.05 * 1.78)   # held at far: as at 60 in
 		self.assertAlmostEqual(away / a30, 0.15 ** 2, delta=0.05 * 0.0225)   # unseen: hidden's share across too
 
-	def test_a_face_behind_another_regions_face_is_not_seen(self):
-		self.assertEqual(self.out["seen"], {"alone": True, "behind": False, "front": True})
+	def test_a_face_left_out_takes_no_place_in_the_atlas(self):
+		left = self.out["left"]
+		for k, corners in enumerate(left):
+			if k in (1, 4):
+				self.assertEqual(corners, [[-1, -1]] * 4)
+			else:
+				self.assertTrue(all(0 <= x <= 1 for corner in corners for x in corner), corners)
+		wide = max(abs(a[0] - b[0]) for a in left[0] for b in left[0])
+		self.assertGreater(wide, 0.3)   # the squares that stay fill the square between them
+
+	def test_a_long_island_is_divided_so_the_rest_may_be_larger(self):
+		whole, divided = self.out["strips"]["1000.0"], self.out["strips"]["16.0"]
+		self.assertEqual(whole["lengths"], [64])
+		self.assertEqual(divided["lengths"], [16] * 4)
+		self.assertGreater(divided["side"], 2 * whole["side"])
+
+	def test_what_the_atlas_leaves_out_is_taken_off_and_the_rest_keeps_its_shading(self):
+		roof = self.out["roof"]
+		self.assertEqual((roof["gone"], roof["faces"], roof["vertices"], roof["again"]), (1, [4, 3], 7, 0))
+		self.assertEqual(len(roof["after"]), len(roof["before"]))
+		for a, b in zip(roof["before"], roof["after"]):
+			self.assertLess(math.dist(a, b), 1e-3)
+		self.assertGreater(roof["after"][2][2], 0.99)   # the ridge's, straight up between the two slopes
 
 
 DETAILS = r"""
@@ -3961,7 +4044,7 @@ for material, entries in c.pieces.items():
 				triangles.append((base + face[0], base + face[j], base + face[j + 1]))
 				owners.append(k if material == "cockpit" else -1)
 tree = BVHTree.FromPolygons(vertices, triangles, epsilon=0.0)
-eyes = d.eyes()
+eyes = d.places()
 unseen = []
 for k in range(first, last):
 	points, faces, bone, finish = c.pieces["cockpit"][k]
@@ -4166,7 +4249,8 @@ class KeyTest(unittest.TestCase):
 	# written from a draft as from a painted build
 	CASES = {"base": lambda l: None, "again": lambda l: None, "draft": lambda l: None,
 		"combiner": lambda l: [p.__setitem__(0, p[0] - 0.1) for p in l["hud"]["glass"]["front"]["corners"]],
-		"legend": lambda l: l["modules"]["trial"]["parts"][0]["legends"][0].__setitem__(0, "2")}
+		"legend": lambda l: l["modules"]["trial"]["parts"][0]["legends"][0].__setitem__(0, "2"),
+		"rest": lambda l: l["rests"]["joints"]["trial_dimmer"].__setitem__("rest", 0.6)}
 
 	@classmethod
 	def setUpClass(cls):
@@ -4203,6 +4287,11 @@ class KeyTest(unittest.TestCase):
 	def test_a_mesh_beside_the_panels_counts(self):
 		for region, key in self.keys["base"].items():
 			self.assertNotEqual(self.keys["combiner"][region], key, region)
+
+	def test_how_a_control_stands_counts(self):
+		# the faces nothing sees depend on where the controls may stand (cockpit.py sighted())
+		for region, key in self.keys["base"].items():
+			self.assertNotEqual(self.keys["rest"][region], key, region)
 
 	def test_what_no_bake_sees_does_not_count(self):
 		self.assertEqual(self.keys["legend"], self.keys["base"])
@@ -4738,10 +4827,11 @@ class AtlasTest(unittest.TestCase):
 
 	def test_each_region_wears_its_maps(self):
 		materials = {m["name"]: m for m in self.document["materials"]}
-		atlas = {"cockpit": self.spec["rest"]} | {f"cockpit_{r['name']}": self.spec["atlas"] for r in self.spec["regions"]}
+		surfaces = {"cockpit": self.spec["surface"]["atlas"]} | {f"cockpit_{r['name']}": r["surface"] for r in self.spec["regions"]}
+		atlas = {"cockpit": self.spec["rest"]} | {f"cockpit_{r['name']}": r["atlas"] for r in self.spec["regions"]}
 		self.assertEqual(sorted(m for m in materials if m.startswith("cockpit")), sorted(atlas))
 		for name, side in atlas.items():
-			full, surface = [side] * 2, [min(side, self.spec["surface"]["atlas"])] * 2
+			full, surface = [side] * 2, [min(side, surfaces[name])] * 2
 			m = materials[name]
 			pbr = m["pbrMetallicRoughness"]
 			self.assertEqual(pbr["metallicRoughnessTexture"]["index"], m["occlusionTexture"]["index"], name)
@@ -4773,6 +4863,41 @@ class AtlasTest(unittest.TestCase):
 		self.assertEqual(sorted(fills), sorted(names))
 		for name, fill in fills.items():
 			self.assertGreater(fill, 0.4, name)
+
+	def test_the_eye_meets_no_face_left_without_paint(self):
+		# A face kept for its shade alone takes one point of the atlas
+		# (cockpit.py bakes()): of lines cast all round from the design eye,
+		# none may meet one first, by the file's own triangles
+		import numpy
+		places, corners = [], []
+		for mesh in self.document["meshes"]:
+			for primitive in mesh["primitives"]:
+				if self.document["materials"][primitive["material"]]["name"].startswith("cockpit"):
+					of = self.accessor(primitive["indices"]).reshape(-1, 3)
+					places.append(self.accessor(primitive["attributes"]["POSITION"])[of])
+					corners.append(self.accessor(primitive["attributes"]["TEXCOORD_0"])[of])
+		places, corners = numpy.concatenate(places), numpy.concatenate(corners)
+		bare = numpy.ptp(corners, 1).max(1) == 0
+		self.assertGreater(bare.sum(), 1000)
+		eye = json.loads((HERE / "facts.json").read_text())["layout"]["eye"]
+		eye = numpy.array([(456 - eye["station"]) * 0.0254, (eye["waterline"] - 105) * 0.0254, 0], numpy.float32)
+		ways = numpy.random.default_rng(3).normal(size=(12000, 3)).astype(numpy.float32)
+		one, two, start = places[:, 1] - places[:, 0], places[:, 2] - places[:, 0], eye - places[:, 0]
+		across = numpy.cross(start, one)
+		reach, right, facing = (two * across).sum(1), numpy.cross(two, start), numpy.cross(one, two)
+		met, showing = 0, set()
+		for k in range(0, len(ways), 64):
+			lines = ways[k:k + 64]
+			with numpy.errstate(all="ignore"):
+				size = -(lines @ facing.T)
+				u, v, far = (lines @ right.T) / size, (lines @ across.T) / size, reach / size
+				far = numpy.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0), far, numpy.inf)
+			first = far.argmin(1)
+			first = first[numpy.isfinite(far[numpy.arange(len(lines)), first])]
+			met += len(first)
+			showing |= {tuple(numpy.round(places[f].mean(0), 2).tolist()) for f in first if bare[f]}
+		self.assertGreater(met, 4000)
+		self.assertEqual(showing, set())
 
 	def accessor(self, index):
 		# an accessor's values (numpy), its view packed or strided

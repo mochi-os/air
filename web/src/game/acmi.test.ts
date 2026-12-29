@@ -603,7 +603,7 @@ it("records an AMRAAM's midcourse support, and its loss mid-flight", () => {
 // The motor's burn (#205): a replay draws a round's flame from it, so it is
 // written while the motor burns and as it burns out, on the round's own object.
 it("records whether a round's motor still burns, and when it burns out", () => {
-  const round = (motor?: boolean): Sample['objects'][number] => ({
+  const round = (motor?: boolean, sustaining?: boolean): Sample['objects'][number] => ({
     id: 167,
     x: 0,
     y: 1000,
@@ -620,6 +620,7 @@ it("records whether a round's motor still burns, and when it burns out", () => {
       target: 2,
       seeker: 'track',
       ...(motor !== undefined ? { motor } : {}),
+      ...(sustaining !== undefined ? { sustaining } : {}),
     },
   })
   const text = acmi(
@@ -637,6 +638,10 @@ it("records whether a round's motor still burns, and when it burns out", () => {
   expect(mine[2]).toContain('Motor=0')
   const old = acmi([{ time: 0, objects: [round()] }], new Date(0), 't')
   expect(old).not.toContain('Motor=') // a round that does not say writes nothing
+  // A ducted rocket's stage is the same channel's: 1 its boost, 2 sustaining, 0 out.
+  const ducted = [round(true, false), round(true, true), round(true, true), round(false, false)]
+  const stages = acmi(ducted.map((one, n) => ({ time: n / 10, objects: [one] })), new Date(0), 't')
+  expect(stages.match(/Motor=\d/g)).toEqual(['Motor=1', 'Motor=2', 'Motor=0'])
 })
 
 it('never writes Support for a heater, which has no midcourse phase to lose', () => {

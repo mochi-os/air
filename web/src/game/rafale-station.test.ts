@@ -14,7 +14,7 @@ import * as station from './rafale-station'
 import { CAPITAL, CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
 
 const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852
-const file = fileURLToPath(new URL('../assets/rafale-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/rafale-cockpit.json', import.meta.url))
 const there = existsSync(file)
 const NAMES = ['data_select', 'panel_select', 'stores_select', 'light_landing', 'power', 'engine_left', 'engine_right', 'rudder_trim', 'rudder_adjust', 'bright_level', 'bright_side', 'bright_small']
 const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: Object.fromEntries(NAMES.map((name) => [name, { positions: [0, 1, 2], rest: ['data_select', 'stores_select'].includes(name) ? 2 : name.startsWith('rudder') ? 1 : 0 }])), cockpit: {} }) as Points & {

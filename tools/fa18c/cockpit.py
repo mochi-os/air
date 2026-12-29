@@ -51,6 +51,7 @@ sys.path.insert(0, str(HERE))   # finish.py
 ARGS = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 INCH = 0.0254
 ORIGIN = {"station": 456, "waterline": 105}
+CUT = -1.0   # both UVs of every corner of a face the painted build leaves out (sighted()), off the atlas, so a cached unwrap says which they are
 ASIDE = 10.0   # metres a bake lifts the parts it sets aside (cleared()): past every ray's reach
 FORWARD, PORT, UP = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 
@@ -4132,62 +4133,15 @@ def simple(c, smallest):
 # Flat swatches read as plastic: the panels' mesh (material `cockpit`) wears
 # an atlas painted from what Cycles bakes on it (layout.panel paint), as the
 # exterior's skin and the pilot do. Each face gets a place of its own in the
-# atlas, those the eye sees from the seat (eyes()) at full size and the rest
-# at `hidden` of it across; the bakes give each texel its finish, place and
+# atlas, those the eye can see from the seat, with the controls anywhere in
+# their travel, at full size, those only a mirror or the glass shows at
+# `hidden` of it across, and those nothing sees none (sighted()); the bakes give each texel its finish, place and
 # facing, its ambient occlusion out to `reach`, its cavity (the occlusion out
 # to `cavity`) and how near it lies to an edge (`bevel`); painted() lays each
 # finish's colour over them in linear light: its grain and mottle, the
 # cushions' weave, dust in the hollows and wear on the convex edges; the
 # occlusion goes into the surface map, for the engine to shade the sky's light
 # by (model.ts sky), never into the paint. --draft keeps the swatches.
-
-
-def eyes():
-	# Where the eye may stand: the design eye (layout.eye) raised and lowered
-	# through the seat's travel, leaned to either side and forward (layout.panel
-	# paint head, inches)
-	head = FACTS["layout"]["panel"]["paint"]["head"]
-	eye = FACTS["layout"]["eye"]
-	out = []
-	for up in (-head["travel"], 0.0, head["travel"]):
-		for side in (-head["side"], 0.0, head["side"]):
-			out.append(at(eye["station"], eye["waterline"] + up, side))
-	out.append(at(eye["station"] - head["ahead"], eye["waterline"], 0.0))
-	return out
-
-
-def seen(o, points, others=()):
-	# Which of a mesh's faces the eye sees from any of points: a sight line from
-	# one to the face's middle, or to one of its corners drawn a tenth of the way
-	# in, that meets its front and meets it first, the others' faces (meshes in
-	# the same frame: the panels' other regions) standing in the way as its own
-	mesh = o.data
-	vertices = [v.co.copy() for v in mesh.vertices]
-	faces = [tuple(p.vertices) for p in mesh.polygons]
-	for x in others:
-		base = len(vertices)
-		vertices += [v.co.copy() for v in x.data.vertices]
-		faces += [tuple(base + i for i in p.vertices) for p in x.data.polygons]
-	tree = BVHTree.FromPolygons(vertices, faces, epsilon=0.0)
-	out = []
-	for p in mesh.polygons:
-		middle, normal = p.center.copy(), p.normal.copy()
-		samples = [middle] + [mesh.vertices[i].co.lerp(middle, 0.1) for i in p.vertices]
-		found = False
-		for e in points:
-			for s in samples:
-				d = s - e
-				length = d.length
-				if length < 1e-6 or d.dot(normal) >= 0:
-					continue
-				_, _, index, distance = tree.ray_cast(e, d / length, length + 1e-4)
-				if index == p.index or index is None or distance >= length - 1e-4:
-					found = True
-					break
-			if found:
-				break
-		out.append(found)
-	return out
 
 
 def islands(mesh, layer):
@@ -4217,10 +4171,59 @@ def islands(mesh, layer):
 	return out
 
 
-def unwrapped(o, sees, spec):
-	# The mesh's UVs: Blender's smart projection, its islands cut where faces
-	# turn more than 60 degrees; each island scaled about its middle to
-	# `hidden` of its size where the eye sees none of its faces, and to `near`
+def chosen(o, kept):
+	# The mesh in edit mode with the kept faces alone selected, which is what
+	# Blender's UV tools work on
+	import numpy as np
+	bpy.ops.object.mode_set(mode="EDIT")
+	bpy.ops.mesh.select_mode(type="FACE")
+	bpy.ops.mesh.select_all(action="DESELECT")
+	bpy.ops.object.mode_set(mode="OBJECT")
+	o.data.polygons.foreach_set("select", np.asarray(kept, bool))
+	bpy.ops.object.mode_set(mode="EDIT")
+
+
+def shortened(mesh, layer, kept, longest):
+	# Every island longer than `longest` inches divided across its length into
+	# even lengths no longer than that, face by face, the pieces laid apart: one
+	# wall's strip 88 inches long would otherwise set the scale of all the rest
+	import numpy as np
+	owner = islands(mesh, layer.name)
+	members = {}
+	for p, k in zip(mesh.polygons, kept):
+		if k:
+			members.setdefault(owner[p.index], []).append(p)
+	for faces in members.values():
+		loops = [i for p in faces for i in p.loop_indices]
+		points = np.array([layer.data[i].uv for i in loops], np.float64)
+		solid = np.array([mesh.vertices[mesh.loops[i].vertex_index].co for i in loops], np.float64)
+		# the long axis on the atlas, and the inches a unit along it is
+		spread = points - points.mean(0)
+		way = np.linalg.eigh(spread.T @ spread)[1][:, 1]
+		flat = np.ptp(points, 0).max()
+		if flat <= 0:
+			continue
+		scale = np.linalg.norm(np.ptp(solid, 0)) / np.linalg.norm(np.ptp(points, 0)) / INCH
+		along = spread @ way
+		low, long = along.min(), np.ptp(along)
+		count = math.ceil(long * scale / longest)
+		if count < 2:
+			continue
+		first = 0
+		for p in faces:
+			middle = along[first:first + p.loop_total].mean()
+			first += p.loop_total
+			piece = min(count - 1, int((middle - low) / long * count))
+			for i in p.loop_indices:
+				layer.data[i].uv += Vector((way * (2 * piece * long)).tolist())
+
+
+def unwrapped(o, sees, spec, kept=None):
+	# The mesh's UVs, those of the faces `kept` (all of them where none are
+	# named; the rest lie at CUT, off the atlas): Blender's smart projection, its
+	# islands cut where faces turn more than 60 degrees and across the length of
+	# those longer than `longest` inches (shortened()); each island scaled about
+	# its middle to `hidden` of its size where the eye sees none of its faces, and to `near`
 	# over its distance from the design eye (its faces' middle, by area; held
 	# at `near` and `far`), so the screen gets about as many texels a pixel
 	# near as far; packed into the square with `margin` texels between islands,
@@ -4229,18 +4232,26 @@ def unwrapped(o, sees, spec):
 	bpy.ops.object.select_all(action="DESELECT")
 	o.select_set(True)
 	bpy.context.view_layer.objects.active = o
-	bpy.ops.object.mode_set(mode="EDIT")
-	bpy.ops.mesh.select_all(action="SELECT")
+	kept = [True] * len(o.data.polygons) if kept is None else list(kept)
+	chosen(o, kept)
 	bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, scale_to_bounds=False)
 	bpy.ops.object.mode_set(mode="OBJECT")
 	mesh = o.data
 	layer = mesh.uv_layers.active
+	for p, k in zip(mesh.polygons, kept):
+		if not k:
+			for i in p.loop_indices:
+				layer.data[i].uv = (CUT, CUT)
+	shortened(mesh, layer, kept, spec["longest"])
 	owner = islands(mesh, layer.name)
 	shown = {}
-	for p, s in zip(mesh.polygons, sees):
-		shown[owner[p.index]] = shown.get(owner[p.index], False) or s
+	for p, s, k in zip(mesh.polygons, sees, kept):
+		if k:
+			shown[owner[p.index]] = shown.get(owner[p.index], False) or s
 	corners, middles = {}, {}
-	for p in mesh.polygons:
+	for p, k in zip(mesh.polygons, kept):
+		if not k:
+			continue
 		corners.setdefault(owner[p.index], []).extend(p.loop_indices)
 		total, area = middles.get(owner[p.index], (Vector(), 0.0))
 		middles[owner[p.index]] = (total + p.center * p.area, area + p.area)
@@ -4256,8 +4267,7 @@ def unwrapped(o, sees, spec):
 		middle = sum(points, Vector((0.0, 0.0))) / len(points)
 		for i, q in zip(loops, points):
 			layer.data[i].uv = middle + (q - middle) * scale
-	bpy.ops.object.mode_set(mode="EDIT")
-	bpy.ops.mesh.select_all(action="SELECT")
+	chosen(o, kept)
 	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=spec["margin"] / spec["atlas"], shape_method="CONCAVE")
 	bpy.ops.object.mode_set(mode="OBJECT")
 	return sum(shown.values()), len(shown)
@@ -4444,25 +4454,30 @@ def maps(material, spec, target, run, objects, clear=None):
 	return {"finish": surface, "where": where, "normal": normal, "bevel": bevel, "occlusion": occlusion, "cavity": cavity}
 
 
-def bakes(o, spec, target, others=(), clear=None):
-	# A region's UVs (unwrapped(), the faces the eye sees from the seat, past
-	# the other regions' too, at full size) and their maps(); with `clear`
-	# (cleared(), over the parts that travel far) also those it sees once they
-	# have moved off (not the undersides of what moved)
-	sees = seen(o, eyes(), others)
-	if clear:
-		middles = [p.center.z for p in o.data.polygons]
-		with clear():
-			sees = [a or b and abs(p.center.z - z) < ASIDE / 2 for a, b, p, z in zip(sees, seen(o, eyes(), others), o.data.polygons, middles)]
-	shown, count = unwrapped(o, sees, spec)
-	print(f"paint: {sum(sees)} of {len(sees)} faces seen, {shown} of {count} islands full size", flush=True)
+def bakes(o, spec, target, states, clear=None):
+	# A region's UVs (unwrapped(): of its faces, whose `states` sighted() gives,
+	# those the eye sees at full size, those a mirror or the glass alone shows
+	# at `hidden`, and none for the rest) and their maps(), with `clear`
+	# (cleared()) the parts that travel far set aside. Every face stands in the
+	# way of the bakes' rays, painted or not; those kept for their shade take
+	# their UVs, one point of the atlas, once it is baked
+	import sight
+	sees, painted = [k == sight.SEEN for k in states], [k >= sight.GLIMPSED for k in states]
+	shown, count = unwrapped(o, sees, spec, painted)
+	print(f"paint: {sum(painted)} of {len(states)} faces painted, {sum(sees)} of them at full size; {shown} of {count} islands full size", flush=True)
 
 	def run(kind):
 		bpy.ops.object.select_all(action="DESELECT")
 		o.select_set(True)
 		bpy.context.view_layer.objects.active = o
 		bpy.ops.object.bake(type=kind, normal_space="TANGENT", use_clear=True, margin=spec["margin"], margin_type="EXTEND")
-	return maps(o.material_slots[0].material, spec, target, run, [o], clear)
+	out = maps(o.material_slots[0].material, spec, target, run, [o], clear)
+	layer = o.data.uv_layers.active.data
+	for p, k in zip(o.data.polygons, states):
+		if k == sight.SHADE:
+			for i in p.loop_indices:
+				layer[i].uv = (0.0, 0.0)
+	return out
 
 
 def lattice(cells, seed):
@@ -4699,15 +4714,126 @@ def normalled(baked, names, spec):
 	return out
 
 
-def keyed(o, casters, spec, moving=()):
+def bones(o):
+	# The bone each of a mesh's faces rides (armature(): a piece rides one)
+	names = {g.index: g.name for g in o.vertex_groups}
+	vertices = o.data.vertices
+	return [names[vertices[p.vertices[0]].groups[0].group] for p in o.data.polygons]
+
+
+def reflectors(c):
+	# Each canopy mirror's glass (sight.py View) with the canopy shut, half open
+	# and open, a twentieth larger each way than it is
+	def back(e):
+		return Vector((e[0], -e[2], e[1]))   # the engine's frame back to Blender's
+	out = []
+	for m in c.mirrors:
+		for open in (0.0, 0.5, 1.0):
+			given = {"cockpit.canopy": open}
+			move = posed(c, m["joint"], lambda drive: given.get(drive, 0))
+			turn = move.to_3x3()
+			out.append({"at": move @ (c.hinges[m["joint"]] + back(m["at"])), "given": given, "size": [side * 1.05 for side in m["size"]],
+				**{k: (turn @ back(m[k])).normalized() for k in ("normal", "right", "up")}})
+	return out
+
+
+def places():
+	# Where the game puts the eye: through the seat's whole travel, and `shake`
+	# more every way, as buffet shakes the head (layout.panel paint head, inches)
+	head = FACTS["layout"]["panel"]["paint"]["head"]
+	return around(head["shake"], (-head["shake"], head["shake"]), (-head["shake"], head["shake"]))
+
+
+def beyond():
+	# Places round those, which nothing left out may show from either: leaned
+	# to either side and forward
+	head = FACTS["layout"]["panel"]["paint"]["head"]
+	return around(head["shake"], (-head["side"], 0.0, head["side"]), (-head["shake"], head["ahead"]))
+
+
+def around(shake, sides, aheads):
+	# The design eye raised and lowered through the seat's travel and `shake`
+	# more, at each of the sides and as far ahead (inches)
+	eye = FACTS["layout"]["eye"]
+	high = FACTS["layout"]["panel"]["paint"]["head"]["travel"] + shake
+	return [at(eye["station"] - ahead, eye["waterline"] + up, side) for up in (-high, -high / 2, 0.0, high / 2, high) for side in sides for ahead in aheads]
+
+
+def sighted(c, meshes):
+	# What becomes of each face of each of the panels' meshes in the painted
+	# build (sight.py), with the controls anywhere in their travel: painted at full
+	# size where the eye can see it (SEEN), small where only a mirror, the glass or
+	# a head leaned further than the game's does (GLIMPSED), kept unpainted where it only shades one of those
+	# (SHADE), and else left out (OUT). [a list a mesh]. Judged by the triangles
+	# the file holds, a face by the best seen of its own: a four-sided one that is
+	# not flat bulges or dips by the corners it is cut between, and the trees, given
+	# it whole, choose for themselves
+	import numpy as np
+	import sight
+	rests = {}
+	for j in c.joints.values():
+		if "rest" in j:
+			rests.setdefault(j["drive"], j["rest"])
+	vertices, triangles, owner, ride, ends = [], [], [], [], []
+	for x in meshes:
+		base, first, own = len(vertices), ends[-1] if ends else 0, bones(x)
+		vertices += [v.co.copy() for v in x.data.vertices]
+		x.data.calc_loop_triangles()
+		for t in x.data.loop_triangles:
+			triangles.append(tuple(base + i for i in t.vertices))
+			owner.append(first + t.polygon_index)
+			ride.append(own[t.polygon_index])
+		ends.append(first + len(own))
+	moving = sorted(set(ride) - {"fixed"})
+	each = sight.seen(vertices, triangles, ride, {b: sight.travels(c.joints, b) for b in moving},
+		lambda bone, values: posed(c, bone, lambda drive: values.get(drive, rests.get(drive, 0))), places(), reflectors(c),
+		{b for b in moving if any(map(sight.carried, sight.chained(c.joints, b)))}, beyond())
+	state = np.zeros(ends[-1], np.int8)
+	np.maximum.at(state, owner, each)
+	print(f"sight: of {len(state)} faces the eye sees {(state == sight.SEEN).sum()}, a mirror, the glass or a leaning head {(state == sight.GLIMPSED).sum()} more, and {(state == sight.SHADE).sum()} are kept for the shade they cast", flush=True)
+	return [x.tolist() for x in np.split(state, ends[:-1])]
+
+
+def trimmed(o):
+	# The faces the unwrap left at CUT (sighted()) taken off a painted mesh, the
+	# normals of the rest held as they were: Blender keeps a mesh's own normals
+	# against its faces' round each corner, which go with them
+	import bmesh
+	import numpy as np
+	mesh = o.data
+	uv = np.empty(len(mesh.loops) * 2, np.float32)
+	mesh.uv_layers.active.data.foreach_get("uv", uv)
+	out = (uv.reshape(-1, 2) == CUT).all(1)
+	starts = np.empty(len(mesh.polygons), np.int32)
+	mesh.polygons.foreach_get("loop_start", starts)
+	gone = out[starts]
+	if not gone.any():
+		return 0
+	normals = np.empty(len(mesh.loops) * 3, np.float32)
+	mesh.corner_normals.foreach_get("vector", normals)
+	b = bmesh.new()
+	b.from_mesh(mesh)
+	b.faces.ensure_lookup_table()
+	bmesh.ops.delete(b, geom=[b.faces[int(i)] for i in np.flatnonzero(gone)], context="FACES")
+	b.to_mesh(mesh)
+	b.free()
+	assert len(mesh.loops) == int((~out).sum()), o.name
+	mesh.normals_split_custom_set(normals.reshape(-1, 3)[~out])
+	mesh.update()
+	return int(gone.sum())
+
+
+def keyed(o, casters, spec, moving=(), rig=None):
 	# A region's bakes' key: the faces of its mesh (o), of the other regions'
 	# and of every other mesh the bakes' rays meet (`casters`: the lenses, the
 	# screens and the combiner), what those others' materials do to a ray, the
 	# region's finishes, every number the unwrap and bakes read, the eye's
 	# places and the code that splits, unwraps and bakes, and that lays the
-	# small fittings (details.py); and which vertices ride the `moving` joints
-	# the bakes set aside (cleared()), as the meshes alone do not say
-	import cache, details
+	# small fittings (details.py); which vertices ride the `moving` joints the
+	# bakes set aside (cleared()), as the meshes alone do not say; and, with `rig`
+	# (the cockpit), what decides the faces left out (sighted()): its joints' ways,
+	# which faces ride each, its mirrors and where the eye may stand
+	import cache, details, sight
 	key = cache.Key(o.material_slots[0].material.name)
 	key.meshes(casters)
 	key.add(o.name)
@@ -4726,10 +4852,14 @@ def keyed(o, casters, spec, moving=()):
 	finishes = [0.0] * len(o.data.polygons)
 	o.data.attributes["finish"].data.foreach_get("value", finishes)
 	key.add(finishes, sorted(FINISHES))
-	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "distance", "regions", "head", "reach", "cavity", "bevel", "samples")}, [list(e) for e in eyes()], [FACTS["layout"]["eye"][k] for k in ("station", "waterline")])
+	key.add({k: spec[k] for k in ("atlas", "margin", "hidden", "distance", "longest", "head", "reach", "cavity", "bevel", "samples")}, [[r["name"], r.get("station"), r.get("buttline")] for r in spec["regions"]], [FACTS["layout"]["eye"][k] for k in ("station", "waterline")])
 	if moving:
 		key.add([[x.name, travelling(x, moving).tobytes().hex()] for x in casters])
-	key.code(bakes, maps, travelling, cleared, banded, unwrapped, islands, seen, eyes, texels, smoothed, regioned, region, divided, details)
+	if rig:
+		key.add({n: [j["motion"], j["axis"], j["drive"], j["keys"], j["parent"], j.get("rest"), list(rig.hinges[n])] for n, j in rig.joints.items()},
+			[[x.name, bones(x)] for x in casters if x.name.startswith(MESHES["cockpit"])], [list(v) for v in [*places(), *beyond()]], [[list(m[k]) for k in ("at", "normal", "right", "up", "size")] for m in reflectors(rig)])
+		key.code(sight, sighted, reflectors, places, posed, bones)
+	key.code(bakes, maps, travelling, cleared, banded, chosen, shortened, unwrapped, islands, texels, smoothed, regioned, region, divided, details)
 	return key
 
 
@@ -4820,7 +4950,9 @@ def paint(c, folder=None, keys=None):
 	attribute = o.data.attributes.new("finish", "FLOAT", "FACE")
 	attribute.data.foreach_set("value", [float(names.index(f) + 1) for f in finishes])
 	parts = divided(o, regioned(o, c.owners["cockpit"], spec), spec)
-	sizes = {m: spec["rest"] if m == "cockpit" else spec["atlas"] for m, _ in parts}
+	# each atlas's pixels a side, and its surface map's
+	sizes = {"cockpit": spec["rest"], **{f"cockpit_{r['name']}": r.get("atlas", spec["atlas"]) for r in spec["regions"]}}
+	surfaces = {"cockpit": spec["surface"]["atlas"], **{f"cockpit_{r['name']}": r.get("surface", spec["surface"]["atlas"]) for r in spec["regions"]}}
 	scene = bpy.context.scene
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	# every mesh the bakes' rays meet: each the render shows (bakes() selects
@@ -4837,27 +4969,34 @@ def paint(c, folder=None, keys=None):
 	clear = spec.get("clear", {"joints": [], "regions": []})
 	moving = riding(c.joints, [n for n in clear["joints"] if n in c.joints])
 	over = {f"cockpit_{r}" for r in clear["regions"]}
-	keyed_by = {m: keyed(x, casters, dict(spec, atlas=sizes[m]), moving if m in over else ()) for m, x in parts}
+	keyed_by = {m: keyed(x, casters, dict(spec, atlas=sizes[m]), moving if m in over else (), c) for m, x in parts}
 	if keys:
 		Path(keys).write_text(json.dumps({m: k.hex() for m, k in keyed_by.items()}, sort_keys=True))
 		return
 	from PIL import Image
 	import finish
+	import numpy as np
+	judged = {}
+
+	def states(m):
+		# what the eye sees, judged once for every region, by the first that the cache lacks
+		if not judged:
+			judged.update(zip([n for n, _ in parts], sighted(c, [x for _, x in parts])))
+		return judged[m]
 	with tempfile.TemporaryDirectory() as made:
 		made = Path(made)
 		for m, x in parts:
 			material = x.material_slots[0].material
 			target = material.node_tree.nodes.new("ShaderNodeTexImage")
 			material.node_tree.nodes.active = target
-			others = [y for _, y in parts if y is not x]
 			own = dict(spec, atlas=sizes[m])
-			baked = cache.fetch(folder, m, keyed_by[m], [x], lambda: bakes(x, own, target, others, (lambda: cleared(casters, moving)) if m in over else None))
+			baked = cache.fetch(folder, m, keyed_by[m], [x], lambda: bakes(x, own, target, states(m), (lambda: cleared(casters, moving)) if m in over else None))
 			material.node_tree.nodes.remove(target)
 			# each map saved as soon as it is made, so no two atlases are held
 			# at once, and packed into the model before its folder goes
-			# the surface map at `surface atlas` a side: its occlusion is soft,
+			# the surface map at its own size: its occlusion is soft,
 			# and its roughness and metalness change only between finishes
-			for name, make, size in ((m, painted, own["atlas"]), (f"{m}_normal", normalled, own["atlas"]), (f"{m}_surface", surfaced, min(own["atlas"], spec["surface"]["atlas"]))):
+			for name, make, size in ((m, painted, own["atlas"]), (f"{m}_normal", normalled, own["atlas"]), (f"{m}_surface", surfaced, min(own["atlas"], surfaces[m]))):
 				image = Image.fromarray(finish.encoded(make(baked, names, own)))
 				if image.size != (size, size):
 					image = image.resize((size, size), Image.BOX)
@@ -4868,6 +5007,7 @@ def paint(c, folder=None, keys=None):
 			x.modifiers.new("cockpit", "ARMATURE").object = rig
 		for m, x in parts:
 			x.data.attributes.remove(x.data.attributes["finish"])
+			print(f"paint: {m} left without {trimmed(x)} faces nothing sees", flush=True)
 			images = []
 			for name in (m, f"{m}_normal", f"{m}_surface"):
 				image = bpy.data.images.load(str(made / f"{name}.jpg"))

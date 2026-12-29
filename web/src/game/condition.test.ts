@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { Recorder } from './acmi'
-import { blown, changed, changes, type Condition, dark, DISABLED, kindle, lean, lies, merge, read, shut, SUNK, toll, turned, UNDER, written } from './condition'
+import { type Battery, lids as arms_lids, quiet as arms_quiet, read as arms_read, told as arms_told } from './arms'
+import { blown, changed, changes, type Condition, dark, DISABLED, kindle, lean, lies, merge, read, shut, SUNK, toll, turned, UNDER, written, ridden, rode } from './condition'
 import { wrecked } from './fate'
 import { parse } from './playback'
 
@@ -287,6 +288,20 @@ describe('the engine', () => {
     expect(attitude(over.turn)).toEqual({ pitch: expect.closeTo(0, 6), roll: expect.closeTo(10, 6) })
   })
 
+  it('has a recorded ship ride the waves smoothly between her samples', () => {
+    const swell = (t: number) => ({ sink: 1.5 * Math.sin(0.6 * t), trim: 0.01 * Math.cos(0.6 * t), list: 0.04 * Math.sin(0.4 * t + 1) })
+    const written = (t: number) => { const l = swell(t); return `${l.sink.toFixed(3)}|${l.trim.toFixed(5)}|${l.list.toFixed(5)}` }
+    const keys = rode([{ time: -1, properties: {} }, ...Array.from({ length: 40 }, (_, t) => ({ time: t, properties: { Lie: written(t) } }))])
+    expect(keys).toHaveLength(40)
+    for (let t = 2; t < 37; t += 0.13) {
+      expect(Math.abs(ridden(keys, t).sink - swell(t).sink)).toBeLessThan(0.02)
+      expect(Math.abs(ridden(keys, t).trim - swell(t).trim)).toBeLessThan(0.0002)
+      expect(Math.abs(ridden(keys, t).list - swell(t).list)).toBeLessThan(0.0005)
+    }
+    expect(ridden(keys, 99)).toEqual({ sink: keys[39][1], trim: keys[39][2], list: keys[39][3] })
+    expect(rode([{ time: 0, properties: { Condition: '{}' } }])).toEqual([])
+  })
+
   it('lays her down in the sea on the heading she had, and hides her once under', () => {
     const lay = new Function(
       'THREE',
@@ -294,11 +309,12 @@ describe('the engine', () => {
       'condition_lies',
       'lie',
       'under',
-      `const heading=0.7, CARRIER={ x:100, z:-50, deckY:23, height:18 }, carrier_turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),heading), carrier_rig={ visible:true }, hand={ under, state:{ condition:{ lie } } };
-      const carrier_hang=(at,turn)=>{ CARRIER.x=at.x; CARRIER.deckY=at.y; CARRIER.z=at.z; carrier_turn.copy(turn); };
+      'rode',
+      `const playback={}, condition_ridden=(k,t)=>k[0][0]===t?{ sink:k[0][1], trim:k[0][2], list:k[0][3] }:null, heading=0.7, CARRIER={ x:100, z:-50, deckY:23, height:18 }, carrier_turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),heading), carrier_rig={ visible:true }, hand={ under, rode, state:{ condition:{ lie } } };
+      let still=null; const carrier_hang=(at,turn,steady)=>{ still=steady; CARRIER.x=at.x; CARRIER.deckY=at.y; CARRIER.z=at.z; carrier_turn.copy(turn); };
       ${/\nconst _lean_turn=[^\n]*/.exec(engine)![0]}
-      ${lift('ship_leaned')} ${lift('ship_origin')} ${lift('ship_point_at')} ${lift('ship_laid')}
-      ship_laid(60,true); return { at:ship_point_at, origin:ship_origin(), shown:carrier_rig.visible };`
+      ${lift('ship_leaned')} ${lift('ship_lies')} ${lift('ship_origin')} ${lift('ship_point_at')} ${lift('ship_laid')}
+      ship_laid(60,true); return { at:ship_point_at, origin:ship_origin(), shown:carrier_rig.visible, still, deck:{ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z } };`
     )
     const sound = lay(THREE, lean, lies, [], false)
     expect(sound.origin).toEqual({ x: expect.closeTo(100, 9), y: expect.closeTo(5, 9), z: expect.closeTo(-50, 9) }) // the sea stands at 5 there
@@ -310,12 +326,51 @@ describe('the engine', () => {
     const bow = made.at([100, 0, 0])
     expect(Math.atan2(-(bow.z - made.origin.z), bow.x - made.origin.x)).toBeCloseTo(0.7, 9)
     expect([made.shown, lay(THREE, lean, lies, [], true).shown]).toEqual([true, false])
+    // a recording that has how the waves moved her too lays her so, her landing lights where her wounds alone have her
+    const moved = lay(THREE, lean, lies, heard().lie, false, [[60, -1.5, -0.01, 0.03]])
+    for (const [x, z] of [[0, 0], [140, 10], [-120, -25]]) expect(moved.at([x, -1.5 - 0.01 * x + 0.03 * z, z]).y).toBeCloseTo(5, 6)
+    expect(moved.still.position.distanceTo(made.deck)).toBeLessThan(1e-9)
   })
 
   it("takes a match's from the event and the welcome, and single player's from the core each step", () => {
-    expect(engine).toContain('case "condition": if(e.condition){ ship_struck(e.condition,false); if(flight_active) flight_condition(e.condition); } break;')
-    expect(lift('ships_stand')).toContain('for(const c of net.welcome.spawn.ships?.conditions??[]) if(!ship_conditions.has(c?.ship)) ship_struck(c,true);')
+    expect(engine).toContain('else if(e.condition){ ship_struck(e.condition,false); flight_condition(e.condition); } break;')
+    expect(lift('ships_stand')).toContain('for(const c of net.welcome.spawn.ships?.conditions??[]) ship_struck(c,true);')
     expect(engine).toMatch(/\n\t\tships_underway\(\); ships_stand\(\);/)
     expect(lift('harm_frame')).toContain('if(!MULTIPLAYER) for(const c of flight_conditions()) ship_struck(c,false);')
+  })
+
+  // a client that joins a match: what its welcome says of the ships, what it hears while it loads, and what once it flies
+  const joined = (welcome: object, loading: object[], flying: object[] = []) => {
+    const cases = ['condition', 'arms'].map((kind) => engine.match(new RegExp(`\\tcase "${kind}": .*`))![0]).join('\n')
+    return new Function(
+      'condition_read', 'condition_merge', 'kindle', 'arms_read', 'arms_told', 'arms_quiet', 'welcome', 'loading', 'flying',
+      `const MULTIPLAYER=true, net={ welcome:{ spawn:{ ships:welcome } } }, carrier_time=0, running=false, sailing=[], ship_conditions=new Map(), ship_batteries=new Map(), ship_heard=new Map(), cfg={}, record_started=false, ships_waiting=[], core=[];
+      const flight_condition=(c)=>core.push(c), ship_judged=()=>{}, ship_lids_shut=()=>{}; let flight_active=false;
+      ${lift('ship_struck')} ${lift('ship_armed')} ${lift('ships_stand')}
+      const hear=(e)=>{ switch(e.kind){ ${cases}
+      } };
+      for(const e of loading) hear(e); ships_stand(); flight_active=true; const started=core.length; for(const e of flying) hear(e);
+      return { harm:ship_conditions.get(6)?.condition, battery:ship_batteries.get(6), core, started };`
+    )(read, merge, kindle, arms_read, arms_told, arms_quiet, welcome, loading, flying) as { harm: Condition; battery: Battery; core: Condition[]; started: number }
+  }
+  const mounts = [{ name: 'bow', covers: 'bow_covers', muzzles: [0, 1, 2, 3] }] as never
+  const bare = (battery: Battery) => [...arms_lids(battery, { cells: [], vents: [], mounts }, 100).keys()].map((name) => +name.split(' ')[2]).sort()
+  const shot = (number: number, time: number) => ({ kind: 'arms', arms: { ship: 6, launch: [['bow', number, time, 32768 + number]] } })
+  const fired = { arms: [{ ship: 6, gone: [['bow', 1], ['bow', 2]] }] }
+
+  it('takes what it hears of a ship while it loads after what she had fired when it joined', () => {
+    expect(bare(joined(fired, []).battery)).toEqual([1, 2])
+    expect(bare(joined(fired, [shot(3, 14)]).battery)).toEqual([1, 2, 3])
+    expect(bare(joined(fired, [shot(3, 14)], [shot(4, 30)]).battery)).toEqual([1, 2, 3, 4])
+    expect(bare(joined(fired, [shot(3, 14), { kind: 'arms', arms: { ship: 6, filled: [['bow', 20]] } }], [shot(1, 30)]).battery)).toEqual([1])
+  })
+
+  it('and after how she lay, which a change does not say again', () => {
+    const lying = { conditions: [sent({ ship: 6, status: 1, lie: [[10, 0.5, 0.01, 0]] })] }
+    const worse = { kind: 'condition', condition: sent({ ship: 6, status: 2, lie: [] }) }
+    const { harm, core, started } = joined(lying, [worse])
+    expect([harm.status, harm.lie.map((k) => k[1])]).toEqual([2, [0.5]])
+    expect([started, core.map((c) => c.status)]).toEqual([1, [2]]) // the core is told once, as she stands
+    expect(joined(lying, [], [worse]).core.map((c) => c.status)).toEqual([1, 2])
   })
 })

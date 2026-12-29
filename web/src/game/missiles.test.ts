@@ -14,13 +14,14 @@ import * as stores from './stores'
 const D = Math.PI / 180
 
 describe("the missiles' records", () => {
-  it('are each a heat-seeker or a radar missile, as the store of their name is, but the HARM, which has no homing yet', () => {
+  const UNGUIDED = ['agm88', 'kh58']
+  it('are each a heat-seeker or a radar missile, as the store of their name is, but the HARM and the Kh-58, which have no homing yet', () => {
     expect(Object.keys(MISSILES)).toEqual(expect.arrayContaining(['9m', '120c', 'pl10', 'pl15']))
     for (const [name, each] of Object.entries(MISSILES)) {
       expect(each.name, name).toBe(name)
-      expect([!!each.infrared, !!each.radar].filter(Boolean), name).toHaveLength(name === 'agm88' ? 0 : 1)
+      expect([!!each.infrared, !!each.radar].filter(Boolean), name).toHaveLength(UNGUIDED.includes(name) ? 0 : 1)
       expect([!!each.simple, !!each.body].filter(Boolean), `${name} flies one way`).toHaveLength(1)
-      if (name === 'agm88') { // let go as the bombs are, never as an air-to-air round
+      if (UNGUIDED.includes(name)) { // let go as the bombs are, never as an air-to-air round
         for (const wanted of ['heater', 'radar'] as const) expect(stores.designation({ 3: { fixture: 'launcher', stores: [name] } }, wanted, undefined, 'f16c52')).toBeUndefined()
         continue
       }
@@ -74,7 +75,7 @@ function lift(name: string): string {
 type State = Record<string, unknown>
 interface World {
   missiles: State[]
-  calls: { launch: unknown[][]; step: { support: unknown; truth: State | null }[]; dazzle: unknown[][]; distract: number; blasts: unknown[][]; felt: string[] }
+  calls: { launch: unknown[][]; step: { support: unknown; truth: State | null }[]; dazzle: unknown[][]; distract: number; blasts: unknown[][]; felt: string[]; smoke: unknown[][] }
   ownship: State & { pos: THREE.Vector3; flared_at?: number }
   bandit: State & { pos: THREE.Vector3; flared_at?: number }
   fire(store: string, shooter: 'own' | 'bandit', target: boolean, apart: number): State
@@ -87,7 +88,7 @@ function world(): World {
     'THREE', 'missile_record', 'missile_reach', 'stores_designation', 'decoy_aspect', 'decoy_chance', 'decoy_lure',
     `let sim_time=10, crash_t=0, bandit_fed=true, has_enemy=true, battle_tick=0, hit_flash=0, luck=0.5, next=null;
      const MULTIPLAYER=false, DEV_MODE=false, BANDIT='bandit', RADAR={ silent:()=>false }, _v=new THREE.Vector3(), Math=Object.assign(Object.create(globalThis.Math),{ random:()=>luck });
-     const calls={ launch:[], step:[], dazzle:[], distract:0, blasts:[], felt:[] };
+     const calls={ launch:[], step:[], dazzle:[], distract:0, blasts:[], felt:[], smoke:[] }, MOTORS={ missile:'missile', sustain:'sustain' };
      const jet=(x,east)=>({ pos:new THREE.Vector3(x,3000,0), fwd:new THREE.Vector3(east,0,0), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,east), speed:250, velx:250*east, vely:0, velz:0, reheat:0, aircraft:'j15t', loadout:{}, msl:1,
        group:{ visible:true, position:new THREE.Vector3(x,3000,0), quaternion:new THREE.Quaternion() } });
      const ownship=jet(0,1), bandit=jet(4000,-1), missiles=[0,1].map(()=>({ active:false, mesh:{ visible:false, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } }));
@@ -96,7 +97,7 @@ function world(): World {
      const round_launch=(...a)=>calls.launch.push(a), round_step=(_slot,_dt,support,truth)=>{ calls.step.push({ support, truth }); return next; };
      const round_dazzle=(...a)=>{ calls.dazzle.push(a); return true; }, round_distract=()=>{ calls.distract++; return false; }, round_drop=()=>{};
      const stood=(st)=>({ x:st.pos.x, y:st.pos.y, z:st.pos.z }), ahead=()=>0, drifted=()=>({ x:0, y:0, z:0 }), stores_laden=()=>0, radar_target=()=>({}), filed=()=>({ position:{ x:1, y:2, z:3 }, velocity:{ x:0, y:0, z:0 } });
-     const jammer_loud=()=>false, round_steer=()=>{}, flight_wind=()=>({ x:0, y:0, z:0 }), round_smoke=()=>{}, sunk=()=>false, cheat=()=>false, splash=()=>{}, explosion_at=()=>{}, wreck_round=()=>{}, battle_aim=(st)=>st, crash_ownship=()=>{}, bandit_destroy=()=>{};
+     const jammer_loud=()=>false, round_steer=()=>{}, flight_wind=()=>({ x:0, y:0, z:0 }), round_smoke=(_m,burning,_x,_y,_z,_vx,_vy,_vz,motor=MOTORS.missile)=>calls.smoke.push([burning,motor]), sunk=()=>false, cheat=()=>false, splash=()=>{}, explosion_at=()=>{}, wreck_round=()=>{}, battle_aim=(st)=>st, crash_ownship=()=>{}, bandit_destroy=()=>{};
      const battle_blast=(...a)=>{ calls.blasts.push(a); return { judged:3, spot:null, mask:0, kill:false, impacts:[{ x:0, y:0, z:0 }] }; };
      const audio_hit=()=>calls.felt.push('thud'), hit_sparks=()=>calls.felt.push('sparks'), audio_flyby=()=>calls.felt.push('pass'), hulk_of=(st)=>st===bandit?0:null, jet_destroy=()=>{}, jet_sparks=()=>calls.felt.push('sparks');
      ${['round_record', 'launch_missile', 'step_guided', 'post_round', 'flare_takes', 'burner', 'burst_felt', 'near_pass'].map(lift).join('\n')}
@@ -145,6 +146,12 @@ describe("a J-15T's PL-10 in single player", () => {
     expect((truth!.axis as THREE.Vector3).x).toBe(-1)
     expect(w.calls.distract).toBe(0)
     expect(m.supported).toBeUndefined()
+  })
+  it("smokes as any missile through its boost, and a ducted rocket past its own as one that sustains", () => {
+    const w = world(), m = w.fire('pl10', 'own', true, 4000)
+    for (const state of [{}, { sustaining: false }, { sustaining: true }, { burning: false, sustaining: false }]) w.fly(m, { ...flying, ...state })
+    expect(w.calls.smoke).toEqual([[true, 'missile'], [true, 'missile'], [true, 'sustain'], [false, 'missile']])
+    expect(m.plume).toBeUndefined()
   })
   it('judges a flare once, and stares at the one that takes it', () => {
     const w = world(), m = w.fire('pl10', 'own', true, 4000)

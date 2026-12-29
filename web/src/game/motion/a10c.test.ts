@@ -14,7 +14,7 @@ vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: stri
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const core = local('../../../../../../world/games/air/aircraft/a10c/a10c.go')
-const model = local('../../assets/a10c-new.json')
+const model = ['../../assets/a10c.json', '../../assets/a10c-new.json'].map(local).find(existsSync) ?? ''
 
 describe("the A-10C's motion", () => {
   it.skipIf(!existsSync(core))("moves the surfaces through the flight core's throws at its rates", () => {

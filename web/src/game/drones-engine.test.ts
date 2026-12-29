@@ -133,7 +133,7 @@ function world(options: Record<string, unknown> = {}) {
     jets_stale: true, stage_dots: null, remotes: new Map<number, Jet>(), wrecks: [], falling: [], mirror_mats: [], scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(45),
     fleet: { fa18c: {} }, fleet_exterior: {}, fleet_loading: {}, fleet_far: {},
     battle_hulk: (hulk: number, kind: string) => { log.push(['hulk', hulk, kind]); return kind !== 'f35a' },
-    battle_targets: note('targets'), battle_aim: (st: Jet) => ({ position: st.pos }), battle_tick: 7,
+    flight_parked_burst: note('parked'), battle_targets: note('targets'), battle_aim: (st: Jet) => ({ position: st.pos }), battle_tick: 7,
     battle_blast: (hulk: number, _burst: unknown, _aim: unknown, identity: number) => { log.push(['blast', hulk, identity]); return { kill: hulk === scope.doomed, impacts: [] } },
     battle_wounds: () => ({ places, wound: (hulk: number) => ({ fire: [0, 0], burning: false, killed: false, mask: 0, thrust: 0, wings: [0, 0], leak: 0, hits: 0, damaged: 0, downed: false, ...wounds.get(hulk) }) }),
     init_far_model: note('far'),

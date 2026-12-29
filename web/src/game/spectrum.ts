@@ -25,7 +25,7 @@ export interface Wind {
   fetch: number // m of open water it has blown over
 }
 
-const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
+export const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
 
 // Donelan, Hamilton and Hui (1985) with Banner's (1990) tail: how the energy
 // at a frequency spreads in direction, narrowest at the peak.
@@ -195,11 +195,15 @@ export function amplitudes(
     const L = CASCADES[c]
     const dk = (2 * Math.PI) / L
     const [low, high] = limits[c]
+    // each wave is the same on every grid, which leaves out only the shortest: the ships
+    // ride the longest as the flight core has them (world/games/air/sea), whatever the setting
     const draws = new Float32Array(n * n * 2)
-    for (let i = 0; i < n * n; i++) {
-      const [a, b] = gauss()
-      draws[i * 2] = a
-      draws[i * 2 + 1] = b
+    const most = Math.max(...SIZES), edge = (most - n) / 2
+    for (let i = 0; i < most * most; i++) {
+      const [a, b] = gauss(), x = (i % most) - edge, y = Math.floor(i / most) - edge
+      if (x < 0 || y < 0 || x >= n || y >= n) continue
+      draws[(y * n + x) * 2] = a
+      draws[(y * n + x) * 2 + 1] = b
     }
     const scale = new Float32Array(n * n)
     for (let y = 0; y < n; y++)

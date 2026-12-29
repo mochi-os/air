@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@mochi/web', () => ({ createAppClient: () => ({}) }))
 const { Net, local } = await import('./net')
+const { DART_STRIDE } = await import('./darts')
 
 // A controllable local clock: net.ts reads performance.now() for arrival
 // times (Net.handle) and the render target (Net.remote).
@@ -157,4 +158,53 @@ describe('a remote jet in a 5 g turn', () => {
       expect(r.error, 'worst track error, m').toBeLessThan(40)
     })
   }
+})
+
+describe('a missile in a match', () => {
+  const FAST = 500 // m/s
+
+  // chase feeds a round flying straight at 20 Hz, each set that much later than
+  // the 50 ms it usually takes, and returns how far it is drawn from where one
+  // never late would be, frame by frame. Sets that arrive in a stalled frame
+  // are all handled as it ends.
+  function chase(late: (tick: number) => number, stall = { from: Infinity, to: Infinity }): number[] {
+    const net = new Net({} as never, {} as never)
+    const off: number[] = []
+    let next = 0
+    for (let frame = 0; frame < 240; frame++) {
+      const now = frame / 60
+      if (now > stall.from && now < stall.to) continue
+      clock = now * 1000
+      for (; next / 60 + (50 + late(next)) / 1000 <= now; next += 3) {
+        const dart = new Uint8Array(DART_STRIDE)
+        const view = new DataView(dart.buffer)
+        view.setFloat32(0, (FAST * next) / 60, true)
+        view.setFloat32(12, FAST, true)
+        view.setUint8(24, 1) // the shooter's slot
+        view.setUint8(28, 0xff) // no target
+        view.setUint8(29, 8) // a Meteor
+        if (stall.to <= now && now - stall.to < 1 / 60) clock = now * 1000
+        else clock = next / 60 * 1000 + 50 + late(next)
+        ;(net as unknown as { handle(m: Record<string, unknown>): void }).handle({ kind: 'poses', tick: next, blob: new Uint8Array(0), missiles: dart })
+        clock = now * 1000
+      }
+      const round = net.darts[0]
+      if (round) off.push(round.position[0] + (FAST * (clock - net.dartsAt)) / 1000 - FAST * (now - 0.05))
+    }
+    return off
+  }
+
+  it('flies on evenly when a message comes late', () => {
+    const off = chase((tick) => (tick % 30 === 21 ? 30 : 0)) // one in ten, 30 ms late
+    expect(off.length).toBeGreaterThan(200)
+    // Counted from its arrival it fell 15 m back each time.
+    expect(Math.max(...off.map(Math.abs)), 'm off its line').toBeLessThan(3)
+  })
+
+  it('is back in its place at once after a stalled frame', () => {
+    const off = chase(() => 0, { from: 2, to: 2.35 })
+    expect(off.length).toBeGreaterThan(200)
+    expect(Math.max(...off.slice(-90).map(Math.abs)), 'm off its line').toBeLessThan(1)
+    expect(Math.max(...off.map(Math.abs)), 'm off its line').toBeLessThan(26) // the sets a stall held up: 50 ms at most
+  })
 })

@@ -15,7 +15,7 @@ import type { Parachute } from './airframes'
 import data from './airframes.json'
 import { demise, report, told } from './fate'
 import { SIZE, STATE } from './flight'
-import { control, gentle, hung } from './parachute'
+import { control, ditch, gentle, hung } from './parachute'
 
 const source = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
 const canopy: Parachute = { full: 8, sink: 10, short: [0, 0, 0], long: [0, 0, 0], cut: 8, drop: 1 }
@@ -39,6 +39,18 @@ describe('the parachute', () => {
     expect(gentle(canopy, pulled(7.9), 8.6)).toBe(false)
     expect(gentle(canopy, pulled(60), 10.1)).toBe(false)
     expect(gentle(undefined, pulled(60), 1)).toBe(false)
+  })
+
+  it('lets it on into the sea at its own rate, under and up again to where it floats', () => {
+    for (const over of [3, 1.2, 0.5, 0.2, -0.3]) { // over a trough, or into a crest
+      expect(ditch(over, 0)).toBeCloseTo(over, 12)
+      for (let s = 0; s < 6; s += 0.01) expect(Math.abs(ditch(over, s + 0.01) - ditch(over, s))).toBeLessThan(0.01 * 8.41) // never faster than it fell, and never a jump
+      expect(Math.abs(ditch(over, 3))).toBeLessThan(0.001) // at rest before the menu comes up
+    }
+    expect(ditch(3, 0.25)).toBeCloseTo(3 - 0.25 * 8.4, 9) // through the air at the rate it came down
+    const under = Math.min(...Array.from({ length: 300 }, (_, i) => ditch(3, i / 100)))
+    expect(under).toBeGreaterThan(-0.6)
+    expect(under).toBeLessThan(-0.3)
   })
 
   it('ends the flight as a landing under the parachute, not a crash, and only once', () => {

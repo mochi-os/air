@@ -80,11 +80,13 @@ export const RETICLE = 270 // the most the manual reticle is depressed, mils (th
 // by its fall: MAN too, one a press; and so does a dispenser let its flares go.
 // Rockets are aimed as the gun is, CCIP or MAN, one a press, their fuzes in their
 // noses with nothing to set (the guide's rockets page has no programs: what is
-// chosen there is kept as the first one's).
+// chosen there is kept as the first one's). The Mk 82 on its ballute is let go
+// retarded: only the A-10C carries it, whose pages have no DRAG to set, and its
+// plain Mk 82 falls free.
 export function standard(kind = ''): Program {
   if (rockets(kind)) return { mode: 'ccip', mechanical: 'nose', electronic: 'off', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
   if (guided(kind) || ORDNANCE[kind]?.missile || ORDNANCE[kind]?.holds) return { mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 }
-  return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
+  return { mode: 'ccip', mechanical: ORDNANCE[kind]?.guidance === 'laser' ? 'off' : 'nose', electronic: 'instant', drag: kind === 'bsu49' ? 'retarded' : 'free', quantity: 1, multiple: 1, interval: 100, reticle: 0 }
 }
 
 export function fresh(): Delivery {

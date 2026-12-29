@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
-import { FRAGMENT } from './ocean'
+import { FRAGMENT, VERTEX } from './ocean'
 import { type Contract, layout } from './ship'
 import {
   AGE,
@@ -15,15 +15,16 @@ import {
   GROUPS,
   LAID,
   LANE,
+  LANE_OVER,
   POINTS,
   REACH,
   ROW,
   row,
   SHIPS,
   STEP,
-  STREAK,
   TRAIL,
   WAKE,
+  WAKE_RISE,
   WANDER,
   Wake,
   before,
@@ -204,9 +205,9 @@ describe('the path the stern swept', () => {
     wake.follow(2000.7, ship)
     const now = ship(2000.7)
     const path = drawn(wake, 2000.7, now)
-    expect(path.count).toBe(POINTS)
+    expect(path.count).toBe(2) // a way with no bend in it is one stretch: every pixel in reach of the wake searches them all
     const lateral = (waterline.sides[0][0] + waterline.sides[0][1]) / 2
-    for (let i = 0; i < POINTS; i++) {
+    for (let i = 0; i < path.count; i++) {
       const p = path.at(i)
       const stern = point(ship(2000.7 - p.age), waterline.stern, lateral)
       expect(p.x).toBeCloseTo(stern.x - now.x, 2)
@@ -219,15 +220,40 @@ describe('the path the stern swept', () => {
       expect(path.along(metres).speed).toBeCloseTo(15.4, 4)
     }
     expect(path.step * (TRAIL - 1)).toBeGreaterThan(15.4 * AGE)
-    expect(path.at(POINTS - 1).age).toBe(AGE)
+    expect(path.at(1).age).toBe(AGE)
     expect(AGE).toBe(1800) // half an hour: 28 km at 30 kt, as a real carrier's wake stays in sight for tens of kilometres
-    // the points close together near the ship and evenly apart further back, never further apart than at 12 minutes
-    for (let i = 1; i < POINTS; i++) {
-      expect(path.at(i).age).toBeGreaterThan(path.at(i - 1).age)
-      expect(path.at(i).age - path.at(i - 1).age).toBeLessThan(36.1)
+  })
+  it('keeps the points her way bends at, and passes within a hand of the others near her and half a metre far astern', () => {
+    // straight for ten minutes, a quarter turn, and straight again for five
+    const turn = turning(15.4)
+    const quarter = (Math.PI / 2) * (700 / 15.4)
+    const ship = (t: number): Pose => {
+      if (t < quarter) return turn(t)
+      const p = turn(quarter)
+      return { ...p, z: p.z - 15.4 * (t - quarter) }
     }
-    expect(path.at(40).age).toBe(720)
-    expect(path.at(1).age).toBeLessThan(STEP) // closer together near the ship
+    const wake = new Wake()
+    const time = quarter + 300
+    wake.follow(time, ship)
+    const now = ship(time)
+    const path = drawn(wake, time, now)
+    expect(path.count).toBeGreaterThan(5)
+    expect(path.count).toBeLessThan(POINTS / 3)
+    const lateral = (waterline.sides[0][0] + waterline.sides[0][1]) / 2
+    for (let i = 0; i < POINTS; i++) {
+      // where the path is sampled: closer together near the ship, evenly from 12 minutes back
+      const age = i <= 40 ? 720 * (i / 40) ** 2 : 720 + ((AGE - 720) * (i - 40)) / (POINTS - 41)
+      const stern = point(ship(time - age), waterline.stern, lateral)
+      const [x, z] = [stern.x - now.x, stern.z - now.z]
+      let least = Infinity
+      for (let k = 1; k < path.count; k++) {
+        const [a, b] = [path.at(k - 1), path.at(k)]
+        const [ex, ez] = [b.x - a.x, b.z - a.z]
+        const f = Math.min(Math.max(((x - a.x) * ex + (z - a.z) * ez) / (ex * ex + ez * ez), 0), 1)
+        least = Math.min(least, Math.hypot(x - a.x - ex * f, z - a.z - ez * f))
+      }
+      expect(least, `${Math.round(age)} s ago`).toBeLessThan(Math.min(0.02 + 0.0005 * 15.4 * age * 1.05, 0.5) + 1e-3)
+    }
   })
   it('has no two points together while she moves, between her newest sample and now as anywhere', () => {
     // A stretch of no length reads every point square to it as on the track: a line drawn across the sea.
@@ -263,7 +289,7 @@ describe('the path the stern swept', () => {
       expect(r, `point ${i}, ${Math.round(p.age)} s ago`).toBeCloseTo(radius, 0)
       inside++
     }
-    expect(inside).toBe(19) // the points 150 s old or less: ages CLOSE (i / 40)^2
+    expect(inside).toBeGreaterThan(12) // of the 19 taken 150 s back or less
   })
   it('lays a change of speed in the water where she made it, moving away from her with it, not by stretches between the points', () => {
     // steerage way until 1000 s, then 30 kt: where the fast water ends lies where she was at 1000 s
@@ -311,12 +337,14 @@ describe('the path the stern swept', () => {
     expect(path.speed).toBe(0)
   })
   it('groups its stretches in circles that hold them, each reaching as far as its Kelvin waves and its wash', () => {
-    const ship = steady(2.2, 15.4)
+    const ship = turning(15.4) // round and round: a way with a bend at every point
     const wake = new Wake()
     wake.follow(900, ship)
     const path = drawn(wake, 900, ship(900))
     const beam = hull(waterline).beam
-    for (let k = 0; k < GROUPS; k++) {
+    const full = Math.ceil((path.count - 1) / GROUP)
+    expect(full).toBeGreaterThan(3)
+    for (let k = 0; k < full; k++) {
       const [x, z, radius, reach] = path.groups.slice(k * 4, k * 4 + 4)
       for (
         let i = k * GROUP;
@@ -334,15 +362,40 @@ describe('the path the stern swept', () => {
       expect(reach).toBeGreaterThanOrEqual(
         BAND * beam * (2.0 + 0.5 * Math.sqrt(AGE / 60)) // the wash at its oldest, at full power
       )
-      // and the circle about everything holds each group's reach and the bow
-      expect(
-        Math.hypot(x - path.centre[0], z - path.centre[1]) + radius + reach
-      ).toBeLessThanOrEqual(path.radius + 1e-2) // the groups are float32: a couple of millimetres at half an hour's range
     }
-    expect(
-      Math.hypot(path.centre[0], path.centre[1]) + length
-    ).toBeLessThanOrEqual(path.radius)
     expect(path.reach).toBe(REACH * length)
+  })
+  it('lies in a box along her way that holds all that is drawn of it, and little more behind a ship that has not turned', () => {
+    const beam = hull(waterline).beam
+    for (const [ship, time] of [[steady(2.2, 15.4), 900], [turning(15.4), 200], [steady(0.7, 0), 60]] as const) {
+      const wake = new Wake()
+      wake.follow(time, ship)
+      const now = ship(time)
+      const path = drawn(wake, time, now)
+      const [c, s] = path.axis
+      expect(Math.hypot(c, s)).toBeCloseTo(1, 9)
+      const holds = (x: number, z: number, what: string) => {
+        expect(Math.abs(x * c + z * s - path.middle[0]), what).toBeLessThanOrEqual(path.half[0] + 1e-2) // the points are float32
+        expect(Math.abs(z * c - x * s - path.middle[1]), what).toBeLessThanOrEqual(path.half[1] + 1e-2)
+      }
+      for (const fore of [waterline.stern - 4, waterline.stem + 50])
+        for (const side of [-140, 140]) {
+          const p = point({ ...now, x: 0, z: 0 }, fore, side)
+          holds(p.x, p.z, 'the bow wave and the sea against her')
+        }
+      for (let i = 1; i < path.count; i++) {
+        const [a, b] = [path.at(i - 1), path.at(i)]
+        const l = Math.hypot(b.x - a.x, b.z - a.z)
+        if (l < 1e-3) continue
+        for (let f = 0; f <= 1; f += 0.05) {
+          const run = a.run + f * l
+          const kelvin = 0.3536 * Math.min(run + length, REACH * length)
+          const far = Math.max(kelvin, BAND * beam * (2.0 + 0.5 * Math.sqrt(AGE / 60)))
+          for (const side of [-far, far]) holds(a.x + f * (b.x - a.x) - (side * (b.z - a.z)) / l, a.z + f * (b.z - a.z) + (side * (b.x - a.x)) / l, `${Math.round(run)} m astern`)
+        }
+      }
+      if (path.count === 2 && now.speed > 0) expect(path.half[1]).toBeLessThan(0.36 * REACH * length)
+    }
   })
   it("marks the groups past a short path's end empty", () => {
     const ship = steady(0, 15.4)
@@ -389,7 +442,7 @@ describe("the wash's pattern, laid in the water", () => {
         )
     }
   })
-  it('starts over with the wake, and starts again unseen past whole repeats of its streaks and their wandering', () => {
+  it('starts over with the wake, and starts again unseen past whole repeats of its lanes and their wandering', () => {
     const ship = steady(0, 15.4)
     const wake = new Wake()
     wake.follow(100, ship)
@@ -400,22 +453,23 @@ describe("the wash's pattern, laid in the water", () => {
     expect(drawn(wake, 20, ship(20)).travelled).toBe(0)
     wake.follow(5000, ship) // a leap past the whole wake
     expect(drawn(wake, 5000, ship(5000)).travelled).toBe(0)
-    expect(LAID % STREAK).toBe(0)
-    expect(LAID % WANDER).toBe(0)
-    expect(LAID % LANE).toBe(0)
+    for (const repeat of [LANE, LANE_OVER, WANDER]) expect(LAID % repeat).toBe(0)
+    // two sets of lanes, which fall together again only after 30 km: no stretch of the wash is seen to come round again
+    for (let k = 1; k * LANE < 30000; k++) expect((k * LANE) % LANE_OVER).not.toBe(0)
     const far = new Wake()
     far.travelled = LAID - 10
     far.mark = { ...point(ship(0), waterline.stern, lateral), time: 0 }
     far.follow(1, ship)
     expect(drawn(far, 1, ship(1)).travelled).toBeCloseTo(5.4, 6)
   })
-  it('is read where it lies in the water: the streaks at the travelled place, the lumps and boils on the sea chart', () => {
+  it('is read where it lies in the water: the lanes at the travelled place, the eddies on the sea chart', () => {
     expect(WAKE).toContain('float water=wake_travelled-along,')
-    expect(WAKE).toContain(`vec2(water/${STREAK}.0,side/30.0)`)
     expect(WAKE).toContain(`vec2(water/${LANE}.0,side/90.0)`)
+    expect(WAKE).toContain(`vec2(water/${LANE_OVER}.0+0.37,side/140.0+0.21)`)
     expect(WAKE).toContain(`vec2(water/${WANDER}.0,0.31)`)
     expect(WAKE).toContain('vec2 world=p+wake_origin+u_chart;')
     expect(WAKE).not.toMatch(/along\/\d/) // nothing laid along the run back from her stern now
+    expect(WAKE).not.toMatch(/water\/\(/) // nor stretched as it ages, which would stream it through the water
     expect(WAKE).not.toMatch(/texture2D\(u_detail,p\//) // nor about where she is now
   })
 })
@@ -463,7 +517,10 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     return (speed: number, sea: number) =>
       f(sea, Math.max(speed, 0.3), speed) * speed // metres astern it lasts, e-folding
   }
-  const white = lasting('white', ', green=')
+  const white = (speed: number, sea: number) => {
+    const text = between('slow=max(speed,0.3);\n\t\t\tfloat white=', ', green=')
+    return expression(text, 'sea', 'slow', 'speed')(sea, Math.max(speed, 0.3), speed) * speed
+  }
   const green = lasting('green', ', calm=')
   const calm = lasting('calm', ';')
   const trades = 12.9
@@ -504,22 +561,47 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     expect(spread(41, 65, 1, 1000) / 41).toBeGreaterThan(2.4) // a kilometre astern at 30 kt
     expect(spread(41, 65, 1, 1000) / 41).toBeLessThan(2.6)
     expect(spread(41, 0, 0, 80)).toBeCloseTo(0.6 * spread(41, 0, 1, 80), 6)
-    // its white reaches out to its edge, ending raggedly over the last fifth of the way
-    expect(WAKE).toContain(
-      'float rim=(edge-0.78)/0.16, within=(1.0-smoothstep(0.8,1.0,edge))*behind;'
-    )
+    // its white thins out toward its edge, with nowhere a step
+    const within = expression(between(', within=', '*behind;'), 'edge')
+    expect(within(0.4)).toBe(1)
+    expect(within(1.2)).toBe(0)
+    for (let edge = 0; edge < 1.3; edge += 0.05) expect(Math.abs(within(edge + 0.05) - within(edge))).toBeLessThan(0.15)
   })
   it("clears from its middle first, its screws' races later and its edges last, so its white never ends square across", () => {
-    const fresh = expression(
-      between('float fresh=', ';'),
+    const worn = expression(between('float worn=', ','), 'age', 'last')
+    const spent = expression(between(', spent=', ';'), 'age', 'last')
+    const white = expression(
+      between('float fresh=', '*(0.88+0.75*eddy('),
       'churn',
       'within',
       'age',
       'last',
       'power',
       'rim',
-      'races'
+      'races',
+      'worn',
+      'spent'
     )
+    const fresh = (
+      churn: number,
+      within: number,
+      age: number,
+      last: number,
+      power: number,
+      rim: number,
+      races: number
+    ) =>
+      white(
+        churn,
+        within,
+        age,
+        last,
+        power,
+        rim,
+        races,
+        worn(age, last),
+        spent(age, last)
+      )
     const last = 54 // s: its white's lasting at 30 kt in the trades (white above)
     const middle = (age: number) => fresh(1, 1, age, last, 1, 5, 0) // clear of the races and the edge bands
     const race = (age: number) => fresh(1, 1, age, last, 1, 5, 1)
@@ -528,13 +610,13 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
       expect(race(age)).toBeGreaterThan(1.5 * middle(age))
       expect(edge(age)).toBeGreaterThan(race(age))
     }
-    // white across its breadth as it leaves her; at 30 kt its edges are still a third white 4 km astern, its middle long clear
-    expect(middle(0)).toBe(1)
-    expect(race(120)).toBeGreaterThan(0.5) // a race still half white nearly 2 km astern at 30 kt
-    expect(edge(4000 / 15.4)).toBeGreaterThan(0.3)
+    // white across its breadth as it leaves her; at 30 kt its edges keep some 4 km astern, its middle long clear
+    expect(middle(0)).toBeGreaterThan(0.9)
+    expect(race(120)).toBeGreaterThan(0.2)
+    expect(edge(4000 / 15.4)).toBeGreaterThan(0.1)
     expect(middle(4000 / 15.4)).toBeLessThan(0.01)
-    // at steerage way the screws only churn it: no races, and its white lasts as long as their churn, as before
-    expect(fresh(1, 1, last, last, 0, 5, 0)).toBeCloseTo(1.6 * Math.exp(-1), 9)
+    // at steerage way the screws only churn it: no races, and its white lasts as long as their churn
+    expect(fresh(1, 1, last, last, 0, 5, 0)).toBeCloseTo(0.95 * Math.exp(-1), 9)
     expect(fresh(0.39, 1, 30, last, 0, 5, 1)).toBeCloseTo(
       fresh(0.39, 1, 30, last, 0, 5, 0),
       9
@@ -549,7 +631,7 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     // how long it lasts differs from stretch to stretch of the water, by the lane it lies in, and goes with the
     // water's age and its place across the wash alone: no length of it ends at a set distance behind her
     expect(WAKE).toContain(
-      'float last=white*(0.8+0.4*smoothstep(0.3,0.7,lanes)), edge=y*(0.9+0.2*lanes)/max((0.45+0.15*power)*width,1.0);'
+      'float last=white*(0.8+0.4*smoothstep(0.3,0.7,lanes))*(1.0+1.2*uneven), edge=y*(0.9+0.2*lanes)/max((0.45+0.15*power)*width,1.0);'
     )
   })
   it('breaks the sea white on her in a working breeze and never in a calm', () => {
@@ -584,10 +666,9 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     const start = WAKE.indexOf('float bow_height(')
     expect(start).toBeGreaterThan(-1)
     const open = WAKE.indexOf('{', start)
-    const body = WAKE.slice(open + 1, WAKE.indexOf('}', open)).replace(
-      /float /g,
-      'let '
-    )
+    const body = WAKE.slice(open + 1, WAKE.indexOf('}', open))
+      .replace(/\/\/.*$/gm, '')
+      .replace(/float /g, 'let ')
     const f = new Function(
       'max',
       'min',
@@ -596,11 +677,13 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
       'back',
       'lateral',
       'v',
+      'fine',
+      'sqrt',
       body
     )
     const bow = { x: BOW[0], y: BOW[1] } // the shader's wake_bow, as the engine hands it the ship's
-    return (back: number, lateral: number, v: number) =>
-      f(Math.max, Math.min, Math.exp, bow, back, lateral, v) as number
+    return (back: number, lateral: number, v: number, fine = 0) =>
+      f(Math.max, Math.min, Math.exp, bow, back, lateral, v, fine, Math.sqrt) as number
   })()
   const kelvin = Math.tan(Math.asin(1 / 3))
   // the crest at a station: the lateral where the surface stands highest
@@ -610,7 +693,7 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
       if (surface(back, l, v) > surface(back, best, v)) best = l
     return best
   }
-  const breaks = expression(between('float broken=', ';'), 'height')
+  const breaks = expression(between(', broken=', ';'), 'height')
   // Noblesse et al.'s height for a fine bow's bow wave (J. Fluid Mech. 600, 2008): 2.2 tan a / ((1 + F) cos a) of
   // v^2/g, F = v / sqrt(g D), for her waterline's entrance (tan a 0.11) and her 11.3 m draft
   const measured = (v: number) => {
@@ -653,39 +736,51 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
       if (breaks(surface(back, kelvin * back, v)) >= 0.1) most = back
     return most
   }
-  it('overturns at any speed, as a bow as fine as hers does, its white growing with its height, in patches laid in the water: no other white', () => {
-    expect(breaks(0.05)).toBe(0)
-    expect(breaks(0.8)).toBe(1)
-    // at steerage way a ripple, only a trace of white; at 10 kt white at the stem; at full speed all white there
-    expect(breaks(surface(0, 0, 2.6))).toBeGreaterThan(0)
-    expect(breaks(surface(0, 0, 2.6))).toBeLessThan(0.05)
-    expect(breaks(surface(0, 0, 5.14))).toBeGreaterThan(0.4)
-    expect(breaks(surface(0, 0, 15.4))).toBe(1)
-    expect(WAKE).toContain(
-      'float lumps=clamp(0.5+2.5*(0.5*texture2D(u_detail,world/29.0).b+0.5*texture2D(u_detail,world/11.0).b-0.5),0.0,1.0);'
-    )
-    expect(WAKE).toContain('foam=smoothstep(1.0-broken,1.25-broken,lumps);')
-    // nothing painted on: no collar, band, crest mask, spill or taper of its own
-    for (const shape of [
-      'collar',
-      'cap=',
-      'float crest',
-      'spill',
-      'taper',
-      'band=',
-    ])
-      expect(WAKE).not.toContain(shape)
+  it('is shaded by how steeply its own surface rises, at every range', () => {
+    const start = WAKE.indexOf('vec2 bow_lean(')
+    const body = WAKE.slice(WAKE.indexOf('{', start) + 1, WAKE.indexOf('}', start)).replace(/\/\/.*$/gm, '').replace(/float /g, 'let ')
+    const lean = new Function('max', 'min', 'sqrt', 'smoothstep', 'vec2', 'back', 'lateral', 'v', 'fine', body)
+    const smoothstep = (a: number, b: number, x: number) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
+    const step = 1e-4
+    for (const v of [2.6, 15.4])
+      for (const fine of [0, 3, 20])
+        for (const [back, lateral] of [[-2, 0.5], [-0.8, 1.5], [1, 0], [5, 2.5], [20, 6], [60, 24], [150, 50]]) {
+          const height = surface(back, lateral, v, fine)
+          const [aft, out] = lean(Math.max, Math.min, Math.sqrt, smoothstep, (x: number, y: number) => [x, y], back, lateral, v, fine) as number[]
+          const where = `${v} m/s, ${back} m aft, ${lateral} m out, seen ${fine} m apart`
+          expect(aft * height, where).toBeCloseTo((surface(back + step, lateral, v, fine) - surface(back - step, lateral, v, fine)) / (2 * step), 5)
+          expect(out * height, where).toBeCloseTo((surface(back, lateral + step, v, fine) - surface(back, lateral - step, v, fine)) / (2 * step), 5)
+        }
   })
-  it('shows at low and medium speeds, running further aft the faster she goes, and at full speed as far as before', () => {
-    expect(reach(5.14)).toBeGreaterThan(8) // 10 kt
-    expect(reach(7.72)).toBeGreaterThan(20) // 15 kt
-    expect(reach(10.29)).toBeGreaterThan(35) // 20 kt
-    expect(reach(15.43)).toBeGreaterThan(85) // 30 kt, about a third of her length
+  it('overturns as a fine bow does, its white growing with its height, all of it foam laid in the water', () => {
+    expect(breaks(0.2)).toBe(0)
+    expect(breaks(1.3)).toBe(1)
+    // at steerage way only a ripple; at 10 kt some white at the stem; at full speed all white there
+    expect(breaks(surface(0, 0, 2.6))).toBe(0)
+    expect(breaks(surface(0, 0, 5.14))).toBeGreaterThan(0.05)
+    expect(breaks(surface(0, 0, 15.4))).toBe(1)
+    expect(WAKE).toContain('foam=froth(white*(0.9+0.5*eddy(world,71.0)),world,34.0,1.0);')
+    // what broke stays where it broke, going as she leaves it, and never whiter than where it broke
+    expect(WAKE).toContain('if(met<back) broken=max(broken,0.7*smoothstep(0.2,1.3,bow_height(met,lateral,v,0.0))*exp(-(back-met)/(3.0*max(v,0.5))));')
+    // nothing painted on: no collar, band, crest mask, spill or taper of its own
+    for (const shape of ['collar', 'cap=', 'float crest', 'spill', 'taper', 'band=']) expect(WAKE).not.toContain(shape)
+  })
+  it('shows white further aft the faster she goes, for about a quarter of her length at full speed', () => {
+    expect(reach(7.72)).toBeGreaterThan(5) // 15 kt
+    expect(reach(10.29)).toBeGreaterThan(reach(7.72) + 8) // 20 kt
+    expect(reach(15.43)).toBeGreaterThan(50) // 30 kt
     expect(reach(15.43)).toBeLessThan(105)
+  })
+  it('fades where it is finer than what reads it, the pixel or the mesh, and never stands higher for being read coarsely', () => {
+    for (const back of [0, 20, 60]) {
+      const crest = kelvin * back
+      expect(surface(back, crest, 15.4, 40)).toBeLessThan(0.4 * surface(back, crest, 15.4))
+      for (const fine of [1, 5, 40]) expect(surface(back, crest, 15.4, fine)).toBeLessThanOrEqual(surface(back, crest, 15.4))
+    }
   })
   it('shades the sea with its slope, as a wave does', () => {
     expect(WAKE).toContain(
-      'vec2 gradient=-rise*vec2(c,-s)+(across>middle?1.0:-1.0)*rise_across*vec2(s,c);'
+      'vec2 rise=height*bow_lean(back,lateral,v,px), gradient=-rise.x*vec2(c,-s)+(across>middle?1.0:-1.0)*rise.y*vec2(s,c);'
     )
     expect(WAKE).toContain(
       'lean-=gradient*min(1.0,0.35/max(length(gradient),1.0e-4));'
@@ -732,12 +827,9 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     expect(burst(b, 1, 1, 0)).toBe(0) // it whitens, it does not switch on
     expect(burst(b, 1, 1, 0.3)).toBeLessThan(burst(b, 1, 1, 0.8))
     expect(burst(b, 1, 1, 0.8)).toBeLessThan(burst(b, 1, 1, 1.4)) // building over a second and a half
-    // in patches thinning out at a ragged edge as it spreads, never a sheet whitened full on the crest's line
+    // thinning out at a ragged edge as it spreads, never a sheet whitened full on the crest's line
     expect(WAKE).toContain(
-      'float thrown=burst*(1.0-smoothstep(0.5*spread,spread,off+0.8*spread*(texture2D(u_detail,world/29.0).b-0.5)))*step(-0.5,off);'
-    )
-    expect(WAKE).toContain(
-      'foam=max(foam,smoothstep(1.0-2.0*thrown,1.3-2.0*thrown,smoothstep(0.3,0.7,texture2D(u_detail,world/11.0).b)));'
+      'thrown=burst*(1.0-smoothstep(0.5*spread,spread,off+0.8*spread*eddy(world,29.0)))*step(-0.5,off);'
     )
     expect(burst(b, 0, 1, 1)).toBeLessThan(0.5 * burst(b, 1, 1, 1)) // less on her flanks than at the bow
     expect(WAKE).toContain('float then=fore+v*since;') // the water it lies in was that much further forward along her when the crest struck
@@ -746,44 +838,33 @@ describe('what the shader draws at steerage way, and the sea breaking on her', (
     const period = (2 * Math.PI * pace) / 9.81 // the wavelength 2 pi c^2 / g over the crests' speed
     expect(burst(b, 1, 1, period)).toBeLessThan(0.08)
   })
-  it("lays the wash's white in patches fixed in the water, which go out one by one as it ages, at any distance it is seen from", () => {
-    const cover = expression(
-      between('float cover=', ';'),
-      'fresh',
-      'lumps',
-      'px'
-    )
-    // A patch is white while its noise stands above what the freshness has fallen to, close to (pixels a few
-    // centimetres across) and from afar (metres across) alike: what is white is decided by the water itself.
-    // The sea draws its foam opaque from a cover of 0.6.
-    for (const px of [0.1, 3, 6]) {
-      expect(cover(0.8, 0.9, px), `${px} m`).toBeCloseTo(0.6, 9)
-      expect(cover(0.8, 0.1, px), `${px} m`).toBeLessThan(0.06)
-      expect(cover(0.4, 0.3, px), `${px} m`).toBeLessThan(0.06)
-      // and the less fresh the water, the fainter its patches: its last ones fade out, never bright spots
-      expect(cover(0.4, 1, px), `${px} m`).toBeLessThan(0.3)
-      expect(cover(0.15, 1, px), `${px} m`).toBeLessThan(0.03)
+  it('draws foam as threads in the water that part as it goes, and from afar as white as they were', () => {
+    const start = WAKE.indexOf('float froth(')
+    const body = WAKE.slice(WAKE.indexOf('{', start) + 1, WAKE.indexOf('\tvoid wake_at', start))
+    // the cover froth gives at one place, whose eddies there stand so far from nothing: along a thread's middle, 0
+    const threads = (white: number, off: number) => {
+      const bare = expression(body.slice(body.indexOf('float bare=') + 11, body.indexOf('; return mix(smoothstep(bare')), 'white')
+      const cover = expression(body.slice(body.lastIndexOf('return mix(') + 11, body.lastIndexOf(',even,fine)')), 'white', 'bare', 'm')
+      const own = expression(body.slice(body.indexOf('white=(') + 6, body.indexOf('; float fine=')), 'white')(white)
+      return cover(own, bare(own), off)
     }
-    // Only past what even the long patches resolve is it the share they would cover, which never steps.
-    const far = [0.2, 0.35, 0.5, 0.65, 0.8].map((f) => cover(f, 0.5, 40))
-    for (let i = 1; i < far.length; i++) {
-      expect(far[i]).toBeGreaterThan(far[i - 1])
-      expect(far[i] - far[i - 1]).toBeLessThan(0.35)
+    const even = (white: number) => {
+      const own = expression(body.slice(body.indexOf('white=(') + 6, body.indexOf('; float fine=')), 'white')(white)
+      return expression(body.slice(body.indexOf('even=') + 5, body.indexOf('; if(fine>=1.0)')), 'white')(own)
     }
-    // The patches are the finest the pixel resolves: lumps close to, the long patches streaked along the track
-    // from afar, both in the water.
-    expect(WAKE).toContain(
-      'float lumps=mix(fine,coarse,smoothstep(0.5,3.0,px));'
-    )
-    // its noise spread over the whole of 0-1, so the white thins out in proportion as it ages, not all at once
-    expect(WAKE).toContain(
-      'float fine=clamp(0.5+5.0*(0.65*streak+0.35*texture2D(u_detail,world/45.0).b-0.5),0.0,1.0);'
-    )
-    expect(WAKE).toContain(
-      'float coarse=clamp(0.5+5.0*(0.5*lanes+0.5*texture2D(u_detail,world/240.0).b-0.5),0.0,1.0);'
-    )
-    // and from afar the share is handed to the sea so that its foam shows that share, not all white
-    expect(cover(0.5, 0.5, 40)).toBeCloseTo(0.3, 9) // half of 0.6
+    // a sheet where it is thrown up; as it goes the clear water opens between the threads, and the threads last longest
+    expect(threads(1, 0.2)).toBeGreaterThan(0.5)
+    expect(threads(0.5, 0.2)).toBeLessThan(0.05)
+    expect(threads(0.5, 0)).toBeGreaterThan(0.6)
+    for (const off of [0, 0.05, 0.1, 0.2])
+      for (let white = 0.1; white < 1; white += 0.1) expect(threads(white, off)).toBeLessThanOrEqual(threads(white + 0.1, off) + 1e-9)
+    // its last threads fade out: nothing stale stands out bright
+    expect(threads(0.1, 0)).toBeLessThan(0.15)
+    expect(threads(0.02, 0)).toBeLessThan(0.01)
+    // the even cover it becomes as they grow too fine for the pixel goes the same way, without a step, and has gone too
+    expect(even(1)).toBeGreaterThan(0.85)
+    expect(even(0.05)).toBeLessThan(0.02)
+    for (let white = 0; white < 1; white += 0.05) expect(even(white + 0.05) - even(white)).toBeLessThan(0.12)
   })
 })
 
@@ -795,15 +876,15 @@ describe('the Kelvin waves the shader draws', () => {
     return [(2 * r) / (1 + disc), (1 + disc) / (4 * r)]
   }
   it("are the shader's own expressions", () => {
-    expect(WAKE).toContain('y<0.3536*x')
+    expect(WAKE).toContain('y>=0.3536*x) return 0.0;')
     expect(WAKE).toContain('disc=sqrt(max(1.0-8.0*r*r,0.0))')
     expect(WAKE).toContain(
-      'float t=2.0*r/(1.0+disc), q=sqrt(1.0+t*t), phase=k0*(x-y*t)*q;'
+      'float t=2.0*r/(1.0+disc), q=sqrt(1.0+t*t), phase=k0*(x-y*t)*q,'
     )
     expect(WAKE).toContain(
       't=(1.0+disc)/(4.0*max(r,1.0e-4)); q=sqrt(1.0+t*t); phase=k0*(x-y*t)*q;'
     )
-    expect(WAKE.match(/\*sin\(phase\)\*\(dir-off\*t\)\/q;/g)?.length).toBe(2)
+    expect(WAKE.match(/\*sin\(phase\)\*vec2\(1\.0,-t\)\/q[;,]/g)?.length).toBe(2)
     expect(WAKE).toContain('k0=9.81/max(speed*speed,0.25)')
     // they die away into the wedge's edge over at least 6 m rather than stopping at it, and grow over her first half
     // length, where the bow wave itself is the wave: no straight line in the sea's shading or the crests' white
@@ -829,16 +910,26 @@ describe('the Kelvin waves the shader draws', () => {
     const length = waterline.stem - waterline.stern
     const froude = (speed: number) => speed / Math.sqrt(9.81 * length)
     const steep = read(' steep=', ';', 'froude')
-    const cusp = read('float cusp=', ';', 'froude', 'r', 'x', 'waterline')
+    const text = 'smoothstep(0.15,0.30,froude)' + WAKE.slice(WAKE.indexOf('*smoothstep(0.10,0.30,y/max(x,1.0))'), WAKE.indexOf(';\n\t\tif(cusp*crest.y>0.0)')).replace('y/max(x,1.0)', 'r')
+    const cusp = (froude: number, r: number, x: number, waterline: number) =>
+      new Function('smoothstep', 'froude', 'r', 'x', 'waterline', `return ${text}`)(smoothstep, froude, r, x, waterline) as number
+    expect(WAKE).toContain('cusp=smoothstep(0.15,0.30,speed/sqrt(9.81*waterline))*')
     expect(steep(froude(2.6))).toBe(0)
     expect(steep(froude(15.4))).toBeGreaterThan(0.15) // steep enough to show through the trades' sea
     expect(cusp(froude(15.4), 0.33, 1.5 * length, length)).toBeGreaterThan(0.5)
     expect(cusp(froude(15.4), 0.1, 1.5 * length, length)).toBe(0) // only along the edges
-    expect(cusp(froude(15.4), 0.33, 3 * length, length)).toBe(0) // and only near her
+    expect(cusp(froude(15.4), 0.33, 5 * length, length)).toBe(0) // and only near her
     expect(cusp(froude(2.6), 0.33, 1.5 * length, length)).toBe(0)
-    expect(WAKE).toContain(
-      'if(cusp>0.0) foam=max(foam,cusp*decay*resolved*smoothstep(0.6,0.95,cos(phase))*smoothstep(0.35,0.65,texture2D(u_detail,world/37.0).b));'
-    ) // on the divergent wave's crests, broken into patches laid in the water
+    // on the divergent wave's crests, faint, and in stretches hundreds of metres long: shorter ones read as dashes from the air
+    expect(WAKE).toContain('foam=max(foam,0.4*cusp*min(crest.y,1.0)*kept*smoothstep(0.78,1.0,crest.x+0.3*eddy(world,83.0))*smoothstep(-0.05,0.35,eddy(world,2300.0)+0.35*eddy(world,610.0)))')
+  })
+  it('raise the sea itself: its mesh is lifted by the bow wave, the stern wave and the Kelvin waves the shading leans by', () => {
+    const sea = VERTEX(WAKE_RISE)
+    expect(sea).toContain('d.y+=wakes_rise(wp.xz,gap);')
+    for (const wave of ['bow_height(', 'stern_height(', 'ship_waves(']) {
+      expect(WAKE_RISE.slice(WAKE_RISE.indexOf('float wakes_rise(')).includes(wave), wave).toBe(true)
+      expect(WAKE.slice(WAKE.indexOf('void wake_at(')).includes(wave), wave).toBe(true)
+    }
   })
   it('meet a point inside the 19.47 degree wedge with the phase and slope of the wave stationary there', () => {
     for (const r of [0.01, 0.1, 0.2, 0.3, 0.35]) {
@@ -997,15 +1088,20 @@ describe("the engine's wake", () => {
       const tail = ROW - 7
       const now = pose(100)
       // what wakes_at reads, each at the place it reads it from
-      const [, frame, place, span, screws, sizes, last] = [0, 1, 2, 3, 4, 5, 6].map((i) => read(tail + i))
-      expect(frame[0]).toBeCloseTo(now.x + 1000, 2)
-      expect(frame[1]).toBeCloseTo(now.z - 2000, 2)
-      expect(frame.slice(2)).toEqual([expect.closeTo(1, 6), expect.closeTo(0, 6)])
-      expect(place.slice(2)).toEqual([expect.closeTo(now.heading, 5), expect.closeTo(now.speed, 5)])
+      const [place, box, way, span, screws, sizes, last] = [0, 1, 2, 3, 4, 5, 6].map((i) => read(tail + i))
+      expect(place[0]).toBeCloseTo(now.x + 1000, 2)
+      expect(place[1]).toBeCloseTo(now.z - 2000, 2)
+      expect(way).toEqual([expect.closeTo(1, 6), expect.closeTo(0, 6), expect.closeTo(now.heading, 5), expect.closeTo(now.speed, 5)])
+      // the box as wake_of takes it: a point of the engine's frame, by the ship's place, turned into the box's axes about its middle
+      const within = (x: number, z: number) => [Math.abs(box[0] * x - box[1] * z - place[2]) / box[2], Math.abs(box[1] * x + box[0] * z - place[3]) / box[3]]
+      const astern = point({ ...now, x: 0, z: 0 }, -now.speed * 1700, 0)
+      expect(Math.max(...within(astern.x, astern.z))).toBeLessThan(1)
+      expect(within(astern.x, astern.z)[1]).toBeLessThan(0.05) // along its middle
+      expect(within(-astern.x, -astern.z)[0]).toBeGreaterThan(1) // nothing of hers lies as far ahead
       expect(span).toEqual(Array.from(shape.span, Math.fround))
       expect(screws).toEqual(shape.screws)
       expect(sizes.slice(0, 2)).toEqual([shape.beam, shape.screw].map(Math.fround))
-      expect(last.slice(0, 3)).toEqual([POINTS, ...shape.bow.map(Math.fround)])
+      expect(last).toEqual([2, ...shape.bow.map(Math.fround), Math.fround(REACH * length)])
       for (let i = 0; i < 2 * waterline.sides.length; i++)
         expect(read(POINTS + GROUPS + (i >> 2))[i & 3]).toBe(Math.fround(shape.stations[i]))
       expect(read(0).slice(2)).toEqual([0, 0]) // her stern now, no way run
@@ -1020,10 +1116,10 @@ describe("the engine's wake", () => {
       expect(found, name).toBeTruthy()
       return Number(found![1]) - (ROW - 7)
     }
-    expect(['wake_bounds', 'frame', 'wake_ship', 'hull_span', 'wake_screws', 'numbers', 'last'].map(at)).toEqual([0, 1, 2, 3, 4, 5, 6])
-    expect(WAKE).toContain('hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz;')
+    expect(['place', 'box', 'wake_ship', 'hull_span', 'wake_screws', 'numbers', 'last'].map(at)).toEqual([0, 1, 2, 3, 4, 5, 6])
+    expect(WAKE).toContain('hull_beam=numbers.x; wake_screw=numbers.y; wake_travelled=numbers.z; wake_step=numbers.w; wake_count=last.x; wake_bow=last.yz; wake_reach=last.w;')
     expect(WAKE).toContain(`wake_number(${POINTS + GROUPS}+j/2)`)
-    expect(WAKE).toContain(`for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; wake_row=k;`)
+    for (const reader of [WAKE, WAKE_RISE]) expect(reader).toContain(`for(int k=0;k<${SHIPS};k++){ if(k>=u_wake_ships) break; vec2 p; if(!wake_of(k,at,p)) continue;`)
   })
   it('lays the wake each frame once the camera is placed, and the sea draws it', () => {
     const frame = source.slice(

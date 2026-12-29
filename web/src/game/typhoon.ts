@@ -57,7 +57,7 @@ const SEATS: Record<string, [string, string][]> = { asraam: [['asraam', 'asraam'
 // carriage is what each entry of the jet's stations (world games/air/aircraft/typhoon
 // stations.go) shows, by its name there: a rail with the pylon it hangs from, a tank's
 // pylon, the tank, and a missile on what carries its kind. The recesses' launchers are
-// inside the body.
+// inside the body, which carries their missiles itself.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
   for (const [number, point] of Object.entries(points.hardpoints)) {

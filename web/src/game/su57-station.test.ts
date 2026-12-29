@@ -13,7 +13,7 @@ import * as station from './su57-station'
 import { NAMELESS, name as called, row } from './su57-names'
 
 const D = Math.PI / 180
-const file = fileURLToPath(new URL('../assets/su57-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/su57-cockpit.json', import.meta.url))
 const there = existsSync(file)
 const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: {}, cockpit: {} }) as Points & { cockpit: { screens: Record<string, unknown> } }
 
@@ -97,6 +97,11 @@ describe('what the screens read', () => {
   it('holds the wheels to their own limit', () => {
     expect(station.picture(flying({ gear: 1 }), own, 'ru').limit * 3.6).toBeCloseTo(500)
     expect(station.picture(flying(), own, 'ru').limit * 3.6).toBeCloseTo(1400)
+  })
+  it('offers a missile for the surface as the game would let it go, and no other weapon so', () => {
+    const offered = (name: string, ready: boolean) => station.picture(flying({ mode: 'ground', weapon: { ...flying().weapon!, name, ready } }), own, 'ru').launch
+    expect([offered('kh58', true), offered('kh69', true), offered('kh58', false), offered('gun', true)]).toEqual([true, true, false, false])
+    expect(station.picture(flying(), own, 'ru').launch).toBe(false) // an R-77M has its zone
   })
   it('names the panel six modes from the game four', () => {
     const weapon = (name: string) => ({ ...flying().weapon!, name }), mode = (more: Partial<Flight>, last = own.mode) => station.fighting(flying(more), { ...own, mode: last })

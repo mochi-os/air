@@ -292,7 +292,7 @@ describe("each jet's vapour", () => {
   }
   const fast: Flight = { alpha: 3, g: 1.5, speed: 330, mach: 0.98 }, pull: Flight = { alpha: 24, g: 7, speed: 200, mach: 0.6 }, slow: Flight = { alpha: 32, g: 2.2, speed: 95, mach: 0.28 }
   const stand = (flight: Flight, extra: Partial<Stand> = {}): Stand => ({ ...jet(flight.speed, 0), group: new THREE.Group(), flight, vapour: null as never, ...extra })
-  const HELD = ['trails', 'trail_of', 'trail_wind', '_trail_way', 'trail_lay', 'vapour_place', 'VAPOUR_HORNET', 'vapour_time', 'vapour_humid', '_vapour_turn', 'VAPOUR_NEAR', 'vapour_near', 'air_pass', 'plumes_shown',
+  const HELD = ['trails', 'trail_of', 'trail_wind', '_trail_way', 'trail_lay', 'vapour_place', 'VAPOUR_HORNET', 'vapour_time', 'vapour_humid', '_vapour_turn', 'VAPOUR_NEAR', 'vapour_near', 'vapour_depth', 'air_pass', 'plumes_shown',
     'vapour_rig', 'vapours', 'vapour_drop', 'vapour_swing', 'vapour_ropes', 'vapour_lines', 'vapour_flash', '_vapour_light', 'vapour_light', 'vapour_effects', '_vapour_view']
   function engine(jets: Stand[]): Air {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 16 / 9, 3, 130000), drawn: Air['drawn'] = []

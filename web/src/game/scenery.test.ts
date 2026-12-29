@@ -83,12 +83,12 @@ describe('the scenery', () => {
   })
 
   it('is what single player flies, and what the developer export writes', () => {
-    expect(source).toMatch(/return \{ aircraft:own_aircraft\(\), environment:weather\(\), world:scenery\(\), ships:\(\(\[layout,developer\]\)=>\(\{ layout, developer \}\)\)\(ships_layout\(\)\) \};/)
+    expect(source).toMatch(/return \{ aircraft:own_aircraft\(\), environment:weather\(\), world:scenery\(\), ships:\(\(\[layout,developer\]\)=>\(\{ layout, developer, still:DEV_MODE&&new URLSearchParams\(window\.location\.search\)\.has\(\"still\"\) \}\)\)\(ships_layout\(\)\), parked:\{ map:LOT_MAP, single:true \} \};/)
     expect(source).toMatch(/dev_geometry=\(\)=>\(airports\.length&&carrier_model\)\?geometry_canonical\(scenery\(\)\):null/)
   })
 
   it('is replaced in a match by the copy the server serves, which the core waits for', () => {
-    expect(source).toMatch(/if\(MULTIPLAYER\) return \{ aircraft:own_aircraft\(\),[^\n]*world:\(net&&net\.geometry\)\|\|\{ sea:3 \}, ships:\(\(\{ layout, developer \}\)=>\(\{ layout, developer \}\)\)\(net\?\.welcome\?\.spawn\?\.ships\?\?\{\}\) \};/)
+    expect(source).toMatch(/if\(MULTIPLAYER\) return \{ aircraft:own_aircraft\(\),[^\n]*world:\(net&&net\.geometry\)\|\|\{ sea:3 \}, ships:\(\(\{ layout, developer \}\)=>\(\{ layout, developer \}\)\)\(net\?\.welcome\?\.spawn\?\.ships\?\?\{\}\), parked:\{ map:net\?\.welcome\?\.spawn\?\.map\?\.name, single:false \} \};/)
     expect(source).toMatch(/if\(MULTIPLAYER && !\(net&&net\.welcome&&net\.geometry\)\) return;/)
     expect(wire).toMatch(/net\.geometry = \{ sea: 3 \}/)
     expect(wire).toMatch(/fetch\(join\.server \+ '\/maps\/' \+ encodeURIComponent\(chart\.name\)/)

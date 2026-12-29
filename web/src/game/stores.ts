@@ -101,13 +101,18 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // to aim. calibre is its size in inches, as the setup writes it.
 // lau10 is the LAU-10C/A pod of four 5 in Zunis, 10S by the same rule, and zuni one of
 // them in flight, whose range is given as 5 miles (Designation-Systems).
+// lau131 is the A-10C's LAU-131A/A launcher of seven 2.75 in rockets and lau131-apkws
+// the same with seven APKWS, which fly unguided as yet and so are worth firing no
+// further than the plain ones.
 // yj83k is the J-15T's and J-35's anti-ship missile, let go as these are and
 // without its own flight as yet; missile marks one launched by hand and not aimed by
 // its fall, ship one that goes only with a ship held on the radar (engine.ts
 // ship_held).
 // hammer is the Rafale's AASM 250, without its guidance as yet. agm88 is the
 // HARM, a missile let go as these are, which flies on its motor unguided as yet;
-// AG88 is the F-16's stores page's name for it, guessed.
+// AG88 is the F-16's stores page's name for it, guessed. kh58 and kh69 are the
+// Su-57's from its forward main bay: the first flies as the HARM does, and the
+// second falls with its engine unlit, as the YJ-83K, without its flight as yet.
 // bsu49 is the Mk 82 on its BSU-49/B ballute, and cbu87 to cbu105 the cluster
 // bombs, which the A-10C carries; a cluster bomb has no charge of its own to burst:
 // cluster is what its pieces do where they land, burst or fire a plate down.
@@ -135,9 +140,14 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   hydra70: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'Hydra 70', rocket: 6000, calibre: 2.75 },
   lau10: { mnemonic: '10S', retard: false, diameter: 0.353, name: 'LAU-10', holds: { store: 'zuni', count: 4 } },
   zuni: { mnemonic: 'RKT', retard: false, charge: 4.31, diameter: 0.13, name: 'Zuni', rocket: 8000, calibre: 5 },
+  lau131: { mnemonic: '131S', retard: false, diameter: 0.257, name: 'LAU-131', holds: { store: 'hydra70', count: 7 } },
+  'lau131-apkws': { mnemonic: 'APKWS', retard: false, diameter: 0.257, name: 'LAU-131 APKWS', holds: { store: 'apkws', count: 7 } },
+  apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75 },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
   agm88: { mnemonic: 'AG88', retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
+  kh58: { mnemonic: 'KH58', retard: false, charge: 60, diameter: 0.38, name: 'Kh-58UShK', pounds: 1400, missile: true },
+  kh69: { mnemonic: 'KH69', retard: false, charge: 90, diameter: 0.4, name: 'Kh-69', pounds: 1700, missile: true },
   bsu49: { mnemonic: 'MK82AIR', retard: true, charge: 87, diameter: 0.274, name: 'Mk 82', pounds: 500 },
   cbu87: { mnemonic: 'CBU87', retard: false, diameter: 0.396, name: 'CBU-87', pounds: 1000, cluster: 'burst' },
   cbu97: { mnemonic: 'CBU97', retard: false, diameter: 0.396, name: 'CBU-97', pounds: 1000, cluster: 'plate' },
@@ -187,6 +197,8 @@ export const MISSILES: Record<string, { name: string; label: string }> = {
   ceptor: { name: 'Sea Ceptor', label: 'CEPTOR' },
   hhq9: { name: 'HHQ-9', label: 'HHQ-9' },
   hq10: { name: 'HQ-10', label: 'HQ-10' },
+  sm2: { name: 'SM-2', label: 'SM-2' },
+  yj83k: { name: 'YJ-83K', label: 'YJ-83K' },
 }
 export type Guidance = 'heater' | 'radar'
 const PLAIN: Record<Guidance, string> = { heater: '9m', radar: '120c' }
@@ -556,15 +568,18 @@ export interface Setup {
   full: number
   recovery: number
 }
-// The A-10C's Strike fit: three Mk 82s on the rack under each wing's root and a
-// CBU-87 outboard of it, between its jammer pod and its pair of Sidewinders.
+// The A-10C's Strike fit: three Mk 82s on the rack under each wing's root, a
+// CBU-87 outboard of it and a launcher of rockets outboard of that, between its
+// jammer pod and its pair of Sidewinders.
 const STRIKES: Record<string, Loadout> = {
   a10c: {
     1: { fixture: 'alq184', stores: [] },
+    2: { fixture: 'pylon', stores: ['lau131'] },
     3: { fixture: 'pylon', stores: ['cbu87'] },
     4: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
     8: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
     9: { fixture: 'pylon', stores: ['cbu87'] },
+    10: { fixture: 'pylon', stores: ['lau131'] },
     11: { fixture: 'twin', stores: ['9m', '9m'] },
   },
 }

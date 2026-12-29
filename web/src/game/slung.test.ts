@@ -16,8 +16,10 @@ import { acmi, channels, type Recorded, type Sample } from './acmi'
 import { airframe } from './airframes'
 import { drift, ripped, slung } from './deployment'
 import { SIZE, STATE } from './flight'
-import { hung } from './parachute'
+import { ditch, hung } from './parachute'
 import { parse, scene } from './playback'
+import { amplitudes } from './spectrum'
+import { floating, type Water } from './waves'
 
 const { Net } = await import('./net')
 
@@ -39,17 +41,19 @@ function pulled(seconds: number, torn = 0) {
 }
 
 interface Flown { aircraft?: string; group?: unknown; pulled?: number; packed?: boolean; slung?: unknown; alighted?: boolean; speed?: number; pos?: object; fate?: string; canopy?: unknown; [key: string]: unknown }
-function game(o: { own?: string; words?: Float64Array | null; bandit?: Float64Array | null; time?: number; match?: boolean; replay?: boolean; lost?: boolean; ground?: number; speed?: number }) {
+function game(o: { water?: (time: number) => Water; share?: number; own?: string; words?: Float64Array | null; bandit?: Float64Array | null; time?: number; match?: boolean; replay?: boolean; lost?: boolean; ground?: number; speed?: number }) {
   const drawn: { seconds: number; torn: number; trail: number[]; rest: { seconds: number; height: number } | null }[] = []
-  const made = new Function('o', 'THREE', 'airframe', 'hung', 'ripped', 'drift', 'STATE', 'drawn', `
+  const made = new Function('o', 'THREE', 'airframe', 'hung', 'ditch', 'ripped', 'drift', 'STATE', 'drawn', `
     const ownship={ fate:"" }, bandit={ aircraft:"sr22" }, last_out=o.words??null, bandit_words=o.bandit??null, sim_time=o.time??0, MULTIPLAYER=!!o.match, playback=o.replay?{}:null, playback_absent=false;
     const jet_named=st=>st===ownship?o.own??"sr22":st.aircraft||"fa18c", lost=()=>!!o.lost, flight_wind=()=>({ x:0, y:0, z:0 }), airflow=()=>({ speed:o.speed??8 });
-    const ground_height=()=>o.ground??-1e9, theatre={ frame:{ sea:()=>({ point:{ y:0 } }) } }, AIRCRAFT_MODELS={ sr22:{ parachute:{ layout:{}, fixing:{} } } };
+    const ground_height=()=>o.ground??-1e9, theatre={ frame:{ sea:()=>({ point:{ y:0 } }) } }, SHELTER=0.12, world_up=new THREE.Vector3(0,1,0), sea_calm=()=>o.share??0, ocean_mat={ uniforms:{ u_time:{ value:0 } } }, homeward=p=>({ ...p }), chart_point=homeward, earth_vector=(r,v)=>v, earth_attitude=(r,q)=>q.clone(), waves={ floating:()=>o.water??(()=>({ east:0, height:0, south:0, leans:[0,0] })) }, AIRCRAFT_MODELS={ sr22:{ parachute:{ layout:{}, fixing:{} } } };
     const parachute_hang=(c,layout,held,fixing,seconds,torn,trail,rest)=>drawn.push({ seconds, torn, trail:trail.toArray(), rest:rest&&{ seconds:rest.seconds, height:rest.height } });
-    ${['_slung', 'parachute_state', 'parachute_down', 'AFLOAT', 'parachute_update', '_parachute_up'].map(lift).join('')}
+    ${['_slung', 'parachute_state', 'parachute_down', 'AFLOAT', '_float', 'parachute_float', 'parachute_update', '_parachute_up'].map(lift).join('')}
     const seen=(st,pose)=>{ ${/if\(pose\.parachute\) st\.pulled.*$/m.exec(source)?.[0].replace(/\/\/.*/, '')} };
-    return { ownship, bandit, parachute_state, parachute_down, parachute_update, seen };`)(o, THREE, airframe, hung, ripped, drift, STATE, drawn) as {
+    return { ownship, bandit, AFLOAT, sea:time=>{ ocean_mat.uniforms.u_time.value=time; }, parachute_state, parachute_down, parachute_update, seen };`)(o, THREE, airframe, hung, ditch, ripped, drift, STATE, drawn) as {
     ownship: Flown; bandit: Flown
+    AFLOAT: { stands: number; nose: number; reach: number; settles: number }
+    sea(time: number): void
     parachute_state(st: Flown): { seconds: number; torn: number } | null
     parachute_down(st: Flown): boolean
     parachute_update(st: Flown, dt: number): void
@@ -124,13 +128,56 @@ describe('an aircraft under its parachute, drawn', () => {
     expect(g.drawn[3].rest!.height).toBeCloseTo(1, 9)
   })
 
-  it('lets one down on the sea settle until it floats, and no lower', () => {
+  it('lets one down on the sea fall on into the water, go under and come up to float, its wings level', () => {
     const st = hanging({ alighted: true, slung: { seconds: 60, torn: 0 } }), g = game({ match: true, time: 60 })
     ;(st.pos as THREE.Vector3).y = 3
-    g.parachute_update(st, 0.02)
-    expect((st.pos as THREE.Vector3).y).toBeCloseTo(3 - 0.16, 9)
-    for (let i = 0; i < 100; i++) g.parachute_update(st, 0.02)
-    expect((st.pos as THREE.Vector3).y).toBeCloseTo(0.4, 9)
+    const group = st.group as THREE.Group, was = new THREE.Euler(0, 2, 0.4, 'YZX')
+    group.quaternion.setFromEuler(was)
+    group.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.5)) // nose up and banked
+    const heading = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion)
+    let last = 3, lowest = 3, wet = 0
+    for (let i = 0; i < 400; i++) {
+      const before = group.quaternion.clone()
+      g.parachute_update(st, 0.02)
+      const y = (st.pos as THREE.Vector3).y
+      expect(Math.abs(last - y)).toBeLessThan(0.02 * 8.5) // no faster than it came down
+      expect(before.angleTo(group.quaternion)).toBeLessThan(0.01)
+      if (!wet && y < 0.5) wet = i * 0.02
+      lowest = Math.min(lowest, y)
+      last = y
+    }
+    expect(wet).toBeLessThan(0.35) // it hangs in no air
+    expect(lowest).toBeLessThan(-0.2)
+    expect(lowest).toBeGreaterThan(-0.7) // its cabin stays over the water
+    expect(last).toBeCloseTo(g.AFLOAT.stands, 9)
+    const nose = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion), wing = new THREE.Vector3(0, 0, 1).applyQuaternion(group.quaternion)
+    expect(wing.y).toBeCloseTo(0, 9) // its wings level
+    expect(Math.asin(nose.y)).toBeCloseTo(g.AFLOAT.nose, 9)
+    expect(Math.atan2(nose.z, nose.x)).toBeCloseTo(Math.atan2(heading.z, heading.x), 9) // and heading as it did
+  })
+
+  it('rides the waves once it floats: up and down, to and fro and leaning with the water, less in the lagoon', () => {
+    const water = floating(amplitudes({ speed: 12.9, direction: 0.29, fetch: 200000 }, 1, 128), 128, 30, -70, 3)
+    for (const calm of [0, 1]) {
+      const st = hanging({ alighted: true, slung: { seconds: 60, torn: 0 } }), g = game({ match: true, time: 60, water, share: calm }), group = st.group as THREE.Group, at = st.pos as THREE.Vector3, share = calm ? 0.12 : 1
+      at.set(30, 1, -70)
+      let steepest = 0
+      for (let time = 0; time < 60; time += 0.05) {
+        g.sea(time)
+        g.parachute_update(st, 0.05)
+        if (time < 8) continue // down, level and at rest on it
+        const { east, height, south, leans } = water(time), up = new THREE.Vector3(-share * leans[0], 1, -share * leans[1]).normalize(), nose = new THREE.Vector3(1, 0, 0).applyQuaternion(group.quaternion), wing = new THREE.Vector3(0, 0, 1).applyQuaternion(group.quaternion)
+        expect(at.x).toBeCloseTo(30 + share * east, 9)
+        expect(at.y).toBeCloseTo(share * height + g.AFLOAT.stands, 9)
+        expect(at.z).toBeCloseTo(-70 + share * south, 9)
+        expect(wing.dot(up)).toBeCloseTo(0, 9) // the wings lie on the water
+        expect(Math.asin(nose.dot(up))).toBeCloseTo(g.AFLOAT.nose, 9)
+        expect(g.drawn[g.drawn.length - 1].rest!.height).toBeCloseTo(g.AFLOAT.stands, 9)
+        steepest = Math.max(steepest, Math.acos(up.y))
+      }
+      if (calm) expect(steepest).toBeLessThan(0.04)
+      else expect(steepest).toBeGreaterThan(0.08)
+    }
   })
 
   it('holds his own where it came down once his life has ended there', () => {

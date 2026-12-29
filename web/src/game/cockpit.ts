@@ -384,7 +384,7 @@ export function local(root: THREE.Object3D): boolean {
         return held ? skinned.applyBoneTransform.call(this, index, vector) : hold(this, () => skinned.applyBoneTransform.call(this, index, vector))
       }
       mesh.raycast = function (this: THREE.SkinnedMesh, raycaster: THREE.Raycaster, intersects: THREE.Intersection[]) {
-        hold(this, () => skinned.raycast.call(this, raycaster, intersects))
+        hold(this, () => near(this, raycaster, () => skinned.raycast.call(this, raycaster, intersects)))
       }
       mesh.computeBoundingBox = function (this: THREE.SkinnedMesh) {
         hold(this, () => skinned.computeBoundingBox.call(this))
@@ -395,6 +395,91 @@ export function local(root: THREE.Object3D): boolean {
     }
   }
   return alike
+}
+
+// A run of RUN triangles or fewer that follow one another in a skinned mesh's
+// index and all ride one bone: the sphere round them where they were bound, and
+// the bone, or neither where a corner of theirs rides several.
+interface Run {
+  start: number
+  count: number
+  bone: number
+  sphere: THREE.Sphere | null
+}
+const RUN = 64
+const cut = new WeakMap<THREE.BufferGeometry, Run[]>()
+function runs(geometry: THREE.BufferGeometry): Run[] {
+  const known = cut.get(geometry)
+  if (known) return known
+  const { position, skinIndex, skinWeight } = geometry.attributes
+  const index = geometry.index!
+  // the one bone each corner rides, -1 for none or several
+  const rides = new Int32Array(position.count).fill(-1)
+  for (let i = 0; i < position.count; i++) {
+    if (skinWeight.getX(i) > 0.999) rides[i] = skinIndex.getX(i)
+    else if (skinWeight.getY(i) > 0.999) rides[i] = skinIndex.getY(i)
+    else if (skinWeight.getZ(i) > 0.999) rides[i] = skinIndex.getZ(i)
+    else if (skinWeight.getW(i) > 0.999) rides[i] = skinIndex.getW(i)
+  }
+  const found: Run[] = []
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const ride = rides[index.getX(i)]
+    const bone = ride === rides[index.getX(i + 1)] && ride === rides[index.getX(i + 2)] ? ride : -1
+    const last = found[found.length - 1]
+    if (last && last.bone === bone && last.count < RUN * 3) last.count += 3
+    else found.push({ start: i, count: 3, bone, sphere: null })
+  }
+  const corner = new THREE.Vector3()
+  for (const run of found) {
+    if (run.bone < 0) continue
+    const box = new THREE.Box3()
+    for (let i = run.start; i < run.start + run.count; i++) box.expandByPoint(corner.fromBufferAttribute(position, index.getX(i)))
+    run.sphere = box.getBoundingSphere(new THREE.Sphere())
+    run.sphere.radius += 1e-4 // m: past what the arithmetic rounds
+  }
+  cut.set(geometry, found)
+  return found
+}
+
+// near casts at only those runs of a skinned mesh whose spheres the ray meets,
+// cast() being three's own reading of the triangles the geometry's draw range
+// names. That skins every corner it reads: whole, a cockpit of 200,000
+// triangles took a cast a tenth of a second, and a pointer moved over the
+// panels makes several a frame.
+const _carried = new THREE.Matrix4()
+const _round = new THREE.Sphere()
+function near(mesh: THREE.SkinnedMesh, raycaster: THREE.Raycaster, cast: () => void): void {
+  const { geometry, skeleton } = mesh
+  const range = geometry.drawRange
+  const { start, count } = range
+  if (!geometry.index || Array.isArray(mesh.material) || start !== 0 || count !== Infinity) return cast()
+  const carried: (THREE.Matrix4 | undefined)[] = []
+  const met = (run: Run): boolean => {
+    if (!run.sphere) return true
+    const place = (carried[run.bone] ??= _carried.multiplyMatrices(skeleton.bones[run.bone].matrixWorld, skeleton.boneInverses[run.bone]).multiply(mesh.bindMatrix).clone())
+    _round.copy(run.sphere).applyMatrix4(place)
+    return raycaster.ray.intersectsSphere(_round) && raycaster.ray.origin.distanceTo(_round.center) - _round.radius <= raycaster.far
+  }
+  try {
+    let open = -1 // where the runs met in a row began
+    let end = 0
+    for (const run of runs(geometry)) {
+      if (met(run)) {
+        if (open < 0) open = run.start
+        end = run.start + run.count
+      } else if (open >= 0) {
+        geometry.setDrawRange(open, end - open)
+        cast()
+        open = -1
+      }
+    }
+    if (open >= 0) {
+      geometry.setDrawRange(open, end - open)
+      cast()
+    }
+  } finally {
+    geometry.setDrawRange(start, count)
+  }
 }
 
 // fit rigs a loaded cockpit's joints, lays its legends beside its skinned
@@ -430,6 +515,7 @@ export function fit(root: THREE.Object3D, points: Points, ink: (group: string) =
     }
   }
   local(root)
+  for (const m of meshes) if ((m as THREE.SkinnedMesh).isSkinnedMesh && (m as THREE.Mesh).geometry.index) runs((m as THREE.Mesh).geometry) // cut now, or the first cast waits for it
   settle(f)
   f.sense = senses(root, posed, points)
   return f

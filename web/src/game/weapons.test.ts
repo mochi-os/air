@@ -5,10 +5,11 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest'
 import { flown, KINDS } from './hang'
-import { glaze, glazed } from './model'
-import { dress, holder, motor_seen, MOTOR_SEEN } from './weapons'
+import { glass, glaze, glazed, repack, split, strip } from './model'
+import { dress, holder, joined, motor_seen, MOTOR_SEEN, WHOLE } from './weapons'
 
 // A model as the missile builds lay one out: a body along x, named.
 function model(name: string, length: number): THREE.Group {
@@ -33,6 +34,80 @@ function shown(group: THREE.Object3D): string[] {
     .filter((c) => c !== group.userData.fallback)
     .map((c) => c.name)
 }
+
+describe('joined', () => {
+  // a round as its build lays it, its pictures left out (node decodes none), each paint on one sheet as the loader hangs it
+  const load = async (kind: string) => {
+    const file = readFileSync(fileURLToPath(new URL(`../assets/${kind}.glb`, import.meta.url)))
+    const parts = split(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer)
+    strip(parts.json)
+    const { scene } = await new GLTFLoader().parseAsync(repack(parts.json, parts.bin), '')
+    glass(scene)
+    const sheet = new THREE.Texture(), surface = new THREE.Texture()
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial
+      if (m?.isMeshStandardMaterial && !m.userData.glass) Object.assign(m, { map: sheet, roughnessMap: surface, metalnessMap: surface, aoMap: surface, metalness: 1, roughness: 1 })
+    })
+    return scene
+  }
+  const meshes = (root: THREE.Object3D) => {
+    const out: THREE.Mesh[] = []
+    root.traverse((o) => { if ((o as THREE.Mesh).isMesh) out.push(o as THREE.Mesh) })
+    return out
+  }
+  // every triangle a model draws, as text: its corners' places, facings and places on the sheet in the model's frame
+  const triangles = (root: THREE.Object3D) => {
+    root.updateMatrixWorld(true)
+    return meshes(root).flatMap((mesh) => {
+      const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).toNonIndexed(), { position, normal, uv } = g.attributes
+      return Array.from({ length: position.count / 3 }, (_, k) => [0, 1, 2].map((i) => [position, normal, uv].map((a) => Array.from({ length: a.itemSize }, (_, c) => (Math.round(a.array[(3 * k + i) * a.itemSize + c] * 1e4) / 1e4 + 0).toFixed(4)).join()).join('/')).join(' ') + ((mesh.material as THREE.Material).userData.glass ? ' glass' : ''))
+    }).sort()
+  }
+
+  it('draws each round in one piece, and its glass in its two passes', async () => {
+    const pieces: Record<string, number[]> = {}
+    for (const kind of WHOLE) {
+      const round = await load(kind), before = meshes(round).length
+      joined(round)
+      pieces[kind] = [before, meshes(round).length]
+    }
+    expect(pieces).toEqual({ aim9m: [35, 3], aim9x: [22, 3], aim120c: [16, 1] })
+  })
+
+  it('leaves every triangle where it was, facing as it did and wearing the same paint', async () => {
+    for (const kind of WHOLE) {
+      const round = await load(kind), before = triangles(round)
+      joined(round)
+      expect(triangles(round)).toEqual(before)
+    }
+  })
+
+  it('joins only what draws alike, and leaves the geometry other clones share', () => {
+    const paint = (colour: number) => new THREE.MeshStandardMaterial({ color: colour }), box = new THREE.BoxGeometry(1, 1, 1)
+    const root = new THREE.Group()
+    root.add(...[1, 1, 2, 3].map((colour) => new THREE.Mesh(box, paint(colour))))
+    root.children.forEach((o, k) => o.position.setX(k))
+    Object.assign((root.children[3] as THREE.Mesh).material, { color: new THREE.Color(1), map: new THREE.Texture() }) // the first's colour, a sheet of its own
+    joined(root)
+    expect(root.children.length).toBe(3)
+    expect(new THREE.Box3().setFromBufferAttribute(box.attributes.position as THREE.BufferAttribute).max.x).toBe(0.5)
+    expect(new THREE.Box3().setFromObject(root.getObjectByName('whole')!).max.x).toBeCloseTo(1.5, 6)
+  })
+
+  it('joins no round that the game poses any part of', () => {
+    const posed = [...readFileSync(fileURLToPath(new URL('engine.ts', import.meta.url)), 'utf8').matchAll(/hang_pose\([^;]*?,"(\w+)",/g)].map((m) => m[1])
+    expect(posed).toContain('fold')
+    for (const kind of WHOLE) {
+      const { joints } = JSON.parse(readFileSync(fileURLToPath(new URL(`../assets/${kind}.json`, import.meta.url)), 'utf8')) as { joints: Record<string, { drive: string }> }
+      for (const { drive } of Object.values(joints)) expect(posed).not.toContain(drive)
+    }
+  })
+
+  it('is what the engine hangs and flies', () => {
+    const source = readFileSync(fileURLToPath(new URL('engine.ts', import.meta.url)), 'utf8')
+    expect(source).toMatch(/if\(round_whole\.has\(kind\)\) round_joined\(proto\);[^\n]*\n\s*missile_protos\[kind\]=proto;/)
+  })
+})
 
 describe('dress', () => {
   it("shows a round as its own kind's model, in the model's own frame", () => {
@@ -277,6 +352,49 @@ describe('the engine draws each round in flight as its own model', () => {
     for (const name of ['step_missiles', 'step_guided']) expect(lift(name), name).toContain('round_steer(m,')
   })
 
+  // A round launched as engine.ts launches it, and drawn frame by frame from there: the world steps the jet and the
+  // rounds each on its own accumulator, and slow motion draws both on from their last steps.
+  const leave = (launch: 'launch_missile' | 'launch_amraam' | 'launch_bandit_round', { rate, ahead, eject, within = false }: { rate: number; ahead: number; eject: boolean; within?: boolean }) =>
+    new Function('THREE', 'launch', 'rate', 'ahead', 'eject', 'within', `
+      const MULTIPLAYER=false, playback=null, has_enemy=true, world_up=new THREE.Vector3(0,1,0), _v=new THREE.Vector3(), _shown=new THREE.Vector3(), _datum=new THREE.Vector3(), D=1/60, dt=rate/60;
+      let sim_time=0, compression=rate, flying=0, bandit_acc=0;
+      ${['_round_axis', 'round_turn', 'round_steer', 'airflow', 'store_position', 'amraam_departure', 'round_leave', 'launch_missile', 'launch_amraam', 'launch_bandit_round', 'presented', 'datum', 'slowed', 'smooth_poses'].map((name) => (name === '_round_axis' ? declared('const _round_axis=') : lift(name))).join('\n')}
+      let missile_acc=0, missile_due=0; ${lift('update_missiles')}
+      const jet=()=>{ const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.5,.3,.2)), v=new THREE.Vector3(250,5,-3).applyQuaternion(q), group=new THREE.Group(), seat=new THREE.Group();
+        seat.position.set(-.83,-.55,1.25); seat.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/4); group.add(seat); group.quaternion.copy(q);
+        return { group, seat, racks:{ nodes:{ hung:seat } }, pos:new THREE.Vector3(1000,3000,50), center:new THREE.Vector3(.3,.1,0), fwd:new THREE.Vector3(1,0,0).applyQuaternion(q), up:new THREE.Vector3(0,1,0).applyQuaternion(q), right:new THREE.Vector3(0,0,1).applyQuaternion(q),
+          speed:v.length(), velx:v.x, vely:v.y, velz:v.z, loadout:{}, msl:1, amraam:1 }; };
+      const ownship=jet(), bandit=jet(), st=launch==="launch_bandit_round"?bandit:ownship, flight_debt=()=>flying, flight_wind=()=>({ x:0, y:0, z:0 }), local_offset=()=>({ x:0, y:0, z:0 });
+      const sequence=()=>({ heaters:["hung"], amraams:["hung"] }), departed=()=>0, stores_eject=()=>eject, round_record=()=>({ name:"120c", battery:60 }), round_words=()=>undefined, dress_round=()=>{}, fired_on=()=>null, filed=()=>null, sighted=()=>null, search_target=()=>null, round_launch=()=>{}, update_rails=()=>{}, bandit_remaining=()=>1;
+      const missiles=[{ active:false, shot:3, turned:3, mesh:{ visible:false, position:new THREE.Vector3(9,9,9), quaternion:new THREE.Quaternion(0,1,0,0) } }], m=missiles[0];   // the slot as another round left it
+      const step_missiles=(h)=>{ for(const m of missiles) if(m.active){ m.px+=m.vx*h; m.py+=m.vy*h; m.pz+=m.vz*h; m.mesh.position.set(m.px,m.py,m.pz); round_steer(m,flight_wind()); } };
+      const fire=()=>launch==="launch_missile"?launch_missile(st,null):launch==="launch_amraam"?launch_amraam(st,null,null):launch_bandit_round(null);
+      const frame=(launching)=>{ sim_time+=dt; missile_due=dt;
+        for(const [jet,step] of [[ownship,1/240],[bandit,D]]){ let debt=(jet===ownship?flying:bandit_acc)+dt; const count=Math.floor(debt/step+1e-9); debt-=count*step; if(jet===ownship) flying=debt; else bandit_acc=debt;
+          jet.pos.x+=jet.velx*count*step; jet.pos.y+=jet.vely*count*step; jet.pos.z+=jet.velz*count*step; jet.group.position.copy(datum(jet)); }
+        if(launching) fire(); update_missiles(dt); smooth_poses(); };
+      flying=ahead%(1/240); bandit_acc=ahead; missile_acc=ahead; ownship.group.position.copy(datum(ownship)); bandit.group.position.copy(datum(bandit)); smooth_poses();
+      if(!within) fire();
+      const seen=[]; for(let k=0;k<6;k++){ frame(within&&!k); st.group.updateMatrixWorld(true);
+        const off=m.mesh.position.clone().sub(st.seat.getWorldPosition(new THREE.Vector3())), hung=st.seat.getWorldQuaternion(new THREE.Quaternion());
+        seen.push({ off:off.length(), turned:m.mesh.quaternion.angleTo(hung)*180/Math.PI }); }
+      return seen;`)(THREE, launch, rate, ahead, eject, within) as { off: number; turned: number }[]
+
+  it('draws a launched round leaving its seat, not ahead of it, however much the rounds have yet to step', () => {
+    for (const launch of ['launch_missile', 'launch_amraam', 'launch_bandit_round'] as const)
+      for (const within of launch === 'launch_bandit_round' ? [true] : [false, true]) // from a key, between frames, or as its bay opens or the brain fires, within one
+        for (const eject of launch === 'launch_missile' ? [false] : [false, true])
+          for (const ahead of [0.0005, 0.004, 0.0085, 0.0121, 0.016]) {
+            const seen = leave(launch, { rate: 0.25, ahead, eject, within })
+            seen.forEach(({ off }, k) => expect(off, `${launch} ${ahead} ${k}`).toBeLessThan((k + 1) * (0.25 / 60) * 37 + 0.01)) // the 30 m/s it leaves at along the nose, the jet's own path a few off it, and no more
+          }
+    for (const launch of ['launch_missile', 'launch_amraam'] as const) for (const { off } of leave(launch, { rate: 1, ahead: 0.0085, eject: false })) expect(off).toBeLessThan(6 * (37 / 60) + 250 / 240 + 0.01) // at 1x each is drawn as it is stepped
+  })
+  it('lets a round leave turned as it hung, whatever way the pool slot was left', () => {
+    for (const launch of ['launch_missile', 'launch_amraam', 'launch_bandit_round'] as const)
+      for (const rate of [0.25, 1]) for (const { turned } of leave(launch, { rate, ahead: 0.0085, eject: true, within: launch === 'launch_bandit_round' })) expect(turned, `${launch} at ${rate}`).toBeLessThan(3) // its nose alone comes round, to the air it meets
+  })
+
   it('marks every round lit as it leaves, whatever the pool slot last flew', () => {
     const launches = ['launch_missile', 'launch_amraam'].map(lift)
     for (const launch of launches) expect(launch).toContain('m.motor=true;')
@@ -305,6 +423,9 @@ describe('the engine draws each round in flight as its own model', () => {
     again({}) // a dart that does not say: a recording from before the Motor channel
     expect(lit).toEqual([])
     expect(smoke.map((s) => s.burning)).toEqual([true, true]) // smokes throughout, as it always did
+    again({ burning: true, sustaining: true }) // a ducted rocket past its boost: a smaller flame, and less smoke on the same trail
+    expect(lit.map((l) => l.size)).toEqual([0.4, 0.4])
+    expect(smoke.map((s) => [s.round === first.round, s.size])).toEqual([[true, 0.4], [false, 0.4]])
     again({ burning: true, shooter: -1, ship: 0 })
     expect([lit[0].size, smoke[0].size]).toEqual([2.6, 2.6]) // a ship's is a bigger motor
   })
@@ -339,6 +460,8 @@ describe('the engine draws each round in flight as its own model', () => {
       'mirror_mats',
       'mirror_env',
       'model_glazed',
+      'round_whole',
+      'round_joined',
       `${lift('dress_round')}\n${lift('init_missile_model')}\nreturn init_missile_model;`
     )(
       THREE,
@@ -357,7 +480,9 @@ describe('the engine draws each round in flight as its own model', () => {
       {},
       [],
       null,
-      glazed
+      glazed,
+      WHOLE,
+      joined
     )
     expect(round.mesh.userData.round).toBeUndefined()
     await load('aim9m')
@@ -391,6 +516,8 @@ describe('the engine draws each round in flight as its own model', () => {
         'mirror_mats',
         'mirror_env',
         'model_glazed',
+        'round_whole',
+        'round_joined',
         `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
       )(
         THREE,
@@ -422,7 +549,9 @@ describe('the engine draws each round in flight as its own model', () => {
         [],
         reflecting,
         { texture: sky },
-        glazed
+        glazed,
+        WHOLE,
+        joined
       ) as { init_missile_model: (kind: string) => Promise<void> | undefined; MISSILE_POINTS: Record<string, unknown> }
     const bare = load({})
     expect(bare.init_missile_model('blu111')).toBeUndefined()

@@ -124,6 +124,13 @@ export class Bays {
     return this.order >= 0 && ((this.list[at].extend ?? 0) > 0 ? this.states[at].rail : this.states[at].door) >= 1
   }
 
+  // delay is how long the bay a station lies in takes from shut to ready, s; 0
+  // for a station outside.
+  delay(station: number): number {
+    const bay = this.list[this.of(station)]
+    return bay ? bay.open + (bay.extend ?? 0) : 0
+  }
+
   // barred reports whether the switch keeps the bay a station lies in shut.
   barred(station: number): boolean {
     return this.order < 0 && this.of(station) >= 0

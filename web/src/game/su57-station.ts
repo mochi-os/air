@@ -102,7 +102,7 @@ export function picture(f: Flight, own: Own, language: screens.Language): screen
     electrics: [f.power.main ? 1 : f.power.battery ? 24 / 28.5 : 0, f.power.main ? 1 : 0], // the battery's 24 V where the generators give 28.5
     cabin: f.cabin, gear: f.gear, bays: Object.fromEntries(BAYS.map((name) => [name, f.drive(`bay.${name}`)])),
     rounds: f.loads.flatMap((one) => (one.name ? Array.from({ length: one.count }, () => ({ station: one.station, name: one.name })) : [])),
-    gun: f.gun, weapon: f.weapon?.name ?? '', armed: f.armed, zone: f.zone,
+    gun: f.gun, weapon: f.weapon?.name ?? '', armed: f.armed, zone: f.zone, launch: SURFACE.includes(f.weapon?.name ?? '') && !!f.weapon?.ready,
     radio: [f.radios[0] ?? '', f.radios[1] ?? ''], code: f.code,
     cautions: f.cautions.map((one) => ({ ru: CAUTIONS[one.name][0], en: CAUTIONS[one.name][1], level: one.level })),
     contacts: f.contacts.map((one) => ({
@@ -376,7 +376,7 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/su57-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['su57-cockpit-new.glb']
+const [document] = Object.values(import.meta.glob<Points>('../assets/su57-cockpit.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const model = built['su57-cockpit.glb']
 // cockpit is the jet's, once tools/su57 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['russian', 'english'], start: (game) => start(game, document), names: called } : null

@@ -18,6 +18,7 @@ import {
   variance,
   type Wind,
 } from './spectrum'
+import { REPEAT } from './waves'
 
 const trades: Wind = { speed: 12.9, direction: 2.79, fetch: 200000 }
 const calm: Wind = { ...trades, speed: 0 }
@@ -95,6 +96,31 @@ describe('the spectrum', () => {
           if (table[m] !== 0) paired++
         }
       expect(paired).toBeGreaterThan(4) // not every pair looked at lies outside its cascade's band
+    }
+  })
+
+  it('lays the long waves the ships ride where the flight core has them, on every grid', () => {
+    // world/games/air/sea, waves_test.go holds the core's to the same heights
+    const wind: Wind = { speed: 12.9, direction: Math.atan2(Math.cos((70 * Math.PI) / 180), -Math.sin((70 * Math.PI) / 180)), fetch: 200000 }
+    for (const size of sizes) {
+      const table = amplitudes(wind, 1, size)
+      const step = (2 * Math.PI) / CASCADES[0]
+      const height = (x: number, z: number, t: number) => {
+        let sum = 0
+        for (let j = 0; j < size; j++)
+          for (let i = 0; i < size; i++) {
+            const kx = (i - size / 2) * step, kz = (j - size / 2) * step, k = Math.hypot(kx, kz)
+            const o = (j * size * CASCADES.length + i) * 4
+            const w = (Math.floor((Math.sqrt(9.81 * k + 7.4e-5 * k ** 3) * REPEAT) / (2 * Math.PI) + 0.5) * 2 * Math.PI) / REPEAT
+            const phase = kx * x + kz * z - w * t
+            sum += 2 * (table[o] * Math.cos(phase) - table[o + 1] * Math.sin(phase))
+          }
+        return sum
+      }
+      expect(height(0, 0, 0)).toBeCloseTo(-1.52232, 3)
+      expect(height(100, -250, 40)).toBeCloseTo(-1.34288, 3)
+      expect(height(-24880, -5510, 3600)).toBeCloseTo(1.32248, 3)
+      expect(height(1234.5, 678.9, 100000)).toBeCloseTo(-1.88965, 3)
     }
   })
 

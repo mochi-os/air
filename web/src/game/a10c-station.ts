@@ -12,7 +12,7 @@
 // how the fuel lies in the tanks once some is burnt, how long the oxygen lasts, the
 // shortest range for a bomb, and what each caution stands for where the game's own
 // faults and the jet's lamps do not match one for one.
-import { built } from './a10c'
+import { model as shape } from './a10c'
 import * as dials from './a10c-dials'
 import * as helmet from './a10c-helmet'
 import * as hud from './a10c-hud'
@@ -29,8 +29,9 @@ const GRAVITY = 9.80665
 // ---- words ----
 
 // NAMES are the store codes as the jet's displays write them, where they are not
-// simply the code in capitals.
-const NAMES: Record<string, string> = { '9m': 'AIM-9', '9x': 'AIM-9', bsu49: 'MK82AIR', tank: 'TK600' }
+// simply the code in capitals: a launcher by what it holds, its rockets' warhead or their
+// own designation (dcs-a10c2-manual).
+const NAMES: Record<string, string> = { '9m': 'AIM-9', '9x': 'AIM-9', bsu49: 'MK82AIR', tank: 'TK600', lau131: 'M151', 'lau131-apkws': 'AGR-20A' }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
 const RACKS: Record<string, string> = { '': 'PYLON', pylon: 'PYLON', ter9a: 'TER-9', lau88: 'LAU-88', lau117: 'LAU-117', alq184: 'ALQ-184', litening: 'AAQ-28', twin: 'LAU-105' }
 // use is what a store is let go as: '' for a tank and an empty station.
@@ -264,7 +265,7 @@ export function glass(f: Flight, own: Own, ground: Height): hud.State {
     gun: { load: LOAD, rounds: f.gun }, sight: own.sight, shot: gun && struck(f, ground), ranges: gun ? RANGES.map((range) => unit(gun.at(gun.after(range)))) : [],
     clear: f.climb < -1 ? Math.max(0, over - f.floor) / -f.climb : MANY,
     profile: aimed && weapon && load ? { name: named(weapon.name), stations: carrying(f, weapon.name).map((station) => 'X123456789AB'[station]).join(''), release: kind === 'missile' ? '' : 'SGL' } : null,
-    fall, least: LEAST, release: now === 'CCRP' && fall && steer && f.groundspeed > 1 ? { off, time: (steer.range * Math.cos(off) - along) / f.groundspeed } : null,
+    fall, rocket: kind === 'rocket', least: LEAST, release: now === 'CCRP' && fall && steer && f.groundspeed > 1 ? { off, time: (steer.range * Math.cos(off) - along) / f.groundspeed } : null,
     missile: eye && { toward: weapon?.toward ?? null, range: f.target?.range ?? null, least: f.zone?.least ?? 0, most: f.zone?.most ?? 0, status: eye.status },
     seeker: f.mode === 'missile' ? (weapon?.toward ?? null) : null, ready: weapon?.ready ?? false, shots: f.mode === 'gun' && own.air ? f.shots.map((shot) => ({ toward: shot.toward, half: SPAN / 2 / Math.max(shot.range, 1) })) : [],
     steer: steer && { ...steer, bearing: steer.bearing - f.variation }, mark: null, depression: own.depression, written: own.displays.unit.typed || null, hack: own.until === null ? null : Math.max(0, own.until - f.time), clock: f.clock, time: f.time,
@@ -790,7 +791,8 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/a10c-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['a10c-cockpit-new.glb']
+const documents = import.meta.glob<Points>('../assets/a10c-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/a10c-cockpit.json'] ?? documents['../assets/a10c-cockpit-new.json']) as Points | undefined
+const model = shape('a10c-cockpit')
 // cockpit is null until tools/a10 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null

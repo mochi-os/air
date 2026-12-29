@@ -18,7 +18,7 @@ vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: stri
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const core = local('../../../../../world/games/air/aircraft/a10c/a10c.go')
-const model = local('../assets/a10c-new.json')
+const model = ['../assets/a10c.json', '../assets/a10c-new.json'].map(local).find(existsSync) ?? ''
 
 const words = (spool: number) => {
   const out = new Float64Array(160)
@@ -112,6 +112,18 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
     expect(missed).toEqual([])
     expect(Object.keys(parts).length).toBeGreaterThan(150)
   })
+  it('have a seat each, on their own station', () => {
+    const missed = airframe('a10c').stores.stations.flatMap((station, k) =>
+      station.fixtures.flatMap((fixture) => [...(fixture.hardware ?? []), ...(fixture.places ?? []).flatMap((place) => Object.values(place).map(([entry]) => entry))]).filter((name) => {
+        try {
+          return !seat(jet.hardpoints[k + 1] as unknown as Hardpoint, { name, ...parts[name].round! })?.mount.every(Number.isFinite)
+        } catch {
+          return true // a store its jet has no seat for stops the whole game from loading
+        }
+      })
+    )
+    expect(missed).toEqual([])
+  })
   it('hang three to a rack, one beneath it and one on each shoulder', () => {
     const rack = { fixture: 'ter9a', stores: ['mk82', 'gbu12', 'bsu49'] }
     expect(hung(4, rack).map((round) => [round.name, round.kind, round.rack?.side])).toEqual([['ter9a4', 'ter9a', undefined], ['mk824a', 'mk82', 'centre'], ['gbu124b', 'gbu12_plain', 'left'], ['bsu494c', 'bsu49', 'right']])
@@ -197,7 +209,7 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
   })
   it('make a Strike load of bombs that need no guidance, flown whole where air-to-ground is open', () => {
     const { presets, fuel, full } = setup('a10c'), strike = presets.strike
-    expect(Object.values(strike).flatMap((slot: Slot) => slot.stores.filter(Boolean)).sort()).toEqual(['9m', '9m', 'cbu87', 'cbu87', ...Array(6).fill('mk82')])
+    expect(Object.values(strike).flatMap((slot: Slot) => slot.stores.filter(Boolean)).sort()).toEqual(['9m', '9m', 'cbu87', 'cbu87', 'lau131', 'lau131', ...Array(6).fill('mk82')])
     expect([strike[1].fixture, fuel.strike]).toEqual(['alq184', full])
     expect(permitted(strike, 'open', 'a10c')).toBe(true)
     expect(permitted(strike, 'open', 'a10c', false)).toBe(false)
@@ -206,12 +218,36 @@ describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10Câ
   it('fly as they hang: the Air Forceâ€™s guided bombs without the Navyâ€™s coat', () => {
     expect([flown('gbu12', parts, 'gbu123'), flown('gbu31', parts), flown('mk82', parts), flown('9m', parts)]).toEqual(['gbu12_plain', 'gbu31_plain', 'mk82', 'aim9m'])
   })
-  it('open the ballute behind its bomb', () => {
+  const nodes = (file: string) => {
+    const glb = readFileSync(file)
+    return (JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string; scale?: number[] }[] }).nodes
+  }
+  // one whose tail or wings open as it falls, or whose rockets have gone, is another shape from then on: with no distant model of that, or no
+  // size for it, it would be drawn whole at any range
+  it('each have a distant model, open as well where they open, and the size it takes over at', () => {
+    const lacking: string[] = [], seen = new Set<string>()
+    for (const kind of new Set(Object.values(parts).map(({ round }) => round?.kind))) {
+      const far = [`../assets/${kind}-far.glb`, `../assets/${kind}-far-new.glb`].map(local).find(existsSync)
+      if (!kind || !far) continue
+      const { stages, joints } = JSON.parse(readFileSync([`../assets/${kind}.json`, `../assets/${kind}-new.json`].map(local).find(existsSync)!, 'utf8')) as { stages?: Record<string, number>; joints?: Record<string, { drive?: string }> }
+      const names = nodes(far).map(({ name }) => name), opens = names.includes(`${kind}_open`) || Object.values(joints ?? {}).some(({ drive }) => drive === 'open')
+      if (!names.includes(kind) || !stages?.far) lacking.push(kind)
+      if (opens && (!names.includes(`${kind}_open`) || !stages?.open)) lacking.push(`${kind}_open`)
+      if (opens) seen.add(kind)
+    }
+    expect(lacking).toEqual([])
+    expect([...seen].sort()).toEqual(['bsu49', 'cbu103', 'cbu105', 'cbu87', 'cbu97', 'gbu10_plain', 'gbu12_plain', 'lau131', 'lau131-apkws'])
+  })
+  it.skipIf(!existsSync(local('../assets/bsu49-new.glb')))('open the ballute behind its bomb', () => {
     const root = new THREE.Group(), { points } = built.bsu49!
-    for (const name of ['ballute', 'lid']) root.add(Object.assign(new THREE.Object3D(), { name }))
-    const size = (open: number) => (pose(root, points, 'open', open), root.getObjectByName('ballute')!.scale.x)
+    // each part as its model rests, the ballute packed
+    for (const { name, scale } of nodes(local('../assets/bsu49-new.glb'))) {
+      const part = Object.assign(new THREE.Object3D(), { name })
+      part.scale.fromArray(scale ?? [1, 1, 1])
+      root.add(part)
+    }
+    const size = (open: number) => (pose(root, points, 'open', open), root.getObjectByName('ballute')!.scale.toArray())
     const [shut, half, full] = [size(0), size(0.5), size(1)]
-    expect([shut < half, half < full, size(0) === shut]).toEqual([true, true, true])
-    expect(full / shut).toBeCloseTo(1000)
+    for (const [size_, times] of [[shut, 0.001], [half, 0.5005], [full, 1], [size(0), 0.001]] as const) for (const way of size_) expect(way).toBeCloseTo(times, 6)
   })
 })

@@ -19,6 +19,7 @@
 // points file (vapour): where the vortices leave it, its canopy at stations
 // along it, its axis, and the wing's upper surface at spans.
 import * as THREE from 'three'
+import { LIFTED } from './bending'
 import { air, VEIL } from './trail'
 
 export interface Points {
@@ -52,7 +53,7 @@ void main(){
 	vec3 p=uEye+uForward*t+(toward-uForward*along)+(uRight*corner.x+uUp*corner.y)*reach;   // each slice a square over the sphere's section, square to the view
 	vBody=p; vStep=max(last-first,0.0)/${SLICES - 1}.0; vAlong=t;
 	vec4 mvPosition=modelViewMatrix*vec4(p,1.0);
-	gl_Position=projectionMatrix*mvPosition;
+	gl_Position=projectionMatrix*mvPosition; ${LIFTED('mvPosition')}
 	#include <fog_vertex>
 }`
 
@@ -300,7 +301,7 @@ void main(){
 	vState=state; vRound=turn; vBody=position;
 	vec4 mvPosition=modelViewMatrix*vec4(position,1.0);
 	vNormal=normalize(normalMatrix*normal); vView=normalize(-mvPosition.xyz);
-	gl_Position=projectionMatrix*mvPosition;
+	gl_Position=projectionMatrix*mvPosition; ${LIFTED('mvPosition')}
 	#include <fog_vertex>
 }`
 const ROPE_FRAGMENT = `

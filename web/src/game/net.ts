@@ -1103,6 +1103,7 @@ export interface InputSample {
   parachute: boolean // the braking parachute's handle, held out while it is wanted
   mixture: number // a piston engine's mixture lever, 0 full rich to 1 cut off
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
+  automatic: boolean // the automatic throttle engaged: the Rafale's law then holds the path
   reverted: boolean // mission computer 1 lost: false in a match, where the server models no such failure and ignores it (#30) - it dropped the limiter's weight schedule and the stores' roll limit for free
   held: number // wing fuel held at INHIBIT, kg; a server that predates it burns the wings' fuel with the rest
   status: Report // this aircraft's identification and link status, relayed to the session, and whether its jammer set is deaf, which is not (mids.ts): a server that predates it reads nothing
@@ -1205,7 +1206,7 @@ export class Net {
   racksRevision = 0 // bumped on every roster stores update (#18) — the engine re-applies remote loadouts when it moves, so a mid-flight jettison shows
   score: Record<string, number> = {} // teams mode running score (welcome + kill events)
   darts: Dart[] = [] // the recipient's nearest server missiles, from the poses datagram — the engine renders every dart another player fired
-  dartsAt = 0 // arrival time of the dart set (performance.now()), for dead reckoning
+  dartsAt = 0 // when the dart set was true (performance.now()), a usual journey later, for dead reckoning
   wrecks: Wreck[] = [] // the match's pilotless wrecks, from the newest snapshot (#185), in the server's world frame
   wrecksTick = -Infinity // the tick that snapshot holds them at: each is carried on along its velocity from tick / 60, the time render() keeps
   private shattered = new Map<number, number>() // wreck number -> the tick a ram broke it up at, until a snapshot past that tick arrives
@@ -1604,7 +1605,10 @@ export class Net {
             ...d,
             position: [origin[0] + d.position[0], origin[1] + d.position[1], origin[2] + d.position[2]],
           }))
-          this.dartsAt = at
+          // By the smoothed clock, as the jets are: counted from its arrival,
+          // a set 30 ms late drew a round 15 m back until the next. Never
+          // after it arrived, where a stalled frame has thrown the clock late.
+          this.dartsAt = Math.min(at, (tick / 60 + this.clock) * 1000)
         }
         break
       }
@@ -1984,6 +1988,7 @@ export async function record(match: {
   carriers: number // carriers sunk
   destroyers: number // destroyers sunk
   hits: number // hits on ships that were neither
+  parked: number // parked aircraft destroyed
 }): Promise<void> {
   try {
     // keepalive: this row is written as the pilot LEAVES - often from a
@@ -2023,6 +2028,7 @@ export interface MatchRow {
   carriers: number
   destroyers: number
   hits: number
+  parked: number // parked aircraft destroyed (rows before schema 21 carry 0)
 }
 
 // recording_store uploads a gzipped ACMI as multipart: the 1 MB non-multipart
@@ -2112,6 +2118,7 @@ export interface MatchTotals {
   carriers: number
   destroyers: number
   hits: number
+  parked: number
 }
 
 // log reads one page of this player's flights, newest first: the first page,

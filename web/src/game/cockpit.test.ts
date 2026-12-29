@@ -781,6 +781,61 @@ describe('local', () => {
     expect(world.panels.bindMode).toBe(THREE.DetachedBindMode)
   })
 
+  it("casts at the runs of triangles the ray passes near alone, and answers as three's own reading does", () => {
+    // three rough sheets of 3,200 triangles, each on a bone of its own that has moved since it was bound, and a last triangle across two
+    const made = (): THREE.SkinnedMesh => {
+      const place: number[] = [], index: number[] = [], bone: number[] = [], weight: number[] = []
+      for (let k = 0; k < 3; k++)
+        for (let row = 0; row <= 40; row++)
+          for (let column = 0; column <= 40; column++) {
+            if (row < 40 && column < 40) { const at = place.length / 3; index.push(at, at + 1, at + 41, at + 1, at + 42, at + 41) }
+            place.push(k * 0.3 + 0.02 * Math.sin(row * 7 + column * 3 + k), row * 0.02 - 0.4, column * 0.02 - 0.4)
+            bone.push(k, 0, 0, 0)
+            weight.push(1, 0, 0, 0)
+          }
+      const last = place.length / 3
+      place.push(-0.1, -0.3, -0.3, -0.1, 0.4, -0.3, -0.1, -0.3, 0.4)
+      index.push(last, last + 1, last + 2)
+      bone.push(0, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0)
+      weight.push(0.5, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0.5, 0.5, 0, 0)
+      const geometry = new THREE.BufferGeometry()
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(place, 3))
+      geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(bone, 4))
+      geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weight, 4))
+      geometry.setIndex(index)
+      const root = new THREE.Group(), bones = [0, 1, 2].map(() => new THREE.Bone())
+      const mesh = new THREE.SkinnedMesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))
+      root.add(...bones, mesh)
+      root.position.set(120, 9000, -40)
+      root.updateMatrixWorld(true)
+      mesh.bind(new THREE.Skeleton(bones))
+      bones[1].position.set(0.05, 0.45, 0.1)
+      bones[1].rotation.set(0.4, 0.2, -0.3)
+      bones[2].position.set(-0.1, -0.5, 0)
+      root.updateMatrixWorld(true)
+      return mesh
+    }
+    const mesh = made(), plain = made()
+    expect(local(mesh.parent!)).toBe(true)
+    let read = 0
+    const vertex = mesh.getVertexPosition
+    mesh.getVertexPosition = function (this: THREE.SkinnedMesh, i: number, to: THREE.Vector3) { read++; return vertex.call(this, i, to) }
+    const ray = new THREE.Raycaster()
+    let hits = 0, casts = 0
+    for (let y = -0.9; y < 0.95; y += 0.083)
+      for (let z = -0.5; z < 0.55; z += 0.11) {
+        ray.ray.origin.set(119, 9000, -40)
+        ray.ray.direction.set(1, y, z).normalize()
+        ray.far = casts++ % 3 ? Infinity : 1.2
+        const [ours, theirs] = [mesh, plain].map((m) => ray.intersectObject(m).map((h) => [h.faceIndex, +h.distance.toFixed(6), h.face!.a]))
+        expect(ours).toEqual(theirs)
+        hits += ours.length
+      }
+    expect(hits).toBeGreaterThan(100) // every sheet met, some of them at once
+    expect(read / casts).toBeLessThan(0.25 * mesh.geometry.index!.count)
+    expect(mesh.geometry.drawRange).toEqual({ start: 0, count: Infinity }) // all of it drawn again
+  })
+
   it('reads a cast and its bounds through one swap of the matrix it skins back by, not one a vertex', () => {
     const world = cockpit(13000)
     expect(local(world.root)).toBe(true)

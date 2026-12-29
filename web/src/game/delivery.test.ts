@@ -97,6 +97,15 @@ describe('the release order', () => {
     expect(delivery.priority(selected(), STRIKE)).toBe(2)
   })
 
+  it('takes the two missiles of the Su-57 one a press, from the port station first', () => {
+    const load = normalize({ 2: { fixture: 'ejector', stores: ['kh58'] }, 5: { fixture: 'ejector', stores: ['kh58'] } }, 'su57'), state = delivery.fresh()
+    expect(delivery.weapons(load)).toEqual(['kh58'])
+    expect(delivery.select(state, load, 'kh58')).toBe(true)
+    expect(delivery.current(state)).toMatchObject({ mode: 'manual', electronic: 'instant', quantity: 1 })
+    expect(delivery.stations(load, 'kh58', 'su57')).toEqual([2, 5])
+    expect(delivery.next(state, load, 'su57')).toEqual({ station: 2, name: 'kh582' })
+  })
+
   it('steps round the stations carrying the weapon', () => {
     const state = selected()
     const seen = [1, 2, 3, 4].map(() => (delivery.step(state, STRIKE), delivery.priority(state, STRIKE)))
@@ -521,6 +530,7 @@ describe('a GPS weapon\'s program', () => {
     expect(program).toEqual({ mode: 'manual', mechanical: 'off', electronic: 'instant', drag: 'free', quantity: 1, multiple: 1, interval: 0, reticle: 0 })
     expect(delivery.valid(program, 'gbu38')).toBe(true)
     expect(delivery.standard('blu111')).toEqual(delivery.standard()) // a plain bomb's as ever
+    expect(delivery.standard('bsu49')).toEqual({ ...delivery.standard(), drag: 'retarded' }) // the A-10C's pages have no DRAG to open its ballute by
   })
 
   it('offers its electrical fuzing alone, and a plain bomb beside it its own options', () => {

@@ -98,7 +98,7 @@ describe.skipIf(!row)('the built model', () => {
   })
   // engine.ts's shed_panels hides the node the points file names, and with it all that rides there.
   it('parts with a wing\'s outer half and all that goes with it, and with nothing else', () => {
-    const file = readFileSync(fileURLToPath(new URL('../assets/f22-new.glb', import.meta.url)))
+    const file = readFileSync(fileURLToPath(new URL('../assets/f22.glb', import.meta.url)))
     const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
     for (const side of ['left', 'right'] as const) {
       const torn = nodes.findIndex((node) => node.name === points.sheds[side])

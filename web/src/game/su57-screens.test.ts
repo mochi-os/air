@@ -22,7 +22,7 @@ const flying = (over: Partial<State> = {}): State => ({
   language: 'ru', mode: 'far_air', clock: 5588, heading: 106 * D, track: 104 * D, pitch: 24 * D, roll: -4 * D, slip: 1 * D, airspeed: 305 / 3.6, true: 490 / 3.6, groundspeed: 480 / 3.6, mach: 0.45, limit: 1400 / 3.6,
   load: 1.3, most: 7.9, least: -1.1, alpha: 14 * D, altitude: 8090, radar: 681, minimum: 200, climb: 36, engines: [{ speed: 0.978, heat: 649, reheat: true }, { speed: 0.978, heat: 649, reheat: true }],
   fuel: { left: 8600, capacity: 10300, flow: 2.4 }, hydraulics: [1, 1], electrics: [0.95, 0.9], cabin: 2400, gear: 1, bays: { 'main.aft': 0.4 },
-  rounds: [{ station: 1, name: 'r74m2' }, { station: 2, name: 'r77m' }, { station: 3, name: 'r77m' }, { station: 4, name: 'r77m' }, { station: 6, name: 'r74m2' }], gun: 150, weapon: 'r77m', armed: true,
+  rounds: [{ station: 1, name: 'r74m2' }, { station: 2, name: 'r77m' }, { station: 3, name: 'r77m' }, { station: 4, name: 'r77m' }, { station: 6, name: 'r74m2' }], gun: 150, weapon: 'r77m', armed: true, launch: false,
   zone: { least: 3000, sure: 28000, most: 62000 }, radio: ['124.000', '243.000'], code: '7000', cautions: [{ ru: 'ТОПЛИВО МАЛО', en: 'FUEL LOW', level: 'caution' }],
   contacts: [enemy, { ...enemy, name: 'b', north: -22000, east: 30000, kind: 'unknown', chosen: false }, { ...enemy, name: 'c', north: 6000, east: 20000, kind: 'friend', chosen: false }],
   scan: { on: true, azimuth: 60 * D, middle: 0, elevation: 0, range: 200000 }, threats: [{ bearing: -40 * D, name: '18', level: 'search' }, { bearing: 15 * D, name: '15', level: 'launch' }],
@@ -124,6 +124,19 @@ test('a shot is offered only armed and inside its range, and a break away only t
   expect(at(40000, { armed: false })).not.toContain('ПР')
   expect(at(2000)).toContain('ОТВ')
   expect(at(2000)).not.toContain('ПР')
+})
+
+test('a missile for the surface is named with how many are left, and offered as it can go, on the page and the glass', () => {
+  const rounds = [{ station: 2, name: 'kh58' }, { station: 5, name: 'kh58' }]
+  for (const mode of ['far_surface', 'near_surface'] as const) {
+    const jet = (launch: boolean) => flying({ mode, rounds, weapon: 'kh58', zone: null, launch })
+    for (const words of [(on: boolean) => drawn('left', showing('air'), jet(on)), (on: boolean) => seen(jet(on)).words]) {
+      expect(words(true)).toEqual(expect.arrayContaining(['Х-58УШК', '2', 'ПР']))
+      expect(words(false)).toContain('Х-58УШК')
+      expect(words(false)).not.toContain('ПР')
+    }
+    expect(seen(jet(true), { target: { x: 0.05, y: 0 } }).words).not.toContain('48.8') // no ring for the jet the radar follows
+  }
 })
 
 test('drawn larger, the head-up display keeps what lies on the world in its place', () => {

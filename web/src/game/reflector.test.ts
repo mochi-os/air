@@ -95,9 +95,9 @@ describe('the floating decoy', () => {
     expect(shader.uniforms.u_middle.value).toEqual(new THREE.Vector2(3, 4))
     // the waves read where and as finely as the sea's mesh reads them (ocean.ts)
     const [reads, spacing] = ['textureLod(map,(AT+u_laid[c])/LENGTHS[c],log2(max(2.0*u_size*gap/LENGTHS[c],1.0))).xyz', 'gap=max(u_mesh.x*ring,u_mesh.y*ring)']
-    expect(VERTEX).toContain(reads.replace('AT', 'position.xz'))
+    expect(VERTEX('')).toContain(reads.replace('AT', 'position.xz'))
     expect(SWELL).toContain(reads.replace('AT', 'at'))
-    for (const text of [VERTEX, SWELL]) expect(text).toContain(spacing)
-    for (const text of [VERTEX, SWELL]) expect(text.match(/cascade\(u_displacement\d/g)).toHaveLength(3)
+    for (const text of [VERTEX(''), SWELL]) expect(text).toContain(spacing)
+    for (const text of [VERTEX(''), SWELL]) expect(text.match(/cascade\(u_displacement\d/g)).toHaveLength(3)
   })
 })

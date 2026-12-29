@@ -7,16 +7,19 @@
 // National Centers for Environmental Information and the British Geological
 // Survey (public domain; Credits cites it): a spherical harmonic series of
 // degree and order 12, valid from 2025.0 to 2030.0, evaluated at a place on
-// the WGS84 ellipsoid as the model's technical report sets out. The jet's
-// navigation reads its declination as the magnetic variation (NATOPS
-// 24.2.5.6), and the standby compass's card swings in the whole field.
+// the WGS84 ellipsoid as the model's technical report sets out. Before 2025
+// the coefficients are the International Geomagnetic Reference Field's
+// (igrf.ts), of degree and order 13 from 1900. The jet's navigation reads the
+// field's declination as the magnetic variation (NATOPS 24.2.5.6), and the
+// standby compass's card swings in the whole field.
 
 import { EQUATOR, FLATTENING, type Place, type Vec } from './earth'
+import { DEGREE, EVERY, FIRST, IGRF, LAST } from './igrf'
 
 const EPOCH = 2025
-const END = 2030 // a date outside the model's span is held to its nearer end
+const END = 2030 // a date outside both models' span is held to its nearer end
 const RADIUS = 6371200 // the geomagnetic reference radius, m
-const ORDER = 12
+const ORDER = 13 // the IGRF's; MODEL's stops at 12
 const ECCENTRIC = FLATTENING * (2 - FLATTENING)
 
 // MODEL: the Gauss coefficients g and h and their yearly rates of change,
@@ -70,7 +73,7 @@ const SCHMIDT = new Float64Array(SIDE * SIDE)
 const RECURSION = new Float64Array(SIDE * SIDE)
 {
   let k = 0
-  for (let n = 1; n <= ORDER; n++) for (let m = 0; m <= n; m++) INDEX[n * SIDE + m] = 4 * k++
+  for (let n = 1; n <= ORDER; n++) for (let m = 0; m <= n; m++) INDEX[n * SIDE + m] = k++
   SCHMIDT[0] = 1
   for (let n = 1; n <= ORDER; n++) {
     SCHMIDT[n * SIDE] = (SCHMIDT[(n - 1) * SIDE] * (2 * n - 1)) / n
@@ -80,6 +83,40 @@ const RECURSION = new Float64Array(SIDE * SIDE)
 }
 const legendre = new Float64Array(SIDE * SIDE)
 const slope = new Float64Array(SIDE * SIDE)
+
+// The coefficients at a time, g and h of each (n, m) in turn, kept until another time is asked for.
+const TERMS = (ORDER * (ORDER + 3)) / 2
+const gauss = { time: NaN, values: new Float64Array(2 * TERMS) }
+let epochs: Float64Array | null = null // the IGRF's, nT: each coefficient's values at its epochs in turn, unpacked when a date first needs them
+
+function unpacked(): Float64Array {
+  const binary = atob(IGRF), across = (LAST - FIRST) / EVERY + 1
+  if (DEGREE !== ORDER || binary.length !== 4 * TERMS * across) throw new Error(`the IGRF is ${binary.length} bytes, of degree ${DEGREE}`)
+  const words = new DataView(Uint8Array.from(binary, (c) => c.charCodeAt(0)).buffer), out = new Float64Array(2 * TERMS * across)
+  for (let i = 0; i < out.length; i++) {
+    const word = words.getInt16(2 * i, true)
+    out[i] = i % across ? out[i - 1] + word / 100 : word
+  }
+  return out
+}
+
+// coefficients is the model of a time: MODEL from its epoch on, and before it the IGRF, straight from each epoch
+// to the next as that model is defined.
+function coefficients(time: number): Float64Array {
+  const at = Math.min(END, Math.max(FIRST, time))
+  if (at === gauss.time) return gauss.values
+  if (at >= EPOCH) {
+    const t = at - EPOCH
+    gauss.values.fill(0)
+    for (let i = 0; i < MODEL.length / 4; i++) for (let part = 0; part < 2; part++) gauss.values[2 * i + part] = MODEL[4 * i + part] + t * MODEL[4 * i + part + 2]
+  } else {
+    epochs ??= unpacked()
+    const across = (LAST - FIRST) / EVERY + 1, since = (at - FIRST) / EVERY, k = Math.floor(since), share = since - k
+    for (let i = 0; i < 2 * TERMS; i++) gauss.values[i] = epochs[i * across + k] * (1 - share) + epochs[i * across + k + 1] * share
+  }
+  gauss.time = at
+  return gauss.values
+}
 
 // Field: the field's components along the ellipsoid's local north, east and
 // down at a place, nT.
@@ -98,7 +135,7 @@ export function year(date: Date): number {
 
 // field is the field at a place and time (a year as year() counts it).
 export function field(place: Place, time: number): Field {
-  const t = Math.min(END, Math.max(EPOCH, time)) - EPOCH
+  const model = coefficients(time)
   // The place in geocentric spherical coordinates: its radius, its geocentric
   // latitude, and the colatitude the series is written in.
   const sinφ = Math.sin(place.latitude), cosφ = Math.cos(place.latitude)
@@ -130,8 +167,8 @@ export function field(place: Place, time: number): Field {
   for (let n = 1; n <= ORDER; n++) {
     const reach = (RADIUS / radius) ** (n + 2)
     for (let m = 0; m <= n; m++) {
-      const at = n * SIDE + m, i = INDEX[at], s = SCHMIDT[at]
-      const g = (MODEL[i] + t * MODEL[i + 2]) * s, h = (MODEL[i + 1] + t * MODEL[i + 3]) * s
+      const at = n * SIDE + m, i = 2 * INDEX[at], s = SCHMIDT[at]
+      const g = model[i] * s, h = model[i + 1] * s
       const c = Math.cos(m * place.longitude), w = Math.sin(m * place.longitude)
       outward += (n + 1) * reach * (g * c + h * w) * legendre[at]
       northward += reach * (g * c + h * w) * slope[at]

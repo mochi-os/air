@@ -21,7 +21,7 @@ const drawn = (fires: Fires) => {
   fires.draw(billows)
   billows.sort({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 })
   const words = (billows.mesh.geometry.getAttribute('place') as THREE.InterleavedBufferAttribute).data.array as Float32Array
-  return Array.from({ length: billows.count }, (_, k) => [...words.subarray(k * 20, k * 20 + 20)])
+  return Array.from({ length: billows.count }, (_, k) => [...words.subarray(k * 21, k * 21 + 21)])
 }
 
 describe('the pictures of the bursts', () => {
@@ -54,6 +54,18 @@ describe('what draws them', () => {
     const { vertexShader } = new Billows(1).mesh.material
     const own = [...vertexShader.matchAll(/attribute \w+ ([^;]+);/g)].flatMap((m) => m[1].split(','))
     expect(own.length + 3).toBeLessThanOrEqual(16)
+  })
+
+  it('knows how high what is under each billow stands, by how low the billow reaches', () => {
+    const billows = new Billows(8), asked: number[][] = []
+    billows.under = (x, z, low) => { asked.push([x, z, low]); return low < 4 ? 4 : -1e9 }
+    billows.add(10, 9, -20, 6, 0, 0, 0, 1, 1, 1, 1, 0)
+    billows.haze(10, 30, -30, 6, 1, 1, 1, 1, 0)
+    billows.streak(10, 4, -40, 1, 0, 0, 9, 1, 1, 1, 1)
+    billows.sort({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -1 })
+    const under = billows.mesh.geometry.getAttribute('under')
+    expect(asked).toEqual([[10, -20, 3], [10, -30, 24]])
+    expect([0, 1, 2].map((k) => under.getX(k))).toEqual([-1e9, -1e9, 4]) // the furthest first: the streak, the haze and the billow
   })
 
   it('takes the furthest first', () => {

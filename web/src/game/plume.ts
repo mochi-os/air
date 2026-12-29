@@ -13,6 +13,7 @@
 // from it. Its shape does not change with power, so it is sampled once into a texture; the
 // stage sets the exit's size and the gas's peak temperature, the flight Mach the diamonds.
 import * as THREE from 'three'
+import { LIFTED } from './bending'
 import { VEIL, air } from './trail'
 import { FOG } from './atmosphere'
 
@@ -268,7 +269,7 @@ export type Shared = ReturnType<typeof shared>
 const VERTEX = `
 	varying vec3 v_local; varying vec3 v_eye; varying float v_height;
 	void main(){ v_local=position; v_eye=(inverse(modelMatrix)*vec4(cameraPosition,1.0)).xyz; v_height=(modelMatrix*vec4(position,1.0)).y;
-		gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`
+		vec4 view=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*view; ${LIFTED('view')} }`
 
 function fragment(tone: string): string {
   const reach = Math.max(...SHAPE.radii.map(r => r[1]))
@@ -308,7 +309,7 @@ const POINT_VERTEX = `
 		float across=u_point/metre;   // the point's width in metres at its distance
 		float weight=1.0-smoothstep(u_handover.x,u_handover.y,span*metre);   // fading as the mesh's flame grows to be seen
 		v_light=light*weight/(0.7854*across*across);   // the flame's whole light spread over the point's disc
-		v_far=far; gl_PointSize=u_point; gl_Position=projectionMatrix*view; }`
+		v_far=far; gl_PointSize=u_point; gl_Position=projectionMatrix*view; ${LIFTED('view')} }`
 
 function point_fragment(tone: string): string {
   return `

@@ -892,7 +892,7 @@ exterior's figure (`pilot.py`, `layout.pilot`) is the exterior's alone.
 The panels wear atlases of their own (`paint()`, `layout.panel` paint; `--draft` keeps the flat swatches and skips
 the bakes), one a region (`regions`: the instrument panel forward of the consoles, each console with its wall and sill,
 and the rest in the panels' own `cockpit`, the seat, the stick and the floor between the consoles, `rest` a side
-where each region's is `atlas`): each piece goes whole to the first region its middle lies in
+where each region's is its own `atlas`): each piece goes whole to the first region its middle lies in
 (`regioned()`), and each region is a mesh of its own (`panels_<name>`, `divided()`) in a material of its own
 (`cockpit_<name>`), so the seat sees four atlases' texels where it saw one. `--cache DIR` keeps each region's bakes
 between builds (`tools/cache.py`), under a key of the faces of every mesh the bakes' rays meet, the other regions',
@@ -900,8 +900,32 @@ lenses', screens' and combiner's with its own (`keyed()`, which `--keys FILE` wr
 `test_cockpit.py` `KeyTest`). Each face takes a place of its own in its region's atlas (Blender's smart projection),
 each island scaled to `near` over its distance from the design eye (held at `near` and `far`, `distance`), so
 the screen gets about as many texels a pixel close by as across the cockpit, and to `hidden` of that across where
-the eye sees none of its faces from the seat's travel (`eyes()`, `seen()`, past every region's faces;
-`RegionTest`), and packed by their outlines, so the small ones nest inside the canopy bow's arcs (`AtlasTest`). Cycles bakes each texel's finish, place and facing, its occlusion out to `reach` and to `cavity`, and
+the eye sees none of its faces, and packed by their outlines, so the small ones nest inside the canopy bow's arcs
+(`AtlasTest`). An island longer than `longest` inches is cut across its length (`shortened()`): a wall strip 88 in
+(2.2 m) long, laid across the square, otherwise set the scale of everything else on it.
+
+The painted build leaves out what nothing in the game can see (`sighted()`, `sight.py`, `test_sight.py`), and paints the
+rest by who sees it:
+
+- at full size, what the eye sees from where the game puts it (`places()`: the seat's travel, and the shake buffet
+  adds), with every control anywhere in its travel, and the canopy open, shut or gone;
+- at `hidden`, what only a canopy mirror, the canopy glass's reflection (from straight above) or a head leaned further
+  than the game's (`beyond()`) shows;
+- no texels, what nothing sees but which alone keeps the sun off a face that is seen: the game casts its shadows
+  from this mesh. It takes one point of the atlas;
+- and the rest is cut off (`trimmed()`) once the bakes, whose rays it stands in the way of, are done.
+
+A face counts as hidden only where the still cockpit, or one moving part wherever its own drives put it, stands in
+the way, so a control that moves alone never hides one that shows when it does. Lines are cast to every face, then at
+random from random places with every control at a random value, which finds the slivers the first miss. They are cast at
+the triangles the file holds, not at the drawing's faces: a four-sided face that is not flat bulges or dips by the
+corners it is cut between, and cut the other way seven panels of the right wall, in front of its skin in the game,
+counted as buried behind it (`AtlasTest` looks from the seat at the finished file for any face left bare). A drawing whose
+new part moves in a way none did before needs nothing more; a camera the game puts anywhere new in this cockpit does
+(`head`, or a view of its own in `sight.py`), or it will see holes. The backs of the panels are open in the model
+viewer, which looks from where the game never does.
+
+Cycles bakes each texel's finish, place and facing, its occlusion out to `reach` and to `cavity`, and
 the normal of its faces rounded `bevel` over every edge, in tangent space (`maps()`); `painted()` lays each finish's
 measured colour over them in linear light with its grain and mottle (each noise scaled to the spread the photos
 measure), the cushions' waffle weave, dust on what faces up as far as it does, the most in the hollows and none on a wall (the photos show the bezels clean black), and the convex edges of the black,
@@ -911,7 +935,8 @@ metallicRoughness, `layout.panel` paint surface, at `surface atlas` a side), eac
 the worn edges rubbed smoother and the dust rougher by the shares `painted()` lays their colours by, and the
 occlusion in its red, named again as glTF's occlusionTexture. All three go into the GLB as JPEG, without tangents
 (the exporter computes none over the panels' polygons; the loader takes them from the screen, `game/model.ts`
-`load()`), and `../texswap.py` encodes every one UASTC before it ships (below): ETC1S's blocks blot the grain,
+`load()`), and `../texswap.py` encodes every one UASTC before it ships (below), at quality 3 as the other cockpits are (the
+colours 43 dB from the build's own, the normals 40, for a sixth less to download than quality 8): ETC1S's blocks blot the grain,
 bend the bevels and band the occlusion. The engine's loader (`game/model.ts` `load()`) applies the normal and
 surface maps, and the occlusion where it names the surface map's image, which shades the sky's light and its
 reflection (`sky`, `occlude()`). The occlusion reaches across the whole cockpit (`reach`), so it is the share of
@@ -941,10 +966,10 @@ pages, and the IFEI's and UFC's readouts, each window on a canvas of its own (`c
 lighting group is lit by its interior lights knob in the engine: instrument panel, consoles, warning and caution.
 `--prototype` builds the prototype (#302) instead: six stand-in controls of every kind on a plate, and a toggle on
 a level console beside the seat. With it, `--copies N` lays N sets of them, for the cost of a whole cockpit's worth
-of joints, and `--parts` builds each control as a node of its own, the comparison. Shown in the model viewer as `fa18c-cockpit-new.glb` (with `fa18c-cockpit-new.json`; both kept out
-of git); the game flies `fa18c-cockpit.glb` and `fa18c-cockpit.json`, copied in together from one build as the
+of joints, and `--parts` builds each control as a node of its own, the comparison. The model viewer shows it when copied into the client's assets as `fa18c-cockpit-new.glb` (with
+`fa18c-cockpit-new.json`; both kept out of git): delete them after, since every build carries them. The game flies `fa18c-cockpit.glb` and `fa18c-cockpit.json`, copied in together from one build as the
 exterior's are, the model through the encoder on the way:
 
 ```
-python3 ../texswap.py OUT.glb ../../web/src/assets/fa18c-cockpit.glb uastc
+python3 ../texswap.py OUT.glb ../../web/src/assets/fa18c-cockpit.glb uastc "" 3
 ```

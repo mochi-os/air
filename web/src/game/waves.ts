@@ -21,7 +21,7 @@
 // The horizontal displacement is choppiness times -i k/|k| h with the sign that
 // sharpens crests and flattens troughs, as a Gerstner wave does.
 import * as THREE from 'three'
-import { amplitudes, CASCADES, slopes, type Wind } from './spectrum'
+import { amplitudes, CASCADES, omega, slopes, type Wind } from './spectrum'
 
 const CHOPPY = 1.2
 // REPEAT is the seconds after which the FFT sea repeats exactly: each wave's
@@ -120,11 +120,69 @@ function quantile(p: number): number {
   )
 }
 
+// Water is the sea's surface where something floats: how far the waves have carried it, m east, up and south, and
+// how it leans, metres of rise to a metre east and south.
+export interface Water {
+  east: number
+  height: number
+  south: number
+  leans: [number, number]
+}
+
+// floating is the sea at one place of the chart as EVOLVE and the transform have it, for what floats there, at any
+// moment: the waves are added up once by the rate they run at, whole cycles in REPEAT, which leaves a few hundred turns
+// to a moment. reach is how far it bears on the water, m from its middle: waves short beside that pass under it unfelt.
+export function floating(
+  table: Float32Array,
+  size: number,
+  x: number,
+  z: number,
+  reach: number
+): (time: number) => Water {
+  const rates = new Map<number, Float64Array>() // by cycles: the cosine's and the sine's share of each of the five
+  for (let c = 0; c < 2; c++) // the third tile's are ripples to anything that floats
+    for (let j = 0; j < size; j++)
+      for (let i = 0; i < size; i++) {
+        const o = (j * size * CASCADES.length + c * size + i) * 4
+        if (!table[o] && !table[o + 1]) continue
+        const unit = (2 * Math.PI) / CASCADES[c]
+        const kx = (i - size / 2) * unit,
+          kz = (j - size / 2) * unit
+        const k = Math.hypot(kx, kz)
+        const felt = 2 * Math.exp(-0.5 * (k * reach) ** 2) // each is paired with its opposite's conjugate
+        if (k < 1e-6 || felt < 1e-3) continue
+        const cycles = Math.floor((omega(k) * REPEAT) / (2 * Math.PI) + 0.5)
+        const cos = Math.cos(kx * x + kz * z),
+          sin = Math.sin(kx * x + kz * z)
+        const a = felt * (table[o] * cos - table[o + 1] * sin),
+          b = felt * (table[o] * sin + table[o + 1] * cos)
+        let sum = rates.get(cycles)
+        if (!sum) rates.set(cycles, (sum = new Float64Array(10)))
+        sum[0] += a
+        sum[1] += b
+        ;[(CHOPPY * kx) / k, (CHOPPY * kz) / k, kx, kz].forEach((by, n) => {
+          sum[2 + 2 * n] -= by * b
+          sum[3 + 2 * n] += by * a
+        })
+      }
+  return (time) => {
+    const all = [0, 0, 0, 0, 0]
+    for (const [cycles, sum] of rates) {
+      const turn = (2 * Math.PI * cycles * time) / REPEAT,
+        cos = Math.cos(turn),
+        sin = Math.sin(turn)
+      for (let n = 0; n < 5; n++) all[n] += sum[2 * n] * cos + sum[2 * n + 1] * sin
+    }
+    return { height: all[0], east: all[1], south: all[2], leans: [all[3], all[4]] }
+  }
+}
+
 export class Waves {
   private foams: THREE.WebGLRenderTarget[] = []
   private readonly foaming: THREE.ShaderMaterial
   readonly displacement: THREE.Texture[] = []
   readonly derivative: THREE.Texture[] = []
+  private readonly table: Float32Array<ArrayBuffer>
   private readonly amplitudes: THREE.DataTexture
   private readonly ping: THREE.WebGLMultipleRenderTargets
   private readonly pong: THREE.WebGLMultipleRenderTargets
@@ -143,8 +201,9 @@ export class Waves {
     readonly size: number
   ) {
     const width = size * CASCADES.length
+    this.table = amplitudes(wind, seed, size)
     this.amplitudes = new THREE.DataTexture(
-      amplitudes(wind, seed, size),
+      this.table,
       width,
       size,
       THREE.RGBAFormat,
@@ -259,6 +318,11 @@ export class Waves {
   // The foam as last laid, over the first cascade's tile.
   get breakers(): THREE.Texture {
     return this.foams[0].texture
+  }
+
+  // The water at a place of the chart, for what floats there.
+  floating(x: number, z: number, reach: number): (time: number) => Water {
+    return floating(this.table, this.size, x, z, reach)
   }
 
   dispose() {

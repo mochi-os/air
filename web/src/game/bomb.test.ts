@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import * as aiming from './aiming'
+import { bays, type Bays } from './bays'
 import * as delivery from './delivery'
 import * as illumination from './flares'
 import * as jdam from './jdam'
@@ -16,7 +17,7 @@ import * as stores from './stores'
 // the engine draws and records them. engine.ts cannot be imported (WebGL at
 // module scope), so the functions are lifted from its source and run against
 // stand-ins, as ground.test.ts does.
-const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+const source = readFileSync(process.env.AIR_ENGINE_SOURCE ?? fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8') // AIR_ENGINE_SOURCE: a negative control's scratch copy
 function lift(name: string): string {
   const start = source.indexOf(`function ${name}(`)
   expect(start, `${name} in engine.ts`).toBeGreaterThan(0)
@@ -24,7 +25,7 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const NAMES = ['bomb_release', 'release_ready', 'ship_held', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'bomb_piece', 'bomb_add', 'bombs_update', 'bomb_open', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read', 'cluster_open', 'pieces_read', 'playback_pieces', 'flares_shine', 'flare_fall', 'flare_piece', 'flare_dark', 'held_piece', 'rocket_piece', 'bomb_flame',
+const NAMES = ['bomb_release', 'bomb_drop', 'bombs_unload', 'release_ready', 'ship_held', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'store_held', 'bomb_piece', 'rocket_open', 'bomb_add', 'bombs_update', 'bomb_open', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read', 'cluster_open', 'pieces_read', 'playback_pieces', 'flares_shine', 'flare_fall', 'flare_piece', 'flare_dark', 'held_piece', 'rocket_piece', 'bomb_flame',
   'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close', 'guided_ready', 'guided_salvo']
 // CRASHED is fly_player's frame while the pilot is down or the mission done (#597)
 const CRASHED = /\n\tif\(crash_t>0\|\|mission_done\)\{\n[\s\S]*?\n\t\treturn; \}\n/.exec(source)?.[0] ?? 'throw new Error("the crashed frame is not in engine.ts")'
@@ -58,6 +59,8 @@ interface World {
   aboard(): Record<string, { fixture: string; stores: string[]; spent?: number[] }>
   release_hold(down: boolean): void
   release_tone(): number
+  bombs_unload(): void
+  doors: Bays
   bombs_clear(): void
   hotas: { release: boolean }
   arms: { arm: boolean }
@@ -139,7 +142,8 @@ function world(setting: Setting = {}): World {
     'stores',
     'jdam',
     'illumination',
-    `let running=true, flight_active=setting.flying??true, crash_t=setting.crashed?1:0, weapons_hold=!!setting.hold, sim_time=0, bomb_numbers=0, bomb_owed=null, release_train=null;
+    'bays',
+    `const doors=bays(setting.aircraft), bays_of=()=>doors; let running=true, flight_active=setting.flying??true, crash_t=setting.crashed?1:0, weapons_hold=!!setting.hold, sim_time=0, bomb_numbers=0, bomb_owed=null, release_train=null;
      const playback_gone=new Set();
      let MULTIPLAYER=!!setting.multiplayer, ground_rule=setting.rule??true, master=setting.master??'ag';
      const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10, ENDS=16, BOMBS_TOLD=64, BOMB_FALLING=0, BOMB_BURST=1, BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:'BLU-111', cbu87:'CBU-87' }, PIECES=2048, soot_queue=[], held=new Map(), flight_bomb_pieces=()=>{ const out=new Map(held); held.clear(); return out; }, puff_burst=()=>{}, audio_explosion=()=>{}, ground_height=()=>12, BOMB_KIND='Weapon+Bomb';
@@ -148,16 +152,16 @@ function world(setting: Setting = {}): World {
      const ownship={ pos:{ x:10, y:3000, z:20 }, velx:250, vely:0, velz:0, grounded:!!setting.grounded, aircraft:setting.aircraft, loadout:loadout_given };
      const node={ parent:{ matrixWorld:new THREE.Matrix4(), updateWorldMatrix(){} }, clone(){ return { applyMatrix4(){}, traverse(){}, layers:{ enable(){} }, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }; } };
      const whole=()=>{ const pylon=new THREE.Group(), bomb=new THREE.Group(), body=new THREE.Mesh(), hung=new THREE.Group(); body.name='body'; hung.name='hung'; hung.add(new THREE.Mesh()); bomb.add(body,hung); pylon.add(bomb); return { blu1112:bomb }; };
-     if(setting.model) ownship.racks={ nodes:setting.model==='whole'?whole():{ blu1112:node, blu1113:node } };
+     if(setting.model) ownship.racks={ nodes:setting.model==='whole'?whole():{ blu1112:node, blu1113:node, kh582:node } };
      let aiming=setting.aiming??null, aiming_at=0, aiming_fallen=null, release_consent=false; const nav={ designation:setting.designation??null };
      const arms={ arm:!setting.sim }, armament={ armed:()=>!setting.sim&&(setting.armed??true), simulated:()=>!!setting.sim }, arm_sense=()=>0, mc=()=>({ two:setting.computer??true }), hotas={ release:false };
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
      const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 }, gbu12:{ mnemonic:'82LG', charge:89 }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
+     const stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89 }, gbu12:{ mnemonic:'82LG', charge:89 }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni, kh58:stores.ORDNANCE.kh58, kh69:stores.ORDNANCE.kh69 }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
        if(slot){ const held=stores.carried(station,slot,aircraft); const e=held.find(c=>c.name===name); if(e) slot.stores[slot.fixture==='bru33'&&name.endsWith('d')?1:0]=''; } return next; };   // the loadouts here are not all ones normalize keeps
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
-     const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', luu2:'luu2', hydra70:'hydra70', zuni:'zuni' }, MISSILE_POINTS={ hydra70:{ points:{} }, zuni:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
+     const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', kh58:'kh58', luu2:'luu2', hydra70:'hydra70', zuni:'zuni' }, MISSILE_POINTS={ kh58:{ joints:{ wing:{ drive:'fold' } } }, hydra70:{ points:{} }, zuni:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
      const FLARE='luu2', FLARE_GLARE=0.012, _flare_nose=new THREE.Vector3(1,0,0), _flare_way=new THREE.Vector3(), camera={ position:new THREE.Vector3() }, puffs=[], smoke={ activeList:[], limit:2000 }, trail_puff=(...a)=>{ puffs.push(a); return true; }, stars_lit=[], fires={ star:(...a)=>stars_lit.push(a) };
      const stars={ material:{ uniforms:{ u_opacity:{ value:setting.night?0.95:0 } } } }, ocean_mat={ uniforms:{ ${/u_flares:\{value:\[[^\]]*\]\}/.exec(source)?.[0]} } }, flare_colour=new THREE.Color(1,0.86,0.66);
      const blast_lights=[0,1,2].map(()=>({ color:new THREE.Color(), intensity:0, distance:75, position:new THREE.Vector3() })), lights=[...blast_lights], flare_lamps=illumination.fresh().map(lamp=>({ ...lamp, light:null }));
@@ -173,11 +177,11 @@ function world(setting: Setting = {}): World {
      const theatre_point=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), earth_vector=(r,v)=>({ x:v.x, y:v.y, z:-v.z });
      const explosion_at=(...a)=>explosions.push(a), craters=[], CRATERS=256, crater_lay=(at,radius,depth)=>craters.push([at.x,at.y,at.z,radius,depth]);
      ${NAMES.map(lift).join('\n')}
-     let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{};
+     let mission_done=false; const tones_update=()=>{}, recording_sample=()=>{}, fireball=()=>{}, falling_update=()=>{}, carrier_time=0, ships_pose=()=>{};
      const crashed=(dt)=>{ ${CRASHED} };
-     return { crashed, remotes, bomb_release, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, stars_lit, smoke, launches, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
+     return { crashed, remotes, bomb_release, bombs_unload, doors, aboard:bomb_aboard, release_hold, release_tone, bombs_clear, hotas, arms, uhf, power:buses, sms_delivery, kit:sms_guided, nav, bombs_update, bomb_copied, bomb_burst, bombs_record, playback_bomb, bombs, bomb_ends, craters, strewn:soot_queue, held, posed, puffs, stars_lit, smoke, launches, lights, blast_lights, sea:ocean_mat.uniforms.u_flares.value, ownship, ufc, drops, copies, explosions, pieces, fetched, flames, judged,
        owed:()=>bomb_owed, fallen:()=>aiming_fallen, set:(name,value)=>{ if(name==='sim_time') sim_time=value; if(name==='aiming') aiming=value; if(name==='aiming_at') aiming_at=value; if(name==='master') master=value; if(name==='bomb_owed') bomb_owed=value; if(name==='crash_t') crash_t=value; }, tell:(list)=>{ told=list; } };`
-  )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores, jdam, illumination) as World
+  )(THREE, setting, setting.loadout ?? strike(), delivery, aiming, stores, jdam, illumination, bays) as World
 }
 const at = (x: number, y: number, z: number) => ({ x, y, z })
 const dropped = (w: World) => w.drops.map((d) => Number(/\d(?=[a-d]?$)/.exec(d[0])![0])) // the stations let go from, in order
@@ -301,6 +305,7 @@ describe('rockets', () => {
     const piece = w.pieces[0] as THREE.Object3D
     expect([w.pieces.length, piece.getObjectByName('body')!.visible, piece.getObjectByName('seal')!.visible]).toEqual([1, true, false])
     expect(w.posed.map((posed) => posed.slice(2))).toEqual([['open', 1]])
+    expect([piece.userData.round, piece.children.map((child) => child.name)]).toEqual(['hydra70', ['full']]) // held, for its distant stage to stand in
     w.tell([{ number: 1, position: { x: 50, y: 2990, z: 20 }, velocity: { x: 0, y: -300, z: 300 }, fate: 0, open: 0, burning: true }])
     w.bombs_update(0.1)
     expect(piece.position.toArray()).toEqual([50, 2990, 20])
@@ -379,6 +384,70 @@ describe('a bomb release', () => {
     const gone = (track: Setting['track']) => world({ aircraft: 'j15t', selected: 'yj83k', loadout: structuredClone(load), track }).bomb_release([3])
     expect([gone({ id: 'ship', kind: 'sea' }), gone(null), gone({ id: null, kind: 'ftt' }), gone({ id: 'truck', kind: 'gmtt' })]).toEqual([[3], [], [], []])
     expect(world({ track: null }).bomb_release([7])).toEqual([7])
+  })
+
+  describe('from inside a weapon bay', () => {
+    const load = () => ({ '2': { fixture: 'ejector', stores: ['kh58'] }, '5': { fixture: 'ejector', stores: ['kh69'] } })
+    const bayed = (setting: Setting = {}) => world({ aircraft: 'su57', selected: 'kh58', loadout: load(), ...setting })
+    const pass = (w: World, seconds: number) => {
+      for (let t = 0; t < seconds * 60 - 1e-6; t++) {
+        w.doors.step(1 / 60)
+        w.bombs_unload()
+      }
+    }
+    it('waits for the doors from the one press, and goes once, as they stand open', () => {
+      const w = bayed()
+      expect(w.bomb_release([2])).toEqual([2])
+      expect([w.drops.length, w.doors.called(), w.ownship.loadout['2'].stores]).toEqual([0, 1, ['kh58']])
+      expect(w.bomb_release([2])).toEqual([]) // it is on its way already
+      pass(w, 0.9)
+      expect(w.drops).toEqual([])
+      pass(w, 0.2)
+      expect(w.drops).toEqual([['kh582', 1, 'off', 'delay1', 'free']])
+      expect([w.ownship.loadout['2'].stores, w.ownship.loadout['5'].stores, w.bombs.get(1)!.store]).toEqual([[''], ['kh69'], 'kh58'])
+      w.sms_delivery.selected = 'kh69'
+      expect([w.bomb_release([5]), w.drops.length]).toEqual([[5], 2]) // by the same open doors, on the press
+    })
+    it('stays with the doors kept shut, and does not wait for their switch', () => {
+      const w = bayed()
+      w.doors.order = -1
+      expect(w.bomb_release([2])).toEqual([])
+      w.doors.order = 0
+      pass(w, 2)
+      w.bomb_release([2])
+      pass(w, 0.5)
+      w.doors.order = -1 // shut in as they open
+      pass(w, 0.1)
+      w.doors.order = 0
+      pass(w, 2)
+      expect([w.drops, w.ownship.loadout['2'].stores, w.bomb_release([2])]).toEqual([[], ['kh58'], [2]])
+    })
+    it('stays with a jet that goes down as they open', () => {
+      const w = bayed()
+      w.bomb_release([2])
+      w.set('crash_t', 1)
+      pass(w, 2)
+      expect([w.drops, w.ownship.loadout['2'].stores]).toEqual([[], ['kh58']])
+    })
+    it('in a match is asked for at once, and awaited as long again as the doors take', () => {
+      const w = bayed({ multiplayer: true })
+      expect(w.bomb_release([2])).toEqual([2])
+      expect(w.owed()).toMatchObject({ store: 'kh58', stations: [2] })
+      const waits = [0.5, 2.9, 3.1].map((time) => (w.set('sim_time', time), w.aboard()['2'].stores[0]))
+      expect(waits).toEqual(['', '', 'kh58'])
+      pass(w, 2)
+      expect(w.drops).toEqual([]) // the server's to let go
+    })
+    it('spreads the wings it was carried with folded', () => {
+      const w = bayed({ model: true })
+      w.bomb_release([2])
+      pass(w, 1.1)
+      for (const open of [0, 0.25]) {
+        w.tell([{ number: 1, position: at(500, 1500, 20), velocity: at(240, -20, 0), fate: 0, open }])
+        w.bombs_update(1 / 60)
+      }
+      expect(w.posed.map((each) => each.slice(2))).toEqual([['open', 0.25], ['fold', 0.75]])
+    })
   })
 
   it('releases nothing from a station the core does not find carrying the bomb', () => {
@@ -746,6 +815,7 @@ describe('a bomb in its fall', () => {
     expect(w.posed).toHaveLength(1)
     expect(w.posed[0][0]).toBe(w.bombs.get(1)!.piece)
     expect(w.posed[0].slice(1)).toEqual([{ points: { length: 2 } }, 'open', 0.5])
+    expect((w.bombs.get(1) as unknown as { open: number }).open).toBe(0.5) // which its distant stage is judged by
   })
 
   it('falls on and bursts after the pilot is down, its end recorded, in single player and in a match (#597)', () => {

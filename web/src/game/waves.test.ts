@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { CASCADES, SIZES } from './spectrum'
+import { amplitudes, CASCADES, SIZES } from './spectrum'
 import { FRAGMENT } from './ocean'
 import { WAKE } from './wake'
-import { BREAKING, EVOLVE, FFT, REPEAT, Waves } from './waves'
+import { BREAKING, EVOLVE, FFT, floating, REPEAT, Waves } from './waves'
 
 const sizes = [...new Set(SIZES)]
 
@@ -129,6 +129,56 @@ function recorder() {
 
 const trades = { speed: 12.9, direction: 0.29, fetch: 200000 }
 
+describe('the water something floats on', () => {
+  const table = amplitudes(trades, 1, 128)
+  // drawn is the sea at a place and a moment as EVOLVE lays each wave and the transform adds them up: the first two
+  // tiles' height, how far they carry it east and south, and how they lean.
+  function drawn(x: number, z: number, time: number): number[] {
+    const all = [0, 0, 0, 0, 0]
+    for (let c = 0; c < 2; c++)
+      for (let j = 0; j < 128; j++)
+        for (let i = 0; i < 128; i++) {
+          const [a, b, p, q] = table.subarray((j * 512 + c * 128 + i) * 4)
+          const kx = ((i - 64) * 2 * Math.PI) / CASCADES[c],
+            kz = ((j - 64) * 2 * Math.PI) / CASCADES[c]
+          const k = Math.hypot(kx, kz)
+          if (k < 1e-6) continue
+          const w = (Math.floor((Math.sqrt(9.81 * k + 7.4e-5 * k ** 3) * REPEAT) / (2 * Math.PI) + 0.5) * 2 * Math.PI) / REPEAT
+          const cos = Math.cos(w * time),
+            sin = Math.sin(w * time)
+          const re = a * cos + b * sin + (p * cos - q * sin),
+            im = b * cos - a * sin + (p * sin + q * cos)
+          const c1 = Math.cos(kx * x + kz * z),
+            s1 = Math.sin(kx * x + kz * z)
+          all[0] += re * c1 - im * s1
+          ;[(1.2 * kx) / k, (1.2 * kz) / k, kx, kz].forEach((by, n) => (all[n + 1] += by * (-im * c1 - re * s1)))
+        }
+    return all
+  }
+  const told = (w: ReturnType<ReturnType<typeof floating>>) => [w.height, w.east, w.south, ...w.leans]
+
+  it('is the sea that is drawn, wherever and whenever', () => {
+    for (const line of ['vec2 h=cmul(h0.xy,vec2(e.x,-e.y))+cmul(h0.zw,e);', 'vec2 dx=ih*(u_choppy*k.x*ik), dz=ih*(u_choppy*k.y*ik);', 'vec2 sx=ih*k.x, sz=ih*k.y;'])
+      expect(EVOLVE(128)).toContain(line)
+    for (const [x, z] of [[0, 0], [310.5, -87.25], [-10833, -5384]]) {
+      const water = floating(table, 128, x, z, 0)
+      for (const time of [0, 3.7, 700]) told(water(time)).forEach((v, n) => expect(v, `${x} ${time} ${n}`).toBeCloseTo(drawn(x, z, time)[n], 6))
+      told(water(REPEAT + 3.7)).forEach((v, n) => expect(v).toBeCloseTo(told(water(3.7))[n], 6)) // and the same again where the sea is
+    }
+  })
+
+  it('heaves by metres, and leans less under something larger', () => {
+    const spread = (reach: number, n: number) => {
+      const water = floating(table, 128, 40, 60, reach), seen = Array.from({ length: 400 }, (_, t) => told(water(t * 2.5))[n])
+      return Math.sqrt(seen.reduce((sum, v) => sum + v * v, 0) / seen.length)
+    }
+    expect(spread(3, 0)).toBeGreaterThan(0.7)
+    expect(spread(3, 0)).toBeLessThan(1.8)
+    expect(spread(3, 3)).toBeLessThan(0.9 * spread(0, 3))
+    expect(spread(3, 0)).toBeGreaterThan(0.95 * spread(0, 0))
+  })
+})
+
 describe('a step of the sea', () => {
   // the passes one step draws: the evolution, the transform along each axis, each cascade's finish, and the foam
   const passes = (size: number) => 1 + 2 * Math.log2(size) + CASCADES.length + 1
@@ -241,7 +291,17 @@ describe('the sea\'s clock', () => {
     const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
     const period = Number(/\nconst SEA_PERIOD=(\d+);/.exec(engine)?.[1])
     expect(period % REPEAT).toBe(0)
-    expect(engine).toMatch(/function sea_advance\(seconds\)\{ const u=ocean_mat\.uniforms\.u_time; u\.value=\(u\.value\+seconds\)%SEA_PERIOD; \}/)
+    // sea_advance wraps the clock, and holds it to the ships' own, whose core rides them on these waves
+    const run = (at: number, seconds: number, clock: number | null) => {
+      const uniforms = { u_time: { value: at } }
+      new Function('ocean_mat', 'SEA_PERIOD', 'sea_clock', 'seconds', `${/\nfunction sea_advance\([\s\S]*?\n(?=\S)/.exec(engine)![0]}\nsea_advance(seconds)`)({ uniforms }, period, () => clock, seconds)
+      return uniforms.u_time.value
+    }
+    expect(run(100, 0.5, null)).toBeCloseTo(100.5, 9)
+    expect(run(period - 0.25, 0.5, null)).toBeCloseTo(0.25, 6)
+    expect(run(100, 0.016, 100.02)).toBeCloseTo(100.0164, 6) // a step's rounding is eased away
+    expect(run(100, 0.016, 5 * period + 7321)).toBeCloseTo(7321, 6) // a flight that has just begun is not
+    expect(run(period - 0.01, 0.016, 3 * period + 0.007)).toBeCloseTo(0.0061, 6)
     expect(engine).not.toMatch(/u_time\.value\+=/) // every advance of the sea's clock wraps
     const shaders = WAKE + FRAGMENT({ shadow: '', atmosphere: '', sky: '', clock: '', wake: '' })
     expect(shaders).toMatch(/u_time\*sea_drift\(/)

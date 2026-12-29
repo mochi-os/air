@@ -103,6 +103,44 @@ export function lies(lie: Key[], time: number): { sink: number; trim: number; li
   return { sink: at(1), trim: at(2), list: at(3) }
 }
 
+// ridden is how a recorded ship lies at a time: a smooth curve through the samples,
+// which are a second apart while the waves carry her up and down in eight or more
+export function ridden(lie: Key[], time: number): { sink: number; trim: number; list: number } {
+  const n = lie.length
+  let low = 0
+  let high = n - 1
+  while (low < high) {
+    const middle = (low + high + 1) >> 1
+    if (lie[middle][0] <= time) low = middle
+    else high = middle - 1
+  }
+  const a = lie[low]
+  const b = lie[low + 1]
+  if (!b || time <= a[0]) return { sink: a[1], trim: a[2], list: a[3] }
+  const span = b[0] - a[0]
+  const f = (time - a[0]) / span
+  const g = 1 - f
+  const before = lie[low - 1] ?? a
+  const after = lie[low + 2] ?? b
+  const at = (i: number) => {
+    const u = ((b[i] - before[i]) / (b[0] - before[0])) * span
+    const v = ((after[i] - a[i]) / (after[0] - a[0])) * span
+    return g * g * (1 + 2 * f) * a[i] + f * f * (1 + 2 * g) * b[i] + g * g * f * u - f * f * g * v
+  }
+  return { sink: at(1), trim: at(2), list: at(3) }
+}
+
+// rode is a recorded ship's own lies, sample by sample, none in a recording made
+// before the waves moved her
+export function rode(frames: readonly { time: number; properties: Record<string, string> }[]): Key[] {
+  const out: Key[] = []
+  for (const { time, properties } of frames) {
+    const [sink, trim, list] = (properties.Lie ?? '').split('|').map(Number)
+    if (properties.Lie && [sink, trim, list].every(Number.isFinite)) out.push([time, sink, trim, list])
+  }
+  return out
+}
+
 // Lean is how far she is raised over the sea at her own origin, and the turn from
 // her frame to a level one with her bow the same way (x to the bow, y up, z to
 // starboard)

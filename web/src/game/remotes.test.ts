@@ -87,8 +87,8 @@ describe("a remote jet's rails", () => {
   const world = (body: string) =>
     new Function(
       'body',
-      `const remotes = new Map(), stores_rounds = (lo) => lo.rounds, magazine = () => 6, update_rails = () => {}, rearm_order = () => {}
-       const roster = new Map([[5, { rounds: [1, 2] }]])
+      `const remotes = new Map(), stores_rounds = (lo) => lo.rounds, stores_amraams = (lo) => lo.radar, magazine = () => 6, update_rails = () => {}, rearm_order = () => {}
+       const roster = new Map([[5, { rounds: [1, 2], radar: [1, 2, 3] }]])
        const remote_racks = (st, slot) => { if (roster.has(slot) && !st.loadout) st.loadout = roster.get(slot) }
        const bandit = { group: { visible: false }, msl: 1, amraam: 0, loadout: { rounds: [1, 2, 3, 4, 5, 6, 7, 8] }, order: ['9m'], struck: 40, spent: 300, mechanisms: { nose: 1 }, rounds: 0 }
        const make_state = () => ({}), make_jet = () => ({ visible: false, traverse: () => {}, userData: {} }), scene = { add: () => {}, remove: () => {} }, model_active = false, apply_model_to = () => {}
@@ -101,8 +101,8 @@ describe("a remote jet's rails", () => {
   it('are his own loadout’s when he respawns, not the player’s', () => {
     const respawn = /\n\t\telse \{ const st=remotes\.get\(slot\); if\(st\)\{ remote_racks\(st,slot\); st\.msl=[^\n]*\n/.exec(engine)?.[0] ?? ''
     expect(respawn).not.toBe('')
-    const st = world(`const st = remote_for(5); st.msl = 0; const slot = 5; ${respawn.trim().replace(/^else /, '')}\n return st`)
-    expect(st.msl).toBe(2)
+    const st = world(`const st = remote_for(5); st.msl = 0; st.amraam = 0; const slot = 5; ${respawn.trim().replace(/^else /, '')}\n return st`)
+    expect([st.msl, st.amraam]).toEqual([2, 3])
   })
 
   it('are walked with every jet in the match: one that joins at once, none that has left', () => {
@@ -115,7 +115,7 @@ describe("a remote jet's rails", () => {
 
   it('start fresh on the bandit’s state, with nothing of the last pilot who flew it', () => {
     const st = world(`return remote_for(5)`)
-    expect(st.loadout).toEqual({ rounds: [1, 2] }) // the roster's grant, and no jettison from the last loadout
+    expect(st.loadout).toEqual({ rounds: [1, 2], radar: [1, 2, 3] }) // the roster's grant, and no jettison from the last loadout
     expect(st.msl).toBe(2)
     expect([st.struck, st.spent, st.order, st.mechanisms]).toEqual([undefined, undefined, undefined, undefined])
     expect([st.aircraft, world(`return remote_for(6)`).aircraft]).toEqual(['other', 'fa18c']) // the roster's, and the standard one where it names none
@@ -169,7 +169,8 @@ describe('the weapon view', () => {
   // radar_target and filed carry them to now, and the forecast a round flown
   // out answers, which it records.
   // stale names files the radar has let go a scan frame, which filed still carries; silent is the radar off.
-  type Fire = { files?: Record<string, Round>; predict?: (round: Round, track: Round) => Round | null; stale?: string[]; silent?: boolean }
+  // owed is slow motion's: the seconds the rounds have yet to step, which it draws them on by.
+  type Fire = { files?: Record<string, Round>; predict?: (round: Round, track: Round) => Round | null; stale?: string[]; silent?: boolean; owed?: number }
   const rig = (missiles: Round[], view = 'hud', darts: Round[] = [], cfg: Record<string, unknown> = {}, jets: Record<number, Round> = {}, fire: Fire = {}): Rig =>
     new Function(
       'views',
@@ -184,7 +185,7 @@ describe('the weapon view', () => {
        const files=fire.files||{}, predicted=[], RADAR={ silent:()=>!!fire.silent }
        const radar_target=(id)=>(fire.stale||[]).includes(String(id))?null:files[id]||null, filed=(id)=>files[id]||null
        const round_predict=(round,track)=>{ predicted.push([round.time,track.position]); return fire.predict?fire.predict(round,track):null; }
-       const lost=()=>crash_t>0, search_target=()=>null
+       const lost=()=>crash_t>0, search_target=()=>null, slowed=()=>fire.owed!==undefined, missile_acc=fire.owed||0
        const remotes=new Map(Object.entries(jets).map(([slot,jet])=>[Number(slot),jet])), bandit={ group:{ visible:true } }, ownship={ group:{ visible:true } }
        let sim_time=0, playback=null, playback_weapons=[], hist_valid=true, crash_t=0
        const MULTIPLAYER=darts.length>0, net=MULTIPLAYER?{ slot:3, darts, dartsAt:performance.now() }:null
@@ -201,9 +202,11 @@ describe('the weapon view', () => {
        ${line('const CHAFF_HELD=')}
        ${line('const dart_fired=new Map();')}
        ${line('const forecasts=new Map(), FORECAST=')}
+       ${line('const LEAVING=')}
+       ${line('const dart_leaves=new Map();')}
        ${line('let weapon_sight=null;')}
        ${line('let forecast_turn=0, forecast_made=')}
-       ${['dart_key', 'dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'tracked', 'forecast', 'weapons_flying', 'weapon_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
+       ${['dart_key', 'dart_note', 'watched_dart', 'weapon_aim', 'on_chaff', 'tracked', 'forecast', 'dart_shift', 'dart_loose', 'weapons_flying', 'weapon_press', 'weapon_camera', 'weapon_look'].map(lift).join('\n')}
        return { press:()=>weapon_press("key"), frame:(t)=>{ sim_time=t; weapon_camera(); }, note:(t)=>{ sim_time=t; dart_note(); },
          flying:()=>weapons_flying(),
          darts:()=>net.darts, watched:()=>watched_dart(), replay:(list)=>{ playback={}; playback_weapons=list; }, seek:()=>{ rewatch=!!watch; }, stale:()=>{ net.dartsAt=performance.now()-1500; },
@@ -217,6 +220,16 @@ describe('the weapon view', () => {
     const r = rig([heater(1), heater(4), heater(9, { enemy: true })])
     r.press()
     expect(r.state()).toMatchObject({ view: 'weapon', watch: 'm1' })
+  })
+  it('rides a round where slow motion draws it, on from its last step', () => {
+    const eye = (owed?: number) => {
+      const r = rig([heater(2, { target: null })], 'hud', [], {}, {}, { owed })
+      r.press()
+      r.frame(10)
+      return r.state().eyes[0]
+    }
+    const [x, y, z] = eye()
+    expect(eye(0.012)).toEqual([expect.closeTo(x + 300 * 0.012, 9), y, z])
   })
   it('steps to the next newer on the key again, round to the oldest', () => {
     const r = rig([heater(1), heater(4), heater(2)])
@@ -632,13 +645,98 @@ describe("the pilot's own darts", () => {
       'drawn',
       `const net={ slot:3, dartsAt:0, darts:[{ shooter:3, radar:true, number:1, position:[0,0,0], velocity:[0,0,0] }, { shooter:3, radar:false, number:2, position:[0,0,0], velocity:[0,0,0] }, { shooter:4, radar:false, number:3, position:[0,0,0], velocity:[0,0,0] }] }
        const theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }, remotes=new Map()
-       const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }, dart_seen=new Map(), dart_fired=new Map(), sim_time=12
+       const draw_darts=(list)=>{ for(const d of list) drawn.push(d.number); }, dart_seen=new Map(), dart_fired=new Map(), dart_leaves=new Map(), dart_leave=(d,p)=>p, sim_time=12
        ${lift('dart_key')}
        ${lift('dart_note')}
        ${lift('update_darts')} update_darts(1/60); return [...dart_seen.keys()]`
     )(drawn)
     expect(drawn).toEqual([1, 3])
     expect(seen).toEqual(['d1']) // and notes his radar round's first sight, every frame
+  })
+})
+
+// A match's round is drawn leaving the station the server's launch event names,
+// though its jet is drawn tens of metres from where the server had it fire.
+describe("a match's round leaving its jet", () => {
+  type Drawn = { number: number; position: number[] }
+  type Turn = { x: number; y: number; z: number; w: number }
+  const line = (fragment: string) => {
+    const found = engine.split('\n').filter((l) => l.startsWith(fragment))
+    expect(found, fragment).toHaveLength(1)
+    return found[0]
+  }
+  // the server has the round 30 m ahead of the seat, which rides a jet at 300 m/s; the round leaves at 330
+  function world(options: { cheating?: boolean; ahead?: number } = {}) {
+    const node = { visible: true, getWorldQuaternion: (q: THREE.Quaternion) => q.set(0.6, 0, 0, 0.8) }
+    const jet = { group: { visible: true }, racks: { nodes: { meteor10: node } }, loadout: ['a'], msl: 2, amraam: 4 }
+    const told: string[] = []
+    const run = new Function(
+      'THREE', 'jet', 'told', 'cheating', 'ahead',
+      `let sim_time=100, drawn=[]; const net={ slot:3, dartsAt:0, darts:[] }, theatre={ inward:null }, earth_point=(r,p)=>p, earth_vector=(r,v)=>v, performance={ now:()=>0 }
+       const remotes=new Map([[7,jet]]), ownship={ group:{}, racks:{ nodes:{} }, msl:0, amraam:0 }, cheat=()=>cheating, rails_stages=()=>{}, stores_amraams=()=>['a','b','c','d']
+       const update_rails=(st)=>{ told.push('rails'); if(st===jet&&!cheating) jet.racks.nodes.meteor10.visible=jet.amraam>3; }
+       const store_position=(st,name)=>st.racks.nodes[name]?{ x:300*(sim_time-100), y:0, z:1.25 }:null
+       const draw_darts=(list)=>{ drawn=list; }, dart_seen=new Map(), dart_fired=new Map(), dart_poses=new Map()
+       ${line('const LEAVING=')}
+       ${line('const dart_leaves=new Map();')}
+       ${['dart_key', 'dart_note', 'dart_left', 'dart_loose', 'dart_leave', 'dart_shift', 'update_darts', 'net_event'].map(lift).join('\n')}
+       return { event:(e)=>net_event(e), poses:dart_poses,
+         frame:(t,number=65539&65535,ship=-1)=>{ sim_time=100+t; net.darts=number===null?[]:[{ shooter:7, ship, radar:true, number, position:[ahead+330*t,0,0], velocity:[330,0,0] }]; drawn=[]; update_darts(1/60); return drawn; } };`
+    )(THREE, jet, told, options.cheating ?? false, options.ahead ?? 30) as { event: (e: object) => void; poses: Map<string, Turn>; frame: (t: number, number?: number | null, ship?: number) => Drawn[] }
+    return { ...run, jet, node, told }
+  }
+  const shot = { kind: 'fox3', slot: 7, target: -1, number: 65539, entry: 'meteor10' } // the server's whole count: its dart carries the low 16 bits
+
+  it('is first drawn on its station, turned as it hung, and comes over to the server without falling back', () => {
+    const w = world()
+    w.event(shot)
+    expect(w.jet.amraam).toBe(3)
+    expect(w.node.visible).toBe(true) // on its station until its dart is drawn
+    expect(w.frame(0.05)[0].position).toEqual([expect.closeTo(15, 6), expect.closeTo(0, 6), expect.closeTo(1.25, 6)])
+    expect(w.node.visible).toBe(false)
+    expect(w.poses.get('c3')).toMatchObject({ x: 0.6, w: 0.8 })
+    let ahead = 0
+    for (let t = 0.1; t < 1.55; t += 0.05) {
+      const [x, , z] = w.frame(t)[0].position
+      expect(x - 300 * t, `${t}`).toBeGreaterThan(ahead) // from its jet
+      expect(z).toBeLessThan(1.25)
+      ahead = x - 300 * t
+    }
+    expect(w.frame(1.6)[0].position).toEqual([30 + 330 * 1.6, 0, 0]) // the server's own place
+  })
+  it('waits for the launch that names it, and no longer than a quarter of a second', () => {
+    const late = world()
+    expect(late.frame(0)).toEqual([])
+    late.event(shot)
+    expect(late.frame(0.02)[0].position[0]).toBeCloseTo(6, 6)
+    const never = world()
+    expect(never.frame(0)).toEqual([])
+    expect(never.frame(0.2)).toEqual([])
+    expect(never.frame(0.26)[0].position).toEqual([30 + 330 * 0.26, 0, 0])
+    never.event(shot) // too late: it is not drawn back
+    expect(never.node.visible).toBe(false)
+    expect(never.frame(0.3)[0].position).toEqual([129, 0, 0])
+  })
+  it("draws a ship's at once, and one whose jet is drawn far off where the server has it", () => {
+    expect(world().frame(0, 3, 1)).toHaveLength(1)
+    const far = world({ ahead: 400 })
+    far.event(shot)
+    expect(far.frame(0)[0].position).toEqual([400, 0, 0])
+  })
+  it('empties the station of a round too far off to be sent, and keeps what the ammunition cheat keeps', () => {
+    const w = world()
+    w.event(shot)
+    w.frame(0.2, null)
+    expect(w.node.visible).toBe(true)
+    w.frame(0.3, null)
+    expect(w.node.visible).toBe(false)
+    const cheat = world({ cheating: true })
+    cheat.event(shot)
+    cheat.frame(0)
+    expect([cheat.jet.amraam, cheat.node.visible]).toEqual([4, true])
+  })
+  it('is ridden by the weapon view where it is drawn', () => {
+    expect(lift('weapons_flying')).toContain('position:dart_shift(key,position)')
   })
 })
 
@@ -1227,7 +1325,7 @@ describe('a kill by a wreck', () => {
   // remote named VIPER and slot 4 one named HORNET
   function heard(events: Record<string, unknown>[], stores: { own?: Record<string, unknown>; granted?: Record<string, unknown>; shed?: string[]; regranted?: string[] } = {}) {
     const seen = { racks: [] as number[][], granted: stores.granted ?? {}, regranted: stores.regranted, pushed: null as unknown, crashed: [] as unknown[][], fed: [] as unknown[][], blasts: 0, ended: [] as unknown[][], splashed: [] as unknown[], own: { fate: 'battle', intact: true, group: {}, ...(stores.own ? { loadout: stores.own } : {}) } as Record<string, unknown>, left: null as unknown, fallen: new Map<number, unknown>() }
-    const remote: { group: { visible: boolean }; downed: boolean; loadout?: string[]; msl?: number } = { group: { visible: true }, downed: false, ...(stores.shed ? { loadout: stores.shed } : {}) }
+    const remote: { group: { visible: boolean }; downed: boolean; loadout?: string[]; msl?: number; amraam?: number } = { group: { visible: true }, downed: false, ...(stores.shed ? { loadout: stores.shed } : {}) }
     seen.left = new Function(
       'events',
       'seen',
@@ -1237,7 +1335,7 @@ describe('a kill by a wreck', () => {
        let seat_armed=false, canopy_gone=true, cranked=true, seat_lift=-1, seat_aim=-1; const SEAT_START=1/3;   // the last life's seat fired, its canopy gone by the crank and its bucket low
        const wreck_look=(slot)=>({ look:slot }), wreck_end=(...a)=>seen.ended.push(a), splash_note=(p)=>seen.splashed.push(p), apply_own_state=()=>{}, arrival=(s)=>s, flight_push=()=>{ seen.pushed=[ownship.msl, ownship.amraam, ownship.loadout]; }, flight_tanker_broken=()=>{}, latch=()=>{}, systems_fresh=()=>{};
        const rack_jam=(stations)=>seen.racks.push(stations), crash_ownship=(...a)=>seen.crashed.push(a), feed=(...a)=>seen.fed.push(a), notice=()=>{}, translate=(s)=>s;
-       const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{}, wrecks=[], wreck_flown=()=>({});
+       const theatre_point=(p)=>p, explosion_at=()=>seen.blasts++, fall_note=()=>{}, wrecks=[], wreck_flown=()=>({}), wreck_met=()=>({});
        const remote_racks=(st)=>{ if(seen.regranted) st.loadout=seen.regranted; }, remote_magazine=(st)=>st.loadout==null?2:st.loadout.length, rearm_order=()=>{}, dispenser_fill=()=>{}, update_rails=()=>{};
        const belt=()=>578, magazine=()=>6, stores_amraams=()=>[1,2,3,4], loadout=()=>seen.granted, stores_normalize=(lo)=>lo, assign_loadout=(st,lo)=>{ st.loadout=lo; };
        ${lift('regrant')}
@@ -1281,6 +1379,7 @@ describe('a kill by a wreck', () => {
   it('counts a remote pilot’s fresh magazine from the rack the roster regranted him', () => {
     const seen = heard([{ kind: 'respawn', slot: 7, state: {} }], { shed: ['9m1', '9m2', '9m3', '9m4'], regranted: ['9m1', '9m2', '9m3', '9m4', '9m5', '9m6'] })
     expect(seen.remote.msl).toBe(6)
+    expect(seen.remote.amraam).toBe(4) // his radar rounds too
   })
 
   it('ends the pilot’s life as a collision with a wreck, naming nobody', () => {
@@ -1420,9 +1519,13 @@ describe('a wreck in the recording', () => {
     const playback = parse(acmi([{ time: 0, objects: [] }, { time: 0.1, objects: first }, { time: 0.2, objects: [] }], new Date(0), 't'))
     expect(playback.own).toBe(-1)
     const blasts: unknown[][] = []
-    const step = new Function('blasts', `const playback_gone=new Set(), explosion_at=(...a)=>blasts.push(a); ${lift('playback_splash')}\n return playback_splash;`)(blasts) as (pose: unknown) => void
+    const wreck = (away: number, way: object) => ({ group: { position: { x: first[0].x + away, y: first[0].y, z: first[0].z } }, aircraft: 'f35c', way })
+    const wrecks = [{ group: null }, wreck(410, { x: 1, y: 1, z: 1 }), wreck(-60, { x: 90, y: -70, z: 5 }), wreck(-200, { x: 2, y: 2, z: 2 })]
+    const step = new Function('blasts', 'wrecks', `const playback_gone=new Set(), explosion_at=(...a)=>blasts.push(a); ${lift('wreck_flown')}\n${lift('wreck_met')}\n${lift('playback_splash')}\n return playback_splash;`)(blasts, wrecks) as (pose: unknown) => void
     for (const t of [0, 0.05, 0.11, 0.15, 0.2]) for (const pose of scene(playback, t)) step(pose) // no frame falls on the sample itself
     expect(blasts.map((b) => b[3])).toEqual(['water', 'water'])
+    expect(blasts[0][5]).toMatchObject({ group: null, aircraft: 'f35c', velx: 90, vely: -70, velz: 5 }) // the nearest wreck's way, for its fire's length, and none of its airframe
+    wrecks.length = 0; step({ id: 1, x: 0, y: 0, z: 0 }); expect(blasts[2][5]).toEqual({}) // none by: nothing is known of it
     expect(engine).toMatch(/\n\t\tif\(type===SPLASH_KIND\)\{ playback_splash\(pose\); continue; \}/)
   })
 
@@ -1801,8 +1904,8 @@ describe('the deaths in a replay', () => {
        const worldward=(p)=>({ x:p.x+1000, y:p.y, z:p.z }), theatre_point=(p)=>p, presented=(s)=>s.pos, burning_stores=()=>[], parachute_state=()=>null, alighted_none=()=>{}, explosion_at=()=>{}, feed=()=>{}, notice=()=>{}, translate=(s)=>s, wreck_look=()=>null, remote_racks=()=>{}, remote_magazine=()=>2, rearm_order=()=>{}, update_rails=()=>{}, drogue_text=()=>undefined;
        const add=(s,id,label,colour,mode,data)=>list.push({ id, label, colour, x:s.pos.x+1000, y:s.pos.y, z:s.pos.z, name:'FA-18C', kind:'Air+FixedWing', data });
        ${/\nconst SPLASH_OBJECT=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst falls=[^\n]*\n/.exec(engine)?.[0] ?? ''}${/\nconst wrecks=[^\n]*\n/.exec(engine)?.[0] ?? ''}
-       wrecks.push({ number:5, recorded:4200, team:'red', group:{ quaternion:new THREE.Quaternion() } });
-       ${['jet_named', 'remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_flown', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
+       wrecks.push({ number:5, recorded:4200, team:'red', group:{ position:new THREE.Vector3(), quaternion:new THREE.Quaternion() } });
+       ${['jet_named', 'remote_identity', 'remote_data', 'fall_note', 'falls_record', 'basis', 'wreck_object', 'wreck_flown', 'wreck_met', 'wreck_end', 'wreck_ends_record', 'splash_note', 'splashes_record', 'wreck_drop', 'wrecks_clear', 'welcome_mode', 'net_finish', 'net_event'].map(lift).join('\n')}
        return steps.map((s)=>{ for(const e of s.events||[]) net_event(e); if(s.end) net_finish('over'); if(s.visible!==undefined) st.group.visible=s.visible; list=[]; ${loop} wreck_ends_record(list,attitude); splashes_record(list); falls_record(list,attitude); return list; });`
     )(THREE, channels, WRECK_KIND, SPLASH_KIND, aircraft_recorded, st, steps, record) as Recorded[][]
     return { lists, loop }
