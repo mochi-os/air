@@ -1102,6 +1102,7 @@ export interface InputSample {
   crank: boolean // a propeller's starter held: a jet's own is its client's affair, and the server turns none
   parachute: boolean // the braking parachute's handle, held out while it is wanted
   mixture: number // a piston engine's mixture lever, 0 full rich to 1 cut off
+  straight?: boolean // the player's setting that a propeller only pulls; a sample without it has all its effects
   onspeed: boolean // the pitch trim alone back to on-speed, an edge; a server that predates it leaves the trim where it was
   automatic: boolean // the automatic throttle engaged: the Rafale's law then holds the path
   reverted: boolean // mission computer 1 lost: false in a match, where the server models no such failure and ignores it (#30) - it dropped the limiter's weight schedule and the stores' roll limit for free

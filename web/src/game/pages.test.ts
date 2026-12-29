@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import ts from 'typescript'
+import { CATALOGUE, fights } from './aircraft'
 import { fit, press as work, release, step, WINDOWS, type Points } from './cockpit'
 import * as navigate from './navigation'
 import { destination, HOME } from './earth'
@@ -2375,13 +2376,14 @@ describe("the HUD view's SA panel", () => {
     expect(raised).not.toBe('')
     expect(beacons).not.toBe('')
     expect(source).toContain('hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }')
-    const at = (shown: boolean, authentic = false) => new Function('shown', 'authentic', `const HW=1920, HH=941, GR="GR", written=[], canopy_gone=false, furnished=!authentic;
-      const ownship={ lights:true, probe:1, canopy:1 }, translate=t=>t, repeat_shown=()=>shown, hctx={ fillText:(t,x,y)=>written.push([t,y]) };
+    const at = (shown: boolean, authentic = false, aircraft = 'fa18c') => new Function('shown', 'authentic', 'fights', 'aircraft', `const HW=1920, HH=941, GR="GR", written=[], canopy_gone=false, furnished=!authentic;
+      const ownship={ aircraft, lights:true, probe:1, canopy:1 }, translate=t=>t, repeat_shown=()=>shown, hctx={ fillText:(t,x,y)=>written.push([t,y]) };
       ${lift('repeat_size')}
       ${raised}
       ${beacons}
-      return { raise, written };`)(shown, authentic) as { raise: number; written: [string, number][] }
+      return { raise, written };`)(shown, authentic, fights, aircraft) as { raise: number; written: [string, number][] }
     expect(at(false)).toEqual({ raise: 0, written: [['LIGHTS', 907], ['PROBE', 919], ['CANOPY', 931]] })
+    for (const { kind } of CATALOGUE) expect(at(false, false, kind).written.some(([word]) => word === 'LIGHTS'), kind).toBe(!['sr22', 'sr22t', 'h125'].includes(kind))
     expect(at(true, true).raise).toBe(0) // the cockpit view has no panel
     // a 941 high window: a 282 panel whose top is at 635
     const up = at(true)

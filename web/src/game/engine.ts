@@ -15443,7 +15443,7 @@ function draw_hud(){
 			if(declutter>0&&!other) rows.push([GR,"REJ "+declutter]); }   // the F/A-18C's own display's alone
 		hud_stack.right=stack_draw(rows,HW-40,HH-52-raise); }
 	if(furnished){   // the beacons keep their own group below the configuration, at their own tighter pitch
-	if(ownship.lights){ hctx.fillStyle=GR; hctx.fillText(translate("LIGHTS"),HW-40,HH-34-raise); }   // below HOOK
+	if(ownship.lights&&fights(ownship.aircraft)){ hctx.fillStyle=GR; hctx.fillText(translate("LIGHTS"),HW-40,HH-34-raise); }   // below HOOK; the SR22, SR22T and H125 show none
 	if((ownship.probe??0)>0.02){ hctx.fillStyle=GR; hctx.fillText(translate("PROBE"),HW-40,HH-22-raise); }   // below LIGHTS
 	if((ownship.canopy??0)>0.02||canopy_gone){ hctx.fillStyle=GR; hctx.fillText(translate("CANOPY"),HW-40,HH-10-raise); } }   // below PROBE
 
@@ -15538,7 +15538,7 @@ function draw_hud(){
 	hctx.fillText(translate("CHAFF")+"  "+(cheat("ammunition")?"∞":ownship.chaff),40,HH-52); }   // its own line, like every other counter in the stack
 	hctx.fillStyle=GR;
 	if(cheat("fuel")) hctx.fillText(translate("FUEL")+"  ∞",40,HH-34);   // the tank is frozen: no pounds, no LO/BINGO colours
-	else { const unit=airframe(kind).units.fuel, step=unit==="gal"?1:10, fuel=Math.round(((ownship.fuel??0)+(ownship.external??0))/MASS[unit]/step)*step+(unit==="lb"?"":" "+unit);   // the IFEI headline is TOTAL fuel, externals included (#17) — they burn first, so this is the number that counts down from the top
+	else if(!other||edge_lacks(other,"fuel")){ const unit=airframe(kind).units.fuel, step=unit==="gal"?1:10, fuel=Math.round(((ownship.fuel??0)+(ownship.external??0))/MASS[unit]/step)*step+(unit==="lb"?"":" "+unit);   // the IFEI headline is TOTAL fuel, externals included (#17) — they burn first, so this is the number that counts down from the top
 		if(fuel_lo.on) hctx.fillStyle=(glance%0.8<0.4)?"#ff5050":"#803030";   // FUEL LO flashes (internal — the feed-tank hardware caution)
 		else if((ownship.fuel??1e9)<BINGO) hctx.fillStyle="#ffb050";   // BINGO on internal fuel (NATOPS 2.2.10.4)
 		hctx.fillText(translate("FUEL")+"  "+fuel,40,HH-34); hctx.fillStyle=GR; } }
