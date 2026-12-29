@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import list from '../assets/fleet.json'
 import sheets from './airframes.json'
-import { home, place, sailing, SHIPS, side, team } from './fleet'
+import { deck, decks, home, place, sailing, SHIPS, side, team } from './fleet'
 import { kit, takes } from './kit'
 
 const served = fileURLToPath(new URL('../../../../../world/games/air/ships/fleet.json', import.meta.url))
@@ -57,6 +57,24 @@ describe('the carrier an aircraft flies from', () => {
     expect(['j15t', 'su57'].map((aircraft) => home(aircraft, without).key)).toEqual(['ford', 'ford'])
     expect(home('j15t', all.filter((v) => v.key !== 'ford')).key).toBe('fujian')
     expect(home('fa18c', all.filter((v) => v.key !== 'ford')).key).toBe('wales') // never a destroyer
+  })
+
+  it('is the first of those it can start on, and the one the pilot chose of them', () => {
+    const all = sailing('free', true), keys = (aircraft: string, ships = all) => decks(aircraft, ships).map((v) => v.key)
+    expect(Object.fromEntries(['fa18c', 'f35c', 'f35b', 'j15t'].map((aircraft) => [aircraft, keys(aircraft)]))).toEqual({ fa18c: ['ford'], f35c: ['ford'], f35b: ['wales', 'ford'], j15t: ['fujian'] })
+    expect(['ford', 'wales', 'fujian', undefined].map((chosen) => deck('f35b', all, chosen).key)).toEqual(['ford', 'wales', 'wales', 'wales'])
+    expect(deck('fa18c', all, 'wales').key).toBe('ford') // she has no catapult for it
+    expect(keys('f35b', all.filter((v) => v.key !== 'wales'))).toEqual(['ford']) // once, where she is its own for want of the other
+    expect(deck('f35b', all.filter((v) => v.key !== 'ford'), 'ford').key).toBe('wales') // nor on one that does not sail
+  })
+
+  it('has a run on the deck of each carrier it is a guest of', () => {
+    for (const v of SHIPS) for (const aircraft of v.guests ?? []) {
+      const { carrier, hook } = sheets.aircraft[aircraft as keyof typeof sheets.aircraft] as { carrier?: boolean; hook?: boolean }
+      expect([carrier, hook, v.runs?.length], `${aircraft} on ${v.key}`).toEqual([true, false, 1])
+      expect(v.aircraft).not.toContain(aircraft)
+    }
+    expect(SHIPS.flatMap((v) => v.guests ?? [])).toEqual(['f35b'])
   })
 
   it('names only aircraft the game has, each on one carrier of its own side', () => {

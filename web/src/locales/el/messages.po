@@ -4155,6 +4155,10 @@ msgstr "Η προτροπή επανήλθε στην προεπιλογή"
 msgid "Prompt saved"
 msgstr "Η προτροπή αποθηκεύτηκε"
 
+#: src/components/SettingsDialog.tsx
+msgid "Propeller turning effects"
+msgstr "Επιδράσεις στροφής της έλικας"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "Ιδιότητες"
@@ -4913,12 +4917,12 @@ msgid "Single line of text only"
 msgstr "Μόνο μία γραμμή κειμένου"
 
 #: src/components/Reference.tsx
-msgid "Single-engine best climb (Vyse)"
-msgstr "Βέλτιστη άνοδος με έναν κινητήρα (Vyse)"
-
-#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "Βέλτιστη άνοδος με έναν κινητήρα (Vyse, μετάκαυση)"
+
+#: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "Βέλτιστη άνοδος με έναν κινητήρα (Vyse)"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5142,6 +5146,14 @@ msgstr "Ετικέτες"
 #: src/components/SettingsDialog.tsx
 msgid "Takeoff and landing"
 msgstr "Απογείωση και προσγείωση"
+
+#: src/components/MissionSetup.tsx
+msgid "Takeoff run"
+msgstr "Διαδρομή απογείωσης"
+
+#: src/components/MissionSetup.tsx
+msgid "Takeoff run, {length}"
+msgstr "Διαδρομή απογείωσης, {length}"
 
 #: src/components/GameCanvas.tsx
 msgid "Tally"

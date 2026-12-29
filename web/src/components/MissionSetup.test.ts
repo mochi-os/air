@@ -8,6 +8,7 @@ import { i18n } from '@lingui/core'
 import { I18nProvider } from '@lingui/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { develop } from '../lib/developer'
+import { propellers } from '../game/aircraft'
 import type { Programme } from '../game/countermeasures'
 
 // The main menu (MissionSetup.tsx) and the loadout editor its pages open,
@@ -406,6 +407,18 @@ describe('the main menu', () => {
     expect([undefined, true, false].map(general)).toEqual(['true', 'true', 'false'])
   })
 
+  it("offers a propeller's turning effects in the settings where an aircraft with one may be flown, on until they are turned off", () => {
+    const general = (config: MissionConfig) => {
+      const settings = elements(menu(config).renders[0]).find((e) => e.type === SettingsDialog)!
+      const panel = elements(probe(SettingsDialog, { ...settings.props, open: true })[0]).find((e) => named(e, 'GeneralPanel'))!
+      return /<button type="button" role="switch" aria-checked="(\w+)"[^>]*id="turning"/.exec(markup(panel))?.[1]
+    }
+    expect(general(DEFAULT_CONFIG)).toBe(propellers(false) ? 'true' : undefined)
+    develop(true)
+    expect([general(DEFAULT_CONFIG), general({ ...DEFAULT_CONFIG, turning: false })]).toEqual(['true', 'false'])
+    develop(false)
+  })
+
   it('asks about flight recordings only once the saved config has loaded, and Fly before then answers nothing', () => {
     // a page opened before config/load answers reads the defaults' unset; the load brings what the player saved
     const asked = elements(page(menu(unset).renders[0]).props.footer).find((e) => named(e, 'SharingSwitch'))!
@@ -475,7 +488,7 @@ describe('the start position', () => {
     ['final:24', 'Final, runway 24', 'plane-landing'],
     ['air', 'In air', 'plane'],
   ]
-  const places = [['field', 'Midway Island', 'map-pin'], ['ship', 'USS Gerald R. Ford', 'ship']]
+  const places = [['field', 'Midway Island', 'map-pin'], ['ship:ford', 'USS Gerald R. Ford', 'ship']]
   const tanker = ['tanker', 'KC-30A', 'fuel'] // for developers
 
   it('offers two places, the air over Midway last among the island’s starts', () => {
@@ -485,7 +498,7 @@ describe('the start position', () => {
         [start === 'runway' || start === 'final' ? `${start}:06` : start, midway],
       ])
     const ship = position({ ...DEFAULT_CONFIG, task: 'free', start: 'carrier', cat: 2 }).shown
-    expect([ship[0][0], ship[0][1], ship[1][0]]).toEqual(['ship', places, 'carrier:2'])
+    expect([ship[0][0], ship[0][1], ship[1][0]]).toEqual(['ship:ford', places, 'carrier:2'])
   })
 
   it('offers an aircraft that does not work from the carrier no start on her, and the runway in place of hers', () => {
@@ -498,7 +511,7 @@ describe('the start position', () => {
     // the saved start stands for an aircraft that can use it, and for the standard one a page without Development features flies
     for (const config of [{ ...land, aircraft: 'fa18c' }, { ...land, developer: false }]) {
       const hers = position(config)
-      expect([hers.shown.map(([value]) => value), hers.launch]).toEqual([['ship', 'carrier:3'], 'catapult'])
+      expect([hers.shown.map(([value]) => value), hers.launch]).toEqual([['ship:ford', 'carrier:3'], 'catapult'])
     }
   })
 
@@ -526,7 +539,32 @@ describe('the start position', () => {
     expect([pick(0, 'field').start, pick(0, 'field').end]).toEqual(['runway', '06'])
     const air = position({ ...DEFAULT_CONFIG, task: 'free', start: 'runway', end: '24' })
     expect(air.pick(1, 'air').start).toBe('air')
-    expect([air.pick(0, 'ship').start, air.pick(0, 'ship').cat]).toEqual(['carrier', 2])
+    expect([air.pick(0, 'ship:ford').start, air.pick(0, 'ship:ford').cat]).toEqual(['carrier', 2])
+  })
+
+  it('offers the F-35B both her own carrier and the Ford, each with her own runs', () => {
+    const wales = ['ship:wales', 'HMS Prince of Wales', 'ship'], parking = ['deck', 'Parking', 'square-parking']
+    const free: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'f35b', start: 'air' }
+    const ashore = position(free)
+    expect(ashore.shown[0]).toEqual(['field', [places[0], wales, places[1], tanker]])
+    // each start aboard keeps the ship it was picked on, and the run saved for the ship with more of them
+    const hers = ashore.pick(0, 'ship:wales'), other = ashore.pick(0, 'ship:ford')
+    expect([hers, other].map(({ start, ship, cat }) => [start, ship, cat])).toEqual([['carrier', 'wales', 2], ['carrier', 'ford', 2]])
+    const runs = (...names: string[]) => names.map((name, k) => [`carrier:${k + 1}`, name, 'plane-takeoff'])
+    expect(position(hers).shown).toEqual([['ship:wales', [places[0], wales, places[1], tanker]], ['carrier:2', [...runs(...[350, 450, 550, 650, 750, 850].map((feet) => `Takeoff run, ${feet} ft`)), parking]]])
+    const ford = position(other)
+    expect(ford.shown).toEqual([['ship:ford', [places[0], wales, places[1], tanker]], ['carrier:1', [...runs('Takeoff run'), parking]]])
+    expect([ford.pick(1, 'deck').start, ford.pick(1, 'deck').ship]).toEqual(['deck', 'ford'])
+    expect([ford.pick(0, 'field').start, ford.pick(0, 'field').ship]).toEqual(['runway', 'ford']) // for the next start aboard
+    expect(position({ ...other, ship: undefined }).shown[0][0]).toBe('ship:wales')
+  })
+
+  it('leaves the ship chosen for an aircraft with a choice alone when one without starts aboard', () => {
+    const own: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'fa18c', start: 'air' }
+    expect(position(own).pick(0, 'ship:ford').ship).toBeUndefined()
+    const chosen = position({ ...own, ship: 'wales' })
+    expect(chosen.pick(0, 'ship:ford').ship).toBe('wales')
+    expect(position({ ...own, start: 'carrier', ship: 'wales' }).shown[0][0]).toBe('ship:ford')
   })
 })
 

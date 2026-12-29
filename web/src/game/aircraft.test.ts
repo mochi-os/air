@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { develop } from '../lib/developer'
-import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, fights, identify, offered, planned, recorded, rival, spoken, suited, symbol, title, type Aircraft } from './aircraft'
+import { CATALOGUE, STANDARD, allowed, armed, asked, choose, closed, developer, fights, identify, offered, planned, propelled, propellers, recorded, rival, spoken, suited, symbol, title, type Aircraft } from './aircraft'
 
 // second is a catalogue with an aircraft players do not have yet.
 const second: Aircraft[] = [...CATALOGUE.filter((a) => a.kind === STANDARD), { kind: 'second', name: 'Second', recorded: 'SECOND', released: false, symbol: '2' }]
@@ -34,6 +34,11 @@ describe('the aircraft', () => {
     expect(choose(first, true, few)).toBe(STANDARD) // and none can be flown before then
   })
 
+  it('knows the ones with a propeller, and offers their setting where one may be flown', () => {
+    expect(CATALOGUE.map((a) => a.kind).filter((kind) => propelled(kind))).toEqual(['sr22', 'sr22t'])
+    expect(propellers(true)).toBe(true)
+    expect(propellers(false)).toBe(CATALOGUE.some((a) => a.released && a.propeller))
+  })
   it('flies a saved choice only where the page is offered it', () => {
     expect(choose('second', true, second)).toBe('second')
     expect(choose('second', false, second)).toBe(STANDARD)

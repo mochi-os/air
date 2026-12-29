@@ -57,7 +57,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react'
-import { helicopters, lettered } from '../game/aircraft'
+import { helicopters, lettered, propellers } from '../game/aircraft'
 import { available } from '../game/ground'
 import { KEY_DEFAULTS, pretty } from '../game/keys'
 import { LONGEST, REGISTRATION, tidy } from '../game/registration'
@@ -1921,6 +1921,18 @@ function GeneralPanel({
           onChange={(v) => set('developer', v)}
         />
       </div>
+
+      {propellers() && (
+        <div>
+          <SwitchRow
+            id='turning'
+            tight
+            label={<Trans>Propeller turning effects</Trans>}
+            checked={config.turning !== false}
+            onChange={(v) => set('turning', v)}
+          />
+        </div>
+      )}
 
       {lettered() && (
         <div>

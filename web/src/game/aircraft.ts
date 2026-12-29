@@ -23,6 +23,7 @@ export interface Aircraft {
   recorded: string // its name in a recording, as Tacview knows it
   released: boolean
   symbol: string // what a radar warning receiver draws for its radar
+  propeller?: boolean // it has one, whose turning effects a player may turn off (Inputs.Straight)
   lettered?: boolean // its cockpit is lettered in its own language, and in English for a player who asks (station.ts Cockpit.languages)
 }
 
@@ -41,8 +42,8 @@ export const CATALOGUE: readonly Aircraft[] = [
   { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
   { kind: 'typhoon', name: 'Typhoon FGR4', recorded: 'Typhoon', released: airframe('typhoon').released, symbol: 'EF' },
   { kind: 'a10c', name: 'A-10C Thunderbolt II', recorded: 'A-10C', released: airframe('a10c').released, symbol: 'A10' },
-  { kind: 'sr22', name: 'SR22', recorded: 'SR22', released: airframe('sr22').released, symbol: 'U' }, // no radar: a warning receiver never hears one
-  { kind: 'sr22t', name: 'SR22T', recorded: 'SR22T', released: airframe('sr22t').released, symbol: 'U' },
+  { kind: 'sr22', name: 'SR22', recorded: 'SR22', released: airframe('sr22').released, symbol: 'U', propeller: true }, // no radar: a warning receiver never hears one
+  { kind: 'sr22t', name: 'SR22T', recorded: 'SR22T', released: airframe('sr22t').released, symbol: 'U', propeller: true },
   { kind: 'h125', name: 'H125', recorded: 'H125', released: airframe('h125').released, symbol: 'U' }, // no radar either
 ]
 
@@ -90,6 +91,13 @@ export function lettered(open: boolean = developer(), catalogue = CATALOGUE): bo
 // helicopters reports whether a page may fly one.
 export function helicopters(open: boolean = developer(), catalogue = CATALOGUE): boolean {
   return offered(open, catalogue).some((a) => rotorcraft(a.kind))
+}
+
+// propelled is whether an aircraft has a propeller, and propellers whether a
+// page may fly one.
+export const propelled = (kind: string, catalogue = CATALOGUE): boolean => !!catalogue.find((a) => a.kind === kind)?.propeller
+export function propellers(open: boolean = developer(), catalogue = CATALOGUE): boolean {
+  return offered(open, catalogue).some((a) => a.propeller)
 }
 
 // choose is the aircraft a page flies for the one asked for: that one where it

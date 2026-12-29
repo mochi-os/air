@@ -127,7 +127,7 @@ import { gauged, MASS, pounds, tank } from '../game/units'
 import { available } from '../game/ground'
 import * as fleet from '../game/aircraft'
 import { aboard, airframe, ashore } from '../game/airframes'
-import { home, sailing } from '../game/fleet'
+import { deck, decks, sailing } from '../game/fleet'
 import { registered } from '../game/registration'
 import * as tanker from '../game/tanker'
 import { useServers } from '../hooks/use-servers'
@@ -239,8 +239,9 @@ function AircraftChoice({
 }
 
 // The free flight's Position (#167): the place it starts - Midway Island or
-// aboard the carrier - then the starting point there: a runway end, a
-// catapult, parking, an approach, or in the air over Midway. An aircraft that
+// aboard the carrier, or one of them where the aircraft can start on more - then
+// the starting point there: a runway end, a catapult, parking, an approach, or
+// in the air over Midway. An aircraft that
 // does not work from the carrier is offered Midway's points alone, still under
 // the place's name, and a start of hers in hand is shown and flown as the
 // runway; the saved one is left as it was, for the next aircraft that can use
@@ -258,6 +259,15 @@ function point(config: MissionConfig, lanes: number): string {
 const Runway = ({ end }: { end: string }) => <Trans>Runway {end}</Trans>
 const Final = ({ end }: { end: string }) => <Trans>Final, runway {end}</Trans>
 const Catapult = ({ number }: { number: number }) => <Trans>Catapult {number}</Trans>
+// Run is a takeoff run down a carrier's deck: with how much deck lies ahead of
+// the jet where she has several to choose from.
+function Run({ feet }: { feet?: number }) {
+  const { formatNumber } = useFormat()
+  if (feet === undefined) return <Trans>Takeoff run</Trans>
+  const length = `${formatNumber(feet)} ft`
+  return <Trans>Takeoff run, {length}</Trans>
+}
+
 // Carrier is the name of the ship an aircraft flies from, by her key.
 function Carrier({ ship }: { ship: string }) {
   if (ship === 'fujian') return <Trans context='ship'>Fujian</Trans>
@@ -269,19 +279,25 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
   const aircraft = fleet.choose(config.aircraft)
   const flown = tanker.starts(ashore(config.start, aircraft), aircraft)
   const place: Place = flown === 'tanker' ? 'tanker' : aboard(flown) ? 'ship' : 'field'
-  const carrier = home(aircraft, sailing('free', developing()))
+  const ships = sailing('free', developing())
+  const carriers = decks(aircraft, ships)
+  const carrier = deck(aircraft, ships, config.ship)
   const { catapults = 0, runs = [] } = carrier
   const { hook } = airframe(aircraft) // without one it has no use of her catapults or wires
   const lanes = hook ? catapults : runs.length
-  const { formatNumber } = useFormat()
-  const choose = (value: string) => {
+  const choose = (value: string, ship: string = carrier.key) => {
     const [start, detail] = value.split(':') as [MissionConfig['start'], string | undefined]
     const seeded = seedStart(config, start, aircraft)
+    if (carriers.length > 1) seeded.ship = ship // an aircraft with one carrier says nothing for one with a choice
     if (start === 'runway' || start === 'final') seeded.end = detail === '24' ? '24' : '06'
     if (start === 'carrier' && detail) seeded.cat = parseInt(detail, 10)
     onChange(seeded)
   }
-  const first: Record<Place, string> = { field: 'runway:06', ship: `carrier:${Math.min(config.cat || 2, lanes)}`, tanker: 'tanker' } // where each place starts when it is picked
+  const first: Record<Place, string> = { field: 'runway:06', ship: 'carrier', tanker: 'tanker' } // where each place starts when it is picked: a carrier on the catapult or run saved, or her last
+  const move = (value: string) => {
+    const [to, ship] = value.split(':') as [Place, string | undefined]
+    choose(first[to], ship)
+  }
   const recoveries: Choice<string>[] = [
     { value: 'groove', label: <Trans>In the groove</Trans>, icon: CircleDot },
     { value: 'case1', label: <Trans>Case I (day)</Trans>, icon: Sun },
@@ -298,16 +314,16 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
       { value: 'air', label: <Trans>In air</Trans>, icon: Plane },
     ],
     ship: [
-      ...Array.from({ length: lanes }, (_, k) => k + 1).map((n) => ({ value: `carrier:${n}`, label: hook ? <Catapult number={n} /> : `${formatNumber(runs[n - 1])} ft`, icon: PlaneTakeoff })),
+      ...Array.from({ length: lanes }, (_, k) => k + 1).map((n) => ({ value: `carrier:${n}`, label: hook ? <Catapult number={n} /> : <Run feet={lanes > 1 ? runs[n - 1] : undefined} />, icon: PlaneTakeoff })),
       { value: 'deck', label: <Trans>Parking</Trans>, icon: SquareParking },
       ...(hook ? recoveries : []),
     ],
     tanker: [],
   }
-  const places: Choice<Place>[] = [
+  const places: Choice<string>[] = [
     { value: 'field', label: <Trans>Midway Island</Trans>, icon: MapPin },
-    ...(airframe(aircraft).carrier ? [{ value: 'ship' as const, label: <Carrier ship={carrier.key} />, icon: Ship }] : []),
-    ...(tanker.joins(aircraft) ? [{ value: 'tanker' as const, label: 'KC-30A', icon: Fuel }] : []),
+    ...(airframe(aircraft).carrier ? carriers.map(({ key }) => ({ value: `ship:${key}`, label: <Carrier ship={key} />, icon: Ship })) : []),
+    ...(tanker.joins(aircraft) ? [{ value: 'tanker', label: 'KC-30A', icon: Fuel }] : []),
   ]
   return (
     <div className='space-y-2'>
@@ -316,8 +332,8 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
           <Trans context='flight start'>Position</Trans>
         </Label>
         <Picker
-          value={place}
-          onChange={(v) => choose(first[v])}
+          value={place === 'ship' ? `ship:${carrier.key}` : place}
+          onChange={move}
           options={places}
         />
         {points[place].length > 0 && <Picker value={point({ ...config, start: flown }, lanes)} onChange={choose} options={points[place]} />}
@@ -577,6 +593,7 @@ function Armament({
       case 'agm88':
         return 'AGM-88 · HARM'
       case 'agm65d':
+      case 'agm65e':
       case 'agm65g':
       case 'agm65h':
       case 'agm65l':

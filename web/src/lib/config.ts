@@ -618,6 +618,7 @@ export interface MissionConfig {
   fuel: number
   chaff?: number | null // the dispenser's chaff bundles of its 60 cartridges, the rest flares (#233), as the pilot set them on the loadout's slider; null or none for the fight's own split, which a preset leaves it to (#221). A preset stores null, not undefined: a save sends JSON, which drops an undefined key, and config/save keeps the stored number it never hears replaced
   record: boolean // record flights for replay download
+  turning: boolean // a propeller turns the aircraft as well as pulling it: its torque, its uneven pull, its slipstream's swirl and its gyroscope
   english: boolean // letter in English a cockpit whose own language is another (game/station.ts spoken)
   developer: boolean // Development features: what is not yet released, and the engine's scaffolding (lib/developer.ts)
   sharing?: boolean // whether the developers may read this player's flight recordings: unset reads as allowed, and only false leaves the player out (claude/scripts/recordings.py reads it the same way)
@@ -634,6 +635,7 @@ export interface MissionConfig {
   servers: string // recently joined world servers, newline-separated, most recent first (#77) — the config's index signature is scalar-or-record, and a bare array does not fit it
   pilot: string // this account's pilot secret (net.ts pilot_mint): each world server sees only a token derived from it (pilot_token), which owns this player's match offers there across reconnects (#77)
   cat: number // carrier-start catapult 1-4
+  ship?: string // the carrier a start aboard is on, by her key, for an aircraft that can start on more than one (game/fleet.ts deck)
   tod: 'day' | 'night'
   clouds: 'none' | 'cumulus' | 'high_stratus' | 'mid_stratus' | 'low_stratus'
   render_scale: number
@@ -821,7 +823,7 @@ export function seedStart(
 // stored row keeps its old value while the switch shows the opposite (#116).
 // config.test.ts pins the invariant.
 export const TAB_FIELDS: Record<string, string[]> = {
-  general: ['callsign', 'registration', 'record', 'english', 'developer'],
+  general: ['callsign', 'registration', 'record', 'turning', 'english', 'developer'],
   controls: ['joystick', 'sticks', 'collective'],
   keys: ['keys'],
   sound: ['sound', 'volume'],
@@ -842,6 +844,7 @@ export const DEFAULT_CONFIG: MissionConfig = {
   task: 'free', // a first-time player starts in free flight, in the air over Midway; a returning player's saved task and start stand
   bandit: 'expert',
   fuel: FUEL.gun, // the load of the gun-only preset free flight starts on (#293)
+  turning: true,
   english: false,
   developer: false,
   record: true, // flight recorder (#212): always running, saved from the log
@@ -849,8 +852,8 @@ export const DEFAULT_CONFIG: MissionConfig = {
   opponent: 'fa18c',
   joystick: '',
   sticks: {},
-  keys: {},
   collective: true,
+  keys: {},
   start: 'air',
   cold: false,
   end: '06',

@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { home, SHIPS, team } from './fleet'
+import { aboard } from './airframes'
+import { deck, SHIPS, team } from './fleet'
 import { takes } from './kit'
 import { placed } from './labels'
 
@@ -27,18 +28,29 @@ const berth = (key: string, x = 0, z = 0): Berth => {
 }
 
 describe('the ships put to sea', () => {
-  const set = (keys: string[], aircraft: string, missing: string[] = []) => new Function('berths', 'keys', 'FLEET', 'ship_home', 'aircraft', `
+  const set = (keys: string[], aircraft: string, missing: string[] = [], flight: { ship?: string; start?: string; task?: string; multiplayer?: boolean; playback?: boolean } = {}) => new Function('berths', 'keys', 'FLEET', 'ship_deck', 'aircraft', 'start_aboard', 'flight', `
+    const MULTIPLAYER=!!flight.multiplayer, playback=flight.playback?{}:null, cfg=flight;
     let sailing=[], home=null, hand=null, carrier_rig=null; const loaded=[];
     const berth=(key)=>berths.get(key)||null, own_aircraft=()=>aircraft, ship_take=(b)=>{ hand=b; carrier_rig=b.carrier_rig; }, ship_load=()=>loaded.push(home.SHIP.key);
     const WAKE_SHIPS=10, WAKE_ROW=1, WAKE_TRAIL=1, wake_picture=(w,h)=>({ image:{ height:h }, dispose(){} }), ocean_mat={ uniforms:{ u_wake_ships:{ value:3 }, u_wakes:{ value:wake_picture(1,1) }, u_trail:{ value:wake_picture(1,1) } } };
+    ${line(/\nfunction mission_start\(\)[^\n]*/)} ${line(/\nfunction ship_chosen\(\)[^\n]*/)}
     ${lift('ships_set')} ships_set(keys);
     return { sailing:sailing.map(b=>[b.SHIP.key,b.number]), home:home.SHIP.key, hand:hand.SHIP.key, loaded, shown:carrier_rig.visible, rows:ocean_mat.uniforms.u_wakes.value.image.height };`)(
-    new Map(SHIPS.filter((v) => !missing.includes(v.key)).map((v) => [v.key, berth(v.key)])), keys, SHIPS, home, aircraft) as { sailing: [string, number][]; home: string; hand: string; loaded: string[]; shown: boolean; rows: number }
+    new Map(SHIPS.filter((v) => !missing.includes(v.key)).map((v) => [v.key, berth(v.key)])), keys, SHIPS, deck, aircraft, aboard, flight) as { sailing: [string, number][]; home: string; hand: string; loaded: string[]; shown: boolean; rows: number }
 
   it("keep the core's numbers, give the pilot his own carrier, and lay a row of wake for each", () => {
     const all = ['ford', 'stevens', 'fujian', 'zhuhai']
     expect(set(all, 'j15t')).toEqual({ sailing: [['ford', 0], ['stevens', 1], ['fujian', 2], ['zhuhai', 3]], home: 'fujian', hand: 'fujian', loaded: ['fujian'], shown: true, rows: 4 })
     expect(set(all, 'fa18c').home).toBe('ford')
+  })
+  it('take the carrier the pilot chose for his own on a start aboard her, and on no other flight', () => {
+    const all = ['ford', 'wales', 'fujian']
+    const own = (flight: Parameters<typeof set>[3], aircraft = 'f35b') => set(all, aircraft, [], flight).home
+    for (const start of ['carrier', 'deck']) expect([own({ ship: 'ford', start }), own({ ship: 'wales', start }), own({ start })], start).toEqual(['ford', 'wales', 'wales'])
+    for (const flight of [{ start: 'runway' }, { start: 'air' }, { start: 'carrier', task: 'joust' }, { start: 'carrier', multiplayer: true }, { start: 'carrier', playback: true }])
+      expect(own({ ship: 'ford', ...flight }), JSON.stringify(flight)).toBe('wales')
+    expect(own({ ship: 'wales', start: 'carrier' }, 'fa18c')).toBe('ford')
+    expect(set(all, 'f35b', [], { ship: 'ford', start: 'carrier' })).toMatchObject({ hand: 'ford', loaded: ['ford'], shown: true })
   })
   it('leave a ship this build has no model of undrawn, her number kept for her', () => {
     expect(set(['ford', 'stevens', 'fujian'], 'fa18c', ['stevens']).sailing).toEqual([['ford', 0], ['fujian', 2]])

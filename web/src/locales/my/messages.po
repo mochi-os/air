@@ -4155,6 +4155,10 @@ msgstr "ညွှန်ကြားချက်ကို ပုံသေသိ�
 msgid "Prompt saved"
 msgstr "ညွှန်ကြားချက် သိမ်းပြီးပါပြီ"
 
+#: src/components/SettingsDialog.tsx
+msgid "Propeller turning effects"
+msgstr "ပန်ကာ၏ လှည့်စေသော သက်ရောက်မှုများ"
+
 #: ../../../lib/web/src/components/entity/entity-object-detail-panel.tsx
 msgid "Properties"
 msgstr "ဂုဏ်သတ္တိများ"
@@ -4913,12 +4917,12 @@ msgid "Single line of text only"
 msgstr "စာသား တစ်ကြောင်းတည်းသာ"
 
 #: src/components/Reference.tsx
-msgid "Single-engine best climb (Vyse)"
-msgstr "အင်ဂျင်တစ်လုံး အကောင်းဆုံးတက်နှုန်း (Vyse)"
-
-#: src/components/Reference.tsx
 msgid "Single-engine best climb (Vyse, afterburner)"
 msgstr "အင်ဂျင်တစ်လုံး အကောင်းဆုံးတက်နှုန်း (Vyse, အက်ဖ်တာဘာနာ)"
+
+#: src/components/Reference.tsx
+msgid "Single-engine best climb (Vyse)"
+msgstr "အင်ဂျင်တစ်လုံး အကောင်းဆုံးတက်နှုန်း (Vyse)"
 
 #: ../../../lib/web/src/components/colour-picker.tsx
 msgctxt "colour"
@@ -5142,6 +5146,14 @@ msgstr "တက်ဂ်များ"
 #: src/components/SettingsDialog.tsx
 msgid "Takeoff and landing"
 msgstr "ပျံတက်ခြင်းနှင့် ဆင်းသက်ခြင်း"
+
+#: src/components/MissionSetup.tsx
+msgid "Takeoff run"
+msgstr "ပျံတက်ပြေးခြင်း"
+
+#: src/components/MissionSetup.tsx
+msgid "Takeoff run, {length}"
+msgstr "ပျံတက်ပြေးခြင်း၊ {length}"
 
 #: src/components/GameCanvas.tsx
 msgid "Tally"

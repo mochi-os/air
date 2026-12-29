@@ -12,10 +12,11 @@
 import document from '../assets/fleet.json'
 
 // Entry is one ship of the list. A destroyer names the carrier she belongs to,
-// a carrier the aircraft that fly from her as their own, how many catapults she
-// has and the takeoff runs her deck is marked with, feet; markings is the image she wears where two ships share a model; short
-// is her name on the map; a ship for developers sails only where the match, or
-// single player's Development features, has them.
+// a carrier the aircraft that fly from her as their own, the guests that may
+// start on her too, how many catapults she has and the takeoff runs there are on
+// her deck, feet; markings is the image she wears where two ships share a model;
+// short is her name on the map; a ship for developers sails only where the match,
+// or single player's Development features, has them.
 export interface Entry {
   key: string
   model: string
@@ -25,6 +26,7 @@ export interface Entry {
   side: string
   carrier?: string
   aircraft?: string[]
+  guests?: string[]
   catapults?: number
   runs?: number[]
   developer?: boolean
@@ -70,6 +72,20 @@ export function place(layout: Layout, key: string): { x: number; z: number } {
 export function home(aircraft: string, ships: Entry[]): Entry {
   const carriers = ships.filter((v) => !v.carrier)
   return carriers.find((v) => v.aircraft?.includes(aircraft)) ?? carriers.find((v) => v.side === side(aircraft)) ?? carriers[0] ?? SHIPS[0]
+}
+
+// decks is the carriers an aircraft can start on: its own, then each it is a
+// guest of.
+export function decks(aircraft: string, ships: Entry[]): Entry[] {
+  const own = home(aircraft, ships)
+  return [own, ...ships.filter((v) => v !== own && v.guests?.includes(aircraft))]
+}
+
+// deck is the one of them a pilot starts on: the one chosen, by her key, or
+// else the aircraft's own.
+export function deck(aircraft: string, ships: Entry[], chosen?: string): Entry {
+  const all = decks(aircraft, ships)
+  return all.find((v) => v.key === chosen) ?? all[0]
 }
 
 // side is the side an aircraft flies on (fleet.go Side).
