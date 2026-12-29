@@ -116,6 +116,17 @@ def pictures(build, game):
 		return warthog.pictures(plain, game)
 
 
+def install(points, out):
+	"""Puts the build's points file beside the packed model, keeping the sizes its distant stages stand in below, which claude/scripts/air/stagemeasure.py measured into the last one: measure them again after changing a model or a distant one. A pod that takes more than one kind of rocket (`loads`) gets a file for each of the others too, KIND-LOAD-new.json, with that load's tubes: the game hangs it as a kind of its own on the same model."""
+	document = json.loads(points.read_text())
+	files, plain = {out.with_suffix(".json"): document}, {key: value for key, value in document["points"].items() if key != "loads"}
+	for load, own in document["points"].get("loads", {}).items():
+		files[out.with_name(f"{out.stem.removesuffix('-new')}-{load}{'-new' if out.stem.endswith('-new') else ''}.json")] = {**document, "points": {**plain, **own}}
+	for beside, document in files.items():
+		stages = json.loads(beside.read_text()).get("stages") if beside.exists() else None
+		beside.write_text(json.dumps({**document, **({"stages": stages} if stages else {})}, indent="\t") + "\n")
+
+
 def main():
 	words = sys.argv[1:]
 	seen = None
@@ -127,6 +138,8 @@ def main():
 	problems = pack(build, points, out, int(words[3]) if len(words) > 3 else QUALITY, seen)
 	for p in problems:
 		print("FAIL", p)
+	if not problems:
+		install(points, out)
 	sys.exit(1 if problems else 0)
 
 

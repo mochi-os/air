@@ -45,9 +45,10 @@ export type Side = 'left' | 'right' | 'centre'
 // Navy's coat (_plain), its tank, the TER-9/A rack of three, the twin LAU-105
 // launcher of its Sidewinders, the Mavericks with the LAU-117 that holds one and the
 // LAU-88 that holds three, the SUU-25 flare dispenser, the LUU-2 flare it lets go,
-// listed for its model as the rocket is, the ALQ-184 jammer pod, and the Litening
-// with its cooling duct on the other side.
-const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'hydra70', 'lau10', 'zuni', 'bru33', 'bru55', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'luu2', 'alq184', 'litening-right'])
+// listed for its model as the rocket is, the ALQ-184 jammer pod, the Litening
+// with its cooling duct on the other side, and the LAU-131 rocket launcher, by
+// either load, with the APKWS it fires.
+const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gbu32', 'gbu31', 'gbu12', 'gbu16', 'gbu10', 'gbu54', 'mk82', 'mk84', 'lau61', 'hydra70', 'lau10', 'zuni', 'bru33', 'bru55', 'hammer', 'scalp', 'at730', 'bsu49', 'cbu87', 'cbu97', 'cbu103', 'cbu105', 'gbu12_plain', 'gbu38_plain', 'gbu54_plain', 'gbu10_plain', 'gbu31_plain', 'tank600', 'ter9a', 'lau105', 'agm65d', 'agm65g', 'agm65h', 'agm65l', 'lau117', 'lau88', 'suu25', 'luu2', 'alq184', 'litening-right', 'lau131', 'lau131-apkws', 'apkws'])
 export const RACKS = new Set<Kind>(['bru33', 'bru55', 'at730', 'ter9a', 'lau105', 'lau117', 'lau88'])
 // PODS are the Litening targeting pod and the short pylon that holds it off the
 // F/A-18C's left cheek (tools/pods), hung where that pylon's points file says.
@@ -59,7 +60,7 @@ const PODS = new Set<Kind>(['litening', 'adapter'])
 // parts' motions, as the F/A-18C's points file writes them: one that rotates
 // (a retarding tail's blade) turns its node about `axis`, in its parent's
 // frame through its own origin, one that slides (its collar) moves it
-// along `axis`, and one that scales (a ballute filling) sizes it, by `keys`,
+// along `axis`, and one that scales (a ballute filling) sizes it from its rest, by `keys`,
 // [drive, radians, metres or times] read in a straight line
 // and held at their ends, resting as built.
 export interface Joint {
@@ -527,7 +528,10 @@ export function pose(root: THREE.Object3D, points: Points, drive: string, input:
     if (!node) continue
     const amount = scheduled(joint.keys, input)
     if (joint.motion === 'scale') {
-      node.scale.setScalar(amount)
+      // times its rest size, kept the first time it is posed: a ballute rests
+      // packed at a thousandth of its own
+      const size = (node.userData.size ??= node.scale.toArray()) as number[]
+      node.scale.fromArray(size).multiplyScalar(amount)
       continue
     }
     _axis.fromArray(joint.axis).normalize()

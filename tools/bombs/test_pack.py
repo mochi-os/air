@@ -146,6 +146,31 @@ class SeenTest(unittest.TestCase):
 
 
 @unittest.skipUnless(ford.GLTFPACK.exists() and shutil.which("node"), "gltfpack or node is not installed here")
+class InstalledTest(unittest.TestCase):
+	def test_the_points_go_beside_the_model_as_built_and_keep_the_stages_measured_there(self):
+		with tempfile.TemporaryDirectory() as folder:
+			points, out = Path(folder) / "BUILD.json", Path(folder) / "bomb-new.glb"
+			built = json.dumps({"joints": {}, "points": {"length": 2.2}}, indent="\t") + "\n"
+			points.write_text(built)
+			pack.install(points, out)
+			self.assertEqual(out.with_suffix(".json").read_text(), built)
+			out.with_suffix(".json").write_text(json.dumps({"points": {"length": 2.1}, "stages": {"far": 31.5}}))
+			pack.install(points, out)
+			self.assertEqual(json.loads(out.with_suffix(".json").read_text()), {**json.loads(built), "stages": {"far": 31.5}})
+
+	def test_a_pod_of_two_loads_gets_a_file_for_the_second_with_stages_of_its_own(self):
+		with tempfile.TemporaryDirectory() as folder:
+			points, out, other = Path(folder) / "build.json", Path(folder) / "pod-new.glb", Path(folder) / "pod-long-new.json"
+			document = {"points": {"length": 2, "tubes": ["short"], "loads": {"long": {"tubes": ["long"]}}}}
+			points.write_text(json.dumps(document))
+			other.write_text(json.dumps({"stages": {"far": 12.5}}))
+			pack.install(points, out)
+			self.assertEqual(json.loads(out.with_suffix(".json").read_text()), document)
+			self.assertEqual(json.loads(other.read_text()), {"points": {"length": 2, "tubes": ["long"]}, "stages": {"far": 12.5}})
+			pack.install(points, Path(folder) / "pod.glb")     # finished: both files under finished names
+			self.assertEqual(json.loads((Path(folder) / "pod-long.json").read_text()), {"points": {"length": 2, "tubes": ["long"]}})
+
+
 class PackedTest(unittest.TestCase):
 	@classmethod
 	def setUpClass(cls):

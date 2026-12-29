@@ -47,13 +47,19 @@ function shown(rocket: THREE.Object3D, face: number): Piece | null {
 }
 
 // load is every tube's rocket as one geometry, the last to fire first, so that
-// however many are left are its first ones: laid once for each rocket model, which
-// one kind of pod holds, and drawn that far in by a geometry for each count, kept.
+// however many are left are its first ones: laid once for each rocket model in each
+// kind of pod's tubes, and drawn that far in by a geometry for each count, kept.
 // face is the pod's own, m ahead of its centre, and so far ahead of each rocket's as
 // its place is behind it.
-const loads = new WeakMap<THREE.Object3D, { whole: THREE.BufferGeometry; each: number; material: THREE.Material; counts: THREE.BufferGeometry[] }>()
+interface Load {
+  whole: THREE.BufferGeometry
+  each: number
+  material: THREE.Material
+  counts: THREE.BufferGeometry[]
+}
+const loads = new WeakMap<THREE.Object3D, WeakMap<Tube[], Load>>()
 function load(rocket: THREE.Object3D, tubes: Tube[], face: number) {
-  const made = loads.get(rocket)
+  const pods = loads.get(rocket) ?? new WeakMap<Tube[], Load>(), made = pods.get(tubes)
   if (made) return made
   const one = shown(rocket, face - tubes[0].place[0])
   if (!one) return null
@@ -80,7 +86,7 @@ function load(rocket: THREE.Object3D, tubes: Tube[], face: number) {
   whole.computeBoundingSphere()
   whole.computeBoundingBox()
   const out = { whole, each: one.index.length, material: one.material, counts: [] as THREE.BufferGeometry[] }
-  loads.set(rocket, out)
+  loads.set(rocket, pods.set(tubes, out))
   return out
 }
 

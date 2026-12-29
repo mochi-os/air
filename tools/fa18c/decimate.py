@@ -40,7 +40,7 @@ WELD = 0.0005    # model units (metres): soup corners closer than this are one v
 # 80 px the medium stage was built to be drawn at; the far silhouette's 20 cm a fortieth of its 8.
 SHELLS = {'airframe': ('hull', 0.08), 'far': ('outline', 0.2)}
 SNAP = 0.1       # metres: how far a remeshed solid's vertex moves to meet the faces, more than a grid's diagonal
-# A round may bring a solid of its own, the part named for it with SOLID and its grid after (../stores/far.py): one of many
+# A round may bring a solid of its own, the part named for it with SOLID and its grid after (../far.py): one of many
 # open panels breaks into shards as the jet does
 SOLID = ' solid '
 # Parts collapsed symmetrically about the centreline (Blender's y, the glTF's z): unforced, the collapse

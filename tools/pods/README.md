@@ -30,7 +30,8 @@ A-10C; and `adapter`, the short pylon that holds it off the F/A-18C's left cheek
 The options are `../rockets/README.md`'s. The painted build wears `paint` and, on the panes, `glass` (the laser's) and
 `infrared`, which the game draws as glass: the base colour is what a pane lets through and the specular colour how much
 more than plain glass it throws back. `../bombs/pack.py` makes it ready for the game (`../bombs/README.md`, Pack) and
-leaves those two names as they are.
+leaves those two names as they are. `../far.py` makes its distant model (the same, Distant model); the adapter, hidden
+between pod and jet, has none.
 
 ## Frames
 

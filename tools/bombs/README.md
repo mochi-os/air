@@ -148,14 +148,31 @@ part's finishes are joined so that it draws in one call (a targeting pod's glass
 in KTX2 (a quarter of the memory on the graphics card) and the geometry compressed. Every face of the build is kept:
 those nobody sees are 1 to 12% of a model, cost nothing that can be measured, and a search for them that misses a slit
 leaves the sky showing through it. It then holds the packed file to the build, triangle by triangle and picture by picture, and fails on any
-difference. Copy the points file beside it, and keep the build (`references/research/whole/`): the checks and the distant
-models read it.
+difference. It puts the points file beside the packed one, with the `stages` measured into the last one there (below).
+Keep the build (`references/research/whole/`): the checks and the distant models read it.
+
+## Distant model
+
+    python3 -B ../far.py BOMB OUT.glb OUT.json references/BOMB-far.glb
+    ~/bin/bwrap-build ../gltfpack-native -i references/BOMB-far.glb -o ../../web/src/assets/BOMB-far-new.glb -cc -kn
+    python3 /home/alistair/mochi/claude/scripts/air/stagemeasure.py --write rounds=BOMB,BOMB_open
+
+Also for a rocket, pod or rack, after each change to its shape or paint. `../far.py` makes the model the game draws from
+the size on screen where nobody can tell the two apart, in one call of 160 to 8,500 triangles with its colours in them,
+and fails on one whose outline, colours or closed surface stray from the build's from any of 18 sides. A kind whose tail
+or wings open has a second shape in the same file, `BOMB_open`. A rocket pod has every rocket in it in its first shape,
+from the rocket's build beside its own, and none in its `_open`; part used, it is drawn in full. One whose
+rockets show in their tubes (`BANDS`) draws each as a round body, cut where its outline or its paint changes. With the client built and instance 2 up,
+`stagemeasure.py` finds that size in the game and writes it into the installed points file (`stages.far`, and
+`stages.open` for the open shape); a kind without one is drawn in full at any distance. Its kinds are listed in
+the script. Build the client again for the game to take it.
 
 ## Tests
 
     python3 -I test_measure.py
     python3 -I test_check.py
     python3 -I test_paint.py
+    python3 -I ../test_far.py
     python3 /home/alistair/mochi/claude/scripts/heavy.py 2 -- timeout 600 python3 -B test_pack.py
     python3 /home/alistair/mochi/claude/scripts/heavy.py 3 -- timeout 3600 python3 -I test_build.py
 

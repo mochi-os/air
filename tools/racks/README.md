@@ -42,7 +42,8 @@ Few photos name either, so each one's shape is measured on photos of both.
     python3 -I check.py RACK OUT.glb OUT.json
 
 The options are `../rockets/README.md`'s. The painted build takes 2.1 GB. `../bombs/pack.py` makes it ready for the game
-(`../bombs/README.md`, Pack).
+(`../bombs/README.md`, Pack), and
+`../far.py` makes its distant model (the same, Distant model).
 
 The frame: x forward, y up toward the rack's lugs, z to its right, metres, origin at the centre of gravity. The points
 file gives `length`, `width`, `nose`, `tail`, `gravity`, `mount` (on the crown between the lugs), `lugs`, and
