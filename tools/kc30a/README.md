@@ -8,7 +8,14 @@ measured). The exterior only.
 
 `references.json` lists every source with its licence and use (`trace`, `facts`, `measure` or `look`). `facts.json` holds every number the
 build uses, each with its source and where in it; placements measured from photos are under `layout`, with the slack the build may take, and
-say what in them is guessed. `cad.json` holds Airbus's lines, read from its airport planning drawings by `cad.py`.
+say what in them is guessed. `cad.json` holds Airbus's lines, read from its airport planning drawings by `cad.py`. It stays out of git, since Airbus gives no licence to
+reproduce them, and the build and the paint need it. To make it, download the drawing `references.json` names `cadA330vtp88`, unzip it, and:
+
+```
+dwg2dxf Airbus_A330_200_VTP88.dwg     # LibreDWG's
+python3 -I cad.py Airbus_A330_200_VTP88.dxf cad.json
+```
+
 `markings.json` holds the paint: markings traced from the photos (`trace.py`), and joints and small marks with the photo each was read in.
 `photos.json` holds the photos' marks and edges, for `../verify/photos.py`, and `marking.md` says what each name means. An edge is judged
 against the nodes its `parts` names alone: a node split off one of them has to be named there too.

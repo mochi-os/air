@@ -5,10 +5,10 @@
 __pycache__
 
 # The KC-30A build's sources: the manifest, the cited facts and the photos' marks are tracked; the fetched
-# reference files are not (fetch.py downloads them, checked by hash)
+# reference files are not (fetch.py downloads them, checked by hash), nor is cad.json, which holds Airbus's own
+# lines (README.md, Sources, says how to make it)
 !references.json
 !facts.json
 !photos.json
-!cad.json
 !markings.json
 references/
