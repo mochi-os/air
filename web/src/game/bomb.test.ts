@@ -26,7 +26,7 @@ function lift(name: string): string {
   return end ? rest.slice(0, end.index + 1) : rest
 }
 const NAMES = ['bomb_release', 'bomb_drop', 'bombs_unload', 'release_ready', 'ship_held', 'bomb_asking', 'bomb_aboard', 'bomb_away', 'release_start', 'release_hold', 'release_tone', 'aim_mode', 'aim_released', 'store_held', 'bomb_piece', 'rocket_open', 'bomb_add', 'bombs_update', 'bomb_open', 'bomb_end', 'bomb_copied', 'bomb_burst', 'bomb_number', 'bomb_store', 'bomb_wet', 'bomb_kind', 'bombs_clear', 'bombs_record', 'playback_bomb', 'crater_read', 'cluster_open', 'pieces_read', 'playback_pieces', 'flares_shine', 'flare_fall', 'flare_piece', 'flare_dark', 'held_piece', 'rocket_piece', 'bomb_flame',
-  'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close', 'guided_ready', 'guided_salvo']
+  'assign_loadout', 'stores_shed', 'ground_sync', 'ufc_bomb_page', 'ufc_bomb_close', 'guided_ready', 'guided_salvo', 'guided_target', 'aim_point', 'bomb_aim']
 // CRASHED is fly_player's frame while the pilot is down or the mission done (#597)
 const CRASHED = /\n\tif\(crash_t>0\|\|mission_done\)\{\n[\s\S]*?\n\t\treturn; \}\n/.exec(source)?.[0] ?? 'throw new Error("the crashed frame is not in engine.ts")'
 
@@ -92,11 +92,11 @@ interface World {
   sea: THREE.Vector4[]
   ownship: { loadout: Record<string, { fixture: string; stores: string[]; spent?: number[] }>; pos: Point; velx: number; velz?: number; msl?: number; amraam?: number; cooking?: Set<string> }
   ufc: { func: string }
-  drops: [string, number, ...string[]][]
+  drops: [string, number, string, string, string, ({ x: number; y: number; z: number } | null)?][]
   copies: unknown[][]
   explosions: unknown[][]
   pieces: unknown[]
-  owed(): { store: string; stations: number[]; mechanical: string; electronic: string } | null
+  owed(): { store: string; stations: number[]; mechanical: string; electronic: string; aim?: ([number, number, number] | null)[] } | null
   fallen(): { at: number; word: string } | null
   set(name: string, value: unknown): void
   tell(list: { number: number; position: Point; velocity: Point; fate: number; aloft?: boolean; crater?: number[] | null; open?: number; burning?: boolean }[]): void
@@ -117,7 +117,7 @@ interface Setting {
   program?: Partial<delivery.Program>
   sim?: boolean
   aiming?: { mode: string; fall: { time: number } | null; auto?: aiming.Solution | null }
-  designation?: { stage: string; sensor?: string }
+  designation?: { stage: string; sensor?: string; x?: number; z?: number; elevation?: number } | null
   track?: { id: string | null; kind: string } | null // what the radar tracks on the surface
   night?: boolean
   aircraft?: string // the jet releasing, the F/A-18C if not given
@@ -154,11 +154,12 @@ function world(setting: Setting = {}): World {
      const whole=()=>{ const pylon=new THREE.Group(), bomb=new THREE.Group(), body=new THREE.Mesh(), hung=new THREE.Group(); body.name='body'; hung.name='hung'; hung.add(new THREE.Mesh()); bomb.add(body,hung); pylon.add(bomb); return { blu1112:bomb }; };
      if(setting.model) ownship.racks={ nodes:setting.model==='whole'?whole():{ blu1112:node, blu1113:node, kh582:node } };
      let aiming=setting.aiming??null, aiming_at=0, aiming_fallen=null, release_consent=false; const nav={ designation:setting.designation??null };
+     const navigate={ place:()=>({ x:0, z:0 }) }, nav_sense=()=>0;   // the jet over its own navigation's origin, so an aim's words are its north and east of it
      const arms={ arm:!setting.sim }, armament={ armed:()=>!setting.sim&&(setting.armed??true), simulated:()=>!!setting.sim }, arm_sense=()=>0, mc=()=>({ two:setting.computer??true }), hotas={ release:false };
      const uhf={ one:{ on:true, volume:0.6 }, two:{ on:true, volume:0.8 } }, buses={ essential:true }, fed=()=>buses.essential;
      const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(); sms_delivery.selected=setting.selected??'blu111';
      { const program=delivery.current(sms_delivery); if(program) Object.assign(program,{ mechanical:'off', electronic:'delay1' },setting.program||{}); }
-     const stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89, guidance:stores.ORDNANCE.gbu38.guidance }, gbu12:{ mnemonic:'82LG', charge:89, guidance:stores.ORDNANCE.gbu12.guidance }, cbu103:{ mnemonic:'CBU103', cluster:'burst', guidance:stores.ORDNANCE.cbu103.guidance }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau131:stores.ORDNANCE.lau131, 'lau131-apkws':stores.ORDNANCE['lau131-apkws'], apkws:stores.ORDNANCE.apkws, mk82:{ mnemonic:'82LD', charge:89, guidance:stores.ORDNANCE.mk82.guidance }, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni, kh58:stores.ORDNANCE.kh58, kh69:stores.ORDNANCE.kh69, agm88:stores.ORDNANCE.agm88 }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
+     const stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_ordnance={ blu111:{ mnemonic:'82LD', charge:89 }, gbu38:{ mnemonic:'J-82', charge:89, guidance:stores.ORDNANCE.gbu38.guidance }, gbu12:{ mnemonic:'82LG', charge:89, guidance:stores.ORDNANCE.gbu12.guidance }, cbu103:{ mnemonic:'CBU103', cluster:'burst', guidance:stores.ORDNANCE.cbu103.guidance }, yj83k:{ mnemonic:'YJ83', charge:90, ship:true }, agm65d:{ mnemonic:'AGM65D', missile:true, captive:true }, cbu87:{ mnemonic:'CBU87', cluster:'burst' }, suu25:stores.ORDNANCE.suu25, luu2:stores.ORDNANCE.luu2, lau61:stores.ORDNANCE.lau61, hydra70:stores.ORDNANCE.hydra70, lau131:stores.ORDNANCE.lau131, 'lau131-apkws':stores.ORDNANCE['lau131-apkws'], apkws:stores.ORDNANCE.apkws, mk82:{ mnemonic:'82LD', charge:89, guidance:stores.ORDNANCE.mk82.guidance }, lau10:stores.ORDNANCE.lau10, zuni:stores.ORDNANCE.zuni, kh58:stores.ORDNANCE.kh58, kh69:stores.ORDNANCE.kh69, agm88:stores.ORDNANCE.agm88, agm84d:stores.ORDNANCE.agm84d }, RADAR={ picture:{ track:setting.track??null } }, stores_normalize=(lo)=>JSON.parse(JSON.stringify(lo)), loadout=()=>({}), stores_carried=stores.carried, stores_stocked=stores.stocked, stores_rockets=stores.rockets, stores_taken=(lo,station,name,aircraft)=>{ if(lo[String(station)]?.stores.some(id=>id==='suu25'||id==='lau61'||id==='lau10')) return stores.taken(lo,station,name,aircraft); const next=stores_normalize(lo), slot=next[String(station)];
        if(slot){ const held=stores.carried(station,slot,aircraft); const e=held.find(c=>c.name===name); if(e) slot.stores[slot.fixture==='bru33'&&name.endsWith('d')?1:0]=''; } return next; };   // the loadouts here are not all ones normalize keeps
      const drops=[], copies=[], explosions=[], pieces=[], posed=[];
      const hang_pose=(...a)=>posed.push(a), round_kinds={ blu111:'blu111', kh58:'kh58', luu2:'luu2', hydra70:'hydra70', zuni:'zuni' }, MISSILE_POINTS={ kh58:{ joints:{ wing:{ drive:'fold' } } }, hydra70:{ points:{} }, zuni:{ points:{} }, blu111:{ points:{ length:2 } }, luu2:{ points:{ flame:[0.36,0,0] } } };
@@ -256,7 +257,7 @@ describe('rockets', () => {
   it('leave their pods one a press on SGL and two on SAL, and the pods stay on the jet', () => {
     const w = armed()
     for (let k = 0; k < 3; k++) press(w, k)
-    expect(w.drops.map((drop) => [drop[0], ...drop.slice(2)])).toEqual(['lau612c', 'lau618c', 'lau612d'].map((name) => [name, 'nose', 'off', 'free']))
+    expect(w.drops.map((drop) => [drop[0], ...drop.slice(2)])).toEqual(['lau612c', 'lau618c', 'lau612d'].map((name) => [name, 'nose', 'off', 'free', null]))
     expect(spent(w)).toEqual([[1, 1], [1, 0]])
     expect(w.ownship.loadout['2'].stores).toEqual(['lau61', 'lau61'])
     expect([...w.bombs.values()].map((b) => b.store)).toEqual(['hydra70', 'hydra70', 'hydra70'])
@@ -355,7 +356,7 @@ describe('a bomb release', () => {
   it('lets each named station holding the selected bomb go in single player, with the program\'s fuzing, and takes it off the loadout', () => {
     const w = world({ model: true })
     expect(w.bomb_release([2, 8])).toEqual([2, 8])
-    expect(w.drops).toEqual([['blu1112', 1, 'off', 'delay1', 'free'], ['blu1118', 2, 'off', 'delay1', 'free']])
+    expect(w.drops).toEqual([['blu1112', 1, 'off', 'delay1', 'free', null], ['blu1118', 2, 'off', 'delay1', 'free', null]]) // a plain bomb is given no point to make
     expect(w.ownship.loadout['2'].stores).toEqual([''])
     expect(w.ownship.loadout['8'].stores).toEqual([''])
     expect(w.ownship.loadout['3'].stores).toEqual(['blu111'])
@@ -416,7 +417,7 @@ describe('a bomb release', () => {
       pass(w, 0.9)
       expect(w.drops).toEqual([])
       pass(w, 0.2)
-      expect(w.drops).toEqual([['kh582', 1, 'off', 'delay1', 'free']])
+      expect(w.drops).toEqual([['kh582', 1, 'off', 'delay1', 'free', null]])
       expect([w.ownship.loadout['2'].stores, w.ownship.loadout['5'].stores, w.bombs.get(1)!.store]).toEqual([[''], ['kh69'], 'kh58'])
       w.sms_delivery.selected = 'kh69'
       expect([w.bomb_release([5]), w.drops.length]).toEqual([[5], 2]) // by the same open doors, on the press
@@ -917,7 +918,7 @@ describe("a match's bomb", () => {
   it('is copied from the state the server says it left at, in the server\'s frame, under its number and the shooter\'s slot', () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
-    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false]])
+    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false, null]])
     expect(w.bombs.get(40)!.owner).toEqual({ name: 'r5' })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
     w.bomb_copied({ number: 41, store: 'blu111', position: [1, 'x', 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
@@ -931,7 +932,7 @@ describe("a match's bomb", () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 50, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: true }, 5)
     w.bomb_copied({ number: 51, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: 'yes' }, 5)
-    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true], ['blu111', false]])
+    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true, null], ['blu111', false, null]])
   })
 
   it('copies no more than the core reports a step, and asks for none again while that many fall (#594)', () => {
@@ -1277,7 +1278,7 @@ describe("a GPS weapon's release", () => {
     expect(w.bomb_release([2])).toEqual([])
     w.set('sim_time', jdam.WARMUP)
     expect(w.bomb_release([2])).toEqual([2])
-    expect(w.drops).toEqual([['gbu382', 1, 'off', 'delay1', 'free']])
+    expect(w.drops).toEqual([['gbu382', 1, 'off', 'delay1', 'free', { x: 10, y: 0, z: 20 }]]) // the designated point, the jet over its navigation's origin
   })
 
   it('lets nothing go without a target for the priority station: no designation in TOO, no mission entered in PP', () => {
@@ -1309,5 +1310,96 @@ describe("a GPS weapon's release", () => {
     const plain = world({ program: { quantity: 2, multiple: 2 } })
     plain.release_hold(true)
     expect(dropped(plain)).toEqual([2, 8]) // a plain bomb's train, by its program
+  })
+})
+
+// The point a guided weapon is given as it leaves (#23). The jet hands over the
+// point it holds, never the point the weapon makes of it: every host puts the
+// weapon's own error on that one from the match's seed and the weapon's number
+// (world battle/guided.go), so each flies the path the server flies.
+describe('the point a guided weapon is given', () => {
+  const GUIDED = () => ({ '3': { fixture: 'pylon', stores: ['gbu12'] }, '9': { fixture: 'pylon', stores: ['gbu38'] } })
+  const TARGET = { x: 4000, z: 300, elevation: 120, stage: 'tgt' }
+  const POINT = { x: 10 + 4000, y: 120, z: 20 + 300 } // the jet stands at x 10, z 20 over its navigation's origin
+  const laser = (more: Setting = {}) => world({ aircraft: 'a10c', selected: 'gbu12', loadout: GUIDED(), designation: TARGET, ...more })
+
+  it('is where the designation stands, in the world the weapon flies in', () => {
+    const w = laser()
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toEqual(POINT)
+  })
+
+  it('is none while nothing is designated, and the weapon falls as it is aimed', () => {
+    const w = laser({ designation: null })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toBeNull()
+  })
+
+  it('is none until the designation is a target', () => {
+    const w = laser({ designation: { ...TARGET, stage: 'wpt' } })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toBeNull()
+  })
+
+  it('a wind-corrected dispenser takes the designated point as a laser weapon does', () => {
+    const w = laser({ selected: 'cbu103', loadout: { '3': { fixture: 'pylon', stores: ['cbu103'] } } })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toEqual(POINT)
+  })
+
+  it('an unguided bomb is given none, whatever is designated', () => {
+    const w = laser({ selected: 'mk82', loadout: { '3': { fixture: 'pylon', stores: ['mk82'] } } })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toBeNull()
+  })
+
+  it('a GPS weapon in TOO takes the designation', () => {
+    const w = laser({ selected: 'gbu38' })
+    jdam.power(w.kit, 'gbu38', 0)
+    jdam.toggle(w.kit, 9)
+    w.set('sim_time', jdam.WARMUP)
+    expect(w.bomb_release([9])).toEqual([9])
+    expect(w.drops[0][5]).toEqual(POINT)
+  })
+
+  it("a GPS weapon takes its own station's mission, and the designation is then nothing to it", () => {
+    const w = laser({ selected: 'gbu38' })
+    jdam.power(w.kit, 'gbu38', 0)
+    jdam.place(w.kit, 0, -2000, 50)
+    jdam.raise(w.kit, 0, 300)
+    w.set('sim_time', jdam.WARMUP)
+    expect(jdam.mode(w.kit, 9)).toBe('pp')
+    expect(w.bomb_release([9])).toEqual([9])
+    expect(w.drops[0][5]).toEqual({ x: 10 - 2000, y: 300, z: 20 + 50 })
+  })
+
+  it('a guided rocket takes the point through its launcher, which is what the pilot selects', () => {
+    const w = laser({ selected: 'lau131-apkws', loadout: { '3': { fixture: 'pylon', stores: ['lau131-apkws'] } } })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.drops[0][5]).toEqual(POINT)
+  })
+
+  it('rides the sample a match sends, one for each station and in their order', () => {
+    const w = laser({ multiplayer: true })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.owed()).toMatchObject({ store: 'gbu12', stations: [3], aim: [[POINT.x, POINT.y, POINT.z]] })
+  })
+
+  it('is left off the sample of a release that steers nothing', () => {
+    const w = laser({ selected: 'mk82', loadout: { '3': { fixture: 'pylon', stores: ['mk82'] } }, multiplayer: true })
+    expect(w.bomb_release([3])).toEqual([3])
+    expect(w.owed()).not.toHaveProperty('aim')
+  })
+
+  it('is carried to a bomb copied from another host, and nothing is given where the event names none', () => {
+    const w = world({})
+    const told = (number: number, more = {}) =>
+      w.bomb_copied({ number, station: 2, entry: 'blu1112', store: 'blu111', position: [0, 3000, 0], velocity: [250, 0, 0], clock: 1, ...more }, 5)
+    told(40, { aim: [100, 7, 200] })
+    expect(w.copies[0][7]).toEqual({ x: 100, y: 7, z: 200 })
+    told(41)
+    expect(w.copies[1][7]).toBeNull()
+    told(42, { aim: [100, 7] }) // a point of two words is no point
+    expect(w.copies[2][7]).toBeNull()
   })
 })

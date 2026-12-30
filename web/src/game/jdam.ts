@@ -10,9 +10,11 @@
 // a release takes, and the range status cue. Pure: the engine keeps one Kit
 // beside its Delivery and draws the formats from it.
 //
-// The released weapon has no steering of its own yet and falls as its bomb
-// does, so the range status here is worked from that fall (range): the zone is
-// where a release now lands it at the target.
+// The weapon is given its station's target as it leaves (engine.ts bomb_aim)
+// and steers to it. The range status here is still worked from its bomb's own
+// fall (range), so it understates the reach of a weapon that steers - a JDAM
+// glides about twice as far as it falls - and the cockpit does not yet carry
+// each weapon's own reach.
 
 import { ORDNANCE } from './stores'
 
