@@ -72,6 +72,14 @@ export function numbered(number: number): Missile | undefined {
   return Object.values(MISSILES).find((each) => each.number === number)
 }
 
+// boost is how long a missile's first burn lasts from its launch, s, by its
+// store id: one that leaves on a booster lets it fall as that ends.
+export function boost(id: string): number {
+  const body = MISSILES[id]?.body as { motor?: { wait?: number; fuel: number; flow: number }[] } | undefined
+  const first = body?.motor?.[0]
+  return first ? (first.wait ?? 0) + first.fuel / first.flow : 0
+}
+
 // reach is how far off a seeker sees a jet: its full range square at a
 // tailpipe, and what the plume shows round the jet from its nose. tail is the
 // cosine between the line to the jet and the way it points, lit its

@@ -45,7 +45,7 @@ import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
-import { missile as missile_record, reach as missile_reach, angle as missile_angle } from './missiles'
+import { missile as missile_record, reach as missile_reach, angle as missile_angle, boost as missile_boost } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, mnemonic as stores_mnemonic, captive as stores_captive, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
@@ -5841,7 +5841,7 @@ function external_fill(b){ const c=external_capacity(); b[STATE.wing]=c.wing; b[
 // carriage-limit failures. The loadout edit reaches the core through the
 // per-frame flight_stores sync; departing pieces become debris; multiplayer
 // learns through the jettison wire event.
-const falling=[];   // free-falling jettisoned pieces: {piece, vel, spin, age}, and drag where it is not a store's
+const falling=[];   // free-falling jettisoned pieces: {piece, vel, spin, age}, and drag and life, s, where they are not a store's
 function separate_debris(st, names, more=[]){   // more: parts of the airframe itself (a wing, panel_fall)
 	const nodes=(st.racks&&st.racks.nodes)||{}, parts=(st.racks&&st.racks.parts)||{};
 	const went=node=>{ for(let o=node;o;o=o.parent) if(o.userData.shorn) return true; return false; };   // with the wing it hung on (panel_show), which fell with it aboard
@@ -5864,7 +5864,7 @@ function falling_update(dt){   // each turns over about its own middle, wherever
 		const { x, y, z }=_fall_middle.copy(f.middle).applyQuaternion(turn).add(at).addScaledVector(f.vel,dt);
 		f.piece.rotation.x+=f.spin.x*dt; f.piece.rotation.y+=f.spin.y*dt; f.piece.rotation.z+=f.spin.z*dt;
 		at.copy(f.middle).applyQuaternion(turn).negate().add(_fall_middle);
-		if(f.age>15||sunk(x,y,z)){ if(f.age<=15&&!(ground_height(x,z)>-1e8)) audio_splash(x,y,z,.7); scene.remove(f.piece); falling.splice(i,1); } } }
+		const life=f.life??15; if(f.age>life||sunk(x,y,z)){ if(f.age<=life&&!(ground_height(x,z)>-1e8)) audio_splash(x,y,z,.7); scene.remove(f.piece); falling.splice(i,1); } } }
 // Bombs (#36): each bomb released falls in the flight core (world wasm bomb.go), by the Go the world server flies it
 // with. Single player releases its own there, and their fuzes burst them. A match's client copies each bomb the server
 // says a jet let go, its own included, flies the copy to draw it, and draws the burst where the server says the fuze
@@ -7016,8 +7016,9 @@ function round_stage(group,range,open=group.userData.open??0){ const name=group.
 	if(far&&far.name!==shape){ far.removeFromParent(); far=undefined; }   // the pool's slot dressed as another kind, or a store opened
 	if(!far&&rounds_far[shape]) group.add(far=rounds_far[shape].clone(true));
 	if(!far){ full.visible=true; return; }
+	const bare=!!group.userData.bare;   // its booster gone, which its distant stage has: drawn in full as far as that would be
 	const points=MISSILE_POINTS[name], size=screen_size(points.points.length,open>0&&open<1?0:range), i=group.userData.stage=stage_for(size,group.userData.stage??0,stage_limits(points,[open>0?"open":"far"]));
-	full.visible=i===0; far.visible=flying?i===1:i>0; }
+	full.visible=i===0||bare&&i===1; far.visible=!bare&&(flying?i===1:i>0); }
 
 // ============================================================================ optional external carrier model
 // Placed so bow -> +X (yaw 90; flip to -90 or +180 if reversed) and the waterline sits at y=0.
@@ -7197,7 +7198,7 @@ function ship_fight(b){ const kept=(playback?b.reel&&arms_wound(b.reel,playback_
 	for(const f of due.begun){ const l=f.rate<GREAT_RATE?null:from(f.mount,1); if(l) audio_battery(`${b.number} ${f.mount}`,f.rounds,f.rate,Math.hypot(l.at.x-camera.position.x,l.at.y-camera.position.y,l.at.z-camera.position.z),l.at.x,l.at.y,l.at.z); }   // a fast gun's burst is one sound; a great gun's shells have each their own (ship_gun)
 	for(const f of kept.fire){ const great=f.rate<GREAT_RATE; if(arms_shot(f,now)>(great?0.09:0.05)) continue; const l=from(f.mount,1); if(l) muzzle_flash(l,great?6:1.6); }
 	for(const m of due.launch){ const l=from(m.from,m.number); if(l) audio_launch(Math.hypot(l.at.x-ownship.pos.x,l.at.y-ownship.pos.y,l.at.z-ownship.pos.z),l.at.x,l.at.y,l.at.z); }
-	for(const m of kept.launch){ const age=now-m.time; if(age<0||age-(now-last)>PLUMED) continue; const l=from(m.from,m.number); if(!l) continue; const cell=SHIP.cells.some(c=>c.group===m.from), lit=!arms_thrown(m.round);   // a cold launch throws the round out on gas: the flame comes with its motor, by then well above her (arms_thrown)
+	for(const m of kept.launch){ const age=now-m.time; if(age<0||age-(now-last)>PLUMED) continue; const l=from(m.from,m.number); if(!l) continue; const cell=SHIP.cells.some(c=>c.group===m.from), lit=!arms_thrown(m.kind);   // a cold launch throws the round out on gas: the flame comes with its motor, by then well above her (arms_thrown)
 		if(age<0.35&&lit) muzzle_flash(l,cell?7:2.5);
 		for(let n=arms_beats(last-m.time,Math.min(age,PLUMED),cell?45:30);n>0;n--) if(!launch_smoke(l,cell)) break;
 		if(lit&&age<PLUMED) launch_light(l,cell,1-age/PLUMED); }
@@ -9445,11 +9446,12 @@ const PIT_REST=-7*D2R;   // the cockpit view's resting head pitch: from the desi
 // DDIs whole, their bottom pushbuttons too, below, from the eye the seat starts at (SEAT_START), while the head
 // and the helmet stay on the HUD. Zooming in looks
 // where the head looks: the glance has gone by PIT_FOCUS, so the HUD is never zoomed off the top. gaze eases the
-// glance away while the padlock holds, so the eyes and the helmet are both on its point.
+// glance away while the padlock holds, so the eyes and the helmet are both on its point. A cockpit of its own may
+// rest the eyes elsewhere (station.ts glance).
 const PIT_GLANCE=-11*D2R, PIT_FOCUS=1.5;
 let gaze=1;
-// pit_glance: how far below the head the cockpit view's eyes look now, radians (negative, down).
-function pit_glance(){ return PIT_GLANCE*THREE.MathUtils.clamp((PIT_FOCUS-view_zoom)/(PIT_FOCUS-1),0,1)*gaze; }
+// pit_glance: how far off the head's line the cockpit view's eyes look now, radians (negative, down).
+function pit_glance(){ const rest=pit_module?.glance===undefined?PIT_GLANCE:pit_module.glance*D2R; return rest*THREE.MathUtils.clamp((PIT_FOCUS-view_zoom)/(PIT_FOCUS-1),0,1)*gaze; }
 // head_q: the pilot's head in the world, which the helmet rides: the camera's own frame in every view but the
 // cockpit's, where the camera is the eyes, glancing below it about the camera's own x axis (the compose's pitch
 // about the body's z, carried through CAMFIX). A scratch, taken apart by each caller at once.
@@ -10815,8 +10817,14 @@ function damage_words(words){ const out=[];
 const SHIP_OBJECT=200;   // a ship's recorded id is her place in the list past this, clear of every jet's (10+slot, a slot being seven bits); the Ford keeps the 3 she had as the only one
 let ships_written=-Infinity;   // when the ships were last recorded
 function ship_object(){ return SHIP.key==="ford"?3:SHIP_OBJECT+FLEET.findIndex(v=>v.key===SHIP.key); }
+let reconciled=false;   // the server's first correction of this match has been taken
+// recording_held: a match's recording opens on the server's first correction, about 0.1 s in. Until then the core's
+// clock stands at 0 and the jet where this client put it: the ships were recorded where they stood at the match's
+// start, and what had been hit before the pilot joined as hit later. A server flying another flight model never
+// corrects this one, and is recorded from the start.
+function recording_held(){ return MULTIPLAYER&&!reconciled&&net?.welcome?.spawn?.model===flight_version(); }
 function recording_sample(){
-	if(!running||!cfg.record||game_paused) return;
+	if(!running||!cfg.record||game_paused||recording_held()) return;
 	const due=recorder.due(sim_time);   // the bandit's journal is DRAINED to build the sample: only on a frame the recorder will keep, or the entries go with the dropped frame (they did, seven in eight)
 	if(!due) return;   // nothing a sample builds outlives it: built only to be kept, which at 64× is one sim chunk in six
 	const own=own_record(due);
@@ -12829,7 +12837,7 @@ function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||
 function playback_seek(seconds){ if(!playback) return;
 	playback_clock=THREE.MathUtils.clamp(seconds,0,playback.duration);
 	drogues_clear(); for(const { trail } of trails) trail.clear(); fires.clear(); wreckage.clear(); blazes.length=0;   // no trail reaches from one moment to another
-	alighted_none(); bombs_clear();
+	alighted_none(); bombs_clear(); for(const f of falling.splice(0)) scene.remove(f.piece);
 	playback_rounds.clear(); playback_fired.clear(); playback_counts.clear(); playback_gone.clear();
 	for(const track of playback.tracks.values()){ const last=track.frames[track.frames.length-1]; if(last.properties.Fate&&last.time<playback_clock) playback_gone.add(track.id); }
 	playback_ended=0; while(playback_ended<playback_ends.length&&playback_ends[playback_ended].time<playback_clock) playback_ended++;
@@ -17253,6 +17261,7 @@ function net_frame(dt){
 		if(fix){
 			_v.copy(ownship.pos);   // present position under the old prediction
 			const divergence=flight_ack(fix.sequence, fix.core);
+			if(!reconciled){ reconciled=true; ships_pose(flight_get()[STATE.time]); }   // onto the match's clock before the jet is read back, which takes the recording's first sample
 			sync_core(flight_get());   // adopt the replayed present
 			_v.sub(ownship.pos);       // the visual discontinuity at this instant
 			if(divergence<0 || _v.length()>20 || _v.length()<0.02) render_offset.set(0,0,0);   // hard snap (or nothing to hide)
@@ -17371,6 +17380,7 @@ function draw_darts(darts,age,dt){
 				p.mesh.position.set(x,y,z);
 				{ const w=flight_wind(x,y,z); _v.set(d.velocity[0]-w.x,d.velocity[1]-w.y,d.velocity[2]-w.z); }   // it points into the air it flies through
 				if(_v.lengthSq()>1){ p.mesh.quaternion.copy(dart_pose(d,_v.normalize())); }   // the model lies along its x axis
+				dart_booster(p.mesh,d);
 				p.motor=d.burning===true;   // its flame while the motor burns (#205), lit with its stage once the camera has moved (rounds_frame)
 				if(p.mesh.visible) dart_smoke(p,d,x,y,z);
 				continue; } }
@@ -17384,9 +17394,20 @@ function draw_darts(darts,age,dt){
 		if(p.mesh.visible) dart_smoke(p,d,x,y,z); }
 	for(let i=used;i<darts_pool.length;i++) darts_pool[i].mesh.visible=false;
 	for(let i=fox3;i<fox3_pool.length;i++) fox3_pool[i].mesh.visible=false;
-	for(const key of dart_poses.keys()) if(!dart_drawn.has(key)){ dart_poses.delete(key); dart_smokes.delete(key); }   // a round gone takes its turn with it, and leaves its smoke
+	for(const key of dart_poses.keys()) if(!dart_drawn.has(key)){ dart_poses.delete(key); dart_smokes.delete(key); dart_boosters.delete(key); }   // a round gone takes its turn with it, and leaves its smoke
 	dart_drawn.clear();
 }
+// dart_booster draws a round that leaves on a booster (its points file's) with it until its record's first burn ends, and lets
+// it fall then. When it left is in its ship's word of the launch: one whose launch was not heard of, met in mid-flight, has
+// lost its booster already.
+const dart_boosters=new Set();   // the rounds last drawn with theirs
+function dart_booster(group,d){ const points=MISSILE_POINTS[group.userData.round], part=points?.booster&&group.userData.model?.getObjectByName("booster"); if(!part){ group.userData.bare=undefined; return; }
+	const kept=playback?sailing.find(b=>b.number===d.ship)?.reel?.battery:ship_batteries.get(d.ship), left=kept?.launch.find(l=>l.round%SHOTS===d.number%SHOTS), key="c"+d.number;
+	const age=left?(playback?playback_clock:carrier_time)-left.time:Infinity, burn=missile_boost(d.store), on=age<burn;
+	part.visible=on; group.userData.bare=on?undefined:points.terminal;
+	if(on) dart_boosters.add(key);
+	else if(dart_boosters.delete(key)&&age<burn+1){ const piece=part.clone(true); piece.visible=true; group.updateWorldMatrix(true,true); piece.applyMatrix4(part.parent.matrixWorld); scene.add(piece);
+		falling.push({ piece, vel:new THREE.Vector3(...d.velocity).multiplyScalar(0.97), spin:new THREE.Vector3(Math.random()-0.5,Math.random()-0.5,(Math.random()-0.5)*3), age:0, drag:0.4, life:60 }); } }   // an empty case, tumbling: its drag is a guess
 // dart_pose is dart d's model turned to the unit direction v, its turn carried from the last draw by the round's own
 // number (round_turn, #314): the pool's slots go to the nearest six in turn, so a slot's last turn may be another
 // round's. A dart without a number (a test's) is laid afresh.
@@ -17413,7 +17434,7 @@ function rounds_frame(){ const time=playback?playback_clock:sim_time, heard=(mes
 // smoke_follow brings the near end of round o's smoke to where this picture draws it: its own steps lay the smoke only as
 // they come, and slow motion carries it on past the last of them, so that the end stood short of the flame by up to 15 m.
 function smoke_follow(o,group,vx,vy,vz){ const p=group.position; round_smoke(o,true,p.x,p.y,p.z,vx,vy,vz,group.userData.burns||MOTORS.missile); }
-function round_judge(group,exit,burning,open){ exit=MOTOR_EXIT[group.userData.round]??exit; const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range,open); }
+function round_judge(group,exit,burning,open){ exit=group.userData.bare?.exit[0]??MOTOR_EXIT[group.userData.round]??exit; const range=camera.position.distanceTo(group.position); if(burning) round_flame(group,exit,motor_seen(range)); round_stage(group,range,open); }
 // round_flame draws a burning motor for this picture (#205): its flame at the nozzle, exit along the round's own axis, and
 // the glare that shows it for miles, dimming as seen says
 const _flame_way=new THREE.Vector3();
@@ -17588,7 +17609,7 @@ function start_mission(){
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
 	on_config=onConfig||null; on_over=onOver||null; views_fresh();   // the views as a match starts them (#138)
 	view_events.length=0; view_note("view",cfg.view,"start"); view_note("zoom",zoom_target.toFixed(2),"start");   // the recording opens on the view and zoom the match began with; anything noted before this (the last match's tail, the start's own set_view) is not this match's - i18n-format-ok: ACMI event value, not display text
-	if(!playback){ recorder.clear(); ships_written=-Infinity; own_missed=true; record_started=new Date(); publish_recording(recording_file); } passes=[];   // a fresh recording per mission, and a fresh LSO book (#212) - but a replay records nothing, and publishing would hand the log page's buffer of the last flight over to an empty one
+	if(!playback){ recorder.clear(); ships_written=-Infinity; own_missed=true; reconciled=false; record_started=new Date(); publish_recording(recording_file); } passes=[];   // a fresh recording per mission, and a fresh LSO book (#212) - but a replay records nothing, and publishing would hand the log page's buffer of the last flight over to an empty one
 	// Dev/screenshot preset: ?fly=1&shot=<az>,<el>,<alt>,<dist> — low pass over open water,
 	// chase camera at the given azimuth/elevation. Judging water needs an external low view.
 	const shotp=DEV_MODE?new URLSearchParams(window.location.search).get("shot"):null;

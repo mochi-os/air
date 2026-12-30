@@ -377,6 +377,8 @@ export interface Cockpit {
   languages: readonly Language[]
   sounds?: Readonly<Record<string, string>> // its own recordings, each address by the name Game.say or ring gives
   start: (game: Game) => Station
+  offset?: number // how far forward of where its own file has it the cockpit stands in this jet, m: one cockpit serves jets whose models' origins differ
+  glance?: number // how far above the head's line the pilot's eyes rest, degrees, minus below; without it, where they do in the F/A-18C
   warnings?: { fuel: number } // it gives its own, so the F/A-18C's tones, voices and BINGO stay silent: the fuel aboard, kg, at which its own says the tanks are low, for the views that show none of its displays
   names?: (control: string) => MessageDescriptor | undefined // what a control is called, by joint name, in the player's language, shown as the pointer rests on it; nothing is shown without it
 }

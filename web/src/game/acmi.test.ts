@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import {
   acmi,
@@ -1920,6 +1921,66 @@ it('a sample is due once per interval, and add keeps exactly the due ones', () =
   expect(recorder.length).toBe(2)
   expect(recorder.due(0.2)).toBe(false)
   expect(recorder.due(0.25)).toBe(true)
+})
+
+// A match's core starts at time 0 with the jet where this client put it, and
+// takes the match's clock and the server's place for it with the first
+// correction. The samples are taken inside sync_core, before the frame's
+// ships_pose, so the ships' clock has to be moved there first.
+describe('the opening of a match recording', () => {
+  const VERSION = 7
+  const block = () => {
+    const frame = lift('net_frame')
+    const [from, to] = [frame.indexOf('\tconst predicting='), frame.indexOf('\t} else {\n\t\tconst own=net.own();')]
+    expect([from > 0, to > from]).toEqual([true, true])
+    return frame.slice(from, to) + '\t}'
+  }
+  // A match flown a frame at a time: the step reads the jet back and then poses
+  // the ships, as fly_player does, and the server's word is taken after it.
+  const match = (model: number, multiplayer = true) =>
+    new Function(
+      'THREE',
+      `const MULTIPLAYER=${multiplayer}, STATE={ time:0 }, _v=new THREE.Vector3(), render_offset=new THREE.Vector3(), c=null, sequence=0, crash_t=0, flight_active=true;
+       const ownship={ pos:new THREE.Vector3(0,4572,0), q:new THREE.Quaternion(), group:new THREE.Group() }, kept=[];
+       let carrier_time=0, clock=0, height=4572, marked_steps=0, word=null;
+       const net=${multiplayer} ? { cored:true, welcome:{ spawn:{ model:${model} } }, correction(){ const w=word; word=null; return w; } } : null;
+       const flight_version=()=>${VERSION}, flight_mark=()=>{}, flight_get=()=>[clock], presented=(o)=>o.pos, ships_pose=(t)=>{ carrier_time=t; };
+       const flight_ack=(sequence,core)=>{ [clock,height]=core; return 0; };
+       ${/\nlet reconciled=[^\n]*\n/.exec(source)?.[0] ?? ''}
+       ${lift('recording_held')}
+       const sync_core=()=>{ ownship.pos.y=height; if(!recording_held()) kept.push([+carrier_time.toFixed(2),height]); };
+       const correct=()=>{ ${block()} };
+       return { kept, frame(told){ clock+=0.02; sync_core(); ships_pose(clock); word=told?{ sequence:1, core:told }:null; if(net) correct(); } };`
+    )(THREE) as { kept: number[][]; frame(told?: number[]): void }
+
+  it("waits for the server's first correction, and opens on the match's clock and the server's place", () => {
+    const flown = match(VERSION)
+    flown.frame()
+    flown.frame()
+    expect(flown.kept).toEqual([])
+    flown.frame([146, 39])
+    flown.frame()
+    expect(flown.kept).toEqual([
+      [146, 39],
+      [146, 39],
+    ])
+  })
+
+  it('does not wait on a server flying another model, which never corrects this one, nor in single player', () => {
+    for (const flown of [match(VERSION + 1), match(VERSION, false)]) {
+      flown.frame()
+      flown.frame()
+      expect(flown.kept).toEqual([
+        [0, 4572],
+        [0.02, 4572],
+      ])
+    }
+  })
+
+  it('is asked of every sample, and again of each mission', () => {
+    expect(lift('recording_sample')).toMatch(/^function recording_sample\(\)\{\n\tif\([^\n]*\|\|recording_held\(\)\) return;\n/)
+    expect(source).toMatch(/recorder\.clear\(\); ships_written=-Infinity; own_missed=true; reconciled=false;/)
+  })
 })
 
 // The ownship's death in the recording. The core is not stepped through the
