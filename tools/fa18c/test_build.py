@@ -2331,7 +2331,8 @@ for side in (1, -1):
 	pod = faced_pod(shape, fin_(side), outboard_face(fin_(side), side))
 	volume = sum(pod[0][f[0]].dot(pod[0][f[k]].cross(pod[0][f[k + 1]])) for f in pod[1] for k in range(1, len(f) - 1))
 	out[str(side)] = {"pod": [placed(v) for v in pod[0]], "bare": [placed(pod[0][i]) for f, finish in zip(pod[1], pod[2]) if finish == "dome" for i in f], "volume": volume,
-		"covers": [[placed(v) for v in piece[0]] for piece in fin_covers(LAYOUT["pods"], fin_(side), side)]}
+		"covers": [[placed(v) for v in piece[0]] for piece in fin_covers(LAYOUT["pods"], fin_(side), side)],
+		"upper": [placed(v) for v in aerial_pod(sided(LAYOUT["pods"]["list"][0], side_name(side)), fin_(side))[0]], "same": sided(shape | {"aft": 650}, side_name(side))["aft"]}
 print("result " + json.dumps(out))
 """
 
@@ -2344,7 +2345,23 @@ print("result " + json.dumps(out))
 				p = np.array(points)
 				out = p[:, 2] * int(side) - 90
 				return np.c_[p[:, :2], out - 0.5, -0.5 - out]
-			cls.result[side] = {"pod": off(found["pod"]), "bare": off(found["bare"]), "volume": found["volume"], "covers": [off(c) for c in found["covers"]]}
+			cls.result[side] = {"pod": off(found["pod"]), "bare": off(found["bare"]), "volume": found["volume"], "covers": [off(c) for c in found["covers"]], "upper": off(found["upper"]), "same": found["same"]}
+
+	def test_the_upper_pods_end_is_its_own_fins(self):
+		aft = FACTS["layout"]["pods"]["list"][0]["aft"]
+		self.assertGreater(aft["left"], aft["right"] + 1)
+		for side, name in (("-1", "left"), ("1", "right")):
+			self.assertAlmostEqual(self.result[side]["upper"][:, 0].max(), aft[name], 3)
+			self.assertEqual(self.result[side]["same"], 650)
+
+	def test_the_stubs_stand_by_the_inboard_face_of_the_fins_that_have_them(self):
+		for side, name in (("-1", "left"), ("1", "right")):
+			for stub in FACTS["layout"]["pods"]["stubs"]:
+				with self.subTest(side=name, foot=stub["foot"]):
+					near = [c for c in self.result[side]["covers"] if abs(c[:, 0].min() - stub["foot"][0]) < 0.01 and abs(c[:, 0].max() - stub["top"][1]) < 0.01]
+					self.assertEqual(len(near), int(name in stub["sides"]))
+					for c in near:
+						np.testing.assert_allclose([c[:, 1].min(), c[:, 1].max(), c[:, 3].min(), c[:, 3].max()], [stub["foot"][2], stub["top"][2], *stub["out"]], atol=1e-3)
 
 	def test_each_face_takes_its_own_rows(self):
 		for side, found in self.result.items():

@@ -28,9 +28,9 @@ def box(lo, hi):
 	return v[np.array(faces)]
 
 
-def glb(path, parts, colour=True, paint=None):
-	# an indexed glTF binary, one node and mesh per part ({name: (n, 3, 3) triangles}), grey vertex colours, or a
-	# material of that grey
+def glb(path, parts, colour=True, paint=None, shades={}):
+	# an indexed glTF binary, one node and mesh per part ({name: (n, 3, 3) triangles}), grey vertex colours but for
+	# the parts shades names ({name: a colour, with the share of the sky seen after it}), or a material of that grey
 	data, views, accessors, meshes, nodes = bytearray(), [], [], [], []
 
 	def add(array, kind, component, target):
@@ -44,7 +44,8 @@ def glb(path, parts, colour=True, paint=None):
 		points = tris.reshape(-1, 3)
 		attributes = {"POSITION": add(points, "VEC3", 5126, 34962)}
 		if colour:
-			attributes["COLOR_0"] = add(np.full((len(points), 3), 0.3), "VEC3", 5126, 34962)
+			shade = shades.get(name, [0.3, 0.3, 0.3])
+			attributes["COLOR_0"] = add(np.tile(shade, (len(points), 1)), f"VEC{len(shade)}", 5126, 34962)
 		index = add(np.arange(len(points)), "SCALAR", 5125, 34963)
 		meshes.append({"name": name, "primitives": [{"attributes": attributes, "indices": index, **({"material": 0} if paint else {})}]})
 		nodes.append({"name": name, "mesh": len(meshes) - 1})
@@ -134,9 +135,94 @@ class FarcheckTest(unittest.TestCase):
 		for name in ("airframe", "up", "pylon_2"):
 			self.assertEqual([f.partition(" strays")[0] for f in failures(**{name: [0.3, 0.3, 0.42]})], [f"{name} colour [0.3, 0.3, 0.3]"])
 
+	def test_a_part_that_sees_another_share_of_the_sky_than_its_skin_fails(self):
+		# the parts here carry three values, so the game draws them open to the whole sky
+		def failures(share):
+			with tempfile.TemporaryDirectory() as folder:
+				glb(Path(folder) / "far.glb", staged())
+				(Path(folder) / "pose.json").write_text(json.dumps({**pose(), "colours": {"airframe": [0.3, 0.3, 0.3, share]}}))
+				return farcheck.check(Path(folder) / "far.glb", Path(folder) / "pose.json")
+		self.assertEqual(failures(0.95), [])
+		self.assertEqual(failures(0.7), ["airframe colour [0.3, 0.3, 0.3, 1.0] strays from its skin [0.3, 0.3, 0.3, 0.7]"])
+
+	def test_the_sky_seen_is_told_only_to_who_asks(self):
+		# the stores' and the ships' missiles' own tools (../far.py) lay the colours beside a model's three
+		with tempfile.TemporaryDirectory() as folder:
+			glb(Path(folder) / "far.glb", {"airframe": JET["body"]}, shades={"airframe": [0.1, 0.2, 0.3, 0.7]})
+			self.assertEqual([farcheck.load(Path(folder) / "far.glb", *asked)["airframe"][1].shape for asked in ((), (True,))], [(12, 3, 3), (12, 3, 4)])
+
+	def test_the_outline_may_see_more_of_the_sky_than_the_airframe_but_not_wear_another_paint(self):
+		def failures(shade):
+			with tempfile.TemporaryDirectory() as folder:
+				glb(Path(folder) / "far.glb", staged(), shades={"airframe": [0.3, 0.3, 0.3, 0.7], "far": shade})
+				(Path(folder) / "pose.json").write_text(json.dumps({**pose(), "colours": {"airframe": [0.3, 0.3, 0.3, 0.7]}}))
+				return farcheck.check(Path(folder) / "far.glb", Path(folder) / "pose.json")
+		self.assertEqual(failures([0.3, 0.3, 0.3, 0.95]), [])
+		self.assertEqual(failures([0.3, 0.3, 0.45, 0.7]), ["far colour [0.3, 0.3, 0.45, 0.7] strays from the airframe [0.3, 0.3, 0.3, 0.7]"])
+
 	def test_a_store_part_over_its_budget_fails(self):
 		many = np.concatenate([STORES["pylon_2"]] * 6)   # 72 triangles, against a pylon's 70
 		self.assertTrue(any(f.startswith("pylon_2: 72 triangles, over") for f in self.check(staged(pylon_2=many))))
+
+
+class SurfaceTest(unittest.TestCase):
+	# What our own jet's stages take from its surface maps (surfaces(), posed()): a picture whose left half is bare
+	# metal in a hollow that sees 0.4 of the sky, its right half open paint
+	uvs = np.array([[[4, 8], [28, 8], [28, 56]], [[36, 8], [60, 8], [60, 56]]]) / 64
+
+	def told(self, material="paint", **look):
+		tris = np.zeros((2, 3, 3))
+		model = unittest.mock.Mock(nodes=[{"name": "nozzle", "mesh": 0, "parent": None}], meshes=[[(tris, material)]], uvs=[[self.uvs.reshape(-1, 2)]])
+		model.worlds.return_value = {0: np.eye(4)}
+		(_, _, colours, _, _), = stages.posed(model, {}, {}, {"paint": (np.full((64, 64, 3), 0.5), np.ones(3)), "bare": (None, np.full(3, 0.5))}, **look)
+		return colours
+
+	def surface(self):
+		picture = np.zeros((64, 64, 3), np.uint8)
+		picture[:, :32], picture[:, 32:] = (102, 90, 255), (255, 150, 0)
+		return picture
+
+	def test_metal_is_dimmed_to_its_glint_and_each_corner_tells_the_sky_it_sees(self):
+		found = self.told(surface={"paint": self.surface()})
+		np.testing.assert_allclose(found[0], np.broadcast_to([0.5 * stages.GLINT] * 3 + [0.4], (3, 4)), atol=1e-6)
+		np.testing.assert_allclose(found[1], np.broadcast_to([0.5, 0.5, 0.5, 1.0], (3, 4)), atol=1e-6)
+
+	def test_a_material_without_a_surface_map_sees_the_whole_sky(self):
+		for material, colour in (("bare", [0.5] * 3), ("glass", stages.CANOPY), ("cockpit", stages.CANOPY)):
+			with self.subTest(material):
+				found = self.told(material, surface={"paint": self.surface(), "cockpit": self.surface()}, glass=stages.CANOPY)
+				np.testing.assert_allclose(found, np.broadcast_to([*colour, 1.0], (2, 3, 4)))
+
+	def test_another_aircrafts_stages_are_as_they_were(self):
+		np.testing.assert_allclose(self.told(), np.full((2, 3, 3), 0.5))
+		np.testing.assert_allclose(self.told("glass"), np.broadcast_to(stages.TINT, (2, 3, 3)))
+
+	def test_the_picture_is_read_by_material(self):
+		buffer = io.BytesIO()
+		Image.fromarray(self.surface()).save(buffer, "PNG")
+		picture = buffer.getvalue() + b"\0" * (-len(buffer.getvalue()) % 4)
+		text = json.dumps({"asset": {"version": "2.0"}, "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(picture)}], "buffers": [{"byteLength": len(picture)}], "images": [{"bufferView": 0, "mimeType": "image/png"}],
+			"textures": [{"source": 0}], "materials": [{"name": "paint", "pbrMetallicRoughness": {"metallicRoughnessTexture": {"index": 0}}}, {"name": "glass"}]}).encode()
+		text += b" " * (-len(text) % 4)
+		with tempfile.TemporaryDirectory() as folder:
+			path = Path(folder) / "m.glb"
+			path.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(picture)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(picture), 0x004E4942) + picture)
+			found = stages.surfaces(path)
+		self.assertEqual(list(found), ["paint"])
+		np.testing.assert_array_equal(found["paint"], self.surface())
+
+	def test_the_share_of_the_sky_is_written_after_the_colour(self):
+		with tempfile.TemporaryDirectory() as folder:
+			path = Path(folder) / "parts.glb"
+			told = np.broadcast_to([0.1, 0.2, 0.3, 0.4], (12, 3, 4))
+			stages.write(path, {"nozzle": (box((0, 0, 0), (1, 1, 1)), told), "hull": (box((0, 0, 0), (1, 1, 1)), np.full((12, 3, 3), 0.5))})
+			# index them as decimate.py's own are, for farcheck.py to read
+			data = path.read_bytes(); length = struct.unpack_from("<I", data, 12)[0]; document = json.loads(data[20:20 + length])
+		kinds = [document["accessors"][m["primitives"][0]["attributes"]["COLOR_0"]]["type"] for m in document["meshes"]]
+		self.assertEqual(kinds, ["VEC4", "VEC3"])
+		view = document["bufferViews"][document["accessors"][document["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"]]["bufferView"]]
+		self.assertEqual(view["byteLength"], 12 * 3 * 4 * 4)
+		np.testing.assert_allclose(np.frombuffer(data[28 + length:], np.float32, 144, view["byteOffset"]).reshape(-1, 4), told.reshape(-1, 4))
 
 
 class AtlasesTest(unittest.TestCase):
@@ -319,6 +405,19 @@ class StagesTest(unittest.TestCase):
 		self.assertEqual(set(told["colours"]), {"airframe", "up", "down", "burner"})
 		self.assertTrue(np.allclose(told["colours"]["airframe"], (0.2 * body + 0.4 * wing) / (body + wing), atol=2e-3), told["colours"])
 		self.assertTrue(np.allclose(told["colours"]["up"], 0.6) and np.allclose(told["colours"]["burner"], 0), told["colours"])
+
+	def test_what_our_own_jet_is_told_beside_the_pose_reaches_both_poses(self):
+		seen = []
+		def posed(model, joints, drives, images, owner, **look):
+			seen.append(look)
+			return [("fuselage", JET["body"], np.full((12, 3, 4), 0.2), "paint", None), ("burner_left", BURNER, np.zeros((len(BURNER), 3, 4)), "burner", None)]
+		with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.multiple(stages, atlases=lambda path: {}, posed=posed, owners=lambda *a: None, write=lambda path, parts: None), \
+				unittest.mock.patch.object(stages.mod, "Model", lambda path: None), unittest.mock.patch.object(stages.mod, "joints", lambda points: {}):
+			(Path(folder) / "points.json").write_text("{}")
+			stages.build("model.glb", Path(folder) / "points.json", Path(folder) / "parts.glb", Path(folder) / "pose.json", stages.STOWED, surface={}, glass=stages.CANOPY)
+			told = json.loads((Path(folder) / "pose.json").read_text())
+		self.assertEqual([set(look) for look in seen], [{"surface", "glass"}] * 2)
+		np.testing.assert_allclose(told["colours"]["airframe"], [0.2] * 4)
 
 	def test_a_hidden_show_joint_hides_what_hangs_under_it(self):
 		model = Model(self.TREE)

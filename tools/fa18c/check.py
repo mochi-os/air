@@ -65,6 +65,7 @@ GUESSES = {
 	"layout.speedbrake.note": (2, "user, 2026-11-16: as recommended: the speedbrake's actuator built as the narrow member the photos show under the panel, its foot's pin, its lug under the panel and the hose's ends placed to stand as the photos show them, their tops hidden in every view, and two stages to reach (29.8 to 64.0 in pin to pin); the panel turned about the point its photographed corners solve, nothing drawn there, what holds its forward edge shown by no photo"),
 	"layout.stores.ejector.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the BRU-32's body's lower edges rounding into its ends over 1.5 in and its hooks 1.0 in across, the figure's side view hiding its ends behind its lug fittings and its end view the hooks behind the foot"),
 	"layout.stores.centreline.note": (1, "user, 2026-11-11: the SUU-62's width 9.5 in with its 7 in taper, consistent with dvids8025511, 9393257 and 9393262 but fixed by none"),
+	"layout.pods.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): how far the two stubs by the upper pod stand off the fin's face"),
 	"layout.stores.rack.note": (1, "user, 2026-11-11: keep the 3 in block joining each side rail to its LAU-115 until a solvable photo shows the shoulder fittings (dvids7378817 shows them, but no landmark lets its camera be solved)"),
 	"layout.stores.rails.tip.note": (1, "user, 2026-11-11: keep the LAU-7 channel 1.0 in deep; no public-domain end view of an empty LAU-7 was found"),
 	"layout.stores.rails.tip.adapter.note": (2, "user's ruling, 2026-11-11: the lower housing and the fairing's underside mirror the upper side about the rail (dvids_7440917, dvids_7847377); user, 2026-11-21 (#244, as recommended: simplify and neaten): one smooth fairing, the housings ridges of it with the strips flush, its ridges' edges rounded 0.3 in and its ends drawn in over 6 in, no photo resolving either"),
@@ -106,7 +107,7 @@ GUESSES = {
 	"layout.motion.stowed.note": (2, "user, 2026-11-13: the main gear as the source has its mechanism (no turn about the post, the shrink link, the axle's quarter turn) in a bay as deep as that needs; the user, 2026-12-26: folded again in place of the path of 2026-11-16, and standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the last fifth of the way up, which no photo shows, and the stowed leg standing up to 5 in through the bay's roof into the duct there, hidden behind the shut doors"),
 	"layout.pilot.gear.seams.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the seams, zips and rows of webbing the pilot's atlas paints, their places, widths and shades, the photos showing them but no measure of them (2026-12-21)"),
 	"layout.pilot.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's pouches, the straps' and hoses' routes, his clothes' folds, his fingers' curl and the joints' places in the trunk, the photos showing them but no measure of them (2026-12-21)"),
-	"layout.panel.finishes.where": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's gloves, boots, skin and steel fittings by their kinds in the photos (2026-12-21)"),
+	"layout.panel.finishes.where": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pilot's gloves, boots, skin and steel fittings by their kinds in the photos (2026-12-21); the canopy's bow's black, darker than the panel's, its shade within what one photo shows guessed (2026-12-30)"),
 	"layout.cockpit.note": (1, "user, 2026-11-12: keep; no photo can see it: the pilot's limbs, seen only through the canopy and hidden in first person"),
 	"layout.panel.canopy.shelf.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy's aft shelf's, bulkhead's and floor's thicknesses, their widths where the skin and the side frames hide their ends, and the floor standing for the dark hollow under the shelf (2026-12-21)"),
 	"layout.panel.actuator.note": (1, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy actuator's rod, where its tube slides out along it, its bracket's plates and its pins' sizes (2026-12-21)"),
@@ -121,7 +122,7 @@ GUESSES = {
 	"layout.panel.paint.surface.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the cockpit panels' surface map's roughness for the red button, the display glass, the helmet, the visor, the skin and the fabrics, and the rubbed edges' 0.5, no source measuring a sheen (2026-12-16)"),
 	"layout.panel.canopy.sides.where": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the side frames' box's depth inboard, which no photo sees, the walls' thickness, the doubler and its rivets, the seal's section and place, the camera's and box's depths, the rocket's height on the web and the cable's size (2026-12-20)"),
 	"layout.panel.canopy.frame.note": (3, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the canopy bow frame's wall and seal thickness, how far under the skin the seal's outer edge stands (2026-12-29), its lip's depth, its feet's 0.1 in over the sill, the bars of the webs at its feet, the cable bundle's height off the skin and its clamps' size and pitch, and the left foot's web taken as the right's, the photos of the raised canopy giving the seal's and wall's depth, the webs' holes and the cable's run (2026-12-14)"),
-	"layout.panel.canopy.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bow fittings' places read along the arch from three photos of the raised canopy (2026-12-12), but the mirrors' heights and the side ones' length, their frames, depths and stalks, the hand-holds' reach and bar and the lights' box's size, no photo measuring them; the mirrors' corners, the side ones' three links and the centre one's arms and block placed along the mirror and the arch (2026-12-13, #1), the photos showing their number but not their sizes"),
+	"layout.panel.canopy.note": (1,"standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the bow fittings' places read along the arch from three photos of the raised canopy (2026-12-12), but the mirrors' heights and the side ones' length, their frames, depths and stalks, the hand-holds' lugs' thickness, bosses and bolts and the lights' box's size, no photo measuring them; the mirrors' corners, the side ones' three links and the centre one's arms and block placed along the mirror and the arch (2026-12-13, #1), the photos showing their number but not their sizes"),
 	"layout.panel.pedals.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the rudder pedals' places, plates, arms and travel, no photo seeing them in the knee well; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the pedal reach adjustment's 4 in range"),
 	"layout.panel.modules.console_left_front.note": (4, "user, 2026-12-07: as recommended: the throttle quadrant's legend strips ending 0.3 in ahead of their first screws, as the FRICTION strip ends past its last; the MAX/MIL/IDLE strip's and the outboard slot's aft ends, under the grips in every photo, level with the FRICTION strip's and the inboard slot's; and the friction lever's arm (0.15 in wide) and knob (0.15 by 0.3 in, 0.5 in proud) on its root and tip; standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the POSITION knob, STROBE and INTR WING switches, the GAIN guard's swing and the friction lever's swing (2026-12-07); standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): FIRE TEST's switch and legends 0.6 in aft, clear of the left vertical panel's refitted foot (#319); STROBE's and WING's rings, both behind the throttles in every photo, from every plain bat toggle the photos show ringed (2026-12-17)"),
 	"layout.panel.paint.note": (2, "standing permission (user, 2026-12-07: research exhausted, copy the old model or guess without asking): the cockpit panels' mottle, dust and wear, the occlusion's floor, the cushions' weave groove and depth and the head's lean for what the seat sees, the photos showing dust, worn edges and the weave but no measure of them (2026-12-11, #347)"),
@@ -581,11 +582,12 @@ FLUSH = [("speedbrake", False), ("gear_nose_door_left", True), ("gear_nose_door_
 	("gear_door_inner_left", True), ("gear_door_inner_right", True), ("gear_door_strip_left", True), ("gear_door_strip_right", True), ("gear_door_outer_left", True), ("gear_door_outer_right", True), ("probe_door", False), ("probe_door_forward", False)]
 # The parts with no twin that stand to one side (what the canopy carries: the
 # chart light on its left, the LOCK and SHOOT lights' box on its right; its
-# actuator an inch to port); every
+# actuator an inch to port; the fins' pods, the left's topmost longer: layout.pods
+# measures each side's); every
 # other one is symmetric about the centreline
 # a store part's name, its station and its side of a twin (the contract's Stores)
 STATION = re.compile(r"^((?:pylon|rack|rail|launcher|ejector|tank|brace))_([1-9])([a-d]?)$")
-ONE_SIDED = {"gun_cover", "probe_lock", "antenna_dome", "antenna_ventral", "temperature", "vent_belly", "gear_nose_door_long", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "lamp_position_tail", "pilot", "cockpit_canopy", "canopy_actuator", "canopy_actuator_tube", "gear_nose_aerial", "gear_nose_door_left", "gear_nose_latch_left", "probe", "probe_brace_upper", "probe_brace_lower", "lamp_probe", "probe_door", "probe_door_forward", "scoop", "scoop_cabin", "speedbrake_hose", "well_probe"}
+ONE_SIDED = {"gun_cover", "probe_lock", "antenna_dome", "antenna_ventral", "temperature", "vent_belly", "gear_nose_door_long", "gear_nose_lamps", "gear_nose_block", "lamp_gear_nose", "lamp_approach_green", "lamp_approach_amber", "lamp_approach_red", "lamp_position_tail", "pod_left", "pilot", "cockpit_canopy", "canopy_actuator", "canopy_actuator_tube", "gear_nose_aerial", "gear_nose_door_left", "gear_nose_latch_left", "probe", "probe_brace_upper", "probe_brace_lower", "lamp_probe", "probe_door", "probe_door_forward", "scoop", "scoop_cabin", "speedbrake_hose", "well_probe"}
 # Each well (layout.wells): the doors that close its opening and the parts it
 # holds at rest
 WELLS = {f"main_{side}": ([f"gear_door_{d}_{side}" for d in ("inner", "strip", "outer")], [f"gear_{side}_{p}" for p in ("strut", "oleo", "wheel", "axle", "shock", "shock_can", "shock_piston", "brace", "brace_upper", "brace_fittings", "spool", "link", "crank", "casting", "rod", "tie", "tie_rod")] + [f"gear_door_pad_{side}"]) for side in ("left", "right")}
@@ -2453,6 +2455,25 @@ def banded(strap, screen, frame, pane, c):
 		yield result("layout.canopy", f"the canopy pane's lower forward corner, {side}: its lower edge there above its line aft of it", 0.6 * radius, foot(0, 0.15 * radius) - foot(radius, 1.7 * radius), 0.4 * radius, "in")
 
 
+def mounted(frame, pane, c):
+	# What the canopy carries on its bow frame (layout.panel canopy) against
+	# the frame's metal and the glass aft of it, their triangles in stations,
+	# waterlines and buttlines: the fittings whose feet stand nearer the glass
+	# than the metal (built where a wider frame had been, all of them did, and
+	# showed from the seat as handles and mirrors hung on the bare glass), and
+	# how far the feet that end on the skin stand off the metal
+	m = c["mirrors"]
+	feet = [("the lights' box", c["lights"]["mount"]), ("the chart light", c["chart"]["mount"])]
+	for name, mount, links in zip(("the centre mirror", "the left mirror", "the right mirror"), m["mounts"], m["links"], strict=True):
+		feet += [(name, mount)] + [(name, end) for _, end in links]
+	lugs = [("the left hand-hold" if side > 0 else "the right hand-hold", [s, w, side * b]) for s, w, b in c["handholds"]["lugs"] for side in (1, -1)]
+	points = np.array([p for _, p in feet + lugs], float)
+	metal, glass = closest(points, frame), closest(points, pane)
+	hung = sorted({name for (name, _), on, off in zip(feet + lugs, metal, glass) if not on < off})
+	yield result("layout.canopy", f"fittings on the bow nearer the glass than the frame's metal{': ' + ', '.join(hung) if hung else ''}", 0, len(hung), 0, "fittings")
+	yield result("layout.canopy", "the bow's fittings' feet off the frame's metal, the most", 0.0, float(metal[: len(feet)].max()), 0.25)   # an arm's end its own radius inside the skin
+
+
 def wears(jet, name):
 	# the materials a part's faces wear, by name
 	mesh = jet.model.nodes[jet.model.index[name]]["mesh"]
@@ -2911,7 +2932,7 @@ MARGIN = 2.0   # inches of paint round a marking's box its check reads
 # and round those with something else so near: the serial number under the
 # type, the grey beyond the stars' blue band, the slot over the ramp's panels
 MARGINS = {"type": 0.7, "stars": 0.4, "ramp": 0.3, "chips": 0.15, "primer": 0.15, "hole": 0.7}
-STEPS = dict.fromkeys(("blade_not", "blade_paint", "blade_scar", "chips", "hole", "nick", "port", "primer"), 0.1)   # inches between the points a marking is read at, for those under an inch high or wide (others 0.25)
+STEPS = dict.fromkeys(("blade_not", "blade_paint", "blade_scar", "chips", "hole", "nick", "port", "primer", "tape"), 0.1)   # inches between the points a marking is read at, for those under an inch high or wide (others 0.25)
 SLOTTED = {"ramp": 0.25}   # the brightness (its panels 0.42 at their darkest, the slot 0.16) under which the margin over a marking is the dark of the LEX's root slot (layout.lex slot), whose edge crosses it, and is left out
 FINE = 0.15    # inches round a marking's fine lines its check reads them among
 FAINT = 0.15   # the change in the paint's brightness under which a marking is read in one colour
@@ -2971,8 +2992,8 @@ def markings_drawn(jet, image, colour=None):
 	# multiplies the paint, whichever was laid first; and clear of any ink that
 	# leaves less than half of it, or of one painted its own colour, through
 	# which nothing reads. One painted its own colour is read against the
-	# fins' band it lies on, or against the paint round it where it lies on
-	# none. One the paint's
+	# fins' band it lies on (on their outer faces alone), or against the paint
+	# round it where it lies on none. One the paint's
 	# brightness hardly shows (FAINT: worn paint, of another hue) is read by
 	# its hue: the one of `colour`'s channels (a function giving the atlas's)
 	# it changes most, over the brightness, which takes the shade out
@@ -3006,7 +3027,7 @@ def markings_drawn(jet, image, colour=None):
 		bright = np.array([0.299, 0.587, 0.114])
 		shown, inked, channel = sample(image, uv), expected[met], None
 		banded = F["layout"]["markings"].get("band") if "ink" not in spec else None
-		banded = banded and place["face"] in ("right", "left") and banded["waterlines"][0] < place["at"][1] < banded["waterlines"][1]
+		banded = banded and place["face"] in ("right", "left") and normal[2] * centre[2] > 0 and banded["waterlines"][0] < place["at"][1] < banded["waterlines"][1]
 		target = float(np.array(spec["ink"]) @ bright) if "ink" in spec else float(np.array(spec["colour"]) @ bright) / (float(np.array(F["layout"]["markings"]["band"]["colour"]) @ bright) if banded else 255 * float(np.median(shown[clear[met]])))
 		if "ink" in spec and colour is not None and abs(1 - target) < FAINT:
 			channel = int(np.argmax(np.abs(np.array(spec["ink"]) / target - 1)))
@@ -6570,18 +6591,23 @@ def checks(jet, only=(), seen=None):
 			for what, stations, waterlines, face in (("outboard cable cover", c["outboard"]["stations"], c["outboard"]["waterlines"], 1), ("inboard cable cover", c["inboard"]["stations"], c["inboard"]["waterlines"], 2),
 				("conduit", *lying(F["layout"]["pods"]["conduit"]["rows"]), 2), ("vent's body", v["stations"][1:], v["waterlines"], 1),
 				("large pod's outboard base plate", *lying(base["rows"]), 1), ("large pod's inboard base plate", *lying(base["inboard"]), 2),
-				("strobe's rim", [lamp[0] - rim[0] / 2, lamp[0] + rim[0] / 2], [lamp[1] - rim[1] / 2, lamp[1] + rim[1] / 2], 1)):
+				("strobe's rim", [lamp[0] - rim[0] / 2, lamp[0] + rim[0] / 2], [lamp[1] - rim[1] / 2, lamp[1] + rim[1] / 2], 1),
+				*((f"stub at FS {s['foot'][0]:g}", [s["foot"][0], s["top"][1]], [s["foot"][2], s["top"][2]], 2) for s in F["layout"]["pods"]["stubs"] if name[4:] in s["sides"])):
 				near = [p for p in every if abs(p[:, 0].min() - stations[0]) < 0.6 and abs(p[:, 0].max() - stations[-1]) < 0.6 and abs(p[:, 1].min() - waterlines[0]) < 0.6 and abs(p[:, 1].max() - waterlines[1]) < 0.6]
 				# on the face it lies on: none of it off the other one
 				near = [p for p in near if onto(p, sum(stations[-2:]) / 2, sum(waterlines) / 2)[:, 3 - face].max() < 0]
 				yield result("layout.pods", f"{name}: its {what} where the photo has it", 1, len(near), 0, "found")
 			for k, place in enumerate(F["layout"]["pods"]["list"]):
 				start, end, waterline, diameter = (place[q] for q in ("front", "aft", "waterline", "height"))
+				end = end[name[4:]] if isinstance(end, dict) else end   # where the two fins' differ
 				off = np.linalg.norm(middles[:, :2] - [(start + end) / 2, waterline], axis=1) if len(middles) else np.array([np.inf])
 				if off.min() > 3.0:
 					yield result("layout.pods", f"{name} {k}: its points", 1.0, 0.0, 0.5, "found")
 					continue
 				p = every[int(off.argmin())]
+				if k == 0 and name in CLOSED:
+					# with what the lens over its end leaves of it, in pieces of their own
+					p = np.concatenate([q for q in every if (np.abs(q[:, :2] - [(start + end) / 2, waterline]) < [(end - start) / 2 + 1, diameter / 2 + 0.2]).all()])
 				yield result("layout.pods", f"{name} {k}: front", start, p[:, 0].min(), 0.5, "FS in")
 				yield result("layout.pods", f"{name} {k}: aft end", end, p[:, 0].max(), 0.5, "FS in")
 				yield result("layout.pods", f"{name} {k}: middle", waterline, (p[:, 1].min() + p[:, 1].max()) / 2, 0.5, "WL in")
@@ -7598,6 +7624,7 @@ def checks(jet, only=(), seen=None):
 			turn = max(arch(jet.cut([name], [station, 100, 0], [1, 0, 0])) for station in np.arange(first, last + 0.01, 0.5))
 			yield result("layout.canopy", f"{name}'s sections over FS {first:g}-{last:g} turning at one place beyond their curve, the most", 0.0, turn, 2.5, "deg")
 		yield from banded(jet.worn("windscreen", ("paint",)), jet.worn("windscreen", ("windscreen",)), jet.worn("canopy", ("paint",)), jet.worn("canopy", ("glass",)), c)
+		yield from mounted(jet.worn("canopy", ("paint",)), jet.worn("canopy", ("glass",)), L["panel"]["canopy"])
 		yield result("layout.surfaces", "inboard leading-edge flap's outer end", L["surfaces"]["lef"]["inner"][1],
 			jet.points(["flap_leading_inner_right"])[:, 2].max(), 0.5, "BL in")
 		yield result("layout.surfaces", "aileron's outer end", L["surfaces"]["aileron"][1], jet.points(["aileron_right"])[:, 2].max(), 0.5, "BL in")

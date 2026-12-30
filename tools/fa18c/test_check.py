@@ -950,6 +950,23 @@ class BandedTest(unittest.TestCase):
 		self.assertEqual(self.failed(), [])
 		self.assertEqual(len(self.rows()), 17)
 
+	def test_a_fitting_on_the_bow_must_stand_on_its_frames_metal(self):
+		# a frame's metal 1.5 in wide under a level roof at WL 160, its glass aft of it (check.mounted()): every fitting's
+		# feet on the metal pass; each moved aft onto the glass fails by its own name, and a foot hanging under the metal
+		flat = lambda start, end: np.array([[[start, 160, -15], [end, 160, -15], [end, 160, 15]], [[start, 160, -15], [end, 160, 15], [start, 160, 15]]], float)
+		metal, glass = flat(238, 239.5), flat(239.5, 250)
+		def rows(aft=(), low=()):
+			at = lambda name, bl, down=0.02: [240.5 if name in aft else 239.0, 160 - (0.4 if name in low else down), bl]
+			c = {"lights": {"mount": at("lights", 5, 0.2)}, "chart": {"mount": at("chart", -6, 0.2)}, "handholds": {"lugs": [at("lug", -8, 1.05), at("other", -12, 1.05)]},
+				"mirrors": {"mounts": [at("centre", 0), at("left", -13), at("right", 13)], "links": [[[-2, at("link", -2)], [2, at("link", 2)]], [[0, at("arm", -13)]], [[0, at("arm", 13)]]]}}
+			return list(check.mounted(metal, glass, c))
+		hung = "fittings on the bow nearer the glass than the frame's metal"
+		self.assertEqual([r["what"] for r in rows() if check.failed(r)], [])
+		for name, said in (("lights", "the lights' box"), ("chart", "the chart light"), ("centre", "the centre mirror"), ("link", "the centre mirror"), ("arm", "the left mirror, the right mirror"), ("left", "the left mirror"), ("right", "the right mirror"),
+				("lug", "the left hand-hold, the right hand-hold"), ("other", "the left hand-hold, the right hand-hold")):
+			self.assertEqual(next(r["what"] for r in rows(aft=(name,)) if check.failed(r)), f"{hung}: {said}", name)
+		self.assertEqual([r["what"] for r in rows(low=("link",)) if check.failed(r)], ["the bow's fittings' feet off the frame's metal, the most"])
+
 	def test_a_leaning_bows_metal_is_measured_square_to_it(self):
 		# half an inch of station to each inch of height: 1.118 times as far along the station as square across it
 		wide = lambda width: width * math.hypot(1, 0.5)
@@ -2693,6 +2710,10 @@ class ShapeTest(unittest.TestCase):
 		self.assertAlmostEqual(check.mirrored(left, left), 30)
 		self.assertAlmostEqual(check.mirrored(left, left * [1, 1, -1] + [0, 0.4, 0]), 0.4)
 
+	def test_the_fins_pods_go_uncompared_only_while_the_facts_give_the_sides_apart(self):
+		apart = any(isinstance(end, dict) for pod in check.FACTS["layout"]["pods"]["list"] for end in pod.values() if not isinstance(end, dict) or {"left", "right"} <= set(end))
+		self.assertEqual("pod_left" in check.ONE_SIDED, apart)
+
 
 class HookTest(unittest.TestCase):
 	# the hook's castings' checks (check.py hook()) and its mechanisms' sweeps
@@ -3358,24 +3379,31 @@ class ChippedBandTest(unittest.TestCase):
 	BAND = [22, 72, 146]
 	MARKS = {"star": ([205, 213, 220], [118, 199, 123, 203]), "chips": ([150, 157, 164], [116, 198.6, 121, 200]), "hole": ([22, 22, 24], [130, 190, 133, 192])}
 
-	def rows(self, change=lambda marks: None):
+	def rows(self, change=lambda marks: None, inner=False):
+		# inner: the left fin's inner face, which the band leaves bare
 		drawn = copy.deepcopy(self.MARKS)
 		change(drawn)
 		station, waterline = 100 + (np.arange(self.SIZE[0]) + 0.5) / self.SIZE[0] * 48, 216 - (np.arange(self.SIZE[1]) + 0.5) / self.SIZE[1] * 36
 		colour = np.full((self.SIZE[1], self.SIZE[0], 3), [0.54, 0.58, 0.62])
-		colour[(waterline > 197.7) & (waterline < 203.9)] = np.array(self.BAND) / 255
+		if not inner:
+			colour[(waterline > 197.7) & (waterline < 203.9)] = np.array(self.BAND) / 255
 		for own, (a, b, c, d) in drawn.values():
 			colour[((waterline > b) & (waterline < d))[:, None] & ((station > a) & (station < c))[None]] = np.array(own) / 255
 		corner = [[100, 180, 60], [148, 180, 60], [148, 216, 60], [100, 216, 60]]
-		tris = np.array([[corner[0], corner[1], corner[2]], [corner[0], corner[2], corner[3]]], float)
+		tris = np.array([[corner[0], corner[1], corner[2]], [corner[0], corner[2], corner[3]]], float) * [1, 1, -1 if inner else 1]
 		facts = copy.deepcopy(check.FACTS)
-		facts["layout"]["markings"] = {key: {"kind": "traced", "colour": own, "places": [{"face": "right", "at": [(a + c) / 2, (b + d) / 2], "outlines": [[[[a, b], [c, b], [c, d], [a, d]]]]}]} for key, (own, (a, b, c, d)) in self.MARKS.items()}
+		facts["layout"]["markings"] = {key: {"kind": "traced", "colour": own, "places": [{"face": "right", **({"from": -30} if inner else {}), "at": [(a + c) / 2, (b + d) / 2], "outlines": [[[[a, b], [c, b], [c, d], [a, d]]]]}]} for key, (own, (a, b, c, d)) in self.MARKS.items()}
 		facts["layout"]["markings"]["band"] = {"waterlines": [197.7, 203.9], "colour": self.BAND}
 		with mock.patch.object(check, "FACTS", facts), mock.patch.dict(check.MARGINS, {"star": 0.4}):
 			return list(check.markings_drawn(mock.Mock(textured=lambda: (tris, np.stack([(tris[..., 0] - 100) / 48, (216 - tris[..., 1]) / 36], -1))), colour @ [0.299, 0.587, 0.114], lambda: colour))
 
 	def test_each_reads_its_own_colour_against_what_it_lies_on(self):
 		rows = self.rows()
+		self.assertEqual([(r["what"], r["measured"]) for r in rows if check.failed(r)], [])
+		self.assertEqual({r["what"].split(" on ")[0] for r in rows}, set(self.MARKS))
+
+	def test_a_fins_inner_face_has_no_band(self):
+		rows = self.rows(inner=True)
 		self.assertEqual([(r["what"], r["measured"]) for r in rows if check.failed(r)], [])
 		self.assertEqual({r["what"].split(" on ")[0] for r in rows}, set(self.MARKS))
 

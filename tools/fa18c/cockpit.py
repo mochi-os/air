@@ -3072,6 +3072,54 @@ def headrest(rest, face):
 	return loft(rings)
 
 
+def turned(corners, bends, steps=8):
+	# a line through corners, each but the ends rounded to its bend's radius
+	path = [corners[0]]
+	for before, corner, after, radius in zip(corners, corners[1:], corners[2:], bends):
+		back, on = (before - corner).normalized(), (after - corner).normalized()
+		half = back.angle(on) / 2
+		reach = radius / math.tan(half)
+		if reach > min((before - corner).length, (after - corner).length):
+			raise ValueError(f"a bend of {radius / INCH:.2f} in does not fit between its corners")
+		centre = corner + (back + on).normalized() * (radius / math.sin(half))
+		start, end = corner + back * reach - centre, corner + on * reach - centre
+		path += [centre + start.normalized().slerp(end.normalized(), k / steps) * radius for k in range(steps + 1)]
+	return path + [corners[-1]]
+
+
+def handhold(c, spec, side, finish="black"):
+	# A hand-hold on the canopy's bow frame (layout.panel canopy handholds),
+	# given on the left and mirrored on the right (side -1): a loop of round
+	# bar (`radius`) standing aft of the frame, along the glass, between two
+	# eyelet lugs. `lugs` are the middles of their aft faces and `out` the way
+	# the loop stands off them; the bar runs through `loop`'s corners (how far
+	# along the line from the first lug to the second, and how far out), each
+	# rounded to its `bends`. A `lug` is a ring round a bolt's `hole`, a tab on
+	# it carrying the bar's end, on a `boss` running forward into the frame's
+	# wall; the bolts' heads (`bolt`) stand in the lugs on the sides `bolted`
+	# names (1 left, -1 right)
+	mirror = Vector((1, side, 1))
+	first, second = (at(*p) * mirror for p in spec["lugs"])
+	along = (second - first).normalized()
+	out = Vector((-spec["out"][0], -spec["out"][2], spec["out"][1])) * mirror
+	out = (out - along * out.dot(along)).normalized()
+	across = out.cross(along)
+	lug, boss, thick = spec["lug"], spec["boss"], spec["lug"]["thickness"] * INCH
+	corners = [first + along * (a * INCH) + out * (o * INCH) for a, o in spec["loop"]]
+	corners[0] -= out * (thick / 2)   # each end of the bar inside its tab
+	corners[-1] -= out * (thick / 2)
+	c.piece("cockpit", swept(turned(corners, [b * INCH for b in spec["bends"]]), spec["radius"] * INCH, 12), "canopy_gone", finish)
+	for middle, end, way in ((first, corners[0], along), (second, corners[-1], -along)):
+		c.piece("cockpit", annulus(middle - out * thick, along, across, out, lug["hole"] * INCH, lug["radius"] * INCH, thick), "canopy_gone", finish)
+		wide = spec["radius"] * 1.1 * INCH   # the tab's half width, its ends half round, the bar's own end standing in one
+		start, stop = lug["hole"] * INCH * 1.5, (end - middle).dot(way) + wide
+		c.piece("cockpit", prism(oval(along, across, (stop - start) / 2, wide, wide * 0.98, out), middle + way * ((start + stop) / 2) - out * (thick * 0.95), out, thick * 0.9), "canopy_gone", finish)
+		c.piece("cockpit", cylinder(middle - out * (thick + boss["length"] * INCH), out, boss["radius"] * INCH, boss["length"] * INCH, 12), "canopy_gone", finish)
+		if side in spec["bolted"]:
+			bolt = spec["bolt"]
+			c.piece("cockpit", cylinder(middle, out, bolt["radius"] * INCH, bolt["height"] * INCH, 6), "canopy_gone", finish)
+
+
 def canopy(c, spec):
 	# What the canopy carries inside its bow (layout.panel canopy): the three
 	# rear-view mirrors, the chart light, the LOCK and SHOOT lights' box and
@@ -3085,7 +3133,8 @@ def canopy(c, spec):
 	# middle on along its setting, the centre one dead aft over the headrest,
 	# each side one level and out to its own side, as the engine sets its live
 	# glass (mirror_setting), so that glass lies on this one; its glass in a
-	# black frame on a stalk to the bow's frame
+	# dark frame on a stalk to the bow's frame. All of it wears `finish`
+	finish = spec.get("finish", "black")
 	motion = FACTS["layout"]["motion"]["canopy"]["value"]
 	hinge = at(motion["hinge"][0], motion["hinge"][1], 0)
 	slide = AFT * (motion["slide"] * INCH) + UP * (motion["rise"] * INCH)
@@ -3113,14 +3162,14 @@ def canopy(c, spec):
 			up = max(turns, key=lambda u: u.dot(inboard))
 			right = up.cross(face)
 		# its glass rounded at the corners (`corners`; a side one's ends
-		# half round), in a black frame `frame` wider all round and as round;
+		# half round), in a dark frame `frame` wider all round and as round;
 		# the engine lays its live glass on the same outline
 		def rounded(width, height, corner):
 			outline = oval(right, up, width * INCH, height * INCH, min(corner, width, height) * INCH, face)
 			return [p for i, p in enumerate(outline) if (p - outline[i - 1]).length > 1e-9]   # a half round end leaves no straight between its corners
 		corner = m["corners"][k]
 		glass = rounded(w / 2, h / 2, corner)
-		c.piece("cockpit", prism(rounded(w / 2 + m["frame"], h / 2 + m["frame"], corner + m["frame"]), middle - face * (m["depth"] * INCH), face, m["depth"] * INCH), "canopy_gone", "black")
+		c.piece("cockpit", prism(rounded(w / 2 + m["frame"], h / 2 + m["frame"], corner + m["frame"]), middle - face * (m["depth"] * INCH), face, m["depth"] * INCH), "canopy_gone", finish)
 		c.piece("cockpit", prism(glass, middle, face, 0.02 * INCH), "canopy_gone", m.get("glass", "screw"))
 		c.mirrors.append({"at": exported(middle + face * (0.02 * INCH) - c.hinges["canopy_gone"]), "normal": exported(face), "right": exported(right), "up": exported(up),
 			"size": [round(w * INCH, 5), round(h * INCH, 5)], "outline": [[round(p.dot(right), 5), round(p.dot(up), 5)] for p in glass], "joint": "canopy_gone"})
@@ -3132,32 +3181,17 @@ def canopy(c, spec):
 		toward = across * (math.copysign(min(w, h) / 4, (at(*mount) - middle).dot(across)) * INCH)   # its back, half way to the edge nearer the bow
 		back = middle - face * (m["depth"] * INCH * 0.5) + toward
 		for offset, end in m["links"][k]:
-			c.piece("cockpit", swept([back + length * (offset * INCH), at(*end)], m["stalk"] * INCH, 8), "canopy_gone", "black")
+			c.piece("cockpit", swept([back + length * (offset * INCH), at(*end)], m["stalk"] * INCH, 8), "canopy_gone", finish)
 		block = m["blocks"][k]
 		if block:
 			start, end = back, at(*mount)
 			axis = (end - start).normalized()
 			side = (length - axis * length.dot(axis)).normalized()
 			normal = side.cross(axis)
-			c.piece("cockpit", slab((start + end) / 2 - normal * (block[1] / 2 * INCH), side, axis, normal, block[0] * INCH, (end - start).length, block[1] * INCH), "canopy_gone", "black")
-	holds = spec.get("handholds")
-	if holds:
-		# a hand-hold either side, a D-shaped loop of bar standing off the bow
-		# frame between its two feet, its grip `reach` in from the line
-		# between them toward the arch's middle (WL 145 on the centreline)
+			c.piece("cockpit", slab((start + end) / 2 - normal * (block[1] / 2 * INCH), side, axis, normal, block[0] * INCH, (end - start).length, block[1] * INCH), "canopy_gone", finish)
+	if "handholds" in spec:
 		for side in (1, -1):
-			a, b = (at(e[0], e[1], side * e[2]) for e in holds["ends"])
-			chord = (b - a).normalized()
-			middle = (a + b) / 2
-			inward = at(0, 145, 0) - middle
-			inward.x = 0.0
-			inward = (inward - chord * inward.dot(chord)).normalized()
-			path = []
-			for s in range(25):
-				t = (1 - math.cos(math.pi * s / 24)) / 2   # closer together at the feet, where the bar turns
-				lift = (1 - abs(2 * t - 1) ** 4) ** 0.25
-				path.append(a + (b - a) * t + inward * (holds["reach"] * lift * INCH))
-			c.piece("cockpit", swept(path, holds["radius"] * INCH, 10), "canopy_gone", "black")
+			handhold(c, spec["handholds"], side, finish)
 	box = spec.get("lights")
 	if box:
 		# the LOCK and SHOOT lights' box: its cells stacked down its face, each a
@@ -3167,13 +3201,13 @@ def canopy(c, spec):
 		right = UP.cross(face).normalized()
 		up = face.cross(right)
 		w, h = box["size"]
-		c.piece("cockpit", slab(middle - face * (0.5 * INCH), right, up, face, w * INCH, h * INCH, 0.5 * INCH), "canopy_gone", "black")
+		c.piece("cockpit", slab(middle - face * (0.5 * INCH), right, up, face, w * INCH, h * INCH, 0.5 * INCH), "canopy_gone", finish)
 		if "mount" in box:   # its arm to the bow frame
-			c.piece("cockpit", swept([middle - face * (0.25 * INCH), at(*box["mount"])], 0.15 * INCH, 8), "canopy_gone", "black")
+			c.piece("cockpit", swept([middle - face * (0.25 * INCH), at(*box["mount"])], 0.15 * INCH, 8), "canopy_gone", finish)
 		cell = h / len(box["cells"])
 		for k, (name, text, colour) in enumerate(box["cells"]):
 			centre = middle + up * ((h / 2 - cell * (k + 0.5)) * INCH)
-			c.piece("cockpit", slab(centre, right, up, face, (w - 0.12) * INCH, (cell - 0.08) * INCH, 0.03 * INCH), "canopy_gone", "black")
+			c.piece("cockpit", slab(centre, right, up, face, (w - 0.12) * INCH, (cell - 0.08) * INCH, 0.03 * INCH), "canopy_gone", finish)
 			if name:
 				c.lamps[name] = {"at": exported(centre + face * (0.03 * INCH) - c.hinges["canopy_gone"]), "normal": exported(face), "right": exported(right),
 					"up": exported(up), "size": [round((w - 0.12) * INCH, 5), round((cell - 0.08) * INCH, 5)], "colour": colour, "joint": "canopy_gone"}
@@ -3186,12 +3220,12 @@ def canopy(c, spec):
 	# by hand anywhere over their range
 	c.joint("chart_light_pan", base, "rotate", UP, "cockpit.chart_light_pan", [[0, 0], [1, math.radians(light["turn"])]], parent="canopy_gone", smooth=True)
 	if "mount" in light:   # its arm to the bow frame, fixed, the light swivelling on its end
-		c.piece("cockpit", swept([base, at(*light["mount"])], light["radius"] * 0.4 * INCH, 8), "canopy_gone", "black")
+		c.piece("cockpit", swept([base, at(*light["mount"])], light["radius"] * 0.4 * INCH, 8), "canopy_gone", finish)
 	aim = (eye + (FORWARD * 0.3 - UP) * (12 * INCH) - base).normalized()   # toward the pilot's lap
 	tilt = UP.cross(aim).normalized()
 	c.joint("chart_light_tilt", base, "rotate", tilt, "cockpit.chart_light_tilt", [[0, -math.radians(light.get("tilt", 40))], [1, math.radians(light.get("tilt", 40))]], parent="chart_light_pan", smooth=True)
-	c.piece("cockpit", spheroid(base, UP, light["radius"] * 0.7 * INCH, light["radius"] * 1.4 * INCH, 12, 6), "chart_light_pan", "black")
-	c.piece("cockpit", cylinder(base, aim, light["radius"] * INCH, light["length"] * INCH, 24), "chart_light_tilt", "black")
+	c.piece("cockpit", spheroid(base, UP, light["radius"] * 0.7 * INCH, light["radius"] * 1.4 * INCH, 12, 6), "chart_light_pan", finish)
+	c.piece("cockpit", cylinder(base, aim, light["radius"] * INCH, light["length"] * INCH, 24), "chart_light_tilt", finish)
 	c.piece("cockpit", disc(base + aim * (light["length"] * INCH), *frame(aim)[:2], aim, light["radius"] * 0.8 * INCH, 0.02 * INCH, 24), "chart_light_tilt", "screw")
 	c.grip("chart_light_pan", base, light["radius"] * 1.2 * INCH)
 	c.grip("chart_light_tilt", base + aim * (light["length"] * INCH / 2), light["radius"] * 1.5 * INCH)

@@ -18,7 +18,9 @@
 #              stage from these, not from the open skin
 # Each corner takes its colour from its material's own image where its UV falls,
 # in linear light as glTF vertex colours are; glass reads as a dark tint at range,
-# the lamps' lenses and the burner their own colours. Faces no ray from outside
+# the lamps' lenses and the burner their own colours. Our own jet's also carry the share
+# of the sky each corner sees, in a fourth value, and its metal is dimmed (surfaces()).
+# Faces no ray from outside
 # reaches (the ducts, the cockpit under the closed canopy, the wheel wells, a
 # pylon's root inside its rack) are dropped by a voxel flood from outside, so the
 # decimator spends nothing on them.
@@ -42,6 +44,8 @@ VOXEL = 0.08   # metres
 WINDOW = 0.25   # metres round a store part the airframe is flooded with it
 ROUND = 0.008   # metres: a round's flood grid, a sixteenth of an AIM-9M's body
 TINT = np.array([0.020, 0.026, 0.034])   # canopy glass seen from outside at range, linear
+CANOPY = np.array([0.041, 0.050, 0.054])   # our own jet's: as bright as the full model's canopy in the game, the mean of six views from above
+GLINT = 0.15   # how much of a metal's own colour comes back as its glint (../sr22/far.py): it scatters none, and a stage has no gloss of its own there
 FLAT = {"lights": (0.34, 0.35, 0.32), "display": (0.05, 0.08, 0.05), "burner": (1.0, 0.6, 0.2)}   # build.py's COLOURS
 
 
@@ -203,7 +207,7 @@ def write(path, parts):
 		if not len(tris):
 			continue
 		p = add(tris.reshape(-1, 3), "VEC3", 34962)
-		c = add(colours.reshape(-1, 3), "VEC3", 34962)
+		c = add(colours.reshape(-1, colours.shape[2]), f"VEC{colours.shape[2]}", 34962)   # three values, or a fourth: the share of the sky seen
 		meshes.append({"name": name, "primitives": [{"attributes": {"POSITION": p, "COLOR_0": c}}]})
 		nodes.append({"name": name, "mesh": len(meshes) - 1})
 	document = {"asset": {"version": "2.0", "generator": "apps/air/tools/fa18c/stages.py"}, "scene": 0,
@@ -243,9 +247,31 @@ def atlases(path):
 	return out
 
 
-def posed(model, joints, drives, images, owner=None):
+def surfaces(path):
+	# Each material's surface picture, {material: 0 to 255 by texel}: the share of the sky it sees, its roughness and
+	# how metallic it is. A material without one is matte and open to the whole sky
+	data = Path(path).read_bytes()
+	length = struct.unpack_from("<I", data, 12)[0]
+	gltf, binary, decoded, out = json.loads(data[20:20 + length]), data[28 + length:], {}, {}
+	for m in gltf.get("materials", []):
+		texture = m.get("pbrMetallicRoughness", {}).get("metallicRoughnessTexture", {}).get("index")
+		if texture is None:
+			continue
+		index = gltf["textures"][texture]["source"]
+		if index not in decoded:
+			view = gltf["bufferViews"][gltf["images"][index]["bufferView"]]
+			start = view.get("byteOffset", 0)
+			decoded[index] = np.asarray(Image.open(io.BytesIO(binary[start:start + view["byteLength"]])).convert("RGB"))
+		out[m.get("name")] = decoded[index]
+	return out
+
+
+def posed(model, joints, drives, images, owner=None, surface=None, glass=TINT):
 	# Every shown triangle of the model posed, with its UVs' colours: [(node, tris, colours, material, owner)],
-	# owner the store joint above the node (owner()) or None; a part a "show" joint hides is left out
+	# owner the store joint above the node (owner()) or None; a part a "show" joint hides is left out. Given the
+	# materials' surface pictures (surfaces()), each colour is as bright as its paint scatters light, a metal's dimmed
+	# to its glint, with the share of the sky it sees after it, by which the engine dims the sky's light alone
+	# (engine.ts ship_occlude); a material whose occlusion the game does not read (no picture) sees the whole sky
 	posing = mod.pose(joints, drives)
 	worlds = model.worlds(posing)
 	out = []
@@ -258,13 +284,16 @@ def posed(model, joints, drives, images, owner=None):
 			n = len(tris)
 			image, factor = images.get(material, (None, np.ones(3)))
 			if material in ("glass", "windscreen") or material in INSIDE:
-				colours = np.broadcast_to(TINT, (n, 3, 3)).copy()
+				colours = np.broadcast_to(glass, (n, 3, 3)).copy()
 			elif material in FLAT:
 				colours = np.broadcast_to(np.array(FLAT[material]), (n, 3, 3)).copy()
 			elif image is not None and uv is not None:
 				colours = spread(image, uv.reshape(n, 3, 2)) * factor
 			else:
 				colours = np.broadcast_to(factor, (n, 3, 3)).copy()
+			if surface is not None:
+				seen = spread(surface[material], uv.reshape(n, 3, 2)) / 255 if material in surface and material not in INSIDE and uv is not None else np.broadcast_to([1.0, 1.0, 0.0], (n, 3, 3))
+				colours = np.concatenate([colours * (1 - seen[:, :, 2:] * (1 - GLINT)), seen[:, :, :1]], 2)
 			out.append((node["name"], placed, colours, material, owner(i) if owner else None))
 	return out
 
@@ -305,15 +334,15 @@ def mean(tris, colours):
 	return (colours.mean(1) * area[:, None]).sum(0) / max(area.sum(), 1e-9)
 
 
-def build(model_path, points_path, parts_path, pose_path, stowed=None):
-	# stowed names the one finish that shows of the gear folded behind shut doors, None where a jet's legs or wheels show too
+def build(model_path, points_path, parts_path, pose_path, stowed=None, **look):
+	# stowed names the one finish that shows of the gear folded behind shut doors, None where a jet's legs or wheels show too; look, what posed() takes beside the pose
 	model = mod.Model(model_path)
 	joints = mod.joints(json.loads(Path(points_path).read_text()))
 	images = atlases(model_path)
 	owner = owners(model, joints)
 	# every store part shown, so each is cut; the engine shows those the loadout hangs
-	up = posed(model, joints, {"stores": 1}, images, owner)
-	down = posed(model, joints, {"stores": 1, "gear": 1}, images, owner)
+	up = posed(model, joints, {"stores": 1}, images, owner, **look)
+	down = posed(model, joints, {"stores": 1, "gear": 1}, images, owner, **look)
 	if [p[0] for p in up] != [p[0] for p in down]:
 		raise ValueError("stages: the gear-up and gear-down poses show different parts")
 	groups = {"airframe": [], "up": [], "down": [], "burner": []}
@@ -399,4 +428,4 @@ if __name__ == "__main__":
 	if sys.argv[1] == "rounds":
 		rounds(sys.argv[2], sys.argv[3:])
 	else:
-		build(*sys.argv[1:5], STOWED)
+		build(*sys.argv[1:5], STOWED, surface=surfaces(sys.argv[1]), glass=CANOPY)

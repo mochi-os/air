@@ -28,7 +28,9 @@ SPAN = 0.30               # metres a stage's extent may fall short of the full j
 COLOUR = 0.08             # how far a stage's mean linear colour may stray from what it stands in for
 
 
-def load(path):
+def load(path, sky=False):
+    # each part's triangles and their corners' colours, with the share of the sky each sees after them when sky is asked
+    # for (stages.py): Blender writes a fourth value whether or not it was given one
     d = Path(path).read_bytes(); cl = struct.unpack('<I', d[12:16])[0]
     G = json.loads(d[20:20 + cl]); b = d[20 + cl + 8:]
     CT = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -42,7 +44,7 @@ def load(path):
         for k in ('translation', 'rotation', 'scale', 'matrix'):
             if k in n: raise ValueError(f"{n.get('name')} carries a node {k}: the stages must sit in the model's own frame")
         p = G['meshes'][n['mesh']]['primitives'][0]
-        v = rd(p['attributes']['POSITION']); c = rd(p['attributes']['COLOR_0'])[:, :3]
+        v = rd(p['attributes']['POSITION']); c = rd(p['attributes']['COLOR_0'])[:, :4 if sky else 3]
         i = rd(p['indices']).astype(np.int64).reshape(-1, 3)
         out[n['name']] = (v[i], c[i])
     return out
@@ -106,13 +108,15 @@ def area_mean(tris, cols):
 
 
 def strays(name, mean, skin):
-    # the failure of a part whose mean colour is not its skin's, if it is one
+    # the failure of a part whose mean colour is not its skin's, if it is one, nor the share of the sky it sees where the
+    # skin tells it (stages.py); a part that carries none sees all of it, as the game draws it
+    mean = np.append(mean, 1.0)[:len(skin)]
     return [f'{name} colour {np.round(mean, 3).tolist()} strays from its skin {np.round(skin, 3).tolist()}'] if np.abs(mean - np.array(skin)).max() > COLOUR else []
 
 
 def check(far_path, pose_path, verbose=False):
     failures = []
-    stages = load(far_path); pose = json.loads(Path(pose_path).read_text())
+    stages = load(far_path, sky=True); pose = json.loads(Path(pose_path).read_text())
     up, down, bare = posed(pose, 'up'), posed(pose, 'down'), posed(pose, 'up', False)
     full = {'up': surface(up, NEAR / 2), 'down': surface(down, NEAR / 2)}
     stores = sorted({m['store'] for m in pose['up'] if m.get('store')})
@@ -141,8 +145,9 @@ def check(far_path, pose_path, verbose=False):
     if 'airframe' in stages and 'far' in stages:
         a = area_mean(*stages['airframe']); f = area_mean(*stages['far'])
         print(f'colour: airframe {np.round(a, 3).tolist()}, far {np.round(f, 3).tolist()}')
-        if np.abs(a - f).max() > COLOUR: failures.append(f'far colour {np.round(f, 3).tolist()} strays from the airframe {np.round(a, 3).tolist()}')
-        if a.max() < 0.05: failures.append('airframe colours are near black')
+        # its paint alone: an outline has no hollows, and so sees more of the sky
+        if np.abs(a - f)[:3].max() > COLOUR: failures.append(f'far colour {np.round(f, 3).tolist()} strays from the airframe {np.round(a, 3).tolist()}')
+        if a[:3].max() < 0.05: failures.append('airframe colours are near black')
     if verbose: views(stages, up, HERE / 'views.png')
     return failures
 
@@ -185,7 +190,7 @@ def views(stages, up, out):
             shade = 0.35 + 0.65 * np.abs(n @ light)
             order = np.argsort(tris[:, :, depth].mean(1))
             for i in order:
-                t = tris[i]; c = np.clip(cols[i].mean(0) ** (1 / 2.2) * shade[i], 0, 1)
+                t = tris[i]; c = np.clip(cols[i].mean(0)[:3] ** (1 / 2.2) * shade[i], 0, 1)
                 xy = [(col * W + pad + (p[ax] - lo[ax]) * scale, r * H + H - pad - (p[ay] - lo[ay]) * scale) for p in t]
                 d.polygon(xy, fill=tuple(int(x * 255) for x in c))
         d.text((4, r * H + 4), label, fill=(255, 255, 255))

@@ -170,7 +170,7 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   0.002 in outside the plate's, past `tidy()`'s weld, so each paints on its own island), the fins their tip pods
   (`layout.pods`: each lofted through rows of its traced outline, one whose two faces differ given each face's own
   (`faced_pod()`), the large one's nose two flats on the plate it stands on; on each face what the photos show
-  there, its cable cover and plate, inboard the conduit into the upper pod, outboard the strobe's rim and the vent
+  there, its cable cover and plate, inboard the conduit into the upper pod and the stubs standing on the two, outboard the strobe's rim and the vent
   under it (`fin_covers()`), their trailing edge ahead of the cited chords' end by `layout.fin` trim, as the photos show it)
   and a fixed root piece under each (`fin_root_*`: the root's section carried down the fin's
   plane to half an inch inside the built skin, cast point by point every 2 in of chord, since the root is a
@@ -715,12 +715,12 @@ flying round with once they are small on screen (engine.ts, distance stages): a 
 silhouette, then a dot; a round has its distant stage and then only its trail. Each stage stands in below the size
 (reference pixels long, 1/1080 of the view's height) its model's data file names (`fa18c.json`'s `stages.medium` and
 `stages.far`, each missile's `stages.far`), as `claude/scripts/air/stagemeasure.py` measured it
-in the game (2026-12-30: the medium stage from 2.4 px, 6.6 km away in the HUD view, the far one from 4.7 px; 2026-12-29: the AIM-9M's from 7.0,
+in the game (2026-12-30: the medium stage from 7.4 px, 2.1 km away in the HUD view, the far one from 4.2 px, 3.8 km; 2026-12-29: the AIM-9M's from 7.0,
 the AIM-9X's from 6.6 and the AIM-120C's from 5.6). A stage cut from an older paint stands in unseen only at half
 that size or less, so build the stages again after a repaint as after a change of shape. The medium stage is drawn
-over a narrow band if any (its nozzles, which see 40% of the sky, and its canopy are lit as open paint is, so it stands in
-late), and on the drones, which have no full model on. Both wear the paint's own gloss (engine.ts, the row's `shine`: the means of
-its surface map). Measure again after building either a model or a
+over a narrow band if any, and on the drones, which have no full model on. Both wear the paint's own gloss (engine.ts, the row's `shine`: the means of
+its surface map), and each corner tells the share of the sky it sees, in its colour's fourth value, by which the engine
+dims the sky's light on it (`ship_occlude`). Measure again after building either a model or a
 stage, and build the game after.
 Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
 
@@ -740,7 +740,10 @@ rm far-unpacked.glb rounds-unpacked.glb
 
 - **`stages.py`** - poses our model gear up and gear down through its points file, every store part shown but not
   what stands inside the engines (`WORKS`), nor, gear up, what the shut doors hide (`STOWED`), and
-  colours every corner from its material's own image. It splits the airframe, what moves with the gear, the
+  colours every corner from its material's own image, a metal's dimmed to its glint (`GLINT`), and the share of the
+  sky its surface map says it sees after the colour; the canopy is a dark tint of its own (`CANOPY`), set so that it
+  is as bright as the full model's seen from above. The other aircraft's `far.py` that run this file pass neither the
+  surface maps nor a tint, and get three values and `TINT`. It splits the airframe, what moves with the gear, the
   nozzles' glow, and each store part (named as its "show" joint: `pylon_2`, `tank_5` ...), and drops the faces
   a voxel flood from outside never reaches; a store part is flooded with the airframe round it alone, since
   another part beside it is not always hung. It also writes the solids the flood leaves, as closed surfaces on
@@ -758,8 +761,8 @@ rm far-unpacked.glb rounds-unpacked.glb
   the run.
 - **`farcheck.py`** - every stage and every store part present and within budget, nearly every vertex on the
   posed jet (a store part on its own part), the airframe and far stages spanning the bare jet with equal areas
-  either side of the centreline, every part's mean colour that of the skin it was cut from (`pose.json`'s `colours`) and
-  the far stage's the airframe's; and each round on its model and in its colours: a stage that fails on its colour alone
+  either side of the centreline, every part's mean colour, and the share of the sky it sees where it tells one, that of the skin it was cut from
+  (`pose.json`'s `colours`) and the far stage's paint the airframe's; and each round on its model and in its colours: a stage that fails on its colour alone
   is older than the paint.
   `-v` writes `views.png` (side, top and front of each stage beside the full jet): look at it, and at the
   stages in the model viewer (`fa18c-far.glb`, with the Stores button; `rounds-far.glb`), before calling a
@@ -859,14 +862,16 @@ It builds the cockpit from `layout.panel` (#305):
 - `canopy`: the mirrors (each its own size, its glass's corners rounded to `corners` and its outline written to the
   points file for the engine's live glass, a side one turned in its own plane to lie along the arch, on `links` to the
   bow frame, each with its own mount, and a `blocks` block from its back to its mount), the chart light (swivelling and tilting), the LOCK and SHOOT lights' box and the two
-  hand-holds (`handholds`: D-shaped loops between two feet) on joints copying the canopy's own slide and swing
+  hand-holds (`handhold()`: a loop of bar standing aft along the glass between two eyelet lugs, each on a boss that
+  runs forward into the frame's wall, bolted on the right side), all in the bow's own `finish`, on joints copying the canopy's own slide and swing
   (layout.motion canopy, `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`); and
   its bow frame (`frame`, `bow()`), along the arch's bow inside the exterior's painted band, whose skin stands
   `skin` in outside the bow and runs to the band's aft `edge`: a forward wall `gap` in aft of the arch's face with
   a light seal on its face, each `depth` in deep from the skin, the seal's outer edge `sunk` under it, so that the
   joint outside is the dark line the photos show; at each foot a deeper web with `holes` lightening
   holes; a lip along the edge; a cable bundle on P-clamps from one foot over the crown, with leads to the fittings
-  it feeds; the feet standing on the sill at WL `foot`. The band between wall and lip is the exterior's own skin;
+  it feeds; the feet standing on the sill at WL `foot`. check.py (`mounted()`) holds every fitting's foot to the exterior band's
+  metal, none nearer the glass. The band between wall and lip is the exterior's own skin;
   and its side frames (`sides`, `sides()`), from the bow frame's feet to the aft frame along each sill: a closed
   box whose outer wall stands inside the exterior canopy's skin, cast from it at each station, its web `depth` in
   inboard pierced by lightening holes over a riveted doubler, on a seal along the rail top, carrying what the

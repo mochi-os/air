@@ -1081,7 +1081,7 @@ def fin(side):
 		return q + surface.up * (face * out * INCH)
 
 	pieces = []
-	for k, p in enumerate(LAYOUT["pods"]["list"]):
+	for k, p in enumerate(sided(p, name) for p in LAYOUT["pods"]["list"]):
 		waterline = p["waterline"]
 		pieces.append(faced_pod(p, on_fin, outboard_face(on_fin, side)) if "faces" in p else aerial_pod(p, on_fin))
 		if k == 0:
@@ -4902,6 +4902,12 @@ def hull(points):
 	return lower[:-1] + upper[:-1]
 
 
+def sided(shape, name):
+	# A pod (layout.pods) as it stands on the fin of one side, its aft end
+	# that side's own where the two fins' differ
+	return {**shape, "aft": shape["aft"][name]} if isinstance(shape["aft"], dict) else shape
+
+
 def aerial_pod(shape, on_fin, sides=20):
 	# A fin's antenna pod (layout.pods), standing off both its faces from its
 	# front to its aft end past the trailing edge: `shape` its stations, its
@@ -4978,7 +4984,8 @@ def faced_pod(shape, on_fin, outboard):
 def fin_covers(pods, on_fin, side):
 	# What lies on a fin's faces by its pods (layout.pods): the cable cover
 	# ahead of the upper one and the plate the large one stands on, each
-	# face's its own; on the inboard one the conduit into the upper pod; on
+	# face's its own; on the inboard one the conduit into the upper pod and
+	# the stubs standing up from the two, on the fins that have them; on
 	# the outboard one the strobe's rim, and the vent under it, a raised body
 	# with its mouth forward between two lips
 	pieces = []
@@ -5002,6 +5009,10 @@ def fin_covers(pods, on_fin, side):
 		turns = [math.pi * i / 8 for i in range(9)]
 		rings.append([on_fin(station, (low + high) / 2 - math.cos(t) * (high - low) / 2, -outboard, out * math.sin(t) - 0.05 * (i in (0, 8))) for i, t in enumerate(turns)])
 	pieces.append(outward(loft(rings)))
+	for stub in pods["stubs"]:
+		if side_name(side) in stub["sides"]:
+			(a, b, foot), (c, d, top) = stub["foot"], stub["top"]
+			pieces.append(outward(loft([[on_fin(station, waterline, -outboard, out) for station, waterline in ((a, foot), (b, foot), (d, top), (c, top))] for out in stub["out"]])))
 	p = pods["base"]
 	for face, rows in ((outboard, p["rows"]), (-outboard, p["inboard"])):
 		rings = []

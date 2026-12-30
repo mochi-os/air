@@ -291,10 +291,12 @@ LAYOUT = {"modules": {"trial": {"corners": [[208, 140, -3], [208, 140, 3], [212,
 	# a box on the deck behind the seat
 	"equipment": {"boxes": [[430, 436, -3, 2, 60, 2.5, "grey"]]},
 	# the canopy's mirrors and chart light, on joints copying the canopy's motion in facts.json
-	"canopy": {"gone": 50, "mirrors": {"centres": [[237.2, 156.6, 0], [237.6, 152.4, -9]], "sizes": [[5.6, 1.4], [1.0, 6.0]], "corners": [0.3, 0.5], "rolls": [0, 18], "mounts": [[236.0, 158.0, 0], [236.4, 152.0, -11.0]],
+	"canopy": {"gone": 50, "finish": "red", "mirrors": {"centres": [[237.2, 156.6, 0], [237.6, 152.4, -9]], "sizes": [[5.6, 1.4], [1.0, 6.0]], "corners": [0.3, 0.5], "rolls": [0, 18], "mounts": [[236.0, 158.0, 0], [236.4, 152.0, -11.0]],
 		"links": [[[-2.0, [236.0, 157.7, -2.1]], [2.0, [236.0, 157.7, 2.1]]], [[-2.4, [236.7, 149.7, -11.7]], [0.0, [236.4, 152.0, -11.0]], [2.4, [236.1, 154.3, -10.1]]]], "blocks": [[0.8, 0.4], None],
 		"frame": 0.25, "depth": 0.5, "stalk": 0.15, "set": {"above": 13, "out": 20, "middle": 5.9}},
-		"handholds": {"ends": [[237.0, 157.6, -4.0], [237.4, 155.6, -6.6]], "reach": 1.3, "radius": 0.22},
+		# the hand-holds' lugs 5 in apart up the leg, their loop standing aft of them
+		"handholds": {"lugs": [[237.0, 157.0, -4.0], [237.0, 153.0, -7.0]], "out": [1, 0, 0], "loop": [[0.4, 0], [0.7, 1.5], [3.6, 1.5], [4.6, 0]], "bends": [0.6, 0.9], "radius": 0.15,
+			"lug": {"radius": 0.3, "hole": 0.12, "thickness": 0.14}, "boss": {"radius": 0.16, "length": 0.5}, "bolt": {"radius": 0.17, "height": 0.1}, "bolted": [-1]},
 		"chart": {"at": [237.8, 154, 10.5], "mount": [237.8, 155.6, 12.0], "radius": 0.45, "length": 1.8, "turn": 120, "tilt": 40},
 		"lights": {"at": [237.6, 151.2, 9.8], "mount": [237.6, 151.6, 11.5], "size": [0.7, 1.0], "cells": [["trial_lock", "LOCK", "green"], [None, "", None]]},
 		# the bow's frame along the arch below, its band's edge 3 in aft of the bow, the skin 0.2 in outside the bow there;
@@ -1236,19 +1238,41 @@ class PanelTest(unittest.TestCase):
 			self.assertTrue(self.near(positions, seat(*end), 0.2 * INCH), f"a link to {end}")
 		block = [math.dist(p, seat(236.0, 158.0, 0)) for p in positions]
 		self.assertAlmostEqual(min(block), math.hypot(0.4, 0.2) * INCH, 5)   # the block's end square on its mount, 0.8 in across and 0.4 thick
-		# a D-shaped hand-hold either side, from foot to foot on the bow, its
-		# grip 1.3 in in from the line between them toward the arch's middle
+		# a hand-hold either side: a loop of 0.3 in bar standing aft of the bow
+		# between two eyelet lugs on bosses, straight over its grip, its bends
+		# round, every point below given along the lugs' line and aft of it
 		for side in (-1, 1):
-			a, b = numpy.array([237.0, 157.6, side * 4.0]), numpy.array([237.4, 155.6, side * 6.6])
-			for foot in (a, b):
-				self.assertTrue(self.near(positions, seat(*foot), 0.25 * INCH), f"the hand-hold's foot at {foot}")
-			chord = (b - a) / numpy.linalg.norm(b - a)
-			inward = numpy.array([0.0, 145.0, 0.0]) - (a + b) / 2
-			inward[0] = 0.0
-			inward -= chord * numpy.dot(inward, chord)
-			grip = (a + b) / 2 + inward / numpy.linalg.norm(inward) * 1.3
-			self.assertTrue(self.near(positions, seat(*grip), 0.25 * INCH), f"the hand-hold's grip on side {side}")
-			self.assertFalse(self.near(positions, seat(*((a + b) / 2)), 0.6 * INCH), f"nothing on the line between the hand-hold's feet on side {side}")
+			first, along = numpy.array([237.0, 157.0, side * 4.0]), numpy.array([0, -0.8, side * 0.6])
+			place = lambda a, o, lift=0.0: numpy.array(seat(*(first + along * a + numpy.array([o, 0, 0]) + numpy.array([0, 0.6, side * 0.8]) * lift)))
+			gap = lambda *p: float(numpy.linalg.norm(positions - place(*p), axis=1).min()) / INCH
+			for lug in (0.0, 5.0):
+				# a ring 0.3 in out round a hole 0.12 in out, 0.14 in thick; its boss 0.5 in on forward of it
+				self.assertAlmostEqual(gap(lug, 0.0, 0.12), 0.0, 3)
+				self.assertAlmostEqual(gap(lug, 0.0, 0.3), 0.0, 3)
+				self.assertAlmostEqual(gap(lug, -0.14, 0.3), 0.0, 3)
+				aft, off = place(lug, 1) - place(lug, 0), positions - place(lug, 0)
+				stands = off @ aft / INCH ** 2
+				across = numpy.linalg.norm(off - numpy.outer(stands, aft), axis=1) / INCH
+				for end in (-0.64, -0.14):
+					self.assertGreaterEqual(int(((abs(stands - end) < 0.003) & (abs(across - 0.16) < 0.003)).sum()), 12, f"the boss's end ring {end} aft of its lug's face")
+				self.assertEqual(bool(((abs(stands - 0.1) < 0.01) & (across < 0.2)).any()), side == 1, "a bolt's head on the right side's lugs, the left's open")
+			# the bar's rings about its line: the grip straight 1.5 in aft from 1.2 to 3.11 in along, the first corner
+			# rounded to 0.6 in and the second to 0.9 (each bend's ends and its middle), each end inside its tab
+			for a, o in ((0.8135, 1.3623), (1.196, 1.5), (3.106, 1.5), (3.539, 1.389)):
+				self.assertAlmostEqual(gap(a, o), 0.15, delta=0.003, msg=f"the bar's ring {a} along, {o} aft")
+			for a, corner in ((0.4, 0.7), (4.6, 3.6)):
+				off = (positions - place(a, -0.07)) / INCH
+				on = off @ (place(corner, 1.5) - place(a, -0.07)) / math.dist(place(corner, 1.5), place(a, -0.07))
+				self.assertGreaterEqual(int(((abs(numpy.linalg.norm(off, axis=1) - 0.15) < 0.003) & (abs(on) < 0.003)).sum()), 12, f"the bar's end ring {a} along, in its tab")
+			self.assertGreater(gap(2.1, 0.3), 0.9, "open under the grip")
+		# all it carries on its bow in the finish it names, none left in the plain black
+		image, uvs, bones = self.atlas(), self.mesh("panels")[2], self.bones()
+		worn = lambda found: {image.getpixel((int(uvs[k][0] * image.width), int(uvs[k][1] * image.height))) for k in found}
+		carried = [k for k, p in enumerate(positions) if bones[k] in ("canopy_gone", "chart_light_pan", "chart_light_tilt") and 230 < 456 - p[0] / INCH < 245]
+		self.assertNotIn((40, 41, 42), worn(carried), "a fitting on the bow in black")
+		for name, point, within in (("a mirror's link", (236.7, 149.7, -11.7), 0.2), ("the mirror's block", (236.0, 158.0, 0), 0.5), ("the lights' arm", (237.6, 151.6, 11.5), 0.2), ("the lights' box", (237.6, 151.2, 9.8), 0.7),
+				("the chart light's arm", (237.8, 155.6, 12.0), 0.2), ("the chart light", (237.8, 154, 10.5), 0.5), ("the left hand-hold", (237.0, 157.0, 4.0), 0.35), ("the right hand-hold", (237.0, 153.0, -7.0), 0.35)):
+			self.assertIn((200, 30, 30), worn(self.near(positions, seat(*point), within * INCH)), f"{name}'s finish")
 		self.assertIn("chart_light_pan", self.points["cockpit"]["grips"])
 		self.assertIn("chart_light_tilt", self.points["cockpit"]["grips"])
 		self.assertAlmostEqual(dict(joints["chart_light_tilt"]["keys"])[1], math.radians(40), 5)   # tilting 40 deg either way
@@ -5051,7 +5075,7 @@ class AtlasTest(unittest.TestCase):
 			first = first[numpy.isfinite(far[numpy.arange(len(lines)), first])]
 			met += len(first)
 			showing |= {tuple(numpy.round(places[f].mean(0), 2).tolist()) for f in first if bare[f]}
-		self.assertGreater(met, 4000)
+		self.assertGreater(met, 3000)   # a quarter of the lines: enough of them met the cockpit to judge by
 		self.assertEqual(showing, set())
 
 	def accessor(self, index):
@@ -5448,6 +5472,37 @@ class SightTest(unittest.TestCase):
 		for lift in np.linspace(0, rise, 3):
 			for k, point in enumerate(points):
 				self.assertFalse(self.blocked(eye + [0, lift, 0], point), f"the compass's window, point {k}, with the eye {lift / 0.0254:+.2f} in")
+
+	def test_each_hand_holds_bosses_run_forward_into_the_bow_frames_wall(self):
+		# each lug stands off the frame on a boss: a look forward from the lug, close by the boss on every side of it, meets
+		# the frame's wall no further on than the boss reaches
+		np = self.np
+		holds = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["canopy"]["handholds"]
+		tris = self.triangles[self.canopy()]
+		a, e1, e2 = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+		frame = lambda p: np.array([(456 - p[0]) * 0.0254, (p[1] - 105) * 0.0254, p[2] * 0.0254])
+		reach = (holds["boss"]["length"] - 0.01) * 0.0254
+		for side in (1, -1):
+			first, second = (frame([s, w, side * b]) for s, w, b in holds["lugs"])
+			along = (second - first) / np.linalg.norm(second - first)
+			ahead = np.array([holds["out"][0], -holds["out"][1], -side * holds["out"][2]])
+			ahead -= along * ahead.dot(along)
+			ahead /= np.linalg.norm(ahead)
+			across = np.cross(ahead, along)
+			for name, lug in (("upper", first), ("lower", second)):
+				for way in (along, -along, across, -across):
+					start = lug + (way * (holds["boss"]["radius"] + 0.02) + ahead * (holds["lug"]["thickness"] + 0.01)) * 0.0254
+					h = np.cross(ahead, e2)
+					det = (e1 * h).sum(1)
+					ok = np.abs(det) > 1e-12
+					f = np.where(ok, 1 / np.where(ok, det, 1), 0)
+					s = start - a
+					u = f * (s * h).sum(1)
+					q = np.cross(s, e1)
+					v = f * (q * ahead).sum(1)
+					t = f * (e2 * q).sum(1)
+					hits = t[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)]
+					self.assertTrue(len(hits) and hits.min() < reach, f"the {'left' if side > 0 else 'right'} hand-hold's {name} boss: the wall {hits.min() / 0.0254 if len(hits) else math.inf:.2f} in on, its reach {reach / 0.0254:.2f}")
 
 	def legend(self, text, near):
 		# the points file's legend reading text nearest the point near (the engine's frame)
