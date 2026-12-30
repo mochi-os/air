@@ -110,7 +110,7 @@ def main():
 		plain, thinned = (unseen.inside(f) for f in given[1:3])
 		sys.exit(1 if held("the cockpit, from the seats", plain, tree(plain), tree(thinned), heads, 200000, random) else 0)
 	plain, painted, points, cockpit, *more = given
-	count, inner, bad = int(more[0]) if more else 240000, unseen.inside(cockpit), False
+	count, inner, bad = int(more[0]) if more else 960000, unseen.inside(cockpit), False
 	crafts = [check.Craft(f, points) for f in (plain, painted)]
 
 	def solid(craft, pose, seat):

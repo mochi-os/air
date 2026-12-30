@@ -34,6 +34,7 @@ SHEETS = ("lining",)            # drawn from both sides
 # what a millimetre row allows
 SIZE, ALIKE = 25.0, 1.0
 DOUBLED = 250.0         # mm2: under this, the slivers where two seals meet
+PANE, PANES = 5000.0, 14   # mm2: a smaller piece of glass is a scrap; and how many panes there are
 THROUGH_SKIN = 14.0     # half of what lies between the skin and its lining
 # The regions guessed, each by the layout entry whose note says from what
 GUESSES = {
@@ -347,6 +348,40 @@ def doubled(craft):
 	row("doubled", f"widest face lying on another ({where})", worst / 100, DOUBLED / 100, "cm2")
 
 
+def panes(craft):
+	# Every pane is one piece: a scrap of glass beside one lies in its border, where an outline crossed itself
+	places, node, finish = craft.posed(only=[n for n in craft.number if n == "airframe" or n.startswith(("door_", "window_"))])
+	scraps, where, found = 0.0, "none", 0
+	for name in sorted(set(node)):
+		p = millimetres(places[(node == name) & np.isin(finish, THROUGH)])
+		if not len(p):
+			continue
+		_, corner = np.unique(np.round(p.reshape(-1, 3) * 20).astype(int), axis=0, return_inverse=True)
+		corner = corner.reshape(-1, 3)
+		edges = np.sort(np.concatenate([corner[:, [0, 1]], corner[:, [1, 2]], corner[:, [2, 0]]]), axis=1)
+		_, edge = np.unique(edges, axis=0, return_inverse=True)
+		edge, piece = edge.ravel().reshape(3, -1), np.arange(len(p))
+		while True:      # each face takes the least number of those it shares an edge with, until none changes
+			least = np.full(edge.max() + 1, len(p))
+			for e in edge:
+				np.minimum.at(least, e, piece)
+			new = np.min([least[e] for e in edge], axis=0)
+			if (new == piece).all():
+				break
+			piece = new
+		area = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / 2
+		for k in np.unique(piece):
+			size = area[piece == k].sum()
+			if size > PANE:
+				found += 1
+			else:
+				scraps += size
+				where = f"{name} {p[piece == k].mean((0, 1)).round().astype(int).tolist()}"
+				print(f"       {size:.1f} mm2 of {where}")
+	row("panes", f"glass in scraps apart from its pane ({where})", scraps, 1, "mm2")
+	row("panes", "panes missing", max(PANES - found, 0), 0, "")
+
+
 def sweeps(craft):
 	# Each door through its travel against the skin round it: how deep any corner of it goes in
 	def deepest(name, drives, own):
@@ -510,7 +545,7 @@ def painted(craft):
 		row("painted", f"registration to {name}: skin behind the letters not white", 100 * (~white[under]).mean() if under.any() else 100, 0, "%")
 
 
-GROUPS = {"rest": rest, "sizes": sizes, "alike": alike, "inside": inside, "holds": holds, "through": through, "sling": sling, "doubled": doubled, "sweeps": sweeps, "rotors": rotors, "guesses": guesses}
+GROUPS = {"rest": rest, "sizes": sizes, "alike": alike, "inside": inside, "holds": holds, "through": through, "sling": sling, "doubled": doubled, "panes": panes, "sweeps": sweeps, "rotors": rotors, "guesses": guesses}
 PAINTED = {"painted": painted}   # of paint.py's model alone
 SKIN = form.Skin()
 

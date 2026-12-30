@@ -77,6 +77,24 @@ def grown(polygon, by):
 	return p + m * (by / np.maximum((m * n).sum(1), 0.5))[:, None]
 
 
+def single(polygon):
+	# A closed flat outline without the loops it makes where it crosses itself, as one moved in by more than a corner's
+	# own radius does there
+	p = np.asarray(polygon, float)
+	i, j = np.triu_indices(len(p), 2)
+	a, d = p, np.roll(p, -1, 0) - p
+	across = d[i, 0] * d[j, 1] - d[i, 1] * d[j, 0]
+	between = a[j] - a[i]
+	with np.errstate(divide="ignore", invalid="ignore"):
+		s = (between[:, 0] * d[j, 1] - between[:, 1] * d[j, 0]) / across
+		t = (between[:, 0] * d[i, 1] - between[:, 1] * d[i, 0]) / across
+	meet = np.flatnonzero((s > 0) & (s < 1) & (t > 0) & (t < 1))
+	if not len(meet):
+		return p
+	i, j, at = i[meet[0]], j[meet[0]], a[i[meet[0]]] + d[i[meet[0]]] * s[meet[0]]
+	return single(max(np.vstack([at, p[i + 1:j + 1]]), np.vstack([p[:i + 1], at, p[j + 1:]]), key=lambda q: abs(signed_area(q))))
+
+
 def ribbon(line, half):
 	# An open flat line given a width: the closed outline round it
 	p = np.asarray(line, float)
@@ -190,7 +208,7 @@ class Cutter:
 		# The strip between an outline moved out by `outer` and in by `inner`, or another, `clear`, moved in
 		flat = Flat(outline, facing)
 		polygon = flat.lay(outline)
-		wide, narrow = grown(polygon, outer), grown(polygon if clear is None else flat.lay(clear), -inner)
+		wide, narrow = grown(polygon, outer), single(grown(polygon if clear is None else flat.lay(clear), -inner))
 		faces = self.cut(flat, wide, reach)
 		faces = self.cut(flat, narrow, reach, faces)
 		held = self.within(flat, wide, faces)

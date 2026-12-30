@@ -92,6 +92,11 @@ def dented(p, paint):
 	return p
 
 
+def scrapped(p, paint):
+	# One of a pane's faces again, clear of the rest
+	return np.concatenate([p, p[:3] + 0.02]) if paint in check.THROUGH else p
+
+
 def open_ended(side, low, high):
 	# A hold's lining on one side without the faces that lie between two places along the aircraft
 	def change(p, paint):
@@ -139,6 +144,8 @@ CASES = [
 	("sling", "anything else", lambda c: c.data["joints"].update(slip_string={**c.data["joints"]["sling"]})),
 	("sling", "over the ground", model(["hook_side"], shifted(0, -0.05, 0))),      # its plates hang the lowest
 	("doubled", "widest face", model(["tail"], lambda p, paint: np.concatenate([p, p[:3 * (len(p) // 6)]]))),
+	("panes", "glass in scraps", model(["window_front_right"], scrapped)),
+	("panes", "panes missing", model(["window_front_right"], lambda p, paint: p * 0.01 if paint in check.THROUGH else p)),
 	("through", "roof", model(["fittings"], shifted(0, -0.05, 0))),
 	("through", "belly", model(["fittings"], shifted(0, 0.05, 0))),
 	*[("sweeps", f"{d}:", joint(d if d != "door_rear_left" else "door_rear_left_out", axis=lambda a: [-v for v in a])) for d in DOORS],
