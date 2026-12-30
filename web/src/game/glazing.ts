@@ -546,7 +546,7 @@ const DISTANCE = { [THREE.FrontSide]: distance(THREE.FrontSide), [THREE.BackSide
 
 // solid is what a view's distances draw a finish of `o` in: nothing where it
 // is seen through (the HUD's combiner, a pane, a glow) or is no surface.
-function solid(o: THREE.Object3D, m: THREE.Material): THREE.Material {
+export function solid(o: THREE.Object3D, m: THREE.Material): THREE.Material {
   return (o as THREE.Mesh).isMesh && m.visible && !m.transparent && m.depthWrite ? DISTANCE[m.side] : NONE
 }
 

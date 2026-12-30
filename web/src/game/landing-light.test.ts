@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 
 // The landing light on a carrier recovery. A Hornet flies the approach with
@@ -63,21 +64,21 @@ describe('the landing light stays dark on a carrier recovery', () => {
 // own switch, the gear handle and the gear. update_aircraft_lights is run whole
 // against stand-ins, the cockpit lights already built.
 interface Point { visible: boolean; material: { opacity: number }; userData?: { spare: boolean } }
-interface Frame { pos: Point[]; strobe: Point[]; landing: Point[]; spot: boolean; flood: number; chart: number }
+interface Frame { pos: Point[]; strobe: Point[]; landing: Point[]; spot: boolean; dark: boolean; flood: number; chart: number }
 interface Jet { lights?: boolean; gear?: number; gearTarget?: number; at?: number; exterior?: Record<string, unknown>; view?: string; lighting?: Record<string, number>; spare?: string[] }
 function frame(jet: Jet): Frame {
   const update = body('update_aircraft_lights')
   if (!update) throw new Error('update_aircraft_lights not found in engine.ts')
   return new Function('jet', `const sim_time=(jet.at??0)/1000, instrument_backlight=()=>{}, cfg={ view:jet.view||"hud" }, lighting={ flood:0, consoles:0, chart:0, ...jet.lighting };
-    const cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 }, DESIGN_EYE={ x:4.8, y:0.86 };
+    const seat_lamps=()=>{}, cockpit_flood={ position:{ set(){} }, intensity:0 }, console_lights=[], chart_light={ intensity:0 }, DESIGN_EYE={ x:4.8, y:0.86 };
     const exterior={ position:1, formation:1, strobe:"bright", landing:false, ...jet.exterior };
     const v=()=>{ const o={ copy(){ return o; }, addScaledVector(){ return o; } }; return o; }, point=()=>({ visible:false, material:{ opacity:1 } });
     const ownship={ lights:!!jet.lights, gear:jet.gear??1, gearTarget:jet.gearTarget??1, group:{ userData:{} }, pos:v(), fwd:v(), up:v() }, datum=(st)=>st.pos;
-    const aircraft_lights={ pos:[point(),point(),point(),point(),point(),point(),point()], strobe:[point(),point()], landing:[point()], spot:{ visible:false, position:v() }, spotTarget:{ position:v() }, nose:{ x:4.6, y:-1.2 } };
+    const aircraft_lights={ pos:[point(),point(),point(),point(),point(),point(),point()], strobe:[point(),point()], landing:[point()], spot:{ visible:true, intensity:7, position:v() }, spotTarget:{ position:v() }, nose:{ x:4.6, y:-1.2 } };
     ${body('handle_down')} ${body('strobing')}
     for(const name of jet.spare??[]) aircraft_lights[name].at(-1).userData={ spare:true };
     ${update} update_aircraft_lights();
-    return { pos:aircraft_lights.pos, strobe:aircraft_lights.strobe, landing:aircraft_lights.landing, spot:aircraft_lights.spot.visible, flood:cockpit_flood.intensity, chart:chart_light.intensity };`)(jet) as Frame
+    return { pos:aircraft_lights.pos, strobe:aircraft_lights.strobe, landing:aircraft_lights.landing, spot:aircraft_lights.spot.intensity>0, dark:!aircraft_lights.spot.visible, flood:cockpit_flood.intensity, chart:chart_light.intensity };`)(jet) as Frame
 }
 const shown = (points: Point[]) => points.map((p) => (p.visible ? p.material.opacity : 0))
 
@@ -119,6 +120,14 @@ describe('the exterior lights', () => {
     expect(frame({ gear: 0, gearTarget: 1, exterior: { landing: true } }).spot).toBe(false) // the handle UP, the gear not yet moving
     expect(frame({ gear: 0.5, gearTarget: 0, exterior: { landing: true } }).spot).toBe(false) // still travelling
     expect(shown(frame({ ...down, exterior: { landing: true } }).landing)).toEqual([1])
+  })
+
+  // three makes every lit material's program again for another count of lights: the beam coming on held the game for seconds.
+  it('keep the landing light\'s beam in the scene while it is off, dark, and out of the cockpit\'s own pass', () => {
+    for (const jet of [{ gear: 0, gearTarget: 0, exterior: { landing: true } }, { gear: 1, gearTarget: 1 }, { gear: 0, gearTarget: 0, exterior: { landing: false } }]) expect(frame(jet).dark, JSON.stringify(jet)).toBe(false)
+    const line = /\n\tconst spot=(new THREE\.SpotLight[^\n]*?;(?: spot\.[^\n;]*;)*)/.exec(body('build_aircraft_lights'))?.[1] ?? ''
+    const spot = new Function('THREE', 'LAYER_OWN', `const spot=${line} return spot;`)(THREE, 1) as THREE.SpotLight
+    expect([spot.visible, spot.intensity, spot.castShadow, spot.layers.mask]).toEqual([true, 0, false, 1])
   })
 
   it('hang the white tail light, the strobes, the fold and LEX pairs and the landing light at the points file\'s lights, on the parts that carry them', () => {

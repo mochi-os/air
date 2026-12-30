@@ -51,7 +51,7 @@ import { laden as stores_outside, normalize as stores_normalize, migrate as stor
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
 import { decode as model_decode, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
-import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
+import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, solid as glazing_solid, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
 import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING, SUNLIGHT as EYE_SUNLIGHT, SHADE as EYE_SHADE, SHOULDER as EYE_SHOULDER, uncurve as eye_uncurve } from './adaptation'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, bounds as pit_bounds, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn, shaft as pit_shaft } from './cockpit'
@@ -1812,7 +1812,7 @@ const EYE_CELLS=[16,9], EYE_VIEW=[160,90], EYE_EVERY=0.1;   // the meter's cells
 // sunlit one. EYE_FIELD (vertical, degrees) and EYE_PITCH (below the airframe's level) take in the panel, both
 // consoles and the floor, the cockpit whole.
 const EYE_FIELD=120, EYE_PITCH=-25*Math.PI/180;
-const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<typeof eye_decode>, clock:0, started:0, seen:false, cut:false, view:null as THREE.WebGLRenderTarget|null, target:null as THREE.WebGLRenderTarget|null, buffer:null as WebGLBuffer|null, sync:null as WebGLSync|null,
+const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<typeof eye_decode>, clock:0, started:0, seen:false, cut:false, settling:false, view:null as THREE.WebGLRenderTarget|null, target:null as THREE.WebGLRenderTarget|null, buffer:null as WebGLBuffer|null, sync:null as WebGLSync|null,
 	camera:new THREE.PerspectiveCamera(EYE_FIELD,EYE_VIEW[0]/EYE_VIEW[1],0.05,60), pitch:new THREE.Quaternion(),
 	floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), scene:new THREE.Scene(), clear:new THREE.Color(), held:new THREE.Vector3(),
 	material:new THREE.ShaderMaterial({ uniforms:{ u_view:{ value:null }, u_cells:{ value:new THREE.Vector2(EYE_CELLS[0],EYE_CELLS[1]) } }, depthTest:false, depthWrite:false,
@@ -1821,6 +1821,7 @@ const eye={ gain:1, light:[1,1] as [number,number], measured:null as ReturnType<
 // eye_view is the target the cockpit is drawn into for the meter: linear light in half floats, transparent where
 // the cockpit is not. pit_warm compiles the cockpit's programs for it.
 function eye_view(){ if(!eye.view) eye.view=new THREE.WebGLRenderTarget(EYE_VIEW[0],EYE_VIEW[1],{ type:THREE.HalfFloatType }); return eye.view; }
+function eye_sums(){ if(!eye.target) eye.target=new THREE.WebGLRenderTarget(EYE_CELLS[0]*2,EYE_CELLS[1],{ type:THREE.FloatType, depthBuffer:false }); return eye.target; }   // and the one its cells are summed into
 // eye_gl: the renderer's WebGL2 context where it can meter (float targets and a WebGL2 read), else null.
 function eye_gl(){ const gl=renderer.getContext(); return !EYE_OFF&&pit_new.root&&gl instanceof WebGL2RenderingContext&&renderer.extensions.has("EXT_color_buffer_float")?gl:null; }
 // eye_place: the meter's camera at the eye standing on the seat, looking EYE_PITCH below the airframe's level along
@@ -1839,36 +1840,47 @@ function eye_light(){ const eased=tod_preset===TOD.day&&!!eye_gl(); if(eased) pi
 // strength, which leaves every program as it is, and a shadow map still to draw (the cut meters ahead of the cockpit
 // pass) is left to that pass, which draws it with the airframe in it.
 function eye_draw(gl,now){ const x=ownship.group.userData.exterior?.object; eye_place();
-	if(!eye.target) eye.target=new THREE.WebGLRenderTarget(EYE_CELLS[0]*2,EYE_CELLS[1],{ type:THREE.FloatType, depthBuffer:false });
 	if(!now&&!eye.buffer){ eye.buffer=gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.bufferData(gl.PIXEL_PACK_BUFFER,eye.floats.byteLength,gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); }
 	const was=renderer.getRenderTarget(), alpha=renderer.getClearAlpha(), shown=x?x.visible:false, sunlit=pit_sun.intensity, due=renderer.shadowMap.needsUpdate, mirrors=mirror.faces.map(f=>f.mesh).filter(m=>m.visible); renderer.getClearColor(eye.clear); eye.held.copy(PIT_ADAPTATION.value);
 	PIT_ADAPTATION.value.set(1,1,1); pit_sun.intensity=0; renderer.shadowMap.needsUpdate=false; for(const m of mirrors) m.visible=false;
 	try{ renderer.setRenderTarget(eye_view()); renderer.setClearColor(0x000000,0);
 		if(x) x.visible=false; renderer.clear(); renderer.render(scene,eye.camera);   // the cockpit alone
-		eye.material.uniforms.u_view.value=eye.view.texture; renderer.setRenderTarget(eye.target); renderer.render(eye.scene,glare_view);   // the target bound: the read takes its texels
+		eye.material.uniforms.u_view.value=eye.view.texture; renderer.setRenderTarget(eye_sums()); renderer.render(eye.scene,glare_view);   // the target bound: the read takes its texels
 		if(now) gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,eye.floats);
 		else { gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.readPixels(0,0,EYE_CELLS[0]*2,EYE_CELLS[1],gl.RGBA,gl.FLOAT,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
 			eye.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); } }
 	finally{ PIT_ADAPTATION.value.copy(eye.held); pit_sun.intensity=sunlit; renderer.shadowMap.needsUpdate=due; for(const m of mirrors) m.visible=true; if(x) x.visible=shown; renderer.setClearColor(eye.clear,alpha); renderer.setRenderTarget(was); } }
 // eye_meter: after the cockpit pass, its lights still set. A finished read is decoded first; then, once a tenth of a
 // second has passed, the cockpit is metered and read again, one read in flight at a time.
-function eye_meter(){ const gl=eye_gl(); if(!gl) return;
-	if(eye.sync){ const state=gl.clientWaitSync(eye.sync,0,0); if(state===gl.TIMEOUT_EXPIRED) return;
-		gl.deleteSync(eye.sync); eye.sync=null;
-		if(state!==gl.WAIT_FAILED){ gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,eye.floats); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); eye.measured=eye_decode(eye.floats); } }
+function eye_meter(){ const gl=eye_gl(); if(!gl||!eye_read(gl)) return;
 	const now=performance.now()/1000; if(now-eye.started<EYE_EVERY) return; eye.started=now;
 	eye_draw(gl,false); }
+// eye_read collects a read that has finished, and answers whether none is in flight any more.
+function eye_read(gl){ if(!eye.sync) return true;
+	const state=gl.clientWaitSync(eye.sync,0,0); if(state===gl.TIMEOUT_EXPIRED) return false;
+	gl.deleteSync(eye.sync); eye.sync=null; if(state===gl.WAIT_FAILED) return true;
+	gl.bindBuffer(gl.PIXEL_PACK_BUFFER,eye.buffer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,eye.floats); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); eye.measured=eye_decode(eye.floats);
+	if(eye.settling) eye_settle(); return true; }
 // eye_cut: in the cockpit pass of the frame the cockpit view is entered, its camera and sun placed, before the
 // cockpit is drawn. Entering the view is a cut, not a look: the pilot's eye was adapted to the cockpit all along, so
 // the cockpit is metered at once and the gain and the light's colour set to what it reads. Eased in from what they
 // last were, the cockpit showed dark for seconds on the first entry (the gain from 1 to 24 over six) and too bright
-// after the light moved while the view was away. What changes while the view stays eases as the eye does.
+// after the light moved while the view was away. What changes while the view stays eases as the eye does. The frame waits
+// for the read only where the cockpit was never metered (eye_ahead): the GPU finishes all it was sent first, which
+// held the switch for some frames. Metered before, it shows for those frames as it last was, the sun left out of what
+// is metered, and settles as the read comes.
 function eye_cut(){ eye.cut=false; const gl=eye_gl(); if(!gl) return;
 	if(eye.sync){ gl.deleteSync(eye.sync); eye.sync=null; }   // a read in flight from before the view left is stale
-	eye_draw(gl,true); eye.started=performance.now()/1000;
-	const m=eye_decode(eye.floats); if(!m) return;
-	const day=tod_preset===TOD.day; eye.measured=m; eye.gain=eye_asked(m.luminance,tod_preset.exp,day?EYE_HIGHEST:1); eye.light=day?[m.light[0],m.light[1]]:[1,1];
-	const [r,g,b]=eye_balance(eye.light); PIT_ADAPTATION.value.set(r*eye.gain,g*eye.gain,b*eye.gain); }
+	const waits=!eye.measured; eye.settling=true; eye_draw(gl,waits); eye.started=performance.now()/1000;
+	if(waits){ eye.measured=eye_decode(eye.floats); eye_settle(); } }
+// eye_settle sets the gain and the light's colour to what was metered, at once.
+function eye_settle(){ const m=eye.measured, day=tod_preset===TOD.day; eye.settling=false; if(!m) return;
+	eye.gain=eye_asked(m.luminance,tod_preset.exp,day?EYE_HIGHEST:1); eye.light=day?[m.light[0],m.light[1]]:[1,1];
+	if(eye.seen){ const [r,g,b]=eye_balance(eye.light); PIT_ADAPTATION.value.set(r*eye.gain,g*eye.gain,b*eye.gain); } }
+// eye_ahead meters the cockpit before its view first shows it, the jet shown for it as that view will (views_ready).
+function eye_ahead(gl){ const beside=ownship.group.parent.children; eye.settling=true;
+	pit_seen(new Set(),()=>{ beside.push(ownship.group);   // back in the scene, where eye_draw finds it
+		try{ if(pit_new_light()){ eye_light(); eye_draw(gl,false); } } finally{ beside.pop(); } }); }
 // eye_step, each frame before the scene is drawn: `seen` whether the cockpit view is drawn. The adaptation moves
 // while it is, by day only (by night the panels' own lights and the time of day's exposure show them), and the
 // cockpit takes it while it is seen. The frame it comes into view marks the cut (eye_cut).
@@ -2340,7 +2352,12 @@ function airframe_show(g,force){ const u=g.userData, x=u.exterior; if(!x) return
 function airframe_seen(g,pit){ const u=g.userData, x=u.exterior;
 	const clear=o=>pit&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>m&&m.userData.pane);   // model.ts pane
 	x.object.visible=true; for(const o of x.airframe||[]) o.visible=!(pit&&o.userData.simple)&&!clear(o);
-	for(const o of u.pitnew||[]) o.visible=pit; }
+	for(const o of u.pitnew||[]) o.visible=pit; seat_lamps(pit); }
+// seat_lamps puts the lamps that shine about the pilot's seat, the cockpit's and his gun's, in the scene for the view from it
+// alone. three makes every lit material's program again for another count of lights, and in the outside views, which
+// draw the jet with the world, these made the land, the ships and the other aircraft again: seconds, for lamps the
+// cockpit view alone lights. From outside the gun borrows one of the world's (gun_shine).
+function seat_lamps(pit){ for(const l of [cockpit_flood,chart_light,...(console_lights||[]),ownship.gun?.light]) if(l) l.visible=pit; }
 // exterior_legs finds each leg's wheel on our own model and how far its oleo lifts the wheel along its travel,
 // measured on the model with the gear down: the per-leg seating (#203) turns the lift a wheel needs into its oleo's
 // drive. contact is the flight model's contact point in the group's frame (the spin table's attach, which mirrors
@@ -2589,8 +2606,9 @@ function carrier_shadow(mm){ if(!(mm.alphaTest>0)) return carrier_depth;
 let carrier_far=null;   // { group: the far model, near: the full model's meshes it replaces, far: drawn }: alone until the full model is there
 let stage_dots=null;
 const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_at=new THREE.Vector3();
-// The models that come while the flight is flown (arrivals.ts), and the ms of a frame spent on them, past one step
-const arrivals=new Arrivals(), ARRIVING=4; on_stop(()=>arrivals.clear());
+// The models that come while the flight is flown (arrivals.ts), and the ms of a frame spent on them, past one step, and
+// on taking up their programs, past the wait for the first (drawn_ready)
+const arrivals=new Arrivals(), ARRIVING=4, READYING=8; on_stop(()=>arrivals.clear());
 function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
 function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min); if(i<0) i=limits.length;
 	while(i<current&&size<limits[i]*STAGE_MARGIN) i++;   // a nearer stage only past its margin
@@ -6484,26 +6502,31 @@ function pit_lit(){ return !!(ownship.group.userData.exterior&&cockpit_flood&&ow
 const pit_blank=new THREE.Scene();
 const pit_drawn=(g,root,layers)=>({ traverse:f=>{ const walk=(o,all)=>{ if(!all&&!o.visible) return; if(o.layers.test(layers)) f(o); for(const c of o.children) walk(c,all||o===root); }; walk(g,false); }, traverseVisible:f=>g.traverseVisible(f) }) as unknown as THREE.Object3D;
 function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exterior; if(!root||!x) return new Set<THREE.Material>();
-	const parent=g.parent, at=parent?parent.children.indexOf(g):-1, target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, was=[sun.visible,pit_sun.visible];
-	const shown=[g,root,x.object,...(x.airframe||[])].map(o=>[o,o.visible]);
 	const made=new Set(renderer.info.programs||[]), drawn=new Set<THREE.Material>();
-	const pass=(object,camera,into,cut)=>{ renderer.setRenderTarget(into); renderer.clippingPlanes=cut; renderer.autoClear=false; renderer.render(pit_blank,camera);
-		for(const m of renderer.compile(object===g?pit_drawn(g,root,camera.layers):object,camera,object===g?scene:null)) drawn.add(m); };
 	const mirrors=!MIRRORS_OFF&&mirror_live("cockpit",cfg.effects_quality??2)&&mirror.pieces.length>0;
-	g.visible=true; airframe_seen(g,true);
-	if(at>=0) parent.children.splice(at,1);
-	try{
+	pit_seen(drawn,pass=>{
 		if(mirrors){ mirror_targets(); mirror.piece.layers.set(LAYER_MIRROR); const cut=[new THREE.Plane()];
 			pass(g,mirror.piece,mirror.jets[0],cut); mirror_face_material(true); pass(g,mirror.piece,mirror.jets[0],cut); }
 		sun.visible=false; pit_sun.visible=true;
 		pass(g,cockpit_cam,null,[]); if(mirrors){ mirror_face_material(false); pass(g,cockpit_cam,null,[]); }   // the faces live, and their silvered glass, which the view shows until its first reflection stands (mirror_frame)
 		pass(g,cockpit_cam,eye_view(),[]);   // and into the eye's meter (eye_meter)
-		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); }
-	finally{ if(at>=0) parent.children.splice(at,0,g);
-		if(mirrors) mirror_face_material(false);
-		renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; [sun.visible,pit_sun.visible]=was; for(const [o,v] of shown) o.visible=v; }
+		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); });
 	pit_new.linking=(renderer.info.programs||[]).filter(p=>!made.has(p));
 	return drawn; }
+// pit_seen runs make with the jet shown as the cockpit view shows it and stood out of the scene's children, and puts all
+// back. make is handed a pass, which compiles an object as a camera draws it into a target, cut by planes, into the
+// drawn set: the jet, or another object beside it in the scene (lit) or by itself.
+function pit_seen(drawn,make){ const g=ownship.group, root=pit_new.root, x=g.userData.exterior;
+	const parent=g.parent, at=parent?parent.children.indexOf(g):-1, target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, was=[sun.visible,pit_sun.visible];
+	const shown=[g,root,x.object,...(x.airframe||[]),...(g.userData.pitnew||[])].map(o=>[o,o.visible]);   // the seat's glass too, which no other view may draw
+	const pass=(object,camera,into,cut,lit=object===g)=>{ renderer.setRenderTarget(into); renderer.clippingPlanes=cut; renderer.autoClear=false; renderer.render(pit_blank,camera);
+		for(const m of renderer.compile(object===g?pit_drawn(g,root,camera.layers):object,camera,lit?scene:null)) drawn.add(m); };
+	g.visible=true; airframe_seen(g,true);
+	if(at>=0) parent.children.splice(at,1);
+	try{ make(pass); }
+	finally{ if(at>=0) parent.children.splice(at,0,g);
+		if(mirror.pieces.length) mirror_face_material(false);
+		renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; [sun.visible,pit_sun.visible]=was; for(const [o,v] of shown) o.visible=v; seat_lamps(cfg.view==="cockpit"); } }
 // material_images: the images a material draws that three uploads, its maps' and its uniforms', each once it has
 // one to upload (an image still decoding is uploaded when it is drawn)
 function material_images(m){ const out=new Set<THREE.Texture>();
@@ -8911,7 +8934,7 @@ function hook_swing(st,ax,az,bx,bz){
 function build_aircraft_lights(){   // the position lights (red port, green starboard, white tail), the red anti-collision strobes and the landing light, on the ownship
 	const mk=(color,x,y,z,size)=>{ const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array([x,y,z]),3));
 		const p=new THREE.Points(g,attenuate(new THREE.PointsMaterial({size,map:light_dot,color,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true}))); p.frustumCulled=false; ownship.group.add(p); return p; };   // aircraft-local: +x nose, +y up, +z starboard
-	const spot=new THREE.SpotLight(0xfff2d8,200,500,0.34,0.5,1); spot.castShadow=false; spot.layers.enable(LAYER_OWN);   // decay 1 (not inverse-square) so the beam still reaches the deck from up the approach; tuned so it lights a pool ahead without flooding the whole transom
+	const spot=new THREE.SpotLight(0xfff2d8,0,500,0.34,0.5,1); spot.castShadow=false;   // decay 1 (not inverse-square) so the beam still reaches the deck from up the approach; tuned so it lights a pool ahead without flooding the whole transom. The world's alone: under the nose and aimed ahead, it lights nothing the seat sees of the jet
 	const st=new THREE.Object3D(); scene.add(spot,st); spot.target=st;   // in the SCENE, not the aircraft group (hidden in first-person) — positioned each frame to follow the nose
 	aircraft_lights={
 		pos:[ mk(0xff2020,0,0,-6,1.3), mk(0x20ff20,0,0,6,1.3), mk(0xffffff,-4.8,2.2,1.8,1.1),           // the wingtips and the right fin's white (guesses; re-pinned to the airframe once the GLB loads)...
@@ -9269,12 +9292,13 @@ function update_aircraft_lights(){
 	cockpit_flood.intensity=pit?0.12*lighting.flood:0;   // the instrument panel floods (2.6.2.5) on the FLOOD level
 	chart_light.intensity=pit?0.05*lighting.chart:0;
 	for(const l of console_lights) l.intensity=pit?0.06*Math.max(lighting.consoles,lighting.flood):0;
+	seat_lamps(pit);   // those just made, and a new gun's
 	const geardown=(ownship.gear??0)<0.02, land=exterior.landing && handle_down(ownship) && geardown;   // LDG/TAXI ON, the handle DN and the gear down (2.6.1.5): the light rides the nose gear strut, on when the extend animation finishes (down & locked, the HUD's green GEAR threshold), dark the moment retraction starts
 	for(const p of aircraft_lights.pos){ p.visible=position>0&&!(p.userData&&(p.userData.spare||p.userData.gone)); p.material.opacity=position; }   // the POSITION knob's level
 	for(const p of aircraft_lights.landing) p.visible=land&&!p.userData?.spare&&!p.userData?.gone;
 	{ const lens=ownship.group.userData.gearLamps?.landing; if(lens) lens.emissiveIntensity=land?3:0; }   // the strut's lamp itself, lit with its light
 	for(const p of aircraft_lights.strobe){ p.visible=strobe&&!p.userData?.spare&&!p.userData?.gone; p.material.opacity=exterior.strobe==="dim"?0.35:1; }
-	const spot=aircraft_lights.spot; spot.visible=land;   // the landing-light beam lights whatever it points at (kept in the scene so it works in first-person, where the aircraft group is hidden)
+	const spot=aircraft_lights.spot; spot.intensity=land?200:0;   // the landing-light beam lights whatever it points at (kept in the scene so it works in first-person, where the aircraft group is hidden), and stands in it dark while it is off: a light joining the scene has three make every lit material's program again
 	if(land){ const n=aircraft_lights.nose; spot.position.copy(datum(ownship)).addScaledVector(ownship.fwd,n.x).addScaledVector(ownship.up,n.y);   // at the strut
 		aircraft_lights.spotTarget.position.copy(ownship.pos).addScaledVector(ownship.fwd,70).addScaledVector(ownship.up,-15); }   // aim forward + ~12° down
 }
@@ -11626,11 +11650,16 @@ const blast_lights=[0,1,2].map(()=>{ const l=new THREE.PointLight(0xff8b32,0,75,
 // By night, to the opened eye, it is half of the whole.
 const BLAST_CLOUD=.12, BLAST_NIGHT=1200, BLAST_SEA=8, FLARE_NEAR=.35, blast_held=[], blaze_colour=new THREE.Color(1,.5,.16);
 function blasts_shine(){ for(const light of blast_held.splice(0)){ light.intensity=0; blast_lights.push(light); }
+	gun_shine();
 	const night=flare_dark(); { const g=fires.beacon, u=cloud_mat.uniforms; if(g){ const was=u.uBlast.value.w, now=g.strong*g.reach*g.reach*(g.share??1)*BLAST_CLOUD*BLAST_NIGHT**night; u.uBlast.value.set(g.x,g.y,g.z,now>2*was||now<.3*was?now:was+.15*(now-was)); u.uBlastColour.value.setRGB(1,g.white?.93:.42,g.white?.82:.1); } else u.uBlast.value.w=0; }
 	const free=flare_lamps.map((lamp,i)=>lamp.flare?-1:i).filter(i=>i>=0); ocean_mat.uniforms.u_flare_colour.value=free.length<flare_lamps.length||fires.glows[0]?.white?flare_colour:blaze_colour;
 	free.forEach((slot,i)=>{ const g=fires.glows[i]; if(g) ocean_mat.uniforms.u_flares.value[slot].set(g.x,g.y,g.z,g.strong*g.reach*g.reach*BLAST_SEA**night); else ocean_mat.uniforms.u_flares.value[slot].w=0; });
 	for(const g of fires.glows){ if(blast_lights.length<=(g.steady?1:0)) break; const light=blast_lights.pop();
 		light.color.setRGB(1,g.white?.93:.42,g.white?.82:.1); light.position.set(g.x,g.y,g.z); light.intensity=g.strong*g.reach*g.reach*(g.near?g.near**(1-.7*night):g.share?FLARE_NEAR:1); light.distance=9*g.reach; blast_held.push(light); } }
+// gun_shine lights the pilot's jet about its firing gun as the outside views see it, with a lamp of the blasts': the gun's
+// own shines in the cockpit view alone (seat_lamps).
+function gun_shine(){ const lamp=ownship.gun?.light; if(!(lamp?.intensity>0)||cfg.view==="cockpit"||!ownship.group.visible||!blast_lights.length) return;
+	const light=blast_lights.pop(); light.color.copy(lamp.color); light.position.copy(ownship.group.localToWorld(lamp.position.clone())); light.intensity=lamp.intensity; light.distance=lamp.distance; blast_held.push(light); }
 // surface_under is where the land or the sea lies under a place.
 function surface_under(x,z){ const land=ground_height(x,z); return land>-1e8?land:theatre.frame.sea(x,z).point.y; }
 // blazes are the fires that burn on where a jet came down: its fuel on the sea for as long as blaze_long gives, its
@@ -17721,7 +17750,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(running){ rounds_frame(); fires.present(); blasts_shine(); _live_particles=streaks_fill(billows_fill()); }   // the rounds' flames and stages, by the camera as it now stands (#314)
 	if(running) tankers_frame();
 	lot_frame();
-	if(running&&!loading) arrivals.step(ARRIVING);
+	if(running&&!loading){ if(!views_asked){ views_asked=true; arrivals.add(views_ready,()=>1); } arrivals.step(ARRIVING); }   // before any model still on its way, but not a round just fired
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
 	harm_frame();   // and the smoke of what burns, sorted from it
@@ -17758,7 +17787,7 @@ const WARM_LEAD=24;   // how many programs are begun before the core is made: th
 const warm={ begun:false, core:false, programs:[] as any[], images:[] as THREE.Texture[], made:0, pictures:0 };   // made, pictures: how many programs and images warm_begin gathered, against which warm_readied counts
 function warm_begin(){ warm.begun=true; warm.core=false;
 	load_ahead([...(tanker_alone()&&!tanker_fetch?[tanker_built["kc30a.glb"],tanker_built["drogue.glb"]]:[]),...(!home.loading&&ship_own()?[home.SHIP.url]:[])].filter(Boolean));   // nothing else is being fetched by now: what the flight will ask for first
-	update_aircraft_lights(); gun_rig(ownship);   // the lights the first frame's programs gather, which the world's first step makes, before it
+	gun_rig(ownship); update_aircraft_lights();   // the lights the first frame's programs gather, which the world's first step makes, before it
 	update_camera(0);   // the eye placed, and the jet shown or hidden, as the first frame's view has them: its lights shown from the menu's backdrop were gathered with the world's, and every lit program was made again
 	const drawn=new Set<THREE.Material>();
 	warm.programs=warm_hold(()=>{ warm_programs(drawn);
@@ -17802,21 +17831,71 @@ function warm_programs(drawn){ const pit=cfg.view==="cockpit", target=renderer.g
 		pass(reflectors.samples(),camera,frame_target,scene); pass(shimmer.scene,camera,frame_target,null);
 		air_scene.fog=scene.fog; pass(air_samples(),camera,frame_target,air_scene);
 		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); pass(fs_scene,fs_cam,rt_march,null); pass(acc_scene,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
-		if(pit&&!MIRRORS_OFF&&mirror_live(cfg.view,cfg.effects_quality??2)&&mirror.pieces.length){ mirror_targets(); mirror.camera.layers.set(0); for(const object of [shown(mirror.camera),wreckage.samples()]) pass(object,mirror.camera,mirror.world,scene); pass(air_samples(),mirror.camera,mirror.world,air_scene); } }
+		if(pit&&mirror_ready(drawn)){ mirror.camera.layers.set(0); for(const object of [shown(mirror.camera),wreckage.samples()]) pass(object,mirror.camera,mirror.world,scene); pass(air_samples(),mirror.camera,mirror.world,air_scene); } }
 	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
+// mirror_ready makes what the mirrors alone draw with, the world laid under its clouds (mirror_clouds), into the drawn
+// set, and answers whether the cockpit's mirrors show it.
+function mirror_ready(drawn){ if(MIRRORS_OFF||!mirror_live("cockpit",cfg.effects_quality??2)||!mirror.pieces.length) return false;
+	mirror_targets(); if(cloud_active()) warm_pass(drawn,mirror_copy_scene,fs_cam,mirror.out,null);
+	return true; }
 // warm_pass compiles what an object draws with from a view into a target, lit as a scene is, into the drawn set.
 function warm_pass(drawn,object,view,into,lit){ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);
 	for(const m of renderer.compile(object,view,lit)) drawn.add(m); }
 // model_ready readies an object the flight is about to show, a step a call, so that no frame waits on it: the programs
-// its materials draw with in the world, all begun and then each used once it has linked, and its images.
-function* model_ready(object){ const drawn=new Set(), live=p=>(renderer.info.programs||[]).includes(p);
+// its materials draw with in the world, made one after another and then used, and its images.
+function* model_ready(object){ yield* drawn_ready(drawn=>warm_pass(drawn,object,camera,frame_target,scene)); }
+// drawn_ready is model_ready for whatever make compiles into the drawn set it is handed.
+function* drawn_ready(make){ const drawn=new Set(), live=p=>(renderer.info.programs||[]).includes(p);
 	const programs=warm_hold(()=>{ const target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear;
-		try{ warm_pass(drawn,object,camera,frame_target,scene); }
+		try{ make(drawn); }
 		finally{ renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } });
-	for(const p of programs) if(live(p)){ p.isReady(); yield; }
-	for(const p of programs){ while(live(p)&&!p.isReady()) yield; if(live(p)){ p.getUniforms(); p.getAttributes(); yield; } }
+	for(const p of programs) while(live(p)&&!p.isReady()) yield true;   // begun one at a time, as the graphics card may show no frame while it makes one; and all made before any is asked about, which waits for all it has been sent
+	let since=0;
+	for(const p of programs) if(live(p)){ p.getUniforms(); p.getAttributes(); const now=performance.now(); since||=now; if(now-since>READYING){ since=0; yield; } }   // so as many a frame as there is time for, for the one wait
 	const images=new Set(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
 	for(const t of images){ renderer.initTexture(t); yield; } }
+// views_ready readies the pilot's jet for the views its flight did not open in, a step a frame once it is under way
+// (arrivals.ts). Left to the first switch to them, that held the game for seconds: the programs the jet is drawn with
+// from outside; what pit_warm leaves of the cockpit's, the eye's meter and what the seat's glass reflects; and the
+// jet's shapes, which three sends to the graphics card as they are first drawn, each drawn once alone (lone_draw) with
+// the programs made before it.
+let views_asked=false;
+function* views_ready(){ const g=ownship.group, u=g.userData, x=u.exterior, root=pit_new.root; if(!x) return;
+	const same=()=>u.exterior===x&&pit_new.root===root, sent=new Set();
+	const listed=(list,lamps=false)=>({ traverse:f=>list.forEach(f), traverseVisible:f=>{ if(lamps) g.traverseVisible(f); } }) as unknown as THREE.Object3D;   // what three compiles, and where it finds the jet's own lamps
+	const apart=new Set([...(u.pitnew||[]),u.stages?.holder]), body=[];   // what the outside views leave out: the detailed cockpit, and the distant stages
+	{ const walk=o=>{ if(apart.has(o)) return; if(o.material&&o.layers.test(cockpit_cam.layers)) body.push(o); for(const c of o.children) walk(c); }; walk(g); }
+	yield* drawn_ready(drawn=>{ warm_pass(drawn,listed(body),camera,frame_target,scene);
+		if(cloud_active()) warm_pass(drawn,listed(body.map(o=>lent(o,{ material:depth_override }))),camera,rt,scene); });
+	const world=[]; scene.traverseVisible(o=>{ if((o as THREE.Light).isLight&&o.layers.test(scene.layers)) world.push(o); });   // the scene lies on the world's layer
+	for(const o of body){ if(!same()) return; if(!o.isMesh||sent.has(o.geometry)) continue; sent.add(o.geometry); lone_draw(o,world,scene.layers.mask); yield; }
+	if(!root||cfg.view==="cockpit") return;   // no cockpit, or drawn already
+	const inside=[], lamps=[pit_sun,hemi,amb]; g.traverse(o=>{ if((o as THREE.Light).isLight) lamps.push(o as any); });
+	const seat=lamps.map(l=>lent(l,{ visible:true }));
+	yield* drawn_ready(drawn=>{
+		pit_seen(drawn,pass=>{ sun.visible=false; pit_sun.visible=true; pit_drawn(g,root,cockpit_cam.layers).traverse(o=>{ if((o as THREE.Mesh).isMesh) inside.push(o); });
+			const glass=[...inside.map(o=>lent(o,{ material:[o.material].flat().map(m=>glazing_solid(o,m)) })),...mirror.faces.map(f=>lent(f.mesh,{ material:pit_new.dark }))];
+			pass(listed(glass,true),cockpit_cam,eye_view(),[],true); });   // what the seat's glass reflects: the distances behind it (glazing.ts capture), and the mirrors dark (pit_glazing_frame)
+		warm_pass(drawn,eye.scene,glare_view,eye_sums(),null); mirror_ready(drawn);
+		const cast=listed(inside.filter(o=>o.castShadow).map(o=>lent(o,{ material:[o.material].flat().map(shadow_worn) }))); lone_view.layers.enableAll();
+		for(const lights of [seat,world,[sun,hemi,amb]]) warm_pass(drawn,cast,lone_view,eye_view(),{ traverseVisible:f=>[shadow_caster,...lights].forEach(f) }); });   // the shadows its sun casts: three keys their programs by the lights of the scene's draw before, the eye's meter's, the world's or the mirrors'
+	for(const o of inside){ if(!same()) return; if(sent.has(o.geometry)) continue; sent.add(o.geometry); lone_draw(o,seat,cockpit_cam.layers.mask); yield; }
+	const gl=eye_gl(); if(gl&&!eye.measured&&cfg.view!=="cockpit"){ eye_ahead(gl); while(!eye_read(gl)) yield; } }
+// lent answers an object to hand three in its place, but for what is changed: the object itself is left as it is.
+const lent=(o,changes)=>Object.create(o,Object.fromEntries(Object.entries(changes).map(([k,value])=>[k,{ value, writable:true }])));
+// shadow_worn is what three draws a material's shadow in (WebGLShadowMap's getDepthMaterial), and shadow_caster a light that
+// has it make a program as it does while any light casts one, and is counted among none.
+function shadow_worn(m){ const side=m.shadowSide??{ [THREE.FrontSide]:THREE.BackSide, [THREE.BackSide]:THREE.FrontSide, [THREE.DoubleSide]:THREE.DoubleSide }[m.side];
+	return Object.assign(new THREE.MeshDepthMaterial({ depthPacking:THREE.RGBADepthPacking, side }),{ map:m.map??null, alphaMap:m.alphaMap??null, alphaTest:m.alphaTest }); }
+const shadow_caster={ isLight:true, castShadow:true, layers:new THREE.Layers(), color:new THREE.Color(0), intensity:0 };
+// lone_draw draws one mesh of the scene's by itself, shown or not, under the lights given, squeezed to less than a pixel
+// of a frame about to be drawn over.
+const lone_view=new THREE.OrthographicCamera(-1e6,1e6,1e6,-1e6,-1e6,1e6);
+function lone_draw(mesh,lights,layers){ const held=scene.children, target=renderer.getRenderTarget(), clear=renderer.autoClear, auto=scene.matrixWorldAutoUpdate;
+	lone_view.layers.mask=layers; scene.children=[...lights,lent(mesh,{ visible:true, frustumCulled:false, children:[] })];
+	scene.matrixWorldAutoUpdate=false; renderer.autoClear=false; renderer.shadowMap.needsUpdate=false; renderer.setRenderTarget(frame_target);
+	try{ renderer.render(scene,lone_view); }
+	finally{ scene.children=held; scene.matrixWorldAutoUpdate=auto; renderer.autoClear=clear; renderer.setRenderTarget(target); } }
 // warm_step spends a loading frame's WARM_BUDGET readying the first frame (warm), and answers whether it is ready:
 // every program used once (its compile and link issued first, warm_hold) but those let go of since or on a lost
 // context, then every image uploaded.

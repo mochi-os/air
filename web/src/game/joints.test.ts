@@ -356,7 +356,7 @@ describe('the airframe each view draws', () => {
     return { userData: { player, exterior: { object: node(), airframe: [node(), node([{ name: 'paint', userData: {} }]), node({ name: 'pilot', userData: {} }, true), node({ name: 'glass', userData: { pane: true } })] },
       pitnew: [{ visible: false }] } }
   }
-  const run = new Function(`const cfg={ view:"chase" };
+  const run = new Function(`const cfg={ view:"chase" }, seat_lamps=()=>{};
     ${lift('airframe_show')}
     ${lift('airframe_seen')}
     return (g,view,force)=>{ cfg.view=view; airframe_show(g,force); const u=g.userData; return { ours:u.exterior.object.visible, frame:u.exterior.airframe.map((o)=>o.visible), pit:u.pitnew[0].visible }; };`)() as (

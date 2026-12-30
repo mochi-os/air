@@ -1090,7 +1090,7 @@ describe('the spin recovery display (#12, figure 2-14)', () => {
 describe('the pilot and the stick in the cockpit view', () => {
   // the player's jet's model as airframe_show finds it: a mesh of the simple cockpit, its canopy and its pilot, a
   // pane, and the rest of the airframe, and the detailed cockpit
-  const view = () => new Function('THREE', `const cfg={ view:"cockpit" }, glass=new THREE.MeshBasicMaterial(); glass.userData.pane=true;
+  const view = () => new Function('THREE', `const cfg={ view:"cockpit" }, seat_lamps=()=>{}, glass=new THREE.MeshBasicMaterial(); glass.userData.pane=true;
     const object=new THREE.Group(), mesh=(name,parent,material)=>{ const m=new THREE.Mesh(new THREE.BufferGeometry(),material||new THREE.MeshBasicMaterial()); m.name=name; parent.add(m); return m; };
     for(const name of ["cockpit","cockpit_canopy","pilot","fuselage"]){ const part=new THREE.Group(); part.name=name; object.add(part); mesh(name+"_mesh",part); }
     mesh("windscreen",object,glass);

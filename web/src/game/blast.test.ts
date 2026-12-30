@@ -119,8 +119,8 @@ describe('the engine sets the scenario off for real', () => {
 // The lamps the scene holds from the start, dark until something burns: a light added for each burst changed the scene's
 // count of lights, and a new count recompiles every lit material in view.
 describe('what a burst lights', () => {
-  const run = (glows: object[], body = '', night = 0) => {
-    const added: { intensity: number; distance: number }[] = []
+  const run = (glows: object[], body = '', night = 0, first = '') => {
+    const added: { intensity: number; distance: number; tint?: string; at?: string }[] = []
     return new Function(
       'added', 'glows', 'night',
       `class PointLight { constructor(c, i) { this.intensity = i; this.color = { setRGB: () => {} }; this.position = { set: () => {} } } }
@@ -128,10 +128,13 @@ describe('what a burst lights', () => {
        const four = () => ({ x: 0, y: 0, z: 0, w: 0, set(x, y, z, w) { Object.assign(this, { x, y, z, w }) } });
        const cloud_mat = { uniforms: { uBlast: { value: four() }, uBlastColour: { value: { setRGB: (...c) => { cloud_mat.colour = c } } } } }, ocean_mat = { uniforms: { u_flares: { value: [four(), four()] }, u_flare_colour: { value: null } } };
        ${/\nconst blast_lights=[^\n]*\n/.exec(source)?.[0] ?? ''} const blast_held = [];
+       const gun = { light: { intensity: 0, distance: 5, color: 'gold', position: { clone: () => 'port' } } }, cfg = { view: 'chase' }, ownship = { gun, group: { visible: true, localToWorld: (at) => at + ' in the world' } };
+       PointLight.prototype.place = function () { const l = this; l.color.copy = (c) => { l.tint = c }; l.position.copy = (p) => { l.at = p } }; for (const l of added) l.place();
+       ${lift('gun_shine')}
        ${lift('blasts_shine')}
-       blasts_shine(); ${body}
-       return { lit: added.map((l) => l.intensity), free: blast_lights.length, sea: ocean_mat.uniforms.u_flares.value.map((v) => v.w), cloud: cloud_mat.uniforms.uBlast.value.w, colour: ocean_mat.uniforms.u_flare_colour.value }`
-    )(added, glows, night) as { lit: number[]; free: number; sea: number[]; cloud: number; colour: string }
+       ${first} blasts_shine(); ${body}
+       return { lit: added.map((l) => l.intensity), free: blast_lights.length, gun: added.filter((l) => l.tint === 'gold' && l.intensity).map((l) => [l.at, l.intensity, l.distance]), sea: ocean_mat.uniforms.u_flares.value.map((v) => v.w), cloud: cloud_mat.uniforms.uBlast.value.w, colour: ocean_mat.uniforms.u_flare_colour.value }`
+    )(added, glows, night) as { lit: number[]; free: number; gun: unknown[][]; sea: number[]; cloud: number; colour: string }
   }
   const glow = (strong: number, more = {}) => ({ x: 0, y: 100, z: 0, reach: 10, strong, white: 0, steady: false, ...more })
   it('lights the lamps the scene already holds, the strongest first, and adds none', () => {
@@ -150,6 +153,17 @@ describe('what a burst lights', () => {
   it('hands them back dark when nothing burns', () => {
     const seen = run([glow(5), glow(4)], 'glows.length = 0; blasts_shine();')
     expect([seen.lit, seen.free, seen.sea, seen.cloud]).toEqual([[0, 0, 0], 3, [0, 0], 0])
+  })
+  // The gun's own light shines in the cockpit view alone, or the outside views would have another count of lights.
+  it("lights the pilot's jet about his firing gun with one of them, before any fire takes it, as the outside views see it", () => {
+    const firing = 'gun.light.intensity = 24;'
+    expect(run([], '', 0, firing)).toMatchObject({ gun: [['port in the world', 24, 5]], free: 2 })
+    expect(run([1, 2, 3, 4].map((k) => glow(k)), '', 0, firing)).toMatchObject({ gun: [['port in the world', 24, 5]], free: 0 })
+    expect(run([], '')).toMatchObject({ gun: [], free: 3 }) // not firing
+    expect(run([], 'gun.light.intensity = 0; blasts_shine();', 0, firing)).toMatchObject({ gun: [], free: 3, lit: [0, 0, 0] })
+    expect(run([], '', 0, firing + ' cfg.view = "cockpit";')).toMatchObject({ gun: [], free: 3 }) // its own light is there
+    expect(run([], '', 0, firing + ' ownship.group.visible = false;')).toMatchObject({ gun: [], free: 3 }) // the HUD's view shows no jet to light
+    expect(run([], '', 0, firing + ' blast_lights.length = 0;')).toMatchObject({ gun: [] }) // all of them taken
   })
   it('leaves a lamp for a burst when only fires burn on', () => {
     expect(run([1, 2, 3, 4].map((k) => glow(k, { steady: true }))).free).toBe(1)

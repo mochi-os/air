@@ -331,12 +331,13 @@ describe("the faces at the screen's pixels", () => {
     const kit = new Function('adapt', 'asked', 'ease', 'balance', 'THREE', `
       const tod_preset={ exp:1.05 }, TOD={ day:tod_preset, night:{} }, EYE_OFF=false, EYE_HIGHEST=32, EYE_OPENING=1.5;
       const eye_adapt=adapt, eye_asked=asked, eye_ease=ease, eye_balance=balance, PIT_ADAPTATION={ value:new THREE.Vector3(1,1,1) };
-      const state={ able:true, read:null, draws:[], deleted:[] };
-      const eye={ gain:1, light:[1,1], measured:null, clock:0, started:0, seen:false, cut:false, sync:null, floats:new Float32Array(4) };
-      const gl={ deleteSync:(s)=>state.deleted.push(s) }, eye_gl=()=>state.able?gl:null, eye_draw=(context,now)=>state.draws.push(context===gl&&now), eye_decode=()=>state.read;
-      ${lift('eye_step')} ${lift('eye_cut')}
-      return { eye, state, PIT_ADAPTATION, eye_step, eye_cut, tod_preset, TOD };`)(adapt, asked, ease, balance, THREE)
-    const { eye, state, PIT_ADAPTATION, eye_step, eye_cut } = kit
+      const state={ able:true, read:null, waits:0, draws:[], deleted:[] };
+      const eye={ gain:1, light:[1,1], measured:null, clock:0, started:0, seen:false, cut:false, settling:false, sync:null, floats:new Float32Array(4) };
+      const gl={ TIMEOUT_EXPIRED:1, WAIT_FAILED:2, clientWaitSync:()=>state.waits, deleteSync:(s)=>state.deleted.push(s), bindBuffer(){}, getBufferSubData(){} };
+      const eye_gl=()=>state.able?gl:null, eye_draw=(context,now)=>{ state.draws.push(context===gl&&now); if(!now) eye.sync='queued'; }, eye_decode=()=>state.read;
+      ${lift('eye_step')} ${lift('eye_cut')} ${lift('eye_settle')} ${lift('eye_read')}
+      return { eye, state, PIT_ADAPTATION, eye_step, eye_cut, eye_read:()=>eye_read(gl), tod_preset, TOD };`)(adapt, asked, ease, balance, THREE)
+    const { eye, state, PIT_ADAPTATION, eye_step, eye_cut, eye_read } = kit
     const shade = { luminance: 0.00139, light: [0.65, 1.55] }, gain = asked(shade.luminance, 1.05, 32)
     eye_step(false)
     expect(eye.cut).toBe(false)
@@ -345,7 +346,7 @@ describe("the faces at the screen's pixels", () => {
     state.read = shade
     eye.sync = 'in flight'
     eye_cut()
-    expect(state.draws).toEqual([true]) // metered at once, not queued
+    expect(state.draws).toEqual([true]) // never metered before: at once, not queued
     expect(state.deleted).toEqual(['in flight']) // a read from before the view left is stale
     expect(eye.sync).toBe(null)
     expect(eye.cut).toBe(false)
@@ -366,11 +367,31 @@ describe("the faces at the screen's pixels", () => {
     expect(eye.cut).toBe(false)
     eye_step(true)
     expect(eye.cut).toBe(true)
+    // metered before, the frame does not wait: it keeps what the eye had until the read has come, then takes it outright
+    const kept = eye.gain, bright = { luminance: 0.02, light: [0.9, 1.05] }
+    state.read = bright
+    state.waits = 1
+    eye_cut()
+    expect([state.draws, eye.gain, eye.sync]).toEqual([[true, false], kept, 'queued'])
+    expect([eye_read(), eye.gain]).toEqual([false, kept])
+    state.waits = 0
+    expect([eye_read(), eye.sync]).toEqual([true, null])
+    expect(eye.gain).toBeCloseTo(asked(0.02, 1.05, 32), 9)
+    expect([eye.light, eye.measured]).toEqual([bright.light, bright])
+    const [red] = balance(bright.light as [number, number])
+    expect(PIT_ADAPTATION.value.x / eye.gain).toBeCloseTo(red, 9)
+    // and what is read after it is eased toward, as the view stays
+    state.read = shade
+    eye.sync = 'next'
+    eye_read()
+    expect([eye.gain, eye.measured]).toEqual([expect.closeTo(asked(0.02, 1.05, 32), 9), shade])
     // a renderer that cannot meter leaves the eye as it was, the cut spent
+    eye_step(false)
+    eye_step(true)
     state.able = false
     const held = eye.gain
     eye_cut()
-    expect([eye.cut, eye.gain, state.draws.length]).toEqual([false, held, 1])
+    expect([eye.cut, eye.gain, state.draws.length]).toEqual([false, held, 2])
   })
 
   it('cut in the cockpit pass of the frame the view is entered, its camera and sun placed, before the cockpit is drawn', () => {
@@ -388,7 +409,7 @@ describe("the faces at the screen's pixels", () => {
       const calls=[], exterior={ visible:true }, EYE_CELLS=[16,9], PIT_ADAPTATION={ value:new THREE.Vector3(5,4,3) };
       const ownship={ group:{ userData:{ exterior:{ object:exterior } } } }, scene={}, cockpit_cam={}, glare_view={}, meter={}, pit_sun={ intensity:1.5 }, glass={ visible:true }, gone={ visible:false }, mirror={ faces:[{ mesh:glass }, { mesh:glass }, { mesh:gone }] };
       const eye={ camera:meter, target:null, buffer:null, sync:null, floats:new Float32Array(EYE_CELLS[0]*2*EYE_CELLS[1]*4), clear:new THREE.Color(), held:new THREE.Vector3(), view:{ texture:'view' }, scene:'cells', material:{ uniforms:{ u_view:{ value:null } } } };
-      const eye_view=()=>eye.view, eye_place=()=>calls.push(['place']);
+      const eye_view=()=>eye.view, eye_sums=()=>'sums', eye_place=()=>calls.push(['place']);
       const gl={ PIXEL_PACK_BUFFER:1, RGBA:2, FLOAT:3, SYNC_GPU_COMMANDS_COMPLETE:4, createBuffer:()=>'buffer', bindBuffer:()=>{}, bufferData:()=>{},
         readPixels:(...a)=>calls.push(['read', a[6]===eye.floats?'floats':a[6]]), fenceSync:()=>'fence' };
       const renderer={ shadowMap:{ enabled:true, needsUpdate:${needed} }, getRenderTarget:()=>'canvas', getClearAlpha:()=>1, getClearColor:()=>{}, setClearColor:()=>{}, clear:()=>{},
@@ -418,7 +439,8 @@ describe("the faces at the screen's pixels", () => {
     expect(run(false, true)).toEqual([4, 1, 1e6])
     expect(run(true, false)).toEqual([4, 1, 1e6])
     expect(source).toMatch(/\n\t\tconst shaded=pit_new_light\(\); if\(shaded\) eye_light\(\);/) // after pit_new_light has set the sun's strength for the frame, once
-    expect(source.match(/eye_light\(\)/g)).toHaveLength(2)
+    expect(source).toMatch(/if\(pit_new_light\(\)\)\{ eye_light\(\); eye_draw\(gl,false\); \}/) // and where the cockpit is metered ahead of its view (eye_ahead)
+    expect(source.match(/eye_light\(\)/g)).toHaveLength(3)
   })
 
   // The meter sees the cockpit whole from the eye, fixed to the airframe: where the head looks never moves the
