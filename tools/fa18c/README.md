@@ -90,7 +90,7 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   lower ends of its panel joints, and the deck stands near the LEX root's height from JOIN aft, joining the
   nacelles smoothly with its edge inside their sides, and drawing in and down into them by FS 640. The loft has a ring every 3 in over the nose and every 4 in
   from the canopy's aft end to the nozzles. Behind the junction the LEX's top comes down from the blade as it
-  stands there, its edge riding the wing, and lands along the aft edge the photos show (`layout.lex` aft):
+  stands there, its edge riding the wing as drawn (`LEX_PROUD`), and lands along the aft edge the photos show (`layout.lex` aft):
   a diagonal over the wing root from FS 443 at BL 56.5 to the walkway's corner (FS 449, BL 42), then on over
   the fuselage's shoulder to a square end at FS 452, where it lies `LANDED` (0.04 in) off the skin's own line; the
   fuselage's facets between its rings stand up to 0.07 in over that line, so in places the top lies up to 0.03 in
@@ -153,7 +153,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   leaning bow and aft edge are where the photos put them (`layout.canopy`), the glass's section a
   superellipse fitted to the photos' outlines, its faces split eight ways across the loft's columns on a
   curve through the loft's own points (`finer()`), since a foot from the seat the bow's frame showed the
-  columns as a polygon; sweeps of each section's turn beyond its own curve hold the windscreen's last 6 in
+  columns as a polygon, the metal either side of the bow, the windscreen's strap and the canopy's frame, as wide
+  as `band` gives and the pane's lower forward corner rounded; sweeps of each section's turn beyond its own curve hold the windscreen's last 6 in
   and the canopy's first foot (`layout.canopy`). Its shell stands a seal's step proud of the loft over a strip
   of skin left under its rim, so it slides aft up the sill and swings about its aft top clear of the skin
   (`layout.motion canopy`, `proud()`), the strip left out from the side frames' forward end to as far aft as
@@ -163,12 +164,14 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   takes its aft edge's rise down again beside the probe's forward door, which rises with it), and on each shoulder of the spine a teardrop fairing with sealant round
   its foot (`teardrop()`, `layout.antennas` shoulder). Parts with a colour of their own (`layout.paint` parts)
   trade the greys for it under the same weathering (`tinted()`). The nose carries the probes, fairings, light strips and blade
-  the photos place (`layout.aoa`, `pitot`, `blisters`, `formation`, its strips laid in three panels, `blade`; each angle-of-attack probe's plate
+  the photos place (`layout.aoa`, `pitot`, `blisters`, `formation`, its strips laid in three panels, `blade`, thinned in from
+  its edges on a foot that eases out of the skin (`nose_blade()`); each angle-of-attack probe's plate
   and its seam each an open band, `band()`, the plate's opening under the probe's flange, the seam's inner ring
   0.002 in outside the plate's, past `tidy()`'s weld, so each paints on its own island), the fins their tip pods
-  (`layout.pods`: each lofted through rows of its traced outline, the large one's nose two flats on the plate it
-  stands on, with the flat cover and the scoop between them, their trailing edge ahead of the cited chords' end by
-  `layout.fin` trim, as the photos show it)
+  (`layout.pods`: each lofted through rows of its traced outline, one whose two faces differ given each face's own
+  (`faced_pod()`), the large one's nose two flats on the plate it stands on; on each face what the photos show
+  there, its cable cover and plate, inboard the conduit into the upper pod, outboard the strobe's rim and the vent
+  under it (`fin_covers()`), their trailing edge ahead of the cited chords' end by `layout.fin` trim, as the photos show it)
   and a fixed root piece under each (`fin_root_*`: the root's section carried down the fin's
   plane to half an inch inside the built skin, cast point by point every 2 in of chord, since the root is a
   straight chord over a deck that falls away aft) with the riveted fairing along its outboard side
@@ -184,7 +187,8 @@ The model is checked by the procedure in `../verify/README.md`; these are its F/
   own bakes, its occlusion cast by itself and the pilot) and `cockpit_combiner`, held `layout.cockpit` clear
   inside the skin (a piece wider than its trimmed taken in at that line point by point, a smaller one moved in
   whole); the canopy's bow frame, mirrors and chart light riding the canopy as `cockpit_canopy`, held the same
-  way inside the canopy's outermost skin, shut; and the pilot (`pilot.py` `figure()`, `layout.pilot`): ANSUR II's
+  way `within` the canopy's outermost skin, shut (held at it, its faces came out through the skin's between their
+  corners as black slivers); and the pilot (`pilot.py` `figure()`, `layout.pilot`): ANSUR II's
   median male in the seat, his helmet where the exterior's photos see it (`layout.cockpit` helmet: the shell's
   back and top on theirs), hands on the stick and throttles, feet on the pedals. What is soft or cast on him (the
   suit with its folds, the vest, the collar, the head, the mask, the sight's housing with its display unit out over
@@ -546,7 +550,9 @@ Over the grey and its shading the paint lays (`paint()`, each a factor on the co
 - **the panel lines** (`panels()`): those cast by hand (`layout.panels` lines and mirrored), those marked by hand
   in the solved photos and cast onto the skin with their mirror images (`cast`, `../verify/lines.py`,
   `../verify/README.md` 5c) and the seam round every closed door; all but the seams fade out where the photos' own
-  detail lies, as the fasteners do;
+  detail lies, as the fasteners do. A line shows whole again wherever a marking kept the photo from being read, so
+  one the photos show fainter than a joint takes a `strength` (`check.dashes()` fails one that stands out there, as a
+  dash or for as long as the marking runs), and one off its photo shows there as a stray mark;
 - **the fasteners** (`fasteners()`): each row's heads at its pitch along it (`layout.fasteners`), a disc of the
   measured diameter and shade, each laid on the painted skin seen from outside (`outermost()`: along the
   canopy's sill the nearest surface was the fuselage 0.6 in under the canopy's frame, and the heads drawn there
@@ -569,7 +575,7 @@ Over the grey and its shading the paint lays (`paint()`, each a factor on the co
   `edge` inches from the edge of the skin read (`finish.depths()`), so no piece of skin ends on a line. A side no photo read takes the other's; the
   top, the belly and the wings hold the traced lines alone. INNER.png (`inner.png`, `inner`) is the same for the fins'
   inner faces, read off the right one from port and laid on both, over a map of how far out that face stands, so nothing
-  else facing inboard there takes it;
+  else facing inboard there takes it, and under them the left one's own (`left`), laid on it where a photo reads it;
 - **the wear** (`worn()`, `layout.paint.wear`, `wear.png`): the reference jet's own streaks, stains and touched-up
   patches. `wear.py LAID GRAIN.png OUT.png` reads them off its photos laid on the skin (`../verify/rectify.py`, charts named
   right and left): each quarter inch, off the photo that sees it best, against the paint within a foot of it that leans as it does, inside the outlines
@@ -709,10 +715,12 @@ flying round with once they are small on screen (engine.ts, distance stages): a 
 silhouette, then a dot; a round has its distant stage and then only its trail. Each stage stands in below the size
 (reference pixels long, 1/1080 of the view's height) its model's data file names (`fa18c.json`'s `stages.medium` and
 `stages.far`, each missile's `stages.far`), as `claude/scripts/air/stagemeasure.py` measured it
-in the game (2026-12-29: the medium stage from 5.0 px, 3.2 km away in the HUD view, the far one from 4.7 px, the AIM-9M's from 7.0,
+in the game (2026-12-30: the medium stage from 2.4 px, 6.6 km away in the HUD view, the far one from 4.7 px; 2026-12-29: the AIM-9M's from 7.0,
 the AIM-9X's from 6.6 and the AIM-120C's from 5.6). A stage cut from an older paint stands in unseen only at half
 that size or less, so build the stages again after a repaint as after a change of shape. The medium stage is drawn
-over a narrow band, and on the drones, which have no full model on. Measure again after building either a model or a
+over a narrow band if any (its nozzles, which see 40% of the sky, and its canopy are lit as open paint is, so it stands in
+late), and on the drones, which have no full model on. Both wear the paint's own gloss (engine.ts, the row's `shine`: the means of
+its surface map). Measure again after building either a model or a
 stage, and build the game after.
 Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
 
@@ -744,8 +752,8 @@ rm far-unpacked.glb rounds-unpacked.glb
   airframe's hundreds of separate panels break into shards; remeshed as they are, the open skin thickens into
   two walls a grid apart, which the collapse pushes through each other, holes from outside (both seen
   2026-12-09). Snapped to the nearest point instead of along the normal, a thin slab's edge gathers onto one
-  line in faces of no area. Every other part is collapsed as it is and then painted from the faces it had, or the dark
-  joint lines at its edges, where the corners left to it stand, spread over all of it. The jet's own parts collapse symmetrically about the centreline. Loose pieces
+  line in faces of no area. Every other part is collapsed as it is and then painted from the faces it had, each read all
+  over (`stages.py` `spread()`), or the dark joint lines at its edges, where its corners stand, spread over all of it. The jet's own parts collapse symmetrically about the centreline. Loose pieces
   under a hundredth of the file's size are dropped, never a part's largest. A part left over its budget fails
   the run.
 - **`farcheck.py`** - every stage and every store part present and within budget, nearly every vertex on the
@@ -855,7 +863,8 @@ It builds the cockpit from `layout.panel` (#305):
   (layout.motion canopy, `cockpit.canopy`), carried out of sight when it is jettisoned (`cockpit.canopy_gone`); and
   its bow frame (`frame`, `bow()`), along the arch's bow inside the exterior's painted band, whose skin stands
   `skin` in outside the bow and runs to the band's aft `edge`: a forward wall `gap` in aft of the arch's face with
-  a light seal on its face, each `depth` in deep from the skin; at each foot a deeper web with `holes` lightening
+  a light seal on its face, each `depth` in deep from the skin, the seal's outer edge `sunk` under it, so that the
+  joint outside is the dark line the photos show; at each foot a deeper web with `holes` lightening
   holes; a lip along the edge; a cable bundle on P-clamps from one foot over the crown, with leads to the fittings
   it feeds; the feet standing on the sill at WL `foot`. The band between wall and lip is the exterior's own skin;
   and its side frames (`sides`, `sides()`), from the bow frame's feet to the aft frame along each sill: a closed

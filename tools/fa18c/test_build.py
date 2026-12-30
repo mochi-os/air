@@ -331,6 +331,25 @@ class QuarterTest(unittest.TestCase):
 		self.assertAlmostEqual(self.exponent({"exponent": 7.0, "fade": [605, 635]}, 690), 7.0)
 
 
+class CorneredTest(unittest.TestCase):
+	# The canopy pane's lower forward corner (build.py cornered()): a quarter
+	# circle from the bow frame's aft edge at the sill
+	@classmethod
+	def setUpClass(cls):
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "cornered"]
+		cls.space = {"math": math, "BOW_FRAME": 1.5, "LAYOUT": {"canopy": {"band": {"corner": 2.0}, "sill": [[240.0, 137, 15]]}}}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), cls.space)
+
+	def test_the_corner_is_a_quarter_circle_onto_the_line(self):
+		cornered = self.space["cornered"]
+		self.assertAlmostEqual(cornered(241.5), 2.0)   # straight up the frame's edge
+		self.assertAlmostEqual(cornered(241.0), 2.0)   # and over it
+		self.assertAlmostEqual(cornered(242.5), 2 - math.sqrt(3))
+		self.assertAlmostEqual(cornered(243.5), 0.0)
+		self.assertAlmostEqual(cornered(300.0), 0.0)
+
+
 class OutlineTest(unittest.TestCase):
 	# The lenses' outlines (build.py taper(), pill() and disc()), each a share
 	# of the lens's width at a share of its length from its first end: the
@@ -949,17 +968,48 @@ class CoveringTest(unittest.TestCase):
 		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
 		cls.covering = staticmethod(space["covering"])
 
+	def test_a_slanted_seam_draws_as_an_even_line(self):
+		# the texels of a face whose edge, a seam, runs at a slant to their
+		# rows, those past it filled from the ones beside them as the bake's
+		# margin is, read between their centres as the game reads them: the
+		# darkness across the seam, added up over its first four texels, stays
+		# within a tenth of its mean all along
+		import numpy
+		rows = numpy.arange(90) + 0.5
+		for angle in (3, 9, 22, 40):
+			with self.subTest(angle):
+				a = math.radians(angle)
+				along, across = numpy.array([math.cos(a), math.sin(a)]), numpy.array([-math.sin(a), math.cos(a)])
+				x, y = numpy.meshgrid(rows, rows)
+				depth = (x - 9) * across[0] + (y - 9) * across[1]
+				share = self.covering(numpy.full(depth.shape, numpy.inf), numpy.abs(depth), numpy.ones(depth.shape), 0.45)
+				filled = depth > 0
+				value = numpy.where(filled, share, 0.0)
+				for _ in range(3):
+					ring = [(numpy.roll(value, k, axis), numpy.roll(filled, k, axis)) for axis in (0, 1) for k in (-1, 1)]
+					total, count_ = sum(v * f for v, f in ring), sum(f.astype(int) for _, f in ring)
+					value = numpy.where(filled | (count_ == 0), value, total / numpy.maximum(count_, 1))
+					filled = filled | (count_ > 0)
+				p = 9 - 0.5 + numpy.linspace(8, 60, 400)[:, None, None] * along + numpy.linspace(0, 4, 41)[None, :, None] * across
+				i = numpy.floor(p).astype(int)
+				f = p - i
+				read = lambda dx, dy: value[i[..., 1] + dy, i[..., 0] + dx]
+				line = ((read(0, 0) * (1 - f[..., 0]) + read(1, 0) * f[..., 0]) * (1 - f[..., 1]) + (read(0, 1) * (1 - f[..., 0]) + read(1, 1) * f[..., 0]) * f[..., 1]).mean(1) * 4
+				self.assertAlmostEqual(line.mean(), 0.9, delta=0.1)
+				self.assertLess(line.std() / line.mean(), 0.1)
+
 	def test_a_seam_shades_every_edge_texel(self):
 		# texels 0.7 in wide, the line 0.4 in: along a seam, the island's edge
 		# texel, its centre anywhere up to a texel inside, takes the line's
-		# width over the texel's; the next texel in takes none
+		# width over the texel's, whole to half a texel in and half of it a
+		# texel in; the next texel takes the rest, none past a texel and a half
 		import numpy
 		inch = 0.0254
 		texel, half = numpy.full(8, 0.7 * inch), 0.2 * inch
 		depth = numpy.array([0.0, 0.1, 0.35, 0.5, 0.6, 0.69, 0.75, 1.1]) * inch
 		share = self.covering(numpy.full(8, numpy.inf), depth, texel, half)
-		numpy.testing.assert_allclose(share[:6], 0.4 / 0.7, atol=1e-9)
-		self.assertTrue((share[6:] < 0.1).all(), share)
+		numpy.testing.assert_allclose(share, 0.4 / 0.7 * numpy.clip(1.5 - depth / (0.7 * inch), 0, 1), atol=1e-9)
+		self.assertTrue((share[:3] == share[0]).all() and share[-1] == 0, share)
 
 	def test_a_traced_line_keeps_its_area(self):
 		# off any seam, a texel takes the share of its width the line covers:
@@ -989,18 +1039,35 @@ class PanelsTest(unittest.TestCase):
 		sys.path.insert(0, str(HERE))
 		from types import SimpleNamespace
 		tree = ast.parse((HERE / "build.py").read_text())
-		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("covering", "panels")]
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("covering", "strengths", "panels")]
 		inch = 0.0254
-		space = {"np": np, "math": math, "finish": finish, "INCH": inch, "ORIGIN": {"waterline": 0}, "LAYOUT": {"panels": {"width": 0.1, "shade": 0.6, "rings": [30]}},
+		space = {"np": np, "math": math, "finish": finish, "INCH": inch, "ORIGIN": {"waterline": 0}, "LAYOUT": {"panels": {"width": 0.1, "shade": 0.6, "rings": [30], "lines": [None]}},
 			"at": lambda station, height, out: SimpleNamespace(x=station * inch)}
 		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
 		# a texel on a given line, one on a ring, one on a door's seam and one on none
 		points = np.array([[10, 0, 0], [30, 0, 0], [20, 0, 0], [40, 0, 0]], float) * inch
 		line = lambda x: (np.array([x, -5.0, 0]) * inch, np.array([x, 5.0, 0]) * inch)
-		laid = lambda seen: space["panels"](points, np.full(4, 0.05 * inch), ([line(10)], [line(20)], None), seen)
+		laid = lambda seen: space["panels"](points, np.full(4, 0.05 * inch), ([line(10)], [line(20)], [0, "door"]), seen)
 		np.testing.assert_allclose(laid(0.0), [0.6, 0.6, 0.6, 1.0], atol=1e-6)
 		np.testing.assert_allclose(laid(np.array([0.5, 0.5, 0.5, 0.5])), [0.8, 0.8, 0.6, 1.0], atol=1e-6)
 		np.testing.assert_allclose(laid(np.ones(4)), [1.0, 1.0, 0.6, 1.0], atol=1e-6)
+
+	def test_a_line_given_a_strength_is_drawn_that_faint_on_both_sides_and_the_others_whole(self):
+		from types import SimpleNamespace
+		tree = ast.parse((HERE / "build.py").read_text())
+		found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ("covering", "given_lines", "strengths", "panels")]
+		inch = 0.0254
+		up = lambda x, out: [[x, -5.0, out], [x, 5.0, out]]
+		layout = {"width": 0.1, "shade": 0.6, "rings": [], "lines": [up(10, 0)], "mirrored": [up(20, 3)], "joints": [up(60, 0)],
+			"cast": [{"name": "whole", "points": up(30, 3), "mirror": True}, {"name": "faint", "points": up(40, 3), "mirror": True, "strength": 0.5}, {"name": "one side", "points": up(50, 3), "strength": 0.25}]}
+		space = {"np": np, "math": math, "finish": finish, "INCH": inch, "ORIGIN": {"waterline": 0}, "LAYOUT": {"panels": layout}, "at": lambda station, height, out: SimpleNamespace(x=station * inch)}
+		exec(compile(ast.Module(body=found, type_ignores=[]), "build.py", "exec"), space)
+		lines = space["given_lines"]()
+		segments = [tuple(np.array(q, float) * inch for q in line) for line in lines]
+		places = [(10, 0), (20, 3), (20, -3), (30, 3), (30, -3), (40, 3), (40, -3), (50, 3), (60, 0)]
+		points = np.array([[x, 0, out] for x, out in places], float) * inch
+		laid = space["panels"](points, np.full(len(points), 0.05 * inch), (segments, [], list(range(len(lines)))))
+		np.testing.assert_allclose(laid, [0.6, 0.6, 0.6, 0.6, 0.6, 0.8, 0.8, 0.9, 0.6], atol=1e-6)
 
 
 class Vec:
@@ -2127,12 +2194,13 @@ def on_skin(station, theta, off=0.0):
 	return at(station, 100 + r * math.sin(theta), r * math.cos(theta))
 surface_angle = lambda station, waterline, side: 0.0
 pointed, round_ = (blister(200, 100, 1, 30, 8, 0.5, power=power) for power in (3, None))
+blunt = blister(200, 100, 1, 30, 8, 0.5, power=3, aft=8)
 plane = [at(f, 90, b) for f, b in ((190, -30), (210, -30), (210, 30), (190, 30))]
 tree = BVHTree.FromPolygons(plane, [(0, 1, 2, 3)])
 rows = [0.0, 0.05, 0.2, 0.6, 0.9, 1.0]
 plate = flush(tree, [(196, 90, 5), (206, 90, 5)], 1, 4, UP, proud=0.03, across_steps=2, outline=lambda t: 1 - t / 2, close=rows)
 even = flush(tree, [(196, 90, 5), (206, 90, 5)], -1, 4, UP, steps=4)
-print("result " + json.dumps({**{key: [placed(v) for v in m[0]] for key, m in (("pointed", pointed), ("round", round_), ("plate", plate), ("even", even))}, "raw": nose}))
+print("result " + json.dumps({**{key: [placed(v) for v in m[0]] for key, m in (("pointed", pointed), ("blunt", blunt), ("round", round_), ("plate", plate), ("even", even))}, "raw": nose}))
 """
 
 	@classmethod
@@ -2148,6 +2216,15 @@ print("result " + json.dumps({**{key: [placed(v) for v in m[0]] for key, m in ((
 				middle = points[np.abs(points[:, 0] - 200) < 0.01]
 				reach = [np.linalg.norm(p - foot(0)) for p in (middle[middle[:, 1].argmax()], middle[middle[:, 1].argmin()])]
 				np.testing.assert_allclose(reach, [4.0, 4.0], atol=0.02)
+
+	def test_an_aft_power_of_its_own_blunts_its_aft_end_alone(self):
+		pointed, blunt = (np.array(self.result[what]).reshape(13, -1, 3) for what in ("pointed", "blunt"))
+		np.testing.assert_allclose(blunt[:7], pointed[:7], atol=1e-6)
+		wide = [np.ptp(ring[:, 1]) for ring in blunt]
+		for ring, across in zip(blunt[7:], wide[7:]):
+			u = (ring[0, 0] - 200) / 15
+			self.assertAlmostEqual(across / wide[6], 1 - u ** 8, delta=0.02)
+		self.assertGreater(wide[10], 1.8 * np.ptp(pointed[10][:, 1]))
 
 	def test_a_plate_lies_on_its_face_and_takes_the_rows_it_is_given(self):
 		plate = np.array(self.result["plate"])
@@ -2174,6 +2251,147 @@ print("result " + json.dumps({**{key: [placed(v) for v in m[0]] for key, m in ((
 				turns = np.diff(grows)[station[1:-1] > 68]
 				self.assertLess(turns.max(), 0.01)
 				self.assertGreater(turns.min(), -0.02)
+
+
+class NoseTest(unittest.TestCase):
+	# The blade under the nose and its foot (nose_blade()) on a keel climbing
+	# going aft, and what stands in the probe's trough (probe_lock()); [FS, WL, BL]
+	SCRIPT = """
+keel = lambda station: 88.0 + 0.1 * (station - 160.0)
+spec = {"from": 164.0, "to": 170.0, "bottom": [164.5, 169.5, 80.0], "thickness": 0.4, "corner": 0.5, "edge": [0.8, 0.1],
+	"foot": {"stations": [163.0, 164.0, 170.0, 171.0], "deep": 0.3, "half": 0.8, "bevel": 0.2}}
+trough = BVHTree.FromPolygons([at(f, 117 + 0.5 * (b - 8), b) for f in (140, 160) for b in (6, 11)], [(0, 1, 3, 2)])   # rising outboard
+lock = {"bracket": {"stations": [147, 151], "buttlines": [8, 9], "waterlines": [119]}, "drum": {"at": [150, 119.5, 9], "diameter": 1.2, "length": 2.0},
+	"block": {"stations": [146, 147], "buttlines": [8, 10], "waterlines": [118, 119]}}
+def solid(mesh):
+	return {"points": [placed(v) for v in mesh[0]], "finishes": sorted({f or "" for f in mesh[2]}) if len(mesh) > 2 else [],
+		"volume": sum(mesh[0][f[0]].dot(mesh[0][f[k]].cross(mesh[0][f[k + 1]])) for f in mesh[1] for k in range(1, len(f) - 1)) / 6 / INCH ** 3}
+print("result " + json.dumps({"blade": [solid(m) for m in nose_blade(spec, keel)], "lock": [solid(m) for m in probe_lock(lock, trough)]}))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		cls.result = loaded(cls.SCRIPT)
+		cls.blade, cls.foot = (np.array(m["points"]) for m in cls.result["blade"])
+
+	def test_the_blade_tapers_to_its_bottom_edge_with_its_corners_round(self):
+		at_ = lambda waterline: self.blade[np.abs(self.blade[:, 1] - waterline) < 1e-3]
+		self.assertAlmostEqual(self.blade[:, 1].min(), 80.0, 3)
+		self.assertAlmostEqual(self.blade[:, 1].max(), 89.7, 3)   # an inch inside the skin
+		bottom, square = at_(80.0), at_(80.5)
+		np.testing.assert_allclose([bottom[:, 0].min(), bottom[:, 0].max()], [165.0, 169.0], atol=1e-3)
+		share = 0.5 / 8.7
+		np.testing.assert_allclose([square[:, 0].min(), square[:, 0].max()], [164.5 - 0.5 * share, 169.5 + 0.5 * share], atol=1e-3)
+
+	def test_the_blade_is_thinned_in_from_both_edges(self):
+		ring = self.blade[np.abs(self.blade[:, 1] - 80.5) < 1e-3]
+		ends = [ring[:, 0].min(), ring[:, 0].max()]
+		for station, wide in ((ends[0], 0.1), (ends[0] + 0.8, 0.4), (ends[1] - 0.8, 0.4), (ends[1], 0.1)):
+			self.assertAlmostEqual(np.ptp(ring[np.abs(ring[:, 0] - station) < 1e-3][:, 2]), wide, 3)
+
+	def test_its_foot_eases_out_of_the_skin_at_either_end(self):
+		for station, deep in ((163.0, 0.02), (164.0, 0.3), (170.0, 0.3), (171.0, 0.02)):
+			ring = self.foot[np.abs(self.foot[:, 0] - station) < 1e-3]
+			skin = 88.0 + 0.1 * (station - 160.0)
+			np.testing.assert_allclose([skin - ring[:, 1].min(), ring[:, 1].max() - skin, np.ptp(ring[:, 2])], [deep, 0.4, 1.6], atol=1e-3)
+			self.assertAlmostEqual(np.ptp(ring[np.abs(ring[:, 1] - ring[:, 1].min()) < 1e-3][:, 2]), 1.2, 3)
+
+	def test_the_probes_lock_stands_where_it_is_given_in_its_finishes(self):
+		wanted = (("red", [147, 117.05, 8], [151, 119, 9]), ("red", [149.4, 118.9, 8], [150.6, 120.1, 10]), ("white", [146, 118, 8], [147, 119, 10]))
+		self.assertEqual(len(self.result["lock"]), len(wanted))
+		for piece, (finish_, low, high) in zip(self.result["lock"], wanted):
+			with self.subTest(finish=finish_, low=low):
+				points = np.array(piece["points"])
+				self.assertEqual(piece["finishes"], [finish_])
+				np.testing.assert_allclose([points.min(0), points.max(0)], [low, high], atol=0.02 if finish_ == "red" and low[1] > 118 else 0.001)
+		# the bracket's foot follows the sloping floor, just over it
+		bracket = np.array(self.result["lock"][0]["points"])
+		foot = bracket[bracket[:, 1] < 118.9]
+		self.assertEqual(len(foot), 4)
+		np.testing.assert_allclose(foot[:, 1], 117.05 + 0.5 * (foot[:, 2] - 8), atol=0.001)
+
+	def test_every_piece_faces_out(self):
+		for piece in self.result["blade"] + self.result["lock"]:
+			self.assertGreater(piece["volume"], 0.5)
+
+
+class PodTest(unittest.TestCase):
+	# A pod whose two faces differ (faced_pod()) and what lies on each face of
+	# a fin (fin_covers()), on an upright fin an inch thick 90 in out on
+	# either side; [FS, WL, BL]
+	SCRIPT = """
+def fin_(side):
+	return lambda station, waterline, face, out=0.0: at(station, waterline, side * 90 + face * (0.5 + out))
+section = [[-1, 0.5], [0, 1], [1, 0.5]]
+shape = {"rake": 0.8, "skew": 0.5, "dome": 640, "faces": {
+	"outboard": {"section": section, "rows": [[620, 188, 190, 0.2], [625, 186, 192, 2.0], [640, 186, 192, 2.0], [650, 186, 192, 2.0]]},
+	"inboard": {"section": section, "rows": [[616, 189, 191, 0.4], [618, 187, 193, 1.0], [650, 187, 193, 1.0]]}}}
+out = {}
+for side in (1, -1):
+	pod = faced_pod(shape, fin_(side), outboard_face(fin_(side), side))
+	volume = sum(pod[0][f[0]].dot(pod[0][f[k]].cross(pod[0][f[k + 1]])) for f in pod[1] for k in range(1, len(f) - 1))
+	out[str(side)] = {"pod": [placed(v) for v in pod[0]], "bare": [placed(pod[0][i]) for f, finish in zip(pod[1], pod[2]) if finish == "dome" for i in f], "volume": volume,
+		"covers": [[placed(v) for v in piece[0]] for piece in fin_covers(LAYOUT["pods"], fin_(side), side)]}
+print("result " + json.dumps(out))
+"""
+
+	@classmethod
+	def setUpClass(cls):
+		cls.result = {}
+		for side, found in loaded(cls.SCRIPT).items():
+			def off(points):
+				# [FS, WL, inches off the outboard face, inches off the inboard one]
+				p = np.array(points)
+				out = p[:, 2] * int(side) - 90
+				return np.c_[p[:, :2], out - 0.5, -0.5 - out]
+			cls.result[side] = {"pod": off(found["pod"]), "bare": off(found["bare"]), "volume": found["volume"], "covers": [off(c) for c in found["covers"]]}
+
+	def test_each_face_takes_its_own_rows(self):
+		for side, found in self.result.items():
+			with self.subTest(side):
+				pod = found["pod"]
+				self.assertGreater(found["volume"], 0)
+				at_ = lambda station, face: pod[(np.abs(pod[:, 0] - station) < 1e-3) & (pod[:, face] > pod[:, 5 - face])]
+				for station, face, low, high, proud in ((620, 2, 188, 190, 0.2), (625, 2, 186, 192, 2.0), (616, 3, 189, 191, 0.4), (618, 3, 187, 193, 1.0), (625, 3, 187, 193, 1.0)):
+					own = at_(station, face)
+					np.testing.assert_allclose([own[:, 1].min(), own[:, 1].max(), own[:, face].max()], [low, high, proud - 0.03], atol=1e-3)
+				# ahead of its own first row the outboard face lies in the fin
+				self.assertLess(at_(618, 2)[:, 2].max(), 0)
+
+	def test_its_end_is_raked_and_askew_and_its_radome_bare(self):
+		for side, found in self.result.items():
+			with self.subTest(side):
+				pod, bare = found["pod"], found["bare"]
+				end = pod[pod[:, 0] > 645]
+				# the top 0.8 in aft of the bottom, the inboard edge half an inch aft of the outboard one for each inch
+				np.testing.assert_allclose(end[:, 0], 650 + 0.4 * np.where(end[:, 2] > -0.5, end[:, 1] - 189, end[:, 1] - 190) / 3 + 0.5 * np.where(end[:, 2] > -0.5, -end[:, 2], end[:, 3]), atol=1e-3)
+				self.assertEqual(len(end), 6)
+				self.assertAlmostEqual(bare[:, 0].min(), 640, 3)
+				self.assertAlmostEqual(bare[:, 0].max(), end[:, 0].max(), 3)
+
+	def test_each_faces_covers_lie_on_it(self):
+		pods = FACTS["layout"]["pods"]
+		rows = lambda r: (r[0][0], r[-1][0], min(q[1] for q in r), max(q[2] for q in r))
+		cover = lambda c: (*c["stations"], *c["waterlines"])
+		wanted = [(2, pods["cover"]["outboard"]["height"], cover(pods["cover"]["outboard"])), (3, pods["cover"]["inboard"]["height"], cover(pods["cover"]["inboard"])),
+			(3, max(r[3] for r in pods["conduit"]["rows"]), rows(pods["conduit"]["rows"])),
+			(2, pods["base"]["height"], rows(pods["base"]["rows"])), (3, pods["base"]["height"], rows(pods["base"]["inboard"]))]
+		for side, found in self.result.items():
+			for face, height, box in wanted:
+				with self.subTest(side=side, box=box):
+					near = [c for c in found["covers"] if np.abs(np.array([c[:, 0].min(), c[:, 0].max(), c[:, 1].min(), c[:, 1].max()]) - box).max() < 0.01]
+					self.assertEqual(len(near), 1)
+					self.assertAlmostEqual(near[0][:, face].max(), height, 3)
+					self.assertLessEqual(near[0][:, 5 - face].max(), 0)
+
+	def test_the_inboard_covers_front_is_blunt_where_the_outboard_ones_comes_to_a_point(self):
+		for side, found in self.result.items():
+			for name, share in (("outboard", 0.12), ("inboard", 0.6)):
+				with self.subTest(side=side, face=name):
+					c = FACTS["layout"]["pods"]["cover"][name]
+					front = next(p for p in found["covers"] if abs(p[:, 0].min() - c["stations"][0]) < 0.01 and abs(p[:, 0].max() - c["stations"][1]) < 0.01)
+					front = front[front[:, 0] < c["stations"][0] + 0.01]
+					self.assertAlmostEqual(np.ptp(front[:, 1]), share * (c["waterlines"][1] - c["waterlines"][0]), 3)
 
 
 class RampTest(unittest.TestCase):
@@ -2542,8 +2760,9 @@ def corners(mesh):
 	return [[[v.x / INCH, v.z / INCH, -v.y / INCH] for v in (mesh[0][i] for i in f)] for f in mesh[1]]
 wheel = tyre(Vector((0, 0, 0)), -PORT, 15.0, 10.0, 0.6, "hub", sides=48, face=face)
 leaning = tyre(Vector((0, 0, 0)), -PORT, 15.0, 10.0, 0.6, "hub", sides=48, face=face, stance=(UP, -FORWARD))   # built a quarter turn from how it stands
+dished = tyre(Vector((0, 0, 0)), -PORT, 15.0, 10.0, 0.6, "hub", sides=48, face={**face, "recess": 1.2, "dish": [[3.5, 0.1], [5.0, 0.5], [7.0, 1.0]]})
 alone = drum(Vector((0, 0, 0)), -PORT, UP, [(4.0, 1.0, "hub"), (3.0, 0.6, "rubber"), (1.0, 1.4, "white")], 16)
-print("result " + json.dumps({"wheel": corners(wheel), "finishes": wheel[2], "drum": corners(alone), "drummed": alone[2], "leaning": [f for f, name in zip(corners(leaning), leaning[2]) if name == "slip"]}))
+print("result " + json.dumps({"dished": corners(dished), "wheel": corners(wheel), "finishes": wheel[2], "drum": corners(alone), "drummed": alone[2], "leaning": [f for f, name in zip(corners(leaning), leaning[2]) if name == "slip"]}))
 """
 	PLANE = 5 * 0.7   # the bead's, out from the tyre's middle
 
@@ -2552,6 +2771,7 @@ print("result " + json.dumps({"wheel": corners(wheel), "finishes": wheel[2], "dr
 		result = loaded(cls.SCRIPT)
 		cls.wheel, cls.finishes = [np.array(f) for f in result["wheel"]], np.array([f or "" for f in result["finishes"]])
 		cls.leaning = np.concatenate([np.array(f) for f in result["leaning"]])
+		cls.dished = [np.array(f) for f in result["dished"]]
 		cls.drum, cls.drummed = [np.array(f) for f in result["drum"]], result["drummed"]
 
 	@staticmethod
@@ -2616,6 +2836,25 @@ print("result " + json.dumps({"wheel": corners(wheel), "finishes": wheel[2], "dr
 		web = [self.facing(f)[2] / 2 for f in self.wheel if np.abs(f[:, 2] - (self.PLANE - 0.2)).max() < 1e-3]
 		self.assertEqual(sum(a < 0 for a in web), 1)
 		self.assertAlmostEqual(sum(a for a in web if a > 0), 24 * math.sin(math.pi / 24) * (49 - 4) - 6 * math.pi * 0.8 * 1.0, delta=0.6)
+
+	def test_a_dished_web_rises_from_its_boss_to_the_wall(self):
+		# its holes' edges, the valves on it and its edge at the wall all ride
+		# the dish, 1.2 in in at the boss and 0.2 at the wall
+		foot = self.PLANE - 1.2
+		rise = lambda r: np.interp(r, [2.0, 3.5, 5.0, 7.0], [0.0, 0.1, 0.5, 1.0])
+		corners = np.concatenate(self.dished)
+		out = np.array([math.cos(math.radians(15)), math.sin(math.radians(15))])
+		x, y = (corners[:, :2] - 5.0 * out) @ np.array([-out[1], out[0]]), (corners[:, :2] - 5.0 * out) @ out
+		edge = corners[(np.abs((x / 0.8) ** 2 + (y / 1.0) ** 2 - 1) < 1e-3) & (corners[:, 2] > foot - 1.0)]
+		up = edge[:, 2] - foot - rise(np.hypot(edge[:, 0], edge[:, 1]))
+		for face in (0.0, -0.5):   # the web's front, and its back half an inch behind it
+			own = np.abs(up - face) < 0.2
+			self.assertGreater(own.sum(), 17)
+			np.testing.assert_allclose(up[own], face, atol=1e-3)
+		r = np.hypot(corners[:, 0], corners[:, 1])
+		self.assertLess(np.abs(corners[np.abs(r - 7.0) < 1e-3][:, 2] - foot - 1.0).min(), 1e-3)
+		valve = corners[(np.abs(r - 3.4) < 0.26) & (np.abs(corners[:, 2] - foot - rise(3.4) - 0.45) < 0.02)]
+		self.assertGreater(len(valve), 10)
 
 	def test_the_plate_runs_straight_between_its_lobes(self):
 		top = self.PLANE - 0.2 + 0.2
@@ -2822,7 +3061,7 @@ class HeldTest(unittest.TestCase):
 	# the fuselage's under the canopy's edge, 18 in out. A wide piece is taken
 	# in to the line vertex by vertex, a small one moved in whole; the fixed
 	# ones stay `clear` inside the first skin out, and what the canopy carries
-	# goes as far as the outermost
+	# goes to `within` of the outermost
 	SCRIPT = """
 def walls(low, high, *out):
 	# skin from FS 240 to 300 between two waterlines, at each buttline out and its mirror's
@@ -2875,7 +3114,7 @@ print("result " + json.dumps({**spans("cockpit_panels", fixed), **spans("cockpit
 	@classmethod
 	def setUpClass(cls):
 		cls.result = loaded(cls.SCRIPT)
-		cls.clear = FACTS["layout"]["cockpit"]["clear"]
+		cls.clear, cls.within = (FACTS["layout"]["cockpit"][k] for k in ("clear", "within"))
 
 	def held(self, name, *out):
 		self.assertEqual(self.result[name]["count"], 8)
@@ -2904,10 +3143,10 @@ print("result " + json.dumps({**spans("cockpit_panels", fixed), **spans("cockpit
 	def test_a_fixed_piece_stops_at_the_first_skin(self):
 		self.held("under", 10, 18 - self.clear)
 
-	def test_what_the_canopy_carries_goes_out_to_its_own_skin(self):
-		self.held("frame", 10, 20)
-		self.held("edge", 10, 20)
-		self.held("mirror", -20, -18.5)
+	def test_what_the_canopy_carries_goes_out_to_just_inside_its_own_skin(self):
+		self.held("frame", 10, 20 - self.within)
+		self.held("edge", 10, 20 - self.within)
+		self.held("mirror", self.within - 20, self.within - 18.5)
 
 
 def primed(layout):

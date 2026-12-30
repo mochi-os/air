@@ -728,6 +728,115 @@ def lent(islands, baked, shaded, reach=0.75, count=5, undrawn=None):
 	return filled
 
 
+def parted(triangles, corners):
+	# Which UV island each of a mesh's triangles lies in (T,), numbered from
+	# nought: joined across the corners they share at one UV. triangles: their
+	# UVs (T, 3, 2) in the atlas's pixels; corners: their corners on the mesh
+	# (T, 3), by index
+	index, parent = {}, []
+
+	def find(i):
+		while parent[i] != i:
+			parent[i] = parent[parent[i]]
+			i = parent[i]
+		return i
+	roots = []
+	for places, points in zip(np.round(np.asarray(triangles, float) * 64).astype(int).tolist(), np.asarray(corners).tolist()):
+		own = []
+		for (u, v), point in zip(places, points):
+			key = (point, u, v)
+			if key not in index:
+				index[key] = len(parent)
+				parent.append(len(parent))
+			own.append(find(index[key]))
+		for other in own[1:]:
+			parent[find(other)] = find(own[0])
+		roots.append(own[0])
+	return np.unique([find(r) for r in roots], return_inverse=True)[1]
+
+
+def matched(triangles, places, corners, kinds, covered, reach=0.75):
+	# Where each texel of a mesh's UV islands too narrow for the bake (bare())
+	# takes its paint: from the face its own borders on the jet, at the point
+	# nearest it. The bake writes such a strip no texel, and it drew the gutter
+	# or whichever island lay beside it on the sheet: the pylons' edges stood
+	# 41 of 255 off the faces they join at the median. triangles: the mesh's
+	# UVs (T, 3, 2) in the atlas's pixels, y up as the bakes' rows run; places
+	# (T, 3, 3) on the jet; corners (T, 3) on the mesh, by index; kinds (T,)
+	# what each is of: a face takes no paint across an edge from another's;
+	# covered (H, W): what the bake painted. A strip among strips takes what
+	# the one nearer a painted face took. Returns the texels' rows and columns
+	# and those each copies, (N,) four times, none where no face it borders is
+	# painted
+	h, w = covered.shape
+	triangles, places, kinds = np.asarray(triangles, float), np.asarray(places, float), np.asarray(kinds)
+	islands = parted(triangles, corners)
+	order = np.argsort(islands, kind="stable")
+	members = np.split(order, np.flatnonzero(np.diff(islands[order])) + 1) if len(order) else []
+	waiting = [m for m in members if bare(triangles[m])]
+	ready = np.ones(len(triangles), bool)
+	for m in waiting:
+		ready[m] = False
+	sides = {}
+	for k, t in enumerate(np.asarray(corners).tolist()):
+		for i in range(3):
+			sides.setdefault(tuple(sorted((t[i], t[(i + 1) % 3]))), []).append(k)
+	took = {}   # each strip's texels painted so far: whence
+	while waiting:
+		left, done = [], []
+		for m in waiting:
+			beside = sorted({o for k in m for i in range(3) for o in sides[tuple(sorted((int(corners[k][i]), int(corners[k][(i + 1) % 3]))))] if ready[o] and kinds[o] == kinds[k]})
+			if not beside:
+				left.append(m)
+				continue
+			done.append(m)
+			own = {}
+			for k in m:
+				t = triangles[k]
+				(x0, y0), (x1, y1) = np.floor(t.min(0) - reach).astype(int), np.ceil(t.max(0) + reach).astype(int)
+				xs, ys = np.meshgrid(np.arange(max(x0, 0), min(x1, w - 1) + 1), np.arange(max(y0, 0), min(y1, h - 1) + 1))
+				xs, ys = xs.ravel(), ys.ravel()
+				weights, distance = closest(t, np.c_[xs + 0.5, ys + 0.5])
+				for x, y, share, off in zip(xs, ys, weights, distance):
+					if off <= reach and (y, x) not in took and ((y, x) not in own or off < own[y, x][0]):
+						own[y, x] = (off, share @ places[k])
+			if not own:
+				continue
+			points = np.array([p for _, p in own.values()])
+			best, at = np.full(len(points), np.inf), np.zeros((len(points), 2))
+			middle = np.zeros((len(points), 2))
+			for o in beside:
+				a, b, c = places[o]
+				along = b - a
+				normal = np.cross(along, c - a)
+				if not np.linalg.norm(normal) > 0:
+					continue
+				along, normal = along / np.linalg.norm(along), normal / np.linalg.norm(normal)
+				flat = np.stack([along, np.cross(normal, along)], 1)
+				share, off = closest((places[o] - a) @ flat, (points - a) @ flat)
+				off = np.hypot(off, (points - a) @ normal)
+				nearer = off < best
+				best[nearer], at[nearer], middle[nearer] = off[nearer], (share @ triangles[o])[nearer], triangles[o].mean(0)
+			for texel, near, inward in zip(own, at, middle):
+				# the texel under that point, or the nearest painted one in from
+				# the face's edge toward its middle
+				run = float(np.linalg.norm(inward - near))
+				for step in np.arange(0.0, max(run, 0.5), 0.5):
+					x, y = np.floor(near + (inward - near) * (step / run if run > 0 else 0.0)).astype(int)
+					if 0 <= x < w and 0 <= y < h and (covered[y, x] or (y, x) in took):
+						took[texel] = took.get((y, x), (y, x))
+						break
+		if not done:
+			break
+		for m in done:
+			ready[m] = True
+		waiting = left
+	if not took:
+		return tuple(np.zeros(0, np.int64) for _ in range(4))
+	to, source = np.array(list(took)), np.array(list(took.values()))
+	return to[:, 0], to[:, 1], source[:, 0], source[:, 1]
+
+
 def laid(corners, size, first, last, block=400000):
 	# The texels of rows `first` to `last` (not included) of a sheet `size`
 	# across that a mesh covers. corners: each triangle's corners on the sheet
@@ -821,6 +930,11 @@ class Cells:
 		key = (cell[:, 0] * self.span[1] + cell[:, 1]) * self.span[2] + cell[:, 2]
 		self.order = np.argsort(key, kind="stable")
 		self.keys = key[self.order]
+		# the cubes that hold any: where each one's points start in that
+		# order, past the last where they end, and its middle
+		first = np.flatnonzero(np.concatenate([[True], self.keys[1:] != self.keys[:-1]]))
+		self.starts = np.concatenate([first, [len(key)]])
+		self.middles = (cell[self.order[first]] + self.low + 0.5) * size
 
 	def near(self, a, b, reach):
 		# indices of the points in every cube within `reach` of the box round a and b
@@ -999,6 +1113,42 @@ def draw(keys, seed):
 	return np.sqrt(-2 * np.log(u)) * np.cos(2 * math.pi * v)
 
 
+def nearest(cells, segments, reach):
+	# Which of the points (cells, Cells) can have which segment (M, 2, 3) of a
+	# line as their nearest within `reach`: a list, one a segment, of [first,
+	# last) runs of the points' order (cells.order), and with them each run's
+	# place among the line's own points, whose count comes first. A cube's
+	# points lie within half its diagonal of its middle, so only a segment as
+	# near the middle as the nearest, less a diagonal, can be nearest to one
+	half = cells.size * math.sqrt(3) / 2 + 1e-6
+	ends = segments.reshape(-1, 3)
+	close = np.flatnonzero(((cells.middles > ends.min(0) - reach - half) & (cells.middles < ends.max(0) + reach + half)).all(1))
+	runs, count = [[] for _ in segments], 0
+	a, d = segments[:, 0], segments[:, 1] - segments[:, 0]
+	square = np.maximum((d * d).sum(1), 1e-18)
+	for part in range(0, len(close), 4096):
+		cubes = close[part:part + 4096]
+		q = cells.middles[cubes][:, None] - a
+		t = np.clip((q * d).sum(2) / square, 0, 1)
+		gap = np.linalg.norm(q - t[..., None] * d, axis=2)
+		least = gap.min(1)
+		kept = least < reach + half
+		sizes = cells.starts[cubes + 1] - cells.starts[cubes]
+		places = count + np.cumsum(sizes * kept) - sizes * kept
+		count += int((sizes * kept).sum())
+		cube, segment = np.nonzero((gap <= least[:, None] + 2 * half) & kept[:, None])
+		for m in np.unique(segment):
+			c = cube[segment == m]
+			runs[m].append((cells.starts[cubes[c]], sizes[c], places[c]))
+	return count, [tuple(np.concatenate(x) for x in zip(*r)) if r else None for r in runs]
+
+
+def spans(starts, sizes):
+	# The indices of runs laid end to end: each from its start, as many as its size
+	at = np.repeat(starts - np.concatenate([[0], np.cumsum(sizes)[:-1]]), sizes)
+	return at + np.arange(len(at))
+
+
 def tones(points, normals, segments, lines, spread, reach, seed=0.37, chunk=200000):
 	# The panels' tones, a factor about 1 at each point of the skin (N, 3,
 	# inches, any frame; normals (N, 3), its skin's): the paint steps across
@@ -1015,40 +1165,42 @@ def tones(points, normals, segments, lines, spread, reach, seed=0.37, chunk=2000
 	out = np.ones(len(points))
 	if not len(segments):
 		return out
-	cells = Cells(points, reach / 2)
+	# each point is measured against the few segments that can be its nearest
+	# (nearest()): against every one of its line's, a door's outline of
+	# hundreds each read against every texel within `reach` took 17 minutes
+	cells = Cells(points, reach / 12)
 	names, which = np.unique(lines, return_inverse=True)
 	steps = spread * math.sqrt(2) * draw(names, seed)
 	for k in range(len(names)):
-		seg = segments[which == k]
-		pick = np.unique(np.concatenate([cells.near(a, b, reach) for a, b in seg]))
-		seg = oriented(seg)
+		seg = oriented(segments[which == k])
 		ends, counts = np.unique(np.round(seg.reshape(-1, 3), 6), axis=0, return_counts=True)
 		free = {tuple(e) for e, c in zip(ends, counts) if c == 1}
 		loose = np.array([[tuple(np.round(a, 6)) in free, tuple(np.round(b, 6)) in free] for a, b in seg])
-		for part in range(0, len(pick), chunk):
-			index = pick[part:part + chunk]
-			q, n = points[index], normals[index]
-			best = np.full(len(index), np.inf)
-			off, beyond = np.zeros(len(index)), np.zeros(len(index))
-			for (a, b), (open_a, open_b) in zip(seg, loose):
-				d = b - a
-				length = float(np.linalg.norm(d))
-				if length < 1e-9:
-					continue
-				along = d / length
-				raw = (q - a) @ along
+		count, runs = nearest(cells, seg, reach)
+		pick, best = np.zeros(count, np.int64), np.full(count, np.inf)
+		off, beyond = np.zeros(count), np.zeros(count)
+		for (a, b), (open_a, open_b), run in zip(seg, loose, runs):
+			d = b - a
+			length = float(np.linalg.norm(d))
+			if length < 1e-9 or run is None:
+				continue
+			along = d / length
+			starts, sizes, places = run
+			theirs, mine = cells.order[spans(starts, sizes)], spans(places, sizes)
+			for part in range(0, len(mine), chunk):
+				index, own = theirs[part:part + chunk], mine[part:part + chunk]
+				q = points[index] - a
+				raw = q[:, 0] * along[0] + q[:, 1] * along[1] + q[:, 2] * along[2]
 				t = np.clip(raw, 0.0, length)
-				gap = np.linalg.norm(q - (a + t[:, None] * along), axis=1)
-				closer = gap < best
-				if not closer.any():
-					continue
-				best[closer] = gap[closer]
-				off[closer] = np.einsum("ij,ij->i", np.cross(along, q[closer] - a), n[closer])
-				past = np.where(raw < 0, -raw if open_a else 0.0, np.where(raw > length, raw - length if open_b else 0.0, 0.0))
-				beyond[closer] = past[closer]
-			side = np.clip(off / np.maximum(beyond, 0.01), -1.0, 1.0)
-			hold = (1 - smoothstep(best, reach / 2, reach)) * (1 - smoothstep(beyond, 0.0, reach / 2))
-			out[index] += steps[k] / 2 * side * hold
+				gap = np.linalg.norm(q - t[:, None] * along, axis=1)
+				closer = gap < best[own]
+				index, own, raw = index[closer], own[closer], raw[closer]
+				pick[own], best[own] = index, gap[closer]
+				off[own] = np.einsum("ij,ij->i", np.cross(along, q[closer]), normals[index])
+				beyond[own] = np.where(raw < 0, -raw if open_a else 0.0, np.where(raw > length, raw - length if open_b else 0.0, 0.0))
+		side = np.clip(off / np.maximum(beyond, 0.01), -1.0, 1.0)
+		hold = (1 - smoothstep(best, reach / 2, reach)) * (1 - smoothstep(beyond, 0.0, reach / 2))
+		out[pick] += steps[k] / 2 * side * hold
 	return out
 
 
@@ -1331,7 +1483,8 @@ def grained(places, normals, grain, spec, sheet, wear, inner=None):
 	# point, 1 where no photo read it, and how far one did, 0 to 1. A point
 	# takes its own side's, else the other's at its mirror image. inner: the
 	# sheet of the fins' inner faces, the detail above and how far out the skin
-	# read stands below, inches (spec inner), laid alike on both
+	# read stands below, inches (spec inner), laid on both, and below that the
+	# left one's own (inner left), laid on it wherever a photo reads it
 	places, normals = np.asarray(places, np.float32), np.asarray(normals, np.float32)
 	left, seen = facing_side(places, normals, sheet, wear, spec["near"])
 	out, sure = np.zeros(len(places), np.float32), np.zeros(len(places), np.float32)
@@ -1341,8 +1494,13 @@ def grained(places, normals, grain, spec, sheet, wear, inner=None):
 		out, sure = out * (1 - share) + read * share, sure * (1 - share) + share
 	if inner is not None:
 		own = {**spec, **spec["inner"]}
-		tone, stands = np.split(inner, 2)
+		tone, stands, port = (np.split(inner, 3) if "left" in own else (*np.split(inner, 2), None))
 		read, share = read_detail(tone, own, ["inner"], 0, places)
+		if port is not None:
+			# the left fin's own where a photo reads it
+			mark, much = read_detail(port, {**own, **own["left"]}, ["inner"], 0, places)
+			much = much * left
+			read, share = (read * share * (1 - much) + mark * much) / np.maximum(share * (1 - much) + much, 1e-6), share * (1 - much) + much
 		(s0, _), (_, w1) = own["box"]
 		column = np.clip(((places[:, 0] - s0) * own["scale"]).astype(int), 0, stands.shape[1] - 1)
 		row = np.clip(((w1 - places[:, 1]) * own["scale"]).astype(int), 0, len(stands) - 1)

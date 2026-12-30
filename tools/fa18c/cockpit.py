@@ -235,16 +235,6 @@ def facing(vertices, faces, outward):
 	return result
 
 
-def tube(centre, right, up, normal, radius, length, sides=24):
-	# an open tube's wall of radius from centre along normal by length, facing
-	# in toward its axis (a well's side)
-	ring = [right * (radius * math.cos(2 * math.pi * k / sides)) + up * (radius * math.sin(2 * math.pi * k / sides)) for k in range(sides)]
-	vertices = [centre + p for p in ring] + [centre + p + normal * length for p in ring]
-	faces = [(k, (k + 1) % sides, sides + (k + 1) % sides, sides + k) for k in range(sides)]
-	axis = normal.normalized()
-	return vertices, facing(vertices, faces, lambda m: -((m - centre) - axis * (m - centre).dot(axis)))
-
-
 def annulus(centre, right, up, normal, inner, outer, depth, sides=24):
 	# a ring standing depth along normal from centre's plane, inner to outer
 	# radius: its outer wall facing out, its inner wall facing the hole, its
@@ -508,7 +498,9 @@ def button(c, name, face, at, radius, proud, travel, drive, finish="black", guar
 	axes = (face.across.normalized(), -face.down.normalized(), face.normal.normalized())
 	edge = min(0.03, radius * 0.2, proud * 0.4)
 	c.joint(name, hinge, "slide", face.normal, drive, [[0, 0], [1, -travel * INCH]], momentary=True)
-	c.piece("cockpit", lathe(hinge, axes, [[radius, 0], [radius, proud - edge], [radius - edge, proud]], 28), name, finish)
+	# its foot 0.01 in off the face (half its side's height for one nearly flush) and its collar's floor 0.005 in,
+	# since on it they lie on the face and on each other
+	c.piece("cockpit", lathe(hinge, axes, [[radius, min(0.01, (proud - edge) / 2)], [radius, proud - edge], [radius - edge, proud]], 28), name, finish)
 	if guarded:
 		cup(c, face, at, guarded["radius"], guarded["depth"], finish, guarded["stripe"])
 		top, reach = face.at(*at, proud), (radius - edge) * 0.98
@@ -529,7 +521,7 @@ def button(c, name, face, at, radius, proud, travel, drive, finish="black", guar
 		c.grip(name, face.at(*at, proud), radius * INCH)
 		return
 	low = min(0.05, proud * 0.4)
-	c.piece("cockpit", lathe(hinge, axes, [[radius + 0.06, 0], [radius + 0.06, low * 0.6], [radius + 0.045, low], [radius + 0.012, low], [radius + 0.012, 0]], 20), finish="fitting" if finish == "metal" else "black")
+	c.piece("cockpit", lathe(hinge, axes, [[radius + 0.06, 0], [radius + 0.06, low * 0.6], [radius + 0.045, low], [radius + 0.012, low], [radius + 0.012, 0.005]], 20), finish="fitting" if finish == "metal" else "black")
 	c.grip(name, face.at(*at, proud), radius * INCH)
 
 
@@ -805,7 +797,7 @@ def toggle(c, name, face, at, positions, throw, drive, length=0.55, horizontal=F
 		c.piece("cockpit", lathe(hinge, axes, [[0.27, 0], [0.27, 0.015], [0.255, 0.022]], 20), finish="fitting")
 		c.piece("cockpit", lathe(hinge, axes, [[0.25, 0.02], [0.25, 0.085], [0.222, 0.1]], 6), finish="fitting")
 		foot = 0.09
-	c.piece("cockpit", lathe(hinge, axes, [[0.2, 0], [0.2, foot + 0.035], [0.186, foot + 0.05], [0.142, foot + 0.05], [0.142, foot + 0.01]], 20), finish="fitting")
+	c.piece("cockpit", lathe(hinge, axes, [[0.2, 0], [0.2, foot + 0.035], [0.186, foot + 0.05], [0.142, foot + 0.05], [0.142, foot + 0.02]], 20), finish="fitting")   # its floor over the nut's top
 	c.piece("cockpit", lathe(hinge, axes, [[0.142, foot], [0.134, foot + 0.05], [0.112, foot + 0.085], [0.07, foot + 0.105]], 14), finish=bushing)
 	c.piece("cockpit", lathe(hinge, axes, BATS[bat](length), 12), name, "metal")
 	across, up, normal = axes
@@ -888,12 +880,12 @@ def guard(c, name, face, at, width, length, proud, opening, drive, hinge="top", 
 	sense = 1 if hinge == "top" else -1
 	pin, barrel = (0.1, 0.08) if cover else (proud / 2, proud / 2)
 	c.joint(name, face.at(*at, pin), "rotate", face.across * -sense, drive, [[0, 0], [1, opening]], positions=2)
-	# the barrel along the hinged edge, fixed to the panel, its pin the hinge
-	c.piece("cockpit", cylinder(face.at(at[0] - width / 2, at[1], pin), face.across, barrel * INCH, width * INCH, 12))
+	# the barrel along the hinged edge, fixed to the panel, its pin the hinge, its ends just inside the cover's sides
+	c.piece("cockpit", cylinder(face.at(at[0] - width / 2 + 0.01, at[1], pin), face.across, barrel * INCH, (width - 0.02) * INCH, 12))
 	if bars:
 		middle = at[1] + sense * length / 2
 		for u, v, w, h in ((at[0], at[1] + sense * bars / 2, width, bars), (at[0], at[1] + sense * (length - bars / 2), width, bars),
-				(at[0] - (width - bars) / 2, middle, bars, length), (at[0] + (width - bars) / 2, middle, bars, length)):
+				(at[0] - (width - bars) / 2, middle, bars, length - 2 * bars), (at[0] + (width - bars) / 2, middle, bars, length - 2 * bars)):   # the sides between the ends, no corner laid twice
 			c.piece("cockpit", slab(face.at(u, v), face.across, -face.down, face.normal, w * INCH, h * INCH, proud * INCH), name, finish)
 		c.grip(name, face.at(at[0] + (width - bars) / 2, at[1] + sense * (length - bars / 2), proud), min(width, length) / 2 * INCH)   # on its free end's corner over a side bar, as far as the frame goes from the switch's bat standing up through it
 		return
@@ -1041,7 +1033,8 @@ def blade(c, bone, foot, tip, front, spec, finish):
 			swell.reverse()
 		c.piece("cockpit", prism(list(reversed(swell)), foot - normal * (depth * 0.62), normal, depth * 1.24), bone, finish)
 	start = bulb * INCH if bulb else 0.0
-	c.piece("cockpit", slab(foot + along * ((start + length) / 2) - normal * (depth / 2), across, along, normal, half * 2, length - start, depth), bone, bar)
+	whole = start * 1.6   # the bar from the bulb's end on, whose sides are its own
+	c.piece("cockpit", slab(foot + along * ((whole + length) / 2) - normal * (depth / 2), across, along, normal, half * 2, length - whole, depth), bone, bar)
 	face = foot + normal * (depth / 2)
 	first, last = start * 1.3, length * spec["end"] if "end" in spec else length - 0.12 * INCH
 	c.piece("cockpit", slab(face + along * ((first + last) / 2), across, along, normal, half * 1.92, last - first, 0.02 * INCH), bone, finish)
@@ -1057,7 +1050,7 @@ def blade(c, bone, foot, tip, front, spec, finish):
 				if d + on + rise + wide >= last:
 					continue
 				mark = [across * a + along * b for a, b in ((u, d + on), (u + reach, d + on + rise), (u + reach, d + on + rise + wide), (u, d + on + wide))]
-				if across.cross(along).dot(normal) > 0:
+				if across.cross(along).dot(normal) < 0:   # wound as prism() asks
 					mark.reverse()
 				c.piece("cockpit", prism(mark, top, normal, 0.006 * INCH), bone, "black")
 			d += stripe["spacing"] * INCH
@@ -1916,8 +1909,12 @@ def panel(c, layout):
 			# a plate with wells sunk into it, each a part may stand in (its
 			# sunk inches below the face): round (radius), or oblong (size
 			# across and down, its ends rounded) no deeper than the plate; the
-			# plate open over each, a round well's wall running on down past
-			# the plate to its floor, and the screw heads standing on the floor
+			# plate open over each, a round well past the plate a cup of its
+			# own up into the plate's back, a hair wider than its hole (its
+			# wall and floor welded to the plate at the hole's edge, the
+			# exterior's build turned the floor's face down), its floor
+			# thick enough to clear the feet standing in it, and the screw
+			# heads standing on the floor
 			depth = spec.get("depth", 0.25)
 			corners = [face.at(0, 0), face.at(face.width, 0), face.at(face.width, face.height), face.at(0, face.height)]
 			def oblong(w):
@@ -1931,9 +1928,11 @@ def panel(c, layout):
 						raise ValueError(f"layout.panel {name}: an oblong well deeper than its plate")
 					c.piece("cockpit", prism(oblong(w), face.at(*w["at"], -w["depth"] - 0.02), face.normal, 0.02 * INCH), finish=w.get("finish", "black"))
 				else:
-					if w["depth"] > depth:
-						c.piece("cockpit", tube(face.at(*w["at"], -w["depth"]), face.across, -face.down, face.normal, w["radius"] * INCH, (w["depth"] - depth) * INCH), finish=w.get("finish", "black"))
-					c.piece("cockpit", disc(face.at(*w["at"], -w["depth"] - 0.02), face.across, -face.down, face.normal, w["radius"] * INCH, 0.02 * INCH, 24), finish=w.get("finish", "black"))
+					if w["depth"] <= depth:
+						raise ValueError(f"layout.panel {name}: a round well no deeper than its plate")
+					inner, outer, low = w["radius"] + 0.005, w["radius"] + 0.05, -w["depth"] - 0.04
+					c.piece("cockpit", lathe(face.at(*w["at"]), (face.across.normalized(), -face.down.normalized(), face.normal.normalized()),
+						[[outer, low], [outer, 0.02 - depth], [inner, 0.02 - depth], [inner, -w["depth"]], [0, -w["depth"]]], 24), finish=w.get("finish", "black"))
 				head = w.get("head", {})
 				for u, v in w.get("screws", []):
 					c.piece("cockpit", disc(face.at(u, v, -w["depth"]), face.across, -face.down, face.normal, head["radius"] * INCH, head.get("proud", 0.02) * INCH, 10),
@@ -2114,8 +2113,10 @@ def panel(c, layout):
 		if name == "note":
 			continue
 		# a surface given as rows is ruled between each row and the next
-		for a, b in zip(spec["rows"], spec["rows"][1:]) if "rows" in spec else [(spec["a"], spec["b"])]:
-			ruled(c, {**spec, "a": a, "b": b}, eye, name)
+		rows = spec["rows"] if "rows" in spec else [spec["a"], spec["b"]]
+		for k, (a, b) in enumerate(zip(rows, rows[1:])):
+			outer = {"a": k == 0, "b": k == len(rows) - 2}   # which of the strip's lines are the surface's own
+			ruled(c, {**spec, "a": a, "b": b, "lent": [line for line in spec.get("lent", ()) if outer[line]]}, eye, name, tuple(outer.values()))
 	if "hud" in layout:
 		hud(c, layout["hud"], solved)
 	if "stick" in layout:
@@ -2371,7 +2372,7 @@ def backing(c, spec, modules, units=None, solved=None):
 	# `gap`, a floor at the face's depth closing the gap round it
 	solved = solved or Frame()
 	depth = spec.get("depth", 0.25)
-	outline = [solved.at(*p) for p in spec["outline"]]
+	outline = [solved.at(*p) + FORWARD * (0.02 * INCH) for p in spec["outline"]]   # behind its modules' faces, which it runs in under where a hole passes its outline
 	holes = []
 	for name in spec.get("holes", []):
 		module = modules[name]
@@ -2404,12 +2405,16 @@ def resampled(points, n):
 	return out
 
 
-def ruled(c, spec, eye, name=""):
+def ruled(c, spec, eye, name="", shut=(True, True)):
 	# A surface of the cockpit's shell (layout.panel surfaces: its walls, the
 	# consoles' tops and faces, the floor) ruled between two measured lines
 	# (a and b, points FS, WL BL in, each run the same way), samples steps
 	# along each, turned to face the eye and given thickness away from it
-	# so it closes. Without samples the two lines' points pair as given (as
+	# so it closes, but along a line (shut: a's, b's) where the next strip of
+	# the same surface carries it on: closed there too, the two strips' edges
+	# lay on each other. Along its `lent` sides, where another surface's edge
+	# runs along the same line, its back stops half its thickness short, so
+	# its own edge slants in under the other's. Without samples the two lines' points pair as given (as
 	# many on each, at matching stations): resampled each along its own
 	# length, a line with a kink the other lacks skews the rulings across it
 	if "samples" in spec:
@@ -2422,6 +2427,9 @@ def ruled(c, spec, eye, name=""):
 			raise ValueError(f"layout.panel surfaces {name}: its lines pair point by point, but a has {n} points and b {len(rows[1])}")
 	front = [p for i in range(n) for p in (rows[0][i], rows[1][i])]
 	back = [p + (p - eye).normalized() * (spec.get("thickness", 0.1) * INCH) for p in front]
+	for side in spec.get("lent", ()):
+		for i in range("ab".index(side), len(back), 2):
+			back[i] = back[i] + (back[i ^ 1] - back[i]).normalized() * (spec.get("thickness", 0.1) / 2 * INCH)
 	quads = [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n - 1)]
 	middle = sum(front, Vector()) / len(front)
 	a, b, d = (front[k] for k in quads[(n - 1) // 2][:3])
@@ -2433,7 +2441,7 @@ def ruled(c, spec, eye, name=""):
 	faces = list(quads) + [tuple(len(front) + k for k in (q[0], q[3], q[2], q[1])) for q in quads]
 	edges = collections.Counter((q[k], q[(k + 1) % 4]) for q in quads for k in range(4))
 	for (u, v) in edges:
-		if (v, u) not in edges:
+		if (v, u) not in edges and (shut[u % 2] or u % 2 != v % 2):
 			faces.append((v, u, len(front) + u, len(front) + v))
 	c.piece("cockpit", (front + back, faces), finish=spec.get("finish", "black"))
 
@@ -2454,14 +2462,24 @@ def hud(c, spec, solved=None):
 	# The HUD's frame and combiner (layout.panel hud, in the cockpit photos'
 	# solve's frame, solved): each post an open frame of bars, from end to end
 	# (legs), its width across the jet, in the jet's own frame where the post
-	# says so (`frame`: "jet"), and the glass plates between the posts, each
-	# on its corners
+	# says so (`frame`: "jet"), with the flat plate it stands on where it has
+	# one (`plate`: its outline, FS and WL, and its middle's buttline, as thick
+	# as the bars are wide), and the glass plates between the posts, each on
+	# its corners
 	solved = solved or Frame()
 	for side in ("left", "right"):
 		post = spec["posts"][side]
 		place = Frame() if post.get("frame") == "jet" else solved
 		for a, b in post["legs"]:
 			c.piece("cockpit", bar(place.at(*a), place.at(*b), post["width"] * INCH, post["depth"] * INCH, PORT), finish="black")
+		if "plate" in post:
+			points, middle = post["plate"]["outline"], post["plate"]["buttline"]
+			base = place.at(*points[0], middle - post["width"] / 2)
+			axis = place.at(*points[0], middle + post["width"] / 2) - base
+			outline = [place.at(*p, middle - post["width"] / 2) - base for p in points]
+			if sum((a.cross(b).dot(axis) for a, b in zip(outline, outline[1:])), 0.0) < 0:   # wound as prism() asks
+				outline.reverse()
+			c.piece("cockpit", prism(outline, base, axis.normalized(), axis.length), finish="black")
 	for name, plate in sorted(spec["glass"].items()):
 		c.piece("glass", flat_plate([solved.at(*p) for p in plate["corners"]], plate["thickness"] * INCH, -solved.forward))
 		c.combiner.append([exported(solved.at(*p)) for p in plate["corners"]])
@@ -3341,17 +3359,17 @@ def bow(c, spec, arch):
 	# frame: its forward wall (`wall`), `gap` in aft of the arch's face while
 	# the canopy is shut, behind the seal (`seal`) along its forward face,
 	# each `depth` in deep from the skin in the bow's plane and `thickness`
-	# thick; at each foot a web (`gussets`) carrying the wall on to `depth`
-	# in deep at the foot, its inner edge running straight up to the wall
-	# `height` in up the leg, posts across between them leaving `holes`
-	# lightening holes, each bar `bar` in wide; a lip (`lip`) standing in
-	# square to the skin along the edge; and
-	# a cable bundle (`cable`) from the foot on the side `from` points to,
+	# thick, the seal's outer edge `sunk` in under the skin; at each foot a
+	# web (`gussets`) carrying the wall on to `depth` in deep at the foot, its
+	# inner edge running straight up to the wall `height` in up the leg, posts
+	# across between them leaving `holes` lightening holes, each bar `bar` in
+	# wide; a lip (`lip`) standing in square to the skin along the edge; and a
+	# cable bundle (`cable`) from the foot on the side `from` points to,
 	# `along` the band's width aft of the bow and standing `stand` in off the
-	# skin, over the crown to BL `to`, held to the skin by P-clamps
-	# (`clamps`) at `pitch` along it, a lead from it to each of `leads`. Its
-	# feet stand on the sill: each foot's section moved up the bow to WL
-	# `foot`, the edge's ends where the frame meets the sill aft
+	# skin, over the crown to BL `to`, held to the skin by P-clamps (`clamps`)
+	# at `pitch` along it, a lead from it to each of `leads`. Its feet stand
+	# on the sill: each foot's section moved up the bow to WL `foot`, the
+	# edge's ends where the frame meets the sill aft
 	line, _, (first, last), lean, inwards = bowline(arch)
 	line, inwards = list(line), list(inwards)
 	if "foot" in spec:
@@ -3384,15 +3402,16 @@ def bow(c, spec, arch):
 		sections.append({"inward": inward, "start": start, "edge": e, "normal": normal, "run": run, "skin": onskin})
 	path = line[first:last + 1]
 
-	def band(offsets, depth):
-		# rings in the bow's plane from the skin to depth in deep, between two offsets aft of it
+	def band(offsets, depth, sunk=0.0):
+		# rings in the bow's plane from the skin, or sunk in under it, to depth in deep, between two offsets aft of it
 		rings = []
 		for s in sections:
 			a, b = s["skin"](offsets[0]), s["skin"](offsets[1])
 			reach = s["inward"] * (depth * INCH - inside)
-			rings.append([a, a + reach, b + reach, b])
+			outer = s["inward"] * (sunk * INCH)
+			rings.append([a + outer, a + reach, b + reach, b + outer])
 		return loft(wound(rings, path))
-	c.piece("cockpit", band((gap, front), seal["depth"]), "canopy_gone", seal["finish"])
+	c.piece("cockpit", band((gap, front), seal["depth"], seal["sunk"]), "canopy_gone", seal["finish"])
 	c.piece("cockpit", band((front, back), wall["depth"]), "canopy_gone", finish)
 	t, reach = lip["thickness"] * INCH, lip["depth"] * INCH
 	lips = [[s["edge"] - s["run"] * t + s["normal"] * inside, s["edge"] - s["run"] * t + s["normal"] * reach, s["edge"] + s["normal"] * reach, s["edge"] + s["normal"] * inside] for s in sections]
@@ -3401,9 +3420,10 @@ def bow(c, spec, arch):
 	if gussets:
 		width = gussets["bar"] * INCH
 
-		def bar(a, b):
-			along = (b - a).normalized()
-			return slab((a + b) / 2, along, lean.cross(along).normalized(), lean, (b - a).length + width, width, back - front)
+		def bar(a, b, ease):
+			# a bar of the wall's own thickness, less `ease` inches off each face, so that where bars and wall cross no two faces lie in one plane
+			along, ease = (b - a).normalized(), ease * INCH
+			return slab((a + b) / 2 + lean * ease, along, lean.cross(along).normalized(), lean, (b - a).length + width, width, back - front - 2 * ease)
 		for order in (sections, sections[::-1]):
 			lengths = [0.0]
 			for s, n in zip(order, order[1:]):
@@ -3417,10 +3437,10 @@ def bow(c, spec, arch):
 				return a["skin"](front).lerp(b["skin"](front), u) + a["inward"].lerp(b["inward"], u).normalized() * (depth * INCH - inside)
 			height, base, deep = gussets["height"] * INCH, wall["depth"] - gussets["bar"] / 2, gussets["depth"] - gussets["bar"] / 2
 			corner, top, holes = point(width / 2, deep), point(height, base), gussets["holes"]
-			c.piece("cockpit", bar(point(width / 2, base), corner), "canopy_gone", finish)   # along the foot
-			c.piece("cockpit", bar(corner, top), "canopy_gone", finish)   # the inner edge
+			c.piece("cockpit", bar(point(width / 2, base), corner, 0.01), "canopy_gone", finish)   # along the foot
+			c.piece("cockpit", bar(corner, top, 0.02), "canopy_gone", finish)   # the inner edge
 			for k in range(1, holes):
-				c.piece("cockpit", bar(point(width / 2 + (height - width / 2) * k / holes, base), corner.lerp(top, k / holes)), "canopy_gone", finish)
+				c.piece("cockpit", bar(point(width / 2 + (height - width / 2) * k / holes, base), corner.lerp(top, k / holes), 0.03), "canopy_gone", finish)
 	cable = spec.get("cable")
 	if cable:
 		radius, along, stand = cable["radius"] * INCH, cable["along"], cable["stand"] * INCH
@@ -3452,11 +3472,11 @@ def bow(c, spec, arch):
 			tangent = (points[j + 1] - points[j]).normalized()
 			normal = route[j][1].lerp(route[j + 1][1], u)
 			normal = (normal - tangent * normal.dot(tangent)).normalized()
-			# a collar round the bundle and its tab out to the skin, square to the bundle
+			# a collar round the bundle and its tab out to the skin, square to the bundle, a little narrower than the collar
 			c.piece("cockpit", cylinder(centre - tangent * (width / 2), tangent, radius + thick, width, 12), "canopy_gone", clamps["finish"])
 			foot = centre - normal * (stand - inside)
 			side = tangent.cross(normal).normalized()
-			c.piece("cockpit", slab((centre + foot) / 2 - side * (thick / 2), tangent, normal, side, width, (centre - foot).length, thick), "canopy_gone", clamps["finish"])
+			c.piece("cockpit", slab((centre + foot) / 2 - side * (thick / 2), tangent, normal, side, width - 0.04 * INCH, (centre - foot).length, thick), "canopy_gone", clamps["finish"])
 			s += pitch
 		for target in cable.get("leads", []):
 			end = at(*target)
@@ -3511,13 +3531,15 @@ def sides(c, spec):
 			# the web's normal, into the cockpit
 			n = along.cross(up).normalized()
 			return n if n.dot(inward) > 0 else -n
-		# the outer wall, the top and the foot, each a strip lofted along the stations
+		# the outer wall, the top and the foot, each a strip lofted along the
+		# stations, the top and the foot from the wall's inner face in, as the
+		# wall's own edges are theirs over its thickness
 		feet, tops = [wall(s, 0) for s in edges], [wall(s, 1) for s in edges]
 		path = feet
 		strips = (
 			[[f, t, t + inward * thick, f + inward * thick] for f, t in zip(feet, tops)],
-			[[t, t + inward * depth, t + inward * depth - UP * thick, t - UP * thick] for t in tops],
-			[[f, f + inward * depth, f + inward * depth + UP * thick, f + UP * thick] for f in feet])
+			[[t + inward * thick, t + inward * depth, t + inward * depth - UP * thick, t + inward * thick - UP * thick] for t in tops],
+			[[f + inward * thick, f + inward * depth, f + inward * depth + UP * thick, f + inward * thick + UP * thick] for f in feet])
 		for rings in strips:
 			c.piece("cockpit", loft(wound(rings, path)), "canopy_gone", finish)
 		# the seal under the foot, an oval tube `across` either side and `height` either side of its middle
@@ -3568,10 +3590,11 @@ def sides(c, spec):
 			c.piece("cockpit", disc(lens, *frame(FORWARD)[:2], FORWARD, camera["lens"] * INCH, 0.1 * INCH, 16), "canopy_gone", camera.get("glass", "screen"))
 		unit = spec.get("box")
 		if unit:
-			# the electronics box on the web's face, from the box's foot up
+			# the electronics box on the web's face, from the box's foot up, its back a hair off the doubler's
 			middle = (unit["from"] + unit["to"]) / 2
 			foot, up, along, _ = web(middle, unit["foot"])
 			n = face(up, along)
+			foot = foot + n * (0.02 * INCH)
 			length = (web(unit["to"], 0)[0] - web(unit["from"], 0)[0]).length
 			c.piece("cockpit", slab(foot + up * (unit["height"] / 2 * INCH), along, up, n, length, unit["height"] * INCH, unit["depth"] * INCH), "canopy_gone", finish)
 			for offset, rise, colour in unit.get("lamps", {}).get("right" if side > 0 else "left", []):
@@ -3700,7 +3723,7 @@ def actuator(c, spec):
 		inner, outer = middle + side * bracket["gap"], middle + side * (bracket["gap"] + bracket["thickness"])
 		c.piece("cockpit", profile(bracket["outline"], min(inner, outer), max(inner, outer)), finish=bracket["finish"])
 	c.piece("cockpit", cylinder(at(*spec["foot"][:2], middle - bracket["gap"] - bracket["thickness"] - 0.1), -PORT, rod["pin"] * INCH, 2 * (bracket["gap"] + bracket["thickness"] + 0.1) * INCH, 12), "actuator_swing", rod["finish"])
-	c.piece("cockpit", cylinder(foot, axis, rod["radius"] * INCH, length - tube["eye"] * INCH, 12), "actuator_swing", rod["finish"])
+	c.piece("cockpit", cylinder(foot, axis, rod["radius"] * INCH, length - 2 * tube["eye"] * INCH, 12), "actuator_swing", rod["finish"])   # its end inside the tube, whose own end stops at the eye
 	low = eye - axis * (tube["length"] * INCH)
 	c.piece("cockpit", cylinder(low, axis, tube["radius"] * INCH, (tube["length"] - tube["eye"]) * INCH, 16), "actuator_slide", tube["finish"])
 	c.piece("cockpit", cylinder(low - axis * (0.1 * INCH), axis, (tube["radius"] + 0.12) * INCH, tube["collar"] * INCH, 16), "actuator_slide", spec["finish"])
@@ -3843,7 +3866,7 @@ def throttles(c, spec, modules, solved=None):
 				finish = arm.get("finish", grip.get("finish", "black"))
 				c.piece("cockpit", bar(frame_point(cx, cy, cz - arm["depth"]), frame_point(cx, cy, turn + thick / 2), thick * INCH, chord * INCH, y), bone, finish=finish)
 				run = Vector((bx - cx, by - cy)).normalized() * (thick / 2)   # past each upright by half its thickness, so the corners close
-				c.piece("cockpit", bar(frame_point(cx - run.x, cy - run.y, turn), frame_point(bx + run.x, by + run.y, turn), chord * INCH, thick * INCH, x), bone, finish=finish)
+				c.piece("cockpit", bar(frame_point(cx - run.x, cy - run.y, turn), frame_point(bx + run.x, by + run.y, turn), chord * INCH, (thick - 0.02) * INCH, x), bone, finish=finish)   # just inside the uprights' ends, whose corners it fills
 				c.piece("cockpit", bar(frame_point(bx, by, turn - thick / 2), frame_point(bx, by, arm["reach"]), thick * INCH, chord * INCH, y), bone, finish=finish)
 		finish = grip.get("finish", "black")
 		body = moulded(grip["casting"], origin, (x, y, z))

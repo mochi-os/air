@@ -21,6 +21,7 @@ import math
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -309,6 +310,11 @@ def faces(objects, group, depth=0.0005, steps=6):
 	for obj in objects:
 		_, owner, walls = surfaces[obj.name]
 		others = [s for name, (shells, _, _) in surfaces.items() if keys[name] == keys[obj.name] for s in shells]
+		# the boxes the shells can cover a point in: read for all of them at
+		# once, since a jet's hundreds of thousands of triangles each met its
+		# thousands of shells
+		low = np.array([s.low for s in others], float).reshape(-1, 3) - depth
+		high = np.array([s.high for s in others], float).reshape(-1, 3) + depth
 		mesh, matrix = obj.data, obj.matrix_world
 		flip = -1 if matrix.determinant() < 0 else 1
 		mesh.calc_loop_triangles()
@@ -317,9 +323,13 @@ def faces(objects, group, depth=0.0005, steps=6):
 			if t.polygon_index in walls:
 				found.setdefault(t.polygon_index, []).append(tuple(t.vertices))
 				continue
-			own = owner.get(t.polygon_index, ())
-			rest = [s for s in others if s not in own]
 			corners = [matrix @ mesh.vertices[i].co for i in t.vertices]
+			own = owner.get(t.polygon_index, ())
+			middle, placed = np.array(next(samples(corners, steps))), np.array(corners)
+			if all(others[i] in own for i in np.flatnonzero(((low <= middle) & (middle <= high)).all(1))):
+				continue   # its middle in no other shell's box: seen
+			near = ((low <= placed.max(0) + STEP) & (placed.min(0) - STEP <= high)).all(1)
+			rest = [s for s in (others[i] for i in np.flatnonzero(near)) if s not in own]
 			normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]) * flip
 			if not rest or normal.length == 0:
 				continue

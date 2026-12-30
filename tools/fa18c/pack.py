@@ -247,8 +247,9 @@ def triangles(data, frames, drawn, weight=0.0):
 
 
 def differing(x, y):
-	# How many triangles of x have no match in y, and of y none in x: by their rounded corners first, then by their
-	# nearest within tolerance. A triangle of no area draws nothing, and gltfpack drops it
+	# How many triangles of x have no match in y, and of y none in x: by their rounded corners first, then each with the
+	# nearest within tolerance, since specks smaller than it fit one another too. A triangle of no area draws nothing, and
+	# gltfpack drops it
 	empty = np.zeros((0, 3, 8))
 	(tx, kx), (ty, ky) = ford.canonical(x if x is not None else empty), ford.canonical(y if y is not None else empty)
 	missing, extra = ford.unmatched(kx, ky), ford.unmatched(ky, kx)
@@ -260,7 +261,7 @@ def differing(x, y):
 	for i in missing:
 		middle = tx[i][:, :3].mean(axis=0)
 		near = (j for step in around for j in middles.get(tuple(np.round(middle + np.array(step) * 1e-3, 3)), ()))
-		match = next((j for j in near if j in spare and ford.same(tx[i], ty[j])), None)
+		match = min((j for j in near if j in spare and ford.same(tx[i], ty[j])), key=lambda j: np.abs(ty[j][:, :3].mean(axis=0) - middle).sum(), default=None)
 		if match is not None:
 			spare.discard(match)
 		elif not ford.degenerate(tx[i]):

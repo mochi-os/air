@@ -17,8 +17,9 @@
 # inch, stations running right on both from grain box's first: 0 where no photo
 # read it, else the log brightness against the paint round it, 128 at 0 and
 # SPAN at 1 and 255.
-# INNER.png: the fins' inner faces (grain inner), read off the right one from
-# port, the same way, and below that how far out the skin read stands, inches.
+# INNER.png: the fins' inner faces (grain inner), the right one's read from
+# port, the same way, below that how far out the skin read stands, inches, and
+# below that the left one's read from starboard (inner left).
 import json, sys
 from pathlib import Path
 
@@ -197,6 +198,8 @@ def side(jet, tris, layout, sign, cameras, open_photo, face=None):
 	spec = layout["paint"]["grain"]
 	if face:
 		spec = {**spec, **spec[face]}
+		if sign > 0:   # the left fin's inner face, seen from starboard
+			spec = {**spec, **spec["left"]}
 	scale, ((s0, s1), (w0, w1)) = spec["scale"], spec["box"]
 	wide, tall = int((s1 - s0) * scale), int((w1 - w0) * scale)
 	tone, known = np.zeros((tall, wide)), np.zeros((tall, wide), bool)
@@ -207,6 +210,10 @@ def side(jet, tris, layout, sign, cameras, open_photo, face=None):
 		corners = np.array(piece["points"], float)
 		(f0, h0), (f1, h1) = np.maximum(corners.min(0) - 4, (s0, w0)), np.minimum(corners.max(0) + 4, (s1, w1))
 		c0, c1, r0, r1 = int((f0 - s0) * scale), int((f1 - s0) * scale), int((w1 - h1) * scale), int((w1 - h0) * scale)
+		if piece.get("plain"):
+			stations, heights = np.meshgrid(s0 + (np.arange(c0, c1) + 0.5) / scale, w1 - (np.arange(r0, r1) + 0.5) / scale)
+			known[r0:r1, c0:c1] |= finish.within(corners, stations, heights)
+			continue
 		many = scale * FINER
 		stations, heights = s0 + (np.arange(c0 * FINER, c1 * FINER) + 0.5) / many, w1 - (np.arange(r0 * FINER, r1 * FINER) + 0.5) / many
 		reach = (tris[..., 0].max(1) > f0) & (tris[..., 0].min(1) < f1) & (tris[..., 1].max(1) > h0) & (tris[..., 1].min(1) < h1)
@@ -222,7 +229,7 @@ def side(jet, tris, layout, sign, cameras, open_photo, face=None):
 		light = light.reshape(r1 - r0, FINER, c1 - c0, FINER).mean((1, 3))
 		square = square.reshape(out.shape).reshape(r1 - r0, FINER, c1 - c0, FINER).min((1, 3))
 		stations, heights = np.meshgrid(s0 + (np.arange(c0, c1) + 0.5) / scale, w1 - (np.arange(r0, r1) + 0.5) / scale)
-		here = np.isfinite(light) & (square > SQUARE) & finish.within(corners, stations, heights) & ~drawn(jet, layout, sign, stations, heights, face)
+		here = np.isfinite(light) & (square > spec.get("square", SQUARE)) & finish.within(corners, stations, heights) & ~drawn(jet, layout, sign, stations, heights, face)
 		value, sure = fine(np.log(np.maximum(np.nan_to_num(light, nan=1.0), 2.0)), here, scale, spec["wide"])
 		window = (slice(r0, r1), slice(c0, c1))
 		sure &= ~known[window]
@@ -232,13 +239,17 @@ def side(jet, tris, layout, sign, cameras, open_photo, face=None):
 
 
 def inner(jet, layout, cameras, open_photo):
-	# The fins' inner faces: the right one's, seen from port, and where it stands
+	# The fins' inner faces: the right one's, seen from port, where it stands,
+	# and the left one's, seen from starboard
 	spec = {**layout["paint"]["grain"], **layout["paint"]["grain"]["inner"]}
 	tris = jet.textured(names=spec["parts"])[0]
 	tone = side(jet, tris, layout, -1, cameras, open_photo, "inner")
 	scale, ((s0, s1), (w0, w1)) = spec["scale"], spec["box"]
 	out, _ = skin(tris, -1, s0 + (np.arange(int((s1 - s0) * scale)) + 0.5) / scale, w1 - (np.arange(int((w1 - w0) * scale)) + 0.5) / scale)
-	return np.concatenate([tone, np.where(np.isfinite(out), np.clip(np.rint(np.nan_to_num(out)), 1, 255), 0).astype(np.uint8)])
+	sheets = [tone, np.where(np.isfinite(out), np.clip(np.rint(np.nan_to_num(out)), 1, 255), 0).astype(np.uint8)]
+	if "left" in spec:
+		sheets.append(side(jet, jet.textured(names=spec["left"]["parts"])[0], layout, 1, cameras, open_photo, "inner"))
+	return np.concatenate(sheets)
 
 
 def main():

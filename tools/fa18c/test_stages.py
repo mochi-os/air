@@ -165,6 +165,53 @@ class AtlasesTest(unittest.TestCase):
 			self.read({"extensions": {"KHR_texture_basisu": {"source": 0}}})
 
 
+class SpreadTest(unittest.TestCase):
+	# What colour a triangle takes from the paint (stages.spread()): pale paint 0.4 with a dark seam 0.1 round a door's
+	# edge, on a 64-texel picture, and paint shading evenly across
+	uvs = np.array([[[8, 8], [56, 8], [56, 56]], [[8, 8], [56, 56], [8, 56]]]) / 64
+
+	def picture(self, value):
+		return np.broadcast_to(np.asarray(value, float)[..., None], (64, 64, 3))
+
+	def test_a_door_of_two_triangles_with_every_corner_on_its_seam_takes_its_paint(self):
+		paint = np.full((64, 64), 0.4)
+		paint[7:10, 7:58] = paint[54:58, 7:58] = paint[7:58, 7:10] = paint[7:58, 54:58] = 0.1
+		self.assertAlmostEqual(stages.sample(self.picture(paint), self.uvs.reshape(-1, 2)).mean(), 0.1)
+		true = paint[8:56, 8:56].mean()
+		self.assertAlmostEqual(stages.spread(self.picture(paint), self.uvs).mean(), true, delta=0.02)
+		self.assertGreater(true, 0.35)
+
+	def test_shading_across_a_triangle_is_kept_at_its_corners(self):
+		even = stages.spread(self.picture(np.tile((np.arange(64) + 0.5) / 64, (64, 1))), self.uvs)
+		np.testing.assert_allclose(even[..., 0], self.uvs[..., 0], atol=0.08)   # a corner's colour held to the paint's a twelfth of the way in
+
+	def test_no_corner_is_paler_or_darker_than_the_paint_under_its_triangle(self):
+		split = np.where(np.arange(64) < 20, 0.05, 0.9) * np.ones((64, 1))
+		found = stages.spread(self.picture(split), self.uvs)
+		self.assertGreaterEqual(found.min(), 0.05)
+		self.assertLessEqual(found.max(), 0.9)
+
+	def test_each_triangle_takes_its_own_paint_however_many_there_are(self):
+		halves = np.where(np.arange(64) < 32, 0.2, 0.7) * np.ones((64, 1))
+		left = np.array([[4, 4], [20, 4], [20, 20]]) / 64
+		many = np.where(np.arange(45000)[:, None, None] < 22500, left, left + [0.5, 0])
+		found = stages.spread(self.picture(halves), many)
+		np.testing.assert_allclose(found[:22500], 0.2)
+		np.testing.assert_allclose(found[22500:], 0.7)
+
+	def test_the_posed_jet_takes_its_colours_so(self):
+		# the fan of a part of two triangles, its corners on the seam, through posed() itself
+		paint = np.full((64, 64), 0.4)
+		paint[7:10, 7:58] = paint[54:58, 7:58] = paint[7:58, 7:10] = paint[7:58, 54:58] = 0.1
+		tris = np.array([[[0, 0, 0], [1, 0, 0], [1, 1, 0]], [[0, 0, 0], [1, 1, 0], [0, 1, 0]]], float)
+		model = unittest.mock.Mock(nodes=[{"name": "door", "mesh": 0, "parent": None}], meshes=[[(tris, "paint")]], uvs=[[self.uvs.reshape(-1, 2)]])
+		model.worlds.return_value = {0: np.eye(4)}
+		(_, _, colours, _, _), = stages.posed(model, {}, {}, {"paint": (self.picture(paint), np.array([1.0, 0.5, 1.0]))})
+		true = paint[8:56, 8:56].mean()
+		self.assertAlmostEqual(colours[..., 0].mean(), true, delta=0.02)
+		self.assertAlmostEqual(colours[..., 1].mean(), true / 2, delta=0.01)
+
+
 class RoundsTest(unittest.TestCase):
 	def check(self, stage, paint=0.3):
 		with tempfile.TemporaryDirectory() as folder:

@@ -168,6 +168,31 @@ class SideTest(unittest.TestCase):
 		self.assertLess(at(125, 100), 128 - 45)
 		self.assertLess(abs(at(135, 100) - 128), 6)
 
+	def test_the_left_fins_inner_face_is_read_from_starboard_below_the_rights(self):
+		# the left fin's 5 in out, seen from starboard of it, a line at FS 135 on
+		# it, and a plain piece forward of what the photo reads of it
+		away = 10.0
+		eye = grain.check.FRAME.model(np.array([[130.0, 100.0, -5.0]]))[0] + [0, 0, away]
+		cameras = {"one": {"photo": "one", "size": [600, 400], "camera": [10 / 0.0254 * away, math.pi, 0, 0, -eye[0], eye[1], eye[2]]}}
+		x, y = np.meshgrid(np.arange(600), np.arange(400))
+		photo = 120.0 * (1 + np.random.default_rng(4).normal(0, 0.01, x.shape))
+		photo[np.abs(x - 250) < 1.6] *= 0.5   # at FS 135, forward to its right
+		read = [[122, 90], [148, 90], [148, 112], [122, 112]]
+		inner = {"box": [[110, 150], [85, 115]], "scale": SCALE, "parts": ["fin_right"], "left": {"parts": ["fin_left"], "square": 0.2, "skin": [
+			{"photo": "one", "face": "inner", "points": read}, {"plain": True, "face": "inner", "points": [[112, 90], [124, 90], [124, 112], [112, 112]]}]}}
+		sides = {"fin_right": np.array(quad(90, 170, 70, 130, 5), float), "fin_left": np.array(quad(90, 170, 70, 130, -5), float)}
+		jet = mock.Mock(has=lambda name: False, textured=lambda names: (sides[names[0]], None))
+		for what, square, line in (("square on", 0.2, True), ("further round than its limit", 1.1, False)):
+			with self.subTest(what):
+				inner["left"]["square"] = square
+				layout = {"markings": {}, "stencils": {}, "paint": {"grain": dict(self.layout["paint"]["grain"], without=[], inner=inner, skin=[])}}
+				with contextlib.redirect_stdout(io.StringIO()):
+					sheet = grain.inner(jet, layout, cameras, lambda name: photo)
+				self.assertEqual(sheet.shape, (3 * 30 * SCALE, 40 * SCALE))
+				at = lambda station, height: int(sheet[2 * 30 * SCALE + int((115 - height) * SCALE), int((station - 110) * SCALE)])
+				self.assertEqual(at(135, 100) in range(1, 128 - 45), line)
+				self.assertEqual([at(115, 100), at(145, 87)], [128, 0], "the plain piece, and off both")
+
 	def test_skin_seen_edge_on_is_not_read(self):
 		# leaning back 75 degrees from the camera
 		a = quad(90, 170, 70, 130, 20)

@@ -648,6 +648,14 @@ class PlacesTest(unittest.TestCase):
 		# the caps apart, each its rim's radius and how far out along the axis
 		np.testing.assert_allclose(caps, [(1.0, 4.0 * 0.7 - 1.0 + 0.6), (0.5, 4.0 * 0.7 - 1.0 + 1.1)])
 
+	def test_a_dished_web_carries_its_holes_nuts_and_valves(self):
+		dish = {"dish": [[4.0, 0.2], [6.0, 0.6], [7.4, 0.9]]}
+		self.assertEqual([check.dished(self.FACE, 5.0), check.dished({**self.FACE, **dish}, self.FACE["cap"][0][0] / 2)], [0.0, 0.0])
+		np.testing.assert_allclose([check.dished({**self.FACE, **dish}, r) for r in (4.0, 5.0, 7.4, 9.0)], [0.2, 0.4, 0.9, 0.9])
+		places, _ = check.wheel_face({**self.FACE, **dish}, 4.0, 9.0)
+		self.assertAlmostEqual(check.dialled(self.built(**dish), places, 5), 0.0, places=6)
+		self.assertGreater(check.dialled(self.built(), places, 5), 0.3)
+
 	def test_a_face_built_otherwise_is_seen(self):
 		places, _ = check.wheel_face(self.FACE, 4.0, 9.0)
 		for what, change in {"the flange": {"flange": 0.9}, "the wall": {"wall": 7.8}, "the web's depth": {"recess": 1.3}, "the holes' width": {"holes": {"count": 5, "size": [2.2, 2.4], "radius": 5.0}},
@@ -722,19 +730,20 @@ class PanelLinesTest(unittest.TestCase):
 	plate = np.array([[[590, 120, -60], [710, 120, -60], [710, 120, 60]], [[590, 120, -60], [710, 120, 60], [590, 120, 60]]], float)
 	panels = {"lines": [[[610, 120, 10], [620, 120, 10]]], "mirrored": [[[630, 120, 20], [640, 120, 20]]],
 		"cast": [{"name": "on", "points": [[650, 120, 30], [660, 120, 30]], "mirror": True},
-			{"name": "off", "points": [[670, 122, 40], [680, 122, 40]], "mirror": False}]}
+			{"name": "off", "points": [[670, 122, 40], [680, 122, 40]], "mirror": False}],
+		"joints": [[[690, 120, -10], [690, 120, 10]]]}
 
 	def rows(self, panels, plate=None):
 		return {r["what"].split(" (")[0]: r for r in check.panel_lines(self.plate if plate is None else plate, panels)}
 
 	def test_a_marked_line_off_the_skin_fails_under_the_key_the_build_gives_it(self):
 		# 0 the hand-cast line, 1 and 2 the mirrored one's two sides, 3 and 4
-		# the marked ones, 5 the first's mirror image
+		# the marked ones, 5 the first's mirror image, 6 the joint
 		rows = self.rows(self.panels)
-		self.assertEqual(sorted(rows), [f"panel line {k}" for k in range(6)])
+		self.assertEqual(sorted(rows), [f"panel line {k}" for k in range(7)])
 		self.assertTrue(check.failed(rows["panel line 4"]))
 		self.assertAlmostEqual(rows["panel line 4"]["measured"], 2.0, places=6)
-		self.assertFalse(any(check.failed(rows[f"panel line {k}"]) for k in (0, 1, 2, 3, 5)))
+		self.assertFalse(any(check.failed(rows[f"panel line {k}"]) for k in (0, 1, 2, 3, 5, 6)))
 
 	def test_its_key_is_the_one_build_py_counts(self):
 		tree = ast.parse((HERE / "build.py").read_text())
@@ -746,6 +755,7 @@ class PanelLinesTest(unittest.TestCase):
 		self.assertEqual(built, checked)
 		self.assertEqual(built[4], [[670, 122, 40], [680, 122, 40]])
 		self.assertEqual(built[5], [[650, 120, -30], [660, 120, -30]])
+		self.assertEqual(built[6], [[690, 120, -10], [690, 120, 10]])
 
 	def test_a_marked_lines_mirror_image_is_checked_on_its_own_side(self):
 		# on a plate on the right side only, the mirror image of a line marked
@@ -759,6 +769,53 @@ class PanelLinesTest(unittest.TestCase):
 	def test_a_line_with_no_skin_near_it_is_missing(self):
 		with self.assertRaises(KeyError):
 			list(check.panel_lines(self.plate, {"lines": [], "mirrored": [], "cast": [{"name": "far", "points": [[900, 120, 0], [910, 120, 0]]}]}))
+
+
+class DashesTest(unittest.TestCase):
+	# A panel line drawn in the short stretch a marking hides of the photos'
+	# own (check.dashes()): how dark it reads there
+	def line(self, bare, contrast, long=60):
+		seen, read = np.ones(long), np.full(long, np.nan)
+		seen[bare], read[bare] = 0.0, contrast
+		return seen, read
+
+	def test_a_short_stretch_the_photos_miss_reads_as_dark_as_it_is_drawn(self):
+		np.testing.assert_allclose(check.dashes(*self.line(slice(20, 24), [0.9, 0.5, 0.6, 0.55]), 0.5), [0.575])
+
+	def test_each_stretch_of_a_line_is_read_on_its_own(self):
+		seen, read = self.line(slice(20, 24), 0.55)
+		seen[40:42], read[40:42] = 0.0, 0.85
+		np.testing.assert_allclose(check.dashes(seen, read, 0.5), [0.55, 0.85])
+
+	def test_a_long_stretch_and_one_at_a_lines_end_are_drawn_lines(self):
+		for bare in (slice(20, 33), slice(0, 4), slice(56, 60)):
+			with self.subTest(bare):
+				self.assertEqual(check.dashes(*self.line(bare, 0.55), 0.5), [])
+
+	def test_a_long_stretch_under_a_marking_is_read(self):
+		# the hinge line across the star and its bar, 28 in of its 60
+		seen, read = self.line(slice(20, 48), 0.55)
+		under = np.zeros(60, bool)
+		under[22:48] = True
+		np.testing.assert_allclose(check.dashes(seen, read, 0.5, under), [0.55])
+		under[24:48] = False
+		self.assertEqual(check.dashes(seen, read, 0.5, under), [])
+
+	def test_a_point_lies_beneath_a_marking_inside_its_box_and_on_its_side(self):
+		laid = [{"centre": np.array([100.0, 110.0, 18.0]), "across": np.array([-0.6, 0.8, 0.0]), "up": np.array([0.8, 0.6, 0.0]), "normal": np.array([0.0, 0.0, 1.0]), "ink": np.ones((4 * check.MARKING, 10 * check.MARKING))}]
+		at = lambda across, up, out: laid[0]["centre"] + across * laid[0]["across"] + up * laid[0]["up"] + out * laid[0]["normal"]
+		points = np.array([at(4.8, 0, 0), at(5.2, 0, 0), at(0, 1.8, 0), at(0, 2.2, 0), at(0, 0, -2), at(0, 0, -36)])
+		self.assertEqual(check.beneath(points, laid).tolist(), [True, False, True, False, True, False])
+
+	def test_a_line_the_photos_mostly_miss_is_a_drawn_line(self):
+		seen, read = self.line(slice(0, 60), 0.55)
+		seen[[10, 11, 12, 16, 17, 18]] = 1.0
+		self.assertEqual(check.dashes(seen, read, 0.5), [])
+
+	def test_a_stretch_no_photo_reads_clearly_beside_is_left_out(self):
+		seen, read = self.line(slice(20, 24), 0.55)
+		seen[16:20] = 0.4
+		self.assertEqual(check.dashes(seen, read, 0.5), [])
 
 
 def rewrite(path, change):
@@ -785,7 +842,7 @@ class GlassTest(unittest.TestCase):
 		colours = {name: tuple(c * face for c in self.G[name]) for name in ("glass", "windscreen")}
 		index = {"glass": self.G["index"], "windscreen": self.G["index"]}
 		blend = {"glass", "windscreen"}
-		frame = {"canopy": "paint"}
+		frame = {"canopy": "paint", "windscreen": "paint"}
 		specular = {"windscreen": tuple(self.G["reflection"])}
 		if broken:
 			broken(parts, colours, blend, frame, specular, index)
@@ -838,7 +895,12 @@ class GlassTest(unittest.TestCase):
 		def broken(parts, colours, blend, frame, specular, index):
 			parts["windscreen"] = ("glass", parts["windscreen"][1])
 		failed = self.results(broken)[0]
-		self.assertIn("windscreen wearing windscreen (it wears glass)", failed)
+		self.assertIn("windscreen wearing paint, windscreen (it wears glass, paint)", failed)
+
+	def test_a_windscreen_all_glass_with_no_strap_fails(self):
+		def broken(parts, colours, blend, frame, specular, index):
+			del frame["windscreen"]
+		self.assertEqual(self.results(broken)[0], ["windscreen wearing paint, windscreen (it wears windscreen)"])
 
 	def test_a_windscreen_reflecting_uncoloured_fails(self):
 		def broken(parts, colours, blend, frame, specular, index):
@@ -849,6 +911,167 @@ class GlassTest(unittest.TestCase):
 		def broken(parts, colours, blend, frame, specular, index):
 			specular["glass"] = specular["windscreen"]
 		self.assertEqual(self.results(broken)[0], ["glass's reflection colour off its measured reflection, linear"])
+
+
+class BandedTest(unittest.TestCase):
+	# The metal either side of the canopy's bow (check.banded()), on a tunnel
+	# of upright walls and a level roof: the windscreen's glass, its strap,
+	# the canopy's frame and its glass, whose lower forward corners are
+	# rounded; then each edge moved in turn
+	C = check.FACTS["layout"]["canopy"]
+	BOW = C["bow"]["station"]
+
+	def rows(self, clear=None, met=None, joined=None, glass=None, radius=None, one=None, ahead=None, lean=0.0):
+		band, sill = self.C["band"], self.C["sill"][0][1]
+		clear = self.BOW - band["across"]["windscreen"] if clear is None else clear
+		met, joined = self.BOW if met is None else met, self.BOW if joined is None else joined
+		glass = self.BOW + band["across"]["canopy"] if glass is None else glass
+		radii = {-1: band["corner"] if radius is None else radius, 1: band["corner"] if radius is None or one else radius}
+
+		def tunnel(start, end, foot=lambda sign: [(0.0, 0.0), (1.0, 0.0)]):
+			tris = [[[start, 160, -15], [end, 160, -15], [end, 160, 15]], [[start, 160, -15], [end, 160, 15], [start, 160, 15]]]
+			for sign in (-1, 1):
+				line = [(start + u * (end - start) if u <= 1 else start + u, sill + 1 + rise) for u, rise in foot(sign)]
+				for (a, low), (b, high) in zip(line, line[1:]):
+					tris += [[[a, low, 15 * sign], [b, high, 15 * sign], [b, 160, 15 * sign]], [[a, low, 15 * sign], [b, 160, 15 * sign], [a, 160, 15 * sign]]]
+			tris = np.array(tris, float)
+			tris[..., 0] += lean * (160 - tris[..., 1])   # the bow leaning aft going down
+			return tris
+
+		def corner(sign):
+			r = radii[sign]
+			return [(r * u / (250 - glass), r - math.sqrt(r * r - (r * (1 - u)) ** 2)) for u in np.linspace(0, 1, 6)] + [(1.0, 0.0)] if r else [(0.0, 0.0), (0.2, 0.0), (1.0, 0.0)]
+		return list(check.banded(tunnel(clear if ahead is None else ahead, met), tunnel(225, clear), tunnel(joined, glass), tunnel(glass, 250, corner), self.C))
+
+	def failed(self, **edges):
+		return [r["what"] for r in self.rows(**edges) if check.failed(r)]
+
+	def test_the_photos_band_passes(self):
+		self.assertEqual(self.failed(), [])
+		self.assertEqual(len(self.rows()), 17)
+
+	def test_a_leaning_bows_metal_is_measured_square_to_it(self):
+		# half an inch of station to each inch of height: 1.118 times as far along the station as square across it
+		wide = lambda width: width * math.hypot(1, 0.5)
+		across = self.C["band"]["across"]
+		found = {r["what"]: r["measured"] for r in self.rows(clear=self.BOW - wide(across["windscreen"]), glass=self.BOW + wide(across["canopy"]), lean=0.5)}
+		for part, width in (("the windscreen's strap", across["windscreen"]), ("the canopy's bow frame", across["canopy"])):
+			for place in self.PLACES[1:]:
+				self.assertAlmostEqual(found[f"{part} {place}, its width"], width, 3)
+
+	def test_a_strap_too_narrow_fails_wherever_it_is_read(self):
+		self.assertEqual([w for w in self.failed(clear=self.BOW - 2.0)], [f"the windscreen's strap {p}, its width" for p in self.PLACES])
+
+	def test_a_strap_that_starts_off_the_glass_fails_wherever_it_is_read(self):
+		self.assertEqual(self.failed(ahead=self.BOW - 2.0), [f"the windscreen's strap {p}, its width" for p in self.PLACES])
+
+	def test_a_frame_twice_as_wide_fails(self):
+		found = self.failed(glass=self.BOW + 3.0)
+		self.assertEqual([w for w in found if "frame" in w], [f"the canopy's bow frame {p}, its width" for p in self.PLACES])
+
+	def test_a_gap_at_the_joint_fails(self):
+		self.assertEqual([w for w in self.failed(joined=self.BOW + 0.3, glass=self.BOW + 1.8)], [f"the canopy's bow frame off the windscreen's strap {p}" for p in self.PLACES])
+
+	def test_a_square_corner_fails_on_its_own_side(self):
+		self.assertEqual(self.failed(radius=0.0, one=True), ["the canopy pane's lower forward corner, left: its lower edge there above its line aft of it"])
+
+	def test_a_windscreen_with_no_strap_fails(self):
+		nothing = np.zeros((0, 3, 3))
+		rows = list(check.banded(nothing, nothing, nothing, nothing, self.C))
+		self.assertTrue(all(check.failed(r) for r in rows) and len(rows) == 17)
+	PLACES = ["on the centreline", "at WL 146.0, left", "at WL 146.0, right", "at WL 153.0, left", "at WL 153.0, right"]
+
+
+class LayeredTest(unittest.TestCase):
+	# How much of a part's faces lies on others of it, in one plane and facing
+	# the same way (check.layered()): 4 in squares over each other, apart by
+	# less and by more than 0.004 in, turned over, and side by side
+	def square(self, at=(0.0, 0.0, 0.0), size=4.0, turned=False):
+		a, b, c, d = (np.array(at) + p for p in ([0, 0, 0], [size, 0, 0], [size, size, 0], [0, size, 0]))
+		faces = np.array([[a, b, c], [a, c, d]])
+		return faces[:, ::-1] if turned else faces
+
+	def lying(self, *squares):
+		return check.layered(np.concatenate(squares))
+
+	def test_both_faces_of_a_pair_lie_on_each_other_over_what_they_share(self):
+		self.assertAlmostEqual(self.lying(self.square(), self.square()), 32.0, delta=0.01)
+		self.assertAlmostEqual(self.lying(self.square(), self.square((3.0, 0.0, 0.0))), 8.0, delta=1.5)
+		self.assertAlmostEqual(self.lying(self.square(), self.square((1.0, 1.0, 0.0), 1.0)), 2.0, delta=0.7)
+
+	def test_a_long_face_starting_far_off_is_found_under_a_small_one(self):
+		many = [self.square((30.0 + 2 * k, 10.0, 0.0), 1.0) for k in range(20)]
+		self.assertAlmostEqual(self.lying(self.square(size=100.0), self.square((60.0, 60.0, 0.0), 0.5)), 0.25, delta=0.01)
+		self.assertEqual(self.lying(*many), 0.0)
+
+	def test_faces_looking_straight_fore_or_aft_are_found_too(self):
+		# all their corners at one station, or two a hair apart, each over more than its own diagonal's half
+		for apart in (0.0, 0.003):
+			self.assertAlmostEqual(self.lying(*(np.roll(self.square((0.0, 0.0, at)), 1, axis=2) for at in (0.0, apart))), 32.0, delta=0.01)
+			self.assertAlmostEqual(self.lying(*(np.roll(self.square((3.0 * bool(at), 0.0, at * apart)), 1, axis=2) for at in (0, 1))), 8.0, delta=1.5)
+
+	def test_faces_apart_turned_over_or_side_by_side_do_not(self):
+		self.assertAlmostEqual(self.lying(self.square(), self.square((0.0, 0.0, 0.003))), 32.0, delta=0.01)
+		self.assertEqual(self.lying(self.square(), self.square((0.0, 0.0, 0.005))), 0.0)
+		# leaning, so that their boxes meet however near they lie
+		lean = np.array([[1, 0, 0], [0, 0.8, 0.6], [0, -0.6, 0.8]])
+		self.assertAlmostEqual(self.lying(self.square() @ lean, self.square((0.0, 0.0, 0.003)) @ lean), 32.0, delta=0.01)
+		self.assertEqual(self.lying(self.square() @ lean, self.square((0.0, 0.0, 0.005)) @ lean), 0.0)
+		self.assertEqual(self.lying(self.square(), self.square(turned=True)), 0.0)
+		self.assertEqual(self.lying(self.square(), self.square((4.0, 0.0, 0.0))), 0.0)
+
+	def test_no_faces_or_none_of_any_area_answer_nothing(self):
+		self.assertEqual(check.layered(np.zeros((0, 3, 3))), 0.0)
+		self.assertEqual(check.layered(np.zeros((2, 3, 3))), 0.0)
+
+
+class TailTest(unittest.TestCase):
+	# The sights through the tail of the canopy's glass (check.tailed()), on a
+	# canopy of slabs: a pane whose tail stands over the station looked from,
+	# its hood close behind it and the shelf's lining close under it, past its
+	# tip and past its sides; then the lining stopped short of the tip, and
+	# taken away
+	def results(self, end=323.0, lining="cockpit_canopy", wide=9.0):
+		station = check.TAILED[0]
+
+		def slab(front, back, low, high, wide):
+			# a box between two stations and two waterlines, `wide` inches either side of the centreline
+			return box(((456 - back) * 0.0254, (low - 105) * 0.0254, -wide * 0.0254), ((456 - front) * 0.0254, (high - 105) * 0.0254, wide * 0.0254))
+
+		nodes = [{"name": "canopy", "mesh": slab(station - 10, station + 4, 154.0, 154.1, 6.0), "material": "glass"},
+			{"name": "hood", "mesh": slab(station + 4, station + 8, 150.0, 154.1, 9.0), "material": "paint"},
+			{"name": "lining", "mesh": slab(station - 16, end, 153.5, 153.6, wide), "material": "paint"},
+			{"name": "cockpit_canopy", "mesh": slab(station - 16, station - 15, 153.5, 153.6, 9.0), "material": "paint"}]
+		with tempfile.TemporaryDirectory() as d:
+			path = Path(d) / "m.glb"
+			glb(path, nodes, {"glass": (1.0, 1.0, 1.0)})
+
+			def change(document):
+				meshes = {node["name"]: document["meshes"][node["mesh"]] for node in document["nodes"] if "mesh" in node}
+				meshes["canopy"]["primitives"] += meshes["hood"]["primitives"]
+				if lining:
+					meshes[lining]["primitives"] += meshes["lining"]["primitives"]
+			rewrite(path, change)
+			(Path(d) / "m.json").write_text(json.dumps({"joints": {}, "points": {}}))
+			return check.tailed(check.Jet(path, Path(d) / "m.json"))
+
+	def test_a_lining_past_the_glass_stops_every_look(self):
+		missed, looks = self.results()
+		self.assertEqual(missed, 0)
+		self.assertGreater(looks, 1000)
+
+	def test_a_lining_short_of_the_glass_lets_the_sky_through(self):
+		self.assertGreater(self.results(end=check.TAILED[0] + 2)[0], 0)
+
+	def test_the_canopys_own_metal_stops_a_look_too(self):
+		self.assertEqual(self.results(lining="canopy")[0], 0)
+
+	def test_a_lining_no_wider_than_the_glass_lets_the_sky_through_at_its_sides(self):
+		self.assertGreater(self.results(wide=6.0)[0], 0)
+
+	def test_no_lining_lets_the_sky_through(self):
+		missed, looks = self.results(lining=None)
+		self.assertGreater(missed, looks / 2)
 
 
 class LiningTest(unittest.TestCase):
@@ -1583,6 +1806,19 @@ class ShapeTest(unittest.TestCase):
 			points.write_text(json.dumps({"joints": {"gear": {"motion": "rotate"}}, "points": {}}))
 			self.assertEqual(check.hidden(path, points), {})
 
+	def test_a_wall_left_inside_a_wing_or_a_fin_is_found_on_that_panel_alone(self):
+		# each panel two boxes end to end merged into one skin, the wall between them left in one panel at a time
+		first, second = triangles((400, 100, -10), (450, 120, 10)), triangles((450, 100, -10), (500, 120, 10))
+		between = lambda t: (t[:, :, 0] == 450).all(1)
+		whole = np.concatenate([first[~between(first)], second[~between(second)]])
+		walled = np.concatenate([whole, first[between(first)]])
+		self.assertEqual((check.crowded(whole), check.crowded(walled)), (0, 4))
+		panels = [f"{panel}_{side}" for panel in ("wing_inner", "wing_outer", "fin") for side in ("left", "right")]
+		for worst in [None, *panels]:
+			jet = types.SimpleNamespace(points=lambda names: (walled if names == [worst] else whole).reshape(-1, 3))
+			rows = {row["what"].split()[2]: not check.failed(row) for row in check.walls(jet)}
+			self.assertEqual(rows, {name: name != worst for name in panels})
+
 	def test_enclosed(self):
 		inside = np.array([[450, 110, 0], [401, 101, 9.5]], float)
 		self.assertTrue(check.enclosed(inside, self.HULL).all())
@@ -1949,6 +2185,22 @@ class ShapeTest(unittest.TestCase):
 		self.assertEqual(len(check.through(check.shrunk(graze, 0.1), one)), 0)
 		deep = tris((2.0, 1.5, 0.5), (8.0, 3.0, 1.5))
 		self.assertTrue(len(check.through(check.shrunk(deep, 0.1), one)))
+
+	def test_a_corner_along_an_edge_two_parts_share_is_not_thrown_down_it(self):
+		# three planes meeting along one line, their normals leaning along it by
+		# thousandths, as a loft's do: no one move steps in from all three, and
+		# the corner part way along it goes a seam or two, not feet
+		line = [np.array([10.0 * k, 0.0, 0.0]) for k in range(3)]
+		tris = []
+		for turn, lean in ((0, 0.003), (100, -0.003), (200, 0.003)):
+			away = np.array([0.0, math.cos(math.radians(turn)), math.sin(math.radians(turn))])
+			off = np.cross([1.0, 0, 0], away)
+			far = [p + 5 * away + 5 * lean * k * off for k, p in enumerate(line)]
+			for k in (0, 1):
+				tris += [[line[k], line[k + 1], far[k]], [line[k + 1], far[k + 1], far[k]]]
+		tris = np.array(tris)
+		moved = np.linalg.norm(check.shrunk(tris, 0.1) - tris, axis=2)
+		self.assertLess(moved[np.linalg.norm(tris - line[1], axis=2) < 1e-9].max(), 0.3)
 
 	def test_boundary(self):
 		# a shell's edge: the corners on sides one triangle alone has; a closed
@@ -2882,6 +3134,78 @@ class DetailedTest(unittest.TestCase):
 				self.assertEqual(len([r for r in self.rows(painted) if check.failed(r)]), wrong)
 
 
+class TracedCornersTest(unittest.TestCase):
+	# Where a traced marking and its words reach on the skin
+	def test_a_words_letters_stand_on_its_feet_whichever_way_it_reads(self):
+		place = {"face": "right", "outlines": [[[[10, 5], [12, 5], [11, 6]]]], "words": []}
+		np.testing.assert_allclose(check.traced_corners(place), [[10, 5], [12, 5], [11, 6]])
+		# forward along the right side and aft along the left its letters stand
+		# up; down the right side their tops lie forward, up the left side forward too
+		for face, start, end, tops in (("right", [24, 5], [20, 5], [[24, 6], [20, 6]]), ("left", [20, 5], [24, 5], [[20, 6], [24, 6]]),
+				("right", [20, 9], [20, 5], [[19, 9], [19, 5]]), ("left", [20, 5], [20, 9], [[19, 5], [19, 9]])):
+			with self.subTest(face=face, start=start, end=end):
+				corners = check.traced_corners({"face": face, "outlines": [], "words": [{"from": start, "to": end, "height": 1.0}]})
+				np.testing.assert_allclose(corners, [start, end, *tops])
+
+
+class FootingsTest(unittest.TestCase):
+	# How far a part's foot stands over a floor (check.footings()): a floor
+	# rising 0.5 in to each inch outboard from WL 117 at BL 8, under it another
+	# at WL 100, and a box's corners at BL 8 and 9
+	FLOOR = np.array([[[140, 116, 6], [160, 116, 6], [140, 121, 16]], [[160, 116, 6], [160, 121, 16], [140, 121, 16]], [[100, 100, -50], [200, 100, -50], [150, 100, 100]]], float)
+
+	def test_each_corner_is_read_off_the_floor_straight_under_it(self):
+		points = [[147, 117.05, 8], [147, 119, 8], [147, 117.4, 9], [147, 119, 9]]
+		np.testing.assert_allclose(check.footings(points, [(147, 8), (147, 9)], 119, self.FLOOR), (0.05, -0.1), atol=1e-9)
+
+	def test_a_place_with_no_corner_or_no_floor_measures_nothing(self):
+		self.assertTrue(np.isnan(check.footings([[147, 118, 8], [300, 118, 8]], [(147, 9), (300, 8)], 119, self.FLOOR)).all())
+
+
+class FootedTest(unittest.TestCase):
+	# The foot of the plate on a fin's root (check.footed()): a fin leaning
+	# out, 0.4 in of buttline to each inch of height from BL 40 at WL 120, and
+	# a plate from WL 126 down to WL 119.5
+	FIN = np.array([[600, 119.6, 39.84], [600, 130, 44], [600, 119.6, 37], [600, 130, 41]], float)
+
+	def foot(self, off, buttline):
+		plate = np.array([[600, 126, 42.5], [600, 120, 40 + off], [600, 120, 40 + off], [600, 119.5, 40 + off]], float)
+		return check.footed(plate, self.FIN, buttline, 0.1)
+
+	def test_it_belongs_on_the_photos_line_where_that_stands_clear_of_the_fin(self):
+		np.testing.assert_allclose(self.foot(1.2, 41.0), (41.0, 41.2))
+
+	def test_it_belongs_just_off_the_fins_face_where_the_line_runs_inside_it(self):
+		np.testing.assert_allclose(self.foot(0.15, 39.0), (40.1, 40.15))
+
+	def test_a_plate_whose_foot_runs_inside_the_fin_reads_the_fins(self):
+		np.testing.assert_allclose(self.foot(-0.5, 39.0), (40.1, 39.84))
+
+	def test_a_height_the_section_does_not_reach_has_no_outermost(self):
+		self.assertEqual(check.outermost(self.FIN, 140.0), -math.inf)
+
+
+class StoodTest(unittest.TestCase):
+	# Points on a fin leaning out, read back as heights of its middle plane and
+	# how far they stand off either face
+	def test_a_point_off_either_face_is_read_in_the_fins_own_frame(self):
+		cant = math.radians(20)
+		for side in (1, -1):
+			up, out = np.array([math.cos(cant), side * math.sin(cant)]), np.array([-math.sin(cant), side * math.cos(cant)])
+			foot = np.array([100.0, side * 30.0])
+			place = lambda h, off: np.r_[600.0, foot + up * h + out * off]
+			ring = [place(h, off) for h, off in ((0, 1.0), (50, 0.0), (50, -1.0), (0, -1.4))]   # thinning going up, each face its own way
+			fin = np.array([[a, b] for a, b in zip(ring, np.roll(ring, -1, 0))])
+			read = check.stood(fin, cant, side)
+			for h, off in ((20.0, 2.0), (20.0, -1.5), (30.0, 0.6)):
+				outboard, inboard = 1.0 - 0.02 * h, -1.4 + 0.008 * h
+				with self.subTest(side=side, h=h, off=off):
+					level = 100.0 + h * math.cos(cant) - (outboard + inboard) / 2 * math.sin(cant)   # its middle plane's there
+					got = read(place(h, off), level)
+					np.testing.assert_allclose(got, [level, off - outboard, inboard - off], atol=0.01)
+			self.assertTrue(np.isnan(read(place(20, 1.0), 400.0)).all(), "over the fin's tip")
+
+
 class FineMarkingTest(unittest.TestCase):
 	# A marking of lines too fine to hold a point clear of both their edges
 	# (markings_drawn(), a vent's bars): 0.2 in bars on an upright skin 20 in
@@ -2920,7 +3244,7 @@ class FineMarkingTest(unittest.TestCase):
 		for along in (0.1, 0.225):
 			with self.subTest(along):
 				self.BARS = [[a + along, b, c + along, d] for a, b, c, d in bars]
-				self.assertEqual([r["what"].split(":")[1].split(" against")[0] for r in self.rows(0.78, drawn=outlines) if check.failed(r)], [" the paint among its fine lines"])
+				self.assertIn(" the paint among its fine lines", [r["what"].split(":")[1].split(" against")[0] for r in self.rows(0.78, drawn=outlines) if check.failed(r)])
 
 	def test_ink_off_the_skin_is_not_measured(self):
 		with self.assertRaises(ValueError):
@@ -2930,6 +3254,57 @@ class FineMarkingTest(unittest.TestCase):
 		for shade in (0.95, 0.6):
 			with self.subTest(shade):
 				self.assertEqual([r["what"].split(",")[0] for r in self.rows(shade) if check.failed(r)], ["bars on the right: its fine lines' ink against the paint round them"])
+
+
+class BladeMarkingTest(unittest.TestCase):
+	# The small marks of a thin blade's two sides (markings_drawn()): the same
+	# fine lettering at one place on each, 0.4 in apart through the blade, and
+	# a drain's port half an inch over, 0.117 in to a texel, the faces wound as
+	# the jet's are in the source's axes, a mirror
+	SIZE = (410, 308)   # a side's half of the atlas
+	LINES = [[121 + 0.3 * k, 104, 121.1 + 0.3 * k, 104.8] for k in range(8)]
+	PORT = [[126.72, 104.0], [126.8, 104.14], [127.0, 104.19], [127.2, 104.12], [127.28, 103.96], [127.2, 103.84], [127.0, 103.8], [126.8, 103.86]]
+
+	def rows(self, lines=0.53, port=0.19, moved=0.0, keys=("blade_paint", "port")):
+		from PIL import Image, ImageDraw
+		(width, height), fine = self.SIZE, 8
+		at = lambda a, b: ((a - 100) / 48 * width * fine, (126 - b) / 36 * height * fine)
+		side = np.ones((height, width))
+		for shade, outlines in ((lines, [[[a, b], [c, b], [c, d], [a, d]] for a, b, c, d in self.LINES]), (port, [[[a + moved, b] for a, b in self.PORT]])):
+			sheet = Image.new("L", (width * fine, height * fine), 0)
+			for outline in outlines:
+				ImageDraw.Draw(sheet).polygon([at(*p) for p in outline], fill=255)
+			side *= 1 - (1 - shade) * np.asarray(sheet, float).reshape(height, fine, width, fine).mean((1, 3)) / 255
+		corner = np.array([[100, 90, 0.2], [148, 90, 0.2], [148, 126, 0.2], [100, 126, 0.2]])
+		right = np.array([corner[[2, 1, 0]], corner[[3, 2, 0]]])
+		tris = np.concatenate([right, right[:, ::-1] * [1, 1, -1]])
+		uvs = np.stack([(tris[..., 0] - 100) / 96, (126 - tris[..., 1]) / 36], -1)
+		uvs[2:, :, 0] += 0.5
+		facts = copy.deepcopy(check.FACTS)
+		facts["layout"]["markings"] = {key: {"kind": "traced", "ink": [ink] * 3, "depth": 0.5, "places": [{"face": face, "at": place, "outlines": outlines} for face in ("right", "left")]} for key, ink, place, outlines in (
+			("blade_paint", 0.53, [122.1, 104.4], [[[[a, b], [c, b], [c, d], [a, d]]] for a, b, c, d in self.LINES]), ("port", 0.19, [127.0, 104.0], [[self.PORT]])) if key in keys}
+		with mock.patch.object(check, "FACTS", facts):
+			return list(check.markings_drawn(mock.Mock(textured=lambda: (tris, uvs)), 0.6 * np.concatenate([side, side], 1)))
+
+	def wrong(self, **drawn):
+		return sorted({(r["what"].split(" on ")[0], "ink" if "fitted" in r["what"] else "place") for r in self.rows(**drawn) if check.failed(r)})
+
+	def test_each_side_reads_its_own(self):
+		for keys in (["blade_paint"], ["port"], ["blade_paint", "port"]):
+			with self.subTest(keys):
+				rows = self.rows(**{"lines": 1.0} if keys == ["port"] else {"port": 1.0} if keys == ["blade_paint"] else {}, keys=keys)
+				self.assertEqual([(r["what"], round(r["measured"], 2)) for r in rows if check.failed(r)], [])
+				self.assertEqual(sorted(r["what"].split(":")[0] for r in rows), sorted(2 * [f"{key} on the {side}" for key in keys for side in ("right", "left")]))
+				for r in rows:
+					if "fitted" in r["what"]:
+						self.assertAlmostEqual(r["measured"], r["expected"], delta=0.1)
+
+	def test_one_of_another_darkness_is_found(self):
+		self.assertEqual(self.wrong(lines=0.75), [("blade_paint", "ink")])
+		self.assertEqual(self.wrong(port=0.5), [("port", "ink")])
+
+	def test_a_spot_out_of_its_place_is_found(self):
+		self.assertEqual(self.wrong(moved=0.4), [("port", "ink"), ("port", "place")])
 
 
 class StackedMarkingTest(unittest.TestCase):

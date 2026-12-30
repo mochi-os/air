@@ -2572,7 +2572,7 @@ def lex_fall(station, t):
 	if not LEX_FALLS:
 		LEX_FALLS[:] = [(sec["station"], section_fall(sec["station"])) for sec in FACTS["lex"]["underside"]["value"]]
 	return smooth([(s, smooth(fall, t)) for s, fall in LEX_FALLS], station)
-LEX_SINK = 0.05     # inches the LEX's edge lies under the wing it rides, so none of its side shows over it
+LEX_PROUD = 0.01    # inches the LEX's edge stands over the wing it rides: 0.14 in over it a strip of its side showed, and 0.05 in under it the wing showed through the half inch inside the edge
 LANDED = 0.04       # inches the LEX's top stands off what it has landed on, at its aft edge
 EASE = 20.0         # inches behind the junction its top's interior takes to turn from the edge line onto the wing's nose
 RIDE = 0.05   # inches the LEX's underside rides over the skin rising under it behind FS 357
@@ -2760,20 +2760,19 @@ def lex(side, widths):
 		# (inboard of the walkway's corner, where its column takes the skin it
 		# lands on, the wing's at the corner)
 		bl = along(station)
-		return drawn_under((wing_top(station, max(bl, onto)) or meet) - 0.1 * weight(station, bl), station, bl)
+		return drawn_on((wing_top(station, max(bl, onto)) or meet) - 0.1 * weight(station, bl), station, bl)
 
 	panel = built([f"wing_inner_{name}"])
 
-	def drawn_under(waterline, station, bl):
-		# a height of the edge kept just under the wing as it is drawn: flat
-		# between its points along the chord, 4-12 in apart, it lies up to
-		# 0.15 in under its smooth section, and the edge set on that showed a
-		# strip of its side, dark, beside the flap's own seam
+	def drawn_on(waterline, station, bl):
+		# a height of the edge brought within 4 in of the junction onto the wing
+		# as it is drawn: flat between its points along the chord, 4-12 in apart,
+		# it lies up to 0.15 in under its smooth section, and the edge set on that
+		# showed a strip of its side, dark, beside the flap's own seam
 		hit = panel.ray_cast(at(station, waterline + 6.0, side * bl), Vector((0, 0, -1)), 12 * INCH)[0]
 		if hit is None:
 			return waterline
-		sink = LEX_SINK * max(0.0, min(1.0, (station - junction) / 4.0))
-		return min(waterline, ORIGIN["waterline"] + hit.z / INCH - sink)
+		return waterline + (ORIGIN["waterline"] + hit.z / INCH + LEX_PROUD - waterline) * max(0.0, min(1.0, (station - junction) / 4.0))
 
 	def eased(station):
 		# the edge the top's interior falls to behind the junction: the edge
@@ -2924,7 +2923,13 @@ def lex(side, widths):
 				gap = clear(end if k == 0 else landing(bl), ek, bl >= onto)
 				wl = root_line(junction) + 0.5 - (root_line(junction) + 0.5 - (edge if k == across else inside)) * lex_fall(junction, t) + (crowned(station, bl) if k < across else 0.0)
 				floor = settled if k == 0 else max([w for w in (settle(bl), bridged(station, bl)) if w is not None], default=wl)
-				wl = wl * (1 - ek) + (floor + gap) * ek
+				under_, wl = wl, wl * (1 - ek) + (floor + gap) * ek
+				if k == across and bl >= onto:
+					# the edge on the wing it rides (rides()) until it turns
+					# in along the aft edge, then up onto the gap the top keeps
+					# over the wing within 2 in: on that gap from the junction on,
+					# its side stood 0.14-0.25 in over the wing beside the flap
+					wl = under_ + (wl - under_) * ease((station - landing(hold)) / 2.0)
 			if 0 < k < across:
 				floor = max([w for w in (under(bl, level=True), bridged(station, bl)) if w is not None], default=None)
 				if floor is not None and bl > body + 0.5:
@@ -9124,15 +9129,15 @@ def slab(corners, thickness):
 
 def probe_lock(spec, trough):
 	# What stands on the floor of the probe's trough (its tree) under its
-	# stowed arm (layout.probe lock): a red bracket, its foot along the
-	# sloping floor, the red drum across it and the white block ahead of that,
+	# stowed arm (layout.probe lock): a red bracket, its foot 0.05 in over the
+	# sloping floor all along it, the red drum across it and the white block ahead of that,
 	# each a closed piece in its finish
 	def boxed(p):
 		(f0, f1), (b0, b1) = p["stations"], p["buttlines"]
 		top = [at(f, p["waterlines"][-1], b) for f, b in ((f0, b0), (f1, b0), (f1, b1), (f0, b1))]
 		if len(p["waterlines"]) > 1:
 			return loft([[at(f, p["waterlines"][0], b) for f, b in ((f0, b0), (f1, b0), (f1, b1), (f0, b1))], top])
-		return loft([[p - Vector((0, 0, (crossings(trough, p, DOWN)[0] - 0.02) * INCH)) for p in top], top])
+		return loft([[p - Vector((0, 0, (crossings(trough, p, DOWN)[0] - 0.05) * INCH)) for p in top], top])
 	d = spec["drum"]
 	station, waterline, buttline = d["at"]
 	drum_ = cylinder(at(station, waterline, buttline - d["length"] / 2), at(station, waterline, buttline + d["length"] / 2), d["diameter"] / 2, sides=16)
@@ -9440,8 +9445,11 @@ def cockpit():
 			# what the canopy carries, shut, held inside the canopy's own
 			# skin, which the canopy's bow frame follows a fixed step in from
 			# the bow line where the skin's step narrows at its feet; the
-			# skin under the canopy's edge lies inside it, so the outermost
-			vertices = held(vertices, faces, 0.0, outermost=True)
+			# skin under the canopy's edge lies inside it, so the outermost.
+			# Held just inside it (layout.cockpit within): on it, the frame's
+			# faces stood out through the skin's between their corners, black
+			# slivers at the canopy's front corners
+			vertices = held(vertices, faces, LAYOUT["cockpit"]["within"], outermost=True)
 		if faces:
 			node(name, parent=parent, mesh=(vertices, faces), paint="cockpit", uvs=[detailed.swatch(f) for f in finishes])
 	for bone, name, parent in zip(detailed.ACTUATOR, ACTUATOR, ("cockpit", ACTUATOR[0])):
@@ -11467,6 +11475,16 @@ def given_lines():
 		+ [c["points"] for c in cast] + [[(s, w, -b) for s, w, b in c["points"]] for c in cast if c.get("mirror")] + p.get("joints", []))
 
 
+def strengths():
+	# How dark each of given_lines()'s lines is drawn, of the lines' own
+	# shade: 1, or a line's own `strength` where the photos show it fainter
+	# (the raised edge of a plate laid on the skin, not a gap)
+	p = LAYOUT["panels"]
+	cast = [(c.get("strength", 1.0), c.get("mirror")) for c in p.get("cast", [])]
+	return ([1.0] * (len(p.get("lines", [])) + 2 * len(p.get("mirrored", [])))
+		+ [s for s, _ in cast] + [s for s, mirror in cast if mirror] + [1.0] * len(p.get("joints", [])))
+
+
 def panels(points, texel, lines=None, seen=0.0):
 	# The panel lines' shading at the atlas's covered texels (layout.panels):
 	# 1 where none runs, darker by the share of each texel (texel, its width
@@ -11490,21 +11508,25 @@ def panels(points, texel, lines=None, seen=0.0):
 		x = at(station, ORIGIN["waterline"], 0).x
 		pick = between_x(x - reach, x + reach)
 		gap[pick] = np.minimum(gap[pick], np.abs(points[pick, 0] - x))
-	segments, seams, _ = lines or panel_lines()
+	segments, seams, keys = lines or panel_lines()
 	seam = np.full(len(points), np.inf)
 	cells = finish.Cells(points, INCH)
-	for lines, into, near in ((segments, gap, reach), (seams, seam, 1.5 * texel.max())):
-		for a, b in lines:
-			pick = cells.near(a, b, near)
-			if not len(pick):
-				continue
-			q = points[pick]
-			d = b - a
-			t = np.clip(((q - a) @ d) / max(d @ d, 1e-12), 0, 1)
-			into[pick] = np.minimum(into[pick], np.linalg.norm(q - (a + t[:, None] * d), axis=1))
+	# the given lines apart by how dark they are drawn (strengths()), the
+	# rings with the whole ones
+	own, gaps = strengths(), {1.0: gap}
+	given = [(segment, gaps.setdefault(own[key], np.full(len(points), np.inf)), reach) for segment, key in zip(segments, keys)]
+	for (a, b), into, near in given + [(segment, seam, 1.5 * texel.max()) for segment in seams]:
+		pick = cells.near(a, b, near)
+		if not len(pick):
+			continue
+		q = points[pick]
+		d = b - a
+		t = np.clip(((q - a) @ d) / max(d @ d, 1e-12), 0, 1)
+		into[pick] = np.minimum(into[pick], np.linalg.norm(q - (a + t[:, None] * d), axis=1))
 	none = np.full(len(points), np.inf)
 	drawn = covering(none, seam, texel, half)
-	return 1 - (1 - p["shade"]) * np.maximum(drawn, covering(gap, none, texel, half) * (1 - seen))
+	traced = np.max([strength * covering(apart, none, texel, half) for strength, apart in gaps.items()], axis=0)
+	return 1 - (1 - p["shade"]) * np.maximum(drawn, traced * (1 - seen))
 
 
 def slotted(points, texel, normals):

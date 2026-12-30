@@ -75,6 +75,24 @@ def sample(image, uv):
 	return image[y, x]
 
 
+CUTS = 8
+INNER = np.array([[(a + k) / CUTS, (b + k) / CUTS] for a in range(CUTS) for b in range(CUTS - a) for k in (1 / 3, 2 / 3) if a + b + 2 * k < CUTS])
+INNER = np.column_stack([1 - INNER.sum(1), INNER])   # the middles of a triangle's 64 equal pieces, each by its corners' weights
+
+
+def spread(image, uvs):
+	# The colours at triangles' corners (n, 3, 3) that fit best the paint all over each (its UVs, (n, 3, 2)), their
+	# mean the paint's. Read at the corners alone, a part of few triangles took the dark seam its corners lie on for
+	# the whole of it: the shut gear doors came out 7-14% too dark, the fences and blades 40%. A band at a time
+	fit = INNER @ np.linalg.inv(INNER.T @ INNER)
+	out = np.empty((len(uvs), 3, image.shape[2]))
+	for start in range(0, len(uvs), 20000):
+		some = uvs[start:start + 20000]
+		found = sample(image, np.einsum("sk,tkc->tsc", INNER, some).reshape(-1, 2)).reshape(len(some), len(INNER), -1)
+		out[start:start + 20000] = np.clip(np.einsum("sk,tsc->tkc", fit, found), found.min(1, keepdims=True), found.max(1, keepdims=True))
+	return out
+
+
 def flood(tris, voxel):
 	# A flood from outside the triangles' bounding box on a grid of this size: the grid's corner, which voxels
 	# the flood reaches, and the voxels each triangle passes through, with the triangle. A long thin one takes
@@ -244,7 +262,7 @@ def posed(model, joints, drives, images, owner=None):
 			elif material in FLAT:
 				colours = np.broadcast_to(np.array(FLAT[material]), (n, 3, 3)).copy()
 			elif image is not None and uv is not None:
-				colours = sample(image, uv.reshape(-1, 2)).reshape(n, 3, 3) * factor
+				colours = spread(image, uv.reshape(n, 3, 2)) * factor
 			else:
 				colours = np.broadcast_to(factor, (n, 3, 3)).copy()
 			out.append((node["name"], placed, colours, material, owner(i) if owner else None))

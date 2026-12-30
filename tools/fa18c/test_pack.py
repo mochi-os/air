@@ -212,6 +212,17 @@ class CompareTest(unittest.TestCase):
 		self.assertIn("1 triangles of the build not in the packed model, 0 in it", self.found(self.values("tab", "indices", lambda v: np.concatenate([v[:3], v[:1], v[:1], v[:1]])))[0])
 		self.assertIn("1 triangles of the build not in the packed model, 1 in it", self.found(self.values("tab", "indices", lambda v: np.concatenate([v[:3], v[[3, 5, 4]]])))[0])
 
+	def test_triangles_closer_than_the_tolerance_each_find_their_own(self):
+		def row(places):
+			corners = np.zeros((len(places), 3, 8))
+			corners[:, :, :3] = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]]) + np.array(places)[:, None, None] * [1e-3, 0, 0]
+			corners[:, :, 5] = 1
+			return corners
+		built, packed = row([0.084, 0.004, 0.164]), row([0.166, 0.086, 0.006])     # mm: each fits its neighbours, not the third
+		self.assertEqual(pack.differing(built, packed), (0, 0))
+		self.assertEqual(pack.differing(built, packed[:2]), (1, 0))
+		self.assertEqual(pack.differing(built[1:], packed), (0, 1))
+
 	def test_a_flex_lost(self):
 		found = self.found(self.values("wing", "flex", lambda v: v * 0))
 		self.assertTrue(found and all("wing" in f and "flex 1" in f for f in found), found)   # at rest it reads alike

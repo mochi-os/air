@@ -80,6 +80,15 @@ class HiddenTest(unittest.TestCase):
 		self.assertEqual(hidden_of(found, "block"), 2)
 		self.assertEqual(hidden_of(found, "base"), 0)
 
+	def test_a_face_covered_by_two_parts_between_them_is_hidden(self):
+		# a post lying along the joint of two boxes side by side: its bottom's
+		# middle is over the one, its far corners over the other alone
+		left = box("left", (0, 0, 0), (1, 1, 1))
+		right = box("right", (1, 0, 0), (2, 1, 1))
+		post = box("post", (0.3, 0.4, 1 + GAP), (1.2, 0.6, 1.2))
+		self.assertEqual(hidden_of(faces(left, right, post), "post"), 2)
+		self.assertEqual(hidden_of(faces(left, post), "post"), 0)
+
 	def test_faces_level_side_by_side_are_seen(self):
 		# two boxes side by side, a hair apart: the two faces between them face
 		# each other and are hidden; their tops, level, face the same way and

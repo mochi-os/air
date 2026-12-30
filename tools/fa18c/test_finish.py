@@ -186,6 +186,58 @@ class RailTest(unittest.TestCase):
 			self.assertGreater(np.ptp(uneven), 0.004, name)
 
 
+class MatchedTest(unittest.TestCase):
+	# matched(): whence a strip too narrow for the bake takes its paint. On the jet a face 10 in by 4 at height 0, along its far
+	# edge a wall 0.2 in high, and on that wall's top a ledge 0.2 in deep; on the sheet, at a texel an inch, the face at (2, 2),
+	# the wall's strip at (20, 5) and the ledge's at (20, 9), 0.2 texels wide
+	places = np.array([[0, 0, 0], [10, 0, 0], [10, 4, 0], [0, 4, 0], [10, 4, 0.2], [0, 4, 0.2], [10, 4.2, 0.2], [0, 4.2, 0.2]], float)
+	quads = [((0, 1, 2, 3), ((2, 2), (12, 2), (12, 6), (2, 6))), ((3, 2, 4, 5), ((20, 5), (30, 5), (30, 5.2), (20, 5.2))), ((5, 4, 6, 7), ((20, 9), (30, 9), (30, 9.2), (20, 9.2)))]
+
+	def found(self, kinds=(1, 1, 1), painted=((2, 12, 2, 6),), quads=None):
+		corners, uvs, each = [], [], []
+		for (ids, uv), kind in zip(quads or self.quads, kinds):
+			for fan in ((0, 1, 2), (0, 2, 3)):
+				corners.append([ids[i] for i in fan])
+				uvs.append([uv[i] for i in fan])
+				each.append(kind)
+		covered = np.zeros((14, 34), bool)
+		for x0, x1, y0, y1 in painted:
+			covered[y0:y1, x0:x1] = True
+		rows, columns, *source = finish.matched(np.array(uvs, float), self.places[np.array(corners)], np.array(corners), np.array(each), covered)
+		return {(int(r), int(c)): (int(a), int(b)) for r, c, a, b in zip(rows, columns, *source)}
+
+	def test_a_mesh_parts_into_its_uv_islands(self):
+		# two triangles meeting at one UV are one island; a third on the same corners at another UV is its own
+		uvs = np.array([[[0, 0], [4, 0], [4, 4]], [[0, 0], [4, 4], [0, 4]], [[9, 0], [13, 4], [9, 4]]], float)
+		islands = finish.parted(uvs, np.array([[0, 1, 2], [0, 2, 3], [0, 2, 3]]))
+		self.assertEqual((islands[0] == islands[1], islands[0] == islands[2], sorted(set(islands))), (True, False, [0, 1]))
+
+	def test_a_strip_takes_the_paint_at_the_edge_it_borders_and_a_strip_beyond_it_the_same(self):
+		found = self.found()
+		for low in (4, 5, 8, 9):   # the rows within 0.75 of a texel of each strip
+			for x in range(20, 30):
+				self.assertEqual(found[low, x], (5, x - 18), (low, x))   # the face's last row, at the same place along it
+		self.assertTrue(set(found.values()) <= {(y, x) for y in range(2, 6) for x in range(2, 12)}, "a texel copies one no face is painted on")
+
+	def test_a_strip_takes_no_paint_from_a_face_of_another_finish_nor_from_one_unpainted(self):
+		self.assertEqual({r for r, _ in self.found(kinds=(1, 1, 2))}, {4, 5})   # the ledge is another's
+		self.assertEqual(self.found(kinds=(1, 2, 2)), {})
+		self.assertEqual(self.found(painted=()), {})
+
+	def test_a_strip_beside_two_faces_takes_each_texel_from_the_nearer(self):
+		# the same strip with a face on its far side too, 10 in by 4 up from its top: its two rows' texels lie on it at its
+		# two edges' height or between, and go to the face whose edge is nearer
+		self.addCleanup(setattr, type(self), "places", self.places)
+		type(self).places = np.r_[self.places[:6], [[10, 4, 4.2], [0, 4, 4.2]]]
+		up = ((5, 4, 6, 7), ((2, 9), (12, 9), (12, 13), (2, 13)))
+		found = self.found(painted=((2, 12, 2, 6), (2, 12, 9, 13)), quads=[*self.quads[:2], up])
+		self.assertEqual({found[4, x][0] for x in range(20, 30)}, {5})   # under the strip's foot: the face below
+		self.assertEqual({found[5, x][0] for x in range(20, 30)}, {9})   # past its top: the one above
+
+	def test_a_face_the_bake_painted_is_left_alone(self):
+		self.assertEqual({r for r, _ in self.found()}, {4, 5, 8, 9})
+
+
 class LentTest(unittest.TestCase):
 	# The airframe atlas's UV islands too narrow to hold a texel centre
 	# (finish.closest(), bare(), lent()), on an 8 by 8 atlas whose bottom two
@@ -603,6 +655,21 @@ class GrainedTest(unittest.TestCase):
 				self.assertAlmostEqual(float(got[0][0]), factor, delta=0.01)
 				self.assertAlmostEqual(float(got[1][0]), seen, delta=0.01)
 
+	def test_the_left_fin_wears_its_own_sheet_where_a_photo_reads_it(self):
+		# the right's dark at FS 25, the left's own read aft of FS 24 alone, dark at 28
+		inner = np.zeros((120, 80), np.uint8)
+		inner[:40], inner[:40, 36:44], inner[40:80] = 128, 64, 10
+		inner[80:, 32:], inner[80:, 60:68] = 128, 64
+		spec = dict(self.spec, inner={"box": [[20, 30], [10, 15]], "scale": 8, "near": 1.5, "left": {"parts": ["fin_left"]}})
+		dark = math.exp(-64 / 127)
+		for what, place, normal, factor, seen in (("the right's mark on the right", [25, 12, 10], [0, 0, -1], dark, 1), ("not on the left", [25, 12, -10], [0, 0, 1], 1, 1),
+				("the left's own", [28, 12, -10], [0, 0, 1], dark, 1), ("not on the right", [28, 12, 10], [0, 0, -1], 1, 1), ("where no photo reads the left", [21, 12, -10], [0, 0, 1], 1, 1),
+				("its outer face", [28, 12, -10], [0, 0, -1], 1, 0)):
+			with self.subTest(what):
+				got = finish.grained([place], [normal], self.grain, spec, self.sheet, self.near, inner)
+				self.assertAlmostEqual(float(got[0][0]), factor, delta=0.01)
+				self.assertAlmostEqual(float(got[1][0]), seen, delta=0.01)
+
 	def test_the_fins_inner_faces_wear_their_sheet_down_to_its_foot(self):
 		# the sheet dark in its upper half alone and in a bar near its foot,
 		# under which no photo read it; its skin read above WL 11
@@ -781,6 +848,40 @@ class WeatheringTest(unittest.TestCase):
 		self.assertAlmostEqual(left[0] - 1, -(right[0] - 1))                               # half the step up, half down
 		self.assertAlmostEqual(abs(left[0] - right[0]), abs(float(finish.draw([0], 0.37)[0])) * 0.012 * np.sqrt(2))   # two panels' tones apart
 		self.assertTrue(np.allclose(t[far], 1.0))                                          # gone beyond the reach
+
+	def test_each_point_takes_its_nearest_segment_of_each_line(self):
+		# three bent lines crossing over a curved skin, against every segment
+		# measured from every point in turn
+		rng, reach = np.random.default_rng(3), 10.0
+		p = np.c_[rng.uniform(0, 60, 3000), rng.uniform(0, 40, 3000), np.zeros(3000)]
+		p[:, 2] = 0.01 * (p[:, 0] - 30) ** 2
+		normal = np.c_[-0.02 * (p[:, 0] - 30), np.zeros(3000), np.ones(3000)]
+		normal /= np.linalg.norm(normal, axis=1)[:, None]
+		segments, lines = [], []
+		for k, (start, way) in enumerate((([5.0, 5.0], [2.0, 0.4]), ([30.0, 2.0], [0.2, 1.5]), ([50.0, 38.0], [-1.6, -0.7]))):
+			at = [np.array(start) + np.array(way) * i + [math.sin(i + k), math.cos(2 * i)] for i in range(18)]
+			corners = [np.array([x, y, 0.01 * (x - 30) ** 2]) for x, y in at]
+			segments += [[a, b] for a, b in zip(corners, corners[1:])]
+			lines += [k] * 17
+		segments = np.array(segments)
+		wanted = np.ones(len(p))
+		for k, step in enumerate(0.012 * math.sqrt(2) * finish.draw(np.arange(3), 0.37)):
+			own = finish.oriented(segments[17 * k:17 * k + 17])
+			seen = np.unique(np.round(own.reshape(-1, 3), 6), axis=0, return_counts=True)
+			free = {tuple(e) for e, c in zip(*seen) if c == 1}
+			best, side, past = np.full(len(p), np.inf), np.zeros(len(p)), np.zeros(len(p))
+			for a, b in own:
+				along, length = (b - a) / np.linalg.norm(b - a), np.linalg.norm(b - a)
+				raw = (p - a) @ along
+				gap = np.linalg.norm(p - a - np.clip(raw, 0, length)[:, None] * along, axis=1)
+				closer = gap < best
+				beyond = np.where(raw < 0, -raw * (tuple(np.round(a, 6)) in free), np.where(raw > length, (raw - length) * (tuple(np.round(b, 6)) in free), 0))
+				best, past = np.where(closer, gap, best), np.where(closer, beyond, past)
+				side = np.where(closer, (np.cross(along, p - a) * normal).sum(1), side)
+			wanted += step / 2 * np.clip(side / np.maximum(past, 0.01), -1, 1) * (1 - finish.smoothstep(best, reach / 2, reach)) * (1 - finish.smoothstep(past, 0.0, reach / 2))
+		self.assertGreater(int((np.abs(wanted - 1) > 1e-4).sum()), 1000)
+		np.testing.assert_allclose(finish.tones(p, normal, segments, lines, 0.012, reach), wanted, atol=1e-12)
+		np.testing.assert_allclose(finish.tones(p, normal, segments, lines, 0.012, reach, chunk=7), wanted, atol=1e-12)
 
 	def test_a_line_s_steps_spread_as_two_panels_tones_differ(self):
 		steps = finish.draw(np.arange(4000), 0.37) * 0.012 * np.sqrt(2)
