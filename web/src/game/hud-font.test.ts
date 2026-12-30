@@ -4,6 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
 // The HUD's typeface: Hornet Display, bundled as a WOFF2 and registered with
@@ -31,9 +32,27 @@ const FACE = "'Hornet Display', monospace"
 describe('the HUD face', () => {
   it('is registered from the bundled WOFF2 before the first frame', () => {
     expect(source).toMatch(/^import hornet_font_url from '\.\.\/assets\/hornet\.woff2\?url'$/m)
-    expect(source).toMatch(/new FontFace\("Hornet Display","url\("\+hornet_font_url\+"\)"\); document\.fonts\.add\(face\);/)
+    expect(source).toMatch(/\{ const face=hud_face\(\); document\.fonts\.add\(face\);/)
     expect(source).toMatch(/function load_parts\(\)\{ return \{ [^\n]*core:flight_ready\(\), face:face_ready \}; \}/) // one of the gates the flight waits on
     expect(source).toContain('function assets_ready(){ return Object.values(load_parts()).every(Boolean); }')
+  })
+
+  it('is fetched with the module, once for every flight, and afresh after a failure', () => {
+    const [, held] = /\n(let face_held[^\n]*\nfunction hud_face\(\)[^\n]*\nhud_face\(\);)\n/.exec(source)!
+    const faces: { status: string; source: string }[] = []
+    class FontFace {
+      status = 'loading'
+      constructor(_name: string, readonly source: string) {
+        faces.push(this)
+      }
+      load = () => Promise.reject(new Error('lost'))
+    }
+    const face = new Function('FontFace', 'hornet_font_url', `${ts.transpileModule(held, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText} return hud_face;`)(FontFace, 'hornet.woff2') as () => unknown
+    expect(faces.map((one) => one.source)).toEqual(['url(hornet.woff2)']) // before any flight asks
+    expect([face(), face()]).toEqual([faces[0], faces[0]])
+    faces[0].status = 'error'
+    expect(face()).toBe(faces[1])
+    expect(faces).toHaveLength(2)
   })
 
   it('falls back to the system monospace when the load fails, rather than holding LOADING', () => {

@@ -8,7 +8,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
 import { kit } from './kit'
-import { repack, split, strip } from './model'
+import { repack, split, strip, textures } from './model'
 import { type Contract, foul, layout } from './ship'
 
 // The carrier's deck layout lives in one file beside its model, which its build
@@ -24,7 +24,7 @@ const ship = layout(ford as unknown as Contract)
 
 // a function of engine.ts by name, to run with stand-ins
 function lift(name: string): string {
-  const start = source.search(new RegExp(`function ${name}\\(`))
+  const start = source.search(new RegExp(`function\\*? ${name}\\(`))
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
   let depth = 0
   for (let i = source.indexOf('{', start); i < source.length; i++) {
@@ -262,9 +262,7 @@ describe("the carrier's ship file", () => {
 
   it("leaves the deck's vehicles out of the deck and the island, and gives the core their prisms and the island's", () => {
     // a tractor's roof is no deck to taxi onto, nor part of the island's box
-    expect(lift('build_deck_grid')).toMatch(
-      /grp\.traverse\(o=>\{ if\(!o\.isMesh\|\|!o\.geometry\.attributes\.position\) return;\n\t\tif\(\/\^vehicles\(_\\d\+\)\?\$\/\.test\(o\.name\)\) return;/
-    )
+    expect(lift('build_deck_grid')).toMatch(/grp\.traverse\(o=>\{ if\(o\.isMesh&&o\.geometry\.attributes\.position\) meshes\.push\(o\); \}\);\n\tfor\(const o of meshes\)\{\n\t\tif\(\/\^vehicles\(_\\d\+\)\?\$\/\.test\(o\.name\)\) continue;/)
     expect(shape.vehicles).toEqual(ford.vehicles)
     expect(shape.island).toEqual(ford.island)
   })
@@ -548,11 +546,8 @@ describe("the carrier's ship file", () => {
         ],
       },
     }
-    const images = new Function(
-      'parts',
-      `${lift('glb_image')}${lift('carrier_images')} return carrier_images(parts);`
-    )(parts)
-    expect(images.hull).toEqual({
+    const images = textures(parts)
+    expect(images.hull).toMatchObject({
       base: image(1),
       normal: null,
       surface: image(2),
@@ -567,17 +562,7 @@ describe("the carrier's ship file", () => {
     const bytes = readFileSync(
       fileURLToPath(new URL('../assets/ford.glb', import.meta.url))
     )
-    const images = new Function(
-      'parts',
-      `${lift('glb_image')}${lift('carrier_images')} return carrier_images(parts);`
-    )(
-      split(
-        bytes.buffer.slice(
-          bytes.byteOffset,
-          bytes.byteOffset + bytes.byteLength
-        )
-      )
-    )
+    const images = textures(split(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))) as Record<string, any>
     // the lettering and the nets wear their colour alone; every weathered group
     // a surface map too, and all but the flat paints a normal map
     const flat = ['boot', 'deck', 'panels', 'rafts', 'rails', 'rooms', 'shade', 'signals', 'underside']
@@ -662,11 +647,12 @@ describe("the carrier's ship file", () => {
       expect(scene.getObjectByName(joint), joint).toBeTruthy()
     const grid = new Function(
       'THREE',
-      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null; const DECK_STEP=9;
       ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
-      return (grp)=>{ build_deck_grid(grp, ${ford.deck.height}); return deck_grid; };`
+      return (grp)=>{ let steps=0; for(const step=build_deck_grid(grp, ${ford.deck.height}); !step.next().done;) steps++; return { ...deck_grid, steps }; };`
     )(THREE)
     const whole = grid(scene)
+    expect(whole.steps).toBeGreaterThan(100) // a few faces at a time, for a ship that arrives in flight
     expect(whole.island.top).toBeGreaterThan(ford.deck.height + 4)
     for (const name of ['vehicles', 'island_details']) {
       const part = scene.getObjectByName(name)
@@ -746,9 +732,9 @@ describe("the carrier's ship file", () => {
     const grid = (ramp: object | undefined) => new Function(
       'THREE',
       'SHIP',
-      `const CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      `const CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null; const DECK_STEP=9;
       ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
-      return (grp)=>{ build_deck_grid(grp, 18); return deck_grid; };`
+      return (grp)=>{ for(const step=build_deck_grid(grp, 18); !step.next().done;); return deck_grid; };`
     )(THREE, { ramp })
     const sheet = (x: number[], y: number[], z: number[]) => {
       const geometry = new THREE.PlaneGeometry(x[1] - x[0], z[1] - z[0]).rotateX(-Math.PI / 2)
@@ -771,9 +757,9 @@ describe("the carrier's ship file", () => {
     const THREE = await import('three')
     const grid = new Function(
       'THREE',
-      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null;
+      `const SHIP={}, CARRIER={ x:0, z:0 }, CARRIER_C=1, CARRIER_S=0; let deck_grid=null; const DECK_STEP=9;
       ${lift('carrier_fore_aft')}${lift('carrier_lateral')}${lift('ramp_rise')}${lift('build_deck_grid')}
-      return (grp)=>{ build_deck_grid(grp, 18); return deck_grid; };`
+      return (grp)=>{ for(const step=build_deck_grid(grp, 18); !step.next().done;); return deck_grid; };`
     )(THREE)
     const block = (name: string, x: number[], y: number[], z: number[]) => {
       const geometry = new THREE.BoxGeometry(

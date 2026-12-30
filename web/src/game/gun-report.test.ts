@@ -3,7 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { audio_battery, audio_gun, BLAST_REACH, burst_length, burst_shape, follow, stream_shape } from './audio'
+import { audio_battery, audio_gun, BLAST_REACH, burst_length, follow } from './audio'
+import { burst_shape, stream_shape } from './shots'
 
 const RATE = 48000
 

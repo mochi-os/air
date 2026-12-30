@@ -934,13 +934,23 @@ export class Tanker {
 export const FLOOD = { airframe: 0.05, drogue: 0.12 }
 
 // flooded has a material take light by `level`: an airframe's on what faces the
-// ground, a drogue's all over.
+// ground, a drogue's all over. A model's paints outlast a flight (library.ts), and
+// the next flight's kit finds them flooded already: they take its level in place
+// of the last one's.
+const levels = new WeakMap<THREE.Material, { value: { value: number } }>()
 export function flooded(material: THREE.Material, level: { value: number }, part: keyof typeof FLOOD): THREE.Material {
+  const held = levels.get(material)
+  if (held) {
+    held.value = level
+    return material
+  }
+  const from = { value: level }
+  levels.set(material, from)
   const before = material.onBeforeCompile
   const key = material.customProgramCacheKey() + part
   material.onBeforeCompile = function (this: THREE.Material, shader, renderer) {
     before.call(this, shader, renderer)
-    shader.uniforms.flood = level
+    shader.uniforms.flood = from.value
     const share = part === 'drogue' ? '1.0' : 'smoothstep( -0.3, 0.8, - inverseTransformDirection( normal, viewMatrix ).y )'
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float flood;')
@@ -982,6 +992,16 @@ function painted_as(far: THREE.Object3D, whole: THREE.Object3D[]): THREE.Object3
     mesh.material = paint
   })
   return far
+}
+
+// sketch is what stands for a tanker until its models are in: the far model's
+// airframe, which has no paint of its own, all in one paint.
+export function sketch(far: THREE.Object3D, paint: THREE.Material): THREE.Object3D | null {
+  const body = far.getObjectByName('airframe')?.clone(true) ?? null
+  body?.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = paint
+  })
+  return body
 }
 
 // kit fetches the models and their points. load reads one model from its url and

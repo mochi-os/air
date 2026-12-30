@@ -205,7 +205,7 @@ const source = readFileSync(
   'utf8'
 )
 function lift(name: string): string {
-  const start = source.search(new RegExp(`function ${name}\\(`))
+  const start = source.search(new RegExp(`function\\*? ${name}\\(`))
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
   let depth = 0
   for (let i = source.indexOf('){', start) + 1; i < source.length; i++) {

@@ -1005,20 +1005,30 @@ describe("the engine's wake", () => {
     const known = 50
     const ship = steady(0.9, 15.4)
     // the core's track begins at 50 s with a turn: carried back, it would circle
-    const core = (t: number) =>
+    let asked = 0
+    const core = (t: number) => (
+      asked++,
       t >= known
         ? { ...ship(t), closed: false, known }
         : { x: 0, z: 0, heading: 9, speed: 15.4, closed: false, known }
-    const ship_known = new Function(
+    )
+    const { ship_known, ship_past } = new Function(
       'flight_carrier',
       'wake_before',
-      `const hand={ number:2 }; ${lift('ship_known')}; return ship_known;`
+      `const hand={ number:2 }; ${lift('ship_known')}\n${lift('ship_past')}\nreturn { ship_known, ship_past };`
     )((t: number, number: number) => (number === 2 ? core(t) : null), before)
     expect(ship_known(80)).toMatchObject(ship(80))
     const back = ship_known(10)
     expect(back.x).toBeCloseTo(ship(10).x, 6)
     expect(back.z).toBeCloseTo(ship(10).z, 6)
     expect(back.heading).toBe(0.9)
+    // half an hour of her wake is laid as a flight begins, nearly all of it before her track: the core is asked for that once
+    const past = ship_past()
+    asked = 0
+    for (let t = known - 1800; t < known; t += 2) expect(past(t)).toEqual(before({ ...ship(known), closed: false, known } as never, known - t))
+    expect(asked).toBe(2)
+    expect(past(80)).toMatchObject(ship(80))
+    expect(source).toMatch(/wake\.follow\(time,playback\?source:ship_past\(\)\);/)
   })
   it("draws a recording's ship in a replay, her heading from its compass yaw, steaming on past her last sample", () => {
     const lift = (name: string) => {
@@ -1076,7 +1086,7 @@ describe("the engine's wake", () => {
         `const WAKE_SHIPS=${SHIPS}, WAKE_ROW=${ROW}, WAKE_TRAIL=${TRAIL}, WAKE_POINTS=${POINTS}, WAKE_GROUPS=${GROUPS}, running=true, playback=null, playback_clock=0, carrier_time=100, weather=()=>({ wind:{ x:3, z:4 } });
         const HOME={ sea:(x,z)=>({ point:{ x, z } }) }, theatre={ charted:null }, chart_point=(p)=>({ x:p.x+1000, z:p.z-2000 }), earth_vector=(_,v)=>({ x:v.x, z:v.z });
         const SHIP={ waterline }, ship_recorded=null, hands=shapes.map((shape,i)=>({ row:-1, shape, pose:poses[i], wake:new Wake() }));
-        let hand, wake, wake_shape; const ship_known=(t)=>hand.pose(t), ships_each=(f)=>{ for(const b of hands){ hand=b; wake=b.wake; wake_shape=b.shape; f(b); } };
+        let hand, wake, wake_shape; const ship_known=(t)=>hand.pose(t), ship_past=()=>ship_known, ships_each=(f)=>{ for(const b of hands){ hand=b; wake=b.wake; wake_shape=b.shape; f(b); } };
         ${lift('wake_frame')}\n${lift('wake_draw')}\nwake_frame(); return hands.map(b=>b.row);`
       )({ uniforms: u }, shapes, poses, Wake, row, waterline) as number[]
     expect(engine([shape, shape])).toEqual([0, 1])

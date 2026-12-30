@@ -157,9 +157,19 @@ export function change(d: Float32Array): Float32Array {
   return d.map((v, i) => v - d[(i || d.length) - 1])
 }
 
-// laid is a loop as a buffer of a context, made once for each name.
+// The plain noises: every pitch as loud as the next, and one that falls away.
+export function white_shape(d: Float32Array): void {
+  coloured(d, RATE, () => 0, 0.577, 2)
+}
+export function brown_shape(d: Float32Array): void {
+  coloured(d, RATE, (pitch) => -10 * Math.log10(1 + (pitch / 150) ** 2), 0.2, 1)
+}
+
+// laid is a loop as a buffer of a context, made once for each name: from the
+// samples filled ahead for it, where there are any.
 export const RATE = 24000 // samples a second: nothing in a loop is higher than half of it
 export const LENGTH = 1 << 17 // samples: 5.5 s, long enough that its coming round is not noticed
+export const filled = new Map<string, Float32Array>()
 const buffers = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>()
 export function laid(c: BaseAudioContext, name: string, fill: (d: Float32Array) => void, length = LENGTH): AudioBuffer {
   let made = buffers.get(c)
@@ -167,7 +177,10 @@ export function laid(c: BaseAudioContext, name: string, fill: (d: Float32Array) 
   let buffer = made.get(name)
   if (!buffer) {
     buffer = c.createBuffer(1, length, RATE)
-    fill(buffer.getChannelData(0))
+    const ready = filled.get(name)
+    filled.delete(name)
+    if (ready) buffer.getChannelData(0).set(ready)
+    else fill(buffer.getChannelData(0))
     made.set(name, buffer)
   }
   return buffer

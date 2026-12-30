@@ -5,7 +5,7 @@
 // The aircraft with a model of their own beside the F/A-18C, by kind, each its
 // entry in the engine's table (engine.ts AIRCRAFT_MODELS) or null where this
 // build has no model of it: what the setup pages picture (LoadoutPreview.tsx)
-// and the menu downloads (library.ts wanted).
+// and the menu downloads (needs.ts).
 import { row as a10c } from './a10c'
 import { row as h125 } from './h125'
 import { rows as falcons } from './falcon'
@@ -22,6 +22,9 @@ import { row as typhoon } from './typhoon'
 
 export interface Row {
   exterior: { url: string; points: unknown }
+  far?: string // its distant stages, where they are built
+  drogue?: { url: string } // its braking parachute
+  parachute?: { url: string } // its own, that it comes down under
   cockpit?: () => Promise<Cockpit | null> // null where it is not built
 }
 

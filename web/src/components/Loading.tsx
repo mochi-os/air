@@ -63,9 +63,11 @@ export function Loading({
               ? t`Couldn't download the carrier: ${detail}`
               : failure.part === 'aircraft'
                 ? t`Couldn't download the aircraft: ${detail}`
-                : failure.part === 'core'
-                  ? t`The flight model didn't start: ${detail}`
-                  : t`The download stopped`}
+                : failure.part === 'map'
+                  ? t`Couldn't download the map: ${detail}`
+                  : failure.part === 'core'
+                    ? t`The flight model didn't start: ${detail}`
+                    : t`The download stopped`}
           </p>
           <Button type='button' onClick={onExit}>
             <LogOut className='size-4' />

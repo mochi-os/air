@@ -5,10 +5,7 @@
 import { readFileSync, statSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import amraam_model_url from '../assets/aim120c.glb?url'
 import aim9m_model_url from '../assets/aim9m.glb?url'
-import flight_wasm_url from '../assets/flight.wasm?url'
-import ford_model_url from '../assets/ford.glb?url'
 import rounds_far_url from '../assets/rounds-far.glb?url'
 
 // Outside the shell, as a test runs: an asset is fetched directly.
@@ -70,6 +67,7 @@ describe('the loading percentage', () => {
   beforeEach(async () => {
     vi.resetModules()
     preload = await import('./preload')
+    preload.PAUSES.length = 0
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -201,6 +199,7 @@ describe('a failed download', () => {
   beforeEach(async () => {
     vi.resetModules()
     preload = await import('./preload')
+    preload.PAUSES.length = 0
   })
   afterEach(() => vi.unstubAllGlobals())
 
@@ -262,43 +261,110 @@ describe('a failed download', () => {
     expect((await waiting).byteLength).toBe(30)
   })
 
-  it('begins what every flight needs, no aircraft among it, and then the files given, each once', async () => {
-    // Asked of the shell, not of fetch: the stand-in for the web library is
-    // imported by one download at a time, so the rest would never reach fetch.
-    const asked: string[] = []
-    shell.carried = (url) => {
-      asked.push(url)
-      return new Promise(() => {})
-    }
-    const every = [ford_model_url, aim9m_model_url, amraam_model_url, flight_wasm_url]
-    try {
-      preload.preload()
-      await settle()
-      expect([...asked].sort()).toEqual([...every].sort())
-      preload.preload([aim9m_model_url, '/elsewhere/f22.glb', '/elsewhere/f22-cockpit.glb'])
-      await settle()
-      expect(asked.slice(every.length)).toEqual(['/elsewhere/f22.glb', '/elsewhere/f22-cockpit.glb'])
-    } finally {
-      shell.carried = undefined
-    }
+  it('tries a download again after each pause, and only then fails', async () => {
+    const answers = [503, 0, 200]
+    const fetch = vi.fn(async () => {
+      const status = answers.shift()!
+      if (!status) throw new TypeError('network down')
+      return new Response(status === 200 ? new Uint8Array([1, 2]) : null, { status })
+    })
+    vi.stubGlobal('fetch', fetch)
+    preload.PAUSES.push(0, 0)
+    expect([...new Uint8Array(await preload.asset('/elsewhere/dropped.bin'))]).toEqual([1, 2])
+    expect(fetch).toHaveBeenCalledTimes(3)
+    answers.push(503, 503, 404, 200)
+    await expect(preload.asset('/elsewhere/gone.bin')).rejects.toThrow('HTTP 404') // the last failure is what is said
+    expect(fetch).toHaveBeenCalledTimes(6)
   })
 
   it('leaves no unhandled rejection when nobody waits on a preload', async () => {
     const unhandled: unknown[] = []
     const listen = (reason: unknown) => unhandled.push(reason)
     process.on('unhandledRejection', listen)
+    shell.carried = async () => null // the stand-in for the web library is imported by one download at a time
     try {
       const fetch = vi.fn(async () => {
         throw new TypeError('network down')
       })
       vi.stubGlobal('fetch', fetch)
-      preload.preload() // the menu's start: four downloads, none awaited
-      for (let i = 0; i < 5; i++) await settle()
-      expect(fetch).toHaveBeenCalled()
+      preload.preload(['/a.bin', '/b.bin', '/c.bin', '/d.bin', '/e.bin'])
+      for (let i = 0; i < 25; i++) await settle()
+      expect(fetch).toHaveBeenCalledTimes(5) // and each that fails makes way for the next
       expect(unhandled).toEqual([])
     } finally {
+      shell.carried = undefined
       process.off('unhandledRejection', listen)
     }
+  })
+})
+
+// What the menu has begun ahead: a few at a time, in order, and never in the way
+// of what a flight waits on.
+describe('downloads begun ahead', () => {
+  let preload: typeof import('./preload')
+  let asked: string[], land: Record<string, () => void>
+  beforeEach(async () => {
+    vi.resetModules()
+    asked = []
+    land = {}
+    shell.carried = (url) => {
+      asked.push(url)
+      return new Promise((resolve) => (land[url] = () => resolve(new ArrayBuffer(8))))
+    }
+    preload = await import('./preload')
+  })
+  afterEach(() => (shell.carried = undefined))
+  const files = (names: string) => [...names].map((n) => `/${n}.bin`)
+
+  it('come a few at a time, the first needed first, each once', async () => {
+    preload.preload([...files('abcdef'), '/a.bin'])
+    expect(asked).toEqual(files('abcd'))
+    land['/c.bin']()
+    await settle()
+    expect(asked).toEqual(files('abcde'))
+    for (const url of files('abde')) land[url]()
+    await settle()
+    expect(asked).toEqual(files('abcdef'))
+  })
+
+  it('give way to another list, but for those already on their way', async () => {
+    preload.preload(files('abcdef'))
+    preload.preload(files('gb'))
+    for (const url of files('abcd')) land[url]()
+    await settle()
+    expect(asked).toEqual(files('abcdg'))
+    preload.preload(files('hi'))
+    preload.preload([])
+    land['/g.bin']()
+    await settle()
+    expect(asked).toEqual(files('abcdghi')) // begun at once: there was room
+  })
+
+  it('wait while somebody waits on a download, and count for nothing on the loading page until they are asked for', async () => {
+    void preload.asset('/own.bin')
+    preload.preload(files('ab'))
+    expect(asked).toEqual(['/own.bin'])
+    land['/own.bin']()
+    await settle()
+    expect(asked).toEqual(['/own.bin', ...files('ab')])
+    expect(preload.progress()).toMatchObject({ received: 8, total: 8, percent: 100, idle: 0 })
+    land['/a.bin']()
+    await settle()
+    expect(preload.progress().received).toBe(8)
+    void preload.asset('/a.bin')
+    expect(preload.progress().received).toBe(16)
+    preload.afresh() // a new flight has asked for none of them yet
+    expect(preload.progress()).toMatchObject({ received: 0, total: 0 })
+  })
+
+  it('keep a parsed file in the count without its bytes, and fetch it afresh when asked again', async () => {
+    const done = preload.asset('/jet.bin')
+    land['/jet.bin']()
+    await done
+    preload.spend('/jet.bin')
+    expect(preload.progress()).toMatchObject({ received: 8, total: 8 })
+    void preload.asset('/jet.bin')
+    expect(asked).toEqual(['/jet.bin', '/jet.bin'])
   })
 })
 
@@ -397,12 +463,13 @@ describe("the engine's loading gate", () => {
     'utf8'
   )
 
-  it('hears the carrier and the aircraft fail', () => {
+  it('hears the carrier, the aircraft and the map fail', () => {
     // the pilot's own and, in a joust, the bandit's; another player's loads when it is first met
     expect(engine).toContain(
       '\nfor(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));'
     )
-    expect(engine).toContain('if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e));') // the pilot's own ship; another's is asked for as he nears her, and only warns
+    expect(engine).toContain('if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e));') // the ship he starts by; any other comes while he flies, and only warns
+    expect(engine).toContain('catch(error){ load_failed("map",error); }')
   })
 
   it('fails on its own loads and the flight core, not on the preload map', () => {

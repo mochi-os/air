@@ -21,7 +21,8 @@
 // The horizontal displacement is choppiness times -i k/|k| h with the sign that
 // sharpens crests and flattens troughs, as a Gerstner wave does.
 import * as THREE from 'three'
-import { amplitudes, CASCADES, omega, slopes, type Wind } from './spectrum'
+import { prepared } from './prepared'
+import { CASCADES, omega, sea, type Wind } from './spectrum'
 
 const CHOPPY = 1.2
 // REPEAT is the seconds after which the FFT sea repeats exactly: each wave's
@@ -201,7 +202,8 @@ export class Waves {
     readonly size: number
   ) {
     const width = size * CASCADES.length
-    this.table = amplitudes(wind, seed, size)
+    const { table, slopes: held } = prepared('waves', [wind, seed, size], () => sea(wind, seed, size))
+    this.table = table
     this.amplitudes = new THREE.DataTexture(
       this.table,
       width,
@@ -272,7 +274,6 @@ export class Waves {
       u_second: { value: null },
       u_cascade: { value: 0 },
     })
-    const held = slopes(wind, size)
     const squeeze =
       CHOPPY * Math.sqrt(held[0] + (size > 128 ? 0.55 : 0.5) * held[1]) // what the reads' smoothing leaves of the two cascades, set so that each grid's cover is the same
     this.foams = [0, 1].map(

@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { audio_flyby, flyby_shape, flyby_voice, passed } from './audio'
+import { audio_flyby, flyby_voice, passed } from './audio'
+import { flyby_shape } from './shots'
 
 // A round that misses used to open on a 12 ms white transient, which is an
 // impulsive crack, which is what a warhead sounds like. A pilot reported

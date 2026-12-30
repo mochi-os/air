@@ -6,31 +6,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import amraam_model_url from '../assets/aim120c.glb?url'
-import aim9m_model_url from '../assets/aim9m.glb?url'
-import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'
-import fa18c_model_url from '../assets/fa18c.glb?url'
-import { model, release, reset, wanted, warm, type Tools } from './library'
-
-// The aircraft beside the F/A-18C, as a build with some of their models holds
-// them: a clone of the source has none.
-const rows = vi.hoisted(() => ({ read: 0 }))
-vi.mock('./rows', () => {
-  const cockpit = (model: string) => async () => ({ model })
-  return {
-    get ROWS() {
-      rows.read++
-      return {
-        f22: { exterior: { url: 'f22.glb' }, cockpit: cockpit('f22-cockpit.glb') },
-        j20: { exterior: { url: 'j20.glb' }, cockpit: cockpit('j20-cockpit.glb') },
-        j35: { exterior: { url: 'j35.glb' }, cockpit: async () => null }, // its cockpit is not built
-        a10c: { exterior: { url: 'a10c.glb' } },
-        rafale: null, // nor any model of this
-      }
-    },
-  }
-})
+import { beforeEach, describe, expect, it } from 'vitest'
+import { keep, model, picture, release, reset, ship, warm, type Item, type Tools } from './library'
+import type { Vessel } from './model'
 
 // The parsed-model library: one parse per model for the session, shared by
 // the loadout preview and the flight, warmed by the menu on a hidden renderer
@@ -65,11 +43,22 @@ function tools(hidden: () => THREE.WebGLRenderer | null = renderer) {
   const idle: (() => void)[] = []
   const fetched: string[] = []
   const forgotten: string[] = []
+  const attended: string[] = [], spent: string[] = [], begun: string[] = []
+  const vessels: { resolve: (v: Vessel) => void }[] = []
+  const fetch = async (url: string) => {
+    fetched.push(url)
+    return new ArrayBuffer(4)
+  }
   const t: Tools = {
-    fetch: async (url) => {
-      fetched.push(url)
-      return new ArrayBuffer(4)
+    fetch,
+    begin: (url) => {
+      begun.push(url)
+      return fetch(url)
     },
+    attend: (url) => void attended.push(url),
+    spend: (url) => void spent.push(url),
+    vessel: () => new Promise<Vessel>((resolve) => vessels.push({ resolve })),
+    picture: async () => new THREE.Texture(),
     forget: (url) => void forgotten.push(url),
     parse: (bytes, r) =>
       new Promise<GLTF>((resolve, reject) => {
@@ -82,8 +71,9 @@ function tools(hidden: () => THREE.WebGLRenderer | null = renderer) {
   }
   // settle drains the microtasks so a fetch has reached its parse
   const settle = () => new Promise((r) => setTimeout(r, 0))
-  return { t, calls, idle, fetched, forgotten, settle }
+  return { t, calls, vessels, idle, fetched, begun, attended, spent, forgotten, settle }
 }
+const items = (...urls: string[]): Item[] => urls.map((url) => ({ url }))
 const gltf = (name: string) => ({ scene: { name } }) as unknown as GLTF
 
 describe('the library', () => {
@@ -185,7 +175,7 @@ describe('the library', () => {
       return hidden
     })
     const list = ['jet.glb', 'stores.glb', 'cockpit.glb']
-    const over = warm(list, t)
+    const over = warm(items(...list), t)
     expect(idle).toHaveLength(1) // the first parse waits for an idle moment
     expect(calls).toHaveLength(0)
     for (let i = 0; i < list.length; i++) {
@@ -207,7 +197,7 @@ describe('the library', () => {
 
   it('lets a consumer join the warm-up parse, and hands the warmed model to the flight later', async () => {
     const { t, calls, idle, settle } = tools()
-    const over = warm(['jet.glb', 'stores.glb'], t)
+    const over = warm(items('jet.glb', 'stores.glb'), t)
     idle[0]()
     await settle()
     const own = renderer()
@@ -225,33 +215,120 @@ describe('the library', () => {
     expect(calls).toHaveLength(2)
   })
 
-  it('skips what is already stocked, does nothing without WebGL, and runs once', async () => {
+  it('skips what is already stocked, and does nothing without WebGL', async () => {
     const { t, calls, idle, settle } = tools()
     const r = renderer()
     void model('jet.glb', r, t)
     await settle()
     calls[0].resolve(gltf('jet'))
-    const over = warm(['jet.glb', 'stores.glb'], t)
+    const over = warm(items('jet.glb', 'stores.glb'), t)
     idle[0]()
     await settle()
     expect(calls).toHaveLength(2)
     expect(calls[1].url).toBe('stores.glb')
     calls[1].resolve(gltf('stores'))
     await over
-    await warm(['aim120c.glb'], t) // idempotent: no second warm-up this session
+    await warm(items('jet.glb'), t) // nothing left to do
     expect(idle).toHaveLength(1)
     reset()
     const bare = tools(() => null)
     await bare.t.hidden() // no WebGL
-    const none = warm(['jet.glb'], bare.t)
+    const none = warm(items('jet.glb'), bare.t)
     bare.idle[0]()
     await none
     expect(bare.calls).toHaveLength(0)
   })
 
+  it('takes up another list in place of the one it is on, dropping what it has not begun, and warms again after it is over', async () => {
+    const hidden: (Renderer & THREE.WebGLRenderer)[] = []
+    const { t, calls, idle, settle } = tools(() => (hidden.push(renderer()), hidden[hidden.length - 1]))
+    const over = warm(items('jet.glb', 'cockpit.glb', 'stores.glb'), t)
+    idle[0]()
+    await settle()
+    expect(warm(items('other.glb', 'jet.glb'), t)).toBe(over) // the one under way goes on, with this list
+    calls[0].resolve(gltf('jet'))
+    await settle()
+    idle[1]()
+    await settle()
+    expect(calls.map((c) => c.url)).toEqual(['jet.glb', 'other.glb'])
+    expect(warm([], t)).toBe(over)
+    calls[1].resolve(gltf('other'))
+    await over
+    expect(hidden).toHaveLength(1)
+    expect(hidden[0].lost).toBe(1)
+    void warm(items('last.glb'), t) // a later one is a warm-up of its own, on a renderer of its own
+    idle[2]()
+    await settle()
+    expect(calls[2].url).toBe('last.glb')
+    expect(hidden).toHaveLength(2)
+  })
+
+  it('asks for a warmed model as one nobody waits on, until somebody does, and lets its bytes go once it is parsed', async () => {
+    const { t, calls, idle, fetched, begun, attended, spent, settle } = tools()
+    void warm(items('jet.glb'), t)
+    idle[0]()
+    await settle()
+    expect(begun).toEqual(['jet.glb'])
+    expect(attended).toEqual([])
+    const joined = model('jet.glb', renderer(), t)
+    expect(attended).toEqual(['jet.glb'])
+    expect(spent).toEqual([])
+    calls[0].resolve(gltf('jet'))
+    await joined
+    expect(spent).toEqual(['jet.glb'])
+    void model('own.glb', renderer(), t)
+    await settle()
+    expect(fetched).toEqual(['jet.glb', 'own.glb'])
+    expect(begun).toEqual(['jet.glb']) // one asked for is waited on from the start
+  })
+
+  it('stocks a picture that comes by itself, warmed as any model, its image shared by each clone', async () => {
+    const { t, calls, idle, fetched, spent, settle } = tools()
+    void warm([{ url: 'lagoon.ktx2', picture: true }], t)
+    idle[0]()
+    await settle()
+    const held = await picture('lagoon.ktx2', renderer(), t)
+    expect([held, await picture('lagoon.ktx2', renderer(), t)]).toEqual([held, held])
+    expect([fetched, spent, calls.length]).toEqual([['lagoon.ktx2'], ['lagoon.ktx2'], 0])
+    const mine = held.clone()
+    mine.wrapS = THREE.MirroredRepeatWrapping
+    expect([mine.source === held.source, held.wrapS]).toEqual([true, THREE.ClampToEdgeWrapping])
+    void warm([{ url: 'lagoon.ktx2', picture: true }], t)
+    expect(idle).toHaveLength(1)
+  })
+
+  it('stocks ships apart, warmed as any model, and keeps none but those named', async () => {
+    const { t, calls, vessels, idle, forgotten, settle } = tools()
+    void warm([{ url: 'ford.glb', ship: true }, { url: 'jet.glb' }], t)
+    idle[0]()
+    await settle()
+    expect(vessels).toHaveLength(1)
+    expect(calls).toHaveLength(0)
+    const gone: string[] = [], heard = <T extends { addEventListener: (type: 'dispose', heard: () => void) => void }>(name: string, one: T) => (one.addEventListener('dispose', () => gone.push(name)), one)
+    const hull = new THREE.Mesh(heard('hull', new THREE.BufferGeometry()), new THREE.MeshStandardMaterial())
+    const deck = heard('deck', new THREE.Texture())
+    vessels[0].resolve({ scene: new THREE.Group().add(hull), maps: { deck: { base: deck, normal: null, surface: null, occluded: false } } })
+    expect((await ship('ford.glb', renderer(), t)).maps.deck.base).toBe(deck)
+    expect(vessels).toHaveLength(1)
+    await settle()
+    idle[1]()
+    await settle()
+    calls[0].resolve(gltf('jet'))
+    keep(['ford.glb'], t)
+    await settle()
+    expect(gone).toEqual([])
+    keep(['jet.glb'], t)
+    await settle()
+    expect(gone.sort()).toEqual(['deck', 'hull']) // her pictures are on no material of the stocked scene
+    expect(forgotten).toEqual(['ford.glb'])
+    void ship('ford.glb', renderer(), t)
+    await settle()
+    expect(vessels).toHaveLength(2)
+  })
+
   it('keeps a failed warm-up parse from stopping the rest', async () => {
     const { t, calls, idle, settle } = tools()
-    const over = warm(['jet.glb', 'stores.glb'], t)
+    const over = warm(items('jet.glb', 'stores.glb'), t)
     idle[0]()
     await settle()
     calls[0].reject(new Error('bad glTF'))
@@ -265,38 +342,6 @@ describe('the library', () => {
   })
 })
 
-describe('what the menu fetches ahead for an aircraft', () => {
-  const stores = [aim9m_model_url, amraam_model_url]
-
-  it('is its own model and cockpit, the cockpit last, and never the F/A-18C\'s for another', async () => {
-    expect(await wanted('f22')).toEqual(['f22.glb', ...stores, 'f22-cockpit.glb'])
-    expect(await wanted('fa18c')).toEqual([fa18c_model_url, ...stores, fa18c_cockpit_url])
-  })
-
-  it('takes in the bandit where one flies, but not its cockpit', async () => {
-    expect(await wanted('f22', 'j20')).toEqual(['f22.glb', ...stores, 'j20.glb', 'f22-cockpit.glb'])
-    expect(await wanted('f22', 'fa18c')).toEqual(['f22.glb', ...stores, fa18c_model_url, 'f22-cockpit.glb'])
-    expect(await wanted('fa18c', 'j20')).toEqual([fa18c_model_url, ...stores, 'j20.glb', fa18c_cockpit_url])
-    expect(await wanted('f22', 'f22')).toEqual(['f22.glb', ...stores, 'f22-cockpit.glb']) // two of a kind are one file
-  })
-
-  it('has no cockpit for an aircraft flown from its HUD, and the F/A-18C for one this build has no model of', async () => {
-    expect(await wanted('j35')).toEqual(['j35.glb', ...stores])
-    expect(await wanted('a10c')).toEqual(['a10c.glb', ...stores])
-    expect(await wanted('rafale')).toEqual([fa18c_model_url, ...stores, fa18c_cockpit_url])
-    expect(await wanted('unknown')).toEqual([fa18c_model_url, ...stores, fa18c_cockpit_url])
-  })
-
-  it('leaves the other aircraft\'s chunk alone while only the F/A-18C flies', async () => {
-    rows.read = 0
-    await wanted('fa18c')
-    await wanted('fa18c', 'fa18c')
-    expect(rows.read).toBe(0)
-    await wanted('fa18c', 'f22')
-    expect(rows.read).toBe(1)
-  })
-})
-
 describe('the wiring', () => {
   const read = (path: string) =>
     readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
@@ -305,12 +350,11 @@ describe('the wiring', () => {
   const index = read('../routes/_game.tsx')
   const loader = read('./model.ts')
 
-  it('is warmed by the menu once the settings name the aircraft, after its downloads start', () => {
-    expect(index).toMatch(
-      /if \(!settled\) return\n[\s\S]{0,60}?wanted\(own, bandit\)\.then\(\n\s+\(urls\) => \{\n\s+if \(stale\) return\n\s+preload\(urls\)\n\s+void warm\(urls\)/
-    )
-    expect(index).toMatch(/\}, \[own, bandit, settled\]\)/)
-    expect(index.match(/\bwarm\(/g)).toHaveLength(1)
+  it('is warmed by the menu with what the settings in hand need, planned again as they change, and left alone while a flight runs', () => {
+    expect(index).toMatch(/if \(!settled \|\| flying\) return\n/)
+    expect(index).toMatch(/const list = await needs\(JSON\.parse\(setting\)\)\n\s+if \(stale\) return\n\s+keep\(list\.map\(\(\{ url \}\) => url\)\)\n\s+preload\(list\.map\(\(\{ url \}\) => url\)\)\n\s+void warm\(list\.filter\(\(\{ raw \}\) => !raw\)\)/)
+    expect(index).toMatch(/\}, \[setting, settled, flying\]\)/)
+    expect(index).toMatch(/useAhead\(config, settled, started\)/)
   })
 
   it('is where the flight takes its jet, stores and missile from, cloning each', () => {

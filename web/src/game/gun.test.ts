@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { opens } from './airframes'
+import { section } from './section'
 
 // The gun's signature: a strobing tongue of flame at the port on frames a
 // round leaves, a warm light on the nose, a gas streak riding the skin back
@@ -267,7 +268,7 @@ describe('the port', () => {
   // A gun on top of the nose is measured on the skin. One in a pod under the belly, off the centreline or under the
   // nose flashes at the points file's muzzle, with no gas streak over a skin it does not stand on.
   it('is on the skin for a gun on top of the nose alone, and at the muzzle for any other', () => {
-    const profile = new Function('THREE', `${lift('gun_profile')}\n${lift('gun_light')}\n${lift('exterior_profile')}\nreturn exterior_profile;`)(THREE) as (x: object) => { port: { x: number; y: number; z: number }; top: number[][] | null; light?: { x: number; y: number; z: number } } | null
+    const profile = new Function('THREE', 'section', `${lift('gun_profile')}\n${lift('gun_light')}\n${lift('exterior_profile')}\nreturn exterior_profile;`)(THREE, section) as (x: object) => { port: { x: number; y: number; z: number }; top: number[][] | null; light?: { x: number; y: number; z: number } } | null
     const proto = new THREE.Group()
     proto.add(new THREE.Mesh(new THREE.BoxGeometry(16, 1, 2), new THREE.MeshBasicMaterial())) // its nose at x 8, its top at y 0.5
     const gun = (muzzle: number[], part?: string) => profile({ proto, points: { gun: { muzzle, part } }, muzzle: { x: muzzle[0], y: muzzle[1], z: muzzle[2] } })

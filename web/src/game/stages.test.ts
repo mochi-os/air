@@ -5,12 +5,12 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import nine from '../assets/aim9m.json'
 import amraam from '../assets/aim120c.json'
 import points from '../assets/fa18c.json'
 import ship from '../assets/ford.json'
-import { kit } from './kit'
+import { kit, takes } from './kit'
 
 // Distance stages (#3): another aircraft is drawn in full, then as a merged
 // medium model, a far silhouette and a dot as it shrinks on screen, and the
@@ -24,7 +24,7 @@ const source = readFileSync(
 
 // one function's whole text, from its keyword to its matching brace
 function lift(name: string): string {
-  const start = source.search(new RegExp(`(async )?function ${name}\\(`))
+  const start = source.search(new RegExp(`(async )?function\\*? ${name}\\(`))
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
   let depth = 0
   for (let i = source.indexOf('{', start); i < source.length; i++) {
@@ -135,7 +135,7 @@ function harness(wrecks: Jet[] = []): Harness {
     ${line(/^const _stage_sky=[^\n]*/m)}
     const jets_other=()=>[...new Set([bandit,...remotes.values()])];
     ${lift('stage_pass')}
-    let carrier_model={}; const CARRIER={ x:0, z:0, deckY:0 }, hand={ SHIP, loading:true }, ships_each=(f)=>f(hand), load_failed=()=>{}, init_carrier_model=()=>{ throw new Error('a ship already there loaded again'); };
+    let carrier_model={}; const CARRIER={ x:0, z:0, deckY:0 }, hand={ SHIP, loading:true }, ships_each=(f)=>f(hand), loading=false, ship_call=()=>{ throw new Error('a ship already there loaded again'); };
     ${line(/^const SHIP_FAR=[^\n]*/m)}
     ${lift('ship_size')}
     ${lift('ship_stage')}
@@ -469,16 +469,16 @@ describe('distance stages in the engine', () => {
     expect(shown(full)).toEqual(['deck', 'deck_skirt'])
   })
 
-  // The ships at sea: the pilot's own in full at once, the others' far models, and a far ship's full one as he nears her.
-  it("loads the pilot's own ship in full, and another's when she is near enough to be drawn in it", () => {
-    const run = (o: { distance: number; far?: boolean; loaded?: boolean; shown?: boolean }) =>
+  // The ships at sea in flight: the one his aircraft can land on comes in full at once, any other as he nears her.
+  it("has the pilot's own ship come in full from the start, and another when she is near enough to be drawn in it", () => {
+    const run = (o: { distance: number; far?: boolean; loaded?: boolean; shown?: boolean; own?: boolean; lands?: boolean; loading?: boolean; again?: number; lost?: boolean }) =>
       new Function('o', `const asked=[], full={ visible:true };
         const SHIP={ length:300, far:o.far===false?undefined:"far.glb" }, CARRIER={ x:0, z:0, deckY:0 }, _stage_eye={ distanceTo:()=>o.distance }, _carrier_at={ set(){ return this; } }, running=true;
         ${/\nconst SHIP_FAR=[^\n]*/.exec(source)![0]}
         const DOT_LIMIT=2.5, screen_size=(length,d)=>length*2000/d, stage_for=(size,was,limits)=>size<limits[0]?1:0, stage_limits=()=>null;
-        const init_carrier_model=(b)=>{ asked.push("full"); return Promise.resolve(); }, init_carrier_far=(b)=>{ asked.push("far"); }, load_failed=()=>{};
+        const ship_call=(b)=>{ asked.push("full"); }, init_carrier_far=(b)=>{ asked.push("far"); }, ship_own=()=>!!o.lands, loading=!!o.loading, performance={ now:()=>1000 };
         const carrier_model=o.loaded?full:null, carrier_far=o.far===false?null:{ far:!!o.shown, group:{ visible:!!o.shown }, near:[full] };
-        const b={ SHIP, loading:!!o.loaded }, home={ SHIP, loading:false }, sailing=[home,b];
+        const b={ SHIP, loading:!!o.loaded, again:o.again??0, far_lost:!!o.lost }, home=o.own?b:{ SHIP, loading:false }, sailing=[{ SHIP },b,{ SHIP:{} }];
         ${lift('ship_size')}${lift('ship_stage')}${lift('ship_load')}
         ship_stage(b); const near=asked.splice(0); ship_load(); return { near, asked, far:carrier_far&&carrier_far.group.visible, full:full.visible };`)(o) as {
         near: string[]; asked: string[]; far: boolean | null; full: boolean
@@ -492,8 +492,108 @@ describe('distance stages in the engine', () => {
     // a ship without a far model is loaded in full within reach of her
     expect(run({ distance: 40000, far: false }).near).toEqual([])
     expect(run({ distance: 25000, far: false }).near).toEqual(['full'])
-    // and at the start: every far model, and the pilot's own ship in full
-    expect(run({ distance: 200000 }).asked).toEqual(['far', 'far', 'full'])
+    expect(run({ distance: 25000, lost: true }).near).toEqual(['full'])
+    // his own at any range, where his aircraft can land on her; nothing behind the loading page, nor soon after one that failed
+    expect(run({ distance: 200000, own: true, lands: true }).near).toEqual(['full'])
+    expect(run({ distance: 200000, own: true }).near).toEqual([])
+    expect(run({ distance: 200000, own: true, lands: true, loading: true }).near).toEqual([])
+    expect(run({ distance: 200000, own: true, lands: true, again: 2000 }).near).toEqual([])
+    expect(run({ distance: 200000, own: true, lands: true, again: 900 }).near).toEqual(['full'])
+    // and behind the loading page every far model there is
+    expect(run({ distance: 200000 }).asked).toEqual(['far', 'far'])
+  })
+
+  // What the loading page waits for of the ships: her he starts by in full, and of the rest their far models.
+  it('opens a flight aboard a ship once she is in, and any other once every far model has come or been given up', () => {
+    const run = (start: string, ships: { settled: boolean; model?: boolean }[]) =>
+      new Function('start', 'ships', `const asked=[], sailing=ships.map((s,i)=>({ i, SHIP:{ far:"far.glb" }, far_settled:s.settled, carrier_model:s.model?{}:null, loading:false })), home=sailing[0], hand=null, carrier_model=null;
+        const start_aboard=(s)=>s==="carrier", mission_start=()=>start, init_carrier_model=(b)=>{ asked.push(b.i); b.loading=true; return Promise.resolve(); }, load_failed=()=>{};
+        ${lift('ships_ready')} return [ships_ready(), ships_ready(), asked];`)(start, ships)
+    expect(run('air', [{ settled: true }, { settled: false }])).toEqual([false, false, []])
+    expect(run('air', [{ settled: true }, { settled: true }])).toEqual([true, true, []])
+    expect(run('carrier', [{ settled: true }, { settled: true }])).toEqual([false, false, [0]]) // asked for once
+    expect(run('carrier', [{ settled: true, model: true }, { settled: false }])).toEqual([false, false, [0]])
+    expect(run('carrier', [{ settled: true, model: true }, { settled: true }])).toEqual([true, true, [0]])
+  })
+
+  it("is the pilot's own where his aircraft can land on her", () => {
+    const own = (airframe: object, ship: object) => new Function('airframe', 'own_aircraft', 'ship_takes', 'home', `${lift('ship_own')} return ship_own();`)(() => airframe, () => 'x', takes, { SHIP: ship })
+    const wires = { landing: { wires: [1, 2, 3] } }, deck = { takeoff: {} }
+    expect([own({ carrier: true, hook: true }, wires), own({ carrier: true, hook: true }, deck), own({ carrier: true, hook: false }, deck), own({ carrier: false, hook: true }, wires)]).toEqual([true, false, true, false])
+  })
+
+  // A ship who comes in flight: fetched, dressed a step at a time, and asked for again a while after a failure.
+  it('brings a full ship in a step at a time, and asks again a while after one that did not come', async () => {
+    let settle: { come: (v: unknown) => void; fail: (e: Error) => void } | null = null
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const steps: string[] = []
+    const arrive = new Function('ship_fetched', 'ship_dress', 'performance', `${/\nconst SHIP_AGAIN=[^\n]*/.exec(source)![0]}\n${lift('ship_arrive')} return ship_arrive;`)(
+      () => new Promise((come, fail) => (settle = { come, fail })),
+      function* (_: unknown, file: string, marks: string, flown: boolean) { steps.push(`${file} ${marks} ${flown}`); yield; steps.push('dressed') },
+      { now: () => 5000 }
+    ) as (b: object) => Generator<unknown>
+    const ship = { loading: true, again: 0 }
+    const work = arrive(ship)
+    expect([work.next().value, work.next().value]).toEqual([true, true]) // waiting on her download
+    settle!.come(['file', 'marks'])
+    await Promise.resolve()
+    expect(work.next()).toEqual({ value: undefined, done: false })
+    expect(steps).toEqual(['file marks true'])
+    expect(work.next().done).toBe(true)
+    expect(steps).toEqual(['file marks true', 'dressed'])
+    expect(ship).toEqual({ loading: true, again: 0 }) // never asked for again
+    const lost = arrive(ship)
+    lost.next()
+    settle!.fail(new Error('HTTP 503'))
+    await new Promise((r) => setTimeout(r, 0))
+    expect(lost.next().done).toBe(true)
+    expect(ship).toEqual({ loading: false, again: 35000 })
+    expect(warned).toHaveBeenCalledTimes(1)
+    warned.mockRestore()
+  })
+
+  it("has another jet's model ready to draw before it is worn, in its turn while a flight is on", async () => {
+    const run = (loading: boolean) => {
+      const log: string[] = [], queue: { begin: () => Generator<unknown>; away: () => number }[] = []
+      const dress = new Function('log', 'queue', `const STANDARD='fa18c', loading=${loading}, running=true, fleet={}, fleet_lost=new Set(), fleet_exterior={}, camera={ position:{ distanceTo:(p)=>p } };
+        const jet_kind=(k)=>k, arrivals={ add:(begin,away)=>queue.push({ begin, away }) }, apply_model_to=(g,k)=>{ g.userData.hasModel=true; log.push('worn '+k); };
+        const init_external_model=async(k)=>{ log.push('fetched '+k); fleet[k]=true; fleet_exterior[k]={ proto:k }; };
+        function* model_ready(o){ log.push('readying '+o); yield; log.push('ready '+o); }
+        ${lift('jet_dress')}\n${lift('jet_arrive')} return jet_dress;`)(log, queue) as (g: object, kind: string, worn: () => void) => void
+      dress({ userData: {}, position: 700 }, 'j20', () => log.push('hung'))
+      return { log, queue }
+    }
+    const settled = () => new Promise((r) => setTimeout(r, 0))
+    const { log, queue } = run(false)
+    expect([log, queue.length, queue[0].away()]).toEqual([[], 1, 700])
+    const work = queue[0].begin()
+    expect(work.next().value).toBe(true) // waiting on its download
+    await settled()
+    work.next()
+    expect(log).toEqual(['fetched j20', 'readying j20'])
+    expect(work.next().done).toBe(true)
+    expect(log).toEqual(['fetched j20', 'readying j20', 'ready j20', 'worn j20', 'hung'])
+    const early = run(true) // the loading page readies everything itself
+    await settled()
+    expect([early.log, early.queue.length]).toEqual([['fetched j20', 'worn j20', 'hung'], 0])
+  })
+
+  it('dresses a lot of parked aircraft in its turn, once he is near enough to see it', () => {
+    const queue: { begin: () => Generator<unknown>; away: () => number }[] = []
+    const run = new Function('queue', `const running=true, playback=null, MULTIPLAYER=true, playback_clock=0, _lot_eye={}, shade={ parked(){} }; let lot_replayed=null, away=30000, dressing=0;
+      const l={ lot:{ names:['fa18c'], stands:[], middle:0, look:()=>false } }, lots=[l], lot_lay=()=>{}, lot_moor=()=>true, lot_ship=()=>null, lot_eye=()=>({ distanceTo:()=>away }), screen_size=()=>1;
+      const arrivals={ add:(begin,away)=>queue.push({ begin, away }) }; function* lot_dress(){ dressing++; yield; }
+      ${/\nconst LOT_MAP=[^\n]*/.exec(source)![0]}\n${lift('lot_frame')}\n${lift('lot_arrive')} return { l, frame(at){ away=at; lot_frame(); }, dressing:()=>dressing };`)(queue) as { l: { ready?: boolean }; frame(at: number): void; dressing(): number }
+    run.frame(30000)
+    expect(queue).toHaveLength(0)
+    run.frame(9000); run.frame(8000)
+    expect([queue.length, queue[0].away(), run.dressing()]).toEqual([1, 8000, 0]) // asked for once, and nothing done until its turn
+    const work = queue[0].begin()
+    work.next()
+    expect([run.dressing(), run.l.ready]).toEqual([1, undefined])
+    expect(work.next().done).toBe(true)
+    run.frame(7000)
+    expect([run.l.ready, queue.length]).toEqual([true, 1])
   })
 
   it('ships the stages the engine names and a carrier far model without the deck parts or images', () => {
@@ -634,6 +734,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const ranges=[], bombs=new Map(), falling=[], motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }, fires={ present:()=>ranges.push('present') }, blasts_shine=()=>ranges.push('shine'); let _live_particles=0;
       const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
+      const arrivals={ step:()=>{} }, ARRIVING=4, loading=false;
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{}, lot_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);

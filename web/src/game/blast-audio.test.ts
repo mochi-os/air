@@ -3,7 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { audio_explosion, blast_level, blast_shape, BLAST_REACH, NEAR } from './audio'
+import { audio_explosion, blast_level, BLAST_REACH, NEAR } from './audio'
+import { blast_shape } from './shots'
 
 // audio.ts logs every play INTENT to globalThis.dev_sounds before it looks at
 // the AudioContext, precisely so the decision can be tested where no context

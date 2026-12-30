@@ -37,6 +37,7 @@ describe('the loading page', () => {
   it.each([
     ['carrier', "Couldn't download the carrier: 404 carrier.glb", 'flight', 'Exit mission'],
     ['aircraft', "Couldn't download the aircraft: 404 carrier.glb", 'match', 'Exit match'],
+    ['map', "Couldn't download the map: 404 carrier.glb", 'flight', 'Exit mission'],
     ['core', "The flight model didn't start: 404 carrier.glb", 'replay', 'Exit play'],
     ['stalled', 'The download stopped', 'flight', 'Exit mission'],
   ] as const)('names a %s failure and offers the way back, the pointer shown', (part, said, mode, exit) => {

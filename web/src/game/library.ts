@@ -3,34 +3,37 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 // The parsed-model library: the models every match draws, parsed once for the
-// session and shared. The menu warms it in the background as the downloads
-// land, the loadout preview and the flight take their prototypes from it, and
-// every consumer clones what it takes - a stocked scene is never posed,
-// dressed or re-textured in place. A parse needs a renderer only to pick the
-// compressed-texture format this GPU decodes, so the warm-up borrows a hidden
-// one and hands its context back when the last model is in; the textures
-// upload lazily to whichever canvas draws them.
+// session and shared. The menu warms it in the background with what its
+// settings call for (needs.ts), the loadout preview and the flight take their
+// prototypes from it, and every consumer clones what it takes - a stocked scene
+// is never posed, dressed or re-textured in place. A parse needs a renderer only
+// to pick the compressed-texture format this GPU decodes, so the warm-up borrows
+// a hidden one and hands its context back when the last model is in; the
+// textures upload lazily to whichever canvas draws them. A ship is stocked too,
+// but only while the settings call for her or a flight draws her: she is several
+// times the size of anything else.
 import * as THREE from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import amraam_model_url from '../assets/aim120c.glb?url'
-import fa18c_model_url from '../assets/fa18c.glb?url'
-import fa18c_cockpit_url from '../assets/fa18c-cockpit.glb?url'
-import aim9m_model_url from '../assets/aim9m.glb?url'
-import { STANDARD } from './airframes'
-import { load } from './model'
-import { asset, forget } from './preload'
+import { load, picture as pictured, vessel, type Vessel } from './model'
+import { asset, attend, begin, forget, spend } from './preload'
 
 // Tools are the library's dependencies, injectable so the cache can be tested
 // without a download, a GLTF parse or a GPU.
 export interface Tools {
   fetch: (url: string) => Promise<ArrayBuffer>
-  forget: (url: string) => void // lets go of a fetched model's bytes
+  begin: (url: string) => Promise<ArrayBuffer> // fetch, for the warm-up, which nobody waits on
+  attend: (url: string) => void // says that somebody now waits on one the warm-up began
+  spend: (url: string) => void // lets go of a parsed model's bytes
+  forget: (url: string) => void // forgets a model's download altogether
   parse: (bytes: ArrayBuffer, renderer: THREE.WebGLRenderer) => Promise<GLTF>
+  vessel: (bytes: ArrayBuffer, renderer: THREE.WebGLRenderer) => Promise<Vessel>
+  picture: (bytes: ArrayBuffer, renderer: THREE.WebGLRenderer) => Promise<THREE.Texture>
   hidden: () => THREE.WebGLRenderer | null // a renderer for the warm-up's format detection; null where WebGL is missing
   idle: (work: () => void) => void // when the browser has a moment
 }
 
-function offscreen(): THREE.WebGLRenderer | null {
+// offscreen is a renderer that draws nothing anybody sees; null where WebGL is missing.
+export function offscreen(): THREE.WebGLRenderer | null {
   try {
     return new THREE.WebGLRenderer({ antialias: false, alpha: true })
   } catch {
@@ -38,7 +41,8 @@ function offscreen(): THREE.WebGLRenderer | null {
   }
 }
 
-function later(work: () => void): void {
+// later has a piece of work done when the browser has a moment.
+export function later(work: () => void): void {
   const w = window as unknown as {
     requestIdleCallback?: (
       work: () => void,
@@ -51,31 +55,67 @@ function later(work: () => void): void {
 
 const TOOLS: Tools = {
   fetch: asset,
+  begin,
+  attend,
+  spend,
   forget,
   parse: load,
+  vessel,
+  picture: pictured,
   hidden: offscreen,
   idle: later,
 }
 
-const stock = new Map<string, Promise<GLTF>>()
-let warmed = false
+// Item is what to warm: a model, a ship's or any other, or a picture.
+export interface Item {
+  url: string
+  ship?: boolean
+  picture?: boolean
+}
 
-// model returns a URL's parsed model, parsing it once: a second asker joins
-// the parse in flight, a later one gets the result. A failed parse is dropped
-// so the next ask tries again, the way preload drops a failed download.
-export function model(
-  url: string,
-  renderer: THREE.WebGLRenderer,
-  tools: Tools = TOOLS
-): Promise<GLTF> {
-  const held = stock.get(url)
-  if (held) return held
-  const parsing = (async () => tools.parse(await tools.fetch(url), renderer))()
-  stock.set(url, parsing)
+type Shelf<T> = Map<string, Promise<T>>
+const stock: Shelf<GLTF> = new Map()
+const ships: Shelf<Vessel> = new Map()
+const pictures: Shelf<THREE.Texture> = new Map()
+let list: Item[] = [] // what is still to be warmed, the first needed first
+let warming: Promise<void> | null = null
+
+// taken returns a URL's parsed model off its shelf, parsing it once: a second
+// asker joins the parse in flight, a later one gets the result. A failed parse
+// is dropped so the next ask tries again, the way preload drops a failed
+// download.
+function taken<T>(shelf: Shelf<T>, url: string, parse: (bytes: ArrayBuffer) => Promise<T>, tools: Tools, ahead: boolean): Promise<T> {
+  const held = shelf.get(url)
+  if (held) {
+    if (!ahead) tools.attend(url)
+    return held
+  }
+  const parsing = (async () => {
+    const parsed = await parse(await (ahead ? tools.begin(url) : tools.fetch(url)))
+    tools.spend(url)
+    return parsed
+  })()
+  shelf.set(url, parsing)
   parsing.catch(() => {
-    if (stock.get(url) === parsing) stock.delete(url)
+    if (shelf.get(url) === parsing) shelf.delete(url)
   })
   return parsing
+}
+
+export function model(url: string, renderer: THREE.WebGLRenderer, tools: Tools = TOOLS, ahead = false): Promise<GLTF> {
+  return taken(stock, url, (bytes) => tools.parse(bytes, renderer), tools, ahead)
+}
+
+// ship is model for a ship drawn in full.
+export function ship(url: string, renderer: THREE.WebGLRenderer, tools: Tools = TOOLS, ahead = false): Promise<Vessel> {
+  return taken(ships, url, (bytes) => tools.vessel(bytes, renderer), tools, ahead)
+}
+
+// picture is model for a picture that comes by itself, the map's or the fire's.
+// Whoever draws it takes a clone, which shares its image and has settings of its
+// own.
+export function picture(url: string, renderer: THREE.WebGLRenderer, tools: Tools = TOOLS, ahead = false): Promise<THREE.Texture> {
+  return taken(pictures, url, (bytes) => tools.picture(bytes, renderer), tools, ahead)
 }
 
 // release lets a model go that nothing draws any more (#374): its bytes, its
@@ -85,12 +125,26 @@ export function model(
 // again.
 export function release(url: string, tools: Tools = TOOLS): void {
   const held = stock.get(url)
+  const vessel = ships.get(url)
   stock.delete(url)
+  ships.delete(url)
   tools.forget(url)
   held?.then(
     ({ scene }) => scene.traverse(unload),
     () => {}
   )
+  vessel?.then(
+    ({ scene, maps }) => {
+      scene.traverse(unload)
+      for (const { base, normal, surface } of Object.values(maps)) for (const one of [base, normal, surface]) one?.dispose()
+    },
+    () => {}
+  )
+}
+
+// keep lets every ship go but those named: no flight is drawing one.
+export function keep(urls: string[], tools: Tools = TOOLS): void {
+  for (const url of [...ships.keys()]) if (!urls.includes(url)) release(url, tools)
 }
 
 function unload(node: THREE.Object3D): void {
@@ -104,56 +158,42 @@ function unload(node: THREE.Object3D): void {
   }
 }
 
-// wanted is the models a flight in an aircraft needs, in the order the menu
-// parses them: the pilot's own aircraft and the missiles first, which the
-// loadout preview draws, then the bandit's where one flies, and last the cockpit
-// the pilot sits in, far the largest. An aircraft this build has no model of is
-// drawn as the standard one, cockpit and all (engine.ts jet_kind); one with no
-// cockpit is flown from its HUD.
-export async function wanted(own: string, bandit?: string): Promise<string[]> {
-  // the other aircraft's points files are left out of the menu's own chunk
-  const rows = [own, bandit ?? STANDARD].every((kind) => kind === STANDARD) ? {} : (await import('./rows')).ROWS
-  const exterior = (kind: string) => rows[kind]?.exterior.url ?? fa18c_model_url
-  const row = rows[own]
-  const cockpit = row ? (await row.cockpit?.())?.model : fa18c_cockpit_url
-  return [...new Set([exterior(own), aim9m_model_url, amraam_model_url, ...(bandit ? [exterior(bandit)] : []), ...(cockpit ? [cockpit] : [])])]
+// warm parses the listed models in order, each when the browser is idle, on
+// one hidden renderer released once the last is in, in place of those listed
+// before: of those, any not yet begun is dropped. Resolves when the warm-up is
+// over, a failed parse included - the consumer that needs that model asks again.
+export function warm(items: Item[], tools: Tools = TOOLS): Promise<void> {
+  list = [...items]
+  return (warming ??= warmed(tools).finally(() => {
+    warming = null
+  }))
 }
 
-// warm parses the listed models in order, each when the browser is idle, on
-// one hidden renderer released once the last is in. Only a session's first call
-// parses, as the menu mounts more than once: what an aircraft chosen later needs
-// is parsed by whoever draws it. Resolves when the warm-up is over, a
-// failed parse included - the consumer that needs that model asks again.
-export function warm(urls: string[], tools: Tools = TOOLS): Promise<void> {
-  if (warmed) return Promise.resolve()
-  warmed = true
-  return new Promise((done) => {
-    let renderer: THREE.WebGLRenderer | null | undefined
-    const pending = urls.filter((url) => !stock.has(url))
-    const next = () => {
-      const url = pending.shift()
-      if (!url) {
-        if (renderer) {
-          renderer.forceContextLoss()
-          renderer.dispose()
-        }
-        return done()
-      }
-      tools.idle(() => {
-        if (renderer === undefined) renderer = tools.hidden()
-        if (!renderer) return done()
-        model(url, renderer, tools)
-          .catch(() => {})
-          .then(next)
-      })
-    }
-    next()
-  })
+async function warmed(tools: Tools): Promise<void> {
+  let renderer: THREE.WebGLRenderer | null = null
+  const next = () => {
+    while (list.length && (list[0].ship ? ships : list[0].picture ? pictures : stock).has(list[0].url)) list.shift()
+    return list.length > 0
+  }
+  while (next()) {
+    await new Promise<void>((resolve) => tools.idle(resolve))
+    if (!next()) break // another list came meanwhile
+    renderer ??= tools.hidden()
+    if (!renderer) return
+    const item = list.shift()!
+    const take: (url: string, renderer: THREE.WebGLRenderer, tools: Tools, ahead: boolean) => Promise<unknown> = item.ship ? ship : item.picture ? picture : model
+    await take(item.url, renderer, tools, true).catch(() => {})
+  }
+  renderer?.forceContextLoss()
+  renderer?.dispose()
 }
 
 // reset empties the library and forgets the warm-up: for tests, which share
 // the module across cases.
 export function reset(): void {
   stock.clear()
-  warmed = false
+  ships.clear()
+  pictures.clear()
+  list = []
+  warming = null
 }

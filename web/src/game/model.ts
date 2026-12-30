@@ -37,7 +37,7 @@ export function split(ab: ArrayBuffer): Parts {
   if (o < ab.byteLength) {
     const binLen = dv.getUint32(o, true)
     o += 8
-    bin = new Uint8Array(ab.slice(o, o + binLen))
+    bin = new Uint8Array(ab, o, binLen)
   }
   return { json, bin }
 }
@@ -158,6 +158,32 @@ export function strip(json: any): void {
   delete json.samplers
 }
 
+// lean is a model's chunks without its pictures' bytes, once those are captured
+// (textures): a model is mostly pictures, and the loader copies all it is handed
+// twice over. The pictures' views stay in their places, empty, so that every
+// other keeps its number.
+export function lean({ json, bin }: Parts): Parts {
+  const pictures = new Set((json.images || []).map((image: any) => image.bufferView))
+  if (!bin || !pictures.size) return { json, bin }
+  const spans = (json.bufferViews || []).map((view: any, i: number) => {
+    const packed = view.extensions?.EXT_meshopt_compression
+    const at = (packed ?? view) as { buffer: number; byteOffset?: number; byteLength: number }
+    if (at.buffer !== 0) return null // the buffer a packed view is unpacked into, which the file does not hold
+    return { at, from: at.byteOffset ?? 0, length: pictures.has(i) ? 0 : at.byteLength }
+  })
+  const kept = new Uint8Array(spans.reduce((sum: number, span: any) => sum + (span ? Math.ceil(span.length / 4) * 4 : 0), 0))
+  let end = 0
+  for (const span of spans) {
+    if (!span) continue
+    kept.set(bin.subarray(span.from, span.from + span.length), end)
+    span.at.byteOffset = end
+    span.at.byteLength = span.length
+    end += Math.ceil(span.length / 4) * 4
+  }
+  json.buffers[0].byteLength = kept.length
+  return { json, bin: kept }
+}
+
 // parse runs the GLTFLoader (meshopt-aware) over already-clean GLB bytes.
 function parse(clean: ArrayBuffer): Promise<GLTF> {
   return new Promise((resolve, reject) => {
@@ -248,7 +274,7 @@ export async function shared<T>(
   }
 }
 
-async function decode(
+export async function decode(
   ktx2: KTX2Loader,
   src: Source,
   srgb: boolean,
@@ -783,6 +809,47 @@ export function casting(root: THREE.Object3D): void {
   })
 }
 
+// Vessel is a ship's full model as her file has it: her scene, stripped of its
+// images, and each textured material's maps by its name, which the engine
+// dresses a copy of her with (engine.ts ship_dress).
+export interface Vessel {
+  scene: THREE.Group
+  maps: Record<string, { base: THREE.Texture | null; normal: THREE.Texture | null; surface: THREE.Texture | null; occluded: boolean }>
+}
+
+// picture is one of the pictures that come by themselves, the map's and the fire's,
+// decoded: a KTX2 file for the card, any other as its own numbers. The bytes stay
+// the caller's: the transcoder's workers keep what they are handed.
+export async function picture(bytes: ArrayBuffer, renderer: THREE.WebGLRenderer): Promise<THREE.Texture> {
+  if (new Uint8Array(bytes)[0] === 0xab) return shared(renderer, (ktx2) => (ktx2 as unknown as { _createTexture(buffer: ArrayBuffer): Promise<THREE.Texture> })._createTexture(bytes.slice(0)))
+  return new THREE.Texture(await createImageBitmap(new Blob([bytes]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+}
+
+// vessel reads one, all her images decoded together. One that will not decode is
+// left out, and her paint goes without it.
+export async function vessel(ab: ArrayBuffer, renderer: THREE.WebGLRenderer): Promise<Vessel> {
+  const parts = split(ab)
+  const captured = Object.entries(textures(parts)).filter(([, { base, normal }]) => base || normal)
+  const shape = lean(parts)
+  strip(shape.json)
+  const anisotropy = renderer.capabilities.getMaxAnisotropy()
+  const maps: Vessel['maps'] = {}
+  const [{ scene }] = await Promise.all([
+    parse(repack(shape.json, shape.bin)),
+    shared(renderer, async (ktx2) => {
+      const colour = once((source: Source) => decode(ktx2, source, true, anisotropy).catch(() => null))
+      const data = once((source: Source) => decode(ktx2, source, false, anisotropy).catch(() => null))
+      await Promise.all(
+        captured.map(async ([name, { base, normal, surface, occluded }]) => {
+          const [first, second, third] = await Promise.all([base && colour(base), normal && data(normal), surface && data(surface)])
+          maps[name] = { base: first, normal: second, surface: third, occluded }
+        })
+      )
+    }),
+  ])
+  return { scene, maps }
+}
+
 // load runs the whole pipeline: bytes to a textured scene. The model library
 // (library.ts) runs it once per model for the loadout preview and the flight
 // alike; the flight adds its per-jet extras on a clone.
@@ -792,8 +859,9 @@ export async function load(
 ): Promise<GLTF> {
   const parts = split(ab)
   const captured = textures(parts)
-  strip(parts.json)
-  const gltf = await parse(repack(parts.json, parts.bin))
+  const shape = lean(parts)
+  strip(shape.json)
+  const gltf = await parse(repack(shape.json, shape.bin))
   const anisotropy = renderer.capabilities.getMaxAnisotropy()
   const decoded: Record<
     string,

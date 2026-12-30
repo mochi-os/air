@@ -31,6 +31,7 @@ import {
   TRANSMITTANCE,
 } from './atmosphere'
 import { LIFTED } from './bending'
+import { detail } from './detail'
 import { DEGREE, tangent } from './earth'
 import { DAY as MOON_DAY, NIGHT as MOON_NIGHT, OBSERVER } from './moon'
 import { FACETS, FRAGMENT } from './ocean'
@@ -490,7 +491,7 @@ describe('the wiring', () => {
 
   it("bakes the air over the place flown in the hour's month: at once for the hour, a slice a frame as the frame moves", () => {
     expect(engine).toMatch(
-      /let air_aerosol=aerosol_haze\(theatre\.frame\.latitude,theatre\.frame\.longitude,MOON_DAY\.time\);\nlet air_tables=atmosphere_tables\(air_aerosol\);/
+      /let air_aerosol=aerosol_haze\(theatre\.frame\.latitude,theatre\.frame\.longitude,MOON_DAY\.time\);\nconst air_worked=\(aerosol\)=>prepared\("air",\[aerosol\],\(\)=>atmosphere_tables\(aerosol\)\);\nlet air_tables=air_worked\(air_aerosol\);/
     )
     expect(engine).toMatch(
       /function air_wanted\(\)\{ return aerosol_haze\(theatre\.frame\.latitude,theatre\.frame\.longitude,\(tod_preset===TOD\.night\?MOON_NIGHT:MOON_DAY\)\.time\); \}/
@@ -531,7 +532,7 @@ describe('the wiring', () => {
     const baked = (a: number) => ({ optical: [a], scattering: [a] })
     const air = new Function(
       'air_wanted',
-      'atmosphere_tables',
+      'air_worked',
       'atmosphere_baking',
       'air_halves',
       'atmosphere_uniforms',
@@ -810,13 +811,6 @@ describe("the sun's glint", () => {
     expect(sea).toMatch(/if\(u_facets>0&&density>0\.02\)\{[^\n]*density=0\.0;[^\n]*\n\t*for\(int i=0;i<u_facets;i\+\+\)/)
     expect(sea).toMatch(/density\+=leaned\(winded\(own-leant\*steeper\),finer\)\/float\(u_facets\);/)
   })
-
-  // the ripples' texture as the engine bakes it
-  const detail = () => {
-    const THREE = { DataTexture: function (this: { image: { data: Uint8Array } }, data: Uint8Array) { this.image = { data } }, RGBAFormat: 0, RepeatWrapping: 0, LinearFilter: 0, LinearMipmapLinearFilter: 0 }
-    return (new Function('THREE', 'renderer', `${lift('build_water_detail')}\nreturn build_water_detail();`)(
-      THREE, { capabilities: { getMaxAnisotropy: () => 2 } }) as { image: { data: Uint8Array } }).image.data
-  }
 
   it('bakes the ripples from their tables as a cosine or sine per wave per texel made them', () => {
     // the digest of the texture made with Math.cos and Math.sin of each wave's phase at each texel

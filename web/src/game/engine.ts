@@ -78,13 +78,16 @@ import { surface as impact_surface } from './impact'
 import { impact as pipper_impact } from './pipper'
 import { Hysteresis, Pacing, paid } from './pacing'
 import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load, ring, foremost, newer, watch_on, follow, retake, vantage, anchored, countdown, spent, foreground } from './views'
-import { PATTERN_VERTEX as FOAM_VERTEX, PATTERN_FRAGMENT as FOAM_FRAGMENT } from './foam'
+import { cloud_patterns, foam_pattern } from './patterns'
 import { scatter } from './scatter'
 import { ladder as light_ladder, at as light_at, HEIGHTS as LIGHT_HEIGHTS, ROWS as LIGHT_ROWS, CEILING as LIGHT_CEILING } from './daylight'
 import { Waves } from './waves'
 import { VERTEX as OCEAN_VERTEX, FRAGMENT as OCEAN_FRAGMENT, FACETS, FOAM_TILE, GUST, OCTAVES, ROLLING, SHELTER } from './ocean'
 import { Wake, WAKE, WAKE_RISE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, ROW as WAKE_ROW, NUMBERS as WAKE_NUMBERS, SHIPS as WAKE_SHIPS, TRAIL as WAKE_TRAIL, hull as wake_hull, row as wake_row, before as wake_before, point as wake_point } from './wake'
-import { rough as spectrum_rough, ROUGH, CASCADES, SIZES as WAVE_SIZES } from './spectrum'
+import { rough as spectrum_rough, blowing, ROUGH, CASCADES, SIZES as WAVE_SIZES, TRADES } from './spectrum'
+import { detail as water_detail, DETAIL } from './detail'
+import { section } from './section'
+import { prepared } from './prepared'
 import { tables as atmosphere_tables, radiance as sky_radiance, haze as aerosol_haze, sunlight as air_sunlight, baking as atmosphere_baking, AIR, ATMOSPHERE, FOG as AIR_FOG, SKY as SKY_SIZE, TRANSMITTANCE, SCATTERING, SKY_VIEW_VERTEX, SKY_VIEW_FRAGMENT } from './atmosphere'
 import { BENDING, LIFTED, flattened as bend_flattened, horizon as bend_horizon, seen as bend_seen } from './bending'
 import { shellStorage } from '@mochi/web'
@@ -477,13 +480,14 @@ const SEA_CLOCK=`uniform vec2 u_downwind;
 // The air's aerosol, its optical depth at 550 nm: NASA's MERRA-2 over the place flown in the month of
 // the hour's moment, a clearer day's share of it (atmosphere.ts haze), and the tables baked for it (air_settle).
 let air_aerosol=aerosol_haze(theatre.frame.latitude,theatre.frame.longitude,MOON_DAY.time);
-let air_tables=atmosphere_tables(air_aerosol);
+const air_worked=(aerosol)=>prepared("air",[aerosol],()=>atmosphere_tables(aerosol));
+let air_tables=air_worked(air_aerosol);
 function air_halves(data){ const half=new Uint16Array(data.length); for(let i=0;i<data.length;i++) half[i]=THREE.DataUtils.toHalfFloat(data[i]); return half; }   // half floats: linear filtering of full floats is an extension, of halves it is core
 function air_texture(data,width,height){
 	const t=new THREE.DataTexture(air_halves(data),width,height,THREE.RGBAFormat,THREE.HalfFloatType); t.minFilter=t.magFilter=THREE.LinearFilter; t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; t.needsUpdate=true; return t; }
 const sky_target=new THREE.WebGLRenderTarget(SKY_SIZE.width,SKY_SIZE.height,{ type:THREE.HalfFloatType, depthBuffer:false, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, wrapS:THREE.ClampToEdgeWrapping, wrapT:THREE.ClampToEdgeWrapping });
 const atmosphere_uniforms={ u_optical:{value:air_texture(air_tables.optical,TRANSMITTANCE.width,TRANSMITTANCE.height)}, u_scattering:{value:air_texture(air_tables.scattering,SCATTERING,SCATTERING)},
-	u_sky:{value:sky_target.texture}, u_altitude:{value:0.01}, u_aerosol:{value:air_aerosol}, u_illuminance:{value:4.5}, u_exposure:{value:1.05}, u_split:{value:1.0e9},
+	u_sky:{value:sky_target.texture}, u_altitude:{value:0.01}, u_aerosol:{value:air_aerosol}, u_illuminance:{value:4.5}, u_exposure:{value:1.05},
 	u_moon:{value:null}, u_moon_dir:{value:new THREE.Vector3(0,-1,0)}, u_moon_right:{value:new THREE.Vector3(1,0,0)}, u_moon_up:{value:new THREE.Vector3(0,0,1)}, u_moon_gain:{value:new THREE.Vector3()}, u_moon_radius:{value:MOON_DAY.radius}, u_sun_disc:{value:1.0}, u_sun_place:{value:sun_place}, u_sun_tint:{value:new THREE.Color(1,1,1)}, u_mean_square:{value:new THREE.Vector2(0.041,0.028)}, u_reflectance:{value:new THREE.Vector3()} };   // u_mean_square: the sea's mean square slope along the wind and across it (apply_wind); u_reflectance: the open sea's (sea_hour)   // the moon's face and frame at this hour's moment (moon.ts), set by apply_time_of_day; u_sun_disc 0 at night, when the slot holds the moon   // u_illuminance: the sun's (or moon's) light above the air, per time of day (TOD sky: 4.5 by day and 0.1 by night put the dome where the hand-picked gradient it replaced was, within 10 of 255); u_altitude km; u_exposure the renderer's
 const sky_view_mat=new THREE.ShaderMaterial({ vertexShader:SKY_VIEW_VERTEX, fragmentShader:SKY_VIEW_FRAGMENT, depthTest:false, depthWrite:false,
 	uniforms:{ u_optical:atmosphere_uniforms.u_optical, u_scattering:atmosphere_uniforms.u_scattering, u_altitude:atmosphere_uniforms.u_altitude, u_aerosol:atmosphere_uniforms.u_aerosol, u_sun_view:{value:sun_dir} } });
@@ -498,7 +502,7 @@ function air_apply(aerosol,t){ const u=atmosphere_uniforms; air_aerosol=aerosol;
 	for(const [texture,data] of [[u.u_optical.value,t.optical],[u.u_scattering.value,t.scattering]]){ texture.image.data=air_halves(data); texture.needsUpdate=true; } }
 function air_settle(now){ const want=air_wanted(), held=air_bake?air_bake.aerosol:air_aerosol;
 	if(Math.abs(want-held)<=AIR_CHANGE*held) return;
-	if(now){ air_bake=null; air_apply(want,atmosphere_tables(want)); }
+	if(now){ air_bake=null; air_apply(want,air_worked(want)); }
 	else air_bake={ aerosol:want, steps:atmosphere_baking(want) }; }
 function air_step(){ if(!air_bake) return; const end=performance.now()+AIR_SLICE;
 	do{ const step=air_bake.steps.next(); if(step.done){ const done=air_bake; air_bake=null; air_apply(done.aerosol,step.value); return; } } while(performance.now()<end); }
@@ -557,12 +561,7 @@ const MOON=`uniform sampler2D u_moon; uniform vec3 u_moon_dir,u_moon_right,u_moo
 		float edge=(1.0-smoothstep(1.0-blur/u_moon_radius,1.0+blur/u_moon_radius,length(p)))*step(0.0,dot(d,u_moon_dir));   // nothing outside the disc, nor at its antipode
 		float lod=log2(max(blur*${MOON_SIZE}.0/(2.0*u_moon_radius),1.0));
 		return textureLod(u_moon,clamp(p*0.5+0.5,0.0,1.0),lod).rgb*u_moon_gain*edge; }`;
-// The split view, for choosing between two ways of drawing something: &split=1 (developer mode) sets u_split at the
-// middle of the view, and before() is true left of it, for whatever is being compared. Nothing is just now.
-const SPLIT=DEV_MODE&&new URLSearchParams(location.search).get("split")==="1"?0.5:2;
-if(SPLIT<1){ const line=document.createElement("div"); line.style.cssText="position:fixed;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,0.6);pointer-events:none;z-index:5"; document.body.append(line); on_stop(()=>line.remove()); }
-const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc,u_split; uniform vec3 u_sun_place,u_sun_tint;
-	bool before(){ return gl_FragCoord.x<u_split; }
+const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc; uniform vec3 u_sun_place,u_sun_tint;
 	`+TONE+`
 	`+MOON+`
 	`+FACETS+`
@@ -764,52 +763,9 @@ function cloud_gain(t){ const glow=(hex)=>luminance(new THREE.Color().setHex(hex
 	const beam=(row)=>row.sunI*luminance(new THREE.Color().setHex(row.sunCol));   // no ground cosine: a cloud is a volume, lit by the beam whatever its elevation
 	return (beam(t)/beam(TOD.day))*(glow(TOD.day.disc)/glow(t.disc)); }
 
-// Tileable water detail texture, generated at init (no asset): RG = surface-normal
-// slope of a periodic multi-wave heightfield, B = mid-scale noise, A = independent
-// low noise. The ship's wake and bow wave (wake.ts) are broken up by B. Periodic by
-// construction: integer wavenumbers only.
+// The sea's detail (detail.ts) as a texture.
 function build_water_detail(){
-	const S=512, data=new Uint8Array(S*S*4);
-	let seed=0x1234567;
-	const rnd=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; };
-	const mkwaves=(K,fmax,red)=>{ const w=[]; for(let i=0;i<K;i++){ let fx=0,fz=0;
-		while(fx===0&&fz===0){ fx=Math.round((rnd()*2-1)*fmax); fz=Math.round((rnd()*2-1)*fmax); }
-		w.push([fx,fz,rnd()*Math.PI*2,(0.6+0.7*rnd())/Math.pow(Math.hypot(fx,fz),red)]); } return w; };
-	// Dense, wind-directional spectrum: few modes read as plane-wave plaid, an
-	// isotropic field as fingerprint swirls. Richness inside the tile is what
-	// separates feature size from the repeat period.
-	const band=(K,flo,fhi,red,dir,spread)=>{ const w=[]; for(let i=0;i<K;i++){
-		const f=flo*Math.pow(fhi/flo,rnd());
-		const th=dir+(rnd()+rnd()+rnd()-1.5)*spread;   // triangular-ish spread about the wind
-		const fx=Math.round(f*Math.cos(th)), fz=Math.round(f*Math.sin(th));
-		if(fx===0&&fz===0){ i--; continue; }
-		w.push([fx,fz,rnd()*Math.PI*2,(0.6+0.7*rnd())/Math.pow(Math.hypot(fx,fz),red)]); } return w; };
-	const WIND=0.29;   // the texture's own axis
-	const H=band(170,3,40,1.15,WIND,0.9), B=band(26,6,24,1.0,WIND,1.4), A=mkwaves(8,3,1.0);
-	// A wave's phase at a texel, x*fx+y*fz steps of the tile's 2π/S on from its own, is read from the tables of
-	// those steps' cosines and sines by the angle sum: the wavenumbers are integers, so the step count is taken
-	// modulo S. The texture comes out byte for byte as one cosine or sine per wave per texel made it, in a
-	// sixteenth of the time (1.7 s of the flight's start).
-	const T=Math.PI*2/S, M=S-1, cos=new Float64Array(S), sin=new Float64Array(S);
-	for(let k=0;k<S;k++){ cos[k]=Math.cos(k*T); sin[k]=Math.sin(k*T); }
-	const table=w=>Float64Array.from(w.flatMap(([fx,fz,ph,am])=>[fx,fz,Math.cos(ph),Math.sin(ph),am]));   // each wave: its wavenumbers, its phase's cosine and sine, its amplitude
-	const h=table(H), bt=table(B), at=table(A);
-	// Two passes: accumulate raw fields, then normalise each channel to its own
-	// max so nothing clips (clipped slopes read as ±45° wavelets and the whole
-	// sea turns into Fresnel mirror). Decoded range is ±1; the shader weights
-	// bring typical slopes to realistic ~0.1-0.2.
-	const raw=new Float32Array(S*S*4); const mx=[1e-6,1e-6,1e-6,1e-6];
-	for(let y=0;y<S;y++) for(let x=0;x<S;x++){
-		let gx=0,gz=0,b=0,a=0;
-		for(let i=0;i<h.length;i+=5){ const fx=h[i], fz=h[i+1], k=(x*fx+y*fz)&M, c=(cos[k]*h[i+2]-sin[k]*h[i+3])*h[i+4]; gx+=fx*c; gz+=fz*c; }
-		for(let i=0;i<bt.length;i+=5){ const k=(x*bt[i]+y*bt[i+1])&M; b+=bt[i+4]*(sin[k]*bt[i+2]+cos[k]*bt[i+3]); }
-		for(let i=0;i<at.length;i+=5){ const k=(x*at[i]+y*at[i+1])&M; a+=at[i+4]*(sin[k]*at[i+2]+cos[k]*at[i+3]); }
-		const o=(y*S+x)*4; raw[o]=gx; raw[o+1]=gz; raw[o+2]=b; raw[o+3]=a;
-		for(let k=0;k<4;k++) mx[k]=Math.max(mx[k],Math.abs(raw[o+k]));
-	}
-	for(let i=0;i<S*S;i++) for(let k=0;k<4;k++)
-		data[i*4+k]=Math.round(127.5+raw[i*4+k]/mx[k]*127.4);
-	const tex=new THREE.DataTexture(data,S,S,THREE.RGBAFormat);
+	const tex=new THREE.DataTexture(prepared("detail",[],water_detail),DETAIL,DETAIL,THREE.RGBAFormat);
 	tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.magFilter=THREE.LinearFilter;
 	tex.minFilter=THREE.LinearMipmapLinearFilter; tex.generateMipmaps=true; tex.needsUpdate=true;
 	// Anisotropy 2, not the GPU's maximum: 1 blurs the detail flat at oblique
@@ -821,15 +777,6 @@ function build_water_detail(){
 	tex.anisotropy=Math.min(2,renderer.capabilities.getMaxAnisotropy());
 	return tex;
 }
-// The foam pattern (foam.ts), drawn once into a tiling texture on the GPU.
-function build_foam_pattern(){
-	const target=new THREE.WebGLRenderTarget(1024,1024,{ depthBuffer:false, generateMipmaps:true, minFilter:THREE.LinearMipmapLinearFilter, magFilter:THREE.LinearFilter,
-		wrapS:THREE.RepeatWrapping, wrapT:THREE.RepeatWrapping, anisotropy:Math.min(2,renderer.capabilities.getMaxAnisotropy()) });   // anisotropy 2, as the detail texture: the sea's reads are what its frame time is made of
-	const bake=new THREE.ShaderMaterial({ vertexShader:FOAM_VERTEX, fragmentShader:FOAM_FRAGMENT, depthTest:false, depthWrite:false });
-	const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),bake), room=new THREE.Scene(); room.add(quad);
-	const was=renderer.getRenderTarget(); renderer.setRenderTarget(target); renderer.render(room,new THREE.Camera()); renderer.setRenderTarget(was);
-	bake.dispose(); quad.geometry.dispose();
-	return target.texture; }
 const cloud_shadow_uniforms={ u_shadow:{value:null}, u_shadow_sun:{value:sun_dir},
 	u_shadow_patch:{value:new THREE.Vector4(0,0,1,0)},      // xy patch centre, z extent (both written by cloud_shadow_render before any receiver samples), w strength (0 = no cloud shadow at all)
 	u_shadow_level:{value:new THREE.Vector2(1.0,1.0)},       // the preset's linear illumination: minimum under full cloud .. maximum in the open (equal under an overcast, which is uniform)
@@ -861,7 +808,7 @@ function wake_picture(wide,rows,size){ return new THREE.DataTexture(new Float32A
 const flare_colour=new THREE.Color(1,0.86,0.66);   // a parachute flare's light, magnesium's white a little warm
 const ocean_mat = new THREE.ShaderMaterial({ fog:false, side:THREE.DoubleSide,
 	uniforms:{ u_flares:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]}, u_flare_colour:{value:flare_colour}, ...atmosphere_uniforms, ...cloud_shadow_uniforms, u_time:{value:0}, u_sun:{value:sun_dir}, u_beam:{value:new THREE.Color(1,1,1)}, u_cloud_flat:{value:0.0}, u_downwind:downwind,   // u_cloud_flat greys the reflection and the far sea under a deck; the shadow itself comes from the shared ground map
-		u_water:{value:null}, u_calm:{value:null}, u_surf:{value:null}, u_water_half:{value:12000.0}, u_water_on:{value:0.0}, u_body:{value:0.42}, u_glitter:{value:1.0}, u_detail:{value:build_water_detail()}, u_foam:{value:build_foam_pattern()}, u_foam_debug:{value:0.0},   // u_body: the share of its colour the open sea gives back
+		u_water:{value:null}, u_calm:{value:null}, u_surf:{value:null}, u_water_half:{value:12000.0}, u_water_on:{value:0.0}, u_body:{value:0.42}, u_glitter:{value:1.0}, u_detail:{value:build_water_detail()}, u_foam:{value:foam_pattern(renderer)}, u_foam_debug:{value:0.0},   // u_body: the share of its colour the open sea gives back
 		u_displacement0:{value:null}, u_displacement1:{value:null}, u_displacement2:{value:null}, u_derivative0:{value:null}, u_derivative1:{value:null}, u_derivative2:{value:null}, u_derivative3:{value:null}, u_breakers:{value:null}, u_rough:{value:null}, u_size:{value:256}, u_facets:{value:2},   // the waves as they stand (waves.ts), set by apply_waves and sea_step
 		u_mesh:{value:new THREE.Vector2()}, u_laid:{value:CASCADES.map(()=>new THREE.Vector2())}, u_foam_laid:{value:new THREE.Vector2()}, u_gust_laid:{value:new THREE.Vector2()}, u_octave_laid:{value:OCTAVES.map(()=>new THREE.Vector4())}, u_wander_laid:{value:new THREE.Vector2()},   // where the disc's middle stands on each pattern (sea_lay)
 		u_wakes:{value:wake_picture(WAKE_ROW,1,4)}, u_trail:{value:wake_picture(WAKE_TRAIL,1,2)}, u_wake_ships:{value:0}, u_wake_sea:{value:0},   // the ships' bow waves and wakes (wake.ts), a row a ship, set each frame by wake_frame
@@ -871,15 +818,14 @@ const ocean_mat = new THREE.ShaderMaterial({ fog:false, side:THREE.DoubleSide,
 // The sea's waves (waves.ts): the spectrum the weather's wind raises, on a grid sized by the effects setting,
 // remade when either changes.
 let waves=null; const _sea_place={ x:0, y:0, z:0 };
-function apply_waves(){ const w=weather().wind, speed=Math.hypot(w.x,w.z), direction=Math.atan2(w.z,w.x), quality=Math.max(0,Math.min(3,Math.round(Number(cfg.effects_quality??2)))), size=WAVE_SIZES[quality], u=ocean_mat.uniforms;
+function apply_waves(){ const wind=blowing(weather().wind), quality=Math.max(0,Math.min(3,Math.round(Number(cfg.effects_quality??2)))), size=WAVE_SIZES[quality], u=ocean_mat.uniforms;
 	u.u_facets.value=[0,0,2,4][quality];   // the facets a pixel of the sun's glint is drawn from, beyond its own
-	if(waves&&waves.size===size&&waves.wind.speed===speed&&waves.wind.direction===direction) return;
+	if(waves&&waves.size===size&&waves.wind.speed===wind.speed&&waves.wind.direction===wind.direction) return;
 	if(waves) waves.dispose();
-	const wind={ speed, direction, fetch:200000 };   // the trades blow over the open Pacific: past this fetch the sea grows no further
 	waves=new Waves(wind,1,size); u.u_size.value=size;
 	waves.displacement.slice(0,3).forEach((texture,c)=>{ u["u_displacement"+c].value=texture; }); waves.derivative.forEach((texture,c)=>{ u["u_derivative"+c].value=texture; });
 	if(u.u_rough.value) u.u_rough.value.dispose();
-	const rough=u.u_rough.value=new THREE.DataTexture(air_halves(spectrum_rough(wind)),ROUGH.count,1,THREE.RGBAFormat,THREE.HalfFloatType); rough.minFilter=rough.magFilter=THREE.LinearFilter; rough.needsUpdate=true; }
+	const rough=u.u_rough.value=new THREE.DataTexture(air_halves(prepared("rough",[wind],()=>spectrum_rough(wind))),ROUGH.count,1,THREE.RGBAFormat,THREE.HalfFloatType); rough.minFilter=rough.magFilter=THREE.LinearFilter; rough.needsUpdate=true; }
 function sea_step(){ if(!waves) return; waves.update(renderer,ocean_mat.uniforms.u_time.value); ocean_mat.uniforms.u_breakers.value=waves.breakers; }
 // sea_lay lays the sea's patterns about the eye as the disc is drawn: where the disc's middle stands on each
 // wave tile, and in the wind's own axes on the bubbles' and the gusts', folded here in doubles. The gusts run
@@ -1319,59 +1265,13 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 // queued together and hold it as long as one draw does.
 const march_plane=new THREE.PlaneGeometry(2,2,4,8); for(let piece=0;piece<32;piece++) march_plane.addGroup(piece*6,6,0);
 const march_mesh=new THREE.Mesh(march_plane,[cloud_mat]); march_mesh.onAfterRender=()=>renderer.getContext().flush(); fs_scene.add(march_mesh);
-// One-time GPU bake of the tiling 3D cloud noise (Perlin-Worley base + Worley
-// erosion detail), slice by slice into 3D textures.
-function build_cloud_noise(){
-	const gen_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, glslVersion:THREE.GLSL3,
-		uniforms:{ uZ:{value:0}, uMode:{value:0} },
-		vertexShader:`out vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-		fragmentShader:`in vec2 vUv; layout(location=0) out vec4 frag; uniform float uZ,uMode;
-			// PCG3D integer hash, shared verbatim with the flight core's convection.go -
-			// bit-exact on every GPU and in Go, so the physics feels the cells the
-			// player sees. Change one, change both.
-			uvec3 pcg3d(uvec3 v){ v=v*1664525u+1013904223u; v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; v=v^(v>>16u); v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y; return v; }
-			vec3 h3(vec3 p){ uvec3 r=pcg3d(uvec3(ivec3(p+0.5)+64)); return vec3(r)*(1.0/4294967296.0); }
-			float worley(vec3 p,float freq){ p*=freq; vec3 id=floor(p), f=fract(p); float m=8.0;
-				for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ vec3 o=vec3(float(x),float(y),float(z));
-					vec3 c=h3(mod(id+o,freq))*0.85+0.075+o; vec3 d=c-f; m=min(m,dot(d,d)); }
-				return clamp(1.0-sqrt(m),0.0,1.0); }
-			float pnoise(vec3 p,float freq){ p*=freq; vec3 id=floor(p), f=fract(p); vec3 u=f*f*(3.0-2.0*f); float v=0.0;
-				for(int x=0;x<=1;x++)for(int y=0;y<=1;y++)for(int z=0;z<=1;z++){ vec3 c=vec3(float(x),float(y),float(z));
-					vec3 g=h3(mod(id+c,freq))*2.0-1.0;
-					float w=mix(1.0-u.x,u.x,c.x)*mix(1.0-u.y,u.y,c.y)*mix(1.0-u.z,u.z,c.z);
-					v+=w*dot(normalize(g+1.0e-4),f-c); }
-				return clamp(v*0.75+0.5,0.0,1.0); }
-			vec3 wander(vec3 p,float freq){ p*=freq; vec3 id=floor(p), f=fract(p), u=f*f*(3.0-2.0*f), v=vec3(0.0);
-				for(int x=0;x<=1;x++)for(int y=0;y<=1;y++)for(int z=0;z<=1;z++){ vec3 c=vec3(float(x),float(y),float(z)), w=mix(1.0-u,u,c); v+=w.x*w.y*w.z*h3(mod(id+c,freq)+freq*5.0); }
-				return v; }
-			float remap(float v,float a,float b,float c,float d){ return c+clamp((v-a)/(b-a),0.0,1.0)*(d-c); }
-			void main(){ vec3 p=vec3(vUv,uZ);
-				if(uMode<0.5){
-					float pf=pnoise(p,4.0)*0.55+pnoise(p,8.0)*0.3+pnoise(p,16.0)*0.15;
-					float w1=worley(p,6.0), w2=worley(p,12.0), w3=worley(p,24.0);
-					float wf=w1*0.625+w2*0.25+w3*0.125;
-					frag=vec4(remap(pf,wf-1.0,1.0,0.0,1.0), w1,w2,w3);   // R: perlin-worley; GBA: worley fbm octaves
-				} else if(uMode>1.5){
-					frag=vec4((wander(p,4.0)*0.5+wander(p,8.0)*0.3+wander(p,16.0)*0.2-0.5)*1.33+0.5,1.0);   // what tears the smoke of a fire (billow.ts)
-				} else {
-					frag=vec4(worley(p,4.0),worley(p,8.0),worley(p,16.0),1.0);   // erosion detail octaves
-				} }` });
-	const gs=new THREE.Scene(); gs.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),gen_mat));
-	const mk=(size,mode)=>{ const t3=new THREE.WebGL3DRenderTarget(size,size,size);
-		t3.texture.wrapS=t3.texture.wrapT=t3.texture.wrapR=THREE.RepeatWrapping; t3.texture.minFilter=THREE.LinearFilter; t3.texture.magFilter=THREE.LinearFilter;
-		gen_mat.uniforms.uMode.value=mode;
-		for(let z=0;z<size;z++){ gen_mat.uniforms.uZ.value=(z+0.5)/size; renderer.setRenderTarget(t3,z); renderer.render(gs,fs_cam); }
-		renderer.setRenderTarget(null); return t3.texture; };
-	cloud_mat.uniforms.tNoise.value=mk(128,0);
-	// cloud_shadow_mat shares tNoise/tDetail through cloud_field_uniforms, so the
-	// shadow pass marches the identical field with no second assignment here.
-	cloud_mat.uniforms.tDetail.value=mk(64,1);
-	trail_air.tSmooth.value=mk(64,2);
-}
+// The tiling 3D cloud noise (patterns.ts), drawn once. cloud_shadow_mat shares tNoise and tDetail through
+// cloud_field_uniforms, so the shadow pass marches the identical field.
+function build_cloud_noise(){ [cloud_mat.uniforms.tNoise.value,cloud_mat.uniforms.tDetail.value,trail_air.tSmooth.value]=cloud_patterns(renderer); }
 build_cloud_noise();
 // A context the driver took back and gave again has every image sent to it once more (three's own work), but what the
 // game drew into a texture once is empty: the clouds never came back to a sky that lost them. Each is drawn again.
-canvas.addEventListener("webglcontextrestored",()=>{ build_cloud_noise(); ocean_mat.uniforms.u_foam.value=build_foam_pattern(); mirror_bake();
+canvas.addEventListener("webglcontextrestored",()=>{ build_cloud_noise(); ocean_mat.uniforms.u_foam.value=foam_pattern(renderer); mirror_bake();
 	hist_valid=mirror.valid=false; shadow_frame=0; cloud_map_forget(); },{ signal });
 
 // ---- the cloud map: where there is cumulus, and what light reaches it ----
@@ -2020,7 +1920,7 @@ function render_frame(){
 	{ const deck=CLOUDS[cfg.clouds], hour=cloud_shadow_uniforms.u_shadow_hour.value;
 		const under=deck&&deck.flat>0.5?1-THREE.MathUtils.smoothstep(camera.position.y,deck.base,deck.top):0, blackout=1+(hour-1)*under;
 		if(deck&&deck.flat>0.5) sky_mat.uniforms.u_ovc.value=cloud_mat.uniforms.uOvc.value=under;   // over a deck the sky is clear to the horizon
-		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); atmosphere_uniforms.u_split.value=SPLIT*star_buffer.x; stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); sea_step(); }   // the spectrum's sea at this moment
+		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); sea_step(); }   // the spectrum's sea at this moment
 	if(cloud_active()){ size_rt(); march_turn(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
 		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
 		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
@@ -2377,10 +2277,9 @@ const _NWS=75*D2R;      // nosewheel steering throw, NWS HI's 75° (Gear.Nose.St
 // the surface), and the skin's top line from there back over the windscreen
 // and canopy for the gas streak to ride. Rays down through the model in its
 // own frame, which is the jet's body frame once placed.
-function gun_profile(outer, spec){ outer.updateMatrixWorld(true);
-	const box=new THREE.Box3().setFromObject(outer); if(box.isEmpty()) return null;
+function gun_profile(outer, spec){ const box=new THREE.Box3().setFromObject(outer); if(box.isEmpty()) return null; const cut=section(outer,"z",0);   // every ray falls down the centreline
 	const ray=new THREE.Raycaster(); ray.layers.enableAll();
-	const skin=(x)=>{ ray.set(new THREE.Vector3(x,box.max.y+1,0),new THREE.Vector3(0,-1,0)); const hits=ray.intersectObject(outer,true); return hits.length?hits[0].point.y:null; };
+	const skin=(x)=>{ ray.set(new THREE.Vector3(x,box.max.y+1,0),new THREE.Vector3(0,-1,0)); const hits=ray.intersectObject(cut,true); return hits.length?hits[0].point.y:null; };
 	const station=box.max.x-(spec.muzzle||2.4), height=skin(station); if(height===null) return null;
 	const top=[]; for(let x=station;x>=station-7;x-=0.5){ const h=skin(x); if(h!==null) top.push([x,h]); }
 	return { port:{ x:station, y:height+0.04, z:0 }, top, tip:box.max.x }; }
@@ -7040,10 +6939,10 @@ function exterior_profile(x){ if(!x.points.gun) return null; const box=new THREE
 // one built into the jet 0.35 m outside the skin, the way there is least of it over the gun. Inside the trough such
 // a gun fires from, its walls a few centimetres off, the light burnt them white. A pod's muzzle has open air ahead.
 function gun_light(outer, port, pod){ const x=port.x+0.4; if(pod) return { x, y:port.y, z:port.z };
-	const ray=new THREE.Raycaster(); ray.layers.enableAll(); ray.far=3; outer.updateMatrixWorld(true);
+	const ray=new THREE.Raycaster(); ray.layers.enableAll(); ray.far=3; const cut=section(outer,"x",x);   // every ray lies across the jet there
 	const side=Math.abs(port.z)<0.1?0:Math.sign(port.z), ways=side?[[1,side],[1,0],[0,side],[-1,side],[-1,0]]:[[-1,0],[1,0]];
 	let best=null; for(const way of ways){ const out=new THREE.Vector3(0,way[0],way[1]).normalize(), from=new THREE.Vector3(x,port.y,port.z).addScaledVector(out,3);
-		ray.set(from,out.clone().negate()); const hit=ray.intersectObject(outer,true)[0], over=hit?3-hit.distance:0;
+		ray.set(from,out.clone().negate()); const hit=ray.intersectObject(cut,true)[0], over=hit?3-hit.distance:0;
 		if(!best||over<best.over-0.01) best={ over, out }; }
 	const at=new THREE.Vector3(x,port.y,port.z).addScaledVector(best.out,best.over+0.35); return { x:at.x, y:at.y, z:at.z }; }
 // bandit_flown: whether single player's bandit flies this mission, as it does in a joust alone. A free flight neither
@@ -11984,8 +11883,11 @@ function with_charted(build){ const x=CARRIER.x, z=CARRIER.z, yaw=CARRIER_YD, y=
 // carries no waterline draws neither.
 function wake_shaped(kit){ return kit.waterline?wake_hull(kit.waterline,kit.screws,kit.key!=="ford"&&kit.entrance&&kit.draught?{ entrance:kit.entrance, draught:kit.draught }:undefined):null; }   // the Ford's bow wave keeps BOW's entrance and draught: her waterline is not measured within 18 m of her stem, where the entrance is read
 let wake=new Wake(), wake_shape=wake_shaped(SHIP);
-function ship_known(t){ const n=hand.number, p=flight_carrier(t,n); if(!p) return null;   // before the earliest time her track covers, she was steaming steadily on as it begins
-	if(t>=p.known) return p; const k=flight_carrier(p.known,n); return k?wake_before(k,p.known-t):null; }
+// ship_known is where the core has her at a time, and ship_past is that for many times: before the earliest her track covers
+// she was steaming steadily on as it begins, so all of those are read off the one pose, and the core asked for it once.
+function ship_known(t){ return ship_past()(t); }
+function ship_past(){ const n=hand.number; let first=null; return (t)=>{ if(first&&t<first.known) return wake_before(first,first.known-t);
+	const p=flight_carrier(t,n); if(!p||t>=p.known) return p; first=flight_carrier(p.known,n); if(!first) return null; first.known=p.known; return wake_before(first,p.known-t); }; }
 // ships_recorded sets the ships of a recording at sea, by their names, each with her own track in it, at her own samples: a
 // ship is recorded once a second where a jet is ten times. A recording made before there were two ships has the one, whatever
 // it calls her, or none, and she lies where the map charts her.
@@ -12011,7 +11913,7 @@ function wake_frame(){ const u=ocean_mat.uniforms; let rows=0;
 // wake_draw lays the ship in hand's wake in a row of the sea's pictures, and answers whether she has one
 function wake_draw(u,k){ if(!wake_shape) return false;
 	const source=playback?ship_recorded:ship_known, time=playback?playback_clock:carrier_time, now=source(time); if(!now) return false;
-	wake.follow(time,source);
+	wake.follow(time,playback?source:ship_past());
 	const numbers=u.u_wakes.value.image.data.subarray(k*WAKE_ROW*4,(k+1)*WAKE_ROW*4), trail=u.u_trail.value.image.data.subarray(k*WAKE_TRAIL*2,(k+1)*WAKE_TRAIL*2);
 	const drawn=wake.path(time,now,SHIP.waterline,numbers.subarray(0,WAKE_POINTS*4),trail,numbers.subarray(WAKE_POINTS*4,(WAKE_POINTS+WAKE_GROUPS)*4));
 	const at=chart_point(HOME.sea(now.x,now.z).point), bow=earth_vector(theatre.charted,{ x:Math.cos(now.heading), y:0, z:-Math.sin(now.heading) }), turn=Math.atan2(-bow.z,bow.x)-now.heading;   // her track is the chart's: her reference point in the engine's frame, and how far its axes turn from the chart's there
@@ -13050,7 +12952,7 @@ function weather(){
 	// This key activates the whole of flight/wind.go (shear, veer, gusts, carrier
 	// burble). The vector points where the air moves, verified empirically: the
 	// HUD wind arrow on the 070° bow must read a headwind.
-	let wind={ x:-12.9*Math.sin(70*D2R), z:12.9*Math.cos(70*D2R) };   // blowing FROM 070 toward 250, east and south wherever it blows (x east, z south)
+	let wind={ ...TRADES };
 	let aloft=month();
 	if(DEV_MODE){ const w=new URLSearchParams(location.search).get("wind"); if(w!==null){ const knots=parseFloat(w)||0; const scale=knots*0.5144/12.9; wind={ x:wind.x*scale, z:wind.z*scale }; aloft=0; } }   // &wind=<knots> (0 = calm, at every height) — headless A/B isolation of wind effects (#44)
 	if(MULTIPLAYER){ const blown=match_wind(); if(blown) wind=blown; }   // a server that predates the match's wind flies still air, and the sea keeps the trades it always drew

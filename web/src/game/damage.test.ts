@@ -324,7 +324,7 @@ describe('the engine', () => {
   })
 
   it('draws her lamps after the smoke, dimmed by it', () => {
-    expect(engine).toContain('ols_follow(); lamps_shared(); if(hand!==home) return;')
+    expect(engine).toContain('ols_follow(); lamps_shared(); const fittings=carrier_rig.children.filter(o=>!had.has(o)); if(hand!==home) return fittings;')
     expect(engine).toContain('if(running) ships_each(b=>lamps_veil(b,harm_billows,')
   })
 

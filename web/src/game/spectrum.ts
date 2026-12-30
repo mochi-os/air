@@ -25,6 +25,15 @@ export interface Wind {
   fetch: number // m of open water it has blown over
 }
 
+// The trades the world's weather blows, 25 kt from 070 degrees: the way the air
+// moves, x east and z south, m/s.
+const FROM = (70 * Math.PI) / 180
+export const TRADES = { x: -12.9 * Math.sin(FROM), z: 12.9 * Math.cos(FROM) }
+
+// blowing is the wind a sea is raised by, from the way the air moves. The trades
+// blow over the open Pacific: past this fetch the sea grows no further.
+export const blowing = ({ x, z }: { x: number; z: number }): Wind => ({ speed: Math.hypot(x, z), direction: Math.atan2(z, x), fetch: 200000 })
+
 export const omega = (k: number) => Math.sqrt(GRAVITY * k + TENSION * k * k * k)
 
 // Donelan, Hamilton and Hui (1985) with Banner's (1990) tail: how the energy
@@ -278,4 +287,13 @@ export function slopes(wind: Wind, size: number): number[] {
       }
     return sum
   })
+}
+
+// sea is all the waves of a wind start from (waves.ts), on a grid of a size.
+export interface Sea {
+  table: Float32Array<ArrayBuffer>
+  slopes: number[]
+}
+export function sea(wind: Wind, seed: number, size: number): Sea {
+  return { table: amplitudes(wind, seed, size), slopes: slopes(wind, size) }
 }

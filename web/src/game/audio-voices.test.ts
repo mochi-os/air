@@ -66,6 +66,7 @@ interface Made {
 
 const made: Made[] = []
 let buffers = 0
+const apart: Float32Array[][] = [] // those for two ears
 let offline = 0
 
 // node is one stand-in AudioNode: connect, disconnect, start and stop are
@@ -123,10 +124,11 @@ class Context {
   createDynamicsCompressor = () => node('compressor')
   createBufferSource = () => node('source')
   createStereoPanner = () => node('stereo')
-  createBuffer(_channels: number, length: number, rate: number) {
+  createBuffer(channels: number, length: number, rate: number) {
     buffers++
-    const data = new Float32Array(length)
-    return { length, sampleRate: rate, numberOfChannels: 1, duration: length / rate, getChannelData: () => data }
+    const data = Array.from({ length: channels }, () => new Float32Array(length))
+    if (channels > 1) apart.push(data)
+    return { length, sampleRate: rate, numberOfChannels: channels, duration: length / rate, getChannelData: (ear: number) => data[ear] }
   }
   decodeAudioData() {
     return Promise.reject(new Error('no recordings here'))
@@ -170,6 +172,14 @@ describe('the one-shots', () => {
     expect(context).toBeDefined()
     expect(offline).toBe(0)
     expect(buffers).toBeGreaterThanOrEqual(18)
+  })
+  it('come to each ear on its own where they are for both', () => {
+    expect(apart).toHaveLength(1) // the echo of an explosion
+    const strength = (d: Float32Array) => Math.sqrt(d.reduce((sum, v) => sum + v * v, 0) / d.length)
+    const [left, right] = apart[0]
+    expect(strength(left)).toBeGreaterThan(0.001)
+    expect(strength(right)).toBeGreaterThan(0.001)
+    expect(left.some((v, i) => v !== right[i])).toBe(true)
   })
 })
 

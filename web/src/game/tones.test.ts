@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
-import { CAUTION_LENGTH, CAUTION_NOTES, caution_shape } from './audio'
+import { CAUTION_LENGTH, CAUTION_NOTES, caution_shape } from './shots'
 
 // The MASTER CAUTION tone against NATOPS 2.17.2.1: 0.8 s made of a 0.25 s
 // sound, a 0.15 s sound of higher pitch, and one repetition of the pair. The

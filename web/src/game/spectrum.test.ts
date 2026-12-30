@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import {
   amplitudes,
   bands,
+  blowing,
   CASCADES,
   peak,
   rough,
@@ -167,8 +168,8 @@ describe('the wiring', () => {
       dispose() { this.own.gone = true }
     }
     const THREE = { DataTexture: class { constructor(readonly data: unknown, readonly width: number) {} dispose() {} } }
-    const run = new Function('cfg', 'weather', 'ocean_mat', 'Waves', 'WAVE_SIZES', 'spectrum_rough', 'ROUGH', 'air_halves', 'THREE', `let waves=null;\n${lift('apply_waves')}\nreturn apply_waves;`)(
-      state.cfg, () => ({ wind: state.wind }), { uniforms }, Stand, SIZES, (wind: Wind) => wind.speed, ROUGH, (v: unknown) => v, THREE) as () => void
+    const run = new Function('cfg', 'weather', 'ocean_mat', 'Waves', 'WAVE_SIZES', 'spectrum_rough', 'ROUGH', 'air_halves', 'THREE', 'blowing', 'prepared', `let waves=null;\n${lift('apply_waves')}\nreturn apply_waves;`)(
+      state.cfg, () => ({ wind: state.wind }), { uniforms }, Stand, SIZES, (wind: Wind) => wind.speed, ROUGH, (v: unknown) => v, THREE, blowing, (_: string, __: unknown[], make: () => unknown) => make()) as () => void
     return { run, made, uniforms, state }
   }
 

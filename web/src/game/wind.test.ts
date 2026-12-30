@@ -12,7 +12,7 @@ import { DAY, NIGHT } from './moon'
 import { MISSILES } from './missiles'
 import { seeker_break, seeker_sight, seeker_steer } from './seeker'
 import { FRAME } from './radar'
-import { amplitudes, bands, CASCADES, rough, ROUGH } from './spectrum'
+import { amplitudes, bands, CASCADES, rough, ROUGH, TRADES } from './spectrum'
 import { EVOLVE } from './waves'
 
 // The sea and the clouds follow the weather's wind: the wind sea and its foam
@@ -57,9 +57,9 @@ function block(name: string): string {
 
 // The weather the jet flies in, and the wind the sea and the clouds are set to.
 const weather = new Function(
-  'CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month',
+  'CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', 'TRADES',
   `${lift('weather')}\nreturn weather;`
-)({}, { clouds: 'none' }, false, DEGREE, 250000, () => false, false, () => null, () => 3) as () => { wind: { x: number; z: number }; month: number }
+)({}, { clouds: 'none' }, false, DEGREE, 250000, () => false, false, () => null, () => 3, TRADES) as () => { wind: { x: number; z: number }; month: number }
 function applied(wind: { x: number; z: number }, before: V) {
   const downwind = { value: { ...before, set(x: number, y: number) { this.x = x; this.y = y } } }
   const atmosphere_uniforms = { u_mean_square: { value: { set() {} } } }
@@ -257,8 +257,8 @@ describe("a match's wind", () => {
 
   it('is the weather a match draws and records; single player keeps its own', () => {
     const weathered = (multiplayer: boolean, blown: unknown) =>
-      new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', `${lift('weather')}\nreturn weather().wind;`)(
-        {}, { clouds: 'none' }, false, DEGREE, 250000, () => false, multiplayer, () => blown, () => 3)
+      new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'WORLD_WRAP', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', 'TRADES', `${lift('weather')}\nreturn weather().wind;`)(
+        {}, { clouds: 'none' }, false, DEGREE, 250000, () => false, multiplayer, () => blown, () => 3, TRADES)
     const trades = weathered(false, null)
     expect(weathered(true, { x: 1, y: 0, z: 2 })).toEqual({ x: 1, y: 0, z: 2 })
     expect(weathered(false, { x: 1, y: 0, z: 2 })).toEqual(trades)
@@ -281,8 +281,8 @@ describe("a match's wind", () => {
       preset, { day: 'day', night: 'night' }, DAY, NIGHT)
     expect([moment('day'), moment('night')]).toEqual([3, 9]) // the server's own two (air.go spring, autumn)
     expect(weather().month).toBe(3)
-    const calm = new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', 'location', `${lift('weather')}\nreturn weather();`)(
-      {}, { clouds: 'none' }, true, DEGREE, () => false, false, () => null, () => 3, { search: '?wind=0' })
+    const calm = new Function('CLOUDS', 'cfg', 'DEV_MODE', 'D2R', 'cheat', 'MULTIPLAYER', 'match_wind', 'month', 'location', 'TRADES', `${lift('weather')}\nreturn weather();`)(
+      {}, { clouds: 'none' }, true, DEGREE, () => false, false, () => null, () => 3, { search: '?wind=0' }, TRADES)
     expect(calm.month).toBe(0)
     expect(Math.hypot(calm.wind.x, calm.wind.z)).toBe(0)
   })

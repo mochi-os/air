@@ -803,7 +803,7 @@ describe('the cockpit pointer', () => {
     expect(source.indexOf('\tif(running && loading){')).toBeGreaterThan(rule) // the loading screen's frames return early, after the rule
     expect(source.match(/stage\.style\.cursor=/g)).toHaveLength(1)
     expect(source).toMatch(/if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\); pointer\.moved=-Infinity;/)
-    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
+    expect(source).toMatch(/loading=true; loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity;/)
     const route = readFileSync(fileURLToPath(new URL('../routes/_game.tsx', import.meta.url)), 'utf8')
     expect(route).toContain("<Loading mode={join ? 'match' : 'flight'} />") // the loading page while the game's code loads
     const page = readFileSync(fileURLToPath(new URL('../components/Loading.tsx', import.meta.url)), 'utf8')
@@ -1465,7 +1465,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     return ts.transpileModule(source.slice(start, end), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
   }
   const budget = Number(/\nconst WARM_BUDGET=(\d+);/.exec(source)?.[1])
-  const fresh = () => ({ begun: false, programs: [] as unknown[], images: [] as unknown[], made: 0, pictures: 0 })
+  const fresh = () => ({ begun: false, core: true, programs: [] as unknown[], images: [] as unknown[], made: 0, pictures: 0 })
 
   it('holds back the compiles, links and shader deletions of the programs it makes, and issues each program\'s at its first use in three\'s order', () => {
     class Context { log: string[] = []
@@ -1505,6 +1505,44 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     gl.log = []
     programs.find((p) => p.program === 'p4')?.getUniforms()
     expect(gl.log).toEqual(['compile v4', 'compile f4', 'own link p4', 'delete v4', 'delete f4', 'uniforms p4']) // one made before a throw is issued at its use all the same
+  })
+
+  it('has the flight core made while the driver links the first of the programs, once, and none of it twice', () => {
+    const log: string[] = []
+    const program = (name: string) => ({ isReady: () => log.push(`${name} begun`), getUniforms: () => log.push(`${name} used`), getAttributes: () => 0 })
+    const live = [program('a'), program('b'), program('c')], warm = { ...fresh(), core: false }
+    const run = (made: string, fails = false) => {
+      log.length = 0
+      Object.assign(warm, { core: false, programs: [program('gone'), ...live] })
+      return new Function('performance', 'renderer', 'warm', 'WARM_BUDGET', 'WARM_LEAD', 'flight_made', 'flight_ahead', 'console', `${lift('warm_step')}; warm_step(); warm_step(); return warm.core;`)(
+        { now: () => 0 }, { info: { programs: live }, getContext: () => ({ isContextLost: () => false }) }, warm, 8, 3, made,
+        () => { log.push('core'); if (fails) throw new Error('no core') }, { error: () => log.push('said') })
+    }
+    expect(run('')).toBe(true)
+    expect(log).toEqual(['a begun', 'b begun', 'core', 'a used', 'b used', 'c used']) // as many as the lead, the one let go of among them
+    run('this world')
+    expect(log).toEqual(['core', 'a used', 'b used', 'c used'])
+    run('', true)
+    expect(log).toEqual(['a begun', 'b begun', 'core', 'said', 'a used', 'b used', 'c used']) // one that fails is made again at the first live frame, whose failure is told
+  })
+
+  it('makes the flight core ahead of a single player\'s flight alone, and afresh at the first live frame only where its world has changed', () => {
+    const run = (steps: (e: Record<string, (...a: unknown[]) => unknown>, world: Record<string, unknown>) => void, o: object = {}) => {
+      const log: unknown[] = [], world: Record<string, unknown> = { world: 'the map', month: 6 }, set = { MULTIPLAYER: false, playback: null, airports: [{}], ready: true, fails: false, ...o }
+      const e = new Function('log', 'flight_world', 'set', `const { MULTIPLAYER, playback, airports }=set, flight_ready=()=>set.ready, theatre={ frame:{ latitude:28, longitude:-177 } };
+        const flight_reframe=()=>log.push("frame"), flight_init=(w)=>{ log.push(w.month); return !set.fails; };
+        let flight_made=""; ${lift('flight_ahead')} ${lift('flight_begin')} return { flight_ahead, flight_begin };`)(log, () => ({ ...world }), set) as Record<string, (...a: unknown[]) => unknown>
+      steps(e, world)
+      return log
+    }
+    expect(run((e) => { e.flight_ahead(); e.flight_ahead(); log_of(e.flight_begin()) })).toEqual(['frame', 6, 'frame']) // the engine's frame each time, whoever left it another
+    expect(run((e, world) => { e.flight_ahead(); world.month = 7; e.flight_begin() })).toEqual(['frame', 6, 'frame', 7])
+    expect(run((e) => { e.flight_ahead(); e.flight_begin(); e.flight_begin() })).toEqual(['frame', 6, 'frame', 'frame', 6]) // the next life's is its own
+    for (const o of [{ MULTIPLAYER: true }, { playback: {} }, { airports: [] }, { ready: false }]) expect(run((e) => e.flight_ahead(), o), JSON.stringify(o)).toEqual([])
+    const answers: unknown[] = []
+    run((e) => { e.flight_ahead(); answers.push(e.flight_begin()) }, { fails: true })
+    expect(answers).toEqual([false])
+    function log_of(ready: unknown) { expect(ready).toBe(true) }
   })
 
   it('spends a loading frame\'s budget on the programs one at a time, one past the budget, then on the images', () => {
@@ -1618,13 +1656,14 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
   })
 
   it('readies the first frame as it will be drawn, and lists the images of what it draws', () => {
-    const log: string[] = [], warm = fresh()
+    const log: string[] = [], ahead: string[][] = [], warm = fresh()
     const material = (name: string) => ({ name })
     const run = (o: { pit: boolean; lit: boolean }) => {
       log.length = 0
       const pit_new = { warm: o.pit }
-      new Function('warm', 'update_aircraft_lights', 'gun_rig', 'ownship', 'update_camera', 'warm_hold', 'warm_programs', 'pit_new', 'pit_lit', 'pit_warm', 'material_images', `${lift('warm_begin')}; warm_begin();`)(
-        warm, () => log.push('lights'), (o: unknown) => log.push(`gun ${o === 'ownship'}`), 'ownship', (dt: number) => log.push(`camera ${dt}`),
+      warm.core = true
+      new Function('load_ahead', 'tanker_alone', 'tanker_fetch', 'tanker_built', 'home', 'ship_own', 'warm', 'update_aircraft_lights', 'gun_rig', 'ownship', 'update_camera', 'warm_hold', 'warm_programs', 'pit_new', 'pit_lit', 'pit_warm', 'material_images', `${lift('warm_begin')}; warm_begin();`)(
+        (urls: string[]) => ahead.push(urls), () => o.pit, o.lit ? null : {}, { 'kc30a.glb': 'kc30a.glb' }, { loading: !o.lit, SHIP: { url: 'ship.glb' } }, () => o.pit, warm, () => log.push('lights'), (o: unknown) => log.push(`gun ${o === 'ownship'}`), 'ownship', (dt: number) => log.push(`camera ${dt}`),
         (make: () => void) => { log.push('hold'); make(); log.push('held'); return ['p1', 'p2'] },
         (drawn: Set<unknown>) => { log.push('world'); drawn.add(material('sea')); drawn.add(material('deck')) },
         pit_new, () => o.lit, () => { log.push('pit'); return new Set([material('panel')]) },
@@ -1638,6 +1677,8 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     expect(log).not.toContain('pit')
     run({ pit: false, lit: true })
     expect(log).not.toContain('pit')
+    expect(ahead).toEqual([['kc30a.glb', 'ship.glb'], [], []]) // what the flight will ask for first, where it has not been
+    expect(warm.core).toBe(false) // for warm_step to have it made
     expect(warm.images).toEqual(['ripples', 'deck'])
     const readied = new Function('warm', `${lift('warm_readied')}; return warm_readied();`)
     expect(readied({ made: 0, programs: [], pictures: 0, images: [] })).toEqual({ programs: 1, images: 1 }) // nothing to make
@@ -1646,7 +1687,16 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
 
   it('opens the flight on the step the readying finishes in, dialling the server once it begins', () => {
     expect(source).toMatch(/\n\t\tif\(warm\.begun\|\|assets_ready\(\)\)\{\n\t\t\tif\(!warm\.begun\)\{ try\{ warm_begin\(\); \}\n\t\t\t\tcatch\(e\)\{ console\.error\([^\n]*\); warm\.programs=\[\]; warm\.images=\[\]; \}[^\n]*\n\t\t\t\tif\(MULTIPLAYER && !net\) net_connect\(\); \}[^\n]*\n\t\t\tif\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t\t\tloading=false;/)
-    expect(source).toMatch(/loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity; warm\.begun=false; load_top=0; load_from=null;/) // each mission readies its own, its bar from empty and its downloads counted from its own first frame
+    expect(source).toMatch(/loading=true; loading=!assets_ready\(\); loading_t0=performance\.now\(\); pointer\.moved=-Infinity; warm\.begun=false; load_top=0; load_from=null;/) // each mission readies its own, its bar from empty and its downloads counted from its own first frame
+  })
+
+  it('has what the gates begin at the first look at them begun as part of the loading, not of the flight', () => {
+    // as part of the flight, it would wait for a flight that waits for it: a start behind the tanker never opened
+    const line = /\n\t(loading=[^\n]*?) loading_t0=/.exec(source)?.[1]
+    const begun: unknown[] = []
+    const look = (ready: boolean) => new Function('begun', `let loading=false; const assets_ready=()=>{ begun.push(loading); return ${ready}; }; ${line} return loading;`)(begun)
+    expect([look(false), look(true)]).toEqual([true, false])
+    expect(begun).toEqual([true, true])
   })
 
   // The loading page's state as the engine tells it: the bar, each change once
@@ -1694,6 +1744,7 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     expect(told).toEqual([{ failure: { part: 'carrier', detail: '404 carrier.glb' } }, null])
     expect(source).toContain('for(const kind of new Set([jet_kind(own_aircraft()), ...(bandit_flown()?[jet_kind(cfg.opponent)]:[])])) init_external_model(kind).catch(e=>load_failed("aircraft",e));')
     expect(source).toContain('init_carrier_model(home).catch(e=>load_failed("carrier",e));')
+    expect(source).toContain('load_failed("map",error);')
     // the frame's gate: the flight core's own failure, or every download stalled, and nothing flies behind the page
     expect(source).toContain('const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);')
     expect(source).toMatch(/if\(failure \|\| lp\.idle>20000\)\{ loading=false; running=false;[^\n]*\n[^\n]*\n\t+load_report\(\{ failure:failure\|\|\{ part:"stalled", detail:"" \} \}\); \}/)

@@ -105,7 +105,7 @@ describe('joined', () => {
 
   it('is what the engine hangs and flies', () => {
     const source = readFileSync(fileURLToPath(new URL('engine.ts', import.meta.url)), 'utf8')
-    expect(source).toMatch(/if\(round_whole\.has\(kind\)\) round_joined\(proto\);[^\n]*\n\s*missile_protos\[kind\]=proto;/)
+    expect(source).toMatch(/if\(round_whole\.has\(kind\)\) round_joined\(proto\);[^\n]*\n[^\n]*round_arrive[^\n]*\n\s*missile_protos\[kind\]=proto;/)
   })
 })
 
@@ -177,7 +177,7 @@ const engine = readFileSync(
   'utf8'
 )
 function lift(name: string): string {
-  const start = engine.indexOf(`function ${name}(`)
+  const start = engine.search(new RegExp(`function\\*? ${name}\\(`))
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
   const rest = engine.slice(start)
   const end = /\n(?=[^\s}])/.exec(rest.slice(1)) // a lone closing brace ends the function, not the next line
@@ -442,6 +442,7 @@ describe('the engine draws each round in flight as its own model', () => {
   it('dresses a round fired before its model landed once it lands', async () => {
     const round = { active: true, kind: '9m', record: { name: '9m' }, mesh: holder(new THREE.Mesh()) }
     const prototypes: Record<string, THREE.Object3D> = {}
+    let work: Iterator<unknown> | null = null
     const load = new Function(
       'THREE',
       'dress',
@@ -462,7 +463,9 @@ describe('the engine draws each round in flight as its own model', () => {
       'model_glazed',
       'round_whole',
       'round_joined',
-      `${lift('dress_round')}\n${lift('init_missile_model')}\nreturn init_missile_model;`
+      'arrivals',
+      'model_ready',
+      `const running=true, loading=false; let missiles_coming=0;\n${lift('round_arrive')}\n${lift('dress_round')}\n${lift('init_missile_model')}\nreturn init_missile_model;`
     )(
       THREE,
       dress,
@@ -482,10 +485,18 @@ describe('the engine draws each round in flight as its own model', () => {
       null,
       glazed,
       WHOLE,
-      joined
+      joined,
+      { add: (begin: () => Iterator<unknown>) => void (work = begin()) },
+      function* () { yield }
     )
     expect(round.mesh.userData.round).toBeUndefined()
-    await load('aim9m')
+    const landed = load('aim9m')
+    await new Promise((r) => setTimeout(r, 0))
+    work!.next()
+    await new Promise((r) => setTimeout(r, 0))
+    expect(round.mesh.userData.round).toBeUndefined() // here, but not yet ready to be drawn at once
+    expect(work!.next().done).toBe(true)
+    await landed
     expect(round.mesh.userData.round).toBe('aim9m')
   })
 
@@ -518,7 +529,7 @@ describe('the engine draws each round in flight as its own model', () => {
         'model_glazed',
         'round_whole',
         'round_joined',
-        `${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
+        `const running=false, loading=false; let missiles_coming=0;\n${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
       )(
         THREE,
         { shadows: true },

@@ -21,7 +21,7 @@ const source = readFileSync(
 )
 
 function lift(name: string): string {
-  const start = source.search(new RegExp(`(async )?function ${name}\\(`))
+  const start = source.search(new RegExp(`(async )?function\\*? ${name}\\(`))
   if (start < 0) throw new Error(`${name} not found in engine.ts`)
   let depth = 0
   for (let i = source.indexOf('{', start); i < source.length; i++) {
@@ -552,10 +552,10 @@ describe('the carrier under way in the engine', () => {
 
   it('builds the model, its far model and the deck aids where the map charts the ship, on the rig', () => {
     expect(lift('ship_group')).toMatch(/grp\.position\.set\(CHART\.x,0,CHART\.z\);/)
-    expect(lift('init_carrier_model')).toMatch(/with_ship\(b,\(\)=>ship_dress\(file,marks\)\)/) // loaded with another ship in hand, it hangs on its own
+    expect(lift('ship_dress')).toMatch(/aboard=f=>with_ship\(b,f\)/) // loaded with another ship in hand, it hangs on its own
     expect(lift('init_carrier_far')).toMatch(/with_ship\(b,\(\)=>ship_far\(scene\)\)/)
     const model = lift('ship_dress')
-    expect(model).toMatch(/with_charted\(\(\)=>build_deck_grid\(grp, SHIP\.deck\)\);/)
+    expect(model).toMatch(/const grid=aboard\(\(\)=>build_deck_grid\(grp,SHIP\.deck\)\); while\(!aboard\(\(\)=>with_charted\(\(\)=>grid\.next\(\)\)\)\.done\) yield;/)
     expect(model).toMatch(/carrier_model=grp; carrier_rig\.add\(grp\);/)
     expect(model).toMatch(/with_charted\(\(\)=>rig_adopt\(\(\)=>\{ if\(!SHIP\.carrier\) CARRIER\.deckY=CARRIER\.height=deck_y_at\([^\n]*\n\t+build_carrier_deck_aids\(\); \}\)\);[^\n]*\n\t+ols_follow\(\);/)
     expect(model).not.toMatch(/scene\.add\(grp\)/)
@@ -791,9 +791,11 @@ describe('the carrier under way in the engine', () => {
     // both her models and the wires on her deck cast through it and no other way, her models read it, and each
     // frame draws it before the sun's map
     for (const name of ['ship_dress', 'ship_far']) {
-      expect(lift(name), name).toMatch(/ship_shade_receive\(cloud_shadow_receive\(mm\)\); ship_cast\(o\);/)
+      expect(lift(name), name).toContain('ship_shade_receive(cloud_shadow_receive(mm));')
+      expect(lift(name), name).toContain('ship_cast(o);')
       expect(lift(name), name).not.toContain('castShadow')
     }
+    expect(lift('ship_dress')).toMatch(/yield\* model_ready\(grp\); \}\n[\s\S]*ship_cast\(o\); \}\);\n\t+carrier_model=grp;/) // the full one only as she is shown, however many frames that took to ready
     const aids = lift('build_carrier_deck_aids')
     expect(aids).toContain('scene.add(w); ship_cast(w);')
     expect(aids).toContain('scene.add(m); ship_cast(m);')
@@ -850,7 +852,7 @@ describe('the carrier under way in the engine', () => {
     )
     expect(depth).toContain('float fragCoordZ = 0.5 * vHighPrecisionZW[0] / vHighPrecisionZW[1] + 0.5;') // the line it patches is three's
     // the full model through carrier_shadow: carrier_depth, or for a cut-out (the nets) a copy that cuts the same holes (carrier.test.ts)
-    expect(lift('ship_dress')).toMatch(/o\.receiveShadow=true; o\.customDepthMaterial=carrier_shadow\(mm\); \} \}\);/)
+    expect(lift('ship_dress')).toMatch(/o\.receiveShadow=true; o\.customDepthMaterial=carrier_shadow\(mm\); \} \}\); \}\);/)
     expect(lift('ship_far')).toMatch(/o\.receiveShadow=true; o\.customDepthMaterial=carrier_depth; \} \}\);/)
   })
 

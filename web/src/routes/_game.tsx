@@ -20,12 +20,12 @@ import {
 } from '@mochi/web'
 import { Loading } from '../components/Loading'
 import { MissionSetup } from '../components/MissionSetup'
-import { suited } from '../game/aircraft'
 import { audio_gesture } from '../game/audio'
-import { wanted, warm } from '../game/library'
+import { flight_load } from '../game/flight'
+import { keep, warm } from '../game/library'
 import { type Join as NetJoin } from '../game/net'
 import { preload } from '../game/preload'
-import { type MissionConfig, weapons_of } from '../lib/config'
+import { type MissionConfig } from '../lib/config'
 import { useMissionConfig } from '../lib/config-store'
 
 // The engine and three.js are by far the largest chunk air ships (1,094 kB
@@ -65,14 +65,9 @@ type SetupTab =
 function useTabTitle() {
   useEffect(() => {
     shellSetTitle('Air')
-    // Start the big asset downloads (models + flight core) while the player is
-    // still in the menu: by the time they start a mission the loading screen
-    // usually costs nothing, and the engine joins these same in-flight fetches.
-    // The aircraft's own files follow once the settings name it (useAircraft).
-    preload()
-    // The same idea for the engine's own chunk, now that it is lazy: fetched
-    // AFTER the menu has painted rather than before, so it costs the first
-    // render nothing and is warm by the time Fly is pressed.
+    // The engine's own chunk, which is lazy: fetched AFTER the menu has painted
+    // rather than before, so it costs the first render nothing and is warm by
+    // the time Fly is pressed.
     // Caught, not bare: a warm-up nobody is waiting on still reports an
     // unhandled rejection when the fetch drops, and the lazy() above records
     // the same failure for the boundary that does act on it.
@@ -80,30 +75,43 @@ function useTabTitle() {
   }, [])
 }
 
-// Once the saved settings have named the aircraft, its files too, and the
-// bandit's where one flies, parsed in the background as they land: the loadout
-// preview and the flight take their models from the library. One chosen after
-// that is downloaded ahead, and parsed where it is drawn.
-function useAircraft(config: MissionConfig, settled: boolean) {
-  const weapons = weapons_of(config)
-  const own = suited(config.aircraft, weapons)
-  const bandit =
-    config.task === 'joust' ? suited(config.opponent, weapons) : undefined
+// While the player is in the menu, what a flight with the settings in hand needs
+// is fetched and parsed ahead, the first needed first (needs.ts), so that the
+// loading page has little left to wait for: the engine joins the same downloads,
+// and it and the loadout preview take their models from the library. Another
+// aircraft, start or ship is planned for afresh, and what the last plan had not
+// begun is dropped, as it all is when a flight starts, which asks for its own.
+function useAhead(config: MissionConfig, settled: boolean, flying: boolean) {
+  const { aircraft, opponent, task, duel, start, ship, stores, developer, effects_quality, tod } = config
+  const setting = JSON.stringify({ aircraft, opponent, task, duel, start, ship, stores, developer })
   useEffect(() => {
-    if (!settled) return
+    if (!settled || flying) return
     let stale = false
-    wanted(own, bandit).then(
-      (urls) => {
-        if (stale) return
-        preload(urls)
-        void warm(urls)
-      },
-      () => {} // a dropped chunk: the flight asks for its own files again
-    )
+    const plan = async () => {
+      const { needs } = await import('../game/needs')
+      const list = await needs(JSON.parse(setting))
+      if (stale) return
+      keep(list.map(({ url }) => url))
+      preload(list.map(({ url }) => url))
+      void warm(list.filter(({ raw }) => !raw))
+    }
+    const failed = () => {} // a dropped chunk: the flight asks for its own files again
+    // and again once the flight core is in, which says what stands beside the start
+    plan().catch(failed).then(flight_load).then(() => (stale ? undefined : plan())).then(async () => {
+      const { muster } = await import('../game/ahead')
+      muster(task, () => stale)
+    }).catch(failed)
     return () => {
       stale = true
+      preload([])
+      void warm([])
     }
-  }, [own, bandit, settled])
+  }, [setting, settled, flying])
+  // What its start works out is begun as well (ahead.ts), in a worker.
+  useEffect(() => {
+    if (!settled || flying) return
+    import('../game/ahead').then(({ ahead }) => ahead({ aircraft, effects_quality, tod })).catch(() => {})
+  }, [aircraft, effects_quality, tod, settled, flying])
 }
 
 function enterFullscreen() {
@@ -169,7 +177,7 @@ function Index() {
   // restore it automatically if air crashes or is closed.
   useShellImmersive(inFlight)
   useTabTitle()
-  useAircraft(config, settled)
+  useAhead(config, settled, started)
 
   const enterFlight = () => {
     // Arm the audio context HERE, synchronously inside the click dispatch

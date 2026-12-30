@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { SOFTEN, soften } from './adaptation'
-import { OPENNESS, ADAPTATION, KNEE, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lined, once, pane, returned, RETURNED, shared as lend, SHEEN, sky, surfaced, textures, through, tinted, transcoder, type Source } from './model'
+import { OPENNESS, ADAPTATION, KNEE, casting, cover, COVER, covered, finish, glass, glaze, glazed, GLASS, hold, lean, lined, once, pane, repack, returned, RETURNED, shared as lend, SHEEN, sky, split, surfaced, textures, through, tinted, transcoder, type Source } from './model'
 
 function material(name: string): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0.5, roughness: 0.4 })
@@ -436,6 +436,49 @@ describe('textures', () => {
 
 // A model with an occlusion map is lit by the scene's own sky light under that map. Only the detailed cockpit takes
 // sky(), with the map of the sky it needs: given to every such model, it drew the jets' shaded sides black.
+// A model is mostly pictures, which the loader has no use for once they are taken.
+describe('a model without its pictures', () => {
+  const file = () => {
+    const bin = new Uint8Array(40).map((_, i) => i)
+    const json = {
+      images: [{ bufferView: 1 }, { bufferView: 3 }],
+      buffers: [{ byteLength: 40 }, { byteLength: 64, extensions: { EXT_meshopt_compression: { fallback: true } } }],
+      bufferViews: [
+        { buffer: 0, byteOffset: 4, byteLength: 6 },
+        { buffer: 0, byteOffset: 12, byteLength: 8 },
+        { buffer: 1, byteOffset: 16, byteLength: 48, extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: 20, byteLength: 10, count: 4 } } },
+        { buffer: 0, byteOffset: 32, byteLength: 8 },
+        { buffer: 0, byteLength: 4 },
+      ],
+    }
+    return { json, bin }
+  }
+  const held = ({ json, bin }: ReturnType<typeof file>, at: number) => {
+    const view = json.bufferViews[at] as { byteOffset?: number; byteLength: number; extensions?: { EXT_meshopt_compression: { byteOffset: number; byteLength: number } } }
+    const place = view.extensions?.EXT_meshopt_compression ?? view
+    return [...bin.subarray(place.byteOffset ?? 0, (place.byteOffset ?? 0) + place.byteLength)]
+  }
+
+  it('keeps every other view by its number, plain and packed, and lets the pictures\' bytes go', () => {
+    const whole = file(), before = [0, 2, 4].map((i) => held(whole, i))
+    const light = lean(whole) as ReturnType<typeof file>
+    expect([0, 2, 4].map((i) => held(light, i))).toEqual(before)
+    expect([held(light, 1), held(light, 3)]).toEqual([[], []])
+    expect(light.bin).toHaveLength(8 + 12 + 4) // each on a whole word
+    expect([light.json.buffers[0].byteLength, light.json.buffers[1].byteLength]).toEqual([24, 64])
+    expect([light.json.bufferViews[2].byteOffset, light.json.bufferViews[2].byteLength]).toEqual([16, 48]) // where a packed view is unpacked to is as it was
+    expect(whole.bin).toHaveLength(40) // the file's own bytes stand: another flight may parse them
+    const again = split(repack(light.json, light.bin))
+    expect([...again.bin!]).toEqual([...light.bin])
+  })
+
+  it('is the file itself where it has no pictures', () => {
+    const { json, bin } = file()
+    json.images = []
+    expect(lean({ json, bin }).bin).toBe(bin)
+  })
+})
+
 describe('a surface map', () => {
   it("shadows the light round a model by the file's occlusion, and leaves its shader three's own", () => {
     const plain = new THREE.MeshStandardMaterial(), image = new THREE.Texture()

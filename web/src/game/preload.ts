@@ -2,23 +2,21 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-// Single-flight loader for the big flight assets (models + flight core). The
-// menu calls preload() on open and the engine consumes the SAME in-flight
-// fetches through asset(), so nothing downloads twice. Bytes are counted to
-// drive the loading screen and stall signal, against each file's size as built:
-// the server compresses these files, and a compressed response carries no
-// length, or the compressed one, while the stream yields decoded bytes.
-import amraam_model_url from '../assets/aim120c.glb?url'
-import flight_wasm_url from '../assets/flight.wasm?url'
-import ford_model_url from '../assets/ford.glb?url'
-import aim9m_model_url from '../assets/aim9m.glb?url'
+// Single-flight loader for the big flight assets (models, the map and the
+// flight core). The menu has the files its settings call for begun ahead, a few
+// at a time in the order they are needed (needs.ts), and the engine consumes the
+// SAME in-flight fetches through asset(), so nothing downloads twice. Bytes are
+// counted to drive the loading screen and stall signal, against each file's size
+// as built: the server compresses these files, and a compressed response carries
+// no length, or the compressed one, while the stream yields decoded bytes.
 import { carried } from './carried'
 
 interface Load {
-  promise: Promise<ArrayBuffer>
+  promise: Promise<ArrayBuffer> | null // null once its bytes are let go (spend)
   received: number
   total: number // decoded bytes: the size as built, else an unencoded Content-Length, else 0
   done: boolean
+  asked: boolean // whether somebody waits on it, rather than its having been begun ahead: the loading page counts those alone
 }
 
 // Every model and the flight core, by path, to its URL, which keys what the
@@ -52,7 +50,15 @@ const parts = keyed(
 )
 
 const loads = new Map<string, Load>()
-let moved = 0 // performance.now() of the last byte progress anywhere
+let moved = 0 // performance.now() of the last byte progress of any that is asked for
+
+// PAUSES are the waits, ms, before each new try at a download that failed: a
+// connection dropped for a moment does not end a load.
+export const PAUSES = [500, 2500]
+
+const FEW = 4 // files begun ahead that come at once: more would share the line, and the first needed come later
+let queue: string[] = [] // those to begin ahead, the first needed first
+let coming = 0 // how many of them are on their way
 
 // joined lays chunks end to end in a buffer of their whole length.
 function joined(chunks: Uint8Array[]): ArrayBuffer {
@@ -101,66 +107,122 @@ async function download(url: string, load: Load, heard: (received: number) => vo
   return joined(chunks)
 }
 
-function begin(url: string): Load {
+// tried is a download begun again after each pause where it fails, and the last
+// failure where every try does.
+async function tried(url: string, load: Load, heard: (received: number) => void): Promise<ArrayBuffer> {
+  for (const pause of PAUSES) {
+    try {
+      return await download(url, load, heard)
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, pause))
+    }
+  }
+  return download(url, load, heard)
+}
+
+function started(url: string): Load {
   // A failed download leaves the map, so the next ask fetches it afresh and one
   // failure does not poison the page for the next mission. Its failure reaches
   // whoever asked for it through the promise; the engine's loading gate fails on
   // its own loads (the carrier, the aircraft, the flight core), never on a
   // download the menu began that this mission does not use.
   const existing = loads.get(url)
-  if (existing) return existing
-  moved = performance.now() // a fresh fetch starts the stall clock now, not at the last byte of some earlier download
+  if (existing?.promise) return existing
   const load: Load = {
-    promise: Promise.resolve(new ArrayBuffer(0)),
+    promise: null,
     received: 0,
     total: sizes.get(url) ?? 0,
     done: false,
+    asked: false,
   }
-  load.promise = (async () => {
+  const promise = (async () => {
     try {
       const cut = parts.get(url)
       const files = cut?.length ? cut : [url]
       const received = files.map(() => 0)
       const buffers = await Promise.all(
         files.map((file, i) =>
-          download(file, load, (bytes) => {
+          tried(file, load, (bytes) => {
             received[i] = bytes
             load.received = received.reduce((sum, part) => sum + part, 0)
-            moved = performance.now()
+            if (load.asked) moved = performance.now()
           })
         )
       )
       load.done = true
+      load.total = load.received // one whose size nothing said is all in
       return buffers.length === 1 ? buffers[0] : joined(buffers.map((buffer) => new Uint8Array(buffer)))
     } catch (error) {
       if (loads.get(url) === load) loads.delete(url) // the current waiters still see the rejection
       throw error
     }
   })()
-  // Nobody may be waiting: preload() starts every download speculatively from
-  // the menu, and a failure there would otherwise be an unhandled rejection.
-  // asset() hands out this same promise, so its callers still see the failure.
-  load.promise.catch(() => {})
+  // Nobody may be waiting: the menu has downloads begun ahead, and a failure
+  // there would otherwise be an unhandled rejection. asset() hands out this same
+  // promise, so its callers still see the failure.
+  promise.catch(() => {}).then(next)
+  load.promise = promise
   loads.set(url, load)
   return load
 }
 
-// preload starts the big downloads: what every flight needs, for the menu as it
-// mounts, and the files given, for the aircraft the player will fly once the
-// settings have named it (library.ts wanted). Idempotent.
-export function preload(urls: string[] = []): void {
-  moved = performance.now()
-  begin(ford_model_url)
-  begin(aim9m_model_url)
-  begin(amraam_model_url)
-  begin(flight_wasm_url)
-  for (const url of urls) begin(url)
+// next begins the queue's first files, as many as may come at once, and none
+// while somebody waits on a download.
+function next(): void {
+  if ([...loads.values()].some((load) => load.asked && !load.done)) return
+  while (coming < FEW && queue.length) {
+    const url = queue.shift()!
+    if (loads.has(url)) continue
+    coming++
+    const over = () => {
+      coming--
+      next()
+    }
+    started(url).promise!.then(over, over)
+  }
+}
+
+// preload has files begun ahead, in the order given, in place of those given
+// before: of those, any not yet begun is dropped.
+export function preload(urls: string[]): void {
+  queue = [...urls]
+  next()
 }
 
 // asset returns the bytes for a URL, joining the in-flight download if the
 // menu already started it.
 export function asset(url: string): Promise<ArrayBuffer> {
-  return begin(url).promise
+  const load = started(url)
+  attend(url)
+  return load.promise!
+}
+
+// begin is asset for one nobody waits on, which the loading page does not count.
+export function begin(url: string): Promise<ArrayBuffer> {
+  return started(url).promise!
+}
+
+// attend says that somebody waits on a download already begun, whose bytes
+// another has asked for: the loading page counts it, and its stall clock starts
+// now, not at the last byte of some earlier one.
+export function attend(url: string): void {
+  const load = loads.get(url)
+  if (!load || load.asked) return
+  load.asked = true
+  if (!load.done) moved = performance.now()
+}
+
+// afresh is a new flight's loading: what was asked for before it is no longer
+// waited on until it is asked for again.
+export function afresh(): void {
+  for (const load of loads.values()) load.asked = false
+}
+
+// spend lets go of a downloaded file's bytes, once a model has been made of
+// them, and keeps it in the count; the next ask fetches the file afresh.
+export function spend(url: string): void {
+  const load = loads.get(url)
+  if (load?.done) load.promise = null
 }
 
 // forget lets go of a file's bytes, which are otherwise held for the session: a
@@ -171,13 +233,14 @@ export function forget(url: string): void {
 }
 
 // progress reports the aggregate download state for the loading page: the
-// bytes in and expected across every download begun, as a percentage too,
+// bytes in and expected across every download asked for, as a percentage too,
 // and how long since a byte last arrived while any is outstanding.
 export function progress(): { percent: number; idle: number; received: number; total: number } {
   let received = 0
   let total = 0
   let outstanding = false
   for (const load of loads.values()) {
+    if (!load.asked) continue
     received += load.received
     total += load.total
     outstanding = outstanding || !load.done

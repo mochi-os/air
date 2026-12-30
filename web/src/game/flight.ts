@@ -166,7 +166,7 @@ interface Core {
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
-  bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean | string
+  bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string, x?: number, y?: number, z?: number): boolean | string
   bomb_copy?(words: Uint8Array, store: string): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
   bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array, slant?: number): boolean | string
@@ -205,6 +205,7 @@ interface Core {
   round_ladder(input: Uint8Array, output: Uint8Array, store: string): string | null
   round_predict?(input: Uint8Array, output: Uint8Array, store: string): string | null
   heater_ladder?(input: Uint8Array, output: Uint8Array, store: string): string | null
+  ahead?(layout: string, developer: boolean): boolean | string
   joust_opening?(input: Uint8Array, output: Uint8Array, aircraft: string, developer: boolean): string | null
   round_distract(input: Uint8Array, aircraft: string): boolean | string
   round_dazzle(input: Uint8Array): boolean | string
@@ -556,6 +557,13 @@ export interface Voyage {
   group?: number
   into: number
   track: number[][]
+}
+
+// flight_ships_ahead lays one of the ships a layout sails, of those the core has not
+// laid yet, and answers whether there was one: laying them all takes a second,
+// which a mission would wait for.
+export function flight_ships_ahead(layout: string, developer: boolean): boolean {
+  return core?.ahead?.(layout, developer) === true
 }
 
 // flight_vessels is the ships at sea, in the order of their numbers, and the
@@ -1902,14 +1910,17 @@ export function flight_debris_meet(): {
 // false when the jet does not carry that store there. flight_bomb_copy copies
 // one another host released, from the state it left at and the match's clock
 // then, with a safe fuze and its tail opening if the server says it does: a
-// match's server says where it burst. flight_bomb_fall flies them
+// match's server says where it burst. Both take the point a guided weapon is to
+// make, where the jet gave it one, and never the point it flies to: each host
+// puts the weapon's own error on that point from the match's seed and the
+// weapon's number, and so flies the path the server flies. flight_bomb_fall flies them
 // all on by dt and tells how each stands; a bomb done is told once and gone.
 // False and null from a core without bombs.
 export const BOMB_FALLING = 0
 export const BOMB_BURST = 1 // and 2 a dud (world wasm bomb.go), which the engine reads as any fate past these
 export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
 const BOMB_RECORD = 13 // world wasm bomb.go bomb_record
-const bomb_words = new Float64Array(10)
+const bomb_words = new Float64Array(13)
 let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
   number: number
@@ -1921,9 +1932,18 @@ export interface Bomb {
   open: number // how far its retarding tail stands open, 0 to 1
   burning: boolean // a missile whose motor burns
 }
-export function flight_bomb_drop(entry: string, number: number, mechanical: string, electronic: string, drag: string): boolean {
+export function flight_bomb_drop(
+  entry: string,
+  number: number,
+  mechanical: string,
+  electronic: string,
+  drag: string,
+  aim?: { x: number; y: number; z: number } | null
+): boolean {
   if (!core?.bomb_drop) return false
-  const done = core.bomb_drop(entry, number, mechanical, electronic, drag)
+  const done = aim
+    ? core.bomb_drop(entry, number, mechanical, electronic, drag, aim.x, aim.y, aim.z)
+    : core.bomb_drop(entry, number, mechanical, electronic, drag)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }
@@ -1934,10 +1954,12 @@ export function flight_bomb_copy(
   clock: number,
   shooter: number,
   store: string,
-  retarded = false
+  retarded = false,
+  aim?: { x: number; y: number; z: number } | null
 ): boolean {
   if (!core?.bomb_copy) return false
-  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0])
+  const point = aim ?? { x: NaN, y: NaN, z: NaN }
+  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0, point.x, point.y, point.z])
   const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { blank, carried, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
+import { blank, carried, carry, copied, cue, CUES, FLOOD, flooded, kit, LAMP, NODES, noted, phrase, PIECES, pressing, quit, read, REEL, replayed, sketch, spoken, Tanker, WORDS, type Kit, type Points, type State } from './refuelling'
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const core = readFileSync(at('../../../../../world/wasm/tanker.go'), 'utf8')
@@ -390,6 +390,22 @@ describe('a tanker drawn', () => {
   })
 })
 
+describe('what stands for a tanker until its models are in', () => {
+  it("is the far model's airframe all in one paint, the stocked model left as it was", () => {
+    const paint = new THREE.MeshStandardMaterial(), own = new THREE.MeshStandardMaterial()
+    const far = new THREE.Group(), body = new THREE.Group(), hull = new THREE.Mesh(new THREE.BufferGeometry(), own), drogue = new THREE.Mesh(new THREE.BufferGeometry(), own)
+    body.name = 'airframe'
+    drogue.name = 'drogue'
+    far.add(body.add(hull), drogue)
+    const plain = sketch(far, paint)!
+    const drawn: THREE.Mesh[] = []
+    plain.traverse((o) => void ((o as THREE.Mesh).isMesh && drawn.push(o as THREE.Mesh)))
+    expect(drawn.map((o) => [o.geometry === hull.geometry, o.material === paint])).toEqual([[true, true]])
+    expect([hull.material === own, plain.parent, body.parent === far]).toEqual([true, null, true])
+    expect(sketch(new THREE.Group(), paint)).toBeNull()
+  })
+})
+
 describe('the floodlights', () => {
   const lit = (part: 'airframe' | 'drogue', level = { value: 0.5 }) => {
     const material = new THREE.MeshStandardMaterial()
@@ -412,6 +428,14 @@ describe('the floodlights', () => {
     const added = (s: string) => /totalEmissiveRadiance \+= .*/.exec(s)?.[0]
     expect(added(airframe.shader.fragmentShader)).toMatch(new RegExp(`flood \\* ${FLOOD.airframe.toFixed(3)} \\* smoothstep\\(.*inverseTransformDirection\\( normal, viewMatrix \\)\\.y`))
     expect(added(drogue.shader.fragmentShader)).toBe(`totalEmissiveRadiance += diffuseColor.rgb * flood * ${FLOOD.drogue.toFixed(3)} * 1.0;`)
+  })
+  it("follow the flight's own level on a paint an earlier flight had lit, laid on once", () => {
+    const material = new THREE.MeshStandardMaterial(), first = { value: 1 }, second = { value: 0 }
+    expect(flooded(flooded(material, first, 'airframe'), second, 'airframe')).toBe(material)
+    const shader = { uniforms: {} as Record<string, THREE.IUniform>, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader }
+    material.onBeforeCompile(shader as never, null as never)
+    expect(shader.uniforms.flood).toBe(second)
+    expect(shader.fragmentShader.match(/uniform float flood;/g)).toHaveLength(1)
   })
   it('make each part a program of its own, apart from the same paint unlit', () => {
     const keys = [lit('airframe'), lit('drogue')].map((l) => l.key)

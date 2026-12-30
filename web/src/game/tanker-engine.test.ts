@@ -41,7 +41,7 @@ function words(slot: number, x: number): number[] {
 }
 
 // PARTS are the functions of the engine's block that the tests call.
-const PARTS = ['tanker_replay', 'tanker_smoke', 'tanker_warm', 'tanker_jams', 'tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased'] as const
+const PARTS = ['tanker_replay', 'tanker_smoke', 'tanker_warm', 'tanker_jams', 'tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased', 'tanker_wear', 'tanker_load'] as const
 
 // world is the engine round the tankers: `flown` is what the core has of them.
 function world(options: Record<string, unknown> = {}) {
@@ -73,6 +73,14 @@ function world(options: Record<string, unknown> = {}) {
     tanker_built: {},
     tanker_data: {},
     TANKER_VOICE: {},
+    TANKER_LENGTHS: { tanker: 58.8 },
+    TANKER_DOT: [0.3, 0.3, 0.3],
+    DOT_LIMIT: 2,
+    DOT_RANGE: 1000,
+    loading: true,
+    arrivals: { add: (begin: () => unknown) => log.push(['arrival', begin]) },
+    mission_start: () => 'tanker',
+    camera: { position: new THREE.Vector3() },
     audio_crew: () => {},
     MULTIPLAYER: false,
     DEV_MODE: false,
@@ -136,7 +144,7 @@ function world(options: Record<string, unknown> = {}) {
     comm: note('comm', true),
     ...options,
   }
-  const run = new Function('scope', `with (scope) { ${radio}${block}\n return { ${PARTS.join(', ')}, wear: (parts) => { tanker_parts = parts } } }`)(scope) as Record<(typeof PARTS)[number] | 'wear', (...a: unknown[]) => unknown>
+  const run = new Function('scope', `with (scope) { ${radio}${block}\n return { ${PARTS.join(', ')}, wear: (parts) => { tanker_parts = parts }, plain: (object) => { tanker_plain = object } } }`)(scope) as Record<(typeof PARTS)[number] | 'wear' | 'plain', (...a: unknown[]) => unknown>
   const of = (name: string) => log.filter((l) => l[0] === name).map((l) => l.slice(1))
   return { ...run, scope, remotes, flown, saying, log, of }
 }
@@ -229,6 +237,46 @@ describe("single player's own tanker", () => {
     w.flown.length = 0
     w.tankers_step(1 / 60)
     expect(st.group.visible).toBe(false)
+  })
+
+  it('is waited for in full only behind her, and stands in plain paint, at any range, until her models have come', async () => {
+    const start = (at: string) => { const w = world({ mission_start: () => at }); return [w.tanker_ready(), w] as const }
+    const [behind, near] = start('tanker')
+    expect(behind).toBe(false)
+    await new Promise((r) => setTimeout(r, 0))
+    expect([near.tanker_ready(), near.of('arrival').length]).toEqual([true, 0]) // a build without her has none to wait for
+    const [, away] = start('air')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(away.tanker_ready()).toBe(true)
+    away.scope.loading = false
+    away.tankers_begin()
+    away.tanker_load(); away.tanker_load()
+    expect(away.of('arrival')).toHaveLength(1) // asked for once, in its turn among what comes in flight
+    const st = away.remotes.get(127)!, plain = Object.assign(new THREE.Group(), { name: 'plain' })
+    away.plain(plain)
+    away.tanker_wear(st); away.tanker_wear(st)
+    const worn = st.group.children.filter((o) => o.name === 'plain')
+    expect([worn.length, worn[0] === plain]).toEqual([1, false])
+    const { limits, show } = st.group.userData.stages as { limits: number[]; show: (i: number) => void }
+    expect(limits[0]).toBe(Infinity)
+    show(3)
+    expect(worn[0].visible).toBe(false) // but as a dot
+    show(1)
+    expect(worn[0].visible).toBe(true)
+  })
+
+  it('is ready to draw before she is worn, when she comes in flight', async () => {
+    const body = /\nfunction\* tanker_arrive\([^]*?\n(?=\S)/.exec(engine)![0], log: string[] = []
+    const run = new Function('log', `let tanker_parts=null, tanker_settled=false; const tanker_spare=[], tanker_missed=()=>{}, drawn={ group:{ visible:true } }, tanker_fetched=async()=>'parts', tanker_build=()=>drawn;
+      function* model_ready(group){ log.push('readying, shown '+group.visible); yield; log.push('ready'); }
+      ${body} return { arrive:tanker_arrive, now:()=>[tanker_parts,tanker_spare.length,tanker_settled] };`)(log) as { arrive(): Generator<unknown>; now(): unknown[] }
+    const work = run.arrive()
+    expect(work.next().value).toBe(true) // waiting on her download
+    await new Promise((r) => setTimeout(r, 0))
+    work.next()
+    expect([log, run.now()]).toEqual([['readying, shown false'], [null, 0, false]])
+    expect(work.next().done).toBe(true)
+    expect([log[1], run.now()]).toEqual(['ready', ['parts', 1, true]])
   })
 
   it('flies on while the pilot is down and the core stands still', () => {
