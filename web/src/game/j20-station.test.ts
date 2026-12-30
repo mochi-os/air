@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import { airframe } from './airframes'
 import type { Points } from './cockpit'
 import { lit, start, TURNED, wired } from './j20-station'
 import { span } from './legends'
@@ -26,7 +27,11 @@ function desk(held: Record<string, number> = {}) {
     get: (_, name: string): Wire => ({ read: () => held[name] ?? 0, set: (v) => { held[name] = v; done.push(`${name} ${v}`) }, press: () => void done.push(name), pull: () => void done.push(`${name} pulled`), act: (way) => void done.push(`${name} by ${way}`) }),
   })
   const note = (what: string) => (...words: unknown[]) => void done.push([what, ...words].join(' ').trim())
-  const game = { type: 'j20', wires, act: note('act'), hold: note('hold'), language: () => 'chinese' } as unknown as Game
+  const game = {
+    type: 'j20', wires, act: note('act'), hold: note('hold'), language: () => 'chinese',
+    clear: note('clear'), choose: note('choose'), select: note('select'), steer: note('steer'),
+    enter: (what: string, value: number) => { done.push(`enter ${what} ${value}`); return true },
+  } as unknown as Game
   return { game, held, done }
 }
 
@@ -177,5 +182,73 @@ describe('the J-20’s lamps', () => {
 
   it('have the extinguisher ready once an engine is cut off', () => {
     expect(on({}, { fire_right: { read: () => 1 } })).toContain('extinguisher')
+  })
+})
+
+describe('the J-20’s displays, head-up display and helmet', () => {
+  const made = () => start(desk().game, points ?? ({ joints: {}, cockpit: {} } as unknown as Points))
+
+  it('draw on the four glasses the model carries, and on no other', () => {
+    if (!points) return
+    const glasses = (points.cockpit as unknown as { screens: Record<string, number[][]> }).screens
+    expect(made().faces.map((face) => face.glass).sort()).toEqual(Object.keys(glasses).sort())
+  })
+
+  it('give each glass dots in its own proportion, so a letter is square on it', () => {
+    if (!points) return
+    const glasses = (points.cockpit as unknown as { screens: Record<string, number[][]> }).screens
+    const apart = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+    for (const face of made().faces) {
+      const corners = glasses[face.glass]
+      const shape = apart(corners[0], corners[1]) / apart(corners[0], corners[3])
+      expect(face.width / face.height, face.glass).toBeCloseTo(shape, 2)
+    }
+  })
+
+  it('carry both a head-up display and a helmet, this jet having the two', () => {
+    const station = made()
+    expect(station.symbols).toBeTruthy()
+    expect(station.visor).toBeTruthy()
+  })
+
+  it('darken every display without power, and keep only the standby one on the battery', () => {
+    const station = made()
+    const bright = (more: Partial<Flight>) => station.faces.map((face) => [face.glass, face.bright!(flying(more))] as const)
+    for (const [glass, level] of bright({ power: { battery: false, main: false } })) expect(level, glass).toBe(0)
+    const standing = new Map(bright({ power: { battery: true, main: false } }))
+    expect(standing.get('standby_flight')).toBeGreaterThan(0)
+    expect(standing.get('display_wide')).toBe(0)
+    expect(standing.get('display_centre')).toBe(0)
+  })
+
+  it('blank the visor through the combiner, and with the helmet itself called out', () => {
+    const station = made()
+    const ahead = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } }
+    const aside = { forward: { x: 1, y: 0, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: 0, y: 1, z: 0 } }
+    const down = { forward: { x: 0, y: -Math.sin(0.314), z: -Math.cos(0.314) }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: Math.cos(0.314), z: -Math.sin(0.314) } }
+    expect(station.visor!.bright!(flying({ body: ahead, head: ahead }))).toBe(0) // the combiner writes it instead
+    expect(station.visor!.bright!(flying({ body: ahead, head: down }))).toBe(0) // 18 degrees down, as the view rests: over the panel
+    expect(station.visor!.bright!(flying({ body: ahead, head: aside }))).toBe(1)
+    expect(station.visor!.bright!(flying({ body: ahead, head: aside, cautions: [{ name: 'helmet', level: 'caution' }] }))).toBe(0)
+  })
+
+  it('are told of no gun, which this jet has not, where the game falls back to one with nothing loaded', () => {
+    const mode = engine.match(/f\.mode=(master===[^;]+);/)![1], given = engine.match(/if\((master==="gun"[^{]*)\)\{ const boxed=hud_target\(\)/)![1]
+    const told = (master: string, kind: string) => [new Function('master', 'own', `return ${mode}`)(master, airframe(kind)), !!new Function('master', 'airframe', 'kind', `return ${given}`)(master, airframe, kind)]
+    expect([told('gun', 'j20'), told('gun', 'fa18c')]).toEqual([['missile', false], ['gun', true]])
+    expect([told('9m', 'j20'), told('nav', 'j20'), told('ag', 'fa18c')]).toEqual([['missile', false], ['navigation', false], ['ground', false]])
+  })
+
+  it('works its twenty keys and its six up-front keys through the game', () => {
+    const { game, done } = desk()
+    const station = start(game, points ?? ({ joints: {}, cockpit: {} } as unknown as Points))
+    station.step!(flying(), 0.02)
+    for (let number = 1; number <= 20; number++) expect(station.wires[`display_centre_button_${number}`], `key ${number}`).toBeTruthy()
+    for (let number = 1; number <= 6; number++) expect(station.wires[`upfront_option_${number}`], `option ${number}`).toBeTruthy()
+    station.wires.display_centre_button_15.press!() // the jammer
+    expect(done).toContain('jammer_mode 4')
+    done.length = 0
+    station.wires.display_centre_button_10.press!() // the load since it was cleared
+    expect(station.wires.upfront_key_enter).toBeTruthy()
   })
 })

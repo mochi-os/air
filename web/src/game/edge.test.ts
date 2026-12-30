@@ -132,12 +132,9 @@ describe("the figures at the HUD view's edge", () => {
       '14.2°/s',
     ])
     expect(figures(flown, 'f35b')).toEqual(['', '', '', '14.2°/s'])
-    expect(figures(flown, 'j20')).toEqual([
-      'α 5.2',
-      'VS -2',
-      'MAX G 7.2',
-      '14.2°/s',
-    ]) // metres a second, as it reads its distances in kilometres
+    // the J-20's own head-up display now writes the angle of attack and the
+    // climb itself, so the edge is left with the most g alone
+    expect(figures(flown, 'j20')).toEqual(['MAX G 7.2', '', '', '14.2°/s'])
   })
 
   it('keep the most g back until 4, and read nothing as -0', () => {

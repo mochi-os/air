@@ -289,7 +289,7 @@ def document(m, parts):
 		"joints": joints,
 		"cockpit": {
 			"eye": place(EYE), "around": [n for n in sorted(m.joints) if n.startswith(AROUND)], "grips": grips, "sizes": sizes, "legends": legends,
-			"screens": {n: faces(c) for n, c in sorted(m.screens.items())}, "lamps": lamps, "mirrors": [], "combiner": [combiner()], "window": window(parts),
+			"screens": {n: faces(c) for n, c in sorted(m.screens.items())}, "lamps": lamps, "mirrors": [], "combiner": [combiner()], "window": window(parts), "sill": sill(parts),
 		},
 	}
 
@@ -322,6 +322,35 @@ def struck(eye, points, corner):
 	return np.array(out)
 
 
+def corners(parts):
+	# Every triangle but the head-up display's glass, engine axes
+	out = []
+	for part in parts.values():
+		v = np.array(part.vertices) @ np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])
+		for f, c in zip(part.faces, part.finishes):
+			if c != "combiner":
+				out += [(v[f[0]], v[f[i]], v[f[i + 1]]) for i in range(1, len(f) - 1)]
+	return np.array(out)
+
+
+def sill(parts):
+	# How low the pilot sees out, all round, as the J-15T's (its interior.py): by bearing from the nose, the height under which
+	# the cockpit fills the view, both radians, and the higher of the two sides. From the floor up it is the first place with 8
+	# degrees clear over it, and what stands higher at one bearing alone is left out, by the middle of each three. The helmet
+	# shows nothing below it.
+	corner, eye = corners(parts), np.array([(ORIGIN - EYE[0]) / 1000, EYE[2] / 1000, 0.0])
+	heights, bearings, rows = np.arange(-60, 42, 1.0), np.arange(0, 185, 5.0), []
+	for bearing in bearings:
+		stopped = np.zeros(len(heights), bool)
+		for side in (1, -1):
+			a, b = np.radians(bearing) * side, np.radians(heights)
+			off = (corner - eye) @ [-np.sin(a), 0, np.cos(a)]      # only what crosses the upright plane these lines lie in can stop one
+			stopped |= struck(eye, eye + np.stack([np.cos(b) * np.cos(a), np.sin(b), np.cos(b) * np.sin(a)], 1) * 3, corner[(off.min(1) <= 1e-9) & (off.max(1) >= -1e-9)])
+		rows.append(heights[next(i for i in range(len(heights) - 8) if not stopped[i : i + 8].any())] - 0.5)
+	low = [rows[0], *(sorted(rows[i - 1 : i + 2])[1] for i in range(1, len(rows) - 1)), rows[-1]]
+	return [[round(float(np.radians(b)), 4), round(float(np.radians(h)), 4)] for b, h in zip(bearings, low)]
+
+
 def window(parts):
 	# What an eye sees of the head-up display's glass, engine axes, at eyes up and down from the design eye: the lowest place
 	# clear down its middle, where the box under it cuts the view, and how far out it is clear both ways where it is widest
@@ -329,13 +358,7 @@ def window(parts):
 	low, high = glass.min(0), glass.max(0)
 	x, level = (low[0] + high[0]) / 2, glass[np.abs(glass[:, 2]).argmax(), 1]
 	eye = np.array([(ORIGIN - EYE[0]) / 1000, EYE[2] / 1000, 0.0])
-	corner = []
-	for part in parts.values():
-		v = np.array(part.vertices) @ np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])
-		for f, c in zip(part.faces, part.finishes):
-			if c != "combiner":
-				corner += [(v[f[0]], v[f[i]], v[f[i + 1]]) for i in range(1, len(f) - 1)]
-	corner = np.array(corner)
+	corner = corners(parts)
 	near = (corner[:, :, 0].max(1) > eye[0]) & (corner[:, :, 0].min(1) < high[0]) & (np.abs(corner[:, :, 2]).min(1) < high[2] + 0.02) & (corner[:, :, 1].max(1) > low[1] - 0.1)
 	corner, rows = corner[near], []
 	for rise in np.arange(-3, 4) * 0.02:

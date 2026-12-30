@@ -4,16 +4,19 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 // The J-20's cockpit at work (claude/plans/air-j20.md, Cockpit): its switches tied to
-// the game's, and which lamps are lit. Its screens, head-up display and helmet show
-// nothing yet, so the buttons that page through them, the up-front keys among them,
-// only move.
+// the game's, which lamps are lit, and what its four screens, its head-up display and
+// its helmet show (j20screens.ts, j20hud.ts, j20helmet.ts).
 //
 // Every control's place and purpose is guessed: no source open to us shows the
-// consoles.
+// consoles. The wide display takes a hand rather than keys, having none in the model,
+// and the small display between the legs is worked by the twenty round its edge.
 import './chinese' // its legends' characters, without which the first of them stops the cockpit being fitted
-import type { Points } from './cockpit'
+import type { Pit } from './j15t-station'
 import { model as named } from './j20'
-import { ordered, type Caution, type Cockpit, type Flight, type Game, type Station, type Wire } from './station'
+import * as helmet from './j20helmet'
+import * as hud from './j20hud'
+import * as screens from './j20screens'
+import { ordered, type Caution, type Cockpit, type Face, type Flight, type Game, type Hold, type Station, type Wire } from './station'
 
 // SAME are the controls that run as the game's of the same name does.
 const SAME = [
@@ -52,9 +55,54 @@ export const TURNED: Readonly<Record<string, readonly number[]>> = {
   recorder_mode: [1, 0], // off, on
 }
 
+// after is the one that stands so many places on in a round, or the first.
+function after<T>(list: readonly T[], at: number, by = 1): T | undefined {
+  return at < 0 ? list[0] : list[(at + by + list.length) % list.length]
+}
+
+// perform does what a display's key, or a hand on the wide display, asks of the jet
+// (j20screens touched, press and pick).
+export function perform(game: Game, f: Flight, ask: string): void {
+  const [what, name = ''] = ask.split(':')
+  if (what === 'weapon') game.select(name)
+  else if (what === 'act') game.act(name)
+  else if (what === 'hold') game.hold(name as Hold | '')
+  else if (what === 'load') game.clear()
+  else if (what === 'caution') game.wires.master_caution?.press?.()
+  else if (what === 'jammer') game.wires.jammer_mode?.set?.(f.countermeasures.jamming ? 1 : 4)
+  else if (what === 'target') {
+    if (name) {
+      game.choose(name)
+      return
+    }
+    // with no contact named, the next of those worth shooting at
+    const list = f.contacts.filter((one) => one.kind !== 'friend' && !!one.ship === (f.mode === 'ground')).sort((a, b) => a.range - b.range)
+    const next = after(list, list.findIndex((one) => one.chosen))
+    if (next) game.choose(next.name)
+  }
+}
+
+// enter hands over the number typed on the up-front panel.
+export function enter(game: Game, view: screens.View, f: Flight): void {
+  if (!view.typed) return
+  const number = screens.value(view.typed, f.variation)
+  if (number === null) {
+    view.typed = { ...view.typed, wrong: true }
+    return
+  }
+  const place = view.typed.place
+  let taken: boolean
+  if (place === 'waypoint') {
+    taken = f.route.some((one) => one.number === number)
+    if (taken) game.steer(number)
+  } else taken = game.enter(place, number)
+  view.typed = taken ? null : { ...view.typed, wrong: true }
+}
+
 // wired ties the controls to the game; now is the flight as last told, null before the
-// first frame. A control left out moves only itself.
-export function wired(game: Game, now: () => Flight | null): Record<string, Wire> {
+// first frame. A control left out moves only itself. view is what the pilot has made
+// of the displays, its own where a caller has none.
+export function wired(game: Game, now: () => Flight | null, view: screens.View = screens.fresh()): Record<string, Wire> {
   const theirs = game.wires, wires: Record<string, Wire> = {}
   for (const name of SAME) if (theirs[name]) wires[name] = theirs[name]
   for (const [name, order] of Object.entries(TURNED)) if (theirs[name]) wires[name] = ordered(theirs[name], order)
@@ -78,8 +126,55 @@ export function wired(game: Game, now: () => Flight | null): Record<string, Wire
     const mode = now()?.mode ?? 'navigation'
     if (mode !== 'navigation') game.act(mode === 'ground' ? 'mode.ground' : 'mode.air')
   })
-  wires.upfront_autopilot = push(() => game.hold(now()?.autopilot.on ? '' : 'attitude'))
+  wires.upfront_autopilot = push(() => {
+    view.topic = 'held'
+    view.typed = null
+    game.hold(now()?.autopilot.on ? '' : 'attitude')
+  })
   wires.upfront_throttle = push(() => game.act('atc'))
+
+  // the twenty keys round the small display between the legs, and the six beside the
+  // up-front panel's screen, each doing what the page it stands on says now
+  const asked = (ask: (f: Flight) => string) => push(() => {
+    const flight = now()
+    if (flight && flight.power.main) perform(game, flight, ask(flight))
+  })
+  for (let number = 1; number <= 20; number++) wires[`display_centre_button_${number}`] = asked(() => screens.press(view, number))
+  for (let number = 1; number <= 6; number++) wires[`upfront_option_${number}`] = asked((flight) => screens.pick(view, number, flight))
+
+  // its keypad, which the battery alone keeps alive
+  for (const digit of '0123456789') wires[`upfront_key_${digit}`] = push(() => screens.type(view, digit))
+  wires.upfront_key_clear = push(() => screens.clear(view))
+  wires.upfront_key_enter = push(() => {
+    const flight = now()
+    if (flight) enter(game, view, flight)
+  })
+
+  // the keys that call up one of its pages, some of them straight onto a number to type
+  const opens = (name: string, topic: screens.Topic, place?: screens.Place) => {
+    wires[name] = push(() => {
+      view.topic = topic
+      if (place) screens.begin(view, place)
+      else view.typed = null
+    })
+  }
+  opens('upfront_menu', 'menu')
+  opens('upfront_navigation', 'navigation')
+  opens('upfront_set', 'settings')
+  opens('upfront_waypoint', 'navigation', 'waypoint')
+  opens('upfront_beacon', 'navigation', 'beacon')
+  opens('upfront_landing', 'navigation', 'landing')
+  opens('upfront_direction', 'navigation', 'heading')
+  opens('upfront_identification', 'menu', 'code')
+  opens('upfront_fuel', 'settings', 'bingo')
+  opens('upfront_time', 'settings', 'timer')
+  wires.upfront_communication = push(() => {
+    view.topic = 'menu'
+    screens.begin(view, view.typed?.place === 'radio_one' ? 'radio_two' : 'radio_one')
+  })
+  wires.upfront_mark = asked(() => 'target')
+  wires.upfront_link = push(() => void (view.north = !view.north))
+
   return wires
 }
 
@@ -113,14 +208,72 @@ export function lit(flight: Flight, all: Iterable<string>, wires: Readonly<Recor
   return new Set([...all].filter((name) => on[name]))
 }
 
-export function start(game: Game, points: Points): Station {
+const share = (value: number) => Math.min(Math.max(value, 0), 1)
+
+export function start(game: Game, points: Pit): Station {
   let last: Flight | null = null
-  const wires = wired(game, () => last), lamps = Object.keys(points.cockpit.lamps ?? {})
-  return { wires, faces: [], lamps: (flight) => lit(flight, lamps, wires), step: (flight) => { last = flight } }
+  const view = screens.fresh()
+  const wires = wired(game, () => last, view), lamps = Object.keys(points.cockpit.lamps ?? {})
+
+  // the knobs the displays are read by: the panel's dimmer, and the small display's
+  // own brightness. Their rest is what the model opens at.
+  const rest = (name: string) => (points.joints[name] as { rest?: number } | undefined)?.rest ?? 1
+  let dimmer = rest('display_dimmer'), centre = rest('display_centre_brightness'), powered = true
+  wires.display_dimmer = { read: () => dimmer, set: (value) => void (dimmer = share(value)) }
+  wires.display_centre_brightness = { read: () => centre, set: (value) => void (centre = share(value)) }
+  wires.display_power = { read: () => (powered ? 1 : 0), set: (value) => void (powered = value > 0.5) }
+  // the knob's middle is already full and its foot dim, not dark
+  const lit_by = (value: number) => share(0.35 + value)
+
+  // the four glasses. The wide one takes a hand, having no keys in the model; the
+  // standby one is the only display the battery alone keeps.
+  const alive = (flight: Flight) => powered && flight.power.main
+  const faces: Face[] = [
+    {
+      glass: 'display_wide', ...screens.SIZE.wide, every: 0.05,
+      bright: (flight) => (alive(flight) ? view.bright * lit_by(dimmer) : 0),
+      draw: (on, flight) => screens.wide(on, view, flight, game.language()),
+      touch: (x, y, phase, way) => {
+        const flight = last
+        if (flight && alive(flight)) perform(game, flight, screens.touched(view, x, y, phase, way, flight))
+      },
+    },
+    {
+      glass: 'display_centre', ...screens.SIZE.centre, every: 0.05,
+      bright: (flight) => (alive(flight) ? lit_by(centre) * lit_by(dimmer) : 0),
+      draw: (on, flight) => screens.centre(on, view, flight, game.language()),
+    },
+    {
+      glass: 'standby_flight', ...screens.SIZE.standby, every: 0.05,
+      bright: (flight) => (flight.power.battery || flight.power.main ? 1 : 0),
+      draw: (on, flight) => screens.standby(on, flight),
+    },
+    {
+      glass: 'upfront', ...screens.SIZE.upfront, every: 0.1,
+      bright: (flight) => (flight.power.battery || flight.power.main ? lit_by(dimmer) : 0),
+      draw: (on, flight) => screens.upfront(on, view, flight, game.language()),
+    },
+  ]
+
+  return {
+    wires,
+    faces,
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, flight, scale) => { if (alive(flight)) hud.draw(on, flight, scale) } },
+    // the visor is dark toward the combiner, which writes the same things, over the
+    // instruments, and with the helmet itself called out on the warnings
+    visor: {
+      field: helmet.FIELD,
+      legible: helmet.LEGIBLE,
+      bright: (flight) => (alive(flight) && !flight.cautions.some((one) => one.name === 'helmet') && helmet.shows(flight, points.cockpit.sill ?? []) ? 1 : 0),
+      draw: (on, flight, scale) => helmet.draw(on, flight, scale),
+    },
+    lamps: (flight) => lit(flight, lamps, wires),
+    step: (flight) => { last = flight },
+  }
 }
 
-const documents = import.meta.glob<Points>('../assets/j20-cockpit{,-new}.json', { import: 'default', eager: true })
-const document = (documents['../assets/j20-cockpit.json'] ?? documents['../assets/j20-cockpit-new.json']) as Points | undefined
+const documents = import.meta.glob<Pit>('../assets/j20-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/j20-cockpit.json'] ?? documents['../assets/j20-cockpit-new.json']) as Pit | undefined
 const model = named('j20-cockpit')
 // cockpit is the jet's, once tools/j20 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['chinese', 'english'], start: (game) => start(game, document) } : null

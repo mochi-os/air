@@ -6760,7 +6760,7 @@ function station_fill(seconds){ const f=flight_now, out=last_out, g=ownship.gaug
 	{ const a=f.autopilot, m=hold.modes; a.on=!!hold.engaged; a.throttle=!!atc_on; a.altitude=m.barometric||m.radar?hold.altitude:null;
 		a.heading=m.select?nav.heading:a.on&&!m.coupled&&!m.attitude&&hold.lateral==="heading"?hold.heading*D2R:null; a.speed=atc_on&&atc_speed!=null?atc_speed/1.944*(f.true>1?f.airspeed/f.true:1):null; }   // the cruise hold keeps a true airspeed
 	if(hold.modes.coupled){ f.director??={ pitch:0, roll:0 }; f.director.pitch=0; f.director.roll=hold.command*D2R-f.roll; } else f.director=null;
-	f.mode=master==="nav"?"navigation":master==="gun"?"gun":master==="ag"?"ground":"missile"; f.armed=!!arms.arm;
+	f.mode=master==="nav"?"navigation":master==="gun"&&own.gun?"gun":master==="ag"?"ground":"missile"; f.armed=!!arms.arm;
 	station_stores(f); station_contacts(f); station_route(f);
 	{ const c=f.countermeasures; c.chaff=ownship.chaff|0; c.flares=ownship.flares|0; c.jamming=!!jammer_loud(); }
 	seat_cautioned(f.cautions,station_cautions()); f.caution=!!caution_lamp;
@@ -6786,7 +6786,7 @@ function station_stores(f){ const kind=ownship.aircraft, held=ownship.loadout||l
 	f.gun=ownship.rounds|0; f.weapon=null; f.zone=null; f.shots.length=0;
 	const where=name=>{ const load=name&&f.loads.find(l=>stores_carried(l.station,held[l.station]||held[String(l.station)],kind).some(c=>c.name===name)); return load?{ station:load.station, name:load.name }:{ station:0, name:"" }; };
 	const zoned=z=>z&&z.max>0?{ least:z.minimum, sure:z.escape, most:z.max }:null, cued=cue=>cue==="steady"||cue==="flash";
-	if(master==="gun"){ const boxed=hud_target(), r=boxed?ranging():null, aim=boxed?station_gun(boxed):null;
+	if(master==="gun"&&airframe(kind).gun){ const boxed=hud_target(), r=boxed?ranging():null, aim=boxed?station_gun(boxed):null;   // a jet with no gun falls back to it with nothing loaded, and has no weapon to show
 		f.weapon={ name:"gun", station:0, count:f.gun, ready:!!aim&&!!r&&r.range<900&&aim.miss<12&&!breakaway_due(boxed,r.range,r.closure)&&!weapons_hold&&(f.gun>0||endless), toward:aim?aim.toward:null, time:aim?aim.time:null };
 		station_shots(f); }
 	else if(master==="9m"){ const z=heat_zone(), look=seeker_now.line, at=where(heaters[0]), range=track_range();
