@@ -574,7 +574,7 @@ describe('the engine draws each round in flight as its own model', () => {
     expect(built.MISSILE_POINTS.blu111).toBe(points)
     expect(reflecting).toEqual([]) // a bomb has no glass
     // a targeting pod's windows reflect the sky the canopy does, each from a copy of its own that follows the sky as it changes
-    await load({ litening: { url: 'litening-new.glb', points } }).init_missile_model('litening')
+    await load({ 'litening-left': { url: 'litening-left.glb', points } }).init_missile_model('litening-left')
     expect(reflecting).toEqual([pod.material])
     expect(pod.material).not.toBe(window)
     expect((pod.material as THREE.MeshStandardMaterial).envMap).toBe(sky)

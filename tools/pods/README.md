@@ -1,9 +1,9 @@
 # Targeting pods
 
 Our own AN/AAQ-28(V)4 Litening targeting pod for Air (claude/plans/air-ground.md), built as Blender scripts from cited
-facts and photo measurements, each model its own file with its own points file: `litening`, the Marine Corps' G4 with its
+facts and photo measurements, each model its own file with its own points file: `litening-left`, the Marine Corps' G4 with its
 cooling duct on its left side, as F/A-18Cs carry it; `litening-right`, the same with the duct on its right, for the
-A-10C; and `adapter`, the short pylon that holds it off the F/A-18C's left cheek in the LAU-116's place.
+A-10C; and `litening-pylon`, the short pylon that holds it off the F/A-18C's left cheek in the LAU-116's place.
 
 ## Files
 
@@ -25,12 +25,12 @@ A-10C; and `adapter`, the short pylon that holds it off the F/A-18C's left cheek
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py KIND OUT.glb OUT.json      (KIND: litening, litening-right or adapter)
+    python3 -I check.py KIND OUT.glb OUT.json      (KIND: litening-left, litening-right or litening-pylon)
 
 The options are `../rockets/README.md`'s. The painted build wears `paint` and, on the panes, `glass` (the laser's) and
 `infrared`, which the game draws as glass: the base colour is what a pane lets through and the specular colour how much
 more than plain glass it throws back. `../bombs/pack.py` makes it ready for the game (`../bombs/README.md`, Pack) and
-leaves those two names as they are. `../far.py` makes its distant model (the same, Distant model); the adapter, hidden
+leaves those two names as they are. `../far.py` makes its distant model (the same, Distant model); the pylon, hidden
 between pod and jet, has none.
 
 ## Frames
@@ -42,7 +42,7 @@ it (`top`, and the ways `forward` and `up` point), and its `middle` the middle o
 read both.
 
 The pylon's foot follows the nacelle's skin, 0.12 in (3 mm) under it. That skin is a table in `facts.json`
-(`layout.adapter.skin`, buttlines by station and waterline) read off the F/A-18C's own build by
+(`layout.pylon.skin`, buttlines by station and waterline) read off the F/A-18C's own build by
 `references/research/table.py`: if the nacelle is reshaped, run it again and rebuild the pylon.
 
 ## Tests

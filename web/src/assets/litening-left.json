@@ -1,0 +1,96 @@
+{
+	"frame": {
+		"origin": {
+			"station": 40.2,
+			"about": "on the axis at the centre of gravity, midway between the lugs; stations are inches aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"ball": {
+			"motion": "rotate",
+			"axis": [
+				0,
+				0,
+				1
+			],
+			"drive": "pitch",
+			"keys": [
+				[
+					0,
+					0.0
+				],
+				[
+					245,
+					4.276057
+				]
+			]
+		},
+		"nose": {
+			"motion": "rotate",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"drive": "roll",
+			"keys": [
+				[
+					-180,
+					-3.141593
+				],
+				[
+					180,
+					3.141593
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 2.2098,
+		"diameter": 0.4064,
+		"hand": "left",
+		"nose": [
+			1.02108,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.18872,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.2032,
+			0.0
+		],
+		"lugs": [
+			[
+				0.1778,
+				0.2032,
+				0.0
+			],
+			[
+				-0.1778,
+				0.2032,
+				0.0
+			]
+		],
+		"turret": {
+			"centre": [
+				0.81788,
+				0.0,
+				0.0
+			],
+			"ahead": 200.5
+		}
+	},
+	"stages": {
+		"far": 5.9
+	}
+}

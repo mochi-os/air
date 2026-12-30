@@ -50,21 +50,21 @@ const given = (run: () => void) => {
 
 // The targeting pod hangs by its top, which the points file of the pylon that holds it off the left cheek puts on each
 // station that takes it.
-const ADAPTER: Points = {
+const PYLON: Points = {
   points: { length: 2.04, mount: [0, 0.2032, 0], stations: { 4: { top: [-0.3556, -0.43135, -1.3021], forward: [1, 0, 0], up: [0, 0.93969, 0.34202] }, 5: { top: [1.50622, -0.70358, 0], forward: [1, 0, 0], up: [0, 1, 0] } } },
   joints: {},
 } as unknown as Points
 const podded = (run: () => void) => {
-  const was = models.adapter
-  models.adapter = { url: '', points: ADAPTER }
-  try { run() } finally { if (was) models.adapter = was; else delete models.adapter }
+  const was = models['litening-pylon']
+  models['litening-pylon'] = { url: '', points: PYLON }
+  try { run() } finally { if (was) models['litening-pylon'] = was; else delete models['litening-pylon'] }
 }
 const LITENING = { fixture: 'litening', stores: [] }
 
 describe('the targeting pod', () => {
   it('hangs under the centreline pylon, and off the left cheek on a pylon of its own', () => {
-    expect(rounds(5, LITENING)).toEqual([{ name: 'litening5', part: 'pylon_5', kind: 'litening' }])
-    expect(rounds(4, LITENING)).toEqual([{ name: 'adapter4', part: 'ejector_4', kind: 'adapter' }, { name: 'litening4', part: 'ejector_4', kind: 'litening' }])
+    expect(rounds(5, LITENING)).toEqual([{ name: 'litening5', part: 'pylon_5', kind: 'litening-left' }])
+    expect(rounds(4, LITENING)).toEqual([{ name: 'litening-pylon4', part: 'ejector_4', kind: 'litening-pylon' }, { name: 'litening4', part: 'ejector_4', kind: 'litening-left' }])
   })
   it('shows the centreline pylon with it, and not the cheek ejector its own pylon stands in for', () => {
     expect(parts(5, LITENING)).toEqual(['pylon_5'])
@@ -72,15 +72,15 @@ describe('the targeting pod', () => {
     expect(parts(4, { fixture: 'rail', stores: [''] })).toEqual(['ejector_4'])
   })
   it('sits where its pylon\'s points file puts its top, the pylon in the pod\'s own frame', () => podded(() => {
-    const [adapter, pod] = rounds(4, LITENING)
-    expect(seat(undefined, pod)).toEqual({ kind: 'litening', mount: [-0.3556, -0.43135, -1.3021], forward: [1, 0, 0], up: [0, 0.93969, 0.34202] })
-    expect(seat(undefined, adapter)).toEqual({ ...seat(undefined, pod), kind: 'adapter' })
-    expect(seat(undefined, rounds(5, LITENING)[0])).toEqual({ kind: 'litening', mount: [1.50622, -0.70358, 0], forward: [1, 0, 0], up: [0, 1, 0] })
+    const [pylon, pod] = rounds(4, LITENING)
+    expect(seat(undefined, pod)).toEqual({ kind: 'litening-left', mount: [-0.3556, -0.43135, -1.3021], forward: [1, 0, 0], up: [0, 0.93969, 0.34202] })
+    expect(seat(undefined, pylon)).toEqual({ ...seat(undefined, pod), kind: 'litening-pylon' })
+    expect(seat(undefined, rounds(5, LITENING)[0])).toEqual({ kind: 'litening-left', mount: [1.50622, -0.70358, 0], forward: [1, 0, 0], up: [0, 1, 0] })
   }))
   it('waits for its model: with no points file it has no seat', () => {
-    const was = models.adapter
-    delete models.adapter
-    try { expect(seat(undefined, rounds(5, LITENING)[0])).toBeUndefined() } finally { if (was) models.adapter = was }
+    const was = models['litening-pylon']
+    delete models['litening-pylon']
+    try { expect(seat(undefined, rounds(5, LITENING)[0])).toBeUndefined() } finally { if (was) models['litening-pylon'] = was }
   })
 })
 
@@ -634,8 +634,8 @@ describe('the engine hangs the loadout on our model', () => {
   const run = new Function('THREE', 'hang_parts', 'hang_owned', 'hang_falls', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'hang_pose', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
-    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group(), litening:new THREE.Group() };
-    const MISSILE_POINTS={ lau61:{ points:{ mount:[0.08,0.2,0], tubes:[] } }, litening:{ points:{ mount:[0,0.2032,0] } }, aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
+    const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group(), 'litening-left':new THREE.Group() };
+    const MISSILE_POINTS={ lau61:{ points:{ mount:[0.08,0.2,0], tubes:[] } }, 'litening-left':{ points:{ mount:[0,0.2032,0] } }, aim9m:{ points:{ mount:[-0.2,0.0635,0] } }, aim120c:{ points:{ mount:[-0.8,0.0889,0] } }, blu111:{ points:{ mount:[0.1,0.1365,0] } }, bru33:{ points:{ mount:[0.0127,0.078,0] } } };
     const LAYER_MIRROR=3, held=(name)=>{ const g=new THREE.Group(); g.name=name; g.add(new THREE.Mesh()); return g; };
     const rounds_far={ aim9m:held("aim9m"), aim120c:held("aim120c") };
     ${lift('exterior_origin')}
@@ -1069,7 +1069,8 @@ describe('the model viewer', () => {
       const name = kind === 'lau131-apkws' ? 'lau131' : kind // the same launcher, loaded with other rockets
       expect(model.file).toBe(`${name}.glb`)
       expect(model.url).toContain(`/${name}.glb`)
-      if (kind !== 'pl15e') expect(model.far).toContain(`/${kind}-far.glb`) // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15
+      // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15; the targeting pod's pylon never leaves the jet, and is drawn whole
+      if (!['pl15e', 'litening-pylon'].includes(kind)) expect(model.far).toContain(`/${kind}-far.glb`)
       expect(moving).toContain(name)
     }
   })

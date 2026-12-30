@@ -1035,8 +1035,8 @@ describe('air-to-ground stores', () => {
   it('names the targeting pod and what holds it as hardware, and leaves both behind the air-to-ground gate', () => {
     const at = (station: number) => normalize({ [station]: { fixture: 'litening', stores: [] } })
     expect(entries(5, at(5)['5'])).toEqual(['centreline5', 'litening5'])
-    expect(entries(4, at(4)['4'])).toEqual(['adapter4', 'litening4'])
-    expect(['litening5', 'adapter4', 'litening4'].map((name) => hardware(name))).toEqual([true, true, true])
+    expect(entries(4, at(4)['4'])).toEqual(['litening-pylon4', 'litening4'])
+    expect(['litening5', 'litening-pylon4', 'litening4'].map((name) => hardware(name))).toEqual([true, true, true])
     expect(granted(at(4), 'open', true)['4'].fixture).toBe('litening')
     for (const station of [4, 5]) expect(granted(at(station), 'open', false)[String(station)].fixture, String(station)).not.toBe('litening')
   })

@@ -10,7 +10,7 @@
 # the axis midway between the lugs. Stations are inches aft of the nose's tip.
 #
 # The pod comes in two hands: its cooling duct, side door and latches are on
-# its left (`litening`, the Marines' F/A-18s') or its right (`litening-right`);
+# its left (`litening-left`, the Marines' F/A-18s') or its right (`litening-right`);
 # its nose and turret are the same on both.
 #
 # Nodes: `body`; `nose`, the section ahead of the ring joint, which rolls about
@@ -19,7 +19,7 @@
 # line of sight has come from its stow, round under the pod toward ahead); and
 # the ball's two panes, `pane_laser` and `pane_infrared`, a flat face each.
 #
-# `adapter` builds the short pylon that holds the pod off the F/A-18C's left
+# `litening-pylon` builds the short pylon that holds the pod off the F/A-18C's left
 # cheek (`pylon`, one node), in the pod's own frame as it hangs there, so both
 # go on the jet by one place; its points file has that place, and the one the
 # pod hangs at on the centreline, in the jet's axes (`stations`).
@@ -34,7 +34,7 @@
 # hidden faces, every part a closed solid; --bakes FILE keeps the bakes for a
 # look at the paint without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: litening, litening-right or adapter)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: litening-left, litening-right or litening-pylon)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -75,7 +75,7 @@ def value(entry):
 
 
 KIND = ARGS[0]
-HAND = {"litening": -1, "litening-right": 1, "adapter": -1}[KIND]   # the duct's side: -1 the pod's left, 1 its right; the pylon's pod's
+HAND = {"litening-left": -1, "litening-right": 1, "litening-pylon": -1}[KIND]   # the duct's side: -1 the pod's left, 1 its right; the pylon's pod's
 SPEC = FACTS["litening"]
 LAYOUT = painting.plain(FACTS["layout"])
 FINISHES = painting.finishes(LAYOUT)
@@ -956,7 +956,7 @@ def swelled(along, length):
 
 def nacelle(fuselage):
 	# The nacelle's skin at one of the jet's stations: a buttline at a waterline
-	table = LAYOUT["adapter"]["skin"]
+	table = LAYOUT["pylon"]["skin"]
 	rows = np.array(table["buttlines"], float)
 	row = [np.interp(fuselage, rows[:, 0], column) for column in rows.T[1:]]
 	return lambda w: float(np.interp(w, table["waterlines"], row))
@@ -984,7 +984,7 @@ def profile(fuselage):
 	# out of the nacelle at its lower edge, round the pod's side and back in
 	# at its upper one, its three corners rounded. Every station has as many
 	# points, the first and last just inside the nacelle, their neighbours on its skin
-	spec = LAYOUT["adapter"]
+	spec = LAYOUT["pylon"]
 	(front, back), (low, high), (rise, risen, over) = spec["ends"], spec["foot"], spec["rise"]
 	low += (over - low) * smooth((fuselage - rise) / (risen - rise))
 	lower, upper, out = (min(swelled(fuselage - front, n), swelled(back - fuselage, t)) for n, t in zip(spec["nose"], spec["tail"]))
@@ -1008,7 +1008,7 @@ def profile(fuselage):
 
 def footed(fuselage):
 	# The pylon's whole section: its outline, closed under the nacelle's skin
-	outline, skin_, sunk = profile(fuselage), nacelle(fuselage), LAYOUT["adapter"]["sunk"]
+	outline, skin_, sunk = profile(fuselage), nacelle(fuselage), LAYOUT["pylon"]["sunk"]
 	(_, low), (_, high) = outline[0], outline[-1]
 	waterlines = [high + (low - high) * i / 8 for i in range(1, 8)]
 	return outline + [(skin_(w) - sunk, w) for w in waterlines]
@@ -1030,7 +1030,7 @@ def onto(fuselage, share):
 def pylon():
 	# The pylon, and what it holds the pod by
 	spec, at = LAYOUT["rack"], hangs("4")
-	front, back = LAYOUT["adapter"]["ends"]
+	front, back = LAYOUT["pylon"]["ends"]
 	count = 72
 	stations = [front + 0.02 + (back - front - 0.04) * (1 - math.cos(math.pi * i / count)) / 2 for i in range(count + 1)]
 	rings = [[at(f, *p) for p in footed(f)] for f in stations]
@@ -1298,7 +1298,7 @@ def atlas(folder=None, keep=None):
 	# surface over them. With a cache folder, the UVs and bakes come from there
 	# when a build has seen everything they come from (../cache.py); with
 	# `keep`, the bakes are saved there too
-	size = LAYOUT["sheet" if KIND == "adapter" else "atlas"]
+	size = LAYOUT["sheet" if KIND == "litening-pylon" else "atlas"]
 	parts = [NODES[name] for name in sorted(painting.PARTS) if name in NODES]
 	for o in parts:
 		o.pass_index = painting.PARTS[o.name]
@@ -1319,11 +1319,11 @@ def atlas(folder=None, keep=None):
 	if keep:   # the bakes kept for a look at the paint without Blender
 		np.savez_compressed(keep, shade=shade.astype(np.float32), where=where, normal=made["normal"], part=part, finish=finish, texel=texel)
 	pictures = {"paint": np.empty((size, size, 3), np.uint8), "surface": np.empty((size, size, 3), np.uint8)}
-	lines, spots = drawings() if KIND == "adapter" else ((), ())
+	lines, spots = drawings() if KIND == "litening-pylon" else ((), ())
 	for row in range(0, size, BAND):
 		here = slice(row, row + BAND)
 		given = finish[here], shade[here], where[here].astype(np.float64), made["normal"][here].astype(np.float64) * 2 - 1
-		colour, surface = painting.pylon(LAYOUT, *given, texel, lines, spots) if KIND == "adapter" else painting.colour(LAYOUT, HAND, CG, *given, part[here], texel)
+		colour, surface = painting.pylon(LAYOUT, *given, texel, lines, spots) if KIND == "litening-pylon" else painting.colour(LAYOUT, HAND, CG, *given, part[here], texel)
 		pictures["paint"][here], pictures["surface"][here] = painting.encoded(colour) * 255 + 0.5, surface * 255 + 0.5
 	folder = Path(tempfile.mkdtemp())
 	images = {}
@@ -1452,7 +1452,7 @@ def main():
 	folder, keep = option("--cache"), option("--bakes")
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
-	if KIND == "adapter":
+	if KIND == "litening-pylon":
 		node("pylon", pylon())
 	else:
 		node("body", body(), crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
@@ -1477,7 +1477,7 @@ def main():
 	# directions, as it does the jet's
 	bpy.ops.export_scene.gltf(filepath=out[0], export_format="GLB", export_yup=True, use_selection=False,
 		export_apply=False, export_animations=False, export_extras=False)
-	Path(out[1]).write_text(json.dumps(places() if KIND == "adapter" else points(), indent="\t") + "\n")
+	Path(out[1]).write_text(json.dumps(places() if KIND == "litening-pylon" else points(), indent="\t") + "\n")
 
 
 if __name__ == "__main__":

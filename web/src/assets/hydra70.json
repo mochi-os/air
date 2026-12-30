@@ -1,0 +1,108 @@
+{
+	"frame": {
+		"origin": {
+			"station": 25.043,
+			"about": "on the axis at the centre of gravity before firing; stations are inches aft of the fuze's tip"
+		}
+	},
+	"joints": {
+		"fin_1": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"fin_2": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"fin_3": {
+			"motion": "rotate",
+			"drive": "open",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-2.58309
+				]
+			]
+		},
+		"seal": {
+			"motion": "show",
+			"drive": "hung",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 1.39708,
+		"diameter": 0.06985,
+		"nose": [
+			0.63609,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-0.76098,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.0,
+			0.0
+		]
+	},
+	"stages": {
+		"far": 5.3
+	}
+}

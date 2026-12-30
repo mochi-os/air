@@ -27,8 +27,8 @@ import paint  # noqa: E402
 INCH = 0.0254
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = {k: check.value(v) for k, v in FACTS["layout"].items()}
-KINDS = ("litening", "litening-right", "adapter")
-PAINTED = ("litening", "adapter")
+KINDS = ("litening-left", "litening-right", "litening-pylon")
+PAINTED = ("litening-left", "litening-pylon")
 CG = LAYOUT["gravity"]
 BUILT = {}
 
@@ -109,17 +109,17 @@ class Shape(unittest.TestCase):
 		for kind, how in [(kind, how) for kind in KINDS for how in ("whole", "drawn")] + [(kind, "painted") for kind in PAINTED]:
 			rows = check.measure(kind, *map(str, BUILT[kind, how][:2]))
 			self.assertEqual([r for r in rows if check.failed(r)], [], f"{kind} {how}")
-			self.assertEqual(kind == "adapter" or check.unaccounted(rows) == [], True)
+			self.assertEqual(kind == "litening-pylon" or check.unaccounted(rows) == [], True)
 			self.assertEqual(sum(r["fact"].endswith(".atlas") for r in rows), 2 if how == "painted" else 0)
 
 	def test_each_part_is_solid_and_turned_outward(self):
-		for kind in ("litening", "litening-right"):
+		for kind in ("litening-left", "litening-right"):
 			here, hand = parts(kind), check.HANDS[kind]
 			for part, station, up, right, solid in (("body", 30, 2, 1, 1), ("body", 60, -5, 3, 1), ("body", 85, -4, -3 * hand, 1), ("body", 50, 8.3, 0, 0), ("body", 88, 0, 0, 0), ("body", 76, 0, 9.2 * hand, 0), ("body", 82, 0, 9.2 * hand, 1),   # the duct's passage, and what closes it
 				("nose", 15, 0, 7, 1), ("nose", 15, 0, -6.5, 1), ("nose", 21, 3, 0, 1), ("nose", 8, 0, 0, 0), ("ball", 8, 0, 0, 1), ("ball", 8, 6, 2, 1), ("ball", 8, 0, 6.9, 0)):
 				self.assertEqual(winding(here[part], at(station, up, right)), solid, f"{kind} {part} {station} {up} {right}")
-		pylon = parts("adapter")["pylon"]
-		middle = json.loads(BUILT["adapter", "whole"][1].read_text())["points"]["middle"]
+		pylon = parts("litening-pylon")["pylon"]
+		middle = json.loads(BUILT["litening-pylon", "whole"][1].read_text())["points"]["middle"]
 		self.assertEqual(winding(pylon, np.array(middle)), 1)
 		self.assertEqual(winding(pylon, at(CG, 0, 0)), 0)   # the pod's own place, under it
 
@@ -128,20 +128,20 @@ class Shape(unittest.TestCase):
 		# its travel, nor any of the nose section's inside the body at any roll
 		pick = lambda tris, most: (lambda c: c[:: max(1, len(c) // most)])(np.unique(tris.reshape(-1, 3).round(6), axis=0))
 		for pitch in (0, 45, 100, 160, LAYOUT["ball"]["stow"], LAYOUT["ball"]["high"]):
-			here = parts("litening", pitch=pitch)
+			here = parts("litening-left", pitch=pitch)
 			self.assertEqual([p.tolist() for p in pick(here["ball"], 150) if winding(here["nose"], p)], [], f"pitch {pitch}")
 		for roll in (-180, -84.5, 37, 120):
-			here = parts("litening", roll=roll)
+			here = parts("litening-left", roll=roll)
 			self.assertEqual([p.tolist() for p in pick(here["nose"], 150) if winding(here["body"], p)], [], f"roll {roll}")
 
 	def test_the_right_handed_pod_has_the_same_turret_and_its_duct_across(self):
-		left, right = parts("litening"), parts("litening-right")
+		left, right = parts("litening-left"), parts("litening-right")
 		for part in ("nose", "ball", "pane_laser", "pane_infrared"):
 			np.testing.assert_array_equal(left[part], right[part], part)
 		aft = lambda tris: (lambda v: v[v[:, 0] < (CG - 75) * INCH])(tris.reshape(-1, 3))
 		np.testing.assert_allclose([aft(left["body"])[:, 2].min(), aft(left["body"])[:, 2].max()], [-aft(right["body"])[:, 2].max(), -aft(right["body"])[:, 2].min()], atol=1e-5)
 		# and the door's latches with it: how far the body stands off its skin at each, on the duct's side and across
-		for kind, here in (("litening", left), ("litening-right", right)):
+		for kind, here in (("litening-left", left), ("litening-right", right)):
 			x, up, across = (here["body"].reshape(-1, 3) / INCH).T
 			for side, least, most in ((check.HANDS[kind], 0.1, 0.3), (-check.HANDS[kind], 0, 0.02)):
 				rolls = np.degrees(np.arctan2(up, across * side))
@@ -152,7 +152,7 @@ class Shape(unittest.TestCase):
 
 	def test_the_turret_is_carried_by_the_nose_section(self):
 		# rolled over, its laser looks out of the other side
-		pane = lambda **drives: parts("litening", pitch=LAYOUT["ball"]["stow"], **drives)["pane_laser"].reshape(-1, 3).mean(0)
+		pane = lambda **drives: parts("litening-left", pitch=LAYOUT["ball"]["stow"], **drives)["pane_laser"].reshape(-1, 3).mean(0)
 		over, upright = pane(roll=180), pane()
 		np.testing.assert_allclose(over, upright * [1, -1, -1], atol=1e-6)
 
@@ -160,7 +160,7 @@ class Shape(unittest.TestCase):
 # Each size put wrong, on a draft built so, and the rows of the checker (which
 # reads the true facts) that must fail for it, those alone
 WRONG = {
-	"litening": [
+	"litening-left": [
 		({"litening.length": 87.3}, {"the nose's tip to the flat end"}),
 		({"litening.diameter": 16.1}, {"the forward lug's top over the skin", "the forward lug's crossbar over the skin", "the aft lug's top over the skin", "the aft lug's crossbar over the skin", "the points file's mount on the skin between the lugs", "the points file's forward lug off its lug", "the points file's aft lug off its lug", "the points file's diameter"}),
 		({"layout.tail.above": [[70.0, 8.04], [78.0, 8.04], [81.0, 7.92], [84.0, 7.72], [86.0, 7.42], [87.0, 7.02]], "layout.tail.below": [[70.0, 8.04], [72.0, 8.04], [74.0, 7.89], [78.0, 7.74], [81.0, 7.53], [84.0, 7.22], [86.0, 6.85], [87.0, 6.6]]}, {"the pod across its bare skin", "the forward lug's top over the skin", "the forward lug's crossbar over the skin", "the aft lug's top over the skin", "the aft lug's crossbar over the skin", "the points file's mount on the skin between the lugs", "the points file's forward lug off its lug", "the points file's aft lug off its lug", "the points file's diameter"}),
@@ -190,10 +190,10 @@ WRONG = {
 		({"layout.tail.below": [[70.0, 8.0], [72.0, 8.0], [74.0, 7.7], [78.0, 7.6], [81.0, 7.53], [84.0, 7.22], [86.0, 6.85], [87.0, 6.6]]}, {"the bare side's reach there"}),
 		({"layout.tail.above": [[70.0, 8.0], [74.0, 7.7], [81.0, 7.6], [84.0, 7.5], [86.0, 7.42], [87.0, 7.02]], "layout.tail.below": [[70.0, 8.0], [72.0, 8.0], [74.0, 7.7], [78.0, 7.6], [81.0, 7.53], [84.0, 7.22], [86.0, 6.85], [87.0, 6.6]]}, {"the bare side's reach there"}),
 	],
-	"adapter": [
-		({"layout.adapter.ends": [426.9, 507.0]}, {"the pylon's fore end's station", "the points file's length"}),
-		({"layout.adapter.ends": [426.7, 506.8]}, {"the pylon's aft end's station", "the points file's length"}),
-		({"layout.adapter.face": [[48.0, 88.5], [53.2, 90.4], [52.6, 91.6]]}, {"its face over the pod's axis, -1.8 in to the right", "its face over the pod's axis, +0.0 in to the right", "its face over the pod's axis, +1.8 in to the right", "the least room beside the forward lug", "the least room beside the aft lug"}),
+	"litening-pylon": [
+		({"layout.pylon.ends": [426.9, 507.0]}, {"the pylon's fore end's station", "the points file's length"}),
+		({"layout.pylon.ends": [426.7, 506.8]}, {"the pylon's aft end's station", "the points file's length"}),
+		({"layout.pylon.face": [[48.0, 88.5], [53.2, 90.4], [52.6, 91.6]]}, {"its face over the pod's axis, -1.8 in to the right", "its face over the pod's axis, +0.0 in to the right", "its face over the pod's axis, +1.8 in to the right", "the least room beside the forward lug", "the least room beside the aft lug"}),
 		({"layout.rack.pocket": [2.7, 2.2, 1.2, 3.0]}, {"the room over the forward lug", "the room over the aft lug"}),
 		({"layout.rack.pocket": [2.7, 2.0, 1.2, 2.9]}, {"the least room beside the forward lug", "the least room beside the aft lug"}),
 		({"layout.lug": 33.3}, {"the points file's mount on the pod's skin between its lugs"}),
@@ -203,8 +203,8 @@ WRONG = {
 		({"layout.rack.brace": [7.9, 13, 0.62, 0.26]}, {"the forward left brace on the pod's skin", "the forward right brace on the pod's skin", "the aft left brace on the pod's skin", "the aft right brace on the pod's skin"}),
 		({"layout.top.connectors": [[62.5, 92.0], [66.5, 92.0]]}, {"the forward plug in the pod's connector"}),
 		({"layout.top.connectors": [[63.8, 92.0], [68.0, 92.0]]}, {"the aft plug in the pod's connector"}),
-		({"layout.adapter.sunk": 0.0}, {"how far its foot's lower edge is under the nacelle's skin, the least", "and its upper edge"}),
-		({"layout.adapter.sunk": 0.3}, {"how far its foot's lower edge is under the nacelle's skin, the least", "and its upper edge", "and any of it, the most"}),
+		({"layout.pylon.sunk": 0.0}, {"how far its foot's lower edge is under the nacelle's skin, the least", "and its upper edge"}),
+		({"layout.pylon.sunk": 0.3}, {"how far its foot's lower edge is under the nacelle's skin, the least", "and its upper edge", "and any of it, the most"}),
 		({"layout.stations.4.roll": 21}, {"its face over the pod's axis, -1.8 in to the right", "its face over the pod's axis, +1.8 in to the right", "how far its foot's lower edge is under the nacelle's skin, the least", "and its upper edge", "and any of it, the most", "the points file's top of the pod on station 4", "the way its lugs point on station 4"}),
 		({"layout.stations.4.station": 470.2}, {"the pylon's fore end's station", "the pylon's aft end's station", "the points file's top of the pod on station 4"}),
 		({"layout.stations.5.waterline": 69.4}, {"the points file's top of the pod on station 5"}),
@@ -216,7 +216,7 @@ WRONG = {
 # The same of the points file, each place in it put wrong on the model as it ships
 TURNED = {"the laser pane's way off its own, looking ahead", "the laser pane's reach from its middle", "the infrared pane's way off its own, looking ahead", "the infrared pane's reach from its middle", "the laser pane's flat at -15 degrees from its middle"}
 MOVED = {
-	"litening": [
+	"litening-left": [
 		(lambda d: d["frame"]["origin"].update(station=40.4), {"the points file's origin aft of the nose's tip"}),
 		(lambda d: d["points"].update(length=2.215), {"the points file's length"}),
 		(lambda d: d["points"].update(diameter=0.408), {"the points file's diameter"}),
@@ -234,7 +234,7 @@ MOVED = {
 		(lambda d: d["points"]["turret"].update(ahead=202), TURNED),
 		(lambda d: d["points"]["turret"].update(ahead=60), TURNED | {"the laser pane's flat at -173.5 degrees from its middle", "the lines out of the laser pane something fixed blocks", "the lines out of the infrared pane something fixed blocks", "the laser pane under the ball's own round there", "the infrared pane under the ball's own round there"}),
 	],
-	"adapter": [
+	"litening-pylon": [
 		(lambda d: d["frame"]["origin"].update(station=40.4), {"the points file's origin aft of the nose's tip"}),
 		(lambda d: d["points"].update(length=2.041), {"the points file's length"}),
 		(lambda d: d["points"].update(middle=[0.08101, 0.22785, 0.13389]), {"the points file's middle midway between its ends, sides, top and foot"}),
@@ -330,8 +330,8 @@ class Painted(unittest.TestCase):
 
 	def round(self, station, roll):
 		# straight in at the pod's body, `roll` up from the duct's side
-		out = np.array([0.0, math.sin(math.radians(roll)), check.HANDS["litening"] * math.cos(math.radians(roll))])
-		return self.seen("litening", at(station, 0, 0) + out * 14 * INCH, -out)
+		out = np.array([0.0, math.sin(math.radians(roll)), check.HANDS["litening-left"] * math.cos(math.radians(roll))])
+		return self.seen("litening-left", at(station, 0, 0) + out * 14 * INCH, -out)
 
 	def close(self, got, want, message):
 		# the same colour, as near as its grain and wear leave it, or as the
@@ -349,10 +349,10 @@ class Painted(unittest.TestCase):
 			(61, 80, "pale", "the connectors' plate"), (60, -88, "paint", "the plate under it")):
 			with self.subTest(name):
 				self.close(self.round(station, roll), finishes[want], name)
-		hand = check.HANDS["litening"]
+		hand = check.HANDS["litening-left"]
 		for up, across, want, name in ((-5, -2, "paint", "the end's face"), (0.4, 5.5, "black", "behind the slats"), (2, -2, "mesh", "the mesh")):
 			with self.subTest(name):
-				self.close(self.seen("litening", at(95, up, hand * across), (1, 0, 0)), finishes[want], name)
+				self.close(self.seen("litening-left", at(95, up, hand * across), (1, 0, 0)), finishes[want], name)
 		# in through each pane, past its lenses, at what lies behind
 		ball = LAYOUT["ball"]
 		stow = math.radians(ball["stow"])
@@ -373,7 +373,7 @@ class Painted(unittest.TestCase):
 			line = -np.array([way[0] * math.cos(stow) + way[2] * math.sin(stow), way[2] * math.cos(stow) - way[0] * math.sin(stow), way[1]])
 			place = at(ball["centre"] - ahead * math.cos(stow) - up * math.sin(stow), up * math.cos(stow) - ahead * math.sin(stow), across)
 			with self.subTest(name, off=off):
-				self.close(self.seen("litening", place, line), finishes[want], f"behind the {name}'s pane at {off}")
+				self.close(self.seen("litening-left", place, line), finishes[want], f"behind the {name}'s pane at {off}")
 
 	def test_the_latches_and_the_lettering_are_on_their_own_side_alone(self):
 		coat = paint.linear(np.array(LAYOUT["finishes"]["paint"])).sum()
@@ -386,20 +386,20 @@ class Painted(unittest.TestCase):
 			self.close(self.round(station, 146), LAYOUT["finishes"]["paint"], f"across from the latch at {station}")
 
 	def test_the_pylon_wears_the_jets_grey(self):
-		middle = json.loads(BUILT["adapter", "painted"][1].read_text())["points"]["middle"]
-		self.close(self.seen("adapter", np.array(middle) + [0, 0, 0.5], (0, 0, -1)), LAYOUT["finishes"]["jet"], "its outer side")
+		middle = json.loads(BUILT["litening-pylon", "painted"][1].read_text())["points"]["middle"]
+		self.close(self.seen("litening-pylon", np.array(middle) + [0, 0, 0.5], (0, 0, -1)), LAYOUT["finishes"]["jet"], "its outer side")
 
 	def test_each_wears_one_paint_and_the_pod_its_two_panes(self):
-		for kind, glass in (("litening", {"pane_laser": "glass", "pane_infrared": "infrared"}), ("adapter", {})):
+		for kind, glass in (("litening-left", {"pane_laser": "glass", "pane_infrared": "infrared"}), ("litening-pylon", {})):
 			document, images, *_ = self.models[kind]
 			materials = {m["name"]: m for m in document["materials"]}
 			self.assertEqual(set(materials), {"paint", *glass.values()})
 			worn = {n["name"]: [document["materials"][p["material"]]["name"] for p in document["meshes"][n["mesh"]]["primitives"]] for n in document["nodes"] if "mesh" in n}
-			self.assertEqual(worn, {**{name: ["paint"] for name in (("pylon",) if kind == "adapter" else ("body", "nose", "ball"))}, **{name: [m] for name, m in glass.items()}})
+			self.assertEqual(worn, {**{name: ["paint"] for name in (("pylon",) if kind == "litening-pylon" else ("body", "nose", "ball"))}, **{name: [m] for name, m in glass.items()}})
 			for mesh in document["meshes"]:   # the packer looks for a place on the atlas in every part
 				self.assertEqual([sorted(p["attributes"]) for p in mesh["primitives"]], [["NORMAL", "POSITION", "TEXCOORD_0"]], mesh["name"])
 			for name, image in images.items():
-				self.assertEqual(image.size, (LAYOUT["sheet" if kind == "adapter" else "atlas"],) * 2, name)
+				self.assertEqual(image.size, (LAYOUT["sheet" if kind == "litening-pylon" else "atlas"],) * 2, name)
 			surface, painted = materials["paint"], materials["paint"]["pbrMetallicRoughness"]
 			source = lambda slot: document["images"][document["textures"][slot["index"]]["source"]]["name"]
 			self.assertEqual([source(painted["baseColorTexture"]), source(painted["metallicRoughnessTexture"]), source(surface["occlusionTexture"])], ["paint", "surface", "surface"])
@@ -471,8 +471,8 @@ class Cache(unittest.TestCase):
 		if folder == "":
 			folder = Path(cls.folder.name) / name
 			shutil.copytree(cls.kept, folder)
-		glb, _, log = build(name, "adapter", *(("--cache", str(folder)) if folder else ()), change=small, edit=edit)
-		return glb.read_bytes(), re.findall(r"^bakes adapter: (baked|from the cache)", log, re.M)
+		glb, _, log = build(name, "litening-pylon", *(("--cache", str(folder)) if folder else ()), change=small, edit=edit)
+		return glb.read_bytes(), re.findall(r"^bakes litening-pylon: (baked|from the cache)", log, re.M)
 
 	def test_the_cache_changes_nothing(self):
 		self.assertEqual(self.first[1], ["baked"])
@@ -489,7 +489,7 @@ class Cache(unittest.TestCase):
 
 	def test_whatever_the_bakes_come_from_bakes_again(self):
 		cases = {
-			"shape": {"change": lambda f: f["adapter"].__setitem__("round", 0.45)},
+			"shape": {"change": lambda f: f["pylon"].__setitem__("round", 0.45)},
 			"pieces": {"edit": ("PIECE = 16.0\n", "PIECE = 15.0\n")},
 			"gap": {"edit": ("GAP = 5\n", "GAP = 6\n")},
 			"least": {"edit": ("LEAST = 2.3\n", "LEAST = 2.4\n")},

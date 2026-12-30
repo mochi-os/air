@@ -5,4 +5,4 @@
 
 // The motion in the model viewer of the Litening with its cooling duct on its
 // right, the A-10C's: the other's, which it is alike to but for that.
-export { motion } from './litening'
+export { motion } from './litening-left'

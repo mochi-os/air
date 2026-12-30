@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { describe, expect, it } from 'vitest'
 
-import { motion } from './litening'
+import { motion } from './litening-left'
 
 const joints = {
   nose: { axis: [1, 0, 0], motion: 'rotate', drive: 'roll', keys: [[-180, -Math.PI], [180, Math.PI]] },

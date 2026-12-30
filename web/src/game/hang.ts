@@ -12,7 +12,7 @@ import { pose as pose_joints, rig, type Joint as Rigged } from './joints'
 import { fill, type Tube } from './rockets'
 import { carried, entries, hardware, jettison, left, normalize, ORDNANCE, place_of, rockets, TWINS, type Loadout, type Slot } from './stores'
 
-export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'lau10' | 'zuni' | 'lau68' | 'lau131' | 'lau131-apkws' | 'apkws' | 'bru33' | 'bru55' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65e' | 'agm65g' | 'agm65h' | 'agm65l' | 'agm84d' | 'lau117' | 'lau118' | 'lau88' | 'suu25' | 'luu2' | 'alq184' | 'rim162' | 'rim116' | 'sm2' | 'sm6' | 'hhq9' | 'hq10' | 'litening' | 'litening-right' | 'adapter'
+export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'lau10' | 'zuni' | 'lau68' | 'lau131' | 'lau131-apkws' | 'apkws' | 'bru33' | 'bru55' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65e' | 'agm65g' | 'agm65h' | 'agm65l' | 'agm84d' | 'lau117' | 'lau118' | 'lau88' | 'suu25' | 'luu2' | 'alq184' | 'rim162' | 'rim116' | 'sm2' | 'sm6' | 'hhq9' | 'hq10' | 'litening-left' | 'litening-right' | 'litening-pylon'
 
 export interface Round {
   name: string // the round as stores.ts names it: 9m1, 9m2a, 120c4, blu1112, blu1103, bsu868, gbu383
@@ -53,7 +53,7 @@ const BOMBS = new Set<Kind>(['blu111', 'blu110', 'blu117', 'bsu86', 'gbu38', 'gb
 export const RACKS = new Set<Kind>(['bru33', 'bru55', 'at730', 'ter9a', 'lau105', 'lau117', 'lau118', 'lau88'])
 // PODS are the Litening targeting pod and the short pylon that holds it off the
 // F/A-18C's left cheek (tools/pods), hung where that pylon's points file says.
-const PODS = new Set<Kind>(['litening', 'adapter'])
+const PODS = new Set<Kind>(['litening-left', 'litening-pylon'])
 
 // A round's points file, as tools/missiles and tools/bombs write it: in its own
 // frame, metres, x forward, y up toward its lugs, the origin at its centre of
@@ -81,12 +81,12 @@ export interface Points {
 // does and the rack's as tools/racks does, with its points file. A
 // build sits beside the game as <kind>-new.glb until it ships, kept out of git,
 // so a clone without one hangs no bombs.
-const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb', '../assets/lau61-new.glb', '../assets/hydra70-new.glb', '../assets/{lau10,zuni,lau68,agm84d}{,-new}.glb', '../assets/bru33-new.glb', '../assets/bru55-new.glb', '../assets/{hammer,scalp,at730}{,-new}.glb', '../assets/bsu49-new.glb', '../assets/cbu87-new.glb', '../assets/cbu97-new.glb', '../assets/cbu103-new.glb', '../assets/cbu105-new.glb', '../assets/gbu12_plain-new.glb', '../assets/gbu38_plain-new.glb', '../assets/gbu54_plain-new.glb', '../assets/gbu10_plain-new.glb', '../assets/gbu31_plain-new.glb', '../assets/tank600-new.glb', '../assets/ter9a-new.glb', '../assets/lau105-new.glb', '../assets/agm65d-new.glb', '../assets/agm65g-new.glb', '../assets/agm65e-new.glb', '../assets/agm65h-new.glb', '../assets/agm65l-new.glb', '../assets/lau117-new.glb', '../assets/lau118-new.glb', '../assets/lau88-new.glb', '../assets/suu25-new.glb', '../assets/luu2-new.glb', '../assets/alq184-new.glb', '../assets/litening-right-new.glb'], {
+const files = import.meta.glob<string>(['../assets/blu111-new.glb', '../assets/blu110-new.glb', '../assets/blu117-new.glb', '../assets/bsu86-new.glb', '../assets/gbu38-new.glb', '../assets/gbu32-new.glb', '../assets/gbu31-new.glb', '../assets/gbu12-new.glb', '../assets/gbu16-new.glb', '../assets/gbu10-new.glb', '../assets/gbu54-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb', '../assets/{lau10,zuni,lau68,agm84d,lau61,hydra70,lau118}{,-new}.glb', '../assets/bru33-new.glb', '../assets/bru55-new.glb', '../assets/{hammer,scalp,at730}{,-new}.glb', '../assets/bsu49-new.glb', '../assets/cbu87-new.glb', '../assets/cbu97-new.glb', '../assets/cbu103-new.glb', '../assets/cbu105-new.glb', '../assets/gbu12_plain-new.glb', '../assets/gbu38_plain-new.glb', '../assets/gbu54_plain-new.glb', '../assets/gbu10_plain-new.glb', '../assets/gbu31_plain-new.glb', '../assets/tank600-new.glb', '../assets/ter9a-new.glb', '../assets/lau105-new.glb', '../assets/agm65d-new.glb', '../assets/agm65g-new.glb', '../assets/agm65e-new.glb', '../assets/agm65h-new.glb', '../assets/agm65l-new.glb', '../assets/lau117-new.glb', '../assets/lau88-new.glb', '../assets/suu25-new.glb', '../assets/luu2-new.glb', '../assets/alq184-new.glb', '../assets/litening-right.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
-const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json', '../assets/mk82-new.json', '../assets/mk84-new.json', '../assets/lau61-new.json', '../assets/hydra70-new.json', '../assets/{lau10,zuni,lau68,agm84d}{,-new}.json', '../assets/bru33-new.json', '../assets/bru55-new.json', '../assets/{hammer,scalp,at730}{,-new}.json', '../assets/bsu49-new.json', '../assets/cbu87-new.json', '../assets/cbu97-new.json', '../assets/cbu103-new.json', '../assets/cbu105-new.json', '../assets/gbu12_plain-new.json', '../assets/gbu38_plain-new.json', '../assets/gbu54_plain-new.json', '../assets/gbu10_plain-new.json', '../assets/gbu31_plain-new.json', '../assets/tank600-new.json', '../assets/ter9a-new.json', '../assets/lau105-new.json', '../assets/agm65d-new.json', '../assets/agm65g-new.json', '../assets/agm65e-new.json', '../assets/agm65h-new.json', '../assets/agm65l-new.json', '../assets/lau117-new.json', '../assets/lau118-new.json', '../assets/lau88-new.json', '../assets/suu25-new.json', '../assets/luu2-new.json', '../assets/alq184-new.json', '../assets/litening-right-new.json'], {
+const documents = import.meta.glob<Points>(['../assets/blu111-new.json', '../assets/blu110-new.json', '../assets/blu117-new.json', '../assets/bsu86-new.json', '../assets/gbu38-new.json', '../assets/gbu32-new.json', '../assets/gbu31-new.json', '../assets/gbu12-new.json', '../assets/gbu16-new.json', '../assets/gbu10-new.json', '../assets/gbu54-new.json', '../assets/mk82-new.json', '../assets/mk84-new.json', '../assets/{lau10,zuni,lau68,agm84d,lau61,hydra70,lau118}{,-new}.json', '../assets/bru33-new.json', '../assets/bru55-new.json', '../assets/{hammer,scalp,at730}{,-new}.json', '../assets/bsu49-new.json', '../assets/cbu87-new.json', '../assets/cbu97-new.json', '../assets/cbu103-new.json', '../assets/cbu105-new.json', '../assets/gbu12_plain-new.json', '../assets/gbu38_plain-new.json', '../assets/gbu54_plain-new.json', '../assets/gbu10_plain-new.json', '../assets/gbu31_plain-new.json', '../assets/tank600-new.json', '../assets/ter9a-new.json', '../assets/lau105-new.json', '../assets/agm65d-new.json', '../assets/agm65g-new.json', '../assets/agm65e-new.json', '../assets/agm65h-new.json', '../assets/agm65l-new.json', '../assets/lau117-new.json', '../assets/lau88-new.json', '../assets/suu25-new.json', '../assets/luu2-new.json', '../assets/alq184-new.json', '../assets/litening-right.json'], {
   import: 'default',
   eager: true,
 })
@@ -176,23 +176,19 @@ const roof = {
 }
 if (roof.url && roof.points) built.hq10 = roof
 
-// The HARM (tools/missiles), which the F-16C carries (falcon.ts), in the same way.
+// The HARM (tools/f16 agm88.py), which the F-16C and the F/A-18C carry, in the same way.
 const radiation = {
-  url: Object.values(import.meta.glob<string>('../assets/agm88-new.glb', { query: '?url', import: 'default', eager: true }))[0],
-  points: Object.values(import.meta.glob<Points>('../assets/agm88-new.json', { import: 'default', eager: true }))[0],
+  urls: import.meta.glob<string>('../assets/agm88{,-new}.glb', { query: '?url', import: 'default', eager: true }),
+  points: import.meta.glob<Points>('../assets/agm88{,-new}.json', { import: 'default', eager: true }),
 }
-if (radiation.url && radiation.points) built.agm88 = radiation
+take('agm88', radiation.urls, radiation.points)
 
 // The targeting pod and its pylon (tools/pods), in the same way.
 const targeting = {
-  urls: import.meta.glob<string>(['../assets/litening-new.glb', '../assets/adapter-new.glb'], { query: '?url', import: 'default', eager: true }),
-  points: import.meta.glob<Points>(['../assets/litening-new.json', '../assets/adapter-new.json'], { import: 'default', eager: true }),
+  urls: import.meta.glob<string>('../assets/litening-{left,pylon}.glb', { query: '?url', import: 'default', eager: true }),
+  points: import.meta.glob<Points>('../assets/litening-{left,pylon}.json', { import: 'default', eager: true }),
 }
-for (const kind of ['litening', 'adapter'] as const) {
-  const url = targeting.urls[`../assets/${kind}-new.glb`]
-  const points = targeting.points[`../assets/${kind}-new.json`]
-  if (url && points) built[kind] = { url, points }
-}
+for (const kind of ['litening-left', 'litening-pylon'] as const) take(kind, targeting.urls, targeting.points)
 
 // The Typhoon's ASRAAM (tools/typhoon), in the same way.
 const asraam = {
@@ -204,7 +200,7 @@ if (asraam.url && asraam.points) built.asraam = asraam
 // Each one's distant stage, in a file of its own until it ships in
 // rounds-far.glb, holding one part named as its kind (tools/fa18c stages.py
 // rounds): the engine fetches it with the model.
-const distant = import.meta.glob<string>(['../assets/*-far-new.glb', '../assets/{at730,hammer,hhq9,hq10,mica-infrared,mica-radar,pl10,pl15,scalp,yj83k,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,sm2,sm6,lau131,lau131-apkws,apkws,agm84d}-far.glb'], { query: '?url', import: 'default', eager: true })
+const distant = import.meta.glob<string>(['../assets/*-far-new.glb', '../assets/{at730,hammer,hhq9,hq10,mica-infrared,mica-radar,pl10,pl15,scalp,yj83k,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,sm2,sm6,lau131,lau131-apkws,apkws,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right}-far.glb'], { query: '?url', import: 'default', eager: true })
 for (const [kind, one] of Object.entries(built)) one.far = distant[`../assets/${kind}-far.glb`] ?? distant[`../assets/${kind}-far-new.glb`]
 
 // A hardpoint's round on its part, at rest in the aircraft's frame: where the
@@ -218,7 +214,7 @@ export interface Seat {
 
 // KINDS names each round's model by the store code the loadout and the sim
 // use for it.
-export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', lau68: 'lau68', lau131: 'lau131', 'lau131-apkws': 'lau131-apkws', apkws: 'apkws', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65e: 'agm65e', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', agm84d: 'agm84d', lau117: 'lau117', lau118: 'lau118', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', sm2: 'sm2', sm6: 'sm6', hhq9: 'hhq9', hq10: 'hq10', litening: 'litening', adapter: 'adapter' }
+export const KINDS: Record<string, Kind> = { '9m': 'aim9m', '120c': 'aim120c', pl10: 'pl10', pl15: 'pl15', yj83k: 'yj83k', kh58: 'kh58', kh69: 'kh69', 'mica-infrared': 'mica-infrared', 'mica-radar': 'mica-radar', meteor: 'meteor', asraam: 'asraam', hammer: 'hammer', scalp: 'scalp', at730: 'at730', blu111: 'blu111', blu110: 'blu110', blu117: 'blu117', bsu86: 'bsu86', gbu38: 'gbu38', gbu32: 'gbu32', gbu31: 'gbu31', gbu12: 'gbu12', gbu16: 'gbu16', gbu10: 'gbu10', gbu54: 'gbu54', mk82: 'mk82', mk84: 'mk84', agm88: 'agm88', lau61: 'lau61', hydra70: 'hydra70', lau10: 'lau10', zuni: 'zuni', lau68: 'lau68', lau131: 'lau131', 'lau131-apkws': 'lau131-apkws', apkws: 'apkws', bru33: 'bru33', bru55: 'bru55', r77m: 'r77m', r74m2: 'r74m2', bsu49: 'bsu49', cbu87: 'cbu87', cbu97: 'cbu97', cbu103: 'cbu103', cbu105: 'cbu105', ter9a: 'ter9a', agm65d: 'agm65d', agm65e: 'agm65e', agm65g: 'agm65g', agm65h: 'agm65h', agm65l: 'agm65l', agm84d: 'agm84d', lau117: 'lau117', lau118: 'lau118', lau88: 'lau88', suu25: 'suu25', luu2: 'luu2', alq184: 'alq184', rim162: 'rim162', rim116: 'rim116', sm2: 'sm2', sm6: 'sm6', hhq9: 'hhq9', hq10: 'hq10', litening: 'litening-left', 'litening-pylon': 'litening-pylon' }
 
 // needed is the models a round of a kind is drawn from: its own, and for a pod its
 // rockets'.
@@ -279,7 +275,7 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
     })
   const out: Round[] = []
   for (const name of entries(station, slot)) {
-    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54|lau61|lau10|lau68|agm65e|agm84d|agm88|bru33|bru55|lau117|lau118|litening|adapter)(\d)([a-f]?)$/.exec(name)
+    const m = /^(9m|120c|blu111|blu110|blu117|bsu86|gbu38|gbu32|gbu31|gbu12|gbu16|gbu10|gbu54|lau61|lau10|lau68|agm65e|agm84d|agm88|bru33|bru55|lau117|lau118|litening|litening-pylon)(\d)([a-f]?)$/.exec(name)
     if (!m) continue
     const kind = KINDS[m[1]]
     const point = m[3]
@@ -443,7 +439,7 @@ export interface Hardpoint {
 // pod's top on the station.
 export function seat(hardpoint: Hardpoint | undefined, round: Round): Seat | undefined {
   if (PODS.has(round.kind)) {
-    const at = built.adapter?.points.points.stations?.[round.name.slice(-1)]
+    const at = built['litening-pylon']?.points.points.stations?.[round.name.slice(-1)]
     return at && { kind: round.kind, mount: at.top, forward: at.forward, up: at.up }
   }
   if (!BOMBS.has(round.kind) && !round.rack) return hardpoint?.rounds[round.part]

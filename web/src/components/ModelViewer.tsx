@@ -65,6 +65,7 @@ import * as typhoon from '../game/typhoon'
 import * as type45 from '../game/type45'
 import * as wales from '../game/wales'
 import { useMissionConfig } from '../lib/config-store'
+import { turning, type Turning } from './turning'
 import * as type055 from '../game/type055'
 
 // The viewer's depth (logarithmicDepthBuffer, below) read inside each triangle:
@@ -421,6 +422,10 @@ const MODELS: Entry[] = [
   .filter((entry, k, all) => all.findIndex((other) => other.name === entry.name) === k) // a store that hangs comes from hang.ts and again from its aircraft's own list
   .sort((a, b) => naturalCompare(a.name, b.name))
 
+// The part a model is centred on and turned about, where its middle is in the
+// air beside it: the LUU-2's flare, its open parachute far behind.
+const about = (name: string) => (name.startsWith('luu2') ? 'body' : undefined)
+
 // Each Ford's ship file read, by its model's name, for posing its blast
 // deflectors (the JSON's points are number[], the contract's tuples)
 type Ford = ReturnType<typeof layout>
@@ -488,7 +493,7 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 // shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d}.json'], { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right,litening-pylon}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
   const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]
@@ -622,6 +627,7 @@ interface View {
   scene: THREE.Scene
   camera: THREE.PerspectiveCamera
   controls: OrbitControls
+  turning: Turning
   shown: THREE.Object3D | null
   radius: number
   lens: Lens | null // the Ford's lens lights while they are shown
@@ -654,8 +660,9 @@ const FILL = 0.7
 // frame puts the camera on a three-quarter view from above, at the nearest
 // distance where everything the model shows is on the screen, centred there. It
 // is measured on the vertices drawn: a box round an aircraft has empty corners
-// that reach well past it, and hidden parts would count.
-function frame(view: View, object: THREE.Object3D, from: [number, number, number] = [1, 0.6, 1]): void {
+// that reach well past it, and hidden parts would count. The view then turns
+// about the model's middle, or about the part named, which it is centred on.
+function frame(view: View, object: THREE.Object3D, from: [number, number, number] = [1, 0.6, 1], named?: string): void {
   const { camera, controls } = view
   const along = new THREE.Vector3(...from).normalize()
   camera.position.copy(along)
@@ -683,13 +690,17 @@ function frame(view: View, object: THREE.Object3D, from: [number, number, number
   })
   if (box.isEmpty()) return
   const sphere = box.getBoundingSphere(new THREE.Sphere())
-  const middle = sphere.center.applyQuaternion(turned).z
-  const distance = Math.max((right + left) / (2 * wide), (top + bottom) / (2 * high)) - middle
+  const part = named ? object.getObjectByName(named) : undefined
+  const centre = part ? new THREE.Box3().setFromObject(part).getCenter(new THREE.Vector3()) : sphere.center.clone()
+  const seen = centre.clone().applyQuaternion(turned)
+  const across = part ? [seen.x, seen.y] : [(right - left) / 2, (top - bottom) / 2]
+  const distance = Math.max(Math.max(right - across[0], left + across[0]) / wide, Math.max(top - across[1], bottom + across[1]) / high) - seen.z
   view.radius = sphere.radius || 1
-  controls.target.set((right - left) / 2, (top - bottom) / 2, middle).applyQuaternion(camera.quaternion)
+  controls.target.set(across[0], across[1], seen.z).applyQuaternion(camera.quaternion)
   camera.position.copy(controls.target).addScaledVector(along, distance)
   controls.minDistance = view.radius / 1000
   controls.maxDistance = distance * 10
+  view.turning.about(object, centre)
   controls.update()
 }
 
@@ -757,6 +768,7 @@ export function ModelViewer({
       scene,
       camera,
       controls,
+      turning: turning(camera, controls),
       shown: null,
       radius: 1,
       lens: null,
@@ -791,6 +803,7 @@ export function ModelViewer({
     view.current = current
     return () => {
       observer.disconnect()
+      current.turning.dispose()
       controls.dispose()
       view.current = null
       // dispose() does not hand the WebGL context back; forceContextLoss
@@ -820,7 +833,7 @@ export function ModelViewer({
         glazed(current.shown, current.sky)
         time.current = 0 // a fresh model stands at rest
         current.scene.add(current.shown)
-        frame(current, current.shown, entry.along)
+        frame(current, current.shown, entry.along, about(entry.name))
         current.draw()
         setCount(polygons(current.shown))
         setLoaded(current.shown)

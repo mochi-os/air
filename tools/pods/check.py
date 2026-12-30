@@ -10,14 +10,14 @@
 # and the nose section turn right round and touch nothing; where the points
 # file puts everything it names; and on a painted build that every face finds
 # its own paint in the atlas. The pylon that holds it off the F/A-18C's cheek
-# (`adapter`) is measured in the pod's frame: its ends, its face over the pod,
+# (`litening-pylon`) is measured in the pod's frame: its ends, its face over the pod,
 # the room it leaves the lugs, that its feet, braces and plugs meet the pod and
 # nothing else of it does, that its foot runs into the nacelle, and where its
 # points file hangs the pod. Every cited size is measured or listed in EXEMPT
 # with the reason, so a new fact cannot go unchecked. Exits non-zero on a miss
 # past its tolerance.
 #
-# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: litening, litening-right or adapter)
+# usage: python3 -I check.py KIND MODEL.glb POINTS.json   (KIND: litening-left, litening-right or litening-pylon)
 import io, json, math, struct, sys
 from pathlib import Path
 
@@ -30,7 +30,7 @@ import model as verify  # noqa: E402
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = FACTS["layout"]
 INCH = 0.0254
-HANDS = {"litening": -1, "litening-right": 1, "adapter": -1}   # the duct's side: -1 the pod's left, 1 its right
+HANDS = {"litening-left": -1, "litening-right": 1, "litening-pylon": -1}   # the duct's side: -1 the pod's left, 1 its right
 # Where every source and photo has been tried and none shows a value, it is
 # guessed (user, 2026-12-07): every facts.json text saying so (verify's GUESS
 # words) is listed here with how many guesses it holds, what was guessed and
@@ -58,7 +58,7 @@ GUESSES = {
 	"layout.screws.where": (1, "the screws no photo sees, on the nose section's far edges and the tail's"),
 	"layout.stencils.where": (1, "the warnings' small lines: too fine to read in any photo"),
 	"layout.stations.4.where": (2, "that the pod hangs level on the cheek, and how far its top leans: the one figure of it is a few hundred pixels across"),
-	"layout.adapter.where": (1, "all of the cheek's pylon but its fore end: the pod hides it in the one figure of it"),
+	"layout.pylon.where": (1, "all of the cheek's pylon but its fore end: the pod hides it in the one figure of it"),
 	"layout.rack.where": (1, "how the cheek's pylon holds the pod, and its joints, panels and screws: no photo or drawing of it was found"),
 	"layout.wear.where": (1, "the coat's mottle and grain and the lettering's fading, as the rocket pods'"),
 }
@@ -189,7 +189,7 @@ class Sheet:
 		self.kind, self.hand, self.rows = kind, HANDS[kind], []
 		self.model, self.document = verify.Model(glb), json.loads(Path(points).read_text())
 		self.points, self.facts = self.document["points"], leaves(FACTS["litening"], "litening")
-		self.name = "adapter" if kind == "adapter" else "litening"
+		self.name = "pylon" if kind == "litening-pylon" else "litening"
 
 	def parts(self, **drives):
 		return self.model.parts(verify.pose(self.document.get("joints", {}), drives))
@@ -349,7 +349,7 @@ def between_ways(one, other):
 def pylon(sheet):
 	# The cheek's pylon against the pod it holds: inches up from the pod's axis
 	# and to its right, stations of the jet's
-	spec, rack, top, skin = LAYOUT["adapter"], LAYOUT["rack"], LAYOUT["top"], value(FACTS["litening"]["diameter"]) / 2
+	spec, rack, top, skin = LAYOUT["pylon"], LAYOUT["rack"], LAYOUT["top"], value(FACTS["litening"]["diameter"]) / 2
 	middle = value(LAYOUT["gravity"])
 	stand = LAYOUT["stations"]["4"]
 	lean = math.radians(stand["roll"])
@@ -419,7 +419,7 @@ def pylon(sheet):
 def measure(kind, glb, points):
 	sheet = Sheet(kind, glb, points)
 	size = picture(glb)
-	if kind == "adapter":
+	if kind == "litening-pylon":
 		pylon(sheet)
 		if size:
 			atlas(sheet, size)
@@ -478,7 +478,7 @@ def main():
 		miss = r["measured"] - r["expected"]
 		off = f"{miss:+.3f} in ({miss * 25.4:+.1f} mm; +-{r['tolerance']})" if r["unit"] == "in" else f"{miss:+.2f}"
 		print(f"{'FAIL' if r in failures else 'ok':5s} {r['fact']:20s} {r['what']:62s} {r['expected']:9.3f} {r['measured']:9.3f} {r['unit']}, off {off}")
-	missing = [] if kind == "adapter" else unaccounted(results)   # the pylon has no cited size of its own
+	missing = [] if kind == "litening-pylon" else unaccounted(results)   # the pylon has no cited size of its own
 	for name in missing:
 		print(f"FAIL  {name}: neither measured nor exempt")
 	print(f"{len(results)} measurements, {len(failures)} outside tolerance, {len(missing)} unaccounted")
