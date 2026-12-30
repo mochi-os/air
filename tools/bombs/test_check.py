@@ -426,6 +426,27 @@ class CheckTest(unittest.TestCase):
 		points = bomb(self.root)[1]   # the prism bomb's own
 		return {r["what"]: check.failed(r) for r in check.measure(name, self.root / "p.glb", points) if word in r["what"]}
 
+	def test_a_big_lugs_shoulder_is_read_where_it_flares(self):
+		facts = check.FACTS["blu117"]
+		height, down = check.value(facts["lug"]["height"]), check.value(facts["lug"]["shoulder"])
+		def drawn(top=height, down=down, flare=0.625):
+			# a round case and its two lugs, each a bail on a foot that flares from `down` under its top
+			top, turn = 9.0 + top, 9.0 + top - down
+			pieces = [prism(-40, 40, 9.0) + ("paint",)]
+			for at in (15.0, -15.0):
+				pieces.append(block(at - 0.37, at + 0.37, turn, top, -1.24, 1.24) + ("metal",))
+				v, f = block(at - 0.37, at + 0.37, 8.8, turn, -1.24, 1.24)
+				v[:, 0] = at * INCH + (v[:, 0] - at * INCH) * np.where(v[:, 1] < turn * INCH - 1e-9, 1 + flare * (turn - 8.8) / 0.37, 1.0)
+				pieces.append((v, f, "metal"))
+			write(self.root / "s.glb", {"body": pieces})
+			return {r["what"]: check.failed(r) for r in check.measure("blu117", self.root / "s.glb", bomb(self.root)[1]) if "lug's" in r["what"] and "aft of" not in r["what"]}
+		self.assertEqual({k for k, bad in drawn().items() if bad}, set())
+		self.assertIn("the forward lug's shoulder under its top", drawn())
+		self.assertEqual({k for k, bad in drawn(down=down + 0.08).items() if bad}, {"the forward lug's shoulder under its top"})
+		self.assertEqual({k for k, bad in drawn(top=height + 0.275, down=down + 0.06).items() if bad}, {"the forward lug's top over the case beside it", "the forward lug's shoulder under its top"})
+		self.assertEqual({k for k, bad in drawn(flare=0.75).items() if bad}, {"the forward lug's flare from level"})
+		self.assertEqual({k for k, bad in drawn(flare=0.0).items() if bad}, {"the forward lug's shoulder under its top", "the forward lug's flare from level"})   # straight sides turn nowhere
+
 	def test_the_nose_plug_is_read_by_its_base_its_tip_and_its_flats(self):
 		layout = check.kind(check.FACTS["layout"], "gbu38_plain")
 		spec, lug = check.value(layout["plug"]), check.value(layout["lug"])

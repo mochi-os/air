@@ -178,5 +178,6 @@ the script. Build the client again for the game to take it.
 
 `test_build.py` builds the BLU-111 with Blender and probes its lugs, switch, sensor and blades by the winding number
 of a draft built `--whole`, that every closed island faces outward, that the shipped build keeps no face no view can
-see (the whole draft shows the check finding them), the retarding and inflatable tails and the kits by probes of their own, its paint through the case's own UVs, and the atlas's cache on
-builds at a 512 atlas.
+see (the whole draft shows the check finding them), the retarding and inflatable tails and the kits by probes of their
+own, that two builds make the same bytes, that no slit shows the back of a face (`seen.py`), its paint through the
+case's own UVs, and the atlas's cache on builds at a 512 atlas.

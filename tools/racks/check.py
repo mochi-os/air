@@ -60,12 +60,21 @@ EXEMPT = {
 	"weight": "a weight, not a shape: the jet's store catalogue takes it",
 	"lug.corner": "the lug's corner radius: part of the outline ../bombs/test_build.py holds to the same drawing",
 	"lug.draft": "the lug's draft angle: part of the outline ../bombs/test_build.py holds to the same drawing",
-	"lug.flare": "the lug's flare angle: part of the outline ../bombs/test_build.py holds to the same drawing",
 }
 
 
 def value(entry):
 	return entry["value"] if isinstance(entry, dict) and "value" in entry else entry
+
+
+def shoulder(widths):
+	# how high a lug's drafted bail turns out to its flare, and the flare's
+	# lean, degrees from level, from its width fore and aft at four heights, two
+	# on the flare and two on the bail over it: where the lines through each
+	# pair meet
+	(a, wide), (b, less), (c, thick), (d, thin) = widths
+	flare, draft = (less - wide) / (b - a), (thin - thick) / (d - c)
+	return (wide - flare * a - thick + draft * c) / (draft - flare) if abs(draft - flare) > 0.1 else math.nan, math.degrees(math.atan2(2, -flare))   # one straight side turns nowhere
 
 
 def leaves(table, path):
@@ -249,6 +258,10 @@ def rack(sheet):
 		sheet.cited("lug.crossbar", f"the {name} lug's crossbar over the crown", (bar[:, 1].min() - crown) / INCH if len(bar) else math.nan, 0.03)
 		top = bar[bar[:, 1] > bar[:, 1].max() - 0.34 * INCH] if len(bar) else bar
 		sheet.cited("lug.blade", f"the {name} lug's bail across its crown", np.ptp(top[:, 0]) / INCH if len(top) else math.nan, 0.05)
+		cuts = [(up, verify.cut(near, (0, crown + up * INCH, 0), (0, 1, 0)).reshape(-1, 3)) for up in (0.75, 0.95, 1.2, 1.35)]
+		turn, lean = shoulder([(up, np.ptp(c[:, 0]) / INCH) for up, c in cuts]) if all(len(c) for _, c in cuts) else (math.nan, math.nan)
+		sheet.cited("lug.shoulder", f"the {name} lug's shoulder under its top", (pair[i][:, 1].max() - crown) / INCH - turn if len(pair[i]) else math.nan, 0.05)
+		sheet.cited("lug.flare", f"the {name} lug's flare from level", lean, 2)
 	sheet.cited("gravity", "the origin aft of the forward lug", centres[0] / INCH, 0.03)
 	# the units' outer plates: their lean, by the faces that make them
 	facing, area = normals(body)

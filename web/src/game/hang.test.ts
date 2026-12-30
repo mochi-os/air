@@ -1069,8 +1069,8 @@ describe('the model viewer', () => {
       const name = kind === 'lau131-apkws' ? 'lau131' : kind // the same launcher, loaded with other rockets
       expect(model.file).toBe(`${name}.glb`)
       expect(model.url).toContain(`/${name}.glb`)
-      // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15; the targeting pod's pylon never leaves the jet, and is drawn whole
-      if (!['pl15e', 'litening-pylon'].includes(kind)) expect(model.far).toContain(`/${kind}-far.glb`)
+      // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15; the targeting pod's pylon never leaves the jet, and is drawn whole, as the LUU-2 flare is
+      if (!['pl15e', 'litening-pylon', 'luu2'].includes(kind)) expect(model.far).toContain(`/${kind}-far.glb`)
       expect(moving).toContain(name)
     }
   })

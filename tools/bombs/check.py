@@ -109,16 +109,16 @@ GUESSES = {
 	"layout.gbu12.hung.where": (2, "the arming wire's path round the case's left side to the pop-out pin, which no photo of a hung round follows; the umbilical's plug and cable from the saddle's port to the rack, as the GBU-38's"),
 	"layout.gbu12.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
 	"layout.gbu12.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
-	"layout.gbu12.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read"),
-	"layout.gbu12.plates.where": (3, "the figures of the wing assembly's serial number the photo is too soft to read"),
+	"layout.gbu12.groups.where": (1, "the guidance group's words past the first of each line and the small label's print: what runs over the group's top and what is too small to read"),
+	"layout.gbu12.plates.where": (1, "the lettering of the GBU-16's wing assembly, which its note shares"),
 	"layout.gbu12.raceway.where": (2, "the channel's and the box's height off the case and the port under its cap: no photo sees either square"),
 	"layout.gbu16.seeker.where": (1, "the glass dome's length, seen only at an angle"),
 	"layout.gbu16.fin.where": (2, "its arms' thickness, slot, ribs and tube, the GBU-12's scaled; the places of the arms' points, joint, covers, latch, bracket and door along the wing group, and the arms' thickness, between the MXU-650's and the MXU-651's: the photos see its tail end only"),
 	"layout.gbu16.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
 	"layout.gbu16.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
 	"layout.gbu16.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
-	"layout.gbu16.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
-	"layout.gbu16.plates.where": (4, "the canard assembly's number, the wing assembly's serial numbers and dates, and all but the bomb's name on its arm"),
+	"layout.gbu16.groups.where": (1, "the guidance group's words past the first of each line and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
+	"layout.gbu16.plates.where": (2, "the canard assembly's number, the wing assembly's serial number and dates, and all but the bomb's name on its arm"),
 	"layout.gbu16.tail.where": (1, "the warranty label's place, the GBU-12's carried over: no photo sees this wing group's upper left close enough"),
 	"layout.gbu16.finishes.where": (3, "the dome's amber and the brown's brightness, read by eye off one photo of 2022; the coat, at the paler quarter of 36 rounds"),
 	"layout.gbu54.laser.where": (1, "the dome's half axis between its measured tip and radius and the depth of the pockets in the seeker's sides: no bare seeker square side on was found"),
@@ -132,8 +132,8 @@ GUESSES = {
 	"layout.gbu10.hung.where": (1, "the arming wire's path round the case's left side to the pop-out pin, as the GBU-12's"),
 	"layout.gbu10.wear.where": (1, "which specks, stains, rubbed patches and scrapes this round carries and where, as every round's differ: their kinds, sizes and share of the skin are measured from the photos"),
 	"layout.gbu10.handled.where": (1, "how strongly the flat paint shows handling: the photos show smudges and handprints and no rust, but none measures how much"),
-	"layout.gbu10.groups.where": (1, "the guidance group's words past the first of each line, the serial number and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
-	"layout.gbu10.plates.where": (4, "the canards' three lines, the GBU-12's with this bomb's name; two figures of the wing assembly's serial number"),
+	"layout.gbu10.groups.where": (1, "the guidance group's words past the first of each line and the small label's print: what runs over the group's top and what is too small to read; the whole block, carried over from the GBU-12's group"),
+	"layout.gbu10.plates.where": (2, "the canards' three lines, the GBU-12's with this bomb's name; the lettering of the GBU-16's wing assembly, which its note shares"),
 	"layout.gbu10.tail.where": (1, "the warranty label's place, the GBU-12's carried over: no photo sees this wing group's upper left close enough"),
 	"layout.gbu10.finishes.where": (1, "the coat: no photo of a live GBU-10 measures it, so between the BLU-117s' median and their paler quarter"),
 	"surfaces.where": (1, "every finish's roughness and metalness: no source gives a number, and a photo shows only how sharp a highlight is"),
@@ -193,6 +193,16 @@ def kind(table, name, bodies=None):
 	return {k: v for k, v in {**under, **entry}.items() if k not in ("base", "body") and v is not None}
 
 
+def shoulder(widths):
+	# how high a lug's drafted bail turns out to its flare, and the flare's
+	# lean, degrees from level, from its width fore and aft at four heights, two
+	# on the flare and two on the bail over it: where the lines through each
+	# pair meet
+	(a, wide), (b, less), (c, thick), (d, thin) = widths
+	flare, draft = (less - wide) / (b - a), (thin - thick) / (d - c)
+	return (wide - flare * a - thick + draft * c) / (draft - flare) if abs(draft - flare) > 0.1 else math.nan, math.degrees(math.atan2(2, -flare))   # one straight side turns nowhere
+
+
 def measure(bomb, glb, points):
 	facts = kind(FACTS, bomb)
 	gravity = kind(FACTS["layout"], bomb)["lug"]["value"] + value(facts["gravity"])
@@ -239,6 +249,13 @@ def measure(bomb, glb, points):
 		line = float(np.mean([s[..., 1].max() for s in tops])) if all(len(s) for s in tops) else math.nan
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), (lug[:, 1].max() - line) / INCH, 0.06)
 		result("lug", "the forward lug's head across", value(facts["lug"]["width"]), np.ptp(lug[:, 2]) / INCH, 0.03)
+		if "shoulder" in facts["lug"]:
+			steel = materials(["metal"])["body"]
+			steel = steel[(np.abs(steel[..., 0] - forward) < 2 * INCH).all(1)]
+			cuts = [(up, verify.cut(steel, (0, line + up * INCH, 0), (0, 1, 0)).reshape(-1, 3)) for up in (0.75, 0.95, 1.2, 1.35)]
+			turn, lean = shoulder([(up, np.ptp(c[:, 0]) / INCH) for up, c in cuts]) if all(len(c) for _, c in cuts) else (math.nan, math.nan)
+			result("lug", "the forward lug's shoulder under its top", value(facts["lug"]["shoulder"]), (lug[:, 1].max() - line) / INCH - turn, 0.05)
+			result("lug", "the forward lug's flare from level", value(facts["lug"]["flare"]), lean, 2, "deg")
 	else:
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), math.nan, 0.06)
 	# the charging receptacle: the switch's centre (its brass and the well's

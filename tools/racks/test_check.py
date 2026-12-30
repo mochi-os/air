@@ -30,6 +30,14 @@ def block(low, high):
 	return v, np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)])
 
 
+def wedge(low, high, foot, top):
+	# a block between two corners, inches, `foot` either side of its middle
+	# fore and aft at its bottom and `top` at its top
+	v, f = block(low, high)
+	middle = (low[0] + high[0]) / 2
+	return np.stack([middle + np.sign(v[:, 0] - middle) * np.where(v[:, 1] == low[1], foot, top), v[:, 1], v[:, 2]], -1), f
+
+
 def write(path, nodes):
 	# A minimal glTF binary: nodes {name: [(corners in metres, faces)]}
 	blob, views, accessors, meshes, out = bytearray(), [], [], [], []
@@ -50,7 +58,7 @@ def write(path, nodes):
 	Path(path).write_bytes(struct.pack("<III", 0x46546C67, 2, total) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + bytes(blob))
 
 
-def rack(root, length=70.0, spacing=30.0, height=2.426, width=2.485, eye=1.14, crossbar=1.396, blade=0.685, cant=5.0, lean=5.0, corner=11.72, foot=5.74, hooks=14.0,
+def rack(root, length=70.0, spacing=30.0, height=2.151, shoulder=1.03, flare=0.625, width=2.485, eye=1.14, crossbar=1.396, blade=0.685, cant=5.0, lean=5.0, corner=11.72, foot=5.74, hooks=14.0,
 		lost=False, twice=False, slack=0.0, spread=1.0, stroke=1.0, balance=0.0, shift=0.0, plug=None, aside=0.0, **marks):
 	# A "BRU-33A/A" about its centre of gravity: a slab for its strongback,
 	# two lugs, two canted units of a housing, a plate, two hooks and two
@@ -68,7 +76,11 @@ def rack(root, length=70.0, spacing=30.0, height=2.426, width=2.485, eye=1.14, c
 	for sign in (-1, 1):
 		at = sign * spacing / 2
 		pieces.append(block((at - blade / 2, crossbar, -width / 2), (at + blade / 2, height, width / 2)))
-		pieces += [block((at - blade / 2, -0.3, min(side * eye / 2, side * width / 2)), (at + blade / 2, crossbar, max(side * eye / 2, side * width / 2))) for side in (-1, 1)]
+		turn = height - shoulder   # each leg flares out to its foot below here
+		for side in (-1, 1):
+			near, far = min(side * eye / 2, side * width / 2), max(side * eye / 2, side * width / 2)
+			pieces.append(wedge((at - blade / 2, turn, near), (at + blade / 2, crossbar, far), blade / 2 + 0.03, blade / 2))
+			pieces.append(wedge((at - blade / 2, -0.3, near), (at + blade / 2, turn, far), blade / 2 + 0.03 + flare * (turn + 0.3), blade / 2 + 0.03))
 
 	def on(side, v, d, p, tilt):
 		# a unit's own place: v to the right as its plate is faced, d down it, p out
@@ -134,7 +146,10 @@ class CheckTest(unittest.TestCase):
 	CASES = (
 		({"length": 70.2}, {"the nose's end to the tail's"}),
 		({"spacing": 30.1}, {"the lugs' centres apart", "the origin aft of the forward lug"}),
-		({"height": 2.5}, ends("the {} lug's top over the crown")),
+		({"height": 2.24, "shoulder": 1.119}, ends("the {} lug's top over the crown") | ends("the {} lug's shoulder under its top")),
+		({"height": 2.2, "shoulder": 1.079}, ends("the {} lug's top over the crown")),
+		({"shoulder": 1.1}, ends("the {} lug's shoulder under its top")),
+		({"flare": 0.75}, ends("the {} lug's flare from level")),
 		({"width": 2.6}, ends("the {} lug across")),
 		({"eye": 1.2}, ends("the {} lug's eye across")),
 		({"crossbar": 1.45}, ends("the {} lug's crossbar over the crown")),
@@ -142,7 +157,7 @@ class CheckTest(unittest.TestCase):
 		({"cant": 5.5}, both("the {} unit's plate from upright, its foot outboard")),
 		({"lean": 5.5}, both("the {} seat's lean, a store's lugs inboard")),
 		({"corner": 12.3}, {"across the units' brace arms"}),
-		({"foot": 6.7}, {"the lugs' tops to the plates' lowest point"}),
+		({"foot": 7.0}, {"the lugs' tops to the plates' lowest point"}),
 		({"hooks": 14.1}, both("the {} unit's hooks apart, each one's nose taken off")),
 		({"lost": True}, {"the seats' hooks standing where a store's lugs come", "the right unit's hooks apart, each one's nose taken off"}),
 		({"twice": True}, {"the faces lying on another, their area"}),

@@ -25,6 +25,7 @@ STEPS = (0.0, 0.25, 0.5, 0.75, 1.0)     # of each drive's travel
 # miss: the lines are spread among many points, so that each looks its own way
 APART, LEAST = 0.005, 12                # metres between the points looked from on a face, and how many there are on the smallest
 LINES, EACH = 4096, 64                  # directions, evenly round the sphere, and how many of them each point looks along
+HITS = 1                                # lines of sight that must reach a back before it counts: 1 finds the finest crack
 SPECK = 0.05                            # cm2 of a part's backs that must show before it counts: less is what a line finds down a crack
 CLEAR = 1e-5                            # metres off the face a line starts
 GRAZE = 0.03                            # the least a line leans off the face, as its sine: flatter, no one can tell it is there
@@ -95,13 +96,15 @@ def points(face, area):
 
 
 def reached(tree, normal, spots, lines, ways, Vector):
-	"""Whether a line of sight reaches the side of a face this normal points from."""
-	leaves = lines @ normal > GRAZE
+	"""Whether as many lines of sight as HITS reach the side of a face this normal points from."""
+	leaves, hits = lines @ normal > GRAZE, 0
 	for k, q in enumerate(spots):
 		start, first = Vector(q + normal * CLEAR), k * EACH % LINES
 		for i in range(first, first + EACH):
 			if leaves[i] and tree.ray_cast(start, ways[i])[0] is None:
-				return True
+				hits += 1
+				if hits == HITS:
+					return True
 	return False
 
 

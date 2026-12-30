@@ -6,12 +6,14 @@
 # blades by points their shapes make solid and points they leave empty, each
 # tested against the built mesh by its winding number; every closed island
 # turned outward; the BSU-86 retarding tail's blades, walls and struts and
-# the Paveways' folded wing groups the same way; no face left that no view can see; its paint, by the atlas
+# the Paveways' folded wing groups the same way; no face left that no view can see, and no slit through which
+# one shows its back; that two builds make the same bytes; its paint, by the atlas
 # the case's own UVs show where the bands and stencils lie; and the atlas's
 # cache, on builds at a smaller atlas.
 #
 # usage: python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 3600 python3 -I test_build.py
 import io, json, math, os, re, shutil, struct, subprocess, sys, tempfile, unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -103,6 +105,7 @@ def setUpModule():
 	# closed solid (a draft that keeps the faces no view can see), for the probes
 	BUILT["dir"] = tempfile.TemporaryDirectory()
 	BUILT["glb"], BUILT["points"], BUILT["log"] = build("m")
+	BUILT["twice"] = build("twice")[:2]
 	BUILT["document"] = json.loads(BUILT["points"].read_text())
 	BUILT["whole"], _, _ = build("whole", "--draft", "--whole")
 
@@ -680,6 +683,45 @@ class HiddenTest(unittest.TestCase):
 		found = hidden(BUILT["whole"])
 		for part in ("body", "fin"):
 			self.assertIn(part, found)
+
+
+class RepeatTest(unittest.TestCase):
+	# A kit of each kind, drafted twice: what builds the same bytes both times,
+	# and what shows the back of a face (through a slit, left where two parts
+	# only touch and the hidden faces' removal takes one of them)
+	@classmethod
+	def setUpClass(cls):
+		cls.folder = tempfile.TemporaryDirectory()
+		with ThreadPoolExecutor(3) as pool:
+			twice = [(kind, n) for kind in ("gbu10", "gbu54", "bsu86", "bsu49") for n in (0, 1)]
+			cls.built = dict(zip(twice, pool.map(lambda at: build(f"{at[0]}-{at[1]}", "--draft", bomb=at[0], folder=cls.folder.name)[:2], twice)))
+		cls.built["blu111", 0], cls.built["blu111", 1] = (BUILT["glb"], BUILT["points"]), BUILT["twice"]
+
+	@classmethod
+	def tearDownClass(cls):
+		cls.folder.cleanup()
+
+	def test_the_same_inputs_build_the_same_bytes(self):
+		for kind in sorted({kind for kind, _ in self.built}):
+			for a, b in zip(self.built[kind, 0], self.built[kind, 1]):
+				with self.subTest(kind, file=a.suffix):
+					self.assertEqual(a.read_bytes(), b.read_bytes())
+
+	def test_no_back_of_a_face_shows(self):
+		# but down cracks too fine to see, for which pack.py draws a part on both
+		# sides: beside the GBU-54's straps and seeker, and along the edges of the
+		# GBU-10's arms, where a line alone gets in and several never do
+		def shown(case):
+			(kind, hits), out = case, Path(self.folder.name) / f"{case[0]}-{case[1]}-seen.json"
+			code = f"import sys; sys.path.insert(0, {str(HERE)!r}); import seen; seen.HITS = {hits}; seen.main()"
+			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", code, "--", *map(str, self.built[kind, 0]), str(out)], capture_output=True, text=True)
+			self.assertEqual(run.returncode, 0, run.stdout[-2000:] + run.stderr[-2000:])
+			return set(json.loads(out.read_text()))
+		cases = {("blu111", 1): set(), ("gbu10", 1): {"fin"}, ("gbu10", 6): set(), ("gbu54", 1): {"body"}}   # the lines that must reach a back, and the parts that may show theirs
+		with ThreadPoolExecutor(3) as pool:
+			for case, found in zip(cases, pool.map(shown, cases)):
+				with self.subTest(case):
+					self.assertLessEqual(found, cases[case])
 
 
 def glb_parts(path):

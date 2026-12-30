@@ -343,10 +343,11 @@ def sensor():
 	wide = value(SPEC["sensor"]["diameter"]) / 2
 	thick, skirt = spec["collar"], spec["skirt"]
 	spring, tip = spec["dome"]
+	bevel = 0.06
+	seat = bevel - thick   # what stands on the collar's front runs in past its bevel: ending on the front, it would leave a slit there
 	steps = 24
 	rings = [(-tip, 0.0)] + [(-spring - (tip - spring) * math.cos(math.pi / 2 * i / steps), skirt * math.sin(math.pi / 2 * i / steps)) for i in range(1, steps + 1)]
-	pieces = [revolved(rings + [(-thick, skirt)]) + ("sensor",)]
-	bevel = 0.06
+	pieces = [revolved(rings + [(seat, skirt)]) + ("sensor",)]
 	lobes = spec["lobes"]
 
 	def rim(roll):
@@ -355,7 +356,7 @@ def sensor():
 		away = abs((roll + pitch / 2) % pitch - pitch / 2)
 		return wide - lobes["step"] * min(1.0, max(0.0, (away - (lobes["span"] - lobes["ramp"]) / 2) / lobes["ramp"]))
 
-	pieces.append(lobed([(-thick, bevel), (-thick + bevel, 0.0), (-bevel, 0.0), (0.0, bevel)], rim) + ("collar",))
+	pieces.append(lobed([(-thick, bevel), (-thick + bevel, 0.0), (-bevel, 0.0), (0.01, bevel)], rim) + ("collar",))
 	(depth, neck), body = spec["neck"], spec["body"]
 	end = value(SPEC["sensor"]["length"]) - tip
 	pieces.append(revolved([(0.0, neck), (depth, neck)]) + ("collar",))
@@ -363,13 +364,13 @@ def sensor():
 	tabs, bosses = spec["tabs"], spec["bosses"]
 	foot, top = skirt - 0.1, wide - bevel   # sunk into the skirt; level with the collar's rim
 	for k in range(tabs["count"]):
-		outline = [(-thick, foot), (-thick, top), (-thick - tabs["length"], top), (-thick - tabs["length"] - tabs["ramp"], skirt), (-thick - tabs["length"] - tabs["ramp"], foot)]
+		outline = [(seat, foot), (seat, top), (-thick - tabs["length"], top), (-thick - tabs["length"] - tabs["ramp"], skirt), (-thick - tabs["length"] - tabs["ramp"], foot)]
 		pieces.append(slab(outline, tabs["width"], 360 * k / tabs["count"]) + ("sensor",))
 	for k in range(bosses["count"]):
 		roll = 360 * (k + 0.5) / bosses["count"]
 		front, crown = -thick - bosses["length"], skirt + bosses["height"]
 		half, (gap, deep) = bosses["width"] / 2, bosses["pocket"]
-		outline = [(-thick, -half), (front, -half), (front, -gap / 2), (front + deep, -gap / 2), (front + deep, gap / 2), (front, gap / 2), (front, half), (-thick, half)]
+		outline = [(seat, -half), (front, -half), (front, -gap / 2), (front + deep, -gap / 2), (front + deep, gap / 2), (front, gap / 2), (front, half), (seat, half)]
 		pieces.append(pad(outline, foot, crown, roll) + ("sensor",))
 	ribs = spec["ribs"]
 	crest, under = skirt + ribs["depth"], skirt - 0.01   # each rib's foot just under the skirt's facets, which sag 0.005 in
@@ -429,7 +430,8 @@ def lug(station):
 	# round) over the eye (`eye` wide, `crossbar` up), open to the case. Seen
 	# from the side, the bail `blade` wide, its crown a full round (R.203's
 	# tolerance reaches the bail's half width), drafted `draft` degrees each
-	# side below it and flaring at `flare` degrees from level out to the base.
+	# side below it and flaring at `flare` degrees from level out to the base,
+	# from the base's circle up or, where given, from `shoulder` under the top.
 	# From above, the base's circle, `width` across. Where two outlines would
 	# only touch (the head's sides on the circle, the crown's top on the
 	# head's), one stands a few thousandths inside, so every cut crosses.
@@ -446,7 +448,12 @@ def lug(station):
 	sink = LAYOUT["lugsink"]
 	below = -sink - 0.1   # the arch's and the bail's feet, under the circle's, which ends the lug
 	crown = height - 0.005 - bail   # the crown's centre
-	kink = (base - bail - draft * crown) / (flare - draft)   # where the flare meets the drafted bail
+	if "shoulder" in spec:   # where the drafted bail turns out to the flare, given, and so how wide the flare is level with the case
+		kink = height - value(spec["shoulder"])
+		foot = bail + draft * (crown - kink) + flare * kink
+	else:   # the flare runs out to the base's circle, level with the case
+		foot = base
+		kink = (foot - bail - draft * crown) / (flare - draft)
 
 	def arc(across, up, radius, start, end, steps):
 		return [(across + radius * math.cos(math.radians(start + (end - start) * i / steps)),
@@ -463,7 +470,7 @@ def lug(station):
 	front = [(-base, below)] + arc(corner - base, height - corner, corner, 180, 90, 10) + arc(base - corner, height - corner, corner, 90, 0, 10)
 	front += [(base, below), (eye, below), (eye, under), (-eye, under), (-eye, below)]
 	rise = [below, kink, crown]
-	side = [(base - flare * z if z < kink else bail + draft * (crown - z), z) for z in rise] + arc(0.0, crown, bail, 0, 180, 24)[1:-1]
+	side = [(foot - flare * z if z < kink else bail + draft * (crown - z), z) for z in rise] + arc(0.0, crown, bail, 0, 180, 24)[1:-1]
 	side += [(-a, z) for a, z in reversed(side[:len(rise)])]
 	circle = [(math.cos(2 * math.pi * i / 48) * (base - 0.002), math.sin(2 * math.pi * i / 48) * (base - 0.002)) for i in range(48)]
 	solids = [
@@ -1263,7 +1270,7 @@ def guided():
 		reach = cap["screws"]["reach"] * wide
 		seat = point(np.interp(-reach, [-r for s, r in face], [s for s, r in face]), reach, roll)
 		for size, height, finish in ((cap["screws"]["bore"], 0.03, "collar"), (cap["screws"]["radius"], 0.05, "metal")):
-			pieces.append(stud(seat, Vector((-1, 0, 0)), size, height, 10) + (finish,))
+			pieces.append(stud(seat, Vector((-1, 0, 0)), size, height, 10, foot=0.14) + (finish,))   # the cap's rim turns down fast beneath its edge
 	band = spec.get("band")
 	if band:   # the bright ring ahead of the cap
 		pieces.append(revolved([(band["front"], band["radius"] - 0.06), (band["front"] + 0.06, band["radius"]), (band["back"] - 0.06, band["radius"]), (band["back"], band["radius"] - 0.06)]) + (band["finish"],))
@@ -1361,7 +1368,7 @@ def seeker():
 		base = tip + chromate[-1][0]
 		pieces = [revolved([(tip, window), (tip + 0.3, window)]) + ("dome",)]
 		pieces.append(revolved([(tip + 0.04, window + 0.06)] + [(tip + s, r) for s, r in nose]) + ("nose",))
-		pieces.append(revolved([(tip + s, r) for s, r in chromate]) + ("chromate",))
+		pieces.append(revolved([(tip + s, r) for s, r in chromate] + [(base + 0.04, housing["radius"] - 0.05)]) + ("chromate",))   # its end run in under the housing's edge
 	pieces.append(revolved([(base, housing["radius"] - 0.05), (base + 0.05, housing["radius"]), (housing["back"], housing["radius"])]) + (group,))
 	loop = [(ring["front"], ring["inner"]), (ring["front"], ring["outer"]), (ring["back"], ring["outer"]), (ring["back"], ring["inner"])]
 	pieces.append(swept_ring(loop) + (group,))
@@ -1519,7 +1526,7 @@ def arm(spec, roll, wide, lead):
 	close = end - slot["wall"]
 	knots = [s for s, _ in arms["half"] if joint < s < end]
 	run = [arms["full"], joint - 0.04, joint] + knots + [end]
-	shares = (0.0, 0.02, 0.08, 0.19, 0.34, 0.5, 0.66, 0.83)   # abreast of the notch's points, or the lips' faces fold over
+	shares = (0.0, 0.02, 0.08, 0.19, 0.34, 0.5, 0.66, (slot["step"] + 0.04 - lead(reach)) / (arms["full"] - lead(reach)))   # abreast of the notch's points and its step, or the lips' faces fold over
 
 	def ring(sides):
 		# one plan section from its points along one side, the first on the middle
@@ -1621,7 +1628,9 @@ def wings():
 	else:   # it stands out of the arms' ends round it, a face of its own
 		end += 0.04
 	rings[-1] = (end, radius(end))
-	rings += [(end, hollow), (end - bore["depth"], hollow), (end - bore["depth"], 0.0)]
+	# its bore's wall parted where the lining begins: only the lip shows, too
+	# little of a wall in one piece for it to be kept
+	rings += [(end, hollow), (end - bore["lip"] - 0.05, hollow), (end - bore["depth"], hollow), (end - bore["depth"], 0.0)]
 	fixed = [revolved(rings) + ("fin",)]
 	# no light reaches past its lip: a dark lining, as every photo of one shows it
 	lip, floor, wall = end - bore["lip"], end - bore["depth"], bore["radius"]
@@ -1820,14 +1829,15 @@ def patch(front, back, lift, thickness, rolls, skin=None):
 	return sheet([(front, rolls[0]), (back, rolls[0]), (back, rolls[1]), (front, rolls[1])], [], lift, thickness, skin)
 
 
-def stud(centre, direction, radius, height, sides=8):
+def stud(centre, direction, radius, height, sides=8, foot=0.04):
 	# A rivet's or a screw's round head `height` inches proud of `centre`,
-	# drawn in at its top, its foot sunk under the skin
+	# drawn in at its top, its foot sunk `foot` under the skin: further than
+	# the skin falls away beneath its edge
 	axis = direction.normalized()
 	side = axis.orthogonal().normalized()
 	other = axis.cross(side)
 	ring = [side * math.cos(2 * math.pi * i / sides) + other * math.sin(2 * math.pi * i / sides) for i in range(sides)]
-	return swept([[centre + (axis * z + v * r) * INCH for v in ring] for z, r in ((-0.04, radius), (height * 0.35, radius), (height, radius * 0.55))])
+	return swept([[centre + (axis * z + v * r) * INCH for v in ring] for z, r in ((-foot, radius), (height * 0.35, radius), (height, radius * 0.55))])
 
 
 def tongue(front, back, low, high, corner, steps=4):

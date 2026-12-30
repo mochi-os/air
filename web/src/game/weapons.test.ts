@@ -568,9 +568,9 @@ describe('the engine draws each round in flight as its own model', () => {
     const bare = load({})
     expect(bare.init_missile_model('blu111')).toBeUndefined()
     const points = { points: { length: 2.17, mount: [0, 0.139, 0] } }
-    const built = load({ blu111: { url: 'blu111-new.glb', points } })
+    const built = load({ blu111: { url: 'blu111.glb', points } })
     await built.init_missile_model('blu111')
-    expect(fetched).toEqual(['blu111-new.glb'])
+    expect(fetched).toEqual(['blu111.glb'])
     expect(built.MISSILE_POINTS.blu111).toBe(points)
     expect(reflecting).toEqual([]) // a bomb has no glass
     // a targeting pod's windows reflect the sky the canopy does, each from a copy of its own that follows the sky as it changes

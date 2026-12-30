@@ -1,0 +1,140 @@
+{
+	"frame": {
+		"origin": {
+			"station": 32.11,
+			"about": "on the axis at the centre of gravity; stations are inches aft of the case's nose face"
+		}
+	},
+	"joints": {
+		"hung": {
+			"motion": "show",
+			"drive": "hung",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1
+				]
+			]
+		},
+		"wing_1": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				0.70711,
+				-0.70711
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.27418
+				]
+			]
+		},
+		"wing_2": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				0.70711,
+				0.70711
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.27418
+				]
+			]
+		},
+		"wing_3": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.70711,
+				0.70711
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.27418
+				]
+			]
+		},
+		"wing_4": {
+			"motion": "rotate",
+			"axis": [
+				-0.0,
+				-0.70711,
+				-0.70711
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.27418
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.36169,
+		"diameter": 0.27864,
+		"nose": [
+			1.97002,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.39167,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			-0.04242,
+			0.1393,
+			0.0
+		],
+		"lugs": [
+			[
+				0.13538,
+				0.13802,
+				0.0
+			],
+			[
+				-0.22022,
+				0.13862,
+				0.0
+			]
+		]
+	},
+	"stages": {
+		"far": 9.8,
+		"open": 7.4
+	}
+}

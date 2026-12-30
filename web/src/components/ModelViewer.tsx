@@ -51,6 +51,7 @@ import * as maverick from '../game/maverick'
 import * as munitions from '../game/a10c-stores'
 import * as warthog from '../game/a10c'
 import { dome, glazed } from '../game/model'
+import * as parked from '../game/parked'
 import * as rafale from '../game/rafale'
 import * as raptor from '../game/raptor'
 import { letter } from '../game/lettering'
@@ -354,7 +355,7 @@ const MODELS: Entry[] = [
     name,
     url,
     prepare: (gltf: GLTF) => {
-      const model = name.includes('cockpit') ? skinned(gltf.scene) : gltf.scene.clone(true)
+      const model = skinned(gltf.scene) // the jet's moving parts are bones too
       model.updateMatrixWorld(true)
       return model
     },
@@ -418,6 +419,8 @@ const MODELS: Entry[] = [
       return ship
     },
   })),
+  // The light models parked on the decks and the airfield (tools/parked).
+  ...Object.entries(parked.built).map(([name, url]) => ({ name, url, prepare: (gltf: GLTF) => parked.near(gltf.scene) })),
 ]
   .filter((entry, k, all) => all.findIndex((other) => other.name === entry.name) === k) // a store that hangs comes from hang.ts and again from its aircraft's own list
   .sort((a, b) => naturalCompare(a.name, b.name))
@@ -493,7 +496,7 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 // shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right,litening-pylon}.json'], { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rim116,rim162,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right,litening-pylon,agm65d,agm65e,agm65g,agm65h,agm65l,cbu87,cbu97,cbu103,cbu105,ter9a,lau105,suu25,luu2,alq184,tank600,blu111,blu110,blu117,bsu86,gbu38,gbu32,gbu31,gbu12,gbu16,gbu10,gbu54,bru33,bru55}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
   const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]

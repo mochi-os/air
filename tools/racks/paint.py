@@ -109,13 +109,14 @@ def cover(distance, size):
 	return np.clip(distance / max(size, 1e-9) + 0.5, 0, 1)
 
 
-def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed=False):
+def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed=False, filled=False):
 	# Lettering drawn flat in a box of `width` by `height` pixels: coverage
 	# 0..1. Each line fills its share of the box's height, drawn large in
 	# Pillow's own font, its strokes thickened by `weight` of its size either
 	# side, cropped to its ink, and no wider than the box; from its left, or
 	# its middle. `fixed`: a printer's fixed pitch, every character in a cell
-	# of its own, the longest line filling the box
+	# of its own, the longest line filling the box; `filled`: letters so broad
+	# that each line runs the box's width
 	width, height = max(2, round(width)), max(2, round(height))
 	ink = Image.new("L", (width, height), 0)
 	pitch = height / max(len(lines), 1)
@@ -145,7 +146,7 @@ def lettered(lines, width, height, share=0.78, weight=0.015, middle=False, fixed
 		ImageDraw.Draw(glyphs).text((2 - box[0], 2 - box[1]), text, font=font, fill=255, stroke_width=stroke, stroke_fill=255)
 		glyphs = glyphs.crop(glyphs.getbbox() or (0, 0, 1, 1))
 		tall = max(1, round(pitch * share))
-		wide = max(1, min(round(glyphs.width * tall / glyphs.height), width))
+		wide = width if filled else max(1, min(round(glyphs.width * tall / glyphs.height), width))
 		glyphs = glyphs.resize((wide, tall), Image.LANCZOS)
 		ink.paste(255, (round((width - wide) / 2) if middle else 0, round(i * pitch + (pitch - tall) / 2)), glyphs)
 	return np.asarray(ink, float) / 255
