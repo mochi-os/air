@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path[:0] = [str(Path(__file__).resolve().parent)]
 import numpy as np
 
 import check
@@ -114,6 +115,29 @@ def turned(built):
 	built.model.rotated = lambda: ["canard_left"]
 
 
+def moved(kind, by):
+	# The points file's volumes of one kind elsewhere, metres forward, up and out
+	def change(document):
+		for volume in document["points"]["vitals"][kind]:
+			for end in ("a", "b"):
+				volume[end] = [p + d for p, d in zip(volume[end], by)]
+	return spoiled(change)
+
+
+def hung(node, home):
+	# A joint riding on another, or on nothing
+	def edit(built):
+		built.model = copy.copy(built.model)
+		built.model.nodes = nodes = copy.deepcopy(built.model.nodes)
+		at = {n["name"]: i for i, n in enumerate(nodes)}
+		for n in nodes:
+			n["children"] = [k for k in n.get("children", ()) if k != at[node]]
+		if home:
+			nodes[at[home]]["children"].append(at[node])
+	return edit
+
+
+broken = lambda m: (np.abs(m[:, 1]) > 3255) & (np.abs(m[:, 1]) < 3465)
 low = lambda p: p[..., 2] < 200
 CASES = {
 	"shape": [
@@ -156,6 +180,17 @@ CASES = {
 		+ [(f"{leg} axle's place", shift(f"gear_{leg}_wheel", (20, 0, 0)), None) for leg in ("nose", "left", "right")]
 		+ [("gun: lines ahead from its bore", NONE, spoiled(lambda d: d["points"]["gun"].__setitem__("muzzle", [3.415, -0.44, 0.872])))]
 		+ [(f"{name}: off", NONE, named(finish, "lamp")) for name, finish in (("position_left", "port"), ("position_right", "starboard"), ("position_tail", "tail"), ("strobe_spine", "strobe"), ("strobe_belly", "strobe"))],     # the fairing's tip, where the skin beside it stood in the way
+	"vitals": [row for kind in ("engines", "tanks", "belts") for row in (
+		(f"{kind}: how many", NONE, spoiled(lambda d, kind=kind: d["points"]["vitals"][kind].pop())),
+		(f"{kind}: lines that meet something", NONE, moved(kind, (0, 0.3, 0))),
+		(f"{kind}: lines that do not leave", NONE, moved(kind, (0, -3, 0))))]
+		+ [(f"{leg} leg's foot", shift(f"gear_{leg}_wheel", (40, 0, 0)), None) for leg in ("nose", "left", "right")],
+	"torn": [row for word in ("right", "left") for row in (
+		(f"{word}: parts a torn wing takes", NONE, hung(f"flex_pod_{word}", None)),
+		(f"{word}: parts it takes from inboard", NONE, hung(f"flex_station_{5 if word == 'right' else 6}", f"wing_outer_{word}")),
+		(f"{word}: the two broken edges", shift(f"wing_outer_{word}", (0, 0, 0.1)), None),
+		(f"{word}: what is left", flipped(f"wing_{word}", broken), None),
+		(f"{word}: what is torn off", flipped(f"wing_outer_{word}", broken), None))],
 	"dressed": [("materials the engine does not know", NONE, named("wings", "wing")), ("sheets no part wears", NONE, named("aft", "wings"))],
 }
 

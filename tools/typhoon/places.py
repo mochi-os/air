@@ -83,12 +83,26 @@ def vapour(e, vertices):
 	out["canopy"] = line
 	body = vertices["airframe"][np.abs(vertices["airframe"][:, 0] - 12860) < 300]
 	out["axis"] = e((0, 0, (np.percentile(body[:, 2], 2) + np.percentile(body[:, 2], 90)) / 2))[1]
-	wing, span = np.concatenate([vertices[n] for n in ("wing_right", "slat_inner_right", "slat_outer_right", "flaperon_inner_right", "flaperon_outer_right")]), []
+	wing, span = np.concatenate([vertices[n] for n in ("wing_right", "wing_outer_right", "slat_inner_right", "slat_outer_right", "flaperon_inner_right", "flaperon_outer_right")]), []
 	for y in np.linspace(1500, 5150, 6):
 		near = wing[np.abs(wing[:, 1] - y) < 130]
 		span.append([round(y / 1000, 5), e((near[:, 0].min(), 0, 0))[0], e((near[:, 0].max(), 0, 0))[0], e((0, 0, near[:, 2].max()))[1]])
 	out["wing"] = span
 	return out
+
+
+def vitals(e):
+	# What a round can hit inside (facts.json layout.vitals), as the server takes it: capsules by the engine, tank or leg each belongs to, port before starboard
+	f = A.LAYOUT["vitals"]
+	volume = lambda v, index=0, side=1: {"a": e(np.multiply(v[0], [1, side, 1])), "b": e(np.multiply(v[1], [1, side, 1])), "radius": v[2] / 1000, "index": index}
+	leg = lambda spec, radius: [spec["pivot"], spec["wheel"], radius]
+	body, main = f["body"], leg(gear.MAIN, f["legs"][1])
+	return {
+		"engines": [volume(f["engine"], 0, -1), volume(f["engine"], 1)],
+		"tanks": [volume(v, k) for k, v in enumerate(body)] + [volume(v, len(body) + 2 * k + (side > 0), side) for k, v in enumerate(f["wing"]) for side in (-1, 1)],
+		"legs": [volume(leg(gear.NOSE, f["legs"][0])), volume(main, 1, -1), volume(main, 2)],
+		"belts": [volume(f["drum"])],
+	}
 
 
 def points(vertices, joints, origin):
@@ -117,6 +131,9 @@ def points(vertices, joints, origin):
 	brake = vertices["airbrake"]
 	out["speedbrake"] = {"hinge": e(joints["airbrake"]["at"]), "area": round(float(np.ptp(brake[:, 0]) * np.ptp(brake[:, 1])) * 0.85 / 1e6, 3)}
 	out["hardpoints"] = stations(e, h)
+	out["vitals"] = vitals(e)
+	out["sheds"] = {w: f"wing_outer_{w}" for _, w in SIDES[::-1]}     # what comes away with a torn wing, and the server's strips it stands for: the first, how many
+	out["strips"] = {"left": [4, 4], "right": [12, 4]}
 	out["stores"] = sorted(n for n, j in joints.items() if j.get("drive") == "stores")
 	out["lights"] = lights(e)
 	out["parachute"] = e(A.FACTS["parachute"]["fixed"])

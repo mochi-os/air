@@ -108,7 +108,7 @@ def rail(m, node, side, y, first, last, floor, tilt=RAIL["tilt"]):
 
 def outer(m, side, word, wing):
 	number = 1 if side > 0 else 2
-	home = m.joint(f"flex_station_{number}", (10800, side * RAIL["y"], -900), None, "bend")
+	home = m.joint(f"flex_station_{number}", (10800, side * RAIL["y"], -900), f"wing_outer_{word}", "bend")
 	node = m.joint(f"rail_{number}", (10800, side * RAIL["y"], -900), home, "show", (0, 0, 1), "stores", SHOW, built=1.0)
 	y, first, last = RAIL["y"], 9612.0, 11810.0
 	low, top = rail(m, node, side, y, first, last, -1260.0)
@@ -155,7 +155,7 @@ def outer(m, side, word, wing):
 
 def next_(m, side, word, wing):
 	number = 3 if side > 0 else 4
-	home = m.joint(f"flex_station_{number}", (10000, side * 3900, -850), None, "bend")
+	home = m.joint(f"flex_station_{number}", (10000, side * 3900, -850), f"wing_outer_{word}", "bend")
 	node = m.joint(f"pylon_{number}", (10000, side * 3900, -850), home, "show", (0, 0, 1), "stores", SHOW, built=1.0)
 	y, floor = side * 3900.0, lambda s, v: -1165 + 0.01 * (s - 9300)
 	under = lambda s, v: wing.under(s, v) + 16

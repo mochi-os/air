@@ -3941,6 +3941,96 @@
 			},
 			"uncertainty": 15,
 			"method": "research/shoulder-2026-12-24 (rivets.py, shoulder.py, flats.py, overboth.py, remark.py)"
+		},
+		"vitals": {
+			"about": "What a round can hit inside, for the server's damage (world/games/air/aircraft/typhoon vitals.go, held to the points file): capsules, each its axis's two ends [aft, out, up] and its radius, sides given to starboard. The engines are the EJ200's own size, 157 in long and 29 across (mtuEJ200), laid on the photographed nozzles' axes from their ends forward, which meets the face the ducts were already built to. The gun is 2.31 m long with 150 rounds (airpowerAt-bew-bordkanone), so its breech lies about 7,990. The fuel is in two groups in the body, forward and centre, and two tanks in each wing, forward and rear (airpowerAt-technik-kraftstoff). Guessed: where each of those lies and how big it is, from the room the shape leaves behind the cockpit, between the ducts, and in each wing before and behind the wheel's bay; the drum, beside the breech over the starboard duct; and the legs' thickness. The legs run from trunnion to wheel (gear.py).",
+			"source": "guess",
+			"engine": [
+				[
+					11000,
+					556,
+					-482
+				],
+				[
+					13900,
+					516,
+					-648
+				],
+				368
+			],
+			"body": [
+				[
+					[
+						5600,
+						0,
+						60
+					],
+					[
+						7000,
+						0,
+						60
+					],
+					400
+				],
+				[
+					[
+						8000,
+						0,
+						140
+					],
+					[
+						10600,
+						0,
+						90
+					],
+					240
+				]
+			],
+			"wing": [
+				[
+					[
+						8500,
+						1400,
+						-735
+					],
+					[
+						9700,
+						2900,
+						-777
+					],
+					80
+				],
+				[
+					[
+						10200,
+						1400,
+						-831
+					],
+					[
+						11000,
+						3000,
+						-827
+					],
+					85
+				]
+			],
+			"drum": [
+				[
+					7250,
+					600,
+					60
+				],
+				[
+					7950,
+					600,
+					60
+				],
+				150
+			],
+			"legs": [
+				130,
+				170
+			]
 		}
 	},
 	"shape": {

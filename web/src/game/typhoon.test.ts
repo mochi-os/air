@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
+import airframes from './airframes.json'
 import { type Carriage, flown } from './hang'
 import { carriage, CONTACTS, type Jet, type Points, row, value } from './typhoon'
 
@@ -65,6 +68,8 @@ describe.skipIf(!row)('the built model', () => {
     ground: number
     lights: Record<string, unknown>
     carriage: ReturnType<typeof carriage>
+    sheds: Record<'left' | 'right', string>
+    strips: Record<'left' | 'right', number[]>
   }
   it('stands its wheels over the physics’ own contacts', () => {
     for (const leg of ['nose', 'left', 'right'] as const) {
@@ -83,5 +88,25 @@ describe.skipIf(!row)('the built model', () => {
     const own = new Set(Object.values(joints).flatMap((joint) => (joint.drive && ['intake', 'parachute'].includes(joint.drive) ? [joint.drive] : [])))
     expect([...own].sort()).toEqual(['intake', 'parachute'])
     for (const drive of own) expect(value(drive, jet(5, 5000)), drive).toBeTypeOf('number')
+  })
+  // engine.ts's shed_panels hides the node the points file names, and with it all that rides there.
+  it('parts with a wing’s outer half and all that goes with it, and with nothing else', () => {
+    const file = readFileSync(fileURLToPath(new URL('../assets/typhoon-new.glb', import.meta.url)))
+    const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
+    const pylons = { left: ['pylon_4', 'rail_2', 'rail_4'], right: ['pylon_3', 'rail_1', 'rail_3'] }
+    for (const side of ['left', 'right'] as const) {
+      const torn = nodes.findIndex((node) => node.name === points.sheds[side])
+      expect(nodes[torn]?.mesh, points.sheds[side]).toBeTypeOf('number')
+      const drawn: string[] = []
+      const walk = (index: number): void => {
+        if (nodes[index].mesh !== undefined) drawn.push(nodes[index].name)
+        nodes[index].children?.forEach(walk)
+      }
+      walk(torn)
+      expect(drawn.sort()).toEqual([...['flaperon_outer', 'pod', 'slat_outer', 'wing_outer'].map((part) => `${part}_${side}`), ...pylons[side]].sort())
+      const stations = airframes.aircraft.typhoon.breaks[side].stations.map(String)
+      expect([...new Set(pylons[side].map((part) => part.slice(-1)))].sort(), 'the stations the game takes with it').toEqual(stations)
+    }
+    expect(points.strips).toEqual({ left: [4, 4], right: [12, 4] })
   })
 })

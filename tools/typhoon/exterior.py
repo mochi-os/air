@@ -704,9 +704,9 @@ def wing(m):
 	slide = Slide()
 	for side, word in SIDES:
 		mirror = np.array([1, side, 1])
-		home = m.joint(f"wing_{word}", (0, 0, 0), None, "morph")
+		home, far = m.joint(f"wing_{word}", (0, 0, 0), None, "morph"), m.joint(f"wing_outer_{word}", (0, 0, 0), None, "morph")     # and what breaks off it, with all that rides there
 		for name, at in (("slat_inner", (8200, 2600, -720)), ("slat_outer", (10200, 4220, -800)), ("flaperon_inner", (12400, 2250, -900)), ("flaperon_outer", (12500, 4220, -860)), ("pod", (12000, 5370, -835))):
-			m.joint(f"flex_{name}_{word}", np.array(at, float) * mirror, None, "bend")
+			m.joint(f"flex_{name}_{word}", np.array(at, float) * mirror, None if name.endswith("inner") else far, "bend")
 		points = lambda y, share, up: A.sunk(A.wing(y, share, up)) if side > 0 and up > 0 else A.wing(y, share, up)
 		def fixed(y, slant=0.0, reach=0.0):   # a section with its own leading edge, ending in the flaperon's cove
 			if not slant:
@@ -749,15 +749,17 @@ def wing(m):
 		m.loft(home, f"wing.shelf.{word}", A.ledge(at) * mirror, "paint", inside=(9600, side * 1200, -900))
 		paint = lambda first: (lambda i, j: "paint" if j < first else "gap")
 		m.loft(home, f"wing.inner.{word}", inner * mirror, paint(58), closed=True)
-		rows = np.array([cut(y) for y in np.unique(np.concatenate([steps(FIXED, SPLIT, 105), steps(SPLIT, TIP, 105)]))])
-		m.loft(home, f"wing.middle.{word}", rows * mirror, lambda i, j: "ramp" if 23 <= j < 35 else "paint" if j < 58 else "gap", closed=True)
+		near, beyond = (np.array([cut(y) for y in steps(*ends, 105)]) for ends in ((FIXED, SPLIT), (SPLIT, TIP)))
+		for node, name, rows, torn, whole in ((home, "middle", near, -1, near), (far, "far", beyond, 0, beyond)):     # a wing breaks between its slats, along the section there, which runs in to the flaperons' joint
+			m.loft(node, f"wing.{name}.{word}", rows * mirror, lambda i, j: "ramp" if 23 <= j < 35 else "paint" if j < 58 else "gap", closed=True)
+			m.cap(node, f"wing.break.{name}.{word}", rows[torn] * mirror, "gap", whole.mean((0, 1)) * mirror)
 		outer = np.array([fixed(y, float(SLAT_SLANT(TIP)) * (5206 - y) / (5206 - TIP) if y < 5206 else 0.0, float(SLAT_REAR(TIP))) for y in (TIP, 5140, 5175, 5206, END)])
-		m.loft(home, f"wing.outer.{word}", outer * mirror, paint(58), closed=True)
-		for name, whole, notched, way in (("inner", inner[-1], rows[0], 1), ("outer", outer[0], rows[-1], -1)):     # the walls at the slats' ends, no further: the wheel's bay runs through behind
+		m.loft(far, f"wing.outer.{word}", outer * mirror, paint(58), closed=True)
+		for node, name, whole, notched, way in ((home, "inner", inner[-1], near[0], 1), (far, "outer", outer[0], beyond[-1], -1)):     # the walls at the slats' ends, no further: the wheel's bay runs through behind
 			top, low = (part[part[:, 0] < notched[k, 0] - 1] for part, k in ((whole[:30], 23), (whole[30:59], 35)))
 			wall = np.vstack([notched[23:24], top, low, notched[35:23:-1]]) * mirror     # the ramp and what of the whole section stands ahead of it
-			m.cap(home, f"wing.step.{name}.{word}", wall, "gap", wall.mean(0) - [0, side * way * 40, 0], smooth=False)
-		m.cap(home, f"wing.end.{word}", outer[-1] * mirror, "paint", outer[0].mean(0) * mirror)
+			m.cap(node, f"wing.step.{name}.{word}", wall, "gap", wall.mean(0) - [0, side * way * 40, 0], smooth=False)
+		m.cap(far, f"wing.end.{word}", outer[-1] * mirror, "paint", outer[0].mean(0) * mirror)
 		# slats
 		for name, (y0, y1) in (("inner", (FIXED + 4, SPLIT - 4)), ("outer", (SPLIT + 4, TIP - 4))):
 			def slat(y):     # its skin from the edge behind round the nose to the edge below, and its back along the ramp

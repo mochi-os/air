@@ -75,7 +75,9 @@ starboard: 1 and 2 the outermost rails, 3 and 4 the next, 5 and 6 the tanks' pyl
 `check.py` measures the built file, posed by its own joints: `shape`, `roots` and `legs` against the photos' points,
 `pairs` for mirrored parts, `rigged` for joints, `places` for the points file and a clear way ahead of the gun, `dressed` for materials, and `closed`, which
 looks from 40 sides in three poses for a face seen from behind (slow: allow it half an hour). `held` follows every separate
-piece back to the airframe through what it touches (`touching.py`), and takes the detailed cockpit's file too. `ledger` needs no model: it
+piece back to the airframe through what it touches (`touching.py`), and takes the detailed cockpit's file too. `vitals`
+holds what a round can hit inside (the points file's engines, tanks, drum and legs) within the skin and clear of the ducts.
+`torn` takes a wing's outer half away as the game does: all that rides on it goes, and both broken ends are closed. `ledger` needs no model: it
 counts every guess in the facts, panels, paint and scripts against `GUESSES`, so a new guess must be entered there.
 
 `controls.py` puts each check's fault into a copy of the built model and asks that the check fails on it. `sighted.py`

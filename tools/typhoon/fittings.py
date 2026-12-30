@@ -767,7 +767,7 @@ def actuators(m, wings):
 		for side, word in SIDES:
 			skin = wings[word]
 			hinge = float(np.interp(line(11800.0)[0], [1319, 3241, 5219], [12057, 12170, 12287]))
-			for node, first, last in ((f"wing_{word}", spec["nose"], hinge - 6), (f"flaperon_{name}_{word}", hinge + 4, spec["tail"])):
+			for node, first, last in ((f"wing_{word}" if name == "inner" else f"wing_outer_{word}", spec["nose"], hinge - 6), (f"flaperon_{name}_{word}", hinge + 4, spec["tail"])):
 				if node.startswith("wing"):
 					stations = np.concatenate([[first, first + 14, first + 34], np.linspace(first + 60, last, 34)])
 				else:
@@ -817,11 +817,12 @@ def slats(m, wings):
 	for side, word in SIDES:
 		out, back = np.array([0.796, 0.605 * side, 0]), np.array([0.605, -0.796 * side, 0])
 		place = lambda p: np.array([p[0], p[1], wings[word].under(p[0], p[1])])
+		node = lambda y: f"wing_{word}" if y < A.SHAPE["slat"]["cuts"]["split"] else f"wing_outer_{word}"     # either side of where a wing breaks
 		for k, (s, y) in enumerate(A.SHAPE["slat"]["covers"]):
-			m.box(f"wing_{word}", f"track.cover.{word}.{k}", place([s, side * y]) + [0, 0, -4], (75, 46, 6), "paint", axes=[back, out, UP], bevel=2)
+			m.box(node(y), f"track.cover.{word}.{k}", place([s, side * y]) + [0, 0, -4], (75, 46, 6), "paint", axes=[back, out, UP], bevel=2)
 		for k, (s, y, length, width) in enumerate(A.SHAPE["slat"]["tracks"]):
 			at, a, b = np.array([s, side * y, 0]), length / 2 + 7, width / 2 + 7
-			patch(m, f"wing_{word}", f"track.slot.{word}.{k}", [place(at + back * u + out * v) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))], DOWN, "dark", 1.5)
+			patch(m, node(y), f"track.slot.{word}.{k}", [place(at + back * u + out * v) for u, v in ((-a, -b), (a, -b), (a, b), (-a, b))], DOWN, "dark", 1.5)
 
 
 def pods(m):

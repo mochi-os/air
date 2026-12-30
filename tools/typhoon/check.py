@@ -34,6 +34,7 @@ GUESSES = {
 	"facts.parachute.layout": (1, "the strap's and the lines' thickness, the cloth's swell and the loose parts behind"),
 	"parachute.py": (2, "how it fills and how it lies once let go"),
 	"facts.layout.pilot": (1, "the hips, a median man's below the photographed eye"),
+	"facts.layout.vitals": (2, "where the fuel, the ammunition and the legs a round can hit lie, and how big they are"),
 	"facts.shape.duct": (2, "the intake ducts behind their mouths"),
 	"facts.shape.root": (1, "how high the crest of the fairing on the wing's root stands: its edge, its seams and the crest's place are off the photos"),
 	"cockpit.left_console": (1, "the words on it: none is legible"),
@@ -57,12 +58,13 @@ GUESSES = {
 }
 WORD = re.compile(r"guess|by eye|estimat", re.I)
 
-PAIRS = ("canard", "slat_inner", "slat_outer", "flaperon_inner", "flaperon_outer", "wing")
+PAIRS = ("canard", "slat_inner", "slat_outer", "flaperon_inner", "flaperon_outer", "wing", "wing_outer")
 DOWN = {"gear.doors": 0.5, "gear.nose": 1.0, "gear.main": 1.0}
 POSES = {"at rest": {}, "gear down": DOWN, "opened": {**DOWN, "speedbrake": 1.0, "probe": 1.0, "hook": 1.0}}
 ROUND = [(azimuth, elevation) for elevation in (-60, -20, 0, 10, 25, 65) for azimuth in range(0, 360, 45)]
 TEXEL = 10.0      # how finely it is looked at from all round
 GLASS = ("glass",)
+CARRIED = ("rail", "pylon", "tank", "chaff")
 ABOARD = ("cockpit", "cockpit_canopy", "canopy_jack", "canopy_jack_rod", "pilot")
 
 
@@ -464,6 +466,86 @@ def places(built):
 	return rows + [("gun: lines ahead from its bore that meet the jet", 0, bore(built, built.place(p["gun"]["muzzle"])), 0)] + lamps(built)
 
 
+def met(tris, start, way):
+	# What a line from a place meets: how far off, and whether each face is seen from behind
+	a, e, f = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+	h = np.cross(way, f)
+	size = (e * h).sum(1)
+	good = np.abs(size) > 1e-6
+	a, e, f, h, size = (v[good] for v in (a, e, f, h, size))
+	q = np.cross(start - a, e)
+	u, v, r = ((start - a) * h).sum(1) / size, q @ way / size, (f * q).sum(1) / size
+	hit = (u >= 0) & (v >= 0) & (u + v <= 1) & (r > 1e-6)
+	return r[hit], size[hit] < 0
+
+
+def vitals(built):
+	# What a round can hit inside lies in the shape: lines out all round from each volume's middle pass nothing within its radius,
+	# and the last thing each meets is a skin it leaves by. The legs' ends are the drawn wheels' middles
+	tris, rows, p = whole({k: v for k, v in built.parts().items() if not k.startswith(CARRIED)})[0], [], built.document["points"]["vitals"]
+	for kind, count in (("engines", 2), ("tanks", 6), ("belts", 1)):
+		rows.append((f"{kind}: how many", count, len(p[kind]), 0))
+		close = outside = 0
+		for volume in p[kind]:
+			a, b, r = built.place(volume["a"]), built.place(volume["b"]), volume["radius"] * 1000
+			along = (b - a) / np.linalg.norm(b - a)
+			one = np.cross(along, [0, 0, 1.0])
+			one /= np.linalg.norm(one)
+			two = np.cross(one, along)
+			crossing = lambda way, at: tris[((tris @ way).min(1) <= at @ way) & ((tris @ way).max(1) >= at @ way)]     # the faces a flat cut there goes through
+			cuts = [(start, crossing(along, start), [one * np.cos(k) + two * np.sin(k) for k in np.linspace(0.1, 0.1 + 2 * np.pi, 16, endpoint=False)]) for start in np.linspace(a, b, 7)]
+			ends = [(a, crossing(one, a), [-along]), (b, crossing(one, b), [along])][: 1 if kind == "engines" else 2]     # an engine's own pipe is open behind
+			for start, near, ways in cuts + ends:
+				for way_ in ways:
+					far, behind = met(near, start, way_)
+					close += bool(len(far) and far.min() < r)
+					outside += not (len(far) and behind[far.argmax()])
+		rows += [(f"{kind}: lines that meet something inside them", 0, close, 0), (f"{kind}: lines that do not leave through a skin", 0, outside, 0)]
+	posed = built.parts(DOWN)
+	for volume, leg in zip(p["legs"], ("nose", "left", "right"), strict=True):
+		q = posed[f"gear_{leg}_wheel"].reshape(-1, 3)
+		rows.append((f"{leg} leg's foot off its wheel's middle", 0, float(np.linalg.norm((q.min(0) + q.max(0)) / 2 - built.place(volume["b"]))), 25))
+	return rows
+
+
+def torn(built):
+	# A wing's outer half and what is left of the wing, apart: each closed where it broke, everything outboard gone with it and nothing
+	# else, and no crack between them while they are whole
+	nodes, parts, rows, taken = built.model.nodes, built.parts(), [], {}
+	index = {n["name"]: i for i, n in enumerate(nodes)}
+
+	def below(i):
+		return {nodes[i]["name"]}.union(*(below(k) for k in nodes[i].get("children", ())))
+	for _, word in SIDES:
+		taken[word] = below(index[built.document["points"]["sheds"][word]]) & parts.keys()
+		side = 1 if word == "right" else -1
+		outboard = {n for n, t in parts.items() if (t[..., 1] * side).min() > 3200}
+		for name in sorted(taken[word] ^ outboard):
+			print(f"  {word}: {name} {'goes with the wing from inboard of the break' if name in taken[word] else 'stays in the air where the wing was'}")
+		rows += [(f"{word}: parts a torn wing takes", 7, len(taken[word]), 0), (f"{word}: parts it takes from inboard, or leaves in the air", 0, len(taken[word] ^ outboard), 0)]
+		edges = []
+		for node in (f"wing_{word}", f"wing_outer_{word}"):     # the corners of the wall that closes each there: what faces along the span between the slats' joint and the flaperons'
+			tris = parts[node][((np.abs(parts[node][..., 1]) > 3255) & (np.abs(parts[node][..., 1]) < 3465)).all(1)]
+			n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+			edges.append(np.unique(np.round(tris[np.abs(n[:, 1]) > 0.8 * np.linalg.norm(n, axis=1)].reshape(-1, 3), 3), axis=0))
+		apart = max(verify.nearest(a, b)[0].max() for a, b in (edges, edges[::-1])) if min(map(len, edges)) > 40 else np.inf
+		rows.append((f"{word}: the two broken edges apart, mm", 0, float(apart), 0.02))
+		for what, some, outward in (("what is left", (f"wing_{word}", f"slat_inner_{word}", f"flaperon_inner_{word}"), 1), ("what is torn off", taken[word], -1)):     # each from the side it broke on
+			tris, _ = whole({n: parts[n] for n in some})
+			most = 0
+			for azimuth, elevation in ((a, e) for e in (-45, 0, 35) for a in (0, 45, 90, 135, 180)):
+				azimuth *= side * outward
+				shown, near, facing, spot = pictured(tris, azimuth, elevation)
+				lit = np.flatnonzero(shown >= 0)
+				face, at = shown[lit], np.abs(spot(lit)[:, 1])
+				back = ~facing[face] & (sloping(tris[face], azimuth, elevation) > 0.02) & (at > 2700) & (at < 4000)
+				if back.any():
+					behind = pictured(tris, azimuth, elevation, kept=lambda facing: facing)[1]
+					most = max(most, int((back & (near[lit] - behind[lit] > 5)).sum()))
+			rows.append((f"{word}: {what}, seen from behind at the break, cm2", 0, most * TEXEL ** 2 / 100, 12 * TEXEL ** 2 / 100))
+	return rows
+
+
 LAMPS = {("position", "red"): "port", ("position", "green"): "starboard", ("position", "white"): "tail", ("strobe", "red"): "strobe"}     # the finishes the engine lights (engine.ts LENSES)
 
 
@@ -511,7 +593,7 @@ def shaded(built):
 	return sighted.shaded(built.path)
 
 
-GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "held": held, "places": places, "dressed": dressed, "shaded": shaded}
+GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "held": held, "places": places, "vitals": vitals, "torn": torn, "dressed": dressed, "shaded": shaded}
 
 
 def main():
