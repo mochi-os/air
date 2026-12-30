@@ -167,7 +167,7 @@ interface Core {
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
   bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string, x?: number, y?: number, z?: number): boolean | string
-  bomb_copy?(words: Uint8Array, store: string): boolean | string
+  bomb_copy?(words: Uint8Array, store: string, pop?: boolean): boolean | string
   bomb_fall?(dt: number, output: Uint8Array): number | string
   bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array, slant?: number): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
@@ -1955,12 +1955,13 @@ export function flight_bomb_copy(
   shooter: number,
   store: string,
   retarded = false,
-  aim?: { x: number; y: number; z: number } | null
+  aim?: { x: number; y: number; z: number } | null,
+  pop = false
 ): boolean {
   if (!core?.bomb_copy) return false
   const point = aim ?? { x: NaN, y: NaN, z: NaN }
   bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0, point.x, point.y, point.z])
-  const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store)
+  const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store, pop)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }

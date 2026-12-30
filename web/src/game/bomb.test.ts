@@ -918,7 +918,7 @@ describe("a match's bomb", () => {
   it('is copied from the state the server says it left at, in the server\'s frame, under its number and the shooter\'s slot', () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
-    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false, null]])
+    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false, null, false]])
     expect(w.bombs.get(40)!.owner).toEqual({ name: 'r5' })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
     w.bomb_copied({ number: 41, store: 'blu111', position: [1, 'x', 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
@@ -932,7 +932,16 @@ describe("a match's bomb", () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 50, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: true }, 5)
     w.bomb_copied({ number: 51, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: 'yes' }, 5)
-    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true, null], ['blu111', false, null]])
+    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true, null, false], ['blu111', false, null, false]])
+  })
+
+  it("is copied for its terminal pop-up only when the server says true", () => {
+    const w = world({ multiplayer: true })
+    const skimmer = (number: number, more = {}) => ({ number, station: 2, entry: 'agm84d2', store: 'blu111', position: [1, 300, 3], velocity: [250, 0, 0], clock: 12.5, ...more })
+    w.bomb_copied(skimmer(60, { pop: true }), 5)
+    w.bomb_copied(skimmer(61, { pop: 'yes' }), 5)
+    w.bomb_copied(skimmer(62), 5)
+    expect(w.copies.map((c) => c[8])).toEqual([true, false, false]) // only the server's own true flies the climb and the dive; anything else is the skim
   })
 
   it('copies no more than the core reports a step, and asks for none again while that many fall (#594)', () => {

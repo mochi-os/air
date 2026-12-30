@@ -6241,7 +6241,7 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
 	const owner=slot===net.slot?ownship:remotes.get(slot)||null, hung=owner&&owner.loadout&&owner.loadout[String(station)];
 	const bomb=hung?stores_carried(station,hung,owner.aircraft).find(c=>c.name===e.entry&&(stores_ordnance[c.store]?.holds?.store??c.store)===store):undefined;   // the one the server names, where the jet as we know it carries it
-	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true,Array.isArray(e.aim)&&e.aim.length===3&&e.aim.every(Number.isFinite)?{ x:+e.aim[0], y:+e.aim[1], z:+e.aim[2] }:null))
+	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true,Array.isArray(e.aim)&&e.aim.length===3&&e.aim.every(Number.isFinite)?{ x:+e.aim[0], y:+e.aim[1], z:+e.aim[2] }:null,e.pop===true))   // pop: the terminal pop-up the pilot chose for a sea-skimmer, so this copy climbs and dives as the server's does
 		{ const piece=held_piece(store); bomb_add(number,store,owner,piece!==undefined?piece:bomb?bomb_piece(owner,bomb.name):null,p,v); }
 	if(owner) bomb_away(owner,station,String(e.entry)); }   // the server's word (#592): off the jet's racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
