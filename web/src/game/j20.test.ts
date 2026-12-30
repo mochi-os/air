@@ -78,4 +78,11 @@ describe.skipIf(!row)('the built model', () => {
     expect(shown.length).toBeGreaterThan(20)
     for (const part of shown) expect(joints, part).toHaveProperty(part)
   })
+  it('names every store part for the distant stages', () => {
+    // stages_stores gathers points.stores into the far model's loadout group; a store part left off the list hangs on its root and draws on every medium and far frame
+    const joints = row!.exterior.points.joints as Record<string, { motion?: string; drive?: string }>
+    const stores = Object.keys(joints).filter((name) => joints[name].motion === 'show' && joints[name].drive === 'stores')
+    expect(stores.length).toBeGreaterThan(0)
+    expect(new Set((points as unknown as { stores?: string[] }).stores ?? [])).toEqual(new Set(stores))
+  })
 })

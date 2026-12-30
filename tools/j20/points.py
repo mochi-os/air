@@ -81,6 +81,8 @@ def points(nodes, rig):
 	out["belly"] += list(out["wingtips"].values())
 	out["parachute"] = engine(FACTS["fittings"]["parachute"]["canister"])
 	out["hardpoints"] = hardpoints()
+	# every store part's node (a "show" joint on the stores drive): the engine gathers these into the distant stages' loadout (stages_stores), shown as the jet carries them
+	out["stores"] = sorted(name for name, joint in rig.items() if joint.entry and joint.entry.get("motion") == "show" and joint.entry.get("drive") == "stores")
 	out["doorways"] = {"main": {"fore": metre(ORIGIN - FACTS["bays"]["main"]["front"][0][0]), "aft": metre(ORIGIN - FACTS["bays"]["main"]["aft"][0][0]), "half": FACTS["bays"]["main"]["hinge"]}}
 	every = [rest.points(n) for n, p in nodes.items() if p.faces]
 	main = out["ground"]["main"]
