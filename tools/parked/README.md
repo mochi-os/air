@@ -9,11 +9,12 @@ type's own model and build its light one again.
 
 - `build.py`: poses the game's model standing on its wheels at the height and pitch `world/games/air/parked/stances.json`
   gives, each leg closed until its tyres meet the ground, with nobody aboard; keeps the faces that can be seen from
-  outside; thins them; and lays their paint, cut from the model's sheets, on one sheet, with a surface map at half its
+  outside and those that touch one, facing much as it does (a sliver no line met would leave a hairline of sky
+  at a hinge); thins them; and lays their paint, cut from the model's sheets, on one sheet, with a surface map at half its
   size. An island under 20 square centimetres takes one flat colour from rows of swatches along the foot of the
   sheet, or thousands of specks would coarsen the rest; so do faces of one colour, and slivers whose corners merge,
   which Blender's packing never comes back from. A finish drawn from both sides gets faces of its own for its backs,
-  kept only where they see more than a hundredth of the sky: a hollow nose lets a few lines out through its wells.
+  kept only where they see more than a five-thousandth of the sky: a hollow nose lets a few lines out through its wells.
   `TYPES` holds what differs between the types: how far a face may move, the sheet's size, the pylons hung, and for a
   folded one the drives that fold it, `fold` at 1; it stands as its type does, by its type's row in `stances.json`.
 - `lay.py`: packs the islands on the sheet, in Blender.
@@ -25,7 +26,8 @@ type's own model and build its light one again.
 ## Nodes
 
 `body` and `legs` are the aircraft, `far_` and `dim_` ones the same in fewer faces (the light aircraft have no `dim_`), which the game takes from further
-off by how far their faces are out (`moved` in their extras, metres; `web/src/game/parked.ts`). `glass` is what is seen through
+off by how far their faces are out (`moved` in their extras, metres; `web/src/game/parked.ts`). A `dim_` face wears one colour, the mean of what
+shows there from all round. `glass` is what is seen through
 and `registration` what the game letters. A wreck is drawn without its `legs`, `glass` and `registration`.
 
 ## Building one

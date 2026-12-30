@@ -90,11 +90,12 @@ KEPT = re.compile("metal|bare|bracket|wheel|.*(glass|screen|oleo|gear).*", re.I)
 MATTE = (0.88, 0.0)     # the roughness and metalness it gives any other that wears no surface map
 LEAST = 0.03     # metres: a loose piece smaller all round is left out
 MERGED = 1e4   # corners to a metre that are one where they are laid out
-SLIVER, EVENED = 0.01, 4   # a back that sees less of the sky than this is left out, evened over the faces round it so many times
+SLIVER, EVENED = 0.0002, 4   # a back that sees less of the sky than this is left out, evened over the faces round it so many times: at 0.01 the walls behind the slot round the F/A-18C's windscreen were, and the sky showed through it
 WITHIN = 1e-4   # metres a back is held inside its front as it is looked for
 GAP = 4     # texels between two islands
 SPECK = 0.002     # square metres: an island smaller takes one colour throughout, from a swatch
 SWATCH, SWATCHES = 8, 1024     # texels across one of those, and how many there are, along the foot of the sheet
+AROUND = [(a + 17, up) for up, step in ((-75, 120), (-35, 60), (0, 45), (35, 60), (75, 120)) for a in range(0, 360, step)]     # degrees: the ways the farthest one's colours are looked at from
 HEED = np.array([1, 1, 1, 0.25, 0.25, 0.25])     # how much a swatch minds its colour, and its shade, roughness and metal
 FINER = 2     # places looked at across a texel
 LINEAR = np.where(np.arange(256) <= 10, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + 0.055) / 1.055) ** 2.4).astype(np.float32)
@@ -281,6 +282,7 @@ def gathered(kind, game, points, stance):
 	solid &= ~small
 	back &= solid
 	seen = shown.looked(at, solid & ~back, solid & ~back)
+	seen |= shown.ringed(at, seen) & solid & ~back   # and those that touch one: a sliver no line met leaves a hairline of sky along a hinge
 	told(f"{seen.sum()} of {(solid & ~back).sum()} triangles can be seen from outside; {small.sum()} were of loose pieces under {LEAST * 1000:.0f} mm")
 	if back.any():
 		some = np.flatnonzero(back)
@@ -419,6 +421,26 @@ def nearest(places, ways, to, facing):
 		far = ((to[i:i + 256, None] - middle) ** 2).sum(2) + 100 * ((facing[i:i + 256, None] * normal).sum(2) < 0.3)
 		out[i:i + 256] = np.argpartition(far, 8, axis=1)[:, :8]
 	return out
+
+
+def worn(near, tones, far, off):
+	"""The mean tone of what shows of the near one over each face of a farther one, looked at from all round, and how many places showed it. off:
+	metres the farther one's surface may be out."""
+	pixel, corners = off / 4, near[0].reshape(-1, 3)
+	middle = (corners.min(0) + corners.max(0)) / 2
+	total, count = np.zeros((len(far[0]), tones.shape[1])), np.zeros(len(far[0]), int)
+	for way in AROUND:
+		views = [same.looked(side, np.zeros(len(side[0]), bool), way, middle, pixel) for side in (near, far)]
+		low = np.floor(np.minimum(*(v[1].min((0, 1)) for v in views))) - 2
+		size = int((np.maximum(*(v[1].max((0, 1)) for v in views)) - low).max()) + 2
+		one, two = (same.drawn(side, np.append(np.zeros(len(side[0]), int), -1), [], {}, v, low, size) for side, v in zip((near, far), views))
+		both = (one[0] >= 0) & (two[0] >= 0)
+		both[both] = np.abs(one[1][both] - two[1][both]) < off + pixel
+		face, from_ = two[3][both], one[3][both]
+		count += np.bincount(face, minlength=len(count))
+		for k in range(tones.shape[1]):
+			total[:, k] += np.bincount(face, tones[from_, k], len(count))
+	return total / np.maximum(count, 1)[:, None], count
 
 
 def halves(picture, coloured):
@@ -633,12 +655,14 @@ def built(kind, parts, finishes, pictures, out):
 		surface[y // 2:(y + SWATCH) // 2, x // 2:(x + SWATCH) // 2] = np.clip(tone[3:], 0, 1) * 255 + 0.5
 	afar = thinned(thin.whole({(f"far_{n}", 0): (places[node == n], ways[node == n], uv[node == n]) for n in ("body", "legs")}, dict.fromkeys(("far_body", "far_legs"), kind.afar)), kind.afar)
 	dim = thinned(thin.whole({(f"dim_{n}", 0): (places[node == n], ways[node == n], 0 * uv[node == n]) for n in ("body", "legs")}, dict.fromkeys(("dim_body", "dim_legs"), kind.dim / 2)), kind.dim) if kind.dim else {}
-	for key, (at, way, _) in dim.items():     # each face in the swatch nearest what it stands for
+	for key, (at, way, _) in dim.items():     # each face in the swatch nearest what shows there, or, where nothing does, what lies nearest its middle
 		mine = np.flatnonzero(node == key[0][4:])
 		normal = np.cross(at[:, 1] - at[:, 0], at[:, 2] - at[:, 0])
 		near_ = mine[nearest(places[mine], ways[mine], at.mean(1), normal / np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12))]
 		share = area[near_] + 1e-9
 		tone = (tones[near_] * share[..., None]).sum(1) / share.sum(1, keepdims=True)
+		seen, count = worn((places, ways, uv, None), tones, (at, way, np.zeros((len(at), 3, 2)), None), kind.dim)
+		tone = np.where(count[:, None] > 0, seen, tone)
 		dim[key] = at, way, np.repeat(((cells + SWATCH / 2) / kind.sheet)[closest(tone, swatches)][:, None], 3, 1)
 	glb = Out()
 	for n in ("body", "legs"):
