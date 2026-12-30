@@ -4,7 +4,9 @@
 #
 # The ASRAAM missile, built from facts.json `asraam`: a live round on its rail.
 #
-#   blender -b --factory-startup --python-exit-code 1 -P asraam.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--images DIR]
+#   blender -b --factory-startup --python-exit-code 1 -P asraam.py -- OUT.glb OUT.json [--draft | --whole] [--cache DIR] [--images DIR]
+#
+# --draft skips the paint; --whole paints every face, to hold the build to (same.py).
 import math, sys
 from pathlib import Path
 
@@ -16,6 +18,7 @@ sys.path.insert(0, str(HERE))
 import chart  # noqa: E402
 import mesh  # noqa: E402
 import stores  # noqa: E402
+import unseen  # noqa: E402
 
 FACTS = stores.facts("asraam")
 R = FACTS["diameter"] / 2
@@ -39,7 +42,7 @@ def assemble():
 	nose = [float(s) for s in np.concatenate([np.linspace(first[0], 60, 6), np.linspace(75, FACTS["nose"][-1][0], 22)])]
 	m.turned("body", "skin", [(s, float(radius(s))) for s in nose] + [(s, R) for s in np.linspace(FACTS["nose"][-1][0], taper, 24)[1:]] + [(end, small)], "paint", along=2, round_=2)
 	(a, wide), (b, deep) = FACTS["nozzle"]
-	m.turned("body", "rim", [(end, small), (end, wide)], "metal")
+	m.turned("body", "rim", [(end, small), (end, wide)], "metal", facing=1)
 	m.turned("body", "lip", [(a, wide), (b, deep)], "metal", inward=True)
 	m.cap("body", "closure", stores.circle(b, deep), "closure", (b - 50, 0, 0))
 	for side, word in ((1, "right"), (-1, "left")):
@@ -170,4 +173,6 @@ def points(m):
 
 
 if __name__ == "__main__":
-	stores.build("asraam", assemble, fins, COLOURS, SURFACES, Paint, points, share=lambda island, finish: 1.6 if island.startswith(("hanger", "window", "ring", "fuze")) else 1)
+	whole = "--whole" in sys.argv or "--draft" in sys.argv
+	sys.argv = [a for a in sys.argv if a != "--whole"]
+	stores.build("asraam", assemble, fins, COLOURS, SURFACES, Paint, points, share=lambda island, finish: 1.6 if island.startswith(("hanger", "window", "ring", "fuze")) else 1, thin=None if whole else unseen.bared)

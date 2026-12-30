@@ -7,10 +7,10 @@
 # round, seat.py and hands.py the seat, stick, throttles and pedals; lining.py paints it. Blender joins, shades and writes
 # one skinned mesh a sheet, every control a bone (the game's cockpit.ts reads the points file).
 #
-#   blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--quick] [--cache DIR] [--images DIR]
+#   blender -b --factory-startup --python-exit-code 1 -P cockpit.py -- OUT.glb OUT.json [--quick] [--whole] [--cache DIR] [--images DIR]
 #
-# --quick paints small sheets, for a look.
-import itertools, json, math, sys
+# --quick paints small sheets, for a look. --whole leaves every face in, to hold the build to.
+import importlib.util, itertools, json, math, sys
 from pathlib import Path
 
 import numpy as np
@@ -21,11 +21,13 @@ sys.dont_write_bytecode = True
 import front  # noqa: E402
 import hands  # noqa: E402
 import kit  # noqa: E402
+import lean  # noqa: E402
 import lining  # noqa: E402
 import mesh  # noqa: E402
 import panels  # noqa: E402
 import seat  # noqa: E402
 import shell  # noqa: E402
+import unseen  # noqa: E402
 
 ORIGIN = np.array([8960.0, 0, -200])      # build.py's
 EYE = tuple(shell.EYE)      # the design eye
@@ -39,6 +41,7 @@ PLAIN = {"screen": "display", "lens": "lights", "glass": "glass"}
 SHELL = {"wall": 0.6, "shelf": 0.45, "floor": 0.5, "console": 0.7, "bulkhead": 0.25, "pedestal": 0.8, "well": 0.5, "shield": 0.9, "sill": 1.0, "canopy": 0.9, "arch": 1.0, "rail": 1.0, "side": 0.8, "mirror": 0.8}
 WORKED = ("seat", "stick", "throttle", "pedal")      # what the third sheet holds, by the names' first word
 AROUND = ("stick_", "throttle_", "seat_")      # the joints a hand reaches round
+OFF = 0.0001      # metres a surface may move in fewer faces: the eye comes within a hand of them
 
 
 def assemble():
@@ -253,6 +256,27 @@ def share(island, finish):
 	return SHELL.get(island.split(".")[0], 1.0) * (0.4 if finish == "dark" else 1.0)
 
 
+def working(p):
+	# Blender's axes back to the working frame
+	p = np.asarray(p, float) * 1000
+	return np.stack([-p[..., 0], -p[..., 1], p[..., 2]], -1) + ORIGIN
+
+
+def leaner(parts, m, folder):
+	# The parts in fewer faces and without those nobody sees, by the A-10's look from the seat, its mirrors and round it, and each
+	# corner's shading: ({node: part}, {node: normals})
+	spec = importlib.util.spec_from_file_location("seated", HERE.parent / "a10" / "cockpit" / "unseen.py")
+	seated = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(seated)
+	cut = lean.thinned(parts, (), folder, within=OFF)
+	keep = seated.kept({name: part for name, (part, _) in cut.items()}, m, EYE, working)
+	left = {name: unseen.left(part, keep[name], normals) for name, (part, normals) in cut.items()}
+	gone = [name for name, (part, _) in left.items() if not part.faces]
+	if gone:
+		raise RuntimeError(f"nothing of {gone} is ever seen")
+	return {name: part for name, (part, _) in left.items()}, {name: normals for name, (_, normals) in left.items()}
+
+
 def main():
 	import bpy
 	import blend
@@ -264,7 +288,8 @@ def main():
 			options[option] = Path(arguments[i + 1])
 			del arguments[i : i + 2]
 	quick = "--quick" in arguments
-	arguments = [a for a in arguments if a != "--quick"]
+	whole = "--whole" in arguments
+	arguments = [a for a in arguments if a not in ("--quick", "--whole")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	m = assemble()
 	unknown = {f for p in m.parts.values() for f in p.finishes} - set(lining.COLOURS)
@@ -279,11 +304,15 @@ def main():
 		part.vertices, part.flat = [tuple(v) for v in p], [np.asarray(q, float) / 1000 for q in part.flat]
 		if part.faces:
 			parts[name] = part
+	normals = {}
+	if not whole:
+		parts, normals = leaner(parts, m, options.get("--cache"))
 	placed = {n: (blender(j["at"]), j["parent"]) for n, j in m.joints.items()}
 	sizes = {k: v // 4 if quick else v for k, v in SHEETS.items()}
 	solid = lambda node: node != "pane"
 	dress = blend.Dress("typhoon_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses={"rest": ({}, solid, solid)}, facing=True)
-	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES)
+	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES, normals)
+	print(f"{sum(len(f) - 2 for p in parts.values() for f in p.faces)} triangles in {len(parts)} parts", flush=True)
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 
 

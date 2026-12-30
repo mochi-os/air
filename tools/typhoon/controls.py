@@ -1,6 +1,6 @@
 # Typhoon: does every check fail on what it is for? Each fault is put into a copy of the built model as it is read, one at a time
 #
-# controls.py typhoon.glb typhoon.json [--only GROUP,GROUP]
+# controls.py typhoon.glb typhoon.json [--only GROUP,GROUP]     (or a missile's)
 #
 # Each case names the row it must turn to FAIL; the model without a fault must pass that row first. The all-round looks are cut
 # down to the ways a fault shows from, which is all a fault needs.
@@ -16,6 +16,7 @@ import numpy as np
 import check
 
 NONE = lambda name, p: p
+ROUND = ("closed", "behind")     # the groups that look from all round
 
 
 class Broken(check.Built):
@@ -170,6 +171,9 @@ CASES = {
 		("at rest: parts seen past the skin", shift("pilot", (0, 0, 700)), (90, 0)),
 		("gear down: parts seen from behind", flipped("gear_right_wheel", lambda m: m[:, 0] > 0), (90, 0)),
 		("opened: parts seen from behind", flipped("airbrake", lambda m: m[:, 0] > 0), (90, 25))],
+	"behind": [
+		("at rest: mm² of one part seen from behind", flipped("body", lambda m: m[:, 0] > m[:, 0].max() - 0.5), (180, 25)),
+		("fins turned: mm² of one part seen from behind", flipped("fin_upper_right", lambda m: m[:, 0] > 0), (90, 25))],
 	"lined": [(f"at rest: the {w} main doors' insides", shift((f"gear_{w}_door",), (0, 0, -60)), "lined") for w in ("left", "right")],
 	"sewn": [("corners where a part's surfaces meet", torn("airframe", lambda m: (m[:, 0] > 7000) & (m[:, 0] < 11000), 0.004), None)],
 	"held": [("groups of pieces that nothing holds up", shift("tank_5", (0, 0, -40)), None)],
@@ -201,36 +205,34 @@ def wide(name, p):
 
 def rows(group, built, view):
 	# The group's rows, an all-round look cut down to one way
-	if group in ("lined", "sewn"):
-		return getattr(check, group)(built)
-	if group != "closed":
+	if group not in ROUND:
 		return check.GROUPS[group](built)
-	keep = check.ROUND, check.POSES, check.lined, check.sewn
+	keep = check.ROUND, check.POSES
 	pose = view[2]
-	check.ROUND, check.POSES, check.lined, check.sewn = [view[:2]], {pose: keep[1][pose]}, lambda b: [], lambda b: []
+	check.ROUND, check.POSES = [view[:2]], {k: v for k, v in keep[1].items() if k == pose}
 	try:
-		return check.closed(built)
+		return (check.GROUPS | check.MISSILE)[group](built)
 	finally:
-		check.ROUND, check.POSES, check.lined, check.sewn = keep
+		check.ROUND, check.POSES = keep
 
 
 def main():
-	arguments, groups = sys.argv[1:], list(CASES)
+	arguments, groups = sys.argv[1:], None
 	if "--only" in arguments:
 		i = arguments.index("--only")
 		groups = arguments[i + 1].split(",")
 		del arguments[i : i + 2]
 	whole = check.Built(arguments[0], json.loads(Path(arguments[1]).read_text()))
 	wrong = 0
-	for group in groups:
+	for group in groups or [g for g in CASES if g in check.suited(whole.document)]:
 		good = None
 		for row, bend, how in CASES[group]:
-			view = (*how, row.split(":")[0]) if group == "closed" else None
+			view = (*how, row.split(":")[0]) if group in ROUND else None
 			edit = how if callable(how) else None
 			only = ("fittings",) if how == "lined" else None
 			if how == "wide":
 				bend = wide
-			if good is None or group == "closed":
+			if good is None or group in ROUND:
 				good = rows(group, Broken(whole), view)
 			built = Broken(whole, bend, edit, only)
 			after = rows(group, built, view)

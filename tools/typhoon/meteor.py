@@ -5,7 +5,9 @@
 # The Meteor missile, built from facts.json `meteor`: a live round as it is
 # carried, its intakes closed.
 #
-#   blender -b --factory-startup --python-exit-code 1 -P meteor.py -- OUT.glb OUT.json [--draft] [--cache DIR] [--images DIR]
+#   blender -b --factory-startup --python-exit-code 1 -P meteor.py -- OUT.glb OUT.json [--draft | --whole] [--cache DIR] [--images DIR]
+#
+# --draft skips the paint; --whole paints every face, to hold the build to (same.py).
 import math, sys
 from pathlib import Path
 
@@ -15,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import chart  # noqa: E402
 import stores  # noqa: E402
+import unseen  # noqa: E402
 
 FACTS = stores.facts("meteor")
 R = FACTS["diameter"] / 2
@@ -22,6 +25,7 @@ HALF = math.sqrt(0.5)
 COLOURS = {"paint": (0.31, 0.33, 0.34), "radome": (0.74, 0.74, 0.72), "fin": (0.33, 0.35, 0.36), "metal": (0.42, 0.41, 0.39), "blank": (0.50, 0.50, 0.50), "bore": (0.035, 0.033, 0.03)}
 SURFACES = {"paint": (0.62, 0), "radome": (0.42, 0), "fin": (0.6, 0), "metal": (0.42, 0.7), "blank": (0.36, 0.75), "bore": (0.8, 0.1)}
 PLATE = (0.085, 0.083, 0.08)
+TUCK = 84.0     # mm under the axis: below the nozzle's 78, and above the skin's 89
 
 
 def ease(x, a, b):
@@ -55,7 +59,7 @@ def assemble():
 	stations = np.unique(np.concatenate([np.linspace(joint, end - 4, 30), FACTS["joints"][1:]]))
 	m.turned("body", "skin", [(s, R) for s in stations] + [(end, R - 3)], "paint", along=2, round_=2)
 	bore = FACTS["nozzle"]
-	m.turned("body", "rim", [(end, R - 3), (end, bore[0][1])], "metal")
+	m.turned("body", "rim", [(end, R - 3), (end, bore[0][1])], "metal", facing=1)
 	m.turned("body", "bore", bore, "bore", inward=True)
 	m.cap("body", "throat", stores.circle(*bore[-1]), "bore", (bore[-1][0] - 50, 0, 0))
 	# the belly fairing, its front cut on a slant where it rises out of the body
@@ -63,7 +67,7 @@ def assemble():
 	(a, b), (c, d) = f["side"], f["crease"]
 	shape = np.array([(a, b), (c, d), (-c, d), (-a, b), (-a, b + 14), (a, b + 14)], float)
 	drop = np.array([0, 24.0])
-	low = np.where(np.arange(6)[:, None] > 3, np.column_stack([shape[:, 0], np.full(6, -81.0)]), shape)     # its hidden top clear of the nozzle
+	low = np.vstack([shape[:4], [(-math.sqrt(R**2 - TUCK**2), -TUCK), (math.sqrt(R**2 - TUCK**2), -TUCK)]])     # its hidden top between the nozzle and the skin, inside its own sides
 	m.prism("body", "fairing", [(f["start"] - 26, shape + drop), (f["start"], shape + drop * 0.79), (f["full"], shape), (3400, shape), (3480, low), (end - 40, low), (end - 4, low * [1, 0.97])], "paint", ends=(False, True), round_=1)
 	# the intakes
 	d = FACTS["intake"]
@@ -82,7 +86,8 @@ def assemble():
 		m.prism("body", f"wedge_{name}", [wedge(back + 26, 1.5, 70, R + d["stands"] + 4), wedge(back + 130, 22, 70, R + d["stands"] + 4), wedge(d["sinks"] - 40, 30, 70, R + 4)], "paint", ends=(True, False))
 	m.lugs("body", FACTS["lugs"])
 	at, wide, high = FACTS["connector"]
-	m.post("body", "connector", at, 0, [(R - 9, wide + 9), (R + 0.6, wide + 9), (R + 0.6, wide), (R + high - 1.5, wide - 1), (R + high, wide - 4)], "metal", columns=36)
+	foot = math.sqrt(R**2 - (wide + 9) ** 2) - 1     # in the skin all round, which falls away to the sides
+	m.post("body", "connector", at, 0, [(foot, wide + 9), (R + 0.6, wide + 9), (R + 0.6, wide), (R + high - 1.5, wide - 1), (R + high, wide - 4)], "metal", columns=36)
 	return m
 
 
@@ -195,4 +200,6 @@ def points(m):
 
 
 if __name__ == "__main__":
-	stores.build("meteor", assemble, fins, COLOURS, SURFACES, Paint, points, share=lambda island, finish: 0.5 if finish == "bore" else 1.4 if island.startswith(("lug", "blank")) else 1)
+	whole = "--whole" in sys.argv or "--draft" in sys.argv
+	sys.argv = [a for a in sys.argv if a != "--whole"]
+	stores.build("meteor", assemble, fins, COLOURS, SURFACES, Paint, points, share=lambda island, finish: 0.5 if finish == "bore" else 1.4 if island.startswith(("lug", "blank")) else 1, thin=None if whole else unseen.bared)

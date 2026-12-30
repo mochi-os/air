@@ -7,9 +7,10 @@
 # carriage.py on airframe.py's sections); Blender joins, paints and writes it.
 #
 #   blender -b --factory-startup --python-exit-code 1 -P build.py -- \
-#       OUT.glb OUT.json [--draft] [--cache DIR] [--images DIR]
+#       OUT.glb OUT.json [--draft [--thin] | --whole] [--cache DIR] [--images DIR]
 #
-# --draft skips the paint: flat colours by finish.
+# --draft skips the paint, flat colours by finish, and leaves every face in unless --thin is given too. --whole paints
+# them all: to hold the build to (same.py), and for the distant stages, whose flood runs in where a wall is missing (far.py).
 import json, sys
 from pathlib import Path
 
@@ -22,9 +23,11 @@ import airframe as A  # noqa: E402
 import crew  # noqa: E402
 import exterior  # noqa: E402
 import flex  # noqa: E402
+import lean  # noqa: E402
 import paint  # noqa: E402
 import places  # noqa: E402
 import rig  # noqa: E402
+import unseen  # noqa: E402
 
 # Where the model's origin stands: the empty jet's centre of gravity. Guessed:
 # 31% of the mean chord, some 8% behind where a delta with this canard balances,
@@ -56,6 +59,7 @@ NOSE = 7450.0
 APART = {"glass", "sensor", "lens", "lamp", "port", "starboard", "tail", "strobe", "lights", "burner"}      # the engine lights the last six by these names: the position lights, the beacons, the strips and the reheat
 SKINS = paint.MARKED | {"groove", "cove", "panel"}
 STORES = ("tank", "pylon", "rail")     # the nodes that come off with the stores
+BAYS = ("main.", "nose.")     # the islands of the undercarriage's bays: what shows of them only with the doors open is a node of its own, `wells`, which the game draws only then (joints.ts)
 ABOARD = ("cockpit", "cockpit_canopy", "canopy_jack", "canopy_jack_rod", "pilot")      # and those the engine hides from the pilot's own seat
 OPEN = {"bay", "gear", "tyre", "wheel", "hub", "steel", "oleo", "pipe", "cable", "hose", "linkage", "rubber", "bronze", "holder"}    # what is seen with the gear down and the doors open
 DOWN = {"gear.doors": 0.5, "gear.nose": 1.0, "gear.main": 1.0, "speedbrake": 1.0, "probe": 1.0, "parachute": 0.0, "slat": 0.34}
@@ -169,7 +173,8 @@ def main():
 			options[option] = Path(arguments[i + 1])
 			del arguments[i : i + 2]
 	draft = "--draft" in arguments
-	arguments = [a for a in arguments if a != "--draft"]
+	fewer = "--whole" not in arguments and (not draft or "--thin" in arguments)
+	arguments = [a for a in arguments if a not in ("--draft", "--thin", "--whole")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	parts, joints, left, points = model()
 	print("left behind by the wing at 9 g, mm:", {k: round(v, 1) for k, v in left.items()})
@@ -191,7 +196,23 @@ def main():
 			return crew.dense(island)
 		return SHARES.get(finish, 1.0 if finish.startswith("crew_") else 0.7)
 	dress = blend.Dress("typhoon", SHEETS, sorter(parts), dense, COLOURS, SURFACES, crew.Paint(paint.Paint(ORIGIN, FINISHES), ORIGIN), reach=0.6, poses=poses, pose=pose, facing=True)
-	blend.export(parts, placed, arguments[0], dress, draft, options.get("--cache"), bends, options.get("--images"))
+	normals = {}
+	if fewer:     # as few faces as look the same, and none that nobody can see
+		for name, (part, shading) in lean.thinned(parts, bends, options.get("--cache")).items():
+			parts[name], normals[name] = part, shading
+		for name, keep in unseen.kept(parts, joints, opened, set(lean.CLEAR), options.get("--cache")).items():
+			if not keep.any():
+				raise ValueError(f"{name}: none of it shows in any pose, so unseen.py's POSES lack one that shows it")
+			parts[name], normals[name] = unseen.left(parts[name], keep, normals[name])
+		shut = unseen.kept(parts, joints, opened, set(lean.CLEAR), options.get("--cache"), poses=unseen.SHUT)["airframe"]      # what shows round the shut doors stays with the skin
+		inside = np.array([island.startswith(BAYS) for island in parts["airframe"].islands]) & ~shut
+		for name, own in (("wells", inside), ("airframe", ~inside)):
+			parts[name], normals[name] = unseen.left(parts["airframe"], own, normals["airframe"])
+		parts = dict(sorted(parts.items()))
+	blend.export(parts, placed, arguments[0], dress, draft, options.get("--cache"), bends, options.get("--images"), normals=normals)
+	if normals:
+		flex.shade(arguments[0], ORIGIN)
+	print(f"{sum(len(f) - 2 for p in parts.values() for f in p.faces)} triangles in {len(parts)} parts", flush=True)
 	document = {
 		"frame": {"origin": {"station": float(ORIGIN[0]), "height": float(ORIGIN[2]), "lateral": 0.0, "about": "the empty centre of gravity, guessed; millimetres aft of the radome's tip and up from it"}},
 		"joints": {n: scheduled(j) for n, j in sorted(joints.items()) if j.get("motion")},

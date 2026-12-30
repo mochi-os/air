@@ -2,12 +2,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import * as THREE from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest'
 
 import airframes from './airframes.json'
 import { type Carriage, flown } from './hang'
+import { bays, type Joint, pose, rig, stow } from './joints'
+import { copy } from './skins'
 import { carriage, CONTACTS, type Jet, type Points, row, value } from './typhoon'
 
 const D = Math.PI / 180
@@ -109,4 +114,67 @@ describe.skipIf(!row)('the built model', () => {
     }
     expect(points.strips).toEqual({ left: [4, 4], right: [12, 4] })
   })
+})
+
+// The packed jet as the game's own reader takes it. AIR_TYPHOON names another
+// build's files, less their endings.
+const packed = process.env.AIR_TYPHOON ?? fileURLToPath(new URL('../assets/typhoon-new', import.meta.url))
+describe.skipIf(!existsSync(`${packed}.glb`))('the packed jet', () => {
+  const { joints, points } = JSON.parse(existsSync(`${packed}.json`) ? readFileSync(`${packed}.json`, 'utf8') : '{}') as { joints: Record<string, Joint>; points: { ground: number } }
+  // load reads it without its pictures, which node cannot decode
+  const load = async (): Promise<THREE.Object3D> => {
+    const file = readFileSync(`${packed}.glb`), long = file.readUInt32LE(12)
+    const document = JSON.parse(file.subarray(20, 20 + long).toString('utf8'))
+    document.materials = document.materials.map((m: { name: string }) => ({ name: m.name }))
+    for (const name of ['images', 'textures', 'samplers']) delete document[name]
+    const text = Buffer.from(JSON.stringify(document)), head = Buffer.alloc(20)
+    const body = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, ' ')]), rest = file.subarray(20 + long)
+    ;[0x46546c67, 2, 20 + body.length + rest.length, body.length, 0x4e4f534a].forEach((word, i) => head.writeUInt32LE(word, i * 4))
+    const whole = Buffer.concat([head, body, rest])
+    const loader = new GLTFLoader()
+    loader.setMeshoptDecoder(MeshoptDecoder)
+    return copy((await loader.parseAsync(whole.buffer.slice(whole.byteOffset, whole.byteOffset + whole.length) as ArrayBuffer, '')).scene)
+  }
+  // lowest is how far down a mesh reaches as its joints stand, metres
+  const lowest = (jet: THREE.Object3D, mesh: THREE.Mesh): number => {
+    jet.updateMatrixWorld(true)
+    const at = new THREE.Vector3()
+    let low = Infinity
+    for (let i = 0; i < mesh.geometry.attributes.position.count; i++) low = Math.min(low, mesh.localToWorld(mesh.getVertexPosition(i, at)).y)
+    return low
+  }
+
+  it('leaves its legs and their bays out while the doors are shut, and lets the legs down to the ground', async () => {
+    const jet = await load(), posed = rig(jet, joints), list = bays(jet, posed)
+    const wells = jet.getObjectByName('wells') as THREE.SkinnedMesh
+    const meshes: THREE.Mesh[] = []
+    jet.traverse((node) => {
+      if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh)
+    })
+    const shown = (node: THREE.Object3D | null): boolean => !node || (node.visible && shown(node.parent))
+    const drawn = (): THREE.Mesh[] => meshes.filter(shown)
+    for (const leg of ['gear_nose_strut', 'gear_left_strut', 'gear_right_strut', 'gear_left_wheel']) expect(wells.skeleton.bones.map((bone) => bone.name), leg).toContain(leg)
+    const all = drawn().length
+    stow(list, () => 0)
+    expect(drawn(), 'the doors shut').toHaveLength(all - 1)
+    expect(drawn()).not.toContain(wells)
+    stow(list, (drive) => (drive === 'gear.doors' ? 0.1 : 0))
+    expect(drawn(), 'the doors ajar').toContain(wells)
+    expect(lowest(jet, wells)).toBeGreaterThan(points.ground + 0.5)
+    pose(posed, (drive) => (drive.startsWith('gear.') ? 1 : drive === 'oleo.nose' ? 0.3 : drive.startsWith('oleo.') ? 0.34 : undefined))
+    expect(lowest(jet, wells)).toBeCloseTo(points.ground, 1)
+  }, 60_000)
+
+  it('moves its other parts as the bones of one mesh, so that it draws in few calls', async () => {
+    const jet = await load()
+    const drawn = jet.getObjectsByProperty('isMesh', true) as THREE.Mesh[]
+    expect(drawn.length).toBeLessThan(60) // 140 with every part a mesh of its own
+    expect(drawn.reduce((sum, mesh) => sum + mesh.geometry.index!.count / 3, 0)).toBeLessThan(600_000) // 804,563 with every face
+    const moving = jet.getObjectsByProperty('isSkinnedMesh', true) as THREE.SkinnedMesh[]
+    const bones = new Set(moving.flatMap((mesh) => mesh.skeleton.bones.map((bone) => bone.name)))
+    for (const name of ['airbrake', 'canard_left', 'rudder', 'nozzle_left_petal_1', 'gear_nose_door', 'hook', 'probe_arm']) expect(bones, name).toContain(name)
+    // a plain copy leaves the mesh on the bones it was copied from
+    const viewer = readFileSync(fileURLToPath(new URL('../components/ModelViewer.tsx', import.meta.url)), 'utf8')
+    expect(/Object\.entries\(typhoon\.built\)[^]*?prepare:[^]*?\n {4}\}/.exec(viewer)?.[0]).toMatch(/const model = skinned\(gltf\.scene\)/)
+  }, 60_000)
 })

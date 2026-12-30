@@ -878,8 +878,9 @@ def hang(m, side, word, legs, axis):
 	first = ways[-1]
 	turn = np.cross(first, ways[0])
 	turn /= np.linalg.norm(turn)
+	# (not named for the door: the game draws a leg that carries a door by name even with the wheels up, joints.ts BAYS)
 	rows = [[t, round(float(np.arctan2(np.cross(first, w) @ turn, first @ w)), 5)] for (t, _), w in zip(keys, ways)]
-	rod = m.joint(f"gear_{word}_door_rod", low, legs, "rotate", turn, "gear.main", rows, built=1.0)
+	rod = m.joint(f"gear_{word}_rod", low, legs, "rotate", turn, "gear.main", rows, built=1.0)
 	m.tube(rod, f"main.rod.{word}", [low, low + first * 0.12, low + first * 0.88, high], [9, 11, 11, 9], "gear", columns=10)
 	for k, p in enumerate((low, high)):
 		m.box(rod, f"main.rod.eye.{word}.{k}", p, (13, 16, 16), "steel", bevel=6)

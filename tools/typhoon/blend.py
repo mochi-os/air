@@ -20,6 +20,9 @@ import chart  # noqa: E402
 import sheets  # noqa: E402
 
 
+TURNED = 0.5     # degrees a corner may shade off what it was given
+
+
 class Dress:
 	# How a model is dressed. sheets: {material: texels a side}; sheet(part,
 	# island, finish) -> the material a face wears, one not in `sheets` a flat
@@ -63,8 +66,6 @@ def export(parts, rig, path, dress, draft=False, folder=None, bends=(), images=N
 	# folder the painted sheets are kept in for a look. bones: {material: a mesh's
 	# name}, to write one skinned mesh a material with every joint a bone. normals:
 	# {node: each corner's (T, 3, 3)} for those already cut into triangles and shaded
-	if bones and normals:     # joining meshes and parting them again has shaded whole parts otherwise on some runs (the J-15T's cockpit)
-		raise RuntimeError("normals given to a mesh with bones are not held through its joining")
 	made, objects, corners, texel = {}, {}, {}, {}
 	if not draft:
 		for name, size in dress.sheets.items():
@@ -121,9 +122,7 @@ def export(parts, rig, path, dress, draft=False, folder=None, bends=(), images=N
 			asked = np.asarray(normals[name], np.float32).reshape(-1, 3)
 			mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", asked.ravel())      # as they are: normals_split_custom_set() averages those a degree or two apart
 			mesh.update()
-			back = np.empty(len(mesh.loops) * 3, np.float32)
-			mesh.corner_normals.foreach_get("vector", back)
-			turned = np.degrees(np.arccos(np.clip((back.reshape(-1, 3) * asked).sum(1), -1, 1)))
+			turned = np.degrees(np.arccos(np.clip((facings(mesh) * asked).sum(1), -1, 1)))
 			if not turned.max() <= 0.2:     # so that one that is no number is refused too
 				raise RuntimeError(f"{name}: {(turned > 0.2).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
 			creased(mesh, asked.reshape(-1, 3))
@@ -160,8 +159,15 @@ def export(parts, rig, path, dress, draft=False, folder=None, bends=(), images=N
 		objects = skinned(objects, rig, bones)
 	bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_yup=True, use_selection=False, export_apply=False, export_animations=False, export_extras=False, export_morph=True, export_morph_normal=not normals, export_skins=bool(bones))      # with it, a mesh that bends loses the shading it was given
 	if normals:
-		upheld(path, {name: objects[name] for name in normals})
+		upheld(path, {name: objects[name] for name in (set(objects) - {"cockpit"} if bones else normals)})
 	return objects
+
+
+def facings(mesh):
+	# Each corner's normal
+	out = np.empty(len(mesh.loops) * 3, np.float32)
+	mesh.corner_normals.foreach_get("vector", out)
+	return out.reshape(-1, 3)
 
 
 def upheld(path, objects):
@@ -234,8 +240,17 @@ def skinned(objects, rig, meshes):
 		if not thing.data:
 			bpy.data.objects.remove(thing)
 	bpy.ops.object.select_all(action="DESELECT")
+	# every corner numbered, its place and its shading kept: joining the parts and parting them again shades a smooth face without its
+	# neighbour on another sheet, 11 degrees off along a seam of the port side, and on some runs whole parts anyhow (the J-15T's)
+	stood, asked, count = [], [], 0
 	for thing in whole:
+		turn = np.array(thing.matrix_world)
+		stood.append(corners_at(thing.data) @ turn[:3, :3].T + turn[:3, 3])
+		asked.append(facings(thing.data))
+		thing.data.attributes.new("number", "INT", "CORNER").data.foreach_set("value", np.arange(count, count + len(asked[-1]), dtype=np.int32))
+		count += len(asked[-1])
 		thing.select_set(True)
+	stood, asked, left = np.concatenate(stood), np.concatenate(asked), np.ones(count, int)
 	bpy.context.view_layer.objects.active = whole[0]
 	bpy.ops.object.join()
 	one = bpy.context.view_layer.objects.active
@@ -251,12 +266,41 @@ def skinned(objects, rig, meshes):
 			raise RuntimeError(f"{thing.name} wears {sorted(worn)}")
 		word = meshes[worn.pop()]
 		thing.name = thing.data.name = word
+		shading(thing.data, word, stood, asked, left)
 		bpy.context.view_layer.objects.active = thing
 		bpy.ops.object.material_slot_remove_unused()
 		thing.parent = frame
 		thing.modifiers.new("cockpit", "ARMATURE").object = frame
 		out[word] = thing
+	if left.any():
+		raise RuntimeError(f"{np.count_nonzero(left)} of {count} corners were lost or doubled in the joining")
 	return out
+
+
+def corners_at(mesh):
+	# Each corner's place in the mesh
+	at, on = np.empty(len(mesh.vertices) * 3, np.float32), np.empty(len(mesh.loops), np.int32)
+	mesh.vertices.foreach_get("co", at)
+	mesh.loops.foreach_get("vertex_index", on)
+	return at.reshape(-1, 3)[on]
+
+
+def shading(mesh, word, stood, asked, left):
+	# Gives every corner of a joined mesh back the shading it had, by its number, and counts it off in `left`
+	number = np.empty(len(mesh.loops), np.int32)
+	mesh.attributes["number"].data.foreach_get("value", number)
+	mesh.attributes.remove(mesh.attributes["number"])
+	np.subtract.at(left, number, 1)
+	moved = np.abs(corners_at(mesh) - stood[number]).max()
+	if not moved <= 1e-5:
+		raise RuntimeError(f"{word}: corners numbered up to {moved:.6f} m from where they stood")
+	if "custom_normal" in mesh.attributes:
+		mesh.attributes.remove(mesh.attributes["custom_normal"])
+	mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", asked[number].ravel())
+	mesh.update()
+	turned = np.degrees(np.arccos(np.clip((facings(mesh) * asked[number]).sum(1), -1, 1)))
+	if not turned.max() <= TURNED:     # so that one that is no number is refused too
+		raise RuntimeError(f"{word}: {(~(turned <= TURNED)).sum()} of {len(turned)} corners shaded up to {turned.max():.0f} degrees off once joined")
 
 
 def standing(objects, moves):

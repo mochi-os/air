@@ -54,9 +54,11 @@ class Store:
 	def cap(self, node, name, ring, finish, inside, **options):
 		mesh.cap(self.part(node), name, self.place(ring), finish, self.place(np.asarray(inside, float)), **options)
 
-	def turned(self, node, name, profile, finish, along=1, round_=1, inward=False, columns=COLUMNS):
-		# A skin turned about the axis through (station, radius) points
-		self.loft(node, name, [circle(s, r, columns) for s, r in profile], finish, along=along, round_=round_, closed=True, inward=inward)
+	def turned(self, node, name, profile, finish, along=1, round_=1, inward=False, columns=COLUMNS, facing=None):
+		# A skin turned about the axis through (station, radius) points. facing: 1 for a flat ring that faces aft, -1 forward: it holds
+		# no volume to be turned out by, and rounding would choose
+		which = {} if facing is None else {"facing": (-facing, 0, 0)}
+		self.loft(node, name, [circle(s, r, columns) for s, r in profile], finish, along=along, round_=round_, closed=True, inward=inward, **which)
 
 	def prism(self, node, name, sections, finish, ends=(True, True), smooth=False, round_=1):
 		# A closed solid through sections of (y, z) points at stations: [(station

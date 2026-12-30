@@ -60,7 +60,10 @@ def loft(part, name, rings, finish, along=1, round_=1, closed=False, inside=None
 		inside = p.mean((0, 1)) - 1e4 * np.asarray(facing, float)
 	if not closed and inside is None:
 		raise ValueError(f"{name} is open: say which side is inside")
-	flip = ((volume(p - p.mean((0, 1))) if inside is None else leaning(p, inside)) < 0) != inward
+	held = volume(p - p.mean((0, 1))) if inside is None else leaning(p, inside)
+	if inside is None and abs(held) < 1e-9 * np.ptp(p, axis=(0, 1)).max() ** 3:
+		print(f"warning: {name}: a flat ring holds no volume, so rounding turns it: say which way it faces (facing)", flush=True)
+	flip = (held < 0) != inward
 	n, m = p.shape[:2]
 	q = np.concatenate([p, p[:, :1]], 1) if closed else p
 	across = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(q, axis=1), axis=2), axis=1)], 1)

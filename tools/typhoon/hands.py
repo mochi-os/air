@@ -108,7 +108,7 @@ def stick(m, at, lean=0.0):
 	rest = [((4, 2, 134), (0.0, 1, -0.2), (1, 0, 0.2), oval(30, 31, 2.4)), ((3, 4, 141), (0, 1, -0.3), (1, 0, 0.2), oval(44, 40, 2.3, left=0.72, ahead=0.8)), ((1, 5, 147), (0, 1, -0.34), (1, 0, 0.2), oval(46, 41, 2.3, left=0.7, ahead=0.78)), ((-1, 3, 152), (0, 1, -0.3), (1, 0, 0.16), oval(33, 31, 2.3))]
 	body(m, f, node, "stick.rest", rest, "grip")
 	barrel = [((-2, 0, 146), across, (1, 0, 0.12), oval(28, 31, 2.3)), ((-6, -3, 172), across, (1, 0, 0.14), oval(27, 30, 2.3)), ((-11, -7, 200), across, (1, 0, 0.18), oval(27, 29, 2.3, left=1.12)), ((-16, -10, 222), across, (1, 0, 0.22), oval(26, 28, 2.3, left=1.34)),
-		((-20, -9, 238), across, (1, 0, 0.28), oval(23, 27, 2.3, left=1.42)), ((-25, -7, 250), across, (1, 0, 0.34), oval(21, 26, 2.3, left=1.12)), ((-31, -6, 266), across, (1, 0, 0.42), oval(20.5, 27, 2.3)), ((-40, -5, 290), across, (1, 0, 0.5), oval(23, 33, 2.4)), ((-48, -5, 306), across, (1, 0, 0.55), oval(22, 32, 2.4))]
+		((-20, -9, 238), across, (1, 0, 0.28), oval(23, 27, 2.3, left=1.42)), ((-25, -7, 250), across, (1, 0, 0.34), oval(21, 26, 2.3, left=1.12)), ((-31, -6, 266), across, (1, 0, 0.42), oval(20.5, 27, 2.3)), ((-46, -5, 290), across, (1, 0, 0.5), oval(23, 27, 2.4)), ((-57, -5, 306), across, (1, 0, 0.55), oval(22, 24, 2.4))]     # behind the head's face: 8 mm through it, it hid a button
 	body(m, f, node, "stick.barrel", barrel, "grip", rows=32)
 	# the head: a face looking back and up at the pilot, and the hood ahead of it
 	out = unit((0.82, -0.16, 0.55))

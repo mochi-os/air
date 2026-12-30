@@ -40,11 +40,11 @@ class Model:
 	def cap(self, node, name, ring, finish, inside, **how):
 		mesh.cap(self.part(node), name, ring, finish, inside, **how)
 
-	def pair(self, node, name, rings, finish, inside=None, **how):
+	def pair(self, node, name, rings, finish, inside=None, facing=None, **how):
 		# A starboard sheet and its mirror image on one part
 		for side, word in SIDES:
-			p = np.asarray(rings, float) * [1, side, 1]
-			self.loft(node, f"{name}.{word}", p, finish, inside=None if inside is None else np.asarray(inside, float) * [1, side, 1], **how)
+			p, own = np.asarray(rings, float) * [1, side, 1], lambda v: None if v is None else tuple(np.asarray(v, float) * [1, side, 1])
+			self.loft(node, f"{name}.{word}", p, finish, inside=own(inside), facing=own(facing), **how)
 
 	def tube(self, node, name, line, radius, finish, columns=12, ends=True, **how):
 		# A round bar along a line of points; radius one or one a point

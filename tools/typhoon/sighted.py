@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 KINDS = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
-WIDE = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}
+WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 SMALL = 20000     # cm²: a part smaller than this is judged as if it were this large
 LEAN = 50     # degrees past which a corner's shading is not its own face's: a smooth edge turns no more than 32
 

@@ -8,8 +8,10 @@
 # the paint and the build's own notes to the ledger here. Working frame,
 # millimetres: aft of the nose tip, out to starboard, up from the nose tip.
 #
-# usage: python3 -B check.py MODEL.glb MODEL.json [--only GROUP,...]
+# usage: python3 -B check.py MODEL.glb MODEL.json [--only GROUP,...] [--fewer]
 #        python3 -B check.py --only ledger
+# --fewer: a build without the faces nobody sees, which leaves out the groups that look for them (EVERY): a --whole build passes
+# those, and same.py holds this one to it
 import ast, json, re, sys
 from collections import Counter
 from pathlib import Path
@@ -63,6 +65,8 @@ DOWN = {"gear.doors": 0.5, "gear.nose": 1.0, "gear.main": 1.0}
 POSES = {"at rest": {}, "gear down": DOWN, "opened": {**DOWN, "speedbrake": 1.0, "probe": 1.0, "hook": 1.0}}
 ROUND = [(azimuth, elevation) for elevation in (-60, -20, 0, 10, 25, 65) for azimuth in range(0, 360, 45)]
 TEXEL = 10.0      # how finely it is looked at from all round
+FINER = 3.0       # and where that finds too much: a slit a grid line runs along counts for ten times its width
+MOST = {"from behind": 12, "outside the doors": 0, "through the skin": 2, "past the skin": 30}     # cm² that may show of one part
 GLASS = ("glass",)
 CARRIED = ("rail", "pylon", "tank", "chaff")
 ABOARD = ("cockpit", "cockpit_canopy", "canopy_jack", "canopy_jack_rod", "pilot")
@@ -128,7 +132,7 @@ class Built:
 	def __init__(self, path, document):
 		self.path, self.model, self.document = path, verify.Model(path), document
 		at = document["frame"]["origin"]
-		self.origin = np.array([at["station"], at["lateral"], at["height"]])
+		self.origin = np.array([at["station"], at.get("lateral", 0), at.get("height", 0)])
 		self.joints = verify.joints(document)
 
 	def place(self, p):
@@ -184,7 +188,7 @@ def looked(tris, azimuth, elevation, texel=TEXEL):
 def pictured(tris, azimuth, elevation, texel=TEXEL, kept=None):
 	# The picture from far off one way: the face at each pixel, -1 for none, and how near it is; which faces turn to it; and
 	# spot(pixels) -> the places they show.
-	# kept(facing): the faces drawn, all without it. Faces are drawn in batches by their size on the picture
+	# kept(facing): the faces drawn, all without it. Faces are drawn in batches by their width and height on the picture
 	a, toward = np.radians(azimuth), way(azimuth, elevation)
 	right = np.array([np.sin(a), np.cos(a), 0.0])
 	up = np.cross(toward, right)
@@ -196,17 +200,17 @@ def pictured(tris, azimuth, elevation, texel=TEXEL, kept=None):
 	area = (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
 	facing = (np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]) @ toward) > 0
 	left, foot = np.floor(x.min(1)).astype(int), np.floor(y.min(1)).astype(int)
-	size = np.maximum(np.ceil(x.max(1)).astype(int) - left, np.ceil(y.max(1)).astype(int) - foot) + 1
+	size = np.stack([np.ceil(x.max(1)).astype(int) - left, np.ceil(y.max(1)).astype(int) - foot], 1) + 1
 	near, shown = np.full(wide * tall, -np.inf), np.full(wide * tall, -1)
 	level = np.ceil(np.log2(np.maximum(size, 1))).astype(int)
 	drawn = np.abs(area) > 1e-6
 	if kept is not None:
 		drawn &= kept(facing)
-	for k in np.unique(level[drawn]):
-		n = 2 ** int(k)
-		grid = np.stack(np.meshgrid(np.arange(n), np.arange(n)), -1).reshape(-1, 2)
-		all_ = np.flatnonzero((level == k) & drawn)
-		step = max(int(3e6 // n ** 2), 1)
+	for k in np.unique(level[drawn], axis=0):
+		across, high = 2 ** k
+		grid = np.stack(np.meshgrid(np.arange(across), np.arange(high)), -1).reshape(-1, 2)
+		all_ = np.flatnonzero((level == k).all(1) & drawn)
+		step = max(int(3e6 // (across * high)), 1)
 		for i in (all_[j : j + step] for j in range(0, len(all_), step)):
 			px, py = left[i][:, None] + grid[:, 0], foot[i][:, None] + grid[:, 1]
 			dx, dy = px + 0.5 - x[i, 0][:, None], py + 0.5 - y[i, 0][:, None]
@@ -346,33 +350,65 @@ def closed(built):
 	for pose, drives in POSES.items():
 		tris, names = whole(built.parts(drives))
 		inside, own = np.isin(names, ABOARD), np.array([n.startswith("gear_") and "_door" not in n for n in names])
-		most = {"from behind": {}, "outside the doors": {}, "through the skin": {}, "past the skin": {}}
-		for azimuth, elevation in ROUND:
-			shown, near, facing, spot = pictured(tris, azimuth, elevation)
+		most = {kind: {} for kind in MOST}
+
+		def showing(azimuth, elevation, texel):
+			# {(kind, part): cm²} of what should not show, one way
+			shown, near, facing, spot = pictured(tris, azimuth, elevation, texel)
 			lit = np.flatnonzero(shown >= 0)
 			face = shown[lit]
 			found = {}
 			back = ~facing[face] & (sloping(tris[face], azimuth, elevation) > 0.02)     # one seen edge on shows nothing
 			if back.any():
-				behind = pictured(tris, azimuth, elevation, kept=lambda facing: facing)[1]
+				behind = pictured(tris, azimuth, elevation, texel, kept=lambda facing: facing)[1]
 				found["from behind"] = back & (near[lit] - behind[lit] > 5)
 			if inside[face].any():
-				behind = pictured(tris, azimuth, elevation, kept=lambda facing: facing & ~inside)[1]
+				behind = pictured(tris, azimuth, elevation, texel, kept=lambda facing: facing & ~inside)[1]
 				gap = near[lit] - behind[lit]
 				found["through the skin"], found["past the skin"] = inside[face] & (gap < 100), inside[face] & (gap >= 100)
 			if not drives and own[face].any():
 				found["outside the doors"] = own[face] & ~slotted(spot(lit), azimuth, elevation)
-			for kind, seen in found.items():
-				for name, count in zip(*np.unique(names[face[seen]], return_counts=True)):
-					if count > most[kind].get(name, (0,))[0]:
-						most[kind][name] = count, azimuth, elevation
-		for words, allowed in (("from behind", 12), ("outside the doors", 0), ("through the skin", 2), ("past the skin", 30)):
+			return {(kind, name): count * texel ** 2 / 100 for kind, seen in found.items() for name, count in zip(*np.unique(names[face[seen]], return_counts=True))}
+		for azimuth, elevation in ROUND:
+			found = showing(azimuth, elevation, TEXEL)
+			if any(size > MOST[kind] for (kind, _), size in found.items()):
+				found = showing(azimuth, elevation, FINER)
+			for (kind, name), size in found.items():
+				if size > most[kind].get(name, (0,))[0]:
+					most[kind][name] = size, azimuth, elevation
+		for words, allowed in MOST.items():
 			bad = {k: v for k, v in most[words].items() if v[0] > allowed}
-			for name, (count, azimuth, elevation) in sorted(most[words].items(), key=lambda r: -r[1][0])[:4]:
-				print(f"  {pose}: {name}: {count * TEXEL ** 2 / 100:.0f} cm2 {words}, from azimuth {azimuth}, elevation {elevation}")
+			for name, (size, azimuth, elevation) in sorted(most[words].items(), key=lambda r: -r[1][0])[:4]:
+				print(f"  {pose}: {name}: {size:.0f} cm2 {words}, from azimuth {azimuth}, elevation {elevation}")
 			if words != "outside the doors" or not drives:
 				rows.append((f"{pose}: parts seen {words}", 0, len(bad), 0))
-	return rows + lined(built) + sewn(built)
+	return rows
+
+
+def behind(built):
+	# A missile from all round, its fins straight and turned: no face shown from behind. The game draws none of those, and same.py
+	# misses them too, so a rim wound the wrong way is a hole in both of what it compares
+	rows, texel = [], 2.0
+	for pose, drives in (("at rest", {}), ("fins turned", {"control": 0.5})):
+		tris, names = whole(built.parts(drives))
+		most = {}
+		for azimuth, elevation in ROUND:
+			shown, near, facing, spot = pictured(tris, azimuth, elevation, texel)
+			lit = np.flatnonzero(shown >= 0)
+			face = shown[lit]
+			back = ~facing[face] & (sloping(tris[face], azimuth, elevation) > 0.02)
+			if not back.any():
+				continue
+			hidden = pictured(tris, azimuth, elevation, texel, kept=lambda facing: facing)[1]
+			back &= near[lit] - hidden[lit] > 2
+			at = spot(lit)
+			for name, count in zip(*np.unique(names[face[back]], return_counts=True)):
+				if count > most.get(name, (0,))[0]:
+					most[name] = count, azimuth, elevation, at[back & (names[face] == name)].mean(0).round(0).tolist()
+		for name, (count, azimuth, elevation, at) in sorted(most.items(), key=lambda r: -r[1][0]):
+			print(f"  {pose}: {name}: {count * texel ** 2:.0f} mm2 from behind, from azimuth {azimuth}, elevation {elevation}, about {at}")
+		rows.append((f"{pose}: mm² of one part seen from behind", 0, float(max([v[0] for v in most.values()], default=0)) * texel ** 2, 40))
+	return rows
 
 
 def way(azimuth, elevation):
@@ -590,29 +626,69 @@ def dressed(built):
 def shaded(built):
 	# Each corner's shading in the file against its own face: a bake taken from the cache once left whole parts with another's
 	import sighted
-	return sighted.shaded(built.path)
+	return sighted.shaded(built.path) + bent(built.path)
 
 
-GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "held": held, "places": places, "vitals": vitals, "torn": torn, "dressed": dressed, "shaded": shaded}
+def bent(path):
+	# Each corner's shading at full load against its shading at rest, turned as its own face turns with the bending wing. A long
+	# narrow face tips on its own as its long edge sags: that counts only where it stands a corner off by more than lean.py may
+	import flex
+	import lean
+	document, _, read = flex.opened(path)
+	unit = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
+
+	def framed(t):
+		along, out = unit(t[:, 1] - t[:, 0]), unit(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]))
+		return np.stack([along, np.cross(out, along), out], 1)
+	most, count, load = 0.0, 0, max(flex.LOADS)
+	for mesh in document["meshes"]:
+		for piece in (p for p in mesh["primitives"] if p.get("targets")):
+			at, by, f = piece["attributes"], piece["targets"][0], read(piece["indices"], 1)[:, 0].astype(int).reshape(-1, 3)
+			p, n, move = (read(i, 3).astype(float) for i in (at["POSITION"], at["NORMAL"], by["POSITION"]))
+			turn = read(by["NORMAL"], 3).astype(float) if "NORMAL" in by else np.zeros_like(n)
+			before, after = p[f], (p + load * move)[f]
+			long = np.linalg.norm(before - np.roll(before, -1, 1), axis=2).max(1)
+			wide = np.linalg.norm(np.cross(before[:, 1] - before[:, 0], before[:, 2] - before[:, 0]), axis=1) / np.maximum(long, 1e-12)
+			turned = np.einsum("nki,nkj->nij", framed(after), framed(before))
+			off = np.arccos(np.clip((np.einsum("nij,ncj->nci", turned, unit(n)[f]) * unit(n + load * turn)[f]).sum(2), -1, 1)).max(1)
+			most, count = max(most, float(np.degrees(off[wide * np.sin(off) > lean.OFF].max(initial=0)))), count + int((wide > 0.001).sum())
+	if count < 1000:
+		sys.exit(f"shaded: only {count} faces bend")
+	return [(f"at {load:g} g: corners of the bent wings shaded off as their skin turns, degrees at the worst", 0, most, 2)]
+
+
+GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "lined": lined, "sewn": sewn, "held": held, "places": places, "vitals": vitals, "torn": torn, "dressed": dressed, "shaded": shaded}
+MISSILE = {"behind": behind}
+EVERY = ("pairs", "lined", "sewn", "held", "torn")      # what touches, meets or mirrors behind what covers it
+
+
+def suited(document):
+	# The groups for what the points file describes: a missile sheds nothing
+	return MISSILE if document and "sheds" not in document.get("points", {"sheds": 0}) else GROUPS
 
 
 def main():
-	arguments, only = sys.argv[1:], list(GROUPS)
+	arguments, only = sys.argv[1:], None
 	if "--only" in arguments:
 		i = arguments.index("--only")
 		only = arguments[i + 1].split(",")
 		del arguments[i : i + 2]
-	unknown = set(only) - set(GROUPS)
+	fewer = "--fewer" in arguments
+	arguments = [a for a in arguments if a != "--fewer"]
+	document = json.loads(Path(arguments[1]).read_text()) if len(arguments) > 1 else None
+	groups = suited(document)
+	only = [g for g in only or groups if not fewer or g not in EVERY]
+	unknown = set(only) - set(groups)
 	if unknown:
 		sys.exit(f"no such group: {', '.join(sorted(unknown))}")
 	built = None
 	if arguments:
-		built = Built(arguments[0], json.loads(Path(arguments[1]).read_text()))
+		built = Built(arguments[0], document)
 	elif only != ["ledger"]:
 		sys.exit("a model and its points file are needed")
 	failed = 0
 	for group in only:
-		rows = GROUPS[group](built)
+		rows = groups[group](built)
 		if not rows:
 			sys.exit(f"{group}: measured nothing")
 		for what, expected, measured, slack in rows:
