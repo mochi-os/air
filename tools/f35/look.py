@@ -27,9 +27,10 @@ GROUND = {"gear.main": 1, "gear.nose": 1, "gear.doors": 1, "oleo.left": parts.ge
 
 
 def made():
-	# The jet's nodes, kept between runs while the scripts and facts stay the same
+	# The jet's nodes, kept between runs while the scripts and facts stay the same; each jet's last alone, 40 MB
 	key = hashlib.sha256(b"".join(open(os.path.join(HERE, n), "rb").read() for n in sorted(os.listdir(HERE)) if n.endswith(".py") and n not in ("look.py", "fit.py", "build.py") or n in ("facts.json", airframe.JET + ".json"))).hexdigest()[:20]
-	path = os.path.join(HERE, "references", "drafts", "cache", key + ".npz")
+	folder = os.path.join(HERE, "references", "drafts", "cache")
+	path = os.path.join(folder, f"{airframe.JET}-{key}.npz")
 	if os.path.exists(path):
 		with np.load(path) as f:
 			out = {}
@@ -38,9 +39,12 @@ def made():
 				out.setdefault(node, []).append((f[name], finish))
 			return out
 	out = parts.nodes()
-	os.makedirs(os.path.dirname(path), exist_ok=True)
+	os.makedirs(folder, exist_ok=True)
 	np.savez(path + ".part.npz", **{f"{node}/{i}/{finish}": t for node, items in out.items() for i, (t, finish) in enumerate(items)})
 	os.replace(path + ".part.npz", path)
+	for name in os.listdir(folder):
+		if name.startswith(airframe.JET + "-") and ".part." not in name and name != os.path.basename(path):
+			os.remove(os.path.join(folder, name))
 	return out
 
 

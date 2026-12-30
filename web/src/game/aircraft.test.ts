@@ -98,7 +98,7 @@ describe('the aircraft', () => {
   })
 
   it('is called by its common name on the radio, or its designation where it has none', () => {
-    expect([STANDARD, 'f35c', 'j15t', 'j35'].map((kind) => spoken(kind))).toEqual(['Hornet', 'Lightning', 'Flying Shark', 'J-35'])
+    expect([STANDARD, 'f35a', 'f35b', 'f35c', 'a10c', 'f16c52plus', 'j15t', 'j35'].map((kind) => spoken(kind))).toEqual(['Hornet', 'Lightning', 'Lightning', 'Lightning', 'Thunderbolt', 'Fighting Falcon', 'Flying Shark', 'J-35'])
   })
 
   it('names each in a recording and reads it back', () => {

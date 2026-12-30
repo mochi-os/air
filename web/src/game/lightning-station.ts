@@ -299,3 +299,7 @@ const [document] = Object.values(import.meta.glob<Points>('../assets/f35-cockpit
 const model = built['f35-cockpit-new.glb']
 // cockpit is all three jets', once tools/f35 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null
+
+// within is the cockpit as it stands in a jet whose model has its design eye at eye: the F-35C's origin lies 1.1 in
+// (28 mm) ahead of the A's and B's.
+export const within = (eye: number[]): Cockpit | null => cockpit && { ...cockpit, offset: eye[0] - cockpit.points.cockpit.eye![0] }

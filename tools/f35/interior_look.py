@@ -5,8 +5,9 @@
 # Draws the cockpit (interior.py) shaded and lettered, without Blender: from the pilot's eye, or through a solved cockpit photo with the
 # shape's edges laid over the photo beside it.
 #
-# usage: python3 -B interior_look.py OUT.jpg [VIEW ...] [--width W] [--drive NAME=VALUE,...] [--gain G]
+# usage: python3 -B interior_look.py OUT.jpg [VIEW ...] [--width W] [--drive NAME=VALUE,...] [--gain G] [--without REGION,...]
 #   VIEW: YAW,PITCH,LENS[,aft,port,up] (degrees right and up of ahead, the lens in mm, the eye moved by inches), or PHOTO[:x0,y0,x1,y1] in its pixels
+#   --without: leaves out regions that stand between a photo's camera and what it is to be compared with (seat, canopy, stick, ...)
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -105,16 +106,18 @@ def lettered(picture, m, matrix, project, eye, scale, near):
 			x, y = (uv[0]).astype(int)
 			if not (0 <= x < picture.width and 0 <= y < picture.height) or near[y, x] < deep[0] - 0.25:
 				continue
-			draw.line([tuple(p) for p in uv], fill=(214, 220, 214), width=max(1, round(high * 0.13 * scale / deep.mean())))
+			draw.line([tuple(p) for p in uv], fill=(16, 16, 16) if l.get("group") == "stencil" else (214, 220, 214), width=max(1, round(high * 0.13 * scale / deep.mean())))
 
 
 def main():
-	words, args, width, gain, drives = iter(sys.argv[1:]), [], 1200, 1.7, {}
+	words, args, width, gain, drives, without = iter(sys.argv[1:]), [], 1200, 1.7, {}, ()
 	for a in words:
 		if a == "--width":
 			width = int(next(words))
 		elif a == "--gain":
 			gain = float(next(words))
+		elif a == "--without":        # regions to leave out: what stands between a photo's camera and the panels
+			without = tuple(next(words).split(","))
 		elif a == "--drive":
 			drives = {k: float(v) for k, v in (w.split("=") for w in next(words).split(","))}
 		else:
@@ -125,7 +128,9 @@ def main():
 	corners, colours = [], []
 	for node, items in m.nodes.items():
 		M = matrix[node]
-		for t, finish in items:
+		for (t, finish), region in zip(items, m.regions[node]):
+			if region in without:
+				continue
 			corners.append(t @ M[:3, :3].T + M[:3, 3])
 			colours.append(np.tile(encoded(np.minimum(np.array(finishes[finish]) * gain, 1)) * 255, (len(t), 1)))
 	corner, colour = np.concatenate(corners), np.concatenate(colours)

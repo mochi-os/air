@@ -48,12 +48,26 @@ the other way, and `build.py` reverses every rotation axis and winding as it wri
 **The player's cockpit**
 
 - `interior.json`: every part's place, size and kind, with its source or guess. `kit.py`: knobs, switches, keys,
-  bezels, belts and their joints. `interior.py`: the cockpit assembled from both.
-- `interior_look.py`: the view from the pilot's eye, or through a solved photo's camera.
+  guards, bezels, belts and their joints. `controls.py`: the controls there is one of (gear handle, jettison knob,
+  canopy latch and crank, standby display, pedal handle, air outlet). `forms.py`: soft and moulded forms (cushions, webbing, hoses, grips from a field).
+  `seat.py`: the US16E seat. `hands.py`: the throttle and stick. `hood.py`: the glare shield, flat faces between
+  measured corners. `surround.py`: the canopy bow's and rail's fittings, the arm rests, looms, boxes and foot well.
+  `furnish.py`: what fills the sills, the walls beside the elbows, the consoles' edges and the foot well, nearly all
+  guessed. `interior.py`: the display, panels and shell, and the whole assembled from all of them (`assemble(detail)`:
+  the outside views' copy is cut coarser and leaves the furnishings out).
+- `interior_look.py`: the view from the pilot's eye, or through a solved photo's camera (`--without` takes out what
+  stands between that camera and the part compared).
 - `interior_build.py`: one skeleton, a bone a control, in five meshes (`panels`, `panels_shell`, `panels_seat`,
-  `screens`, `lenses`), and the points file `cockpit.ts` reads.
+  `screens`, `lenses`), and the points file `cockpit.ts` reads. A face gets texels by how near it comes to an eye that
+  sees it over the head's travel (`regard`), and few if none does. Islands that share an edge lie joined
+  (`unrolled`), so that a knob's side is no row of slivers, and a knob that turns is shaded over its whole travel; the
+  build stops if too much of what is seen lies on slivers or a knob is dark on one side. Paint has a grain and no clouds; cloth lies square
+  to the seat.
 - `interior_check.py`: every line of sight from the head's travel ends on the cockpit or crosses glass, and nothing
   stands through the skin.
+- `interior_form.py [CONTROL ...] [--list]`: the form of each control, from where the pilot sees most of it: no
+  square-cut corner or coarse facet, no open back or gap at rest or thrown, and the parts and colours its photos show;
+  and every outline in the cockpit covered once by the faces it is cut into.
 - `apps/air/web/src/game/lightning.test.ts`: the engine's own reader takes the built file, reaches every control, and
   moves the stick, throttle, pedals and gear handle the right way.
 
@@ -64,7 +78,7 @@ the other way, and `build.py` reverses every rotation axis and winding as it wri
     python3 -B check.py OUT.glb OUT.json
     python3 -B clear.py OUT.glb OUT.json
     python3 -B interior_build.py OUT.glb OUT.json [--draft] [--cache DIR]
-    python3 -B interior_check.py
+    python3 -B interior_check.py && python3 -B interior_form.py
     python3 -B ../texswap.py OUT.glb ../../web/src/assets/f35-cockpit-new.glb uastc "" 3        (the cockpit's pictures packed for the graphics card: 90 MB there instead of 358)
 
 `--draft` skips the occlusion, and keeps every face unless given `--lean`. The checks want every face, so run them on a

@@ -143,6 +143,17 @@ describe('the F-35 as the game draws it', () => {
 
   // each built model's own points file, where this tree has one
   describe.skipIf(!Object.keys(rows).length)('from its points file', () => {
+    it.each(Object.entries(rows))('%s has the shared cockpit as far behind its nose as the others, its origin allowed for', async (_, row) => {
+      const cockpit = await row.cockpit?.()
+      if (!cockpit) return
+      const { station } = (row.exterior.points as unknown as { frame: { station: number } }).frame // inches aft of the nose's tip
+      const own = (cockpit.points as unknown as { frame: { origin: { station: number } } }).frame.origin.station
+      expect(cockpit.offset).toBeCloseTo((station - own) * 0.0254, 4)
+      const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
+      expect(engine).toMatch(/root\.position\.x=pit_module\?\.offset\?\?0;/)
+      expect(engine).toMatch(/g\.userData\.eye=\{ x:eye\[0\]\+root\.position\.x,/)
+    })
+
     it.each(Object.entries(rows))('%s stands over the physics\' contacts, with every light and one exit', (kind, row) => {
       const points = row.exterior.points.points as unknown as {
         gear: Record<string, { axle: number[]; radius: number }>

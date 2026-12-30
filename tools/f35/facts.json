@@ -6790,61 +6790,16 @@
   }
  },
  "cockpit": {
-  "about": "What the outside views see under the glass, beside the detailed cockpit's own hood, panels, consoles and seat (interior.json). The hood's line, the helmet, the headbox and the deck behind are cast on the centre plane from dvids-8445966 and commons-gerwing-020475, which agree within 2 in (canopy-2026-12-23/cast.py). The helmet is where dvids-9509705, 9276510 and 9734590 cross it, three pilots within 1 in. The rest is guessed: the seat's foot below the headbox, the tub, and the pilot's body under the helmet",
+  "about": "What the outside views see under the glass, beside the detailed cockpit's own hood, panels, consoles and seat (interior.json). The hood's line, the helmet, the headbox and the deck behind are cast on the centre plane from dvids-8445966 and commons-gerwing-020475, which agree within 2 in (canopy-2026-12-23/cast.py). The helmet is where dvids-9509705, 9276510 and 9734590 cross it, three pilots within 1 in. The rest is guessed: the tub, and the pilot's body under the helmet",
   "unit": "in",
   "seat": {
-   "foot": [
-    134.0,
-    8.0
+   "about": "Where the corner of the seat's back and pan stands, [aft, up], and how far its rails lean aft, degrees: its side view out of the jet (dc-dv4101797) laid on eight marks of the headbox, its rods and the parachute's container cast from dvids-8445966, within 1.2 in; 22 to 27 degrees with any one mark left out (research seat-2026-12-28/lean.py). A seat is raised and lowered by 7.4 in, so another jet's may stand higher or lower",
+   "source": "photo match",
+   "corner": [
+    131.0,
+    16.0
    ],
-   "lean": 0.26,
-   "head": [
-    143.0,
-    42.0
-   ],
-   "box": [
-    [
-     139.4,
-     5.6,
-     34,
-     43.6
-    ],
-    [
-     141.2,
-     7.4,
-     33.5,
-     46.4
-    ],
-    [
-     144,
-     8.6,
-     33,
-     47.2
-    ],
-    [
-     151,
-     9.0,
-     33,
-     47.4
-    ],
-    [
-     157.4,
-     8.6,
-     33.5,
-     47.8
-    ],
-    [
-     159.2,
-     8.0,
-     34,
-     46.8
-    ]
-   ],
-   "pad": [
-    142.8,
-    147.4,
-    49.6
-   ]
+   "lean": 24.6
   },
   "pilot": {
    "head": [
@@ -6853,29 +6808,29 @@
     44.5
    ],
    "neck": [
-    133.6,
+    133.4,
     0,
-    37.5
+    38.4
    ],
    "chest": [
-    132.8,
+    131.4,
     0,
-    26.8
+    29.5
    ],
    "hip": [
-    129.4,
+    125.6,
     0,
-    12.6
+    20.0
    ],
    "shoulder": [
-    133.9,
+    133.0,
     8.0,
-    32.2
+    35.0
    ],
    "elbow": [
-    131.0,
-    13.4,
-    22.4
+    129.5,
+    12.6,
+    25.6
    ],
    "hand": [
     119.8,
@@ -6883,13 +6838,13 @@
     24.3
    ],
    "knee": [
-    108.6,
-    6.6,
-    18.6
+    107.6,
+    6.2,
+    23.8
    ],
    "foot": [
-    93.0,
-    5.6,
+    98.5,
+    5.7,
     7.6
    ]
   },

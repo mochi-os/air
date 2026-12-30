@@ -254,13 +254,13 @@ def bulkhead():
 
 def fittings():
 	# What the outside views see under the glass: the tub, and in it the detailed cockpit (interior.py) at rest, less its own shell and
-	# canopy, its pedals and what is too small to see from out there
+	# canopy, its pedals and what is too small to see from out there, its soft and moulded forms cut coarser
 	import interior
-	m, out = interior.assemble(), [(tub(), "interior")]
+	m, out = interior.assemble(0.38), [(tub(), "interior")]
 	for node, items in sorted(m.nodes.items()):
-		if node != "fixed" and not node.startswith(("stick_", "throttle", "seat_")):
+		if node not in ("fixed", "stick_pitch", "stick_roll", "stick_trigger", "stick_paddle", "throttle") and not node.startswith("seat_"):        # nor the grips' buttons
 			continue
 		for (t, finish), region in zip(items, m.regions[node]):
-			if region not in ("shell", "canopy", "pedals") and finish not in ("screw", "metal", "lens"):
+			if region not in ("shell", "canopy", "pedals", "trim", "boxes", "stowage") and finish not in ("screw", "metal", "lens", "stitch", "tan", "teal"):
 				out.append((t, {"screen": "display", "glassy": "glass"}.get(finish, f"pit_{finish}")))
 	return out

@@ -10,6 +10,8 @@
 # IN: places (T, 3, 3) with x forward, y up and z to starboard, normals the same, uv (T, 3, 2) down from the top, sheet (T,)
 # the sheet's number or -1, moving (T,) whether it is on a part that moves, sizes (across and down, a sheet), reach
 # (metres), samples, band (texels baked at a time).
+# With turn (T,) each face's knob or -1 and hinges (K, 8) the knobs' places, axes and the angles they turn between, in radians: a
+# knob's faces take the mean of what they see over its whole travel, or the dark side baked at rest turns up to the light with it.
 # OUT: s0, s1, ... (down, across) 8 bit, rows from the top: the moving parts as they rest, everything else as it is with
 # them off, so that what one uncovers is not black.
 import os
@@ -35,8 +37,8 @@ scene.world.light_settings.distance = float(given["reach"])
 sizes = given["sizes"].tolist()
 
 
-def picture(name, wide, high):
-	image = bpy.data.images.new(name, wide, high, alpha=False, float_buffer=False)
+def picture(name, wide, high, floating=False):
+	image = bpy.data.images.new(name, wide, high, alpha=False, float_buffer=floating)
 	image.colorspace_settings.name = "Non-Color"
 	return image
 
@@ -56,9 +58,12 @@ for k in range(len(sizes) + 1):   # the last for the plain paints
 flats, sheets = {}, {}   # by object: its places on the sheets, rows from the bottom, and each face's sheet
 
 
-def made(name, mine):
+def turn(p):
 	# Blender's axes are x forward, y to port, z up
-	turn = lambda p: np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1).astype(np.float32)
+	return np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1).astype(np.float32)
+
+
+def made(name, mine):
 	count = int(mine.sum())
 	mesh = bpy.data.meshes.new(name)
 	mesh.vertices.add(count * 3)
@@ -84,7 +89,20 @@ def made(name, mine):
 	return thing
 
 
-fixed, moving = made("fixed", ~given["moving"]), made("moving", given["moving"])
+turned = given["turn"] >= 0 if "turn" in given else np.zeros(len(given["sheet"]), bool)
+fixed, moving = made("fixed", ~given["moving"]), made("moving", given["moving"] & ~turned)
+knobs = made("knobs", turned) if turned.any() else None
+POSES = 9        # each knob's turns between the ends of its travel, evenly
+
+
+def pose(share=None):
+	# Every knob turned to this share of its travel, or back as it was built
+	knob = given["hinges"][given["turn"][turned]]
+	place, axis, angle = knob[:, None, :3], knob[:, None, 3:6], (0 * knob[:, 6] if share is None else knob[:, 6] + share * (knob[:, 7] - knob[:, 6]))[:, None, None]
+	spun = lambda p: p * np.cos(angle) + np.cross(np.broadcast_to(axis, p.shape), p) * np.sin(angle) + axis * (p * axis).sum(-1, keepdims=True) * (1 - np.cos(angle))
+	knobs.data.vertices.foreach_set("co", turn(spun(given["places"][turned] - place) + place).ravel())
+	knobs.data.update()
+	knobs.data.normals_split_custom_set(turn(spun(given["normals"][turned])).reshape(-1, 3).tolist())
 
 
 def bake(thing, k, low, rows, tall):
@@ -92,7 +110,7 @@ def bake(thing, k, low, rows, tall):
 	flat, mine = flats[thing.name], sheets[thing.name] == k
 	high = flat[mine, :, 1] * tall
 	if not mine.any() or high.max() < low or high.min() > low + rows:
-		return
+		return False
 	flat = flat.copy()
 	flat[mine, :, 1] = (high - low) / rows
 	thing.data.uv_layers["atlas"].data.foreach_set("uv", flat.ravel())
@@ -101,6 +119,13 @@ def bake(thing, k, low, rows, tall):
 	thing.select_set(True)
 	bpy.context.view_layer.objects.active = thing
 	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)
+	return True
+
+
+def read(image):
+	pixels = np.empty(image.size[0] * image.size[1] * 4, np.float32)
+	image.pixels.foreach_get(pixels)
+	return pixels.reshape(image.size[1], image.size[0], 4)[:, :, 0]
 
 
 out = {}
@@ -112,11 +137,27 @@ for k, (wide, tall) in enumerate(sizes):
 		image = targets[k].image = picture("band", wide, rows)
 		moving.hide_render = False
 		bake(moving, k, low, rows, tall)
+		total = 0.0
+		for n in range(POSES if knobs else 0):
+			pose((n + 0.5) / POSES)
+			targets[k].image = picture("knobs", wide, rows, floating=True)
+			targets[k].image.pixels.foreach_set(np.full(wide * rows * 4, -1, np.float32))        # what no knob covers stays below nothing
+			some = bake(knobs, k, low, rows, tall)
+			total = total + read(targets[k].image)
+			bpy.data.images.remove(targets[k].image)
+			targets[k].image = image
+			if not some:
+				break
+		if knobs:
+			pose()
+			knobs.hide_render = True
 		moving.hide_render = True
 		bake(fixed, k, low, rows, tall)
-		pixels = np.empty(wide * rows * 4, np.float32)
-		image.pixels.foreach_get(pixels)
-		out[f"s{k}"][tall - low - rows : tall - low] = (pixels.reshape(rows, wide, 4)[::-1, :, 0] * 255 + 0.5).astype(np.uint8)
+		pixels = read(image)
+		if knobs:
+			knobs.hide_render = False
+			pixels = np.where(total > -0.5, total / POSES, pixels)
+		out[f"s{k}"][tall - low - rows : tall - low] = (pixels[::-1] * 255 + 0.5).astype(np.uint8)
 		targets[k].image = scrap
 		bpy.data.images.remove(image)
 		print(f"sheet {k}, rows {low} to {low + rows} of {tall}", file=sys.stderr, flush=True)

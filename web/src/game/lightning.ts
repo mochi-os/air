@@ -69,6 +69,7 @@ export function value(drive: string, jet: Jet & { lifted?: Lifted | null; stages
 // metres in the jet's frame: x forward, y up, z to starboard.
 export interface Points {
   hardpoints: Record<string, Hardpoint & { parts: string[] }>
+  eye?: number[] // the pilot's design eye
   [name: string]: unknown
 }
 
@@ -138,7 +139,7 @@ function row(kind: string) {
   document.points.carriage = carriage(document.points)
   const { length, stance, weight, area } = SIZES[kind]
   return {
-    ...(built['f35-cockpit-new.glb'] && { cockpit: () => import('./lightning-station').then((m) => m.cockpit) }), // all three jets', loaded for the pilot's own alone (station.ts)
+    ...(built['f35-cockpit-new.glb'] && { cockpit: () => import('./lightning-station').then((m) => m.within(document.points.eye!)) }), // all three jets', loaded for the pilot's own alone (station.ts)
     far: built[`${kind}-far-new.glb`], // its distant stages, once built
     stages: document.stages,
     length,

@@ -190,7 +190,7 @@ describe('the main menu', () => {
     const choice = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'AircraftChoice'))!
     const listed = (offered: unknown, value: string) => elements(probe(choice.type, { ...choice.props, offered, value })[0]).find((e) => named(e, 'Picker'))!.props as { value: string; options: { value: string; label: string }[] }
     const every = listed(CATALOGUE, 'su57')
-    expect(every.options.map((o) => o.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
+    expect(every.options.map((o) => o.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II V/STOL', 'F-35C Lightning II CATOBAR', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
     expect(every.value).toBe('su57')
     expect(listed(CATALOGUE, 'no such jet').value).toBe(STANDARD) // the one flown for it (aircraft.ts asked), not the list's first
   })
@@ -303,7 +303,7 @@ describe('the main menu', () => {
       expect(String(columns.props.className)).toContain('lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')
       expect((columns.props.children as Element[]).map((column) => elements(column).some((e) => named(e, 'Armed')))).toEqual([true, false])
       // each aircraft by name, those released on
-      expect(page.switches.map((e) => e.props.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II', 'F-35C Lightning II', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
+      expect(page.switches.map((e) => e.props.label)).toEqual(['A-10C Thunderbolt II', 'F-16C Block 52+ Fighting Falcon', 'F-22A Raptor', 'F-35A Lightning II', 'F-35B Lightning II V/STOL', 'F-35C Lightning II CATOBAR', 'F/A-18C Hornet', 'H125', 'J-15T Flying Shark', 'J-20', 'J-35', 'KF-16C Block 52 Fighting Falcon', 'Rafale EH', 'SR22', 'SR22T', 'Su-57 Felon', 'Typhoon FGR4'])
       expect(page.on).toEqual(CATALOGUE.filter((a) => a.released).map((a) => a.name))
       expect(page.switches.filter((e) => e.props.disabled).map((e) => e.props.label)).toEqual(['F/A-18C Hornet']) // the last one on stays on
       const two = drawn(flip('J-35'))

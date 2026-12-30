@@ -19,7 +19,7 @@ export { STANDARD }
 // saved config and in the server's catalogue (world aircraft.go).
 export interface Aircraft {
   kind: string
-  name: string // the designation, and the common name of one that has one, the same in every language
+  name: string // the designation, the common name of one that has one, and how a version of its own flies from a ship, the same in every language
   recorded: string // its name in a recording, as Tacview knows it
   released: boolean
   symbol: string // what a radar warning receiver draws for its radar
@@ -36,8 +36,8 @@ export const CATALOGUE: readonly Aircraft[] = [
   { kind: 'su57', name: 'Su-57 Felon', recorded: 'Su-57', released: airframe('su57').released, symbol: '57', lettered: true },
   { kind: 'j15t', name: 'J-15T Flying Shark', recorded: 'J-15T', released: airframe('j15t').released, symbol: '15', lettered: true },
   { kind: 'f35a', name: 'F-35A Lightning II', recorded: 'F-35A', released: airframe('f35a').released, symbol: '35' },
-  { kind: 'f35c', name: 'F-35C Lightning II', recorded: 'F-35C', released: airframe('f35c').released, symbol: '35' },
-  { kind: 'f35b', name: 'F-35B Lightning II', recorded: 'F-35B', released: airframe('f35b').released, symbol: '35' },
+  { kind: 'f35c', name: 'F-35C Lightning II CATOBAR', recorded: 'F-35C', released: airframe('f35c').released, symbol: '35' },
+  { kind: 'f35b', name: 'F-35B Lightning II V/STOL', recorded: 'F-35B', released: airframe('f35b').released, symbol: '35' },
   { kind: 'j35', name: 'J-35', recorded: 'J-35', released: airframe('j35').released, symbol: 'J35', lettered: true },
   { kind: 'rafale', name: 'Rafale EH', recorded: 'Rafale', released: airframe('rafale').released, symbol: 'RF' },
   { kind: 'typhoon', name: 'Typhoon FGR4', recorded: 'Typhoon', released: airframe('typhoon').released, symbol: 'EF' },
@@ -195,9 +195,9 @@ export function title(kind: string, catalogue = CATALOGUE): string {
 }
 
 // spoken is what a pilot calls an aircraft on the radio, the same in every
-// language: its common name, "Lightning" for the F-35C Lightning II, or its
-// designation where it has none.
+// language: its common name, "Lightning" for the F-35C Lightning II CATOBAR, or
+// its designation where it has none.
 export function spoken(kind: string, catalogue = CATALOGUE): string {
   const name = title(kind, catalogue)
-  return /\d\S* (\D+?)(?: II)?$/.exec(name)?.[1] ?? name
+  return /\d\S* (\D+?)(?: II\b.*)?$/.exec(name)?.[1] ?? name
 }
