@@ -1,0 +1,13882 @@
+{
+	"frame": {
+		"origin": {
+			"station": 3320.0,
+			"height": 1500.0,
+			"lateral": 0.0,
+			"about": "the exterior's own (../build.py): millimetres aft from the certificate's datum, up from the ground, to starboard"
+		}
+	},
+	"joints": {
+		"accumulator_test": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.accumulator_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"accumulator_test_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.accumulator_test_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.832596
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0,
+			"holds": {
+				"drive": "cockpit.accumulator_test",
+				"value": 0
+			}
+		},
+		"anticollision": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.anticollision",
+			"keys": [
+				[
+					0.0,
+					-0.331613
+				],
+				[
+					1.0,
+					0.331613
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"audio_auxiliary": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_auxiliary",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_com_1": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_com_1",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_com_2": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_com_2",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_com_3": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_com_3",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_copilot": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_copilot",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "audio_push",
+			"smooth": true,
+			"endless": true
+		},
+		"audio_marker": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_marker",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_microphone_1": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_microphone_1",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_microphone_2": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_microphone_2",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_microphone_3": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_microphone_3",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_music": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_music",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_nav_1": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_nav_1",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_nav_2": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_nav_2",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"audio_passengers": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_passengers",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_pilot": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_pilot",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_push": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_speaker": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_speaker",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_squelch": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_squelch",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"audio_telephone": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.audio_telephone",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"avionics": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.avionics",
+			"keys": [
+				[
+					0.0,
+					-0.331613
+				],
+				[
+					1.0,
+					0.331613
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"battery": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.battery",
+			"keys": [
+				[
+					0.0,
+					-0.331613
+				],
+				[
+					1.0,
+					0.0
+				],
+				[
+					2.0,
+					0.331613
+				]
+			],
+			"parent": "fixed",
+			"positions": 3,
+			"rest": 1
+		},
+		"battery_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.86885,
+				0.49508,
+				0.0
+			],
+			"drive": "cockpit.battery_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.308997
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 1,
+			"holds": {
+				"drive": "cockpit.battery",
+				"value": 2
+			}
+		},
+		"cabin_light": {
+			"motion": "slide",
+			"axis": [
+				-0.41882,
+				-0.90807,
+				0.0
+			],
+			"drive": "cockpit.cabin_light",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.001
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"ceiling_level": {
+			"motion": "rotate",
+			"axis": [
+				-0.10968,
+				-0.99397,
+				0.0
+			],
+			"drive": "cockpit.ceiling_level",
+			"keys": [
+				[
+					0.0,
+					2.443461
+				],
+				[
+					1.0,
+					-2.059489
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0.6
+		},
+		"cockpit_light": {
+			"motion": "rotate",
+			"axis": [
+				-0.41882,
+				-0.90807,
+				0.0
+			],
+			"drive": "cockpit.cockpit_light",
+			"keys": [
+				[
+					0.0,
+					2.443461
+				],
+				[
+					1.0,
+					-2.059489
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0.6
+		},
+		"cockpit_light_mode": {
+			"motion": "slide",
+			"axis": [
+				-0.41882,
+				-0.90807,
+				0.0
+			],
+			"drive": "cockpit.cockpit_light_mode",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.001
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"collective": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.collective",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"collective_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.collective",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"compass": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"drive": "flight.heading",
+			"keys": [
+				[
+					-3.141593,
+					-3.141593
+				],
+				[
+					3.141593,
+					3.141593
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"flown": true
+		},
+		"demisting": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"drive": "cockpit.demisting",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-4.712389
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"display_left_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_left_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "display_left_push",
+			"smooth": true,
+			"endless": true
+		},
+		"display_left_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_left_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"display_left_push": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_left_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"display_power": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_power",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0006
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"display_right_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_right_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "display_right_push",
+			"smooth": true,
+			"endless": true
+		},
+		"display_right_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_right_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"display_right_push": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.display_right_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"elt": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.elt",
+			"keys": [
+				[
+					0.0,
+					-0.15708
+				],
+				[
+					1.0,
+					0.0
+				],
+				[
+					2.0,
+					0.15708
+				]
+			],
+			"parent": "fixed",
+			"positions": 3,
+			"rest": 1,
+			"springs": [
+				0
+			]
+		},
+		"emergency": {
+			"motion": "slide",
+			"axis": [
+				-0.48564,
+				0.87416,
+				0.0
+			],
+			"drive": "cockpit.emergency",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.002
+				]
+			],
+			"parent": "collective",
+			"momentary": true
+		},
+		"emergency_left": {
+			"motion": "slide",
+			"axis": [
+				-0.48564,
+				0.87416,
+				0.0
+			],
+			"drive": "cockpit.emergency_left",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.002
+				]
+			],
+			"parent": "collective_left",
+			"momentary": true
+		},
+		"engine": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.engine",
+			"keys": [
+				[
+					0.0,
+					-0.383972
+				],
+				[
+					1.0,
+					0.383972
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"engine_backup_test": {
+			"motion": "slide",
+			"axis": [
+				-0.10968,
+				-0.99397,
+				0.0
+			],
+			"drive": "cockpit.engine_backup_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"engine_backup_test_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.engine_backup_test_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.832596
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0,
+			"holds": {
+				"drive": "cockpit.engine_backup_test",
+				"value": 0
+			}
+		},
+		"engine_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.1191,
+				0.99288,
+				0.0
+			],
+			"drive": "cockpit.engine_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.308997
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 1,
+			"holds": {
+				"drive": "cockpit.engine",
+				"value": 1
+			}
+		},
+		"fire_test": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.fire_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"fuel_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.fuel_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.396263
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0,
+			"holds": {
+				"drive": "cockpit.fuel_lever",
+				"value": 0
+			}
+		},
+		"fuel_lever": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.fuel_lever",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.082104
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"fuel_pump": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.fuel_pump",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"generator": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.generator",
+			"keys": [
+				[
+					0.0,
+					-0.331613
+				],
+				[
+					1.0,
+					0.0
+				],
+				[
+					2.0,
+					0.331613
+				]
+			],
+			"parent": "fixed",
+			"positions": 3,
+			"rest": 1,
+			"springs": [
+				0
+			]
+		},
+		"heating": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"drive": "cockpit.heating",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-4.712389
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"horn": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.horn",
+			"keys": [
+				[
+					0.0,
+					-0.331613
+				],
+				[
+					1.0,
+					0.331613
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"hydraulics": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.hydraulics",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective",
+			"positions": 2,
+			"rest": 1
+		},
+		"hydraulics_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.hydraulics_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.396263
+				]
+			],
+			"parent": "collective",
+			"positions": 2,
+			"rest": 0,
+			"holds": {
+				"drive": "cockpit.hydraulics",
+				"value": 1
+			}
+		},
+		"hydraulics_guard_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.hydraulics_guard_left",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.396263
+				]
+			],
+			"parent": "collective_left",
+			"positions": 2,
+			"rest": 0,
+			"holds": {
+				"drive": "cockpit.hydraulics_left",
+				"value": 1
+			}
+		},
+		"hydraulics_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.hydraulics_left",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective_left",
+			"positions": 2,
+			"rest": 1
+		},
+		"lamp_port_aft": {
+			"motion": "rotate",
+			"axis": [
+				-0.99397,
+				0.10968,
+				0.0
+			],
+			"drive": "cockpit.lamp_port_aft",
+			"keys": [
+				[
+					-1.0,
+					-0.35
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.35
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"lamp_port_fore": {
+			"motion": "rotate",
+			"axis": [
+				-0.99397,
+				0.10968,
+				0.0
+			],
+			"drive": "cockpit.lamp_port_fore",
+			"keys": [
+				[
+					-1.0,
+					-0.35
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.35
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"lamp_starboard_aft": {
+			"motion": "rotate",
+			"axis": [
+				-0.99397,
+				0.10968,
+				0.0
+			],
+			"drive": "cockpit.lamp_starboard_aft",
+			"keys": [
+				[
+					-1.0,
+					-0.35
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.35
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"lamp_starboard_fore": {
+			"motion": "rotate",
+			"axis": [
+				-0.99397,
+				0.10968,
+				0.0
+			],
+			"drive": "cockpit.lamp_starboard_fore",
+			"keys": [
+				[
+					-1.0,
+					-0.35
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.35
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"lamp_test": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.lamp_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"landing_light_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.87416,
+				0.48564,
+				0.0
+			],
+			"drive": "cockpit.landing_light_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "landing_light_vertical",
+			"momentary": true
+		},
+		"landing_light_left_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.87416,
+				0.48564,
+				0.0
+			],
+			"drive": "cockpit.landing_light_left_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "landing_light_left_vertical",
+			"momentary": true
+		},
+		"landing_light_left_vertical": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.landing_light_left_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "collective_left",
+			"momentary": true
+		},
+		"landing_light_switch": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.landing_light_switch",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective",
+			"positions": 2,
+			"rest": 0
+		},
+		"landing_light_switch_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.landing_light_switch_left",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective_left",
+			"positions": 2,
+			"rest": 0
+		},
+		"landing_light_vertical": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.landing_light_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "collective",
+			"momentary": true
+		},
+		"lighting": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.lighting",
+			"keys": [
+				[
+					0.0,
+					0.733038
+				],
+				[
+					1.0,
+					0.0
+				],
+				[
+					2.0,
+					-0.733038
+				]
+			],
+			"parent": "fixed",
+			"positions": 3,
+			"rest": 1
+		},
+		"lighting_level": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.lighting_level",
+			"keys": [
+				[
+					0.0,
+					2.443461
+				],
+				[
+					1.0,
+					-2.059489
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0.6
+		},
+		"navigator_direct": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_direct",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"navigator_home": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_home",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"navigator_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "navigator_push",
+			"smooth": true,
+			"endless": true
+		},
+		"navigator_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"navigator_push": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"navigator_volume": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_volume",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "navigator_volume_push",
+			"smooth": true,
+			"endless": true
+		},
+		"navigator_volume_push": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.navigator_volume_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"pedal_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.pedals",
+			"keys": [
+				[
+					-1.0,
+					0.261799
+				],
+				[
+					1.0,
+					-0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"pedal_left_copilot": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.pedals",
+			"keys": [
+				[
+					-1.0,
+					0.261799
+				],
+				[
+					1.0,
+					-0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"pedal_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.pedals",
+			"keys": [
+				[
+					-1.0,
+					-0.261799
+				],
+				[
+					1.0,
+					0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"pedal_right_copilot": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.pedals",
+			"keys": [
+				[
+					-1.0,
+					-0.261799
+				],
+				[
+					1.0,
+					0.261799
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"pitot": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.pitot",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"pulse_light": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.pulse_light",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"radio_bottom": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_bottom",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "radio_push",
+			"smooth": true,
+			"endless": true
+		},
+		"radio_menu": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_menu",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_monitor": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_monitor",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"radio_push": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_top": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_top",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_transfer": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_transfer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0008
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"radio_volume": {
+			"motion": "rotate",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_volume",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "radio_volume_push",
+			"smooth": true,
+			"endless": true
+		},
+		"radio_volume_push": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.radio_volume_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"rotor_brake": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.rotor_brake",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.012291
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"rest": 0
+		},
+		"rotor_gauge_test": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.rotor_gauge_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.047198
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"seat_left_travel": {
+			"motion": "slide",
+			"axis": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"drive": "cockpit.seat_left_travel",
+			"keys": [
+				[
+					-1.0,
+					-0.09
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.09
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"flown": true
+		},
+		"seat_right_travel": {
+			"motion": "slide",
+			"axis": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"drive": "cockpit.seat_right_travel",
+			"keys": [
+				[
+					-1.0,
+					-0.09
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.09
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"flown": true
+		},
+		"servo_test": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.servo_test",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"standby_inner": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.standby_inner",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "standby_push",
+			"smooth": true,
+			"endless": true
+		},
+		"standby_outer": {
+			"motion": "rotate",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.standby_outer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-6.283185
+				]
+			],
+			"parent": "fixed",
+			"smooth": true,
+			"endless": true
+		},
+		"standby_push": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.standby_push",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0015
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"stick_cargo": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_cargo",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_fore": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.stick_fore",
+			"keys": [
+				[
+					-1.0,
+					-0.191986
+				],
+				[
+					1.0,
+					0.191986
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"stick_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.stick_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.919862
+				]
+			],
+			"parent": "stick_side",
+			"positions": 2,
+			"rest": 0
+		},
+		"stick_hat_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.40674,
+				0.91355,
+				0.0
+			],
+			"drive": "cockpit.stick_hat_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "stick_hat_vertical",
+			"momentary": true
+		},
+		"stick_hat_vertical": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.stick_hat_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_left_cargo": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_left_cargo",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_fore": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.stick_fore",
+			"keys": [
+				[
+					-1.0,
+					-0.191986
+				],
+				[
+					1.0,
+					0.191986
+				]
+			],
+			"parent": "fixed",
+			"flown": true
+		},
+		"stick_left_guard": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.stick_left_guard",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.919862
+				]
+			],
+			"parent": "stick_left_side",
+			"positions": 2,
+			"rest": 0
+		},
+		"stick_left_hat_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.40674,
+				0.91355,
+				0.0
+			],
+			"drive": "cockpit.stick_left_hat_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "stick_left_hat_vertical",
+			"momentary": true
+		},
+		"stick_left_hat_vertical": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "cockpit.stick_left_hat_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_mirror_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.09729,
+				0.99225,
+				-0.07733
+			],
+			"drive": "cockpit.stick_left_mirror_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "stick_left_mirror_vertical",
+			"momentary": true
+		},
+		"stick_left_mirror_vertical": {
+			"motion": "rotate",
+			"axis": [
+				0.62224,
+				0.0,
+				0.78282
+			],
+			"drive": "cockpit.stick_left_mirror_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_release": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_left_release",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_side": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"drive": "cockpit.stick_side",
+			"keys": [
+				[
+					-1.0,
+					-0.15708
+				],
+				[
+					1.0,
+					0.15708
+				]
+			],
+			"parent": "stick_left_fore",
+			"flown": true
+		},
+		"stick_left_talk": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_left_talk",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_trim": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_left_trim",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_left_winch": {
+			"motion": "slide",
+			"axis": [
+				-0.77675,
+				0.12428,
+				0.61742
+			],
+			"drive": "cockpit.stick_left_winch",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0014
+				]
+			],
+			"parent": "stick_left_side",
+			"momentary": true
+		},
+		"stick_mirror_lateral": {
+			"motion": "rotate",
+			"axis": [
+				0.09729,
+				0.99225,
+				0.07733
+			],
+			"drive": "cockpit.stick_mirror_lateral",
+			"keys": [
+				[
+					-1.0,
+					-0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					0.2
+				]
+			],
+			"parent": "stick_mirror_vertical",
+			"momentary": true
+		},
+		"stick_mirror_vertical": {
+			"motion": "rotate",
+			"axis": [
+				-0.62224,
+				0.0,
+				0.78282
+			],
+			"drive": "cockpit.stick_mirror_vertical",
+			"keys": [
+				[
+					-1.0,
+					0.2
+				],
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.2
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_release": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_release",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_side": {
+			"motion": "rotate",
+			"axis": [
+				1.0,
+				0.0,
+				0.0
+			],
+			"drive": "cockpit.stick_side",
+			"keys": [
+				[
+					-1.0,
+					-0.15708
+				],
+				[
+					1.0,
+					0.15708
+				]
+			],
+			"parent": "stick_fore",
+			"flown": true
+		},
+		"stick_talk": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_talk",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_trim": {
+			"motion": "slide",
+			"axis": [
+				-0.91355,
+				0.40674,
+				0.0
+			],
+			"drive": "cockpit.stick_trim",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0016
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"stick_winch": {
+			"motion": "slide",
+			"axis": [
+				-0.77675,
+				0.12428,
+				-0.61742
+			],
+			"drive": "cockpit.stick_winch",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0014
+				]
+			],
+			"parent": "stick_side",
+			"momentary": true
+		},
+		"strip_hoist": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_hoist",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"strip_mirror": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_mirror",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"strip_mute": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_mute",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"strip_radio": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_radio",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"strip_sling": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_sling",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"strip_standby": {
+			"motion": "slide",
+			"axis": [
+				-0.49508,
+				0.86885,
+				0.0
+			],
+			"drive": "cockpit.strip_standby",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0024
+				]
+			],
+			"parent": "fixed",
+			"positions": 2,
+			"rest": 0
+		},
+		"taxi_light": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.taxi_light",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective",
+			"positions": 2,
+			"rest": 0
+		},
+		"taxi_light_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "cockpit.taxi_light_left",
+			"keys": [
+				[
+					0.0,
+					-0.296706
+				],
+				[
+					1.0,
+					0.296706
+				]
+			],
+			"parent": "collective_left",
+			"positions": 2,
+			"rest": 0
+		},
+		"twist": {
+			"motion": "rotate",
+			"axis": [
+				0.87416,
+				0.48564,
+				0.0
+			],
+			"drive": "cockpit.twist",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.082104
+				]
+			],
+			"parent": "collective",
+			"smooth": true,
+			"rest": 0
+		},
+		"twist_left": {
+			"motion": "rotate",
+			"axis": [
+				0.87416,
+				0.48564,
+				0.0
+			],
+			"drive": "cockpit.twist",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-1.082104
+				]
+			],
+			"parent": "collective_left",
+			"smooth": true,
+			"rest": 0
+		},
+		"vemd_brighter": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_brighter",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_dimmer": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_dimmer",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_enter": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_enter",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_minus": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_minus",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_off_1": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_off_1",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_off_2": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_off_2",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_plus": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_plus",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_reset": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_reset",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_scroll": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_scroll",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"vemd_select": {
+			"motion": "slide",
+			"axis": [
+				-0.99288,
+				0.1191,
+				0.0
+			],
+			"drive": "cockpit.vemd_select",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0004
+				]
+			],
+			"parent": "fixed",
+			"momentary": true
+		},
+		"yaw_servo": {
+			"motion": "slide",
+			"axis": [
+				-0.48564,
+				0.87416,
+				0.0
+			],
+			"drive": "cockpit.yaw_servo",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0014
+				]
+			],
+			"parent": "collective",
+			"momentary": true
+		},
+		"yaw_servo_left": {
+			"motion": "slide",
+			"axis": [
+				-0.48564,
+				0.87416,
+				0.0
+			],
+			"drive": "cockpit.yaw_servo_left",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					-0.0014
+				]
+			],
+			"parent": "collective_left",
+			"momentary": true
+		}
+	},
+	"cockpit": {
+		"eye": [
+			1.62,
+			0.465,
+			0.355
+		],
+		"around": [
+			"collective",
+			"collective_left",
+			"seat_left_travel",
+			"seat_right_travel",
+			"stick_cargo",
+			"stick_fore",
+			"stick_guard",
+			"stick_hat_lateral",
+			"stick_hat_vertical",
+			"stick_left_cargo",
+			"stick_left_fore",
+			"stick_left_guard",
+			"stick_left_hat_lateral",
+			"stick_left_hat_vertical",
+			"stick_left_mirror_lateral",
+			"stick_left_mirror_vertical",
+			"stick_left_release",
+			"stick_left_side",
+			"stick_left_talk",
+			"stick_left_trim",
+			"stick_left_winch",
+			"stick_mirror_lateral",
+			"stick_mirror_vertical",
+			"stick_release",
+			"stick_side",
+			"stick_talk",
+			"stick_trim",
+			"stick_winch",
+			"twist",
+			"twist_left"
+		],
+		"grips": {
+			"accumulator_test": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"accumulator_test_guard": {
+				"centre": [
+					-0.0239,
+					-0.00844,
+					0.0
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"anticollision": {
+				"centre": [
+					-0.00891,
+					0.01564,
+					0.0
+				],
+				"radius": 0.00594,
+				"size": "medium"
+			},
+			"audio_auxiliary": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_com_1": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_com_2": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_com_3": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_copilot": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_inner": {
+				"centre": [
+					2.25659,
+					-0.18233,
+					0.05123
+				],
+				"radius": 0.00292,
+				"on": "fixed",
+				"size": "small"
+			},
+			"audio_marker": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_microphone_1": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_microphone_2": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_microphone_3": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_music": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_nav_1": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_nav_2": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_outer": {
+				"centre": [
+					2.25724,
+					-0.19635,
+					0.05956
+				],
+				"radius": 0.0072,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"audio_passengers": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_pilot": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_push": {
+				"centre": [
+					-0.01287,
+					0.02259,
+					0.0
+				],
+				"radius": 0.00371,
+				"size": "small"
+			},
+			"audio_speaker": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_squelch": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"audio_telephone": {
+				"centre": [
+					-0.00089,
+					0.00156,
+					0.0
+				],
+				"radius": 0.00479,
+				"size": "small"
+			},
+			"avionics": {
+				"centre": [
+					-0.00891,
+					0.01564,
+					0.0
+				],
+				"radius": 0.00594,
+				"size": "medium"
+			},
+			"battery": {
+				"centre": [
+					-0.01248,
+					0.02189,
+					0.0
+				],
+				"radius": 0.00968,
+				"size": "medium"
+			},
+			"battery_guard": {
+				"centre": [
+					-0.00347,
+					0.00608,
+					0.0022
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"cabin_light": {
+				"centre": [
+					-0.00084,
+					-0.00182,
+					0.0
+				],
+				"radius": 0.00832,
+				"size": "medium"
+			},
+			"ceiling_level": {
+				"centre": [
+					-0.00131,
+					-0.01183,
+					0.0
+				],
+				"radius": 0.008,
+				"size": "medium"
+			},
+			"cockpit_light": {
+				"centre": [
+					-0.00469,
+					-0.01017,
+					0.0
+				],
+				"radius": 0.008,
+				"size": "medium"
+			},
+			"cockpit_light_mode": {
+				"centre": [
+					-0.00084,
+					-0.00182,
+					0.0
+				],
+				"radius": 0.00832,
+				"size": "medium"
+			},
+			"demisting": {
+				"centre": [
+					0.0,
+					0.022,
+					0.0
+				],
+				"radius": 0.024,
+				"size": "large"
+			},
+			"display_left_inner": {
+				"centre": [
+					2.35499,
+					-0.0381,
+					0.19336
+				],
+				"radius": 0.00253,
+				"on": "fixed",
+				"size": "small"
+			},
+			"display_left_outer": {
+				"centre": [
+					2.36793,
+					-0.03095,
+					0.19675
+				],
+				"radius": 0.0066,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"display_left_push": {
+				"centre": [
+					-0.02482,
+					0.00298,
+					0.0
+				],
+				"radius": 0.00322,
+				"size": "small"
+			},
+			"display_power": {
+				"centre": [
+					-0.0006,
+					7e-05,
+					0.0
+				],
+				"radius": 0.0043,
+				"size": "small"
+			},
+			"display_right_inner": {
+				"centre": [
+					2.35522,
+					-0.03621,
+					0.47524
+				],
+				"radius": 0.00253,
+				"on": "fixed",
+				"size": "small"
+			},
+			"display_right_outer": {
+				"centre": [
+					2.36819,
+					-0.0288,
+					0.47262
+				],
+				"radius": 0.0066,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"display_right_push": {
+				"centre": [
+					-0.02482,
+					0.00298,
+					0.0
+				],
+				"radius": 0.00322,
+				"size": "small"
+			},
+			"elt": {
+				"centre": [
+					-0.00338,
+					0.0004,
+					0.0
+				],
+				"radius": 0.009,
+				"size": "medium"
+			},
+			"emergency": {
+				"centre": [
+					-0.00291,
+					0.00524,
+					0.0
+				],
+				"radius": 0.0075,
+				"size": "medium"
+			},
+			"emergency_left": {
+				"centre": [
+					-0.00291,
+					0.00524,
+					0.0
+				],
+				"radius": 0.0075,
+				"size": "medium"
+			},
+			"engine": {
+				"centre": [
+					-0.01946,
+					0.00233,
+					0.0
+				],
+				"radius": 0.00792,
+				"size": "medium"
+			},
+			"engine_backup_test": {
+				"centre": [
+					-0.00066,
+					-0.00596,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"engine_backup_test_guard": {
+				"centre": [
+					0.02002,
+					-0.00674,
+					0.0
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"engine_guard": {
+				"centre": [
+					-0.00695,
+					0.00083,
+					0.0026
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"fire_test": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"fuel_guard": {
+				"centre": [
+					0.02776,
+					-0.04502,
+					-0.00055
+				],
+				"radius": 0.014,
+				"size": "large"
+			},
+			"fuel_lever": {
+				"centre": [
+					0.067,
+					-0.058,
+					-0.001
+				],
+				"radius": 0.016,
+				"size": "large"
+			},
+			"fuel_pump": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"generator": {
+				"centre": [
+					-0.00891,
+					0.01564,
+					0.0
+				],
+				"radius": 0.00594,
+				"size": "medium"
+			},
+			"heating": {
+				"centre": [
+					0.0,
+					0.022,
+					0.0
+				],
+				"radius": 0.024,
+				"size": "large"
+			},
+			"horn": {
+				"centre": [
+					-0.00891,
+					0.01564,
+					0.0
+				],
+				"radius": 0.00594,
+				"size": "medium"
+			},
+			"hydraulics": {
+				"centre": [
+					-0.00612,
+					0.01101,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"hydraulics_guard": {
+				"centre": [
+					-0.00466,
+					0.00427,
+					0.0
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"hydraulics_guard_left": {
+				"centre": [
+					-0.00466,
+					0.00427,
+					0.0
+				],
+				"radius": 0.007,
+				"size": "medium"
+			},
+			"hydraulics_left": {
+				"centre": [
+					-0.00612,
+					0.01101,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"lamp_port_aft": {
+				"centre": [
+					0.00495,
+					-0.03704,
+					-0.00886
+				],
+				"radius": 0.0208,
+				"size": "large"
+			},
+			"lamp_port_fore": {
+				"centre": [
+					0.00145,
+					-0.02639,
+					-0.00642
+				],
+				"radius": 0.0168,
+				"size": "large"
+			},
+			"lamp_starboard_aft": {
+				"centre": [
+					0.00494,
+					-0.037,
+					0.00901
+				],
+				"radius": 0.0208,
+				"size": "large"
+			},
+			"lamp_starboard_fore": {
+				"centre": [
+					0.00145,
+					-0.02637,
+					0.00653
+				],
+				"radius": 0.0168,
+				"size": "large"
+			},
+			"lamp_test": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"landing_light_lateral": {
+				"centre": [
+					-0.00311,
+					0.00559,
+					0.00736
+				],
+				"radius": 0.00414,
+				"size": "small"
+			},
+			"landing_light_left_lateral": {
+				"centre": [
+					-0.00311,
+					0.00559,
+					0.00736
+				],
+				"radius": 0.00414,
+				"size": "small"
+			},
+			"landing_light_left_vertical": {
+				"centre": [
+					-0.00389,
+					0.00699,
+					0.0
+				],
+				"radius": 0.0092,
+				"size": "medium"
+			},
+			"landing_light_switch": {
+				"centre": [
+					-0.00457,
+					0.00822,
+					0.0
+				],
+				"radius": 0.0054,
+				"size": "small"
+			},
+			"landing_light_switch_left": {
+				"centre": [
+					-0.00457,
+					0.00822,
+					0.0
+				],
+				"radius": 0.0054,
+				"size": "small"
+			},
+			"landing_light_vertical": {
+				"centre": [
+					-0.00389,
+					0.00699,
+					0.0
+				],
+				"radius": 0.0092,
+				"size": "medium"
+			},
+			"lighting": {
+				"centre": [
+					-0.01321,
+					0.00158,
+					0.0
+				],
+				"radius": 0.0086,
+				"size": "medium"
+			},
+			"lighting_level": {
+				"centre": [
+					-0.01321,
+					0.00158,
+					0.0
+				],
+				"radius": 0.0086,
+				"size": "medium"
+			},
+			"navigator_direct": {
+				"centre": [
+					-0.00159,
+					0.00019,
+					0.0
+				],
+				"radius": 0.00438,
+				"size": "small"
+			},
+			"navigator_home": {
+				"centre": [
+					-0.00159,
+					0.00019,
+					0.0
+				],
+				"radius": 0.00469,
+				"size": "small"
+			},
+			"navigator_inner": {
+				"centre": [
+					2.34919,
+					-0.10663,
+					0.07012
+				],
+				"radius": 0.00253,
+				"on": "fixed",
+				"size": "small"
+			},
+			"navigator_outer": {
+				"centre": [
+					2.36205,
+					-0.10013,
+					0.07485
+				],
+				"radius": 0.0066,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"navigator_push": {
+				"centre": [
+					-0.02482,
+					0.00298,
+					0.0
+				],
+				"radius": 0.00322,
+				"size": "small"
+			},
+			"navigator_volume": {
+				"centre": [
+					2.36467,
+					-0.06149,
+					-0.07548
+				],
+				"radius": 0.00242,
+				"on": "fixed",
+				"size": "small"
+			},
+			"navigator_volume_push": {
+				"centre": [
+					-0.01489,
+					0.00179,
+					0.0
+				],
+				"radius": 0.00308,
+				"size": "small"
+			},
+			"pitot": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"pulse_light": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.01018,
+				"size": "large"
+			},
+			"radio_bottom": {
+				"centre": [
+					-0.00079,
+					0.00139,
+					0.0
+				],
+				"radius": 0.00446,
+				"size": "small"
+			},
+			"radio_inner": {
+				"centre": [
+					2.28178,
+					-0.16568,
+					0.05003
+				],
+				"radius": 0.0027,
+				"on": "fixed",
+				"size": "small"
+			},
+			"radio_menu": {
+				"centre": [
+					-0.00079,
+					0.00139,
+					0.0
+				],
+				"radius": 0.00446,
+				"size": "small"
+			},
+			"radio_monitor": {
+				"centre": [
+					-0.00079,
+					0.00139,
+					0.0
+				],
+				"radius": 0.00446,
+				"size": "small"
+			},
+			"radio_outer": {
+				"centre": [
+					2.28261,
+					-0.18074,
+					0.05785
+				],
+				"radius": 0.0079,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"radio_push": {
+				"centre": [
+					-0.01386,
+					0.02433,
+					0.0
+				],
+				"radius": 0.00343,
+				"size": "small"
+			},
+			"radio_top": {
+				"centre": [
+					-0.00079,
+					0.00139,
+					0.0
+				],
+				"radius": 0.00446,
+				"size": "small"
+			},
+			"radio_transfer": {
+				"centre": [
+					-0.00079,
+					0.00139,
+					0.0
+				],
+				"radius": 0.00511,
+				"size": "small"
+			},
+			"radio_volume": {
+				"centre": [
+					2.28647,
+					-0.17797,
+					-0.08921
+				],
+				"radius": 0.00264,
+				"on": "fixed",
+				"size": "small"
+			},
+			"radio_volume_push": {
+				"centre": [
+					-0.00743,
+					0.01303,
+					0.0
+				],
+				"radius": 0.00336,
+				"size": "small"
+			},
+			"rotor_brake": {
+				"centre": [
+					0.106,
+					-0.144,
+					0.0
+				],
+				"radius": 0.016,
+				"size": "large"
+			},
+			"rotor_gauge_test": {
+				"centre": [
+					-0.00397,
+					0.00048,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"servo_test": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00962,
+				"size": "medium"
+			},
+			"standby_inner": {
+				"centre": [
+					2.37142,
+					0.02835,
+					-0.17839
+				],
+				"radius": 0.00253,
+				"on": "fixed",
+				"size": "small"
+			},
+			"standby_outer": {
+				"centre": [
+					2.38541,
+					0.03163,
+					-0.17076
+				],
+				"radius": 0.0062,
+				"on": "fixed",
+				"size": "medium"
+			},
+			"standby_push": {
+				"centre": [
+					-0.02681,
+					0.00322,
+					0.0
+				],
+				"radius": 0.00322,
+				"size": "small"
+			},
+			"stick_cargo": {
+				"centre": [
+					-0.00457,
+					0.00203,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_guard": {
+				"centre": [
+					-0.01708,
+					-0.02852,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_hat_lateral": {
+				"centre": [
+					-0.00804,
+					0.00358,
+					0.0072
+				],
+				"radius": 0.00405,
+				"size": "small"
+			},
+			"stick_hat_vertical": {
+				"centre": [
+					-0.01005,
+					0.00447,
+					0.0
+				],
+				"radius": 0.009,
+				"size": "medium"
+			},
+			"stick_left_cargo": {
+				"centre": [
+					-0.00457,
+					0.00203,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_left_guard": {
+				"centre": [
+					-0.01708,
+					-0.02852,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_left_hat_lateral": {
+				"centre": [
+					-0.00804,
+					0.00358,
+					0.0072
+				],
+				"radius": 0.00405,
+				"size": "small"
+			},
+			"stick_left_hat_vertical": {
+				"centre": [
+					-0.01005,
+					0.00447,
+					0.0
+				],
+				"radius": 0.009,
+				"size": "medium"
+			},
+			"stick_left_mirror_lateral": {
+				"centre": [
+					-0.00487,
+					0.00119,
+					0.00918
+				],
+				"radius": 0.00234,
+				"size": "small"
+			},
+			"stick_left_mirror_vertical": {
+				"centre": [
+					-0.00932,
+					0.00149,
+					0.00741
+				],
+				"radius": 0.0052,
+				"size": "small"
+			},
+			"stick_left_release": {
+				"centre": [
+					-0.00457,
+					0.00203,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_left_talk": {
+				"centre": [
+					-0.00365,
+					0.00163,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"stick_left_trim": {
+				"centre": [
+					-0.00365,
+					0.00163,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"stick_left_winch": {
+				"centre": [
+					-0.00233,
+					0.00037,
+					0.00185
+				],
+				"radius": 0.005,
+				"size": "small"
+			},
+			"stick_mirror_lateral": {
+				"centre": [
+					-0.01005,
+					0.00119,
+					-0.00267
+				],
+				"radius": 0.00234,
+				"size": "small"
+			},
+			"stick_mirror_vertical": {
+				"centre": [
+					-0.00932,
+					0.00149,
+					-0.00741
+				],
+				"radius": 0.0052,
+				"size": "small"
+			},
+			"stick_release": {
+				"centre": [
+					-0.00457,
+					0.00203,
+					0.0
+				],
+				"radius": 0.006,
+				"size": "medium"
+			},
+			"stick_talk": {
+				"centre": [
+					-0.00365,
+					0.00163,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"stick_trim": {
+				"centre": [
+					-0.00365,
+					0.00163,
+					0.0
+				],
+				"radius": 0.0072,
+				"size": "medium"
+			},
+			"stick_winch": {
+				"centre": [
+					-0.00233,
+					0.00037,
+					-0.00185
+				],
+				"radius": 0.005,
+				"size": "small"
+			},
+			"strip_hoist": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"strip_mirror": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"strip_mute": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"strip_radio": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"strip_sling": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"strip_standby": {
+				"centre": [
+					-0.00297,
+					0.00521,
+					0.0
+				],
+				"radius": 0.00935,
+				"size": "medium"
+			},
+			"taxi_light": {
+				"centre": [
+					-0.00457,
+					0.00822,
+					0.0
+				],
+				"radius": 0.0054,
+				"size": "small"
+			},
+			"taxi_light_left": {
+				"centre": [
+					-0.00457,
+					0.00822,
+					0.0
+				],
+				"radius": 0.0054,
+				"size": "small"
+			},
+			"twist": {
+				"centre": [
+					0.04733,
+					0.05261,
+					0.0
+				],
+				"radius": 0.024,
+				"size": "large"
+			},
+			"twist_left": {
+				"centre": [
+					0.04733,
+					0.05261,
+					0.0
+				],
+				"radius": 0.024,
+				"size": "large"
+			},
+			"vemd_brighter": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_dimmer": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_enter": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_minus": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_off_1": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_off_2": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_plus": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_reset": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_scroll": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"vemd_select": {
+				"centre": [
+					-0.0005,
+					6e-05,
+					0.0
+				],
+				"radius": 0.00696,
+				"size": "medium"
+			},
+			"yaw_servo": {
+				"centre": [
+					-0.00146,
+					0.00262,
+					0.0
+				],
+				"radius": 0.0055,
+				"size": "small"
+			},
+			"yaw_servo_left": {
+				"centre": [
+					-0.00146,
+					0.00262,
+					0.0
+				],
+				"radius": 0.0055,
+				"size": "small"
+			}
+		},
+		"sizes": {
+			"small": {
+				"radius": 0.0055,
+				"bound": 0.00572
+			},
+			"medium": {
+				"radius": 0.00968,
+				"bound": 0.00993
+			},
+			"large": {
+				"radius": 0.024,
+				"bound": null
+			}
+		},
+		"legends": [
+			{
+				"text": "GPS LIMITED TO VFR USE ONLY",
+				"at": [
+					2.38677,
+					-0.13212,
+					0.0587
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "THIS AIRCRAFT APPROVED FOR",
+				"at": [
+					2.38707,
+					-0.12964,
+					0.1987
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "DAY AND NIGHT VFR OPERATIONS ONLY",
+				"at": [
+					2.38668,
+					-0.13285,
+					0.1987
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "C",
+				"at": [
+					2.3943,
+					-0.06263,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "O",
+				"at": [
+					2.39363,
+					-0.06819,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "M",
+				"at": [
+					2.39297,
+					-0.07375,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "1",
+				"at": [
+					2.3923,
+					-0.07931,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "N",
+				"at": [
+					2.39096,
+					-0.09043,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "A",
+				"at": [
+					2.3903,
+					-0.09599,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "V",
+				"at": [
+					2.38963,
+					-0.10155,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "1",
+				"at": [
+					2.38896,
+					-0.10711,
+					-0.1013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							13.9927
+						],
+						[
+							-1.8909,
+							13.9927
+						],
+						[
+							-1.8909,
+							11.5345
+						],
+						[
+							-1.3,
+							11.5345
+						]
+					],
+					[
+						[
+							1.3,
+							13.9927
+						],
+						[
+							1.8909,
+							13.9927
+						],
+						[
+							1.8909,
+							11.5345
+						],
+						[
+							1.3,
+							11.5345
+						]
+					]
+				]
+			},
+			{
+				"text": "OFF1",
+				"at": [
+					2.40482,
+					0.14852,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							9.9745
+						],
+						[
+							-1.8909,
+							9.9745
+						],
+						[
+							-1.8909,
+							7.5164
+						],
+						[
+							-1.3,
+							7.5164
+						]
+					],
+					[
+						[
+							1.3,
+							9.9745
+						],
+						[
+							1.8909,
+							9.9745
+						],
+						[
+							1.8909,
+							7.5164
+						],
+						[
+							1.3,
+							7.5164
+						]
+					]
+				]
+			},
+			{
+				"text": "OFF2",
+				"at": [
+					2.4028,
+					0.13165,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							5.6018
+						],
+						[
+							-1.8909,
+							5.6018
+						],
+						[
+							-1.8909,
+							3.1436
+						],
+						[
+							-1.3,
+							3.1436
+						]
+					],
+					[
+						[
+							1.3,
+							5.6018
+						],
+						[
+							1.8909,
+							5.6018
+						],
+						[
+							1.8909,
+							3.1436
+						],
+						[
+							1.3,
+							3.1436
+						]
+					]
+				]
+			},
+			{
+				"text": "SCROLL",
+				"at": [
+					2.40059,
+					0.11328,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							1.7018
+						],
+						[
+							-1.8909,
+							1.7018
+						],
+						[
+							-1.8909,
+							-0.7564
+						],
+						[
+							-1.3,
+							-0.7564
+						]
+					],
+					[
+						[
+							1.3,
+							1.7018
+						],
+						[
+							1.8909,
+							1.7018
+						],
+						[
+							1.8909,
+							-0.7564
+						],
+						[
+							1.3,
+							-0.7564
+						]
+					]
+				]
+			},
+			{
+				"text": "RESET",
+				"at": [
+					2.39863,
+					0.09689,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							-4.3255
+						],
+						[
+							-1.8909,
+							-4.3255
+						],
+						[
+							-1.8909,
+							-6.7836
+						],
+						[
+							-1.3,
+							-6.7836
+						]
+					],
+					[
+						[
+							1.3,
+							-4.3255
+						],
+						[
+							1.8909,
+							-4.3255
+						],
+						[
+							1.8909,
+							-6.7836
+						],
+						[
+							1.3,
+							-6.7836
+						]
+					]
+				]
+			},
+			{
+				"text": "SELECT",
+				"at": [
+					2.39559,
+					0.07158,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							-8.3436
+						],
+						[
+							-1.8909,
+							-8.3436
+						],
+						[
+							-1.8909,
+							-10.8018
+						],
+						[
+							-1.3,
+							-10.8018
+						]
+					],
+					[
+						[
+							1.3,
+							-8.3436
+						],
+						[
+							1.8909,
+							-8.3436
+						],
+						[
+							1.8909,
+							-10.8018
+						],
+						[
+							1.3,
+							-10.8018
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-0.3309,
+							-7.7764
+						],
+						[
+							0.3309,
+							-7.7764
+						]
+					],
+					[
+						[
+							0.0,
+							-8.1073
+						],
+						[
+							0.0,
+							-7.4455
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							-12.1255
+						],
+						[
+							-1.8909,
+							-12.1255
+						],
+						[
+							-1.8909,
+							-14.5836
+						],
+						[
+							-1.3,
+							-14.5836
+						]
+					],
+					[
+						[
+							1.3,
+							-12.1255
+						],
+						[
+							1.8909,
+							-12.1255
+						],
+						[
+							1.8909,
+							-14.5836
+						],
+						[
+							1.3,
+							-14.5836
+						]
+					]
+				]
+			},
+			{
+				"text": "-",
+				"at": [
+					2.39166,
+					0.03881,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.3,
+							-16.2618
+						],
+						[
+							-1.8909,
+							-16.2618
+						],
+						[
+							-1.8909,
+							-18.72
+						],
+						[
+							-1.3,
+							-18.72
+						]
+					],
+					[
+						[
+							1.3,
+							-16.2618
+						],
+						[
+							1.8909,
+							-16.2618
+						],
+						[
+							1.8909,
+							-18.72
+						],
+						[
+							1.3,
+							-18.72
+						]
+					]
+				]
+			},
+			{
+				"text": "ENTER",
+				"at": [
+					2.38958,
+					0.02144,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "BRT",
+				"at": [
+					2.38749,
+					0.00406,
+					0.0637
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "BRT-",
+				"at": [
+					2.38444,
+					-0.02136,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0031,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39746,
+					0.08716,
+					0.0647
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.8909,
+							-20.0909
+						],
+						[
+							-1.8909,
+							-25.2909
+						]
+					],
+					[
+						[
+							1.8909,
+							-20.0909
+						],
+						[
+							1.8909,
+							-25.2909
+						]
+					],
+					[
+						[
+							-1.8909,
+							-22.6909
+						],
+						[
+							1.8909,
+							-22.6909
+						]
+					],
+					[
+						[
+							1.1818,
+							-19.7836
+						],
+						[
+							1.7491,
+							-19.7836
+						]
+					],
+					[
+						[
+							1.4655,
+							-20.0673
+						],
+						[
+							1.4655,
+							-19.5
+						]
+					]
+				]
+			},
+			{
+				"text": "DAY",
+				"at": [
+					2.41265,
+					0.20963,
+					-0.0263
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.41208,
+					0.20486,
+					-0.0423
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "NIGHT",
+				"at": [
+					2.41208,
+					0.20486,
+					-0.0078
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39796,
+					0.0871,
+					0.0287
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-13.0,
+							27.7727
+						],
+						[
+							-13.0,
+							28.6
+						]
+					],
+					[
+						[
+							-15.3636,
+							28.1273
+						],
+						[
+							-15.0091,
+							28.1273
+						],
+						[
+							-14.4655,
+							27.3236
+						]
+					],
+					[
+						[
+							-10.6364,
+							28.1273
+						],
+						[
+							-10.9909,
+							28.1273
+						],
+						[
+							-11.5345,
+							27.3236
+						]
+					]
+				]
+			},
+			{
+				"text": "INT",
+				"at": [
+					2.41256,
+					0.20883,
+					0.0161
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "LT",
+				"at": [
+					2.41256,
+					0.20883,
+					0.0251
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39796,
+					0.0871,
+					0.0287
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00462,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.6467,
+							26.195
+						],
+						[
+							-1.5817,
+							26.195
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.39796,
+					0.0871,
+					0.0287
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00423,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-4.5535,
+							27.3268
+						],
+						[
+							-4.275,
+							27.6187
+						],
+						[
+							-3.9616,
+							27.8729
+						],
+						[
+							-3.6185,
+							28.0852
+						],
+						[
+							-3.2511,
+							28.2521
+						],
+						[
+							-2.8655,
+							28.371
+						],
+						[
+							-2.4679,
+							28.4398
+						],
+						[
+							-2.0648,
+							28.4576
+						],
+						[
+							-1.6627,
+							28.4239
+						],
+						[
+							-1.2681,
+							28.3394
+						],
+						[
+							-0.8875,
+							28.2055
+						],
+						[
+							-0.527,
+							28.0242
+						],
+						[
+							-0.1925,
+							27.7985
+						],
+						[
+							0.1106,
+							27.5322
+						],
+						[
+							0.3774,
+							27.2295
+						],
+						[
+							0.6036,
+							26.8953
+						],
+						[
+							0.7854,
+							26.5351
+						],
+						[
+							0.9199,
+							26.1547
+						],
+						[
+							1.005,
+							25.7603
+						],
+						[
+							1.0393,
+							25.3582
+						],
+						[
+							1.0221,
+							24.9551
+						],
+						[
+							0.9539,
+							24.5574
+						],
+						[
+							0.8356,
+							24.1716
+						],
+						[
+							0.6693,
+							23.804
+						]
+					],
+					[
+						[
+							0.52,
+							23.1636
+						],
+						[
+							1.1818,
+							23.1636
+						]
+					],
+					[
+						[
+							0.8509,
+							22.8327
+						],
+						[
+							0.8509,
+							23.4945
+						]
+					],
+					[
+						[
+							-5.5782,
+							23.1636
+						],
+						[
+							-4.9164,
+							23.1636
+						]
+					]
+				]
+			},
+			{
+				"text": "ELT",
+				"at": [
+					2.42031,
+					0.16097,
+					-0.1213
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.41896,
+					0.14965,
+					-0.1338
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "ARMED",
+				"at": [
+					2.41793,
+					0.14111,
+					-0.1318
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "RESET",
+				"at": [
+					2.41691,
+					0.13257,
+					-0.132
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "TEST",
+				"at": [
+					2.4165,
+					0.1292,
+					-0.1328
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "RC200",
+				"at": [
+					2.41524,
+					0.11867,
+					-0.1253
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "FOR AVIATION EMERGENCY USE ONLY",
+				"at": [
+					2.41793,
+					0.14111,
+					-0.1084
+				],
+				"right": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"up": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"height": 0.00135,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "UNAUTHORIZED OPERATION PROHIBITED",
+				"at": [
+					2.41793,
+					0.14111,
+					-0.1059
+				],
+				"right": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"up": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"height": 0.00135,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "ENGINE",
+				"at": [
+					2.40203,
+					0.0707,
+					0.1302
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0037,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.39653,
+					0.02483,
+					0.0417
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00615,
+				"group": "panel",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							12.7562,
+							6.6625
+						],
+						[
+							12.7562,
+							1.7875
+						],
+						[
+							15.4375,
+							1.7875
+						],
+						[
+							15.8608,
+							1.8245
+						],
+						[
+							16.328,
+							1.956
+						],
+						[
+							16.76,
+							2.1774
+						],
+						[
+							17.1395,
+							2.4801
+						],
+						[
+							17.4515,
+							2.8519
+						],
+						[
+							17.6836,
+							3.2782
+						],
+						[
+							17.8267,
+							3.742
+						],
+						[
+							17.875,
+							4.225
+						],
+						[
+							17.8267,
+							4.708
+						],
+						[
+							17.6836,
+							5.1718
+						],
+						[
+							17.4515,
+							5.5981
+						],
+						[
+							17.1395,
+							5.9699
+						],
+						[
+							16.76,
+							6.2726
+						],
+						[
+							16.328,
+							6.494
+						],
+						[
+							15.8608,
+							6.6255
+						],
+						[
+							15.4375,
+							6.6625
+						],
+						[
+							12.7562,
+							6.6625
+						]
+					]
+				]
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.40096,
+					0.06177,
+					0.1552
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0032,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.39834,
+					0.03992,
+					0.1557
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0032,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					0.0014,
+					0.01796,
+					-0.3668
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00346,
+				"group": "panel",
+				"joint": "display_power",
+				"strokes": [
+					[
+						[
+							106.2668,
+							-4.8708
+						],
+						[
+							106.3653,
+							-4.974
+						],
+						[
+							106.4299,
+							-5.1012
+						],
+						[
+							106.4553,
+							-5.2416
+						],
+						[
+							106.4392,
+							-5.3834
+						],
+						[
+							106.3831,
+							-5.5146
+						],
+						[
+							106.2916,
+							-5.6241
+						],
+						[
+							106.1725,
+							-5.7027
+						],
+						[
+							106.0358,
+							-5.7437
+						],
+						[
+							105.8931,
+							-5.7437
+						],
+						[
+							105.7564,
+							-5.7027
+						],
+						[
+							105.6373,
+							-5.6241
+						],
+						[
+							105.5458,
+							-5.5146
+						],
+						[
+							105.4897,
+							-5.3834
+						],
+						[
+							105.4736,
+							-5.2416
+						],
+						[
+							105.499,
+							-5.1012
+						],
+						[
+							105.5636,
+							-4.974
+						],
+						[
+							105.6621,
+							-4.8708
+						]
+					],
+					[
+						[
+							105.9644,
+							-5.0267
+						],
+						[
+							105.9644,
+							-4.3911
+						]
+					]
+				]
+			},
+			{
+				"text": "GARMIN",
+				"at": [
+					2.40144,
+					0.11318,
+					0.3322
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0043,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "GARMIN",
+				"at": [
+					2.38033,
+					-0.05612,
+					-0.0013
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0028,
+				"group": "panel",
+				"joint": "fixed"
+			},
+			{
+				"text": "HOME",
+				"at": [
+					-0.00174,
+					0.00021,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "panel",
+				"joint": "navigator_home"
+			},
+			{
+				"text": "",
+				"at": [
+					0.01946,
+					0.17694,
+					-0.0435
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"height": 0.00308,
+				"group": "panel",
+				"joint": "navigator_direct",
+				"strokes": [
+					[
+						[
+							14.0075,
+							-57.395
+						],
+						[
+							14.0075,
+							-57.395
+						],
+						[
+							14.2189,
+							-57.4296
+						],
+						[
+							14.3982,
+							-57.5283
+						],
+						[
+							14.5179,
+							-57.6759
+						],
+						[
+							14.56,
+							-57.85
+						],
+						[
+							14.5179,
+							-58.0241
+						],
+						[
+							14.3982,
+							-58.1717
+						],
+						[
+							14.2189,
+							-58.2704
+						],
+						[
+							14.0075,
+							-58.305
+						],
+						[
+							14.0075,
+							-58.305
+						],
+						[
+							14.0075,
+							-57.395
+						]
+					],
+					[
+						[
+							13.195,
+							-57.85
+						],
+						[
+							15.275,
+							-57.85
+						]
+					],
+					[
+						[
+							14.885,
+							-57.525
+						],
+						[
+							15.275,
+							-57.85
+						],
+						[
+							14.885,
+							-58.175
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.11845,
+					-0.29253,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00538,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-16.6771,
+							51.8143
+						],
+						[
+							-16.5946,
+							51.4016
+						],
+						[
+							-16.347,
+							51.154
+						],
+						[
+							-15.9343,
+							51.0714
+						],
+						[
+							-12.7771,
+							51.0714
+						],
+						[
+							-12.546,
+							51.1044
+						],
+						[
+							-12.3479,
+							51.2035
+						],
+						[
+							-12.1829,
+							51.3686
+						],
+						[
+							-11.44,
+							52.359
+						],
+						[
+							-11.3575,
+							52.4966
+						],
+						[
+							-11.3079,
+							52.6452
+						],
+						[
+							-11.2914,
+							52.8048
+						],
+						[
+							-11.2914,
+							54.4549
+						],
+						[
+							-11.3188,
+							54.6633
+						],
+						[
+							-11.4007,
+							54.8473
+						],
+						[
+							-11.5373,
+							55.007
+						],
+						[
+							-12.1938,
+							55.5979
+						],
+						[
+							-12.3432,
+							55.7038
+						],
+						[
+							-12.5089,
+							55.7674
+						],
+						[
+							-12.6908,
+							55.7886
+						],
+						[
+							-15.9343,
+							55.7886
+						],
+						[
+							-16.347,
+							55.706
+						],
+						[
+							-16.5946,
+							55.4584
+						],
+						[
+							-16.6771,
+							55.0457
+						],
+						[
+							-16.6771,
+							51.8143
+						]
+					]
+				]
+			},
+			{
+				"text": "BATT",
+				"at": [
+					2.38136,
+					-0.14271,
+					-0.0698
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0032,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.37528,
+					-0.14618,
+					-0.0568
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.36798,
+					-0.15034,
+					-0.0556
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "EMER",
+				"at": [
+					2.36069,
+					-0.1545,
+					-0.0562
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0028,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "SHED",
+				"at": [
+					2.35704,
+					-0.15658,
+					-0.0562
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0028,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11845,
+					-0.29253,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00538,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-5.5714,
+							53.4857
+						],
+						[
+							-5.5934,
+							53.7646
+						],
+						[
+							-5.6587,
+							54.0366
+						],
+						[
+							-5.7657,
+							54.2951
+						],
+						[
+							-5.9119,
+							54.5337
+						],
+						[
+							-6.0936,
+							54.7464
+						],
+						[
+							-6.3063,
+							54.9281
+						],
+						[
+							-6.5449,
+							55.0743
+						],
+						[
+							-6.8034,
+							55.1813
+						],
+						[
+							-7.0754,
+							55.2466
+						],
+						[
+							-7.3543,
+							55.2686
+						],
+						[
+							-7.6332,
+							55.2466
+						],
+						[
+							-7.9052,
+							55.1813
+						],
+						[
+							-8.1637,
+							55.0743
+						],
+						[
+							-8.4022,
+							54.9281
+						],
+						[
+							-8.615,
+							54.7464
+						],
+						[
+							-8.7966,
+							54.5337
+						],
+						[
+							-8.9428,
+							54.2951
+						],
+						[
+							-9.0499,
+							54.0366
+						],
+						[
+							-9.1152,
+							53.7646
+						],
+						[
+							-9.1371,
+							53.4857
+						],
+						[
+							-9.1152,
+							53.2068
+						],
+						[
+							-9.0499,
+							52.9348
+						],
+						[
+							-8.9428,
+							52.6763
+						],
+						[
+							-8.7966,
+							52.4378
+						],
+						[
+							-8.615,
+							52.225
+						],
+						[
+							-8.4022,
+							52.0434
+						],
+						[
+							-8.1637,
+							51.8972
+						],
+						[
+							-7.9052,
+							51.7901
+						],
+						[
+							-7.6332,
+							51.7248
+						],
+						[
+							-7.3543,
+							51.7029
+						],
+						[
+							-7.0754,
+							51.7248
+						],
+						[
+							-6.8034,
+							51.7901
+						],
+						[
+							-6.5449,
+							51.8972
+						],
+						[
+							-6.3063,
+							52.0434
+						],
+						[
+							-6.0936,
+							52.225
+						],
+						[
+							-5.9119,
+							52.4378
+						],
+						[
+							-5.7657,
+							52.6763
+						],
+						[
+							-5.6587,
+							52.9348
+						],
+						[
+							-5.5934,
+							53.2068
+						],
+						[
+							-5.5714,
+							53.4857
+						]
+					]
+				]
+			},
+			{
+				"text": "GENE",
+				"at": [
+					2.38102,
+					-0.14291,
+					-0.0416
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.37528,
+					-0.14618,
+					-0.0262
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.36798,
+					-0.15034,
+					-0.0254
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "RST",
+				"at": [
+					2.36016,
+					-0.15479,
+					-0.0262
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11845,
+					-0.29253,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00538,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-0.78,
+							53.4857
+						],
+						[
+							-0.8019,
+							53.7646
+						],
+						[
+							-0.8673,
+							54.0366
+						],
+						[
+							-0.9743,
+							54.2951
+						],
+						[
+							-1.1205,
+							54.5337
+						],
+						[
+							-1.3022,
+							54.7464
+						],
+						[
+							-1.5149,
+							54.9281
+						],
+						[
+							-1.7535,
+							55.0743
+						],
+						[
+							-2.0119,
+							55.1813
+						],
+						[
+							-2.284,
+							55.2466
+						],
+						[
+							-2.5629,
+							55.2686
+						],
+						[
+							-2.8418,
+							55.2466
+						],
+						[
+							-3.1138,
+							55.1813
+						],
+						[
+							-3.3723,
+							55.0743
+						],
+						[
+							-3.6108,
+							54.9281
+						],
+						[
+							-3.8235,
+							54.7464
+						],
+						[
+							-4.0052,
+							54.5337
+						],
+						[
+							-4.1514,
+							54.2951
+						],
+						[
+							-4.2585,
+							54.0366
+						],
+						[
+							-4.3238,
+							53.7646
+						],
+						[
+							-4.3457,
+							53.4857
+						],
+						[
+							-4.3238,
+							53.2068
+						],
+						[
+							-4.2585,
+							52.9348
+						],
+						[
+							-4.1514,
+							52.6763
+						],
+						[
+							-4.0052,
+							52.4378
+						],
+						[
+							-3.8235,
+							52.225
+						],
+						[
+							-3.6108,
+							52.0434
+						],
+						[
+							-3.3723,
+							51.8972
+						],
+						[
+							-3.1138,
+							51.7901
+						],
+						[
+							-2.8418,
+							51.7248
+						],
+						[
+							-2.5629,
+							51.7029
+						],
+						[
+							-2.284,
+							51.7248
+						],
+						[
+							-2.0119,
+							51.7901
+						],
+						[
+							-1.7535,
+							51.8972
+						],
+						[
+							-1.5149,
+							52.0434
+						],
+						[
+							-1.3022,
+							52.225
+						],
+						[
+							-1.1205,
+							52.4378
+						],
+						[
+							-0.9743,
+							52.6763
+						],
+						[
+							-0.8673,
+							52.9348
+						],
+						[
+							-0.8019,
+							53.2068
+						],
+						[
+							-0.78,
+							53.4857
+						]
+					]
+				]
+			},
+			{
+				"text": "A/COL",
+				"at": [
+					2.38102,
+					-0.14291,
+					-0.0158
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.37528,
+					-0.14618,
+					-0.0004
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.36016,
+					-0.15479,
+					-0.0004
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11845,
+					-0.29253,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00538,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							4.0114,
+							53.4857
+						],
+						[
+							3.9895,
+							53.7646
+						],
+						[
+							3.9242,
+							54.0366
+						],
+						[
+							3.8171,
+							54.2951
+						],
+						[
+							3.6709,
+							54.5337
+						],
+						[
+							3.4892,
+							54.7464
+						],
+						[
+							3.2765,
+							54.9281
+						],
+						[
+							3.038,
+							55.0743
+						],
+						[
+							2.7795,
+							55.1813
+						],
+						[
+							2.5075,
+							55.2466
+						],
+						[
+							2.2286,
+							55.2686
+						],
+						[
+							1.9497,
+							55.2466
+						],
+						[
+							1.6776,
+							55.1813
+						],
+						[
+							1.4192,
+							55.0743
+						],
+						[
+							1.1806,
+							54.9281
+						],
+						[
+							0.9679,
+							54.7464
+						],
+						[
+							0.7862,
+							54.5337
+						],
+						[
+							0.64,
+							54.2951
+						],
+						[
+							0.533,
+							54.0366
+						],
+						[
+							0.4677,
+							53.7646
+						],
+						[
+							0.4457,
+							53.4857
+						],
+						[
+							0.4677,
+							53.2068
+						],
+						[
+							0.533,
+							52.9348
+						],
+						[
+							0.64,
+							52.6763
+						],
+						[
+							0.7862,
+							52.4378
+						],
+						[
+							0.9679,
+							52.225
+						],
+						[
+							1.1806,
+							52.0434
+						],
+						[
+							1.4192,
+							51.8972
+						],
+						[
+							1.6776,
+							51.7901
+						],
+						[
+							1.9497,
+							51.7248
+						],
+						[
+							2.2286,
+							51.7029
+						],
+						[
+							2.5075,
+							51.7248
+						],
+						[
+							2.7795,
+							51.7901
+						],
+						[
+							3.038,
+							51.8972
+						],
+						[
+							3.2765,
+							52.0434
+						],
+						[
+							3.4892,
+							52.225
+						],
+						[
+							3.6709,
+							52.4378
+						],
+						[
+							3.8171,
+							52.6763
+						],
+						[
+							3.9242,
+							52.9348
+						],
+						[
+							3.9895,
+							53.2068
+						],
+						[
+							4.0114,
+							53.4857
+						]
+					]
+				]
+			},
+			{
+				"text": "HORN",
+				"at": [
+					2.38102,
+					-0.14291,
+					0.01
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.37528,
+					-0.14618,
+					0.0254
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.36016,
+					-0.15479,
+					0.0254
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11845,
+					-0.29253,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00538,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							8.7657,
+							53.4857
+						],
+						[
+							8.7438,
+							53.7646
+						],
+						[
+							8.6785,
+							54.0366
+						],
+						[
+							8.5714,
+							54.2951
+						],
+						[
+							8.4252,
+							54.5337
+						],
+						[
+							8.2435,
+							54.7464
+						],
+						[
+							8.0308,
+							54.9281
+						],
+						[
+							7.7923,
+							55.0743
+						],
+						[
+							7.5338,
+							55.1813
+						],
+						[
+							7.2618,
+							55.2466
+						],
+						[
+							6.9829,
+							55.2686
+						],
+						[
+							6.704,
+							55.2466
+						],
+						[
+							6.4319,
+							55.1813
+						],
+						[
+							6.1735,
+							55.0743
+						],
+						[
+							5.9349,
+							54.9281
+						],
+						[
+							5.7222,
+							54.7464
+						],
+						[
+							5.5405,
+							54.5337
+						],
+						[
+							5.3943,
+							54.2951
+						],
+						[
+							5.2873,
+							54.0366
+						],
+						[
+							5.2219,
+							53.7646
+						],
+						[
+							5.2,
+							53.4857
+						],
+						[
+							5.2219,
+							53.2068
+						],
+						[
+							5.2873,
+							52.9348
+						],
+						[
+							5.3943,
+							52.6763
+						],
+						[
+							5.5405,
+							52.4378
+						],
+						[
+							5.7222,
+							52.225
+						],
+						[
+							5.9349,
+							52.0434
+						],
+						[
+							6.1735,
+							51.8972
+						],
+						[
+							6.4319,
+							51.7901
+						],
+						[
+							6.704,
+							51.7248
+						],
+						[
+							6.9829,
+							51.7029
+						],
+						[
+							7.2618,
+							51.7248
+						],
+						[
+							7.5338,
+							51.7901
+						],
+						[
+							7.7923,
+							51.8972
+						],
+						[
+							8.0308,
+							52.0434
+						],
+						[
+							8.2435,
+							52.225
+						],
+						[
+							8.4252,
+							52.4378
+						],
+						[
+							8.5714,
+							52.6763
+						],
+						[
+							8.6785,
+							52.9348
+						],
+						[
+							8.7438,
+							53.2068
+						],
+						[
+							8.7657,
+							53.4857
+						]
+					]
+				]
+			},
+			{
+				"text": "AVIONICS",
+				"at": [
+					2.38102,
+					-0.14291,
+					0.0356
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ON",
+				"at": [
+					2.37528,
+					-0.14618,
+					0.051
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					2.36016,
+					-0.15479,
+					0.051
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "FUEL",
+				"at": [
+					0.0009,
+					0.0069,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "fuel_pump"
+			},
+			{
+				"text": "PUMP",
+				"at": [
+					-0.00249,
+					0.00497,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "fuel_pump"
+			},
+			{
+				"text": "PITOT",
+				"at": [
+					0.0009,
+					0.0069,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "pitot"
+			},
+			{
+				"text": "SERVO",
+				"at": [
+					-0.00077,
+					0.00595,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "servo_test"
+			},
+			{
+				"text": "TST",
+				"at": [
+					-0.00416,
+					0.00402,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "servo_test"
+			},
+			{
+				"text": "W/LT",
+				"at": [
+					-0.00077,
+					0.00595,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "lamp_test"
+			},
+			{
+				"text": "TST",
+				"at": [
+					-0.00416,
+					0.00402,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "lamp_test"
+			},
+			{
+				"text": "FIRE",
+				"at": [
+					-0.00077,
+					0.00595,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "fire_test"
+			},
+			{
+				"text": "TST",
+				"at": [
+					-0.00416,
+					0.00402,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "fire_test"
+			},
+			{
+				"text": "GARMIN",
+				"at": [
+					2.31041,
+					-0.17969,
+					-0.0148
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "MON",
+				"at": [
+					-0.00084,
+					0.00148,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0021,
+				"group": "console",
+				"joint": "radio_monitor"
+			},
+			{
+				"text": "MENU",
+				"at": [
+					-0.00084,
+					0.00148,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0021,
+				"group": "console",
+				"joint": "radio_menu"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00269,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-33.8131,
+							72.3451
+						],
+						[
+							-33.7121,
+							72.2421
+						],
+						[
+							-33.658,
+							72.1083
+						],
+						[
+							-33.659,
+							71.964
+						],
+						[
+							-33.7149,
+							71.8309
+						],
+						[
+							-33.8173,
+							71.7292
+						],
+						[
+							-33.9507,
+							71.6742
+						],
+						[
+							-34.095,
+							71.6742
+						],
+						[
+							-34.2284,
+							71.7292
+						],
+						[
+							-34.3308,
+							71.8309
+						],
+						[
+							-34.3867,
+							71.964
+						],
+						[
+							-34.3877,
+							72.1083
+						],
+						[
+							-34.3336,
+							72.2421
+						],
+						[
+							-34.2326,
+							72.3451
+						]
+					],
+					[
+						[
+							-34.0229,
+							72.1129
+						],
+						[
+							-34.0229,
+							72.5586
+						]
+					]
+				]
+			},
+			{
+				"text": "COM1",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_com_1"
+			},
+			{
+				"text": "COM2",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_com_2"
+			},
+			{
+				"text": "COM3",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_com_3"
+			},
+			{
+				"text": "NAV1",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_nav_1"
+			},
+			{
+				"text": "AUX",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_auxiliary"
+			},
+			{
+				"text": "MUSIC",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_music"
+			},
+			{
+				"text": "MAN",
+				"at": [
+					0.00013,
+					0.00226,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0017,
+				"group": "console",
+				"joint": "audio_squelch"
+			},
+			{
+				"text": "SQ",
+				"at": [
+					-0.00201,
+					0.00104,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0017,
+				"group": "console",
+				"joint": "audio_squelch"
+			},
+			{
+				"text": "MIC1",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_microphone_1"
+			},
+			{
+				"text": "MIC2",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_microphone_2"
+			},
+			{
+				"text": "MIC3",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_microphone_3"
+			},
+			{
+				"text": "NAV2",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_nav_2"
+			},
+			{
+				"text": "PILOT",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_pilot"
+			},
+			{
+				"text": "COPLT",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_copilot"
+			},
+			{
+				"text": "PASS",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_passengers"
+			},
+			{
+				"text": "SPKR",
+				"at": [
+					-0.00094,
+					0.00165,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00195,
+				"group": "console",
+				"joint": "audio_speaker"
+			},
+			{
+				"text": "MKR",
+				"at": [
+					0.00045,
+					0.00244,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0017,
+				"group": "console",
+				"joint": "audio_marker"
+			},
+			{
+				"text": "MUTE",
+				"at": [
+					-0.00233,
+					0.00086,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0017,
+				"group": "console",
+				"joint": "audio_marker"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.15586,
+					-0.08662,
+					0.0847
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00192,
+				"group": "console",
+				"joint": "audio_marker",
+				"strokes": [
+					[
+						[
+							-45.76,
+							92.716
+						],
+						[
+							-42.328,
+							92.716
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.15586,
+					-0.08662,
+					-0.0077
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00269,
+				"group": "console",
+				"joint": "audio_telephone",
+				"strokes": [
+					[
+						[
+							2.0429,
+							66.7086
+						],
+						[
+							2.2657,
+							66.7829
+						],
+						[
+							2.4143,
+							66.56
+						],
+						[
+							2.4143,
+							66.0771
+						],
+						[
+							2.2657,
+							65.8543
+						],
+						[
+							2.0057,
+							65.7429
+						]
+					],
+					[
+						[
+							2.0429,
+							66.7086
+						],
+						[
+							2.1171,
+							66.5229
+						],
+						[
+							2.2657,
+							66.56
+						]
+					],
+					[
+						[
+							2.0057,
+							65.7429
+						],
+						[
+							2.0057,
+							65.9286
+						],
+						[
+							2.1914,
+							65.9657
+						]
+					],
+					[
+						[
+							3.2686,
+							65.8914
+						],
+						[
+							3.3429,
+							66.5971
+						],
+						[
+							3.8629,
+							66.7086
+						],
+						[
+							3.7886,
+							66.0029
+						]
+					],
+					[
+						[
+							3.12,
+							65.8543
+						],
+						[
+							3.2686,
+							65.8914
+						]
+					],
+					[
+						[
+							3.64,
+							65.9657
+						],
+						[
+							3.7886,
+							66.0029
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00231,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-30.2467,
+							80.5567
+						],
+						[
+							-13.0,
+							80.5567
+						],
+						[
+							-13.0,
+							68.3367
+						],
+						[
+							-30.2467,
+							68.3367
+						],
+						[
+							-30.2467,
+							80.5567
+						]
+					]
+				]
+			},
+			{
+				"text": "SPLIT COM",
+				"at": [
+					2.25503,
+					-0.21125,
+					-0.0497
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0015,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00192,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-32.708,
+							83.148
+						],
+						[
+							-32.708,
+							82.628
+						],
+						[
+							-28.756,
+							82.628
+						]
+					],
+					[
+						[
+							-18.98,
+							83.148
+						],
+						[
+							-18.98,
+							82.628
+						],
+						[
+							-22.932,
+							82.628
+						]
+					]
+				]
+			},
+			{
+				"text": "PA",
+				"at": [
+					2.25494,
+					-0.2113,
+					0.031
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0015,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00192,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							16.952,
+							82.576
+						],
+						[
+							17.888,
+							82.576
+						],
+						[
+							17.888,
+							83.304
+						]
+					]
+				]
+			},
+			{
+				"text": "VOL",
+				"at": [
+					2.26111,
+					-0.20779,
+					0.0431
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0014,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "CRSR",
+				"at": [
+					2.25468,
+					-0.21145,
+					0.0431
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0014,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00192,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							22.88,
+							84.344
+						],
+						[
+							22.8742,
+							84.4172
+						],
+						[
+							22.8571,
+							84.4886
+						],
+						[
+							22.829,
+							84.5565
+						],
+						[
+							22.7906,
+							84.6191
+						],
+						[
+							22.7429,
+							84.6749
+						],
+						[
+							22.6871,
+							84.7226
+						],
+						[
+							22.6245,
+							84.761
+						],
+						[
+							22.5566,
+							84.7891
+						],
+						[
+							22.4852,
+							84.8062
+						],
+						[
+							22.412,
+							84.812
+						],
+						[
+							22.3388,
+							84.8062
+						],
+						[
+							22.2674,
+							84.7891
+						],
+						[
+							22.1995,
+							84.761
+						],
+						[
+							22.1369,
+							84.7226
+						],
+						[
+							22.0811,
+							84.6749
+						],
+						[
+							22.0334,
+							84.6191
+						],
+						[
+							21.995,
+							84.5565
+						],
+						[
+							21.9669,
+							84.4886
+						],
+						[
+							21.9498,
+							84.4172
+						],
+						[
+							21.944,
+							84.344
+						],
+						[
+							21.9498,
+							84.2708
+						],
+						[
+							21.9669,
+							84.1994
+						],
+						[
+							21.995,
+							84.1315
+						],
+						[
+							22.0334,
+							84.0689
+						],
+						[
+							22.0811,
+							84.0131
+						],
+						[
+							22.1369,
+							83.9654
+						],
+						[
+							22.1995,
+							83.927
+						],
+						[
+							22.2674,
+							83.8989
+						],
+						[
+							22.3388,
+							83.8818
+						],
+						[
+							22.412,
+							83.876
+						],
+						[
+							22.4852,
+							83.8818
+						],
+						[
+							22.5566,
+							83.8989
+						],
+						[
+							22.6245,
+							83.927
+						],
+						[
+							22.6871,
+							83.9654
+						],
+						[
+							22.7429,
+							84.0131
+						],
+						[
+							22.7906,
+							84.0689
+						],
+						[
+							22.829,
+							84.1315
+						],
+						[
+							22.8571,
+							84.1994
+						],
+						[
+							22.8742,
+							84.2708
+						],
+						[
+							22.88,
+							84.344
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00192,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							22.7889,
+							83.3747
+						],
+						[
+							22.9897,
+							83.4792
+						],
+						[
+							23.1632,
+							83.6248
+						],
+						[
+							23.3011,
+							83.8044
+						],
+						[
+							23.3968,
+							84.0097
+						],
+						[
+							23.4458,
+							84.2308
+						],
+						[
+							23.4458,
+							84.4572
+						],
+						[
+							23.3968,
+							84.6783
+						],
+						[
+							23.3011,
+							84.8836
+						],
+						[
+							23.1632,
+							85.0632
+						],
+						[
+							22.9897,
+							85.2088
+						],
+						[
+							22.7889,
+							85.3133
+						]
+					],
+					[
+						[
+							22.0351,
+							85.3133
+						],
+						[
+							21.8343,
+							85.2088
+						],
+						[
+							21.6608,
+							85.0632
+						],
+						[
+							21.5229,
+							84.8836
+						],
+						[
+							21.4272,
+							84.6783
+						],
+						[
+							21.3782,
+							84.4572
+						],
+						[
+							21.3782,
+							84.2308
+						],
+						[
+							21.4272,
+							84.0097
+						],
+						[
+							21.5229,
+							83.8044
+						],
+						[
+							21.6608,
+							83.6248
+						],
+						[
+							21.8343,
+							83.4792
+						],
+						[
+							22.0351,
+							83.3747
+						]
+					],
+					[
+						[
+							22.412,
+							84.864
+						],
+						[
+							22.412,
+							85.696
+						]
+					],
+					[
+						[
+							22.412,
+							83.824
+						],
+						[
+							22.412,
+							82.992
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					2.11697,
+					-0.28992,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.00269,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-32.8714,
+							61.568
+						],
+						[
+							-32.604,
+							61.6571
+						],
+						[
+							-32.4257,
+							61.3897
+						],
+						[
+							-32.4257,
+							60.8103
+						],
+						[
+							-32.604,
+							60.5429
+						],
+						[
+							-32.916,
+							60.4091
+						]
+					],
+					[
+						[
+							-32.8714,
+							61.568
+						],
+						[
+							-32.7823,
+							61.3451
+						],
+						[
+							-32.604,
+							61.3897
+						]
+					],
+					[
+						[
+							-32.916,
+							60.4091
+						],
+						[
+							-32.916,
+							60.632
+						],
+						[
+							-32.6931,
+							60.6766
+						]
+					],
+					[
+						[
+							-32.9606,
+							58.916
+						],
+						[
+							-32.8714,
+							59.7629
+						],
+						[
+							-32.2474,
+							59.8966
+						],
+						[
+							-32.3366,
+							59.0497
+						]
+					],
+					[
+						[
+							-33.1389,
+							58.8714
+						],
+						[
+							-32.9606,
+							58.916
+						]
+					],
+					[
+						[
+							-32.5149,
+							59.0051
+						],
+						[
+							-32.3366,
+							59.0497
+						]
+					]
+				]
+			},
+			{
+				"text": "GARMIN",
+				"at": [
+					2.27762,
+					-0.19838,
+					0.0563
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0017,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "GMA 350",
+				"at": [
+					2.27562,
+					-0.19952,
+					0.0581
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0013,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "PUSH TO",
+				"at": [
+					2.25737,
+					-0.20991,
+					0.0543
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0013,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "DISTRIBUTE",
+				"at": [
+					2.25529,
+					-0.2111,
+					0.0543
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0013,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "ACCU",
+				"at": [
+					-0.0006,
+					0.00604,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "accumulator_test"
+			},
+			{
+				"text": "TST",
+				"at": [
+					-0.00399,
+					0.00411,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "accumulator_test"
+			},
+			{
+				"text": "PULSE",
+				"at": [
+					0.00111,
+					0.00702,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "pulse_light"
+			},
+			{
+				"text": "LT",
+				"at": [
+					-0.00228,
+					0.00509,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "pulse_light"
+			},
+			{
+				"text": "ON",
+				"at": [
+					-0.00709,
+					0.00235,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0036,
+				"group": "console",
+				"joint": "pulse_light",
+				"lamp": "pulse_light",
+				"colour": "#9be22a"
+			},
+			{
+				"text": "COM1",
+				"at": [
+					-0.00083,
+					0.00592,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_radio"
+			},
+			{
+				"text": "NAV1",
+				"at": [
+					-0.00422,
+					0.00399,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_radio"
+			},
+			{
+				"text": "100 FT",
+				"at": [
+					-0.00083,
+					0.00592,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_mute"
+			},
+			{
+				"text": "MUTE",
+				"at": [
+					-0.00422,
+					0.00399,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_mute"
+			},
+			{
+				"text": "HOIST",
+				"at": [
+					-0.00275,
+					0.00482,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_hoist"
+			},
+			{
+				"text": "SLING",
+				"at": [
+					-0.00275,
+					0.00482,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_sling"
+			},
+			{
+				"text": "MIRROR",
+				"at": [
+					-0.00083,
+					0.00592,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_mirror"
+			},
+			{
+				"text": "DE-ICE",
+				"at": [
+					-0.00422,
+					0.00399,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_mirror"
+			},
+			{
+				"text": "STBY",
+				"at": [
+					-0.00083,
+					0.00592,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_standby"
+			},
+			{
+				"text": "INST",
+				"at": [
+					-0.00422,
+					0.00399,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "strip_standby"
+			},
+			{
+				"text": "SPARE",
+				"at": [
+					-0.00629,
+					-0.00442,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.40674,
+					0.91355,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "console",
+				"joint": "stick_guard"
+			},
+			{
+				"text": "COM 1",
+				"at": [
+					-0.11067,
+					0.49472,
+					0.02409
+				],
+				"right": [
+					-0.62224,
+					0.0,
+					0.78282
+				],
+				"up": [
+					0.09729,
+					0.99225,
+					0.07733
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "stick_side"
+			},
+			{
+				"text": "HOIST",
+				"at": [
+					-0.11135,
+					0.48777,
+					0.02354
+				],
+				"right": [
+					-0.62224,
+					0.0,
+					0.78282
+				],
+				"up": [
+					0.09729,
+					0.99225,
+					0.07733
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "stick_side"
+			},
+			{
+				"text": "SPARE",
+				"at": [
+					-0.00629,
+					-0.00442,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.40674,
+					0.91355,
+					0.0
+				],
+				"height": 0.0019,
+				"group": "console",
+				"joint": "stick_left_guard"
+			},
+			{
+				"text": "COM 1",
+				"at": [
+					-0.11067,
+					0.49472,
+					-0.02409
+				],
+				"right": [
+					0.62224,
+					0.0,
+					0.78282
+				],
+				"up": [
+					0.09729,
+					0.99225,
+					-0.07733
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "stick_left_side"
+			},
+			{
+				"text": "HOIST",
+				"at": [
+					-0.11135,
+					0.48777,
+					-0.02354
+				],
+				"right": [
+					0.62224,
+					0.0,
+					0.78282
+				],
+				"up": [
+					0.09729,
+					0.99225,
+					-0.07733
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "stick_left_side"
+			},
+			{
+				"text": "I",
+				"at": [
+					0.09689,
+					0.08164,
+					0.00127
+				],
+				"right": [
+					0.02542,
+					-0.04575,
+					0.99863
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "D",
+				"at": [
+					0.09704,
+					0.08137,
+					0.00406
+				],
+				"right": [
+					0.08099,
+					-0.14578,
+					0.986
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "L",
+				"at": [
+					0.09734,
+					0.08083,
+					0.00679
+				],
+				"right": [
+					0.13549,
+					-0.24388,
+					0.96029
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "E",
+				"at": [
+					0.09779,
+					0.08001,
+					0.00944
+				],
+				"right": [
+					0.18819,
+					-0.33875,
+					0.92186
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "F",
+				"at": [
+					0.10048,
+					0.07517,
+					0.01752
+				],
+				"right": [
+					0.34934,
+					-0.62882,
+					0.69466
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "L",
+				"at": [
+					0.10151,
+					0.07331,
+					0.01934
+				],
+				"right": [
+					0.3858,
+					-0.69444,
+					0.60738
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "I",
+				"at": [
+					0.10264,
+					0.07129,
+					0.02092
+				],
+				"right": [
+					0.41715,
+					-0.75087,
+					0.51204
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "G",
+				"at": [
+					0.10385,
+					0.06911,
+					0.02221
+				],
+				"right": [
+					0.44296,
+					-0.79734,
+					0.40992
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "H",
+				"at": [
+					0.10512,
+					0.06682,
+					0.02321
+				],
+				"right": [
+					0.46291,
+					-0.83324,
+					0.30237
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "T",
+				"at": [
+					0.10644,
+					0.06445,
+					0.0239
+				],
+				"right": [
+					0.47672,
+					-0.8581,
+					0.19081
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist"
+			},
+			{
+				"text": "YAW",
+				"at": [
+					0.34312,
+					0.15685,
+					-0.0546
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "HYD",
+				"at": [
+					0.32236,
+					0.15161,
+					-0.032
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0028,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "ON",
+				"at": [
+					0.35064,
+					0.16103,
+					-0.01
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					0.33508,
+					0.15238,
+					-0.01
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "TAXI LT",
+				"at": [
+					0.35064,
+					0.16103,
+					0.0025
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "ON",
+				"at": [
+					0.35169,
+					0.16161,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					0.33805,
+					0.15404,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "LDG",
+				"at": [
+					0.33298,
+					0.15122,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "LT",
+				"at": [
+					0.32949,
+					0.14928,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "collective"
+			},
+			{
+				"text": "",
+				"at": [
+					0.33823,
+					0.15413,
+					-0.0065
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.00308,
+				"group": "console",
+				"joint": "collective",
+				"strokes": [
+					[
+						[
+							10.075,
+							5.72
+						],
+						[
+							10.075,
+							-4.225
+						],
+						[
+							13.65,
+							-4.225
+						]
+					]
+				]
+			},
+			{
+				"text": "I",
+				"at": [
+					0.09689,
+					0.08164,
+					0.00127
+				],
+				"right": [
+					0.02542,
+					-0.04575,
+					0.99863
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "D",
+				"at": [
+					0.09704,
+					0.08137,
+					0.00406
+				],
+				"right": [
+					0.08099,
+					-0.14578,
+					0.986
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "L",
+				"at": [
+					0.09734,
+					0.08083,
+					0.00679
+				],
+				"right": [
+					0.13549,
+					-0.24388,
+					0.96029
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "E",
+				"at": [
+					0.09779,
+					0.08001,
+					0.00944
+				],
+				"right": [
+					0.18819,
+					-0.33875,
+					0.92186
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "F",
+				"at": [
+					0.10048,
+					0.07517,
+					0.01752
+				],
+				"right": [
+					0.34934,
+					-0.62882,
+					0.69466
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "L",
+				"at": [
+					0.10151,
+					0.07331,
+					0.01934
+				],
+				"right": [
+					0.3858,
+					-0.69444,
+					0.60738
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "I",
+				"at": [
+					0.10264,
+					0.07129,
+					0.02092
+				],
+				"right": [
+					0.41715,
+					-0.75087,
+					0.51204
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "G",
+				"at": [
+					0.10385,
+					0.06911,
+					0.02221
+				],
+				"right": [
+					0.44296,
+					-0.79734,
+					0.40992
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "H",
+				"at": [
+					0.10512,
+					0.06682,
+					0.02321
+				],
+				"right": [
+					0.46291,
+					-0.83324,
+					0.30237
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "T",
+				"at": [
+					0.10644,
+					0.06445,
+					0.0239
+				],
+				"right": [
+					0.47672,
+					-0.8581,
+					0.19081
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.003,
+				"group": "console",
+				"joint": "twist_left"
+			},
+			{
+				"text": "YAW",
+				"at": [
+					0.34312,
+					0.15685,
+					-0.0546
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.004,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "HYD",
+				"at": [
+					0.32236,
+					0.15161,
+					-0.032
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0028,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "ON",
+				"at": [
+					0.35064,
+					0.16103,
+					-0.01
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					0.33508,
+					0.15238,
+					-0.01
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "TAXI LT",
+				"at": [
+					0.35064,
+					0.16103,
+					0.0025
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "ON",
+				"at": [
+					0.35169,
+					0.16161,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "OFF",
+				"at": [
+					0.33805,
+					0.15404,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0022,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "LDG",
+				"at": [
+					0.33298,
+					0.15122,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "LT",
+				"at": [
+					0.32949,
+					0.14928,
+					0.03
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "collective_left"
+			},
+			{
+				"text": "",
+				"at": [
+					0.33823,
+					0.15413,
+					-0.0065
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.87416,
+					0.48564,
+					0.0
+				],
+				"height": 0.00308,
+				"group": "console",
+				"joint": "collective_left",
+				"strokes": [
+					[
+						[
+							10.075,
+							5.72
+						],
+						[
+							10.075,
+							-4.225
+						],
+						[
+							13.65,
+							-4.225
+						]
+					]
+				]
+			},
+			{
+				"text": "28V",
+				"at": [
+					1.86049,
+					-0.46642,
+					-0.037
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.36652,
+					0.93041,
+					0.0
+				],
+				"height": 0.006,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "400W",
+				"at": [
+					1.86049,
+					-0.46642,
+					-0.006
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.36652,
+					0.93041,
+					0.0
+				],
+				"height": 0.006,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "TEST",
+				"at": [
+					-0.00061,
+					-0.00552,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.99397,
+					0.10968,
+					0.0
+				],
+				"height": 0.0029,
+				"group": "console",
+				"joint": "engine_backup_test"
+			},
+			{
+				"text": "",
+				"at": [
+					1.84974,
+					0.59766,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.99397,
+					0.10968,
+					0.0
+				],
+				"height": 0.00462,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-10.8333,
+							49.5003
+						],
+						[
+							-4.7667,
+							49.5003
+						],
+						[
+							-4.7667,
+							55.7836
+						],
+						[
+							-10.8333,
+							55.7836
+						],
+						[
+							-10.8333,
+							49.5003
+						]
+					]
+				]
+			},
+			{
+				"text": "EBCAU TEST",
+				"at": [
+					1.58936,
+					0.6264,
+					-0.036
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.99397,
+					0.10968,
+					0.0
+				],
+				"height": 0.0034,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "",
+				"at": [
+					1.84998,
+					0.59985,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.99397,
+					0.10968,
+					0.0
+				],
+				"height": 0.01077,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							1.2363,
+							7.5261
+						],
+						[
+							1.1125,
+							7.7463
+						],
+						[
+							0.957,
+							7.9453
+						],
+						[
+							0.7733,
+							8.1187
+						],
+						[
+							0.5655,
+							8.2623
+						],
+						[
+							0.3385,
+							8.3731
+						],
+						[
+							0.0974,
+							8.4483
+						],
+						[
+							-0.1523,
+							8.4864
+						],
+						[
+							-0.4049,
+							8.4864
+						],
+						[
+							-0.6546,
+							8.4483
+						],
+						[
+							-0.8957,
+							8.3731
+						],
+						[
+							-1.1227,
+							8.2623
+						],
+						[
+							-1.3304,
+							8.1187
+						],
+						[
+							-1.5142,
+							7.9453
+						],
+						[
+							-1.6697,
+							7.7463
+						],
+						[
+							-1.7934,
+							7.5261
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					1.84998,
+					0.59985,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.99397,
+					0.10968,
+					0.0
+				],
+				"height": 0.01077,
+				"group": "console",
+				"joint": "fixed",
+				"strokes": [
+					[
+						[
+							-1.7934,
+							6.1133
+						],
+						[
+							-1.6697,
+							5.8931
+						],
+						[
+							-1.5142,
+							5.6941
+						],
+						[
+							-1.3304,
+							5.5208
+						],
+						[
+							-1.1227,
+							5.3771
+						],
+						[
+							-0.8957,
+							5.2664
+						],
+						[
+							-0.6546,
+							5.1911
+						],
+						[
+							-0.4049,
+							5.1531
+						],
+						[
+							-0.1523,
+							5.1531
+						],
+						[
+							0.0974,
+							5.1911
+						],
+						[
+							0.3385,
+							5.2664
+						],
+						[
+							0.5655,
+							5.3771
+						],
+						[
+							0.7733,
+							5.5208
+						],
+						[
+							0.957,
+							5.6941
+						],
+						[
+							1.1125,
+							5.8931
+						],
+						[
+							1.2363,
+							6.1133
+						]
+					]
+				]
+			},
+			{
+				"text": "COCKPIT",
+				"at": [
+					1.88227,
+					0.60895,
+					0.125
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.90807,
+					0.41882,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "CABIN",
+				"at": [
+					1.88227,
+					0.60895,
+					0.147
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					-0.90807,
+					0.41882,
+					0.0
+				],
+				"height": 0.0024,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "AIRPATH",
+				"at": [
+					2.11885,
+					0.45725,
+					-0.001
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0021,
+				"group": "console",
+				"joint": "fixed"
+			},
+			{
+				"text": "N",
+				"at": [
+					-0.01667,
+					-0.0089,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01667,
+					0.0,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01642,
+					0.0,
+					-0.00289
+				],
+				"right": [
+					-0.17365,
+					0.0,
+					0.98481
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01566,
+					0.0,
+					-0.0057
+				],
+				"right": [
+					-0.34202,
+					0.0,
+					0.93969
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "3",
+				"at": [
+					-0.01444,
+					-0.0089,
+					-0.00833
+				],
+				"right": [
+					-0.5,
+					0.0,
+					0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01444,
+					0.0,
+					-0.00833
+				],
+				"right": [
+					-0.5,
+					0.0,
+					0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01277,
+					0.0,
+					-0.01072
+				],
+				"right": [
+					-0.64279,
+					0.0,
+					0.76604
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01072,
+					0.0,
+					-0.01277
+				],
+				"right": [
+					-0.76604,
+					0.0,
+					0.64279
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "6",
+				"at": [
+					-0.00834,
+					-0.0089,
+					-0.01444
+				],
+				"right": [
+					-0.86603,
+					0.0,
+					0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.00834,
+					0.0,
+					-0.01444
+				],
+				"right": [
+					-0.86603,
+					0.0,
+					0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.0057,
+					0.0,
+					-0.01566
+				],
+				"right": [
+					-0.93969,
+					0.0,
+					0.34202
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.00289,
+					0.0,
+					-0.01642
+				],
+				"right": [
+					-0.98481,
+					0.0,
+					0.17365
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "E",
+				"at": [
+					0.0,
+					-0.0089,
+					-0.01667
+				],
+				"right": [
+					-1.0,
+					0.0,
+					0.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.0,
+					0.0,
+					-0.01667
+				],
+				"right": [
+					-1.0,
+					0.0,
+					0.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.00289,
+					0.0,
+					-0.01642
+				],
+				"right": [
+					-0.98481,
+					0.0,
+					-0.17365
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.0057,
+					0.0,
+					-0.01566
+				],
+				"right": [
+					-0.93969,
+					0.0,
+					-0.34202
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "12",
+				"at": [
+					0.00834,
+					-0.0089,
+					-0.01444
+				],
+				"right": [
+					-0.86603,
+					0.0,
+					-0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.00834,
+					0.0,
+					-0.01444
+				],
+				"right": [
+					-0.86603,
+					0.0,
+					-0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01072,
+					0.0,
+					-0.01277
+				],
+				"right": [
+					-0.76604,
+					0.0,
+					-0.64279
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01277,
+					0.0,
+					-0.01072
+				],
+				"right": [
+					-0.64279,
+					0.0,
+					-0.76604
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "15",
+				"at": [
+					0.01444,
+					-0.0089,
+					-0.00833
+				],
+				"right": [
+					-0.5,
+					0.0,
+					-0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.01444,
+					0.0,
+					-0.00833
+				],
+				"right": [
+					-0.5,
+					0.0,
+					-0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01566,
+					0.0,
+					-0.0057
+				],
+				"right": [
+					-0.34202,
+					0.0,
+					-0.93969
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01642,
+					0.0,
+					-0.00289
+				],
+				"right": [
+					-0.17365,
+					0.0,
+					-0.98481
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "S",
+				"at": [
+					0.01667,
+					-0.0089,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.01667,
+					0.0,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					-1.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01642,
+					0.0,
+					0.00289
+				],
+				"right": [
+					0.17365,
+					0.0,
+					-0.98481
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01566,
+					0.0,
+					0.0057
+				],
+				"right": [
+					0.34202,
+					0.0,
+					-0.93969
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "21",
+				"at": [
+					0.01444,
+					-0.0089,
+					0.00834
+				],
+				"right": [
+					0.5,
+					0.0,
+					-0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.01444,
+					0.0,
+					0.00834
+				],
+				"right": [
+					0.5,
+					0.0,
+					-0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01277,
+					0.0,
+					0.01072
+				],
+				"right": [
+					0.64279,
+					0.0,
+					-0.76604
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.01072,
+					0.0,
+					0.01277
+				],
+				"right": [
+					0.76604,
+					0.0,
+					-0.64279
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "24",
+				"at": [
+					0.00834,
+					-0.0089,
+					0.01444
+				],
+				"right": [
+					0.86603,
+					0.0,
+					-0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.00834,
+					0.0,
+					0.01444
+				],
+				"right": [
+					0.86603,
+					0.0,
+					-0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.0057,
+					0.0,
+					0.01566
+				],
+				"right": [
+					0.93969,
+					0.0,
+					-0.34202
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					0.00289,
+					0.0,
+					0.01642
+				],
+				"right": [
+					0.98481,
+					0.0,
+					-0.17365
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "W",
+				"at": [
+					0.0,
+					-0.0089,
+					0.01667
+				],
+				"right": [
+					1.0,
+					0.0,
+					0.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					0.0,
+					0.0,
+					0.01667
+				],
+				"right": [
+					1.0,
+					0.0,
+					0.0
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.00289,
+					0.0,
+					0.01642
+				],
+				"right": [
+					0.98481,
+					0.0,
+					0.17365
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.0057,
+					0.0,
+					0.01566
+				],
+				"right": [
+					0.93969,
+					0.0,
+					0.34202
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "30",
+				"at": [
+					-0.00834,
+					-0.0089,
+					0.01444
+				],
+				"right": [
+					0.86603,
+					0.0,
+					0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.00834,
+					0.0,
+					0.01444
+				],
+				"right": [
+					0.86603,
+					0.0,
+					0.5
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01072,
+					0.0,
+					0.01277
+				],
+				"right": [
+					0.76604,
+					0.0,
+					0.64279
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01277,
+					0.0,
+					0.01072
+				],
+				"right": [
+					0.64279,
+					0.0,
+					0.76604
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "33",
+				"at": [
+					-0.01444,
+					-0.0089,
+					0.00834
+				],
+				"right": [
+					0.5,
+					0.0,
+					0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.0046,
+				"group": "console",
+				"joint": "compass"
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01444,
+					0.0,
+					0.00834
+				],
+				"right": [
+					0.5,
+					0.0,
+					0.86603
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-0.884
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01566,
+					0.0,
+					0.0057
+				],
+				"right": [
+					0.34202,
+					0.0,
+					0.93969
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			},
+			{
+				"text": "",
+				"at": [
+					-0.01642,
+					0.0,
+					0.00289
+				],
+				"right": [
+					0.17365,
+					0.0,
+					0.98481
+				],
+				"up": [
+					0.0,
+					1.0,
+					0.0
+				],
+				"height": 0.00385,
+				"group": "console",
+				"joint": "compass",
+				"strokes": [
+					[
+						[
+							0.0,
+							-1.508
+						],
+						[
+							0.0,
+							-1.144
+						]
+					]
+				]
+			}
+		],
+		"screens": {
+			"display": [
+				[
+					2.40065,
+					0.10743,
+					0.2167
+				],
+				[
+					2.40065,
+					0.10743,
+					0.4512
+				],
+				[
+					2.38368,
+					-0.03406,
+					0.4512
+				],
+				[
+					2.38368,
+					-0.03406,
+					0.2167
+				]
+			],
+			"engine_lower": [
+				[
+					2.40016,
+					0.05511,
+					-0.0648
+				],
+				[
+					2.40016,
+					0.05511,
+					0.0457
+				],
+				[
+					2.39022,
+					-0.02779,
+					0.0457
+				],
+				[
+					2.39022,
+					-0.02779,
+					-0.0648
+				]
+			],
+			"engine_upper": [
+				[
+					2.41172,
+					0.15142,
+					-0.0648
+				],
+				[
+					2.41172,
+					0.15142,
+					0.0457
+				],
+				[
+					2.40177,
+					0.06852,
+					0.0457
+				],
+				[
+					2.40177,
+					0.06852,
+					-0.0648
+				]
+			],
+			"navigator": [
+				[
+					2.3799,
+					-0.05878,
+					-0.0558
+				],
+				[
+					2.3799,
+					-0.05878,
+					0.0587
+				],
+				[
+					2.37383,
+					-0.10942,
+					0.0587
+				],
+				[
+					2.37383,
+					-0.10942,
+					-0.0558
+				]
+			],
+			"pulse_light": [
+				[
+					2.4103,
+					0.19087,
+					0.0562
+				],
+				[
+					2.4103,
+					0.19087,
+					0.0752
+				],
+				[
+					2.40923,
+					0.18194,
+					0.0752
+				],
+				[
+					2.40923,
+					0.18194,
+					0.0562
+				]
+			],
+			"radio": [
+				[
+					2.30638,
+					-0.18176,
+					-0.05475
+				],
+				[
+					2.30638,
+					-0.18176,
+					0.02395
+				],
+				[
+					2.28871,
+					-0.19183,
+					0.02395
+				],
+				[
+					2.28871,
+					-0.19183,
+					-0.05475
+				]
+			],
+			"warning": [
+				[
+					2.41162,
+					0.18044,
+					0.2003
+				],
+				[
+					2.41162,
+					0.18044,
+					0.3213
+				],
+				[
+					2.40524,
+					0.12722,
+					0.3213
+				],
+				[
+					2.40524,
+					0.12722,
+					0.2003
+				]
+			]
+		},
+		"soft": {},
+		"dials": {
+			"rotor_speed": {
+				"centre": [
+					2.40974,
+					0.15216,
+					0.1392
+				],
+				"normal": [
+					-0.99288,
+					0.1191,
+					0.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"radius": 0.025
+			},
+			"standby": {
+				"centre": [
+					2.39603,
+					0.06014,
+					-0.1413
+				],
+				"normal": [
+					-0.99288,
+					0.1191,
+					0.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"radius": 0.035
+			}
+		},
+		"lamps": {
+			"audio_auxiliary": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0054
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_com_1": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0629
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_com_2": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0498
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_com_3": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0365
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_copilot": {
+				"at": [
+					2.26519,
+					-0.20546,
+					0.0077
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_level_1": {
+				"at": [
+					2.26371,
+					-0.2063,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_2": {
+				"at": [
+					2.26565,
+					-0.2052,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_3": {
+				"at": [
+					2.26759,
+					-0.20409,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_4": {
+				"at": [
+					2.26953,
+					-0.20299,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_5": {
+				"at": [
+					2.27146,
+					-0.20188,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_6": {
+				"at": [
+					2.2734,
+					-0.20078,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_7": {
+				"at": [
+					2.27534,
+					-0.19968,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_level_8": {
+				"at": [
+					2.27728,
+					-0.19857,
+					0.0431
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0024,
+					0.0013
+				],
+				"colour": "#35e08a",
+				"joint": "fixed"
+			},
+			"audio_marker": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0847
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_microphone_1": {
+				"at": [
+					2.26519,
+					-0.20546,
+					-0.0629
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_microphone_2": {
+				"at": [
+					2.26519,
+					-0.20546,
+					-0.0498
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_microphone_3": {
+				"at": [
+					2.26519,
+					-0.20546,
+					-0.0365
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_music": {
+				"at": [
+					2.27666,
+					-0.19892,
+					0.0209
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_nav_1": {
+				"at": [
+					2.27666,
+					-0.19892,
+					-0.0235
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_nav_2": {
+				"at": [
+					2.26519,
+					-0.20546,
+					-0.0235
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_passengers": {
+				"at": [
+					2.26519,
+					-0.20546,
+					0.0209
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_pilot": {
+				"at": [
+					2.26519,
+					-0.20546,
+					-0.0054
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_speaker": {
+				"at": [
+					2.26519,
+					-0.20546,
+					0.0339
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_squelch": {
+				"at": [
+					2.27666,
+					-0.19892,
+					0.0339
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"audio_telephone": {
+				"at": [
+					2.27666,
+					-0.19892,
+					0.0077
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0044,
+					0.002
+				],
+				"colour": "#35e08a",
+				"joint": "fixed",
+				"outline": [
+					[
+						-0.0022,
+						0.001
+					],
+					[
+						0.0,
+						-0.001
+					],
+					[
+						0.0022,
+						0.001
+					]
+				]
+			},
+			"elt": {
+				"at": [
+					2.41816,
+					0.15015,
+					-0.1291
+				],
+				"normal": [
+					-0.99288,
+					0.1191,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.1191,
+					0.99288,
+					0.0
+				],
+				"size": [
+					0.00276,
+					0.00276
+				],
+				"colour": "#ff3322",
+				"joint": "fixed"
+			},
+			"lamp_port_aft": {
+				"at": [
+					0.00582,
+					-0.04359,
+					-0.01043
+				],
+				"normal": [
+					0.12881,
+					-0.96447,
+					-0.23068
+				],
+				"right": [
+					0.0,
+					0.23262,
+					-0.97257
+				],
+				"up": [
+					0.99167,
+					0.12528,
+					0.02996
+				],
+				"size": [
+					0.0286,
+					0.0286
+				],
+				"colour": "#fff4e0",
+				"joint": "lamp_port_aft"
+			},
+			"lamp_port_fore": {
+				"at": [
+					0.00166,
+					-0.03027,
+					-0.00736
+				],
+				"normal": [
+					0.05327,
+					-0.97031,
+					-0.23594
+				],
+				"right": [
+					0.0,
+					0.23628,
+					-0.97169
+				],
+				"up": [
+					0.99858,
+					0.05176,
+					0.01259
+				],
+				"size": [
+					0.0231,
+					0.0231
+				],
+				"colour": "#ffd9a0",
+				"joint": "lamp_port_fore"
+			},
+			"lamp_starboard_aft": {
+				"at": [
+					0.00581,
+					-0.04355,
+					0.01061
+				],
+				"normal": [
+					0.12857,
+					-0.96353,
+					0.23468
+				],
+				"right": [
+					0.0,
+					-0.23664,
+					-0.9716
+				],
+				"up": [
+					0.9917,
+					0.12492,
+					-0.03043
+				],
+				"size": [
+					0.0286,
+					0.0286
+				],
+				"colour": "#fff4e0",
+				"joint": "lamp_starboard_aft"
+			},
+			"lamp_starboard_fore": {
+				"at": [
+					0.00166,
+					-0.03024,
+					0.00749
+				],
+				"normal": [
+					0.05317,
+					-0.96931,
+					0.24002
+				],
+				"right": [
+					0.0,
+					-0.24036,
+					-0.97068
+				],
+				"up": [
+					0.99859,
+					0.05161,
+					-0.01278
+				],
+				"size": [
+					0.0231,
+					0.0231
+				],
+				"colour": "#fff4e0",
+				"joint": "lamp_starboard_fore"
+			},
+			"pulse_light": {
+				"at": [
+					-0.00706,
+					0.00231,
+					0.0
+				],
+				"normal": [
+					-0.49508,
+					0.86885,
+					0.0
+				],
+				"right": [
+					0.0,
+					0.0,
+					1.0
+				],
+				"up": [
+					0.86885,
+					0.49508,
+					0.0
+				],
+				"size": [
+					0.0111,
+					0.005
+				],
+				"colour": "#9be22a",
+				"joint": "pulse_light"
+			}
+		}
+	}
+}

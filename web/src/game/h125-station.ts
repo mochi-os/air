@@ -349,7 +349,7 @@ function swung(own: Own, f: Flight, time: number, seconds: number): void {
   else own.compass.reading = swing(own.compass.card, f.heading, own.units?.suite.flight.turn ?? 0, still.heading, still.strength, seconds) / D
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/h125-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const [document] = Object.values(import.meta.glob<Points>('../assets/h125-cockpit.json', { import: 'default', eager: true })) as (Points | undefined)[]
 const [lengths] = Object.values(import.meta.glob<Record<string, number>>('../assets/voice/garmin/lengths.json', { import: 'default', eager: true })) as (Record<string, number> | undefined)[]
 let database: Database | null = null
 void import('./garmin/midway.json').then((file) => { database = new Database(read(file.default as Parameters<typeof read>[0])) })
@@ -357,9 +357,11 @@ void import('./garmin/midway.json').then((file) => { database = new Database(rea
 export const sounds: Record<string, string> = Object.fromEntries(
   Object.entries(import.meta.glob<string>('../assets/voice/{garmin,h125}/*.mp3', { query: '?url&no-inline', import: 'default', eager: true })).map(([path, url]) => [path.replace(/^.*\/voice\/|\.mp3$/g, ''), url])
 )
+// GLANCE has the windscreen's upper edge, where the cabin's lining ends, just in view.
+const GLANCE = -4
 // fitted is the cockpit once tools/h125 has built it, on its model.
 export const fitted = (model: string | undefined): Cockpit | null => {
   if (!document || !model) return null
-  const whole = { model, points: document, languages: ['english'] as Language[], sounds, warnings: { fuel: systems.LITTLE }, start: (game: Game) => start(game, document, { name: worn, database, lengths: lengths ?? {}, make }) }
+  const whole = { model, points: document, languages: ['english'] as Language[], sounds, glance: GLANCE, warnings: { fuel: systems.LITTLE }, start: (game: Game) => start(game, document, { name: worn, database, lengths: lengths ?? {}, make }) }
   return whole
 }

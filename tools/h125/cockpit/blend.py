@@ -31,7 +31,8 @@ class Dress:
 	# shown, baked)}: moves {node: (turn, shift)} from where it is built, in
 	# Blender's axes, shown and baked choosing nodes; pose(island, finish) -> the
 	# one a face takes its shade from. facing: paint also takes each texel's face's
-	# normal, a stretch of the sheet at a time
+	# normal, and how far it lies from an outer edge of its face, mm (sheets.outer), a
+	# stretch of the sheet at a time
 	def __init__(self, name, sheets, sheet, share, colours, surfaces, paint, reach=0.5, shaded=2048, poses=None, pose=None, facing=False):
 		self.name, self.sheets, self.sheet, self.share, self.colours, self.surfaces, self.paint, self.reach, self.shaded = name, sheets, sheet, share, colours, surfaces, paint, reach, shaded
 		every = lambda node: True
@@ -253,7 +254,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 	names, place = sorted(dress.colours), Path(images or tempfile.mkdtemp())
 
 	def sheet(name, size):      # one sheet at a time, its texels gone before the next one's
-		where, finish, island, islands, facing = sheets.raster(parts, corners[name], names, size)
+		where, finish, island, islands, facing, edge = sheets.raster(parts, corners[name], names, size)
 		covered = finish >= 0
 		rows, columns = np.nonzero(covered)
 		at, stands = rows * size + columns, list(dress.poses)
@@ -274,7 +275,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		spots = where.reshape(-1, 3)
 		for a in range(0, len(at), stretch):
 			own = slice(a, a + stretch)
-			more = (facing.reshape(-1, 3)[at[own]],) if dress.facing else ()
+			more = (facing.reshape(-1, 3)[at[own]], edge.reshape(-1)[at[own]]) if dress.facing else ()
 			colour, surface = dress.paint(spots[at[own]].astype(float), worn[own], names, laid[own], islands, texel[name], name, *more)
 			total += colour.sum(0, dtype=float)
 			for b in range(0, len(colour), 1 << 21):

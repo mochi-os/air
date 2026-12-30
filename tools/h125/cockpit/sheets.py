@@ -98,17 +98,44 @@ def layout(parts, sheet, weight, size):
 	return out, scale
 
 
+def outer(part, sharp=32, round_=50):
+	# Each face's edges that stand out, as the corner of a box does: where it meets a face turned away from it by more
+	# than `sharp` degrees, or `round_` where both are drawn as one smooth surface. {face: [edge]}, an edge by its first corner
+	v = np.array(part.vertices)
+	_, weld = np.unique(np.round(v / 2e-5).astype(np.int64), axis=0, return_inverse=True)
+	weld = weld.reshape(-1)
+	looks, middles, meets, out = [], [], {}, {}
+	for k, face in enumerate(part.faces):
+		q = v[face]
+		look = np.cross(q - q.mean(0), np.roll(q, -1, 0) - q.mean(0)).sum(0)
+		looks.append(look / max(np.linalg.norm(look), 1e-12))
+		middles.append(q.mean(0))
+		for i in range(len(face)):
+			a, b = int(weld[face[i]]), int(weld[face[(i + 1) % len(face)]])
+			if a != b:
+				meets.setdefault((min(a, b), max(a, b)), []).append((k, i))
+	for pair in meets.values():
+		if len(pair) == 2:
+			(k, i), (l, j) = pair
+			turn = math.degrees(math.acos(float(np.clip(looks[k] @ looks[l], -1, 1))))
+			if turn > (round_ if part.smooth[k] and part.smooth[l] else sharp) and looks[k] @ (middles[l] - v[part.faces[k][i]]) < 0:
+				out.setdefault(k, []).append(i)
+				out.setdefault(l, []).append(j)
+	return out
+
+
 def raster(parts, corners, names, size):
 	# What each texel shows, from the islands' own faces (copies share them): its
 	# place (metres, Blender's axes), its finish and its island, each an index, -1
-	# for none, and the way its face looks (in 127ths). Rows run up from the sheet's bottom
+	# for none, the way its face looks (in 127ths), and how far it lies from its face's outer edges, mm. Rows run up from the
+	# sheet's bottom
 	islands = sorted({parts[n].islands[k] for n, rows in corners.items() for k in rows})
 	index, wears = {n: i for i, n in enumerate(islands)}, {n: i for i, n in enumerate(names)}
 	where, facing = np.zeros((size, size, 3), np.float32), np.zeros((size, size, 3), np.int8)
-	finish, island = np.full((size, size), -1, np.int16), np.full((size, size), -1, np.int16)
+	finish, island, edge = np.full((size, size), -1, np.int16), np.full((size, size), -1, np.int16), np.full((size, size), 99, np.float16)
 	for name, rows in corners.items():
 		part = parts[name]
-		vertices = np.array(part.vertices)
+		vertices, edges = np.array(part.vertices), outer(part)
 		for number, uv in rows.items():
 			if part.copies[number]:
 				continue
@@ -134,7 +161,14 @@ def raster(parts, corners, names, size):
 				finish[window][keep] = wears[part.finishes[number]]
 				island[window][keep] = index[part.islands[number]]
 				facing[window][keep] = look
-	return where, finish, island, islands, facing
+				far = np.full(len(b_), 99.0)
+				for i in edges.get(number, ()):
+					start, way = v[i], v[(i + 1) % len(v)] - v[i]
+					off = where[window][keep] - start
+					off -= np.clip(off @ way / (way @ way), 0, 1)[:, None] * way
+					far = np.minimum(far, np.linalg.norm(off, axis=1) * 1000)
+				edge[window][keep] = far
+	return where, finish, island, islands, facing, edge
 
 
 def spread(covered, steps=GAP + 2):

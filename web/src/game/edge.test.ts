@@ -158,4 +158,10 @@ describe("the figures at the HUD view's edge", () => {
       ['typhoon', 'a10c'],
     ])
   })
+
+  it("leaves the throttle gauge out for the H125, whose own display shows its power's limit", () => {
+    expect(
+      ['typhoon', 'sr22', 'h125'].filter((kind) => lacks(kind, 'throttle'))
+    ).toEqual(['typhoon', 'sr22'])
+  })
 })

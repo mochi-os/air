@@ -95,11 +95,11 @@ describe('the mapping tabs, by function or key by key and button by button', () 
     expect(render(JoystickPanel, config, 'function')).toContain('>Flight<')
   })
 
-  it("offers the collective's sense where a helicopter may be flown, on until it is turned off", () => {
+  it("offers the collective's sense where a helicopter may be flown, off until it is turned on", () => {
     const row = (config: MissionConfig) => /Helicopter collective reverses throttle[\s\S]*?aria-checked="(\w+)"/.exec(render(JoystickPanel, config, 'function'))?.[1]
     expect(row(DEFAULT_CONFIG)).toBeUndefined()
     develop(true)
-    expect([row(DEFAULT_CONFIG), row({ ...DEFAULT_CONFIG, collective: false })]).toEqual(['true', 'false'])
+    expect([row(DEFAULT_CONFIG), row({ ...DEFAULT_CONFIG, collective: true })]).toEqual(['false', 'true'])
     develop(false)
   })
 

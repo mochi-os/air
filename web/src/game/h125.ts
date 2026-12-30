@@ -14,10 +14,8 @@ import { turning, type Turning } from './rotorcraft-disc'
 import type { Disc } from './rotorcraft-wash'
 
 // built is each model tools/h125 has built, by its file's name, to its url: the
-// helicopter, the cockpit its pilot sees and its distant stages. The cockpit
-// is still in development, as h125-cockpit-new.glb: kept out of git, so a clone
-// without it lists none.
-const files = import.meta.glob<string>(['../assets/h125{,-far}.glb', '../assets/h125-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
+// helicopter, the cockpit its pilot sees and its distant stages.
+const files = import.meta.glob<string>('../assets/h125{,-cockpit,-far}.glb', { query: '?url', import: 'default', eager: true })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // shown is a build as the model viewer shows it: standing with its rotors
@@ -111,7 +109,7 @@ export const row = (() => {
       }
     },
     far, // its distant stages (tools/h125 far.py)
-    cockpit: () => import('./h125-station').then((m) => m.fitted(built['h125-cockpit-new.glb'])), // loaded for the pilot's own alone (station.ts)
+    cockpit: () => import('./h125-station').then((m) => m.fitted(built['h125-cockpit.glb'])), // loaded for the pilot's own alone (station.ts)
     // by the pilot's lights' order (engine.ts exterior_lights)
     lights: { position: ['position_left', 'position_right', 'position_tail'], strobe: ['strobe'], landing: ['landing'] },
   }

@@ -159,7 +159,7 @@ def sheet(node, island, finish):
 
 
 def share(island, finish):
-	return (SHELL | SEATS).get(island.split(".")[0], 1.0) * (0.4 if finish == "dark" else 1.0)
+	return (SHELL | SEATS).get(island.split(".")[0], 1.0) * (0.4 if finish == "dark" else 1.0) * (0.7 if ".bench." in island else 1.0)
 
 
 def main():
@@ -190,7 +190,7 @@ def main():
 			parts[name] = part
 	placed = {n: (blender(j["at"]), j["parent"]) for n, j in m.joints.items()}
 	sizes = {k: v // 4 if quick else v for k, v in SHEETS.items()}
-	dress = blend.Dress("h125_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, facing=True)
+	dress = blend.Dress("h125_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(ORIGIN), reach=1.6, shaded=512 if quick else 2048, facing=True)
 	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES)
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

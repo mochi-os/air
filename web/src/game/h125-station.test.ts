@@ -20,7 +20,7 @@ import { STATE } from './flight'
 import { make, paper } from './retrofit/testing'
 import type { Canvas, Flight, Game, Pen, Wire } from './station'
 
-const file = fileURLToPath(new URL('../assets/h125-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/h125-cockpit.json', import.meta.url))
 const built = existsSync(file)
 const points = built ? (JSON.parse(readFileSync(file, 'utf8')) as Points) : (null as unknown as Points)
 

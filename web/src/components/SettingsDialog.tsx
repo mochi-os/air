@@ -903,7 +903,7 @@ export function JoystickPanel({
               </Label>
               <Switch
                 id='collective'
-                checked={config.collective !== false}
+                checked={config.collective}
                 onCheckedChange={(v) => set('collective', v)}
               />
             </div>

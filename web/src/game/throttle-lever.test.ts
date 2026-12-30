@@ -317,7 +317,7 @@ describe("a helicopter's collective on the stick's throttle", () => {
   type Flight = { armed: boolean; lever_wait: boolean; throttle: number; cfg: { collective?: boolean }; step(axis: number): number }
   // A flight begun with the collective or throttle at `held` and the stick's
   // throttle axis at `axis`, -1 full forward; step moves it and answers with the power.
-  const begin = (aircraft: string, axis: number, held: number, collective?: boolean) => {
+  const begin = (aircraft: string, axis: number, held: number, collective = true) => {
     if (!lever || !seed || !set || !frame || !bindings) throw new Error('the throttle lever code not found in engine.ts')
     return new Function('aircraft', 'axis', 'held', 'collective', 'opposite', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}}; const pad_levers={};
       const pad={id:"stick",mapping:"",axes:[axis]}, cfg={collective}, UNSET={}, deviceDefaults=()=>({axes:{throttle:"0"},buttons:{}}), read_gamepad=()=>pad, mission_start=()=>"runway", locked_out=()=>false;

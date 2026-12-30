@@ -980,7 +980,7 @@ describe('the cockpit pointer', () => {
     // the point at the middle of the view, seen through the cockpit camera as update_camera turns it, before and
     // after a drag: how many pixels it moves, on a 1280 by 761 view, at the cockpit's 58 degrees over the zoom, the eyes' glance below the head
     const drag = (zoom: number, el = 0) => new Function('THREE', 'zoom', 'el', `const D2R=Math.PI/180, HW=1280, HH=761; ${decl('const PIT_REST=')}${decl('const _headq=')}${decl('const CAMFIX=')}${decl('const PIT_GLANCE=')}${decl('function pit_glance(')}
-      let dragging=true, head_drag=true, drag_x=640, drag_y=380, press_moved=0, head_az=0, head_el=el*D2R, cam_az=0, cam_el=0, move=null, gaze=1, view_zoom=zoom;
+      let dragging=true, head_drag=true, drag_x=640, drag_y=380, press_moved=0, head_az=0, head_el=el*D2R, cam_az=0, cam_el=0, move=null, gaze=1, view_zoom=zoom, pit_module=null;
       const latch=()=>{}, ownship={ q:new THREE.Quaternion() }, stage={ addEventListener:(type, f)=>{ move=f; } }, signal=null;
       const camera=new THREE.PerspectiveCamera(58/zoom, HW/HH, 0.01, 10), cockpit_cam=camera;
       ${handler}

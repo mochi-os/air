@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { airframe } from './airframes'
-import { figures, Turning } from './edge'
+import { figures, lacks, Turning } from './edge'
 
 // The altitude box and what stacks on it. The vertical velocity sits one line
 // above the box, right-justified so its last digit lands on the altitude's
@@ -115,11 +115,11 @@ describe('the instrument cluster rides the nose', () => {
 
   it('keeps the HUD view\'s throttle gauge at the window\'s edge', () => {
     const gauge = section('\t// ---- throttle gauge:', '\t// ---- gear / hook status')
-    const draw = (furnished: boolean, own: string | null = null, o: { travel?: number; power?: number; ground?: boolean; waiting?: boolean; load?: number } = {}) => {
+    const draw = (furnished: boolean, own: string | null = null, o: { travel?: number; power?: number; ground?: boolean; waiting?: boolean; load?: number; lever?: object } = {}) => {
       const c = canvas()
-      new Function('hctx', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', 'own_aircraft', 'pit_station', 'airframe', 'edge_figures', 'path_turn', 'on_ground', 'lever_wait', 'hud_lever', 'throttle_travel', `const last_out=null, sim_time=0, peak_g=7, test_active=false; ${gauge}`)(
-        c.hctx, furnished, cy, 'g', { throttle: 1, burner: 1, spool: 1, stage: 1, speed: 200, aoa: 5, gload: o.load ?? 6, vel_dir: { x: 0, y: 0.1, z: -1 }, ...(o.power === undefined ? {} : { group: { userData: { exterior: { sound: () => ({ power: o.power }) } } } }) }, { throttle: { armed: false, rest: 0.4 } },
-        () => own ?? 'fa18c', own ? {} : null, airframe, figures, new Turning(), () => !!o.ground, !!o.waiting, (x: number, y: number) => c.words.push(['lever', x, y]), () => o.travel ?? 1)
+      new Function('hctx', 'furnished', 'cy', 'GR', 'ownship', 'pad_levers', 'own_aircraft', 'pit_station', 'airframe', 'edge_figures', 'edge_lacks', 'path_turn', 'on_ground', 'lever_wait', 'hud_lever', 'throttle_travel', `const last_out=null, sim_time=0, peak_g=7, test_active=false; ${gauge}`)(
+        c.hctx, furnished, cy, 'g', { throttle: 1, burner: 1, spool: 1, stage: 1, speed: 200, aoa: 5, gload: o.load ?? 6, vel_dir: { x: 0, y: 0.1, z: -1 }, ...(o.power === undefined ? {} : { group: { userData: { exterior: { sound: () => ({ power: o.power }) } } } }) }, { throttle: o.lever ?? { armed: false, rest: 0.4 } },
+        () => own ?? 'fa18c', own ? {} : null, airframe, figures, lacks, new Turning(), () => !!o.ground, !!o.waiting, (x: number, y: number) => c.words.push(['lever', x, y]), () => o.travel ?? 1)
       return c
     }
     for (const own of [null, 'typhoon', 'rafale']) { // whichever aircraft's own display stands in the middle
@@ -138,6 +138,12 @@ describe('the instrument cluster rides the nose', () => {
     expect(said(true, 'typhoon', { ground: true })).toEqual(['THR', '150%', 'AB 5'])
     expect(said(true, 'typhoon', { waiting: true })[0]).toBe('lever') // the approach start's lever to be met, which the F/A-18C's own display says
     expect(said(true, null, { waiting: true })[0]).toBe('THR')
+    // the H125's own display shows its power's limit: the gauge comes only for a stick's lever that has yet to take over
+    expect([draw(true, 'h125').rects, said(true, 'h125')]).toEqual([[], ['MAX G 7.0', '0.0°/s']])
+    expect(said(true, 'h125', { lever: { armed: true, last: 0.4 } })).toEqual(['MAX G 7.0', '0.0°/s'])
+    expect(said(true, 'h125', { lever: { armed: false, seed: true } })).toEqual(['MAX G 7.0', '0.0°/s']) // a stick not heard from yet
+    expect(said(true, 'h125', { lever: { armed: false, last: 0.4 }, power: 0.9 }).slice(0, 2)).toEqual(['THR', '90%'])
+    expect(said(true, 'h125', { waiting: true })[0]).toBe('lever')
     expect(draw(true, 'typhoon').words.slice(3).map(([, x, y]) => [x, y - cy])).toEqual([[56, -58], [56, -38], [56, -18], [56, 2]])
     expect(draw(true).words.slice(3).map(([, x, y]) => [x, y - cy])).toEqual([[56, 2]]) // in one place, whatever stands above it
   })

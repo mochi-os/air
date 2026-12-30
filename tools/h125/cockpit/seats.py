@@ -3,7 +3,7 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # The seats: the two crew seats, high-backed shells on grey legs and rails, and the four in a row across the back. Black
-# cloth between grey sides, stitched and piped, with their belts. Shapes from ../interior.json. numpy only.
+# cloth between grey sides, piped (its stitching is painted: lining.py), with their belts. Shapes from ../interior.json. numpy only.
 import numpy as np
 
 from cockpit import front, kit
@@ -91,9 +91,6 @@ def cushion(m, node, name, upper, under, half, side):
 	rows = np.array(rows)
 	pad(m, node, name, rows, "seat", "seat_side", SPLIT)
 	piping(m, node, name, rows)
-	# stitching across the middle cloth, two lines along it
-	for k, share in enumerate((-0.3, 0.3)):
-		m.tube(node, f"{name}.stitch.{k}", up[nose + 2 : -1] + [0, side + share * half, -min(6, half) + 0.6], 1.1, "seat_side", 5, ends=False)
 	return Cloth(rows)
 
 

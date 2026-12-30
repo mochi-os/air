@@ -35,7 +35,7 @@ const D = Math.PI / 180
 // The eye at the origin looking down -z, the jet's nose there too; look turns the eye, azimuth + right.
 const world = `const D2R=Math.PI/180, HW=1000, HH=800, GR='g', AM='a';
   const devicePixelRatio=1;
-  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0, view_zoom=1, gaze=0;   // no glance unless a test asks for one
+  let surfaced=()=>false, sim_time=0, glance=0, beat=0.1, presenting=true, ddi_dirty=false, master='nav', designator='right', canopy_gone=false, law_active=false, head_az=0, head_el=0, view_zoom=1, gaze=0, pit_module=null;   // no glance unless a test asks for one
   const cfg={ view:'cockpit', tod:'day' }, keys=new Set(), key_of=(a)=>a==='uncage'?'KeyU':a==='sensor.forward'?'Forward':'None';
   let buses={ ac:true }, computers={ one:true, two:true }; const mc=()=>computers;
   const knobs={ hmd:1 }, knob_level=(k)=>knobs[k]??1;
@@ -128,11 +128,12 @@ describe('where the helmet believes it looks and draws', () => {
       const el=()=>Math.round(Math.asin(hmd_line().y)/D2R*100)/100, centre=()=>hmd_centre().map((v)=>Math.round(v));
       r.push(el(), centre(), deg(hmd_cross().elevation+helmet.RAISED));
       r.push(hmd_blanked({ corners:[[400,200],[600,200],[600,330],[400,330]] }), hmd_blanked({ corners:[[400,350],[600,350],[600,450],[400,450]] }));
-      view_zoom=1.25; r.push(el()); view_zoom=1.5; r.push(el(), centre()); view_zoom=1; gaze=0; r.push(el()); gaze=1; cfg.view='hud'; r.push(el(), centre()); return r;`)
+      view_zoom=1.25; r.push(el()); view_zoom=1.5; r.push(el(), centre()); view_zoom=1; gaze=0; r.push(el()); gaze=1; pit_module={ glance:1 }; r.push(el()); pit_module=null; cfg.view='hud'; r.push(el(), centre()); return r;`)
     expect(s).toEqual([
       -8, [500, 265], 8, // the head 8° down over eyes at 19°: its centre 11° above the middle of a 60°, 800-pixel field, the nose 8° over it
       true, false, // blanked by the glass around the head's point, not by glass around the eyes' alone
       -13.5, -19, [500, 400], -19, // half the glance at 1.25x, none at 1.5x; none while padlocked
+      -20, // in a cockpit that rests the eyes 1° above the head
       -19, [500, 400], // the HUD view's camera is the head
     ])
     // its alignment error turns about the head, not the eyes: rolled 90°, the head's own line stays put
