@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { acmi, metres, position, type Recorded, type Sample, SPLASH_KIND, WRECK_KIND } from './acmi'
 import { between, EARTH, HOME, point, vector } from './earth'
-import { deaths, items, number, parse, type Playback, type Pose, scene as world } from './playback'
+import { deaths, items, number, parse, type Playback, type Pose, released, scene as world } from './playback'
 
 // The tests lay their jets on Midway's chart, and a recording keeps the world frame, Earth-centred:
 // outward carries a chart point into it as the engine does before writing, inward back as a replay does.
@@ -486,6 +486,24 @@ describe('scene', () => {
     const end = (id: number) => scene(p, 0).find((pose) => pose.id === id)!.properties
     expect([end(0x200001).Fate, end(0x200001).Aloft]).toEqual(['burst', '1'])
     expect([end(0x200002).Fate, end(0x200002).Aloft]).toEqual(['burst', undefined])
+  })
+
+  it('reads how far a falling store stands open between samples, held to its end, and its motor as a switch', () => {
+    const bomb = (round: object) => jet({ id: 0x200001, kind: 'Weapon+Bomb', name: 'AGM-88', label: '', round: { shooter: 1, ...round } })
+    const p = parse(record([{ open: 0 }, { open: 0.5, motor: true }, { open: 1, motor: false }, { fate: 'burst' }].map((round, k) => ({ time: k / 10, objects: [bomb(round)] }))))
+    const read = (time: number) => { const { properties } = scene(p, time)[0]; return [number(properties, 'Open', NaN), properties.Motor] }
+    expect([read(0.05), read(0.15), read(0.25), read(0.3)]).toEqual([[0.25, undefined], [0.75, '1'], [1, '0'], [1, '0']])
+  })
+})
+
+describe('released', () => {
+  it('names what one jet let go as bombs after one moment and by another', () => {
+    const bomb = (id: number, name: string, shooter: number, kind = 'Weapon+Bomb') => jet({ id, kind, name, label: '', round: { shooter } })
+    const one = bomb(0x200001, 'BLU-111', 1), two = bomb(0x200002, 'Zuni', 1), theirs = bomb(0x200003, 'Mk 82', 18), missile = bomb(300, 'AIM-9M', 1, 'Weapon+Missile')
+    const p = parse(record([[], [one], [one, two, theirs, missile]].map((falling, k) => ({ time: k / 10, objects: [jet(), jet({ id: 18 }), ...falling] }))))
+    expect(released(p, 1, 0, 0.2)).toEqual(['BLU-111', 'Zuni'])
+    expect([released(p, 1, 0, 0.1), released(p, 1, 0.1, 0.2), released(p, 1, 0.2, 0.3)]).toEqual([['BLU-111'], ['Zuni'], []])
+    expect(released(p, 18, 0, 0.2)).toEqual(['Mk 82'])
   })
 })
 

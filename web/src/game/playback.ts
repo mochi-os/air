@@ -7,7 +7,7 @@
 // it - every jet and missile where the recording had it, interpolated between
 // the samples. The engine draws what this returns; nothing here flies.
 // Dependency-free so it unit-tests without WebGL.
-import { EARTH, metres } from './acmi'
+import { BOMB_KIND, EARTH, metres } from './acmi'
 
 interface Frame {
   time: number // s from the start of the recording
@@ -338,6 +338,7 @@ const CONTINUOUS = [
   'Afterburner',
   'Gear',
   'Hook',
+  'Open',
   'Stress',
   'Spool',
   'Thrust',
@@ -442,6 +443,18 @@ export function deaths(p: Playback): Death[] {
       list.push({ id: track.id, time, x, y, z, properties })
     })
   return list.sort((a, b) => a.time - b.time)
+}
+
+// released names the stores a jet let go as bombs after one moment and by
+// another: each is an object of its own from the sample its place is empty on.
+export function released(p: Playback, jet: number, from: number, to: number): string[] {
+  const names: string[] = []
+  for (const track of p.tracks.values()) {
+    const { time, properties } = track.frames[0]
+    if (properties.Type !== BOMB_KIND || time <= from || time > to) continue
+    if (parseInt(properties.Parent ?? '', 16) === jet) names.push(properties.Name)
+  }
+  return names
 }
 
 // number reads a numeric property, or the fallback when it is absent or empty.

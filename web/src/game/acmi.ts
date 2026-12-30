@@ -98,6 +98,7 @@ interface Round {
   support?: boolean
   motor?: boolean // the motor still burns this step (#205): a replay lights the round's flame from it
   sustaining?: boolean // and it is a ducted rocket's past its boost, written as Motor=2
+  open?: number // how far a falling store's tail, wings or parachute stand open, 0 to 1 (#68)
   burst?: number // the fuse's CONTINUOUS closest approach, metres — written with the fate (#58)
   closure?: number // relative speed at detonation, m/s
   when?: number // exact sim time of the fuse, s (the frame grid is ~9 Hz)
@@ -988,6 +989,7 @@ function writer(): (sample: Sample, out: string[]) => void {
         let guide = r.seeker !== undefined ? `,Seeker=${field(r.seeker)}` : ''
         if (r.support !== undefined) guide += `,Support=${r.support ? 1 : 0}`
         if (r.motor !== undefined) guide += `,Motor=${r.motor ? (r.sustaining ? 2 : 1) : 0}`
+        if (r.open !== undefined) guide += `,Open=${round(r.open, 2)}`
         if (r.least !== undefined) guide += `,Least=${round(r.least, 1)}`
         if (r.reason) {
           guide += `,Reason=${field(r.reason)}`

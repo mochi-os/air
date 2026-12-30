@@ -8,10 +8,11 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { MISSILES } from './missiles'
 import * as stores from './stores'
-import { acmi, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
+import { acmi, BOMB_KIND, channels, SPLASH_KIND, WRECK_KIND, type Recorded } from './acmi'
 import { identify, recorded as aircraft_recorded } from './aircraft'
 import { attitude, HOME, placed, point, settle, theatre } from './earth'
-import { deaths, items, number, parse, scene } from './playback'
+import { flown, KINDS } from './hang'
+import { deaths, items, number, parse, released, scene } from './playback'
 import * as views from './views'
 import { measured } from './wreckage'
 
@@ -1578,13 +1579,14 @@ const track = (objects: Record<number, Life[]>) =>
 // or sounds inert. step advances it, and frames is what each step left: the
 // clock, whether the pilot's jet is where it was last posed, and his banner.
 // blasts are the bursts drawn: when, whose (by the lane it flew in) and the kind.
-function replay(text: string, view = 'chase') {
+// more is what else of the engine a test runs, by name, and what those stand on.
+function replay(text: string, view = 'chase', more: { names?: string[]; vars?: Record<string, unknown>; lines?: string } = {}) {
   type Frame = { clock: number; shown: boolean; fate: unknown; killer: unknown; ejected: unknown; crash: unknown }
-  const names = ['playback_arm', 'playback_local', 'playback_messages', 'playback_own', 'playback_jet', 'playback_fallen', 'playback_death', 'playback_life', 'playback_seek', 'playback_step', 'lost', 'own_park', 'playback_radar', 'playback_aimed', 'forecast']
+  const names = ['playback_arm', 'playback_local', 'playback_messages', 'playback_own', 'playback_jet', 'playback_fallen', 'playback_death', 'playback_life', 'playback_seek', 'playback_step', 'lost', 'own_park', 'playback_radar', 'playback_aimed', 'forecast', ...(more.names ?? [])]
   const real = new Set(['Math', 'Number', 'Set', 'Map', 'String', 'JSON', 'Float64Array', 'NaN', 'Infinity', 'undefined', 'parseFloat', 'parseInt'])
   const inert: unknown = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? () => [][Symbol.iterator]() : inert), apply: () => inert, construct: () => inert as object })
   const jets = new Map<number, unknown>(), blasts: { clock: number; lane: number; kind: unknown }[] = [], drawn: { clock: number; ids: number[] }[] = []
-  const ownship = { group: { visible: true, position: new THREE.Vector3(), quaternion: inert }, pos: new THREE.Vector3(), fate: undefined as unknown }
+  const ownship = { group: { visible: true, position: new THREE.Vector3(), quaternion: inert, userData: {} }, pos: new THREE.Vector3(), fate: undefined as unknown }
   const jet = () => ({ group: { visible: false, position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }, pos: new THREE.Vector3(), fwd: new THREE.Vector3() })
   const rounds: { clock: number; darts: { number: number; store: string; radar: boolean; ship: number; burning?: boolean; position: number[]; velocity: number[] }[] }[] = []
   const home = point(theatre.outward, { x: 0, y: 3000, z: 0 }), side = point(theatre.outward, { x: 0, y: 3000, z: 500 })
@@ -1603,9 +1605,10 @@ function replay(text: string, view = 'chase') {
     explosion_at: (x: number, y: number, z: number, kind: unknown) => blasts.push({ clock: vars.playback_clock as number, lane: lane(new THREE.Vector3(x, y, z)), kind }),
     draw_darts: (darts: (typeof rounds)[number]['darts']) => rounds.push({ clock: vars.playback_clock as number, darts }),
     out: {} as Record<string, (n: number) => void>,
+    ...more.vars,
   }
   const scope = new Proxy(vars, { has: (_, k) => typeof k === 'string' && !real.has(k), get: (t, k) => (k === Symbol.unscopables ? undefined : k in t ? t[k as string] : inert), set: (t, k, v) => ((t[k as string] = v), true) })
-  new Function('scope', `with (scope) { ${/\nconst PARKED=[^\n]*\n/.exec(engine)?.[0] ?? ''}${names.map(lift).join('\n')}
+  new Function('scope', `with (scope) { ${/\nconst PARKED=[^\n]*\n/.exec(engine)?.[0] ?? ''}${more.lines ?? ''}${names.map(lift).join('\n')}
     out.step=(dt)=>{ playback_step(dt); own_park(); }; out.seek=playback_seek; playback_arm(text); }`)(scope)
   const out = vars.out as Record<string, (n: number) => void>, duration = (vars.playback as { duration: number }).duration
   expect(duration).toBeGreaterThan(0)
@@ -1627,6 +1630,190 @@ function replay(text: string, view = 'chase') {
   return { step, through, blasts, drawn, rounds, seek, duration, group: ownship.group, weapons: () => vars.playback_weapons as { key: string; aim: unknown; name: string; track: unknown; forecast: { active: number; impact: number } | null }[], jet: (id: number) => (vars.playback_jets as Map<number, { pos: THREE.Vector3 }>).get(id)! }
 }
 const many = (n: number, data: Life): Life[] => Array.from({ length: n }, () => data)
+
+// What a jet lets go as a bomb (a bomb, a rocket, a flare, an anti-ship missile)
+// is an object of its own in a recording, and a replay draws it along its path.
+// What it jettisons is not, and tumbles off the jet.
+describe('a replay of what falls as a bomb does', () => {
+  const BOMB = 0x200001
+  const at = (x: number, lane: number, fallen = 0) => point(theatre.outward, { x, y: 3000 - fallen, z: 500 * lane })
+  const names = new Function(`return ${/BOMB_NAMES=(\{[^}]*\})/.exec(engine)![1]}`)() as Record<string, string>
+  const slot = (...held: string[]) => ({ fixture: 'pylon', stores: held })
+  type Falling = Partial<Omit<Recorded, 'round'>> & { round?: Record<string, unknown> }
+  // recording is the pilot's jet, another's beside it, and what has been let go, a tenth of a second a sample
+  const recording = (samples: { loadout?: unknown; falling?: Falling }[]) =>
+    acmi(
+      samples.map(({ loadout, falling }, k) => ({
+        time: k / 10,
+        objects: [
+          { id: 1, ...at(20 * k, 0), roll: 0, pitch: 0, yaw: 90, name: 'FA-18C', label: 'P1', colour: 'Blue', kind: 'Air+FixedWing', ...(loadout ? { data: { stores: JSON.stringify(loadout) } } : {}) },
+          { id: 12, ...at(20 * k, 2), roll: 0, pitch: 0, yaw: 90, name: 'FA-18C', label: 'P12', colour: 'Red', kind: 'Air+FixedWing' },
+          ...(falling ? [{ id: BOMB, ...at(20 * k, 1, 4 * k), roll: 0, pitch: -30, yaw: 90, name: 'BLU-111', label: '', colour: 'Blue', kind: BOMB_KIND, ...falling, round: { shooter: 1, ...falling.round } }] : []),
+        ] as Recorded[],
+      })),
+      new Date(0),
+      't'
+    )
+  const model = () => {
+    const whole = new THREE.Group(), hung = new THREE.Group()
+    hung.name = 'hung'
+    whole.add(new THREE.Mesh(), hung)
+    return whole
+  }
+  const watch = (text: string, protos: Record<string, THREE.Object3D> = { blu111: model() }, carriage?: unknown) => {
+    const pieces = new Set<THREE.Object3D>(), dropped: string[] = [], opened: number[] = [], flames: boolean[] = [], flares: unknown[][] = [], fetched: string[] = [], owners: unknown[] = []
+    const shone = { frames: 0 }, jets = new Map<number, unknown>()
+    const r = replay(text, 'chase', {
+      names: ['playback_falling', 'playback_piece', 'playback_bomb', 'playback_loadout', 'playback_attitude', 'held_piece', 'store_held', 'bomb_add', 'bombs_clear'],
+      lines: `${/\nconst _pf=[^\n]*\n/.exec(engine)![0]}const D2R=Math.PI/180;`,
+      vars: {
+        Object, cfg: { view: 'chase', shadows: true }, BOMB_KIND, BOMB_NAMES: names, FLARE: 'luu2', bombs: new Map(), MOTORS: { missile: 'missile', zuni: 'zuni' },
+        scene: { add: (o: THREE.Object3D) => pieces.add(o), remove: (o: THREE.Object3D) => pieces.delete(o) },
+        missile_protos: protos, round_kinds: KINDS, round_flown: flown, init_missile_model: (kind: string) => fetched.push(kind),
+        stores_ordnance: stores.ORDNANCE, stores_normalize: stores.normalize, stores_entries: stores.entries, stores_carried: stores.carried,
+        assign_loadout: (st: { loadout: unknown }, loadout: unknown) => (st.loadout = loadout),
+        separate_debris: (_: unknown, gone: string[]) => dropped.push(...gone),
+        playback_released: released, playback_looked: 0,
+        rocket_piece: () => { const piece = model(); pieces.add(piece); return piece },
+        flare_piece: () => null,
+        flare_fall: (...told: unknown[]) => flares.push(told),
+        flares_shine: () => shone.frames++,
+        bomb_open: (_: unknown, __: string, open: number) => opened.push(open),
+        bomb_flame: (b: { lit: boolean; owner: unknown }, burning: boolean) => { b.lit = true; owners.push(b.owner); flames.push(burning) },
+        remote_for: (id: number) => (jets.has(id) ? jets : jets.set(id, { group: { visible: false, position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), userData: { exterior: { points: { carriage } } } }, pos: new THREE.Vector3(), fwd: new THREE.Vector3() })).get(id),
+      },
+    })
+    return { r, pieces, dropped, opened, flames, flares, fetched, owners, shone }
+  }
+  const full = { 2: slot('blu111'), 5: slot('tank') }, let_go = { 2: slot(''), 5: slot('tank') }, light = { 2: slot(''), 5: slot('') }
+  const burst = { round: { fate: 'burst' } }
+  const dropping = [{ loadout: full }, { loadout: full }, { loadout: let_go, falling: {} }, { loadout: let_go, falling: {} }, { loadout: light, falling: {} }, { loadout: light, falling: {} }, { loadout: light, falling: burst }, { loadout: light }, { loadout: light }]
+  // where is how far a piece stands from where the recording has the bomb at a moment
+  const where = (piece: THREE.Object3D, clock: number) => {
+    const p = at(200 * clock, 1, 40 * clock)
+    return piece.position.distanceTo(new THREE.Vector3(p.x, p.y, p.z))
+  }
+
+  it('draws a bomb once, its nose along its path, from the sample it was let go on to the one it burst on', () => {
+    const { r, pieces } = watch(recording(dropping))
+    for (let k = 0; k < 26; k++) {
+      const { clock } = r.step(0.03) // no frame falls on a sample until the last of the fall
+      expect(pieces.size, String(clock)).toBe(clock >= 0.2 && clock < 0.6 - 1e-9 ? 1 : 0)
+      for (const piece of pieces) {
+        expect(where(piece, clock)).toBeLessThan(0.2)
+        const nose = new THREE.Vector3(1, 0, 0).applyQuaternion(piece.quaternion)
+        expect([nose.x, nose.y, nose.z]).toEqual([expect.closeTo(Math.cos(Math.PI / 6), 5), expect.closeTo(-0.5, 5), expect.closeTo(0, 5)])
+        expect(piece.getObjectByName('hung')!.visible).toBe(false) // its arming wire stays with the jet
+        piece.traverse((o) => o instanceof THREE.Mesh && expect(o.castShadow).toBe(true))
+      }
+    }
+    expect(r.blasts.map((b) => b.lane)).toEqual([1])
+  })
+  it('does not drop it as a jettison too, and still drops what was jettisoned', () => {
+    const { r, dropped } = watch(recording(dropping))
+    r.through(0.35, 0.03)
+    expect(dropped).toEqual([])
+    r.through(0.8, 0.03)
+    expect(dropped).toEqual(stores.entries(5, slot('tank')).filter((name) => !stores.entries(5, slot('')).includes(name)))
+    const thrown = watch(recording(dropping.map(({ loadout }) => ({ loadout })))) // the same bomb, with none recorded falling
+    thrown.r.through(0.35, 0.03)
+    expect(thrown.dropped).toEqual(stores.entries(2, slot('blu111')).filter((name) => !stores.entries(2, slot('')).includes(name)))
+  })
+  it('tells a bomb let go from its twin jettisoned with it, or after it', () => {
+    const pair = { 2: slot('blu111'), 3: slot('blu111') }, none = { 2: slot(''), 3: slot('') }, one = { 2: slot(''), 3: slot('blu111') }
+    const bomb = (station: number) => stores.carried(station, slot('blu111')).map((c) => c.name)
+    const together = watch(recording([{ loadout: pair }, { loadout: pair }, { loadout: none, falling: {} }, { loadout: none, falling: {} }]))
+    together.r.through(0.3, 0.05)
+    expect(together.dropped).toEqual(bomb(3))
+    const after = watch(recording([{ loadout: pair }, { loadout: one, falling: {} }, { loadout: one, falling: {} }, { loadout: none, falling: {} }, { loadout: none, falling: {} }]))
+    after.r.through(0.4, 0.05)
+    expect(after.dropped).toEqual(bomb(3))
+  })
+  it('opens and burns as recorded, and one from before those were kept does neither', () => {
+    const round = (open: number, motor?: boolean) => ({ falling: { name: 'AGM-88', round: { open, ...(motor === undefined ? {} : { motor }) } } })
+    const { r, opened, flames, owners } = watch(recording([{}, round(0), round(0), round(1, true), round(1, true), round(1, false), round(1, false)]), { agm88: model() })
+    r.through(0.18, 0.03)
+    expect([opened.every((open) => open === 0), opened.length > 0, flames]).toEqual([true, true, []])
+    r.through(0.25, 0.07)
+    expect(opened[opened.length - 1]).toBeCloseTo(0.5, 5) // between two samples
+    r.through(0.6, 0.05)
+    expect(opened[opened.length - 1]).toBe(1)
+    expect([flames[0], flames[flames.length - 1]]).toEqual([true, false])
+    expect(owners.every((owner) => owner === null)).toBe(true) // the pilot's launch is not heard again
+    const old = watch(recording(dropping))
+    old.r.through(0.5, 0.03)
+    expect([old.pieces.size, old.opened, old.flames]).toEqual([1, [], []])
+  })
+  it('is where the moment has it after a seek either way, and drops nothing', () => {
+    const { r, pieces, dropped } = watch(recording(dropping))
+    r.through(0.5, 0.03)
+    dropped.length = 0
+    const [first] = pieces
+    r.seek(0.1)
+    expect(pieces.size).toBe(0)
+    r.step(0)
+    expect(pieces.size).toBe(0)
+    r.seek(0.35)
+    r.step(0)
+    expect([...pieces].map((piece) => [piece === first, where(piece, 0.35) < 0.2])).toEqual([[false, true]])
+    expect(dropped).toEqual([])
+  })
+  it('goes when the recording loses it with no end, and hangs where it was when the recording stops', () => {
+    const lost = watch(recording([{}, { falling: {} }, { falling: {} }, {}, {}, {}]))
+    lost.r.through(0.15, 0.03)
+    expect(lost.pieces.size).toBe(1)
+    lost.r.through(0.24, 0.03)
+    expect([lost.pieces.size, lost.r.blasts]).toEqual([0, []])
+    const stopped = watch(recording([{}, { falling: {} }, { falling: {} }, { falling: {} }]))
+    stopped.r.through(stopped.r.duration, 0.03)
+    stopped.r.step(0)
+    expect([...stopped.pieces].map((piece) => where(piece, 0.3) < 0.2)).toEqual([true])
+    const burst_last = watch(recording([{}, { falling: {} }, { falling: {} }, { falling: burst }]))
+    burst_last.r.through(burst_last.r.duration, 0.03)
+    burst_last.r.step(0)
+    expect([burst_last.pieces.size, burst_last.r.blasts.length]).toEqual([0, 1])
+  })
+  it("waits for a model still on its way, and takes the one the jet's own stations hang", () => {
+    const protos: Record<string, THREE.Object3D> = {}, late = watch(recording(dropping), protos)
+    late.r.through(0.3, 0.05)
+    expect([late.pieces.size, new Set(late.fetched)]).toEqual([0, new Set(['blu111'])])
+    protos.blu111 = model()
+    late.r.step(0.05)
+    expect([...late.pieces].map((piece) => piece.userData.round)).toEqual(['blu111'])
+    const plain = { gbu122: { round: { part: 'x', kind: 'gbu12_plain' } } }, falling = { name: 'GBU-12', round: { shooter: 12 } }
+    const other = watch(recording([{}, { falling }, { falling }, { falling }]), { gbu12: model(), gbu12_plain: model() }, plain)
+    other.r.through(0.25, 0.05)
+    expect([...other.pieces].map((piece) => piece.userData.round)).toEqual(['gbu12_plain'])
+  })
+  it('draws a rocket out of its tube with its own flame, and hands a flare its fall and the scene its light', () => {
+    const rocket = watch(recording([{}, { falling: { name: 'Zuni', round: { open: 0, motor: true } } }, { falling: { name: 'Zuni', round: { open: 0, motor: true } } }]))
+    rocket.r.through(0.15, 0.05)
+    expect([...rocket.pieces].map((piece) => piece.userData.burns)).toEqual(['zuni'])
+    expect([rocket.opened, rocket.flames.length > 0]).toEqual([[], true]) // its fins stand open from the tube
+    const falling = { name: 'LUU-2', round: { open: 1, motor: true } }, flare = watch(recording([{}, { falling }, { falling }]))
+    const before = flare.shone.frames
+    flare.r.through(0.15, 0.05)
+    expect(flare.flares[0].slice(1)).toEqual([1, true, 0.05])
+    expect(flare.flames).toEqual([])
+    expect(flare.shone.frames - before).toBe(3)
+  })
+  it('is recorded with how far it stands open, and its motor once that has lit', () => {
+    const place = { position: new THREE.Vector3(), velocity: new THREE.Vector3(100, -50, 0), owner: 'pilot' }
+    const flare = { ...place, store: 'luu2', piece: null }
+    new Function('flare', `${lift('flare_fall')}\n flare_fall(flare,0.7,true,0.1)`)(flare)
+    const bombs = new Map<number, unknown>([[1, { ...place, store: 'blu111' }], [2, { ...place, store: 'bsu86', open: 0.4 }], [3, { ...place, store: 'agm88', open: 0, lit: true, burns: true }], [4, { ...place, store: 'zuni', lit: true, burns: false }], [5, flare]])
+    const list: Recorded[] = []
+    new Function('bombs', 'bomb_ends', 'BOMB_NAMES', 'BOMB_KIND', 'list', `const BOMB_OBJECT=0; ${lift('bombs_record')}\n bombs_record(list,()=>1)`)(bombs, [{ ...place, number: 6, store: 'blu111', fate: 'burst' }], names, BOMB_KIND, list)
+    expect(list.map((o) => o.round)).toEqual([
+      { shooter: 1, open: 0 },
+      { shooter: 1, open: 0.4 },
+      { shooter: 1, open: 0, motor: true },
+      { shooter: 1, open: 0, motor: false },
+      { shooter: 1, open: 0.7, motor: true },
+      { shooter: 1, fate: 'burst' }, // its end leaves both as they were
+    ])
+  })
+})
 
 // The ships' missiles are in a recording as a jet's are, and a replay draws each
 // as the missile it was, smoking as a ship's does. Its end is not written, only
