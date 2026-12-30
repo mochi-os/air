@@ -48,4 +48,4 @@ stages.posed = posed
 
 if __name__ == "__main__":
 	DOCUMENT = json.loads(Path(sys.argv[2]).read_text())
-	stages.build(*sys.argv[1:5])
+	stages.build(*sys.argv[1:5], stages.STOWED)      # shut, the doors show their skins alone: their red linings lie within a voxel or two of them
