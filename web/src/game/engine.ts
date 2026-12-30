@@ -25,7 +25,7 @@ import { bench_begin, bench_register } from './bench'
 import { developing } from '../lib/developer'
 import { atc_step, cruise_step } from './atc'
 import { ONSPEED, pass_down, pass_grade, pass_ramp, pass_sample, pass_start, pass_wire, tally } from './lso'
-import { deaths as playback_deaths, items as playback_items, number as playback_number, parse as playback_parse, scene as playback_scene } from './playback'
+import { deaths as playback_deaths, items as playback_items, number as playback_number, parse as playback_parse, released as playback_released, scene as playback_scene } from './playback'
 import { KEY_DEFAULTS, pretty } from './keys'
 import { HORNET, quarter, raised, voice_queue, voice_step } from './voice'
 import { voice as voice_of } from './voices'
@@ -49,14 +49,16 @@ import { missile as missile_record, reach as missile_reach, angle as missile_ang
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
 import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, mnemonic as stores_mnemonic, captive as stores_captive, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
-import { split as model_split, repack as model_repack, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
+import { decode as model_decode, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
 import { GLAZING, shared as glazing_shared, material as glazing_material, seat as glazing_seat, interior as glazing_interior, spread as glazing_spread, due as glazing_due, stale as glazing_stale, capture as glazing_face, repaint as glazing_repaint, dispose as glazing_dispose, type Interior as GlazingInterior } from './glazing'
 import { shared as halo_shared, display as halo_display, lamp as halo_lamp, legend as halo_legend } from './halo'
 import { adapt as eye_adapt, asked as eye_asked, balance as eye_balance, decode as eye_decode, ease as eye_ease, METER as EYE_METER, HIGHEST as EYE_HIGHEST, OPENING as EYE_OPENING, SUNLIGHT as EYE_SUNLIGHT, SHADE as EYE_SHADE, SHOULDER as EYE_SHOULDER, uncurve as eye_uncurve } from './adaptation'
 import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as pit_pane, fit as pit_fit, point as pit_point, follow as pit_follow, press as pit_work, release as pit_let, wheel as pit_roll, shade as pit_shade, bounds as pit_bounds, rings as pit_rings, fly as pit_fly, shine as pit_shine, wired as pit_wired, step as pit_step, turn as pit_turn, shaft as pit_shaft } from './cockpit'
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { model as model_stock, release as model_release } from './library'
+import { model as model_stock, picture as picture_stock, release as model_release, ship as ship_stock } from './library'
+import { Arrivals } from './arrivals'
+import { address as map_address, PICTURES as FIRE_PICTURES } from './map'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
 import { reconcile as cautions_reconcile, restack as cautions_restack, lines as cautions_lines, host as cautions_host, dedicated as cautions_dedicated } from './cautions'
 import { diagnose } from '../lib/graphics'
@@ -64,7 +66,7 @@ import { oleo, flatten, stroke, REACH, PACE } from './oleo'
 import { copy as skins_copy } from './skins'
 import { rig as joints_rig, pose as joints_pose, bays as joints_bays, stow as joints_stow, roll as wheel_roll, schedule as joints_schedule } from './joints'
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
-import { rounds as hang_rounds, parts as hang_parts, owned as hang_owned, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, stand as hang_stand, needed as hang_needed } from './hang'
+import { rounds as hang_rounds, parts as hang_parts, owned as hang_owned, falls as hang_falls, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, stand as hang_stand, needed as hang_needed } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
 import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, incoming as rwr_incoming, arrived as rwr_arrived, band as rwr_band, ships_heard, SHIP as RWR_SHIP } from './rwr'
@@ -90,7 +92,7 @@ import { deviceDefaults, opposite, unreachable, settle as keys_settle, succeed a
 import { CREDIT, credit, demise, opponent, recent, report, told, wrecked } from './fate'
 import { available } from './ground'
 import { available as tanker_available, built as tanker_built, data as tanker_data, starts as tanker_starts, VOICE as TANKER_VOICE } from './tanker'
-import { blank as tanker_blank, carry as tanker_carry, copied as tanker_copied, kit as tanker_kit, LENGTHS as TANKER_LENGTHS, noted as tanker_noted, phrase as tanker_phrase, pressing as tanker_pressing, quit as tanker_quit, spoken as tanker_spoken, read as tanker_read, replayed as tanker_replayed, Tanker, MOST as TANKERS, WORDS as TANKER_WORDS } from './refuelling'
+import { blank as tanker_blank, carry as tanker_carry, copied as tanker_copied, kit as tanker_kit, LENGTHS as TANKER_LENGTHS, noted as tanker_noted, phrase as tanker_phrase, pressing as tanker_pressing, quit as tanker_quit, spoken as tanker_spoken, read as tanker_read, replayed as tanker_replayed, sketch as tanker_sketch, Tanker, MOST as TANKERS, WORDS as TANKER_WORDS } from './refuelling'
 import { CATALOGUE, STANDARD, choose, fights, planned as aircraft_planned, propelled, rival, suited, identify, recorded as aircraft_recorded, spoken as aircraft_spoken, symbol as aircraft_symbol } from './aircraft'
 import { aboard as start_aboard, airframe, ashore, CLASS, opens } from './airframes'
 import { REACH as SHAKE_REACH, Shaking } from './buffet'
@@ -141,7 +143,7 @@ import hornet_font_url from '../assets/hornet.woff2?url'
 import moon_day_url from '../assets/moon-day.png?url'
 import moon_night_url from '../assets/moon-night.png?url'
 import { DAY as MOON_DAY, NIGHT as MOON_NIGHT, SIZE as MOON_SIZE } from './moon'
-import { asset as asset_bytes, progress as load_progress } from './preload'
+import { afresh as load_afresh, asset as asset_bytes, preload as load_ahead, progress as load_progress } from './preload'
 import { Recorder, stamp, channels, MIDWAY, airspeed, WRECK_KIND, SPLASH_KIND, BOMB_KIND, rwr_read } from './acmi'
 import { between, settle, theatre, HOME, DEGREE, point as earth_point, placed as earth_placed, vector as earth_vector, attitude as earth_attitude, tangent as earth_tangent, centred as earth_centred } from './earth'
 import { Globe, project as globe_project, heading as globe_heading, step as globe_step, ring as globe_ring, offset as globe_offset } from './globe'
@@ -194,11 +196,11 @@ import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_NEAR, MIRROR_PIECE, 
 export type GameConfig = Record<string, unknown>
 
 // The loading page's state: how far the bar has gone, percent; what failed (the
-// carrier's or the aircraft's download, the flight core, or every download
-// stalled) and the error as given; or null once the flight opens
+// carrier's, the aircraft's or the map's download, the flight core, or every
+// download stalled) and the error as given; or null once the flight opens
 export type Load =
   | { progress: number }
-  | { failure: { part: 'carrier' | 'aircraft' | 'core' | 'stalled'; detail: string } }
+  | { failure: { part: 'carrier' | 'aircraft' | 'map' | 'core' | 'stalled'; detail: string } }
   | null
 
 export interface GameHandle {
@@ -219,6 +221,12 @@ export interface GameHandle {
   reference: () => { aircraft: string; mass: number; altitude: number } | null   // the flown jet for the speeds reference: its type, its gross mass, kg, and its height above the sea, m; null in a replay
   speed: (knots?: number) => number | null      // developer code's carrier speed, developer mode only: hold single player's ship to a speed on her straight runs; her speed into the wind, knots, or null where it is not offered (outside developer mode, a match, a replay)
 }
+
+// hud_face is the HUD's typeface, fetched with this module, which the menu has loaded ahead, so that a flight need not
+// wait for it, and afresh by the next flight where that failed.
+let face_held:FontFace|null=null;
+function hud_face(){ if(!face_held||face_held.status==="error"){ face_held=new FontFace("Hornet Display","url("+hornet_font_url+")"); face_held.load().catch(()=>{}); } return face_held; }
+hud_face();
 
 // The recording accessor lives in replay.ts, not here, so the log route can
 // read the buffer without pulling three.js into its chunk. Re-exported for
@@ -358,6 +366,7 @@ const TEST_SCENARIOS=DEV_MODE;         // (DEV_MODE must be declared FIRST: init
 let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=6?u:(cfg.cat>=1&&cfg.cat<=6?cfg.cat:2); return c-1; })();   // selected catapult (0-based), or the takeoff run of a jet that needs none, shortest first: &cat=1..6 (developer mode) wins, else the menu's choice, else #2 port bow; one the ship has not falls to her last (place_on_cat)
 let menu_hold=false, game_paused=false;   // menu_hold = the Esc popup freeze; the popup is the ONLY pause UI (the old P-pause banner/controls-window plumbing was dead code whose banner drew UNDER the popup)
 let loading=false, loading_t0=0;
+load_afresh();   // what the last flight waited on is not this one's
 let load_failure=null;   // which of the gate's own model downloads failed first, the carrier or the aircraft, and why (the flight core keeps its own, flight_failure()). A download the menu began and this mission never asks for is not the gate's business
 function load_failed(part,error){ if(!load_failure) load_failure={ part, detail:String((error&&error.message)||error) }; console.error("air model failed:",part,error); }   // said at once: a cockpit that will not fit fails with the gate already open, and the jet flies on without it
 let load_top=0, load_said="", load_from=null;   // the loading page's bar as far as it has gone, what the page was last told, and the downloads at the loading's first frame (load_percent)
@@ -2615,9 +2624,13 @@ function bays_own(dt){ bays_of(ownship).order=bay_order; bays_step(ownship,dt); 
 // standard aircraft if it never comes. worn hangs on a new airframe what the jet carries.
 function jet_dress(g,named,worn){ const kind=jet_kind(named), had=g.userData.hasModel; g.userData.named=named||STANDARD; g.userData.aircraft=kind;
 	if(fleet[kind]){ apply_model_to(g,kind); if(g.userData.hasModel!==had&&worn) worn(); return; }
-	init_external_model(kind).catch(e=>console.error(e)).then(()=>{ if(g.userData.aircraft!==kind) return;   // it has become another since
+	const dress=()=>{ if(g.userData.aircraft!==kind) return;   // it has become another since
 		if(!fleet[kind]){ if(kind===STANDARD) return; fleet_lost.add(kind); }
-		jet_dress(g,named,worn); }); }
+		jet_dress(g,named,worn); };
+	if(loading||!running) init_external_model(kind).catch(e=>console.error(e)).then(dress); else arrivals.add(()=>jet_arrive(kind,dress),()=>camera.position.distanceTo(g.position)); }
+function* jet_arrive(kind,dress){ if(!fleet[kind]){ let settled=false; init_external_model(kind).catch(e=>console.error(e)).then(()=>{ settled=true; }); while(!settled) yield true;
+		if(fleet[kind]) yield* model_ready(fleet_exterior[kind].proto); }
+	dress(); }
 // jet_worn puts a jet's side and stores on the airframe just drawn, his magazines as they stand.
 // registration_of is what an aircraft's player set: the pilot's own from the settings, another's from the roster, and
 // in a replay the recording's.
@@ -2677,6 +2690,8 @@ function carrier_shadow(mm){ if(!(mm.alphaTest>0)) return carrier_depth;
 let carrier_far=null;   // { group: the far model, near: the full model's meshes it replaces, far: drawn }: alone until the full model is there
 let stage_dots=null;
 const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_at=new THREE.Vector3();
+// The models that come while the flight is flown (arrivals.ts), and the ms of a frame spent on them, past one step
+const arrivals=new Arrivals(), ARRIVING=4; on_stop(()=>arrivals.clear());
 function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
 function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min); if(i<0) i=limits.length;
 	while(i<current&&size<limits[i]*STAGE_MARGIN) i++;   // a nearer stage only past its margin
@@ -2763,22 +2778,35 @@ function update_stages(){ camera.getWorldPosition(_stage_eye);
 	if(stage_dots){ stage_dots.geometry.setDrawRange(0,n); pos.needsUpdate=col.needsUpdate=n>0; stage_dots.visible=n>0; }
 	ships_each(ship_stage); }
 // ship_stage draws the ship in hand full or far for this frame's view, and asks for what it will need: her full model is
-// many megabytes, so a ship but the pilot's own waits for hers until she stands near enough to be drawn in it
+// many megabytes, so a ship but the pilot's own, if his aircraft can land on her, waits for hers until she stands near
+// enough to be drawn in it
 const SHIP_FAR=16, SHIP_REACH=30000;   // reference pixels: where a ship whose far model has not been measured (stagemeasure.py) swaps to it, a little sooner than the Ford's; m: how near one without any far model comes before her full one is loaded
 function ship_size(){ return screen_size(SHIP.length,_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))); }
 function ship_stage(b){ const limits=SHIP.stages?stage_limits(SHIP,["far"]):[SHIP_FAR,DOT_LIMIT];
-	if(!b.loading&&running&&(SHIP.far?ship_size()>limits[0]*0.6:_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))<SHIP_REACH)) init_carrier_model(b).catch(e=>console.warn(String((e&&e.message)||e)));
+	if(!b.loading&&running&&!loading&&!(b.again>performance.now())&&(b===home&&ship_own()||(SHIP.far&&!b.far_lost?ship_size()>limits[0]*0.6:_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))<SHIP_REACH))) ship_call(b);
 	if(!carrier_far) return; const far=!carrier_model||stage_for(ship_size(),carrier_far.far?1:0,limits)>0;
 	if(far!==carrier_far.far){ carrier_far.far=far; carrier_far.group.visible=far; for(const o of carrier_far.near) o.visible=!far; } }
-// ship_load asks for what the ships at sea need at once: the pilot's own in full, which the loading page waits for, and
-// the others' far models
-function ship_load(){ for(const b of sailing){ if(b.SHIP.far&&!b.far_loading) void init_carrier_far(b); }
-	if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e)); }
+// ship_load asks for the far models of the ships at sea, which the loading page waits for; and ships_ready for what else
+// it waits for, the pilot's own ship in full where the flight opens aboard her or on the way to her, and answers whether
+// they are all in. From anywhere else she is drawn by her far model as the flight opens, and in full once that has come (ship_stage)
+function ship_load(){ for(const b of sailing) if(b.SHIP.far&&!b.far_loading) void init_carrier_far(b); }
+function ships_ready(){ if(!start_aboard(mission_start())) return sailing.every(b=>!b.SHIP.far||b.far_settled);
+	if(!home.loading) init_carrier_model(home).catch(e=>load_failed("carrier",e));
+	return !!(home===hand?carrier_model:home.carrier_model)&&sailing.every(b=>!b.SHIP.far||b.far_settled); }
+function ship_own(){ const { carrier, hook }=airframe(own_aircraft()); return !!carrier&&ship_takes(home.SHIP,hook); }   // whether his aircraft can land on the pilot's own
+// ship_call has a ship's full model come while the flight is flown (arrivals.ts), and is asked again SHIP_AGAIN after one
+// that did not
+const SHIP_AGAIN=30;   // s
+function ship_call(b){ b.loading=true; arrivals.add(()=>ship_arrive(b),()=>with_ship(b,()=>_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z)))); }
+function* ship_arrive(b){ let got=null, lost=null; ship_fetched(b,true).then(v=>{ got=v; },e=>{ lost=e; }); while(!got&&!lost) yield true;
+	try{ if(lost) throw lost; yield* ship_dress(b,got[0],got[1],true); }
+	catch(e){ console.warn(String((e&&e.message)||e)); b.loading=false; b.again=performance.now()+SHIP_AGAIN*1000; } }
 // init_carrier_far loads a ship's far model into a group placed as the full model's, outside
 // carrier_model, so the deck grid and the island's collision never meet it.
 async function init_carrier_far(b){ b.far_loading=true;
 	try{ const scene=await ship_file(b.SHIP.far,async bytes=>(await far_parse(bytes)).scene); with_ship(b,()=>ship_far(scene)); }
-	catch(e){ console.warn("carrier model: no far model ("+((e&&e.message)||e)+")"); } }   // without it the ship is drawn in full at every range
+	catch(e){ b.far_lost=true; console.warn("carrier model: no far model ("+((e&&e.message)||e)+")"); }   // without it the ship is drawn in full at every range
+	b.far_settled=true; }
 const SHIP_FAR_ORDER=0.5;   // after her deck and the rest of the world, before the marks and the sea (1, 2): from 30 km the depth buffer cannot tell 18 m, so what is drawn last shows, and the full model draws her deck first
 // ship_occlude dims the sky's light alone by the occlusion a far model's colours carry in a fourth value (tools/ford/far.py
 // APART; an aircraft's, tools/sr22/far.py), as the full model's surface map does; one whose colours have three carries it in the paint and is drawn as it is
@@ -5834,7 +5862,7 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 		const hung=hang_parts(station,slot,SURFACE||ground_rule,carriage); for(const p of hung) shown.add(p);
 		if(carriage) Object.assign(braces,hang_closed(station,slot,(x.points.hardpoints||{})[String(station)])); else braces[station]=hang_braced(station,slot);
 		for(const name of stores_entries(station,slot,st.aircraft)){
-			const own=carriage?(carriage.parts[name]||{}).parts||[]:hang_owned(station,slot,name,hung,st.aircraft);
+			const own=carriage?hang_falls(station,slot,name,carriage):hang_owned(station,slot,name,hung,st.aircraft);
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
 		const hardpoint=(x.points.hardpoints||{})[String(station)];
 		for(const r of hang_rounds(station,slot,carriage)){ const proto=missile_protos[r.kind], seat=hang_seat(hardpoint,r), part=x.object.getObjectByName(r.part);
@@ -6202,7 +6230,7 @@ function flare_piece(){ const kind=round_kinds[FLARE], proto=missile_protos[kind
 	const piece=proto.clone(true); bomb_open(piece,FLARE,0);
 	scene.add(piece); return piece; }
 function flare_fall(b,open,burning,dt){ const p=b.position;
-	b.burning=burning; if(!b.piece) return;
+	b.burning=burning; b.open=open; if(!b.piece) return;
 	const way=illumination.hangs(b.velocity,open); b.piece.position.copy(p); b.piece.quaternion.setFromUnitVectors(_flare_nose,_flare_way.set(way.x,way.y,way.z));
 	bomb_open(b.piece,FLARE,open);
 	if(!burning) return; const at=MISSILE_POINTS[round_kinds[FLARE]].points.flame?.[0]||0;
@@ -6396,10 +6424,6 @@ function carriage_update(dt){
 		if(worst<=1) continue;
 		harm[station]=(harm[station]||0)+(worst-1)*dt*2.5;   // ~6 s at 7% over, faster the deeper the breach
 		if(harm[station]>=1){ delete harm[station]; jettison_stations([station],"rack"); ownship.torn=true; (ownship.failures||(ownship.failures=[])).push(station); } } }   // torn: the SMS has a failure to report (#96)
-// GLB container surgery (game/model.ts, shared with the setup preview): strip
-// texture refs so the loader never takes its blob-URL texture path;
-// solid-colour materials keep their baseColorFactor.
-const glb_split=model_split, glb_repack=model_repack;
 // exterior_load parses our own model for an aircraft. It hangs in its own true frame (claude/plans/air-fa18c.md,
 // Contract): its origin, FS 456, WL 105, is the flight model's centre of gravity, as every point of its points
 // file and of the server's airframe is.
@@ -7056,22 +7080,25 @@ const MISSILE_URLS={ aim9m:aim9m_model_url, aim120c:amraam_model_url }, MISSILE_
 for(const [kind,built] of Object.entries(hang_built)){ MISSILE_URLS[kind]=built.url; MISSILE_POINTS[kind]=built.points; }   // the bombs, hung the same way where their models are built (hang.ts built)
 const MOTOR_EXIT={ "9m":aim9m_points.points.exit[0], "120c":aim120c_points.points.exit[0] };   // each round's nozzle exit along its own axis, where its flame is drawn
 for(const kind in hang_built){ const p=hang_built[kind].points.points, exit=p.exit||(stores_ordnance[kind]?.rocket?p.tail:null); if(exit) MOTOR_EXIT[kind]=exit[0]; }   // and by model, for a round that flies as another of its class
-const missile_protos={}, missile_pending={};
+const missile_protos={}, missile_pending={}; let missiles_coming=0;   // how many are on their way
 // load_split: a model from the library, cloned: the stock is shared with the loadout preview and never dressed in place.
 async function load_split(url){ return (await model_stock(url, renderer)).scene.clone(true); }
 function init_missile_model(kind){
 	if(missile_protos[kind]||missile_pending[kind]||!MISSILE_URLS[kind]) return missile_pending[kind];   // a kind with no model yet hangs nothing
+	missiles_coming++;
 	missile_pending[kind]=(async()=>{ try{
 		const own=hang_built[kind]?.far, far=own?asset_bytes(own).then(far_parse).catch(()=>null):null;   // its distant stage, where that is not in rounds-far.glb; without one it keeps its full model
 		const proto=await load_split(MISSILE_URLS[kind]); mirror_mats.push(...model_glazed(proto, mirror_env&&mirror_env.texture));   // a targeting pod's windows reflect the sky as the canopy does
 		if(round_whole.has(kind)) round_joined(proto);   // drawn in as few pieces as its paints allow, hung and in flight
+		if(running&&!loading) await new Promise(done=>arrivals.add(()=>round_arrive(proto,done),()=>0));
 		missile_protos[kind]=proto;
 		const stage=await far; if(stage) for(const shape of [kind,kind+"_open"]) round_far(shape,stage.scene,far_paint());
 		apply_stores(ownship); apply_stores(bandit);
 		for(const st of remotes.values()) apply_stores(st);
 		for(const m of missiles) if(m.active&&m.kind) dress_round(m.mesh,m.record.name,m.launcher,m.entry);   // a round fired before its model landed
-	}catch(e){ console.warn(`[${kind}] model failed`,e&&e.message||e); missile_pending[kind]=null; } })();
+	}catch(e){ console.warn(`[${kind}] model failed`,e&&e.message||e); missile_pending[kind]=null; } missiles_coming--; })();
 	return missile_pending[kind]; }
+function* round_arrive(proto,done){ try{ yield* model_ready(proto); } finally{ done(undefined); } }   // one first met in flight is hung or flown once it can be drawn at once
 // dress_round draws a flying round (a holder from the in-flight pools) as its own model, in the model's frame: x along
 // the flight, the origin at its centre of gravity. Until the model has landed the round flies as the dart, and the
 // model is fetched. kind: its store id. launcher: the jet that fired it, where one is known, whose stations say which model it hung as, and
@@ -7097,40 +7124,15 @@ function round_stage(group,range,open=group.userData.open??0){ const name=group.
 // Placed so bow -> +X (yaw 90; flip to -90 or +180 if reversed) and the waterline sits at y=0.
 // draft_frac = fraction of the keel->deck height kept BELOW water; raise it to sit the hull deeper.
 let carrier_model=null; const _ray=new THREE.Raycaster();
-// carrier_images: each textured material's images, by its name (the contract's: the deck's paint and the lettering), so
-// each material wears its own
-function carrier_images(p){ const named={};
-	const source=t=>{ const e=t&&p.json.textures?.[t.index]; return e?e.source??e.extensions?.KHR_texture_basisu?.source:undefined; };
-	for(const m of p.json.materials||[]){ const base=m.pbrMetallicRoughness?.baseColorTexture, normal=m.normalTexture, surface=m.pbrMetallicRoughness?.metallicRoughnessTexture;
-		if(m.name&&(base||normal)) named[m.name]={ base:glb_image(p,base?.index), normal:glb_image(p,normal?.index), surface:glb_image(p,surface?.index), occluded:!!surface&&source(m.occlusionTexture)===source(surface) }; }
-	return named; }
-function glb_image(p,ti){ if(ti==null||!p.bin||!p.json.textures) return null; const t=p.json.textures[ti]; if(!t) return null;
-	const si=t.source!=null?t.source:(t.extensions&&t.extensions.KHR_texture_basisu?t.extensions.KHR_texture_basisu.source:null);   // KTX2 textures (#200) carry their image in the basisu extension
-	const im=p.json.images&&si!=null?p.json.images[si]:null; if(!im||im.bufferView==null) return null; const bv=p.json.bufferViews[im.bufferView];
-	return { bytes:p.bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength), mime:im.mimeType||"image/png" }; }
 // Shared KTX2/BasisU transcoder (#200): one instance (KTX2Loader warns on more),
 // created lazily because detectSupport needs the renderer. The transcoder js/wasm
 // are self-hosted under the app's basis/ files action; the relative path resolves
 // against the page URL like the maps/ convention.
 let ktx2=null;
 function ktx2_loader(){ if(!ktx2){ const held=model_hold(renderer); ktx2=held.loader; on_stop(held.release); } return ktx2; }   // its transcoder workers outlive the engine unless disposed; BC7 where the GPU takes it (model.ts transcoder)
-async function make_tex(src,srgb){
-	if(src.mime==="image/ktx2"){
-		// KTX2 (#200): transcode to the native block format. _createTexture is
-		// KTX2Loader's buffer entry (load() is a URL wrapper around it); the mip
-		// chain ships in the container, and compressed textures cannot flip.
-		const buf=src.bytes.byteOffset===0&&src.bytes.byteLength===src.bytes.buffer.byteLength?src.bytes.buffer:src.bytes.slice().buffer;
-		const t=await ktx2_loader()._createTexture(buf);
-		t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.LinearSRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping;
-		t.anisotropy=renderer.capabilities.getMaxAnisotropy(); t.needsUpdate=true; return t; }
-	const bmp=await createImageBitmap(new Blob([src.bytes],{type:src.mime}));
-	const t=new THREE.Texture(bmp); t.flipY=false; t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.LinearSRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping;
-	// trilinear mipmapping + max anisotropy: the carrier deck is a big flat surface viewed at grazing
-	// angles from altitude, where thin painted markings (landing strip, centreline) alias badly without it.
-	t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true;
-	t.anisotropy=renderer.capabilities.getMaxAnisotropy(); t.needsUpdate=true; return t; }
 let deck_grid=null;   // deck height field, carrier-local 1.5 m cells — built once at carrier load; raycasting the 358k-triangle hull cost 13 ms PER QUERY and startup makes ~300 of them (the 4-second loading hang)
-function build_deck_grid(grp,deckY){
+const DECK_STEP=9000;   // corners read before the deck's heights yield
+function* build_deck_grid(grp,deckY){
 	const cell=1.5, minFa=-172, maxFa=172, minLat=-52, maxLat=48;
 	const W=Math.ceil((maxFa-minFa)/cell), H=Math.ceil((maxLat-minLat)/cell);
 	const data=new Float32Array(W*H).fill(NaN);
@@ -7139,11 +7141,12 @@ function build_deck_grid(grp,deckY){
 	const ramp=SHIP.ramp, reach=ramp?ramp.profile[ramp.profile.length-1][0]:0, middle=ramp?(ramp.lane[0]+ramp.lane[1])/2:0;
 	const outside=v=>{ const h=v.y-deckY; return h<-3.5||h>3.5+ramp_rise(Math.min(carrier_fore_aft(v.x,v.z),reach),middle); };   // out of the deck's band, which rises with a ski-jump's ramp: held to the flat deck's, it left out the ramp over 3.5 m and read the plating under it
 	const mast={x:0,y:-1e9,z:0};   // the island mast top — found here because the deck grid EXCLUDES island geometry by design, so the old deck_y_at height scan can never see it (the masthead/floods silently vanished when the grid replaced raycasts)
-	grp.traverse(o=>{ if(!o.isMesh||!o.geometry.attributes.position) return;
-		if(/^vehicles(_\d+)?$/.test(o.name)) return;   // the deck's vehicles are neither deck nor island: a tractor's roof is no surface to taxi onto, and the flight core strikes them as prisms (scenery)
+	const meshes=[]; grp.traverse(o=>{ if(o.isMesh&&o.geometry.attributes.position) meshes.push(o); });
+	for(const o of meshes){
+		if(/^vehicles(_\d+)?$/.test(o.name)) continue;   // the deck's vehicles are neither deck nor island: a tractor's roof is no surface to taxi onto, and the flight core strikes them as prisms (scenery)
 		const p=o.geometry.attributes.position, idx=o.geometry.index;
 		const n=idx?idx.count:p.count, body=!/^island_details(_\d+)?$/.test(o.name);   // the island's walkways, railings and antennas stand off its body high over the deck: neither its crash box nor its mast's top. In more than one material the loader makes the node a group of meshes numbered island_details_1, _2, ...
-		for(let i=0;i<n;i+=3){
+		for(let i=0;i<n;i+=3){ if(i&&i%DECK_STEP===0) yield;
 			a.fromBufferAttribute(p, idx?idx.getX(i):i).applyMatrix4(o.matrixWorld);
 			b.fromBufferAttribute(p, idx?idx.getX(i+1):i+1).applyMatrix4(o.matrixWorld);
 			c.fromBufferAttribute(p, idx?idx.getX(i+2):i+2).applyMatrix4(o.matrixWorld);
@@ -7164,7 +7167,7 @@ function build_deck_grid(grp,deckY){
 				const y=w1*ys[0]+w2*ys[1]+w3*ys[2], k=gj*W+gi;
 				if(!(data[k]>=y)) data[k]=y;   // top surface wins (NaN-safe)
 			}
-		} });
+		} }
 	deck_grid={ data, W, H, cell, minFa, minLat, mast, island };
 }
 // deck_y_at is the deck's height at (x, z) where the ship floats now. The grid
@@ -7208,44 +7211,42 @@ function stood_on(x,z,fwd){ const up=deck_up(), y=carrier_model?deck_y_at(carrie
 function place_parked(){ const p=SHIP.parking, h=p.heading*D2R, O=carrier_world(0,0), F=carrier_world(Math.cos(h),-Math.sin(h)), wheel=carrier_world(p.x,p.z);
 	const fwd=new THREE.Vector3(F.x-O.x,0,F.z-O.z).normalize(), nose=(AIRCRAFT_MODELS[own_aircraft()]||AIRCRAFT_MODELS.fa18c).nose||5.3;
 	stood_on(wheel.x-fwd.x*nose,wheel.z-fwd.z*nose,fwd); }
-// init_carrier_model loads a ship's full model and hangs it, and what the engine builds on her deck, on her rig
-async function init_carrier_model(b){ b.loading=true; const url=b.SHIP.url;
-	let file, marks=null; try{ file=await ship_file(url,ship_parse); if(b.SHIP.markings) marks=await make_tex({ bytes:new Uint8Array(await asset_bytes(b.SHIP.markings)), mime:b.SHIP.markings.includes(".ktx2")?"image/ktx2":"image/jpeg" },true); }
-	catch(e){ throw new Error("carrier model: not loaded "+url+" ("+((e&&e.message)||e)+")"); }
-	try{ with_ship(b,()=>ship_dress(file,marks)); }
-	catch(e){ throw new Error("carrier model: failed to process "+url+": "+(e&&e.message||e)); } }
-// ship_parse reads a full model's file: its scene, stripped of images, and each textured material's maps by its name
-async function ship_parse(abuf){
-	const parts=glb_split(abuf), named=carrier_images(parts);
-	(parts.json.materials||[]).forEach(m=>{ if(m.pbrMetallicRoughness){ delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; } delete m.normalTexture; delete m.occlusionTexture; delete m.emissiveTexture;
-		for(const ext of Object.values(m.extensions||{})){ for(const key of Object.keys(ext)){ if(key.endsWith("Texture")) delete ext[key]; } } });   // extension-held refs too (KHR_materials_specular etc.) — a dangling texture index kills the parse
-	delete parts.json.textures; delete parts.json.images; delete parts.json.samplers;
-	const shiploader=new GLTFLoader(); shiploader.setMeshoptDecoder(MeshoptDecoder);   // the carrier ships meshopt-compressed
-	const gltf=await new Promise((resolve,reject)=>shiploader.parse(glb_repack(parts.json,parts.bin),"",resolve,reject)), maps={};
-	if(typeof createImageBitmap==="function") for(const [name,src] of Object.entries(named)){ const t=maps[name]={ base:null, normal:null, surface:null, occluded:src.occluded };
-		if(src.base){ try{ t.base=await make_tex(src.base,true); }catch{ /* texture optional */ } }
-		if(src.normal){ try{ t.normal=await make_tex(src.normal,false); }catch{ /* texture optional */ } }
-		if(src.surface){ try{ t.surface=await make_tex(src.surface,false); }catch{ /* texture optional */ } } }
-	return { scene:gltf.scene, maps }; }
-function ship_dress(file,marks){ const { scene:shared, maps }=file;
-	const grp=ship_group(ship_copy(shared));
-	for(const name of Object.keys(SHIP.joints||{})) if(/^antenna_/.test(name)) ship_joint(name,ship_joint_max(name),grp);   // the deck-edge whips lie lowered for flight operations, which the game always is
-	for(const name of SHIP.hidden||[]){ const o=grp.getObjectByName(name); if(o) o.removeFromParent(); }
-	grp.updateMatrixWorld(true);
-	with_charted(()=>build_deck_grid(grp, SHIP.deck));   // one triangle pass replaces every startup deck raycast
-	ship_lids(grp); for(const name of works_shadowless(SHIP)) grp.getObjectByName(name)?.traverse(o=>{ o.userData.shadowless=true; });
-	grp.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; const hasuv=!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv), t=maps[mm.name], base=marks&&mm.name==="marks"?marks:t?.base;   // a ship that shares her model wears her own number and name
-		if(base&&hasuv)mm.map=base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
-		if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
-		ship_shade_receive(cloud_shadow_receive(mm)); ship_cast(o); ship_harm_receive(mm); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
-	ship_bound=ship_sphered(grp);
-	carrier_model=grp; carrier_rig.add(grp); ship_paired();
-	const dc=Math.cos(CHART.yaw), ds=Math.sin(CHART.yaw);                        // rotate the sample spot with the ship's heading
-	with_charted(()=>rig_adopt(()=>{ if(!SHIP.carrier) CARRIER.deckY=CARRIER.height=deck_y_at(grp, CARRIER.x+(70*dc-6*ds), CARRIER.z+(-70*ds-6*dc), SHIP.deck);   // a carrier's deck height near the catapult spot (carrier-relative)
-		build_carrier_deck_aids(); }));   // wires + OLS, now that the deck height is known: built where every ship is, hung on the rig
-	ols_follow(); lamps_shared(); if(hand!==home) return;
-	if(mission_start()==="carrier" && !ownship.launching && ownship.speed<5){ place_on_cat(); flight_push(); }   // re-spot on the cat at the now-known deck height, unless already taxiing / launched
-	else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); } }   // and on the parking spot (#133)
+// ship_fetched is what a ship drawn in full is made of: her model, parsed once for every ship and every flight that has a
+// use for it (library.ts), and the markings that are hers alone
+async function ship_fetched(b,ahead=false){ const { url, markings }=b.SHIP;
+	try{ return await Promise.all([ship_stock(url,renderer,undefined,ahead),markings?asset_bytes(markings).then(bytes=>model_decode(ktx2_loader(),{ bytes:new Uint8Array(bytes.slice(0)), mime:markings.includes(".ktx2")?"image/ktx2":"image/jpeg" },true,renderer.capabilities.getMaxAnisotropy())):null]); }
+	catch(e){ throw new Error("carrier model: not loaded "+url+" ("+((e&&e.message)||e)+")"); } }
+// init_carrier_model loads a ship's full model and hangs it behind the loading page, in one go
+async function init_carrier_model(b){ b.loading=true; const [file,marks]=await ship_fetched(b);
+	try{ for(const step=ship_dress(b,file,marks,false);!step.next().done;); }
+	catch(e){ throw new Error("carrier model: failed to process "+b.SHIP.url+": "+(e&&e.message||e)); } }
+// ship_dress hangs a ship's full model, and what the engine builds on her deck, on her rig, a step a call. One that comes
+// while the flight is flown is made ready for the graphics card unseen (model_ready), and shown when it can be at once
+function* ship_dress(b,file,marks,flown){ const { scene:shared, maps }=file, aboard=f=>with_ship(b,f);
+	const grp=aboard(()=>{ const grp=ship_group(ship_copy(shared));
+		for(const name of Object.keys(SHIP.joints||{})) if(/^antenna_/.test(name)) ship_joint(name,ship_joint_max(name),grp);   // the deck-edge whips lie lowered for flight operations, which the game always is
+		for(const name of SHIP.hidden||[]){ const o=grp.getObjectByName(name); if(o) o.removeFromParent(); }
+		grp.updateMatrixWorld(true); return grp; });
+	yield;
+	const grid=aboard(()=>build_deck_grid(grp,SHIP.deck)); while(!aboard(()=>with_charted(()=>grid.next())).done) yield;   // one triangle pass replaces every startup deck raycast
+	yield;
+	aboard(()=>{ ship_lids(grp); for(const name of works_shadowless(SHIP)) grp.getObjectByName(name)?.traverse(o=>{ o.userData.shadowless=true; });
+		grp.traverse(o=>{ if(o.isMesh&&o.material){ const mm=o.material; const hasuv=!!(o.geometry&&o.geometry.attributes&&o.geometry.attributes.uv), t=maps[mm.name], base=marks&&mm.name==="marks"?marks:t?.base;   // a ship that shares her model wears her own number and name
+			if(base&&hasuv)mm.map=base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
+			if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
+			ship_shade_receive(cloud_shadow_receive(mm)); ship_harm_receive(mm); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } }); });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
+	if(flown){ yield; yield* model_ready(grp); }
+	const fittings=aboard(()=>{ ship_bound=ship_sphered(grp); grp.traverse(o=>{ if(o.isMesh&&o.material) ship_cast(o); });
+		carrier_model=grp; carrier_rig.add(grp); ship_paired(); if(flown) for(const [name,lid] of grp.userData.lids) lid_stand(lid,hand.lids.get(name)??0);   // one opened or shut since they were laid
+		const had=new Set(carrier_rig.children), dc=Math.cos(CHART.yaw), ds=Math.sin(CHART.yaw);                        // rotate the sample spot with the ship's heading
+		with_charted(()=>rig_adopt(()=>{ if(!SHIP.carrier) CARRIER.deckY=CARRIER.height=deck_y_at(grp, CARRIER.x+(70*dc-6*ds), CARRIER.z+(-70*ds-6*dc), SHIP.deck);   // a carrier's deck height near the catapult spot (carrier-relative)
+			build_carrier_deck_aids(); }));   // wires + OLS, now that the deck height is known: built where every ship is, hung on the rig
+		ols_follow(); lamps_shared(); const fittings=carrier_rig.children.filter(o=>!had.has(o)); if(hand!==home) return fittings;
+		if(mission_start()==="carrier" && !ownship.launching && ownship.speed<5){ place_on_cat(); flight_push(); }   // re-spot on the cat at the now-known deck height, unless already taxiing / launched
+		else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); }   // and on the parking spot (#133)
+		return fittings; });
+	if(!flown) return;
+	const apart=new THREE.Group(); apart.add(...fittings); yield* model_ready(apart); aboard(()=>{ for(const o of fittings) carrier_rig.add(o); }); }
 
 // ship_lids draws the lids of her launch cells and the hatches her launchers' exhaust leaves by, in place of the closed
 // ones her file hides (lids.ts): each pattern's own, which is never shown itself, copied to all its places in one mesh a
@@ -7384,7 +7385,8 @@ const tracers=Object.assign(pool(TR_MAX),{ drag:new Float32Array(TR_MAX) }),flar
 // What bursts and burns (fire.ts), and all the smoke, drawn over the clouds with the trails (billow.ts, air_pass). The
 // pictures are fetched as the game starts: the first burst of a fight should not wait on the network.
 const fires=new Fires(6000), billows=new Billows(12000), wreckage=new Wreckage(scene,fires); wreckage.splashed=audio_splash;
-Promise.all(["shape","light"].map(name=>ktx2_loader().loadAsync(`effects/billow-${name}.ktx2`))).then(([shape,lights])=>{ for(const one of [shape,lights]){ one.colorSpace=THREE.NoColorSpace; renderer.initTexture(one); } billows.dress(shape,lights); },e=>console.error("the pictures of fire and smoke did not load: "+((e&&e.message)||e)));   // i18n-format-ok: developer console output, never shown to a user
+let fire_ready=false;   // whether they are in, or will not come: the flight goes on without them
+Promise.all(FIRE_PICTURES.map(async url=>(await picture_stock(url,renderer)).clone())).then(([shape,lights])=>{ for(const one of [shape,lights]){ one.colorSpace=THREE.NoColorSpace; renderer.initTexture(one); } billows.dress(shape,lights); }).catch(e=>console.error("the pictures of fire and smoke did not load: "+((e&&e.message)||e))).then(()=>{ fire_ready=true; });   // i18n-format-ok: developer console output, never shown to a user
 function effects_limits(){ const q=Math.max(0,Math.min(3,Number(cfg.effects_quality??2))), scale=[.28,.52,.78,1][q]; smoke.limit=Math.floor(SM_MAX*scale); strikes.limit=Math.floor(ST_MAX*scale); debris.limit=Math.max(60,Math.floor(DB_MAX*scale)); flares.limit=Math.max(500,Math.floor(FL_MAX*scale)); fires.limit=Math.floor(fires.room*scale); wreckage.share=scale; }
 effects_limits();   // and again from apply_effects: computed only at boot, a Settings change over a paused mission silently did nothing until reload
 let _live_particles=0;
@@ -8530,25 +8532,25 @@ const airports=[]; let island_polygons=[];   // 2D-map island outlines, set from
 // Midway: load the baked map assets (midway-prep, per its README.md) and build the world.
 async function generate_world(){
 	try{
-		const base=new URL("maps/midway/",location.href).href;   // web/public/maps/<name>/ (served via the app.json "maps" route)
-		const map=await (await fetch(base+"map.json")).json();
+		const file=name=>asset_bytes(map_address(name)), read=async name=>JSON.parse(new TextDecoder().decode(await file(name)));   // web/public/maps/<name>/ (served via the app.json "maps" route), which the menu has begun (map.ts)
+		const map=await read("map.json");
 		if(Array.isArray(map.origin)) sky_place(map.origin[0],map.origin[1]);   // the stars stand over the map's real position
 		map_name=String(map.name||"").toUpperCase();   // the name is the memory unit's identifier (#97)
-		const read=async name=>(await fetch(base+name)).json(), picture=async(name,colour,repeat=false)=>{ const t=await (name.endsWith(".ktx2")?ktx2_loader():new THREE.TextureLoader()).loadAsync(base+name);   // method-ok: baked map files the page ships
-			t.flipY=false; t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping; t.colorSpace=colour?THREE.SRGBColorSpace:THREE.NoColorSpace; t.minFilter=THREE.LinearMipmapLinearFilter; t.anisotropy=name==="ground-detail.jpg"?4:renderer.capabilities.getMaxAnisotropy(); if(name==="calm.png"||name==="pavement.png") t.format=THREE.RedFormat; return t; };   // a picture of one number a texel takes a quarter of the memory
-		const [woodland,water,calm,surf,detail,pavement,coast,land]=await Promise.all([fetch(base+"trees.bin").then(r=>r.arrayBuffer()),picture("lagoon.ktx2",true),picture("calm.png",false),picture("surf.png",false),picture("ground-detail.jpg",false,true),picture("pavement.png",false),read("coastline.json"),read("land.json")]);
+		const picture=async(name,colour,repeat=false)=>{ const t=(await picture_stock(map_address(name),renderer)).clone();
+			t.needsUpdate=true; t.flipY=false; t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping; t.colorSpace=colour?THREE.SRGBColorSpace:THREE.NoColorSpace; t.minFilter=THREE.LinearMipmapLinearFilter; t.anisotropy=name==="ground-detail.jpg"?4:renderer.capabilities.getMaxAnisotropy(); if(name==="calm.png"||name==="pavement.png") t.format=THREE.RedFormat; return t; };   // a picture of one number a texel takes a quarter of the memory
+		const [woodland,water,calm,surf,detail,pavement,coast,land]=await Promise.all([file("trees.bin"),picture("lagoon.ktx2",true),picture("calm.png",false),picture("surf.png",false),picture("ground-detail.jpg",false,true),picture("pavement.png",false),read("coastline.json"),read("land.json")]);
 		const tiles=await Promise.all(land.tiles.map(tile=>Promise.all([picture(tile.ground,true),picture(tile.cover,false)])));
 		{ const u=ocean_mat.uniforms; u.u_water.value=water; u.u_calm.value=calm; u.u_surf.value=surf; u.u_water_half.value=map.region_half; u.u_water_on.value=1.0; }   // the lagoon's bottom through its water, where the reef shuts the waves out, and the surf on it
 		ground_airfield.u_pavement.value=pavement; ground_airfield.u_pavement_at.value.fromArray([...map.pavement,0]);
 		home_adopt(()=>build_land(land,coast.polygons,tiles,detail));
 		home_adopt(()=>build_woods(woodland,map.trees));
 		// --- airfields (runway / taxiways / aprons) from OpenStreetMap, per map.json ---
-		for(const code of map.airfields||[]){ const af=await (await fetch(base+code+".json")).json(), had=airports.length; home_adopt(()=>{ build_airfield(af); build_buildings(af); });
+		for(const code of map.airfields||[]){ const af=await read(code+".json"), had=airports.length; home_adopt(()=>{ build_airfield(af); build_buildings(af); });
 			for(let k=had;k<airports.length;k++) airports[k].code=code.toUpperCase(); }   // its code names it among the GPS's points (#105)
 		// The runway loads async, after the initial reset_ownship — a runway start would otherwise fall
 		// through to an air start; re-place on the runway now that it exists.
 		if(["runway","apron","final"].includes(mission_start()) && running && airports.length) reset_ownship();
-	}catch(error){ console.error("midway map load failed",error); }
+	}catch(error){ load_failed("map",error); }
 }
 const PAVED=5;   // m over the sea: the airfield's level, runway, taxiways and aprons alike, which the land is graded to; drawn and flown at the one figure (#220)
 function pip(px,pz,poly){ let inside=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const xi=poly[i][0],zi=poly[i][1],xj=poly[j][0],zj=poly[j][1]; if(((zi>pz)!==(zj>pz)) && px<(xj-xi)*(pz-zi)/(zj-zi)+xi) inside=!inside; } return inside; }
@@ -11125,7 +11127,8 @@ function bombs_record(list,recorded){ const degrees=(v)=>v*180/Math.PI;
 	const object=(number,b,shooter)=>({ id:BOMB_OBJECT+number, x:b.position.x, y:b.position.y, z:b.position.z, roll:0,
 		pitch:degrees(Math.atan2(b.velocity.y,Math.hypot(b.velocity.x,b.velocity.z)||1)), yaw:(degrees(Math.atan2(b.velocity.x,-b.velocity.z))+360)%360,
 		name:BOMB_NAMES[b.store]||"Bomb", label:"", colour:list.find(o=>o.id===shooter)?.colour??"Orange", kind:BOMB_KIND, round:{ shooter } });
-	for(const [number,b] of bombs){ const shooter=b.owner?recorded(b.owner):undefined; if(shooter!==undefined) list.push(object(number,b,shooter)); }
+	for(const [number,b] of bombs){ const shooter=b.owner?recorded(b.owner):undefined; if(shooter===undefined) continue;
+		const o=object(number,b,shooter); o.round.open=b.open??0; if(b.lit||b.burning!==undefined) o.round.motor=!!(b.burns||b.burning); list.push(o); }   // its motor once it has lit, and a flare's fire
 	for(const end of bomb_ends.splice(0)){ const shooter=recorded(end.owner); if(shooter===undefined) continue;
 		const o=object(end.number,end,shooter); o.round.fate=end.fate; if(end.aloft) o.round.aloft=true; if(end.crater) o.round.crater=end.crater; if(end.pieces) o.round.pieces=end.pieces; list.push(o); } }
 // shots_record writes each of the ships' missiles on its way as its own object, so that a replay flies it from her launch
@@ -12067,6 +12070,7 @@ function lot_paint(m,receive=scenery_receive){ if(m.name==="parked_glass"){ m.tr
 		m.envMap=mirror_env&&mirror_env.texture; mirror_mats.push(m); }
 	return receive(m); }
 function lot_step(l,budget){ const began=performance.now(); if(!l.ready) l.work??=lot_dress(l); while(l.work){ const { done, value }=l.work.next(); if(done){ l.work=null; l.ready=true; } if(value===true||performance.now()-began>=budget) return; } }
+function* lot_arrive(l){ yield* l.work; l.work=null; l.ready=true; }
 function lot_ready(){ if(MULTIPLAYER) return true; const start=mission_start(), place=["runway","apron","final"].includes(start)?"":start_aboard(start)?home.SHIP.key:null; if(place===null) return true;
 	lot_lay(); if(!lots) return false; const l=lots.find(v=>v.lot.ship===place); if(!l||place&&!lot_ship(l)) return true; lot_moor(l); lot_step(l,40); return l.ready; }
 // lot_begin sets them as a flight begins: whole in single player, and in a match as they stood when he joined
@@ -12083,7 +12087,7 @@ function lot_frame(){ if(!running) return; if(!lots) lot_lay(); if(!lots) return
 		for(const { lot } of lots) lot.replay(told&&told.filter(r=>lot.has(r.number))); }
 	if(!MULTIPLAYER&&!playback&&flight_active){ const { reports, bumped }=flight_parked_news(); for(const r of reports) lot_heard(r,false); if(bumped>0){ hit_flash=Math.min(1,hit_flash+0.25); audio_hit(1); } }   // he ran into one that stopped him
 	for(const l of lots) if(l.lot.names.length&&lot_moor(l)){ const b=lot_ship(l), away=lot_eye(l).distanceTo(l.lot.middle);
-		if(!l.ready&&away<LOT_NEAR) lot_step(l,0);
+		if(!l.ready&&!l.work&&away<LOT_NEAR){ l.work=lot_dress(l); arrivals.add(()=>lot_arrive(l),()=>lot_eye(l).distanceTo(l.lot.middle)); }
 		if(l.lot.look(_lot_eye,screen_size(1,1),playback?playback_clock:Infinity)){ if(b) b.ship_drawn.map=null; else shade.parked(); } } }   // her map is drawn again: a copy goes without its mesh moving (ship_still)
 // lot_eye is where the eye is in a lot's frame
 function lot_eye({ lot }){ camera.getWorldPosition(_lot_eye); if(!lot.ship) return _lot_eye.copy(homeward(_lot_eye)); lot.group.updateWorldMatrix(true,false); return lot.group.worldToLocal(_lot_eye); }
@@ -12226,7 +12230,7 @@ let [STRIP_UFA,STRIP_ULAT]=strip_way(SHIP.landing);
 // ship_stow keeps the ship in hand's own in her record, and ship_take takes another in hand: every name here is one ship's.
 function ship_stow(b){ return Object.assign(b,{ SHIP, CARRIER, CARRIER_YD, CARRIER_C, CARRIER_S, deck_closed, carrier_rig, carrier_turn, carrier_model, carrier_far, deck_grid, carrier_ols, carrier_shuttles, carrier_jbds,
 	ship_lights, ship_floods, ship_sun, ship_casters, ship_uniforms, ship_drawn, ship_bound, wake, wake_shape, STRIP_UFA, STRIP_ULAT }); }
-let hand=ship_stow({ number:0, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, lids:new Map(), works:works_still(), loading:false, far_loading:false, was:null, way:{ x:0, z:0 } });   // the ship in hand's record; number is hers in the core's fleet (flight_vessels), row her wake's in the sea's pictures, recording her track in a replay, loading that her models are asked for, was and way where she was and her way on the chart (map_way), changes her condition's in a replay, state her condition now and its fires with what follows from it (ship_judged), harm what is drawn of it (ship_harm_lay), wounds what her materials read of that, noted what of it a recording has (ship_noted), lids how far each of her launch cells' lids and hatches is open, by name, the shut ones left out (ship_lid), works how her radars, propellers, rudders and fins stand (ship_works)
+let hand=ship_stow({ number:0, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, lids:new Map(), works:works_still(), loading:false, again:0, far_loading:false, far_settled:false, far_lost:false, was:null, way:{ x:0, z:0 } });   // the ship in hand's record; number is hers in the core's fleet (flight_vessels), row her wake's in the sea's pictures, recording her track in a replay, loading that her models are asked for, was and way where she was and her way on the chart (map_way), changes her condition's in a replay, state her condition now and its fires with what follows from it (ship_judged), harm what is drawn of it (ship_harm_lay), wounds what her materials read of that, noted what of it a recording has (ship_noted), lids how far each of her launch cells' lids and hatches is open, by name, the shut ones left out (ship_lid), works how her radars, propellers, rudders and fins stand (ship_works)
 function ship_take(b){ if(b===hand) return; ship_stow(hand); hand=b;
 	({ SHIP, CARRIER, CARRIER_YD, CARRIER_C, CARRIER_S, deck_closed, carrier_rig, carrier_turn, carrier_model, carrier_far, deck_grid, carrier_ols, carrier_shuttles, carrier_jbds,
 		ship_lights, ship_floods, ship_sun, ship_casters, ship_uniforms, ship_drawn, ship_bound, wake, wake_shape, STRIP_UFA, STRIP_ULAT }=b); }
@@ -12235,7 +12239,7 @@ function ship_fresh(kit){ const light=ship_light(), rig=rig_fresh(), [fore,acros
 	return { SHIP:kit, CARRIER:{ x:CHART.x, z:CHART.z, deckY:kit.deck, height:kit.deck }, CARRIER_YD:CHART.yaw, CARRIER_C:Math.cos(CHART.yaw), CARRIER_S:Math.sin(CHART.yaw), deck_closed:false,
 		carrier_rig:rig, carrier_turn:new THREE.Quaternion().setFromAxisAngle(_charted_up,CHART.yaw), carrier_model:null, carrier_far:null, deck_grid:null, carrier_ols:null, carrier_shuttles:null, carrier_jbds:null,
 		ship_lights:[], ship_floods:[], ship_sun:light, ship_casters:[], ship_uniforms:ship_shaded(light), ship_drawn:ship_undrawn(), ship_bound:null, wake:new Wake(), wake_shape:wake_shaped(kit), STRIP_UFA:fore, STRIP_ULAT:across,
-		number:-1, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, lids:new Map(), works:works_still(), loading:false, far_loading:false, was:null, way:{ x:0, z:0 } }; }
+		number:-1, row:0, recording:null, changes:[], state:null, harm:null, wounds:null, noted:null, lids:new Map(), works:works_still(), loading:false, again:0, far_loading:false, far_settled:false, far_lost:false, was:null, way:{ x:0, z:0 } }; }
 const berths=new Map([[SHIP.key,hand]]);   // every ship there has been a use for, by her key
 function berth(key){ if(!berths.has(key)){ const kit=ship_kit(key); berths.set(key,kit?ship_fresh(kit):null); } return berths.get(key); }   // null for one this build has no model of
 let sailing=[hand], home=hand;   // the ships at sea, in the order of their numbers; and the carrier the pilot's aircraft flies from as its own
@@ -12628,7 +12632,7 @@ const playback_gone=new Set();   // recorded ids whose end (a missile's fuse, a 
 let playback_ends=[], playback_ended=0, playback_absent=false;   // the recording's deaths in order, and how many the clock has passed; whether the recording has no jet of the pilot's at the moment shown
 const playback_out=new Float64Array(STATE.stage+1);
 const playback_words=new Map();   // recorded id -> the damage words another jet's shed panels read
-let playback_heard=-1, playback_stores="", playback_rails=[-1,-1,null];   // the own track's last frame whose messages were raised; the loadout hung
+let playback_heard=-1, playback_stores="", playback_looked=0, playback_rails=[-1,-1,null];   // the own track's last frame whose messages were raised; the loadout hung, and the clock it was last looked at
 const _pf=new THREE.Vector3(), _pu=new THREE.Vector3(), _pr=new THREE.Vector3(), _pl=new THREE.Vector3(), _pm=new THREE.Matrix4(), _pw=new THREE.Vector3(0,1,0);
 // playback_local carries a replay's poses from the world frame a recording
 // keeps into the engine's.
@@ -12717,8 +12721,30 @@ function playback_life(pose){ const track=playback.tracks.get(playback.own), las
 	if(end&&end.Fate){ ownship.fate=end.Fate; own_killer=end.Killer||""; ejected=end.Eject==="1"; crash_t=3.0; }
 	else if(crash_t>0){ ownship.fate=undefined; own_killer=""; ejected=false; crash_t=0; } }
 // playback_splash draws a wreck meeting the sea, once: its object stands for the sample it happened on.
+// playback_falling draws a recorded bomb on its way (#68), and whatever else is let go as one is: a rocket, a flare, an
+// anti-ship missile. It is its store's own model along its path, open and burning as the recording says; one from before
+// those were kept stays shut and dark. It goes with its fate, or once the recording has lost it, and has no owner, whose
+// launch would be heard again.
+function playback_falling(pose,dt){ const p=pose.properties; let b=bombs.get(pose.id);
+	if(pose.since>0||p.Fate){ if(b){ if(b.piece) scene.remove(b.piece); bombs.delete(pose.id); } return; }
+	if(!b){ const store=Object.keys(BOMB_NAMES).find(k=>BOMB_NAMES[k]===p.Name); if(!store) return;
+		bomb_add(pose.id,store,null,null,pose,{ x:pose.vx, y:pose.vy, z:pose.vz }); b=bombs.get(pose.id); }
+	if(!b.piece){ const from=parseInt(p.Parent||"",16); b.piece=playback_piece(b.store,from===playback.own?ownship:playback_jets.get(from)); }
+	b.position.set(pose.x,pose.y,pose.z); b.velocity.set(pose.vx,pose.vy,pose.vz);
+	const open=playback_number(p,"Open",NaN), burning=p.Motor==="1";
+	if(b.store===FLARE){ flare_fall(b,Number.isFinite(open)?open:0,burning,dt); return; }
+	if(b.piece){ b.piece.position.copy(b.position); playback_attitude(pose,b.piece.quaternion);
+		if(Number.isFinite(open)&&!stores_ordnance[b.store]?.rocket){ b.open=open; bomb_open(b.piece,b.store,open); } }
+	if(burning||b.lit) bomb_flame(b,burning,dt); }
+// playback_piece is a store as it falls, from its model and not off a jet's racks: the one jet's own stations hang, where
+// they have one of theirs. Null until its model has landed.
+function playback_piece(store,jet){ let piece=held_piece(store);
+	if(piece===undefined){ const stations=jet?.group?.userData.exterior?.points.carriage, kind=stations?round_flown(store,stations):round_kinds[store], proto=missile_protos[kind]; if(!proto){ void init_missile_model(kind); return null; }
+		piece=store_held(kind,proto); piece.traverse(o=>{ if(o.name==="hung") o.visible=false; }); scene.add(piece); }
+	if(piece){ piece.userData.burns=MOTORS[store]||MOTORS.missile; piece.traverse(o=>{ if(o.isMesh) o.castShadow=cfg.shadows; }); }
+	return piece; }
 // playback_bomb draws a recorded bomb's burst where it went off (#36), once, of the kind it was and sized by its
-// charge; the bomb falling to it is not drawn.
+// charge.
 function playback_bomb(pose){ if(!pose.final||pose.properties.Fate!=="burst"||playback_gone.has(pose.id)) return; playback_gone.add(pose.id);
 	const store=Object.keys(BOMB_NAMES).find(k=>BOMB_NAMES[k]===pose.properties.Name);   // its store by its recorded name, whose charge sizes the burst
 	const cluster=store&&stores_ordnance[store]?.cluster;
@@ -12746,13 +12772,15 @@ function playback_wreck(pose,dt){ let w=null; for(const x of wrecks) if(x.number
 function playback_loadout(p){ let hung=false;
 	if(p.Stores&&p.Stores!==playback_stores){ let lo=null; try{ lo=JSON.parse(p.Stores); }catch{ lo=null; }
 		if(lo&&typeof lo==="object"){ const kind=ownship.aircraft, next=stores_normalize(lo,kind);
-			if(playback_stores&&!playback_snap&&ownship.loadout){ const gone=[];
+			if(playback_stores&&!playback_snap&&ownship.loadout){ const gone=[], flown=playback_released(playback,playback.own,playback_looked,playback_clock);
+				const flew=(station,slot,name)=>{ const store=stores_carried(station,slot,kind).find(c=>c.name===name)?.store, at=flown.indexOf(BOMB_NAMES[store]); if(at>=0) flown.splice(at,1); return at>=0; };   // one let go as a bomb falls along its own path (playback_falling), not as a jettison
 				for(const station of Object.keys(ownship.loadout).map(Number)){ const before=ownship.loadout[String(station)]; if(!before||!before.fixture) continue;
 					const keep=new Set(stores_entries(station,next[String(station)]||{fixture:"",stores:[]},kind));
-					for(const name of stores_entries(station,before,kind)) if(!keep.has(name)) gone.push(name); }
+					for(const name of stores_entries(station,before,kind)) if(!keep.has(name)&&!flew(station,before,name)) gone.push(name); }
 				separate_debris(ownship,gone); }
 			assign_loadout(ownship,next); hung=true; }
 		playback_stores=p.Stores; }
+	playback_looked=playback_clock;
 	const heaters=playback_number(p,"Heaters",-1), amraams=playback_number(p,"Amraams",-1);
 	if(heaters>=0) ownship.msl=heaters; if(amraams>=0) ownship.amraam=amraams;
 	if(hung||heaters!==playback_rails[0]||amraams!==playback_rails[1]||ownship.racks!==playback_rails[2]){ playback_rails=[heaters,amraams,ownship.racks]; update_rails(ownship,ownship.msl); } }   // fresh racks (a new loadout, or the stores model arriving) draw every rail full until the counts empty them
@@ -12899,7 +12927,7 @@ function playback_sensor(pose){ const p=pose?pose.properties:{}, radar=p.Radar||
 function playback_seek(seconds){ if(!playback) return;
 	playback_clock=THREE.MathUtils.clamp(seconds,0,playback.duration);
 	drogues_clear(); for(const { trail } of trails) trail.clear(); fires.clear(); wreckage.clear(); blazes.length=0;   // no trail reaches from one moment to another
-	alighted_none();
+	alighted_none(); bombs_clear();
 	playback_rounds.clear(); playback_fired.clear(); playback_counts.clear(); playback_gone.clear();
 	for(const track of playback.tracks.values()){ const last=track.frames[track.frames.length-1]; if(last.properties.Fate&&last.time<playback_clock) playback_gone.add(track.id); }
 	playback_ended=0; while(playback_ended<playback_ends.length&&playback_ends[playback_ended].time<playback_clock) playback_ended++;
@@ -12931,7 +12959,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 			if(playback.own>=0&&parseInt(pose.properties.Parent||"",16)===playback.own) mine.push(pose);   // the pilot's own, for the weapon view
 			if(pose.final&&(pose.properties.Fate==="fuse"||pose.properties.Fate==="destruct")&&!playback_gone.has(pose.id)){ playback_gone.add(pose.id); explosion_at(pose.x,pose.y,pose.z); wreck_round({ round:round_kinds[stores_identity(pose.properties.Name)??"9m"] },pose,{ x:pose.vx, y:pose.vy, z:pose.vz },pose.properties.Motor==="1"); }   // its warhead, where it went off: on a target, or a spent 9M's timed fuze (#302)
 			continue; }
-		if(type===BOMB_KIND){ playback_bomb(pose); continue; }
+		if(type===BOMB_KIND){ playback_falling(pose,dt); playback_bomb(pose); continue; }
 		if(type.includes("Watercraft")) continue;   // the ships stand already (ships_replay)
 		if(type===WRECK_KIND){ seen.add(pose.id); playback_wreck(pose,dt); continue; }
 		if(type===SPLASH_KIND){ playback_splash(pose); continue; }
@@ -12950,7 +12978,7 @@ function playback_step(frame){ const dt=playback_held?0:frame;
 	for(let k=wrecks.length-1;k>=0;k--) if(!seen.has(wrecks[k].number)) wreck_drop(k);
 	for(const [id,st] of playback_jets) if(!seen.has(id)&&st.group.visible){ st.group.visible=false; audio_remote_drop("p"+id); }
 	draw_darts(darts,0,dt); playback_darts=darts.length;
-	falling_update(dt);   // jettisoned stores falling away
+	falling_update(dt); flares_shine(dt);   // jettisoned stores falling away, and the light of the flares
 	playback_sensor(own);
 	playback_messages(); playback_life(own); playback_fallen();
 	afterburner(ownship.group,cfg.afterburner&&(ownship.stage??0)>0.15);
@@ -13028,7 +13056,16 @@ function weather(){
 	if(MULTIPLAYER){ const blown=match_wind(); if(blown) wind=blown; }   // a server that predates the match's wind flies still air, and the sea keeps the trades it always drew
 	return { seed:1, cloud, wind, month:aloft, cheat:{ fuel:cheat("fuel") } };
 }
-if(DEV_MODE) (dev_global as any).dev_geometry=()=>(airports.length&&carrier_model)?geometry_canonical(scenery()):null;   // the map's collision geometry as the world server's file: claude/scripts/air/geometry.py writes it
+if(DEV_MODE) (dev_global as any).dev_geometry=()=>airports.length?geometry_canonical(scenery()):null;   // the map's collision geometry as the world server's file: claude/scripts/air/geometry.py writes it
+// flight_begin makes the core to this mission's world, which takes a second: ahead, behind the loading page, for a single
+// player's flight, whose world is known by then, and at its first live frame for any other, or where what it is made of
+// has changed since. The map, once in, is the same throughout.
+let flight_made="";
+function flight_ahead(){ if(flight_made||MULTIPLAYER||playback||!airports.length||!flight_ready()) return; flight_begin(true); }
+function flight_begin(ahead=false){ const world=flight_world(), { world:_, ...rest }=world, said=JSON.stringify(rest), made=said===flight_made; flight_made="";
+	flight_reframe(theatre.frame.latitude,theatre.frame.longitude);   // the core's positions are the engine's frame's, whichever it was left in
+	if(!made&&!flight_init(world)) return false;
+	if(ahead) flight_made=said; return true; }
 function flight_world(){
 	// A match flies the geometry the server served for its map (sea-only from
 	// an older server), with the match seed and wrap — the prediction core must
@@ -13274,9 +13311,7 @@ function fly_player(dt){
 	if(!flight_active){   // bind the core to this mission's world on the first live frame past the loading gate
 		if(MULTIPLAYER && !(net&&net.welcome&&net.geometry)) return;   // the world payload needs the match seed/wrap from the welcome and the map the server serves
 		if(!flight_ready()){ if(flight_failure()) notice(translate("FLIGHT CORE FAILED")); return; }
-		const world=flight_world();
-		flight_reframe(theatre.frame.latitude,theatre.frame.longitude);   // the core's positions are the engine's frame's, whichever it was left in
-		if(!flight_init(world)){ notice(translate("FLIGHT CORE FAILED")); return; }
+		if(!flight_begin()){ notice(translate("FLIGHT CORE FAILED")); return; }
 		bombs_clear();   // the core's went with its init
 		craters_clear(); if(MULTIPLAYER&&Array.isArray(net.welcome.spawn?.craters)) for(const c of net.welcome.spawn.craters.slice(-CRATERS)) if(Array.isArray(c)&&c.length===5){ const size=crater_read(c.slice(3)); if(size) crater_lay(theatre_point({ x:+c[0], y:+c[1], z:+c[2] }),size[0],size[1]); }   // the match's craters dug before we joined (#40)
 		tankers_begin();   // before the spawn is flown: one may start behind them
@@ -13286,7 +13321,7 @@ function fly_player(dt){
 		joust_drawn(); flight_active=true; flight_push();
 		theatre_follow();   // the frame onto the spawn before anything is flown or judged there: a deck 20 km off sits 31 m below the frame's level
 		if(MULTIPLAYER) apply_wind();   // the sea follows the match's wind, now its welcome has come (its spectrum was built for the trades, which a match blows too)
-		if(MULTIPLAYER&&net&&net.welcome.spawn&&net.welcome.spawn.map&&airports.length&&carrier_model){ const chart=net.welcome.spawn.map;   // the served geometry is what the core flies; this build's own is what the scene draws — say so when they differ
+		if(MULTIPLAYER&&net&&net.welcome.spawn&&net.welcome.spawn.map&&airports.length){ const chart=net.welcome.spawn.map;   // the served geometry is what the core flies; this build's own is what the scene draws — say so when they differ
 			geometry_hash(geometry_canonical(scenery())).then(hash=>{ if(hash!==chart.hash) console.warn("map geometry differs from the server's:",chart.name,hash.slice(0,12),"vs",String(chart.hash).slice(0,12)); }); }   // i18n-format-ok: developer console output, never shown to a user
 	}
 	if(test_active) test_drive();   // scripted test approach: prescribes attitude + velocity into the core each frame
@@ -16984,22 +17019,36 @@ const TANKER_DOT=[0.30,0.31,0.32];   // the colour of the dot it becomes: its pa
 const tanker_words=new Float64Array(TANKERS*TANKER_WORDS), tanker_spare=[], tanker_heard=[];   // the core's words; those drawn that no tanker wears; and what a match said of them before the core flew
 const tanker_near=new Map();   // slot -> a remote beside a tanker, moved to where he is against it now (tanker_beside)
 let tanker_parts=null, tanker_fetch=null, tanker_settled=false, tanker_relief=-1;
+let tanker_plain=null, tanker_drawing=null, tanker_drawn=false;   // what stands for one until its models are in (tanker_draw), and whether that is there or will not come
 // tanker_alone: whether this mission flies single player's own.
 function tanker_alone(){ return !MULTIPLAYER&&!playback&&cfg.task==="free"&&tanker_available(); }
-// tanker_load fetches the models, once. A clone without the builds flies its tankers undrawn, as does a failed fetch.
-function tanker_load(){ return tanker_fetch??=(async()=>{ audio_crew(TANKER_VOICE); const airframe=tanker_built["kc30a.glb"], far=tanker_built["kc30a-far.glb"], drogue=tanker_built["drogue.glb"], points=tanker_data["kc30a.json"], spec=tanker_data["drogue.json"];
-	if(!airframe||!drogue||!points||!spec) return;
-	tanker_parts=await tanker_kit({ airframe, drogue, far, points, spec },url=>model_stock(url,renderer));
-	model_casting(tanker_parts.airframe); model_casting(tanker_parts.drogue);
-	tanker_spare.push(tanker_build()); })().catch(e=>console.warn("[kc30a] model failed",e&&e.message||e)).then(()=>{ tanker_settled=true; }); }   // i18n-format-ok: developer console output, never shown to a user
+// tanker_load fetches the models, once: behind the loading page where the flight opens behind it, and otherwise while the
+// flight is flown (arrivals.ts). A clone without the builds flies its tankers undrawn, as does a failed fetch.
+function tanker_load(){ if(tanker_fetch) return tanker_fetch; audio_crew(TANKER_VOICE);
+	if(loading) return tanker_fetch=tanker_fetched().then(parts=>{ if(parts){ tanker_parts=parts; tanker_spare.push(tanker_build(parts)); } }).catch(tanker_missed).then(()=>{ tanker_settled=true; });
+	arrivals.add(tanker_arrive,()=>Math.min(1e9,...[...remotes.values()].filter(st=>st.tanker).map(st=>camera.position.distanceTo(st.pos))));
+	return tanker_fetch=Promise.resolve(); }
+async function tanker_fetched(ahead=false){ const airframe=tanker_built["kc30a.glb"], far=tanker_built["kc30a-far.glb"], drogue=tanker_built["drogue.glb"], points=tanker_data["kc30a.json"], spec=tanker_data["drogue.json"];
+	if(!airframe||!drogue||!points||!spec) return null;
+	const parts=await tanker_kit({ airframe, drogue, far, points, spec },url=>model_stock(url,renderer,undefined,ahead)); model_casting(parts.airframe); model_casting(parts.drogue); return parts; }
+function tanker_missed(e){ console.warn("[kc30a] model failed",e&&e.message||e); }   // i18n-format-ok: developer console output, never shown to a user
+function* tanker_arrive(){ let parts, settled=false; tanker_fetched(true).then(v=>{ parts=v; },tanker_missed).then(()=>{ settled=true; }); while(!settled) yield true;
+	if(parts){ const drawn=tanker_build(parts); drawn.group.visible=false; yield* model_ready(drawn.group); tanker_parts=parts; tanker_spare.push(drawn); }
+	tanker_settled=true; }
+// tanker_draw makes what stands for the tanker until then, its far model's airframe in plain paint, and hangs one in the
+// world, so that the first frame's readying makes its program (warm_programs)
+function tanker_draw(){ return tanker_drawing??=(async()=>{ const far=tanker_built["kc30a-far.glb"]; if(far) tanker_plain=tanker_sketch((await model_stock(far,renderer)).scene,cloud_shadow_receive(new THREE.MeshStandardMaterial({ color:new THREE.Color(...TANKER_DOT), roughness:0.9, metalness:0 }))); if(tanker_plain) scene.add(tanker_plain); })().catch(tanker_missed).then(()=>{ tanker_drawn=true; }); }
 // tanker_ready: the loading page's gate, open at once where this mission has no tanker of its own.
-function tanker_ready(){ if(!tanker_alone()) return true; void tanker_load(); return tanker_settled; }
+function tanker_ready(){ if(!tanker_alone()) return true; if(mission_start()!=="tanker"){ void tanker_draw(); return tanker_drawn; } void tanker_load(); return tanker_settled; }
 // tanker_build draws one more, in the world and shown, so the first frame's readying makes its programs (warm_programs).
-function tanker_build(){ const drawn=new Tanker(tanker_parts); drawn.group.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } }); scene.add(drawn.group);
-	if(drawn.stages){ drawn.group.userData.stages={ length:TANKER_LENGTHS.tanker, limits:[tanker_parts.points.stages?.far||0,DOT_LIMIT,DOT_LIMIT], reach:DOT_RANGE*TANKER_LENGTHS.tanker/17, albedo:new THREE.Color(...TANKER_DOT), show:i=>drawn.show(i) }; drawn.group.userData.stage=0; }   // stage_pass picks between them; as a dot it is seen as much farther than a jet as it is longer
+function tanker_build(parts=tanker_parts){ const drawn=new Tanker(parts); drawn.group.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } }); scene.add(drawn.group);
+	if(drawn.stages) tanker_staged(drawn.group,parts.points.stages?.far||0,i=>drawn.show(i));
 	return drawn; }
+function tanker_staged(group,full,show){ group.userData.stages={ length:TANKER_LENGTHS.tanker, limits:[full,DOT_LIMIT,DOT_LIMIT], reach:DOT_RANGE*TANKER_LENGTHS.tanker/17, albedo:new THREE.Color(...TANKER_DOT), show }; group.userData.stage=0; }   // stage_pass picks between them; as a dot it is seen as much farther than a jet as it is longer
 // tanker_wear gives a tanker, or its wreck, an airframe once there is one to wear; tanker_undress takes it back.
-function tanker_wear(st){ if(st.drawn||!tanker_parts) return; const shown=!st.group||st.group.visible; if(st.group) scene.remove(st.group);
+function tanker_wear(st){ if(st.drawn) return;
+	if(!tanker_parts){ if(tanker_plain&&st.group&&!st.group.userData.plain){ const plain=st.group.userData.plain=tanker_plain.clone(true); st.group.add(plain); tanker_staged(st.group,Infinity,i=>{ plain.visible=i<3; }); plain.visible=true; } return; }   // drawn plain until then, at any range
+	const shown=!st.group||st.group.visible; if(st.group) scene.remove(st.group);
 	const drawn=tanker_spare.pop()||tanker_build(), to=drawn.group; if(st.group){ to.position.copy(st.group.position); to.quaternion.copy(st.group.quaternion); }
 	st.drawn=drawn; st.group=to; to.visible=shown; if(!st.tanker) st.pos=to.position; }   // a wreck's place is its airframe's (wreck_build)
 function tanker_undress(st){ if(!st.group) return; st.group.visible=false; if(st.drawn) tanker_spare.push(st.drawn); else scene.remove(st.group); st.drawn=null; }
@@ -17124,7 +17173,7 @@ if(DEV_MODE) (dev_global as any).dev_tankers=()=>({ hands:tanker_hands, near:tan
 	list:[...remotes.entries()].filter(([,st])=>st.tanker).map(([slot,st])=>({ slot, shown:st.group.visible, drawn:!!st.drawn, stages:!!st.drawn?.stages, stage:st.group.userData.stage??0, downed:!!st.downed, lost:st.told.lost, falling:st.told.falling, fires:st.told.fires, leak:st.told.leak, at:st.pos.toArray(), attitude:st.told.attitude.toArray(), away:st.pos.distanceTo(ownship.pos),
 		seat:ownship.pos.clone().sub(st.pos).applyQuaternion(st.group.quaternion.clone().invert()).toArray(), speed:st.speed, told:tanker_noted(st.told), joined:st.told.hoses.map(h=>h.joined) })) });   // dev: every tanker as told and drawn, the jet's place in its axes, the stand-in's hands and the last calls
 // tankers_frame draws them, once the camera stands where it will look from.
-function tankers_frame(){ for(const drawn of tanker_spare) drawn.group.visible=false;
+function tankers_frame(){ for(const drawn of tanker_spare) drawn.group.visible=false; if(tanker_plain) tanker_plain.visible=false;
 	if(MULTIPLAYER) tankers_eased();
 	const pixel=2*Math.tan(camera.fov*Math.PI/360)/1080, dark=cfg.tod==="day"?0:1;
 	for(const st of remotes.values()){ if(!st.tanker) continue; tanker_wear(st); if(st.drawn&&st.group.visible) st.drawn.draw(st.told,glance,framed,camera.position,pixel,dark); }
@@ -17632,7 +17681,7 @@ function start_mission(){
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false;
-	loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false; load_top=0; load_from=null;   // the pointer hidden from the start (pointer_hidden); hold the loading page until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
+	loading=true; loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false; load_top=0; load_from=null;   // the pointer hidden from the start (pointer_hidden); hold the loading page until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
 	running=true; mission_began=Date.now(); own_kills=0; own_deaths=0; traded=false; RWR.reset(); audio_reset(); /* #57 parked: head_begin(); */   // fresh history identity and score per mission — module state survives remounts, and a reused session key would dedup the next joust away
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
 	on_config=onConfig||null; on_over=onOver||null; views_fresh();   // the views as a match starts them (#138)
@@ -17653,9 +17702,9 @@ function start_mission(){
 // first frame. A failed load falls back to the system monospace rather than
 // holding the LOADING screen.
 let face_ready=false;
-{ const face=new FontFace("Hornet Display","url("+hornet_font_url+")"); document.fonts.add(face); on_stop(()=>document.fonts.delete(face));   // one face per engine, not one more each mission
+{ const face=hud_face(); document.fonts.add(face); on_stop(()=>document.fonts.delete(face));   // one face per engine, not one more each mission
 	face.load().then(()=>{ face_ready=true; },(e)=>{ console.warn("HUD font failed to load:",e); face_ready=true; }); }   // i18n-format-ok: developer console output, never shown to a user
-function load_parts(){ return { carrier:!!(home===hand?carrier_model:home.carrier_model), aircraft:model_active, map:airports.length>0, tanker:tanker_ready(), parked:lot_ready(), core:flight_ready(), face:face_ready }; }   // the async loads, each open or not: carrier GLB (+deck aids), fighter GLB, map/airfield, flight core wasm, HUD face
+function load_parts(){ return { carrier:ships_ready(), aircraft:model_active, weapons:model_active&&!missiles_coming, map:airports.length>0, fire:fire_ready, tanker:tanker_ready(), parked:lot_ready(), core:flight_ready(), face:face_ready }; }   // the async loads, each open or not: the ships' far models and the one he starts by in full, the aircraft, what it carries, the map and its airfield, the pictures of fire and smoke, the tanker, the aircraft parked where he starts, the flight core and the HUD's face
 function assets_ready(){ return Object.values(load_parts()).every(Boolean); }
 
 // ============================================================================ boot
@@ -17720,9 +17769,10 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 			console.warn("[load] "+Object.entries(load_marks).map(([k,v])=>k+" "+(v/1000).toFixed(2)+"s").join(" · ")+" · total "+((performance.now()-loading_t0)/1000).toFixed(2)+"s"); }   // i18n-format-ok: developer console timing, never shown to a user
 		else { const lp=load_progress();
 			// Failure is one of the gate's own loads failing (the carrier, the
-			// aircraft, the flight core) or 20 s with no byte anywhere, never a
+			// aircraft, the map, the flight core) or 20 s with no byte anywhere, never a
 			// wall-clock cap: a slow load just moves the percentage while the player
 			// waits.
+			flight_ahead();
 			const failure=load_failure||(flight_failure()?{ part:"core", detail:flight_failure() }:null);
 			if(failure || lp.idle>20000){ loading=false; running=false;   // the page says what failed and offers the way back; nothing flies behind it, and Esc opens no menu over it
 				console.error("air load failed:", failure?failure.detail:"stalled", load_pending.join(","));
@@ -17748,6 +17798,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(running){ rounds_frame(); fires.present(); blasts_shine(); _live_particles=streaks_fill(billows_fill()); }   // the rounds' flames and stages, by the camera as it now stands (#314)
 	if(running) tankers_frame();
 	lot_frame();
+	if(running&&!loading) arrivals.step(ARRIVING);
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
 	harm_frame();   // and the smoke of what burns, sorted from it
@@ -17780,8 +17831,10 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 // all of them; and an upload is answered after the links queued before it, one at 4096 texels square waiting 3.3 s.
 // The flight's first frame follows the step they finish in.
 const WARM_BUDGET=100;   // ms of a loading frame spent readying the first, past one program or image: a few frames a second keep the loading page's bar moving, and fewer spend less on themselves
-const warm={ begun:false, programs:[] as any[], images:[] as THREE.Texture[], made:0, pictures:0 };   // made, pictures: how many programs and images warm_begin gathered, against which warm_readied counts
-function warm_begin(){ warm.begun=true;
+const WARM_LEAD=24;   // how many programs are begun before the core is made: the graphics driver links them meanwhile, and more would hold the bar still as long again
+const warm={ begun:false, core:false, programs:[] as any[], images:[] as THREE.Texture[], made:0, pictures:0 };   // made, pictures: how many programs and images warm_begin gathered, against which warm_readied counts
+function warm_begin(){ warm.begun=true; warm.core=false;
+	load_ahead([...(tanker_alone()&&!tanker_fetch?[tanker_built["kc30a.glb"],tanker_built["drogue.glb"]]:[]),...(!home.loading&&ship_own()?[home.SHIP.url]:[])].filter(Boolean));   // nothing else is being fetched by now: what the flight will ask for first
 	update_aircraft_lights(); gun_rig(ownship);   // the lights the first frame's programs gather, which the world's first step makes, before it
 	update_camera(0);   // the eye placed, and the jet shown or hidden, as the first frame's view has them: its lights shown from the menu's backdrop were gathered with the world's, and every lit program was made again
 	const drawn=new Set<THREE.Material>();
@@ -17845,6 +17898,8 @@ function* model_ready(object){ const drawn=new Set(), live=p=>(renderer.info.pro
 // every program used once (its compile and link issued first, warm_hold) but those let go of since or on a lost
 // context, then every image uploaded.
 function warm_step(){ const began=performance.now(), spent=()=>performance.now()-began>=WARM_BUDGET, live=new Set(renderer.info.programs||[]), lost=renderer.getContext().isContextLost();
+	if(!warm.core){ warm.core=true; if(!flight_made&&!lost) for(const p of warm.programs.slice(0,WARM_LEAD)) if(live.has(p)) p.isReady();
+		try{ flight_ahead(); }catch(e){ console.error("flight core not made ahead:",e); } }   // i18n-format-ok: developer console output, never shown to a user
 	while(warm.programs.length&&!spent()){ const p=warm.programs.shift(); if(lost||!live.has(p)) continue; p.getUniforms(); p.getAttributes(); }   // each begun inside the budget, however long it takes
 	if(warm.programs.length) return false;
 	while(warm.images.length&&!spent()) renderer.initTexture(warm.images.shift());

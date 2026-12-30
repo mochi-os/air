@@ -6,8 +6,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-import { flown, rounds } from './hang'
+import { falls, flown, rounds } from './hang'
 import { carriage, CONTACTS, row } from './rafale'
+import { entries, jettison } from './stores'
 
 describe('carriage', () => {
   const seat = (kind: string) => ({ kind, mount: [0, 0, 0], forward: [1, 0, 0], up: [0, 1, 0] })
@@ -30,10 +31,18 @@ describe('carriage', () => {
     expect([parts.pylon4, parts.tank4, parts.pylon8, parts['tank-small8']]).toEqual([{ parts: ['pylon_inner_left'] }, { parts: ['tank_inner_left'] }, { parts: ['pylon_centre'] }, { parts: ['tank_centre'] }])
   })
   it('hangs the triple rack from the middle pylon alone, a HAMMER at each of its places', () => {
-    expect([parts.pylon3, parts.at7303]).toEqual([{ parts: ['pylon_middle_left'] }, { round: { part: 'pylon_middle_left', kind: 'at730' } }])
+    expect([parts['pylon-small3'], parts.at7303]).toEqual([{ parts: ['pylon_middle_left'] }, { round: { part: 'pylon_middle_left', kind: 'at730' } }])
     expect(['a', 'b', 'c'].map((letter) => parts[`hammer3${letter}`].round?.rack)).toEqual((['centre', 'left', 'right'] as const).map((side) => ({ name: 'at7303', kind: 'at730', side })))
     const slot = { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] }
     expect(rounds(3, slot, { aircraft: 'rafale', parts }).map((round) => round.kind)).toEqual(['at730', 'hammer', 'hammer', 'hammer']) // the rack before what it holds
+  })
+  it('keeps every pylon in a jettison: a launcher, a rack and a tank fall without it', () => {
+    const jet = { aircraft: 'rafale', parts }, one = (fixture: string, ...stores: string[]) => ({ fixture, stores })
+    expect(falls(3, one('rail', 'mica-infrared'), 'rail3', jet)).toEqual(['launcher_middle_left'])
+    expect(falls(3, one('at730', 'hammer', 'hammer', 'hammer'), 'pylon-small3', jet)).toEqual(['pylon_middle_left'])
+    expect(falls(4, one('pylon', 'tank'), 'tank4', jet)).toEqual(['tank_inner_left'])
+    for (const [station, slot, left] of [[3, one('rail', 'mica-infrared'), 'pylon-small3'], [3, one('at730', 'hammer', 'hammer', 'hammer'), 'pylon-small3'], [4, one('pylon', 'tank'), 'pylon4'], [8, one('pylon', 'tank-small'), 'pylon8']] as const)
+      expect(entries(station, jettison({ [station]: slot }, station, 'rack', 'rafale')[station], 'rafale')).toEqual([left])
   })
   it('hangs a SCALP from an inner pylon, and none from the middle line\'s', () => {
     expect(parts.scalp4).toEqual({ round: { part: 'pylon_inner_left', kind: 'scalp' } })

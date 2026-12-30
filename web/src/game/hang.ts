@@ -10,7 +10,7 @@
 import * as THREE from 'three'
 import { pose as pose_joints, rig, type Joint as Rigged } from './joints'
 import { fill, type Tube } from './rockets'
-import { carried, entries, hardware, left, normalize, ORDNANCE, place_of, rockets, TWINS, type Loadout, type Slot } from './stores'
+import { carried, entries, hardware, jettison, left, normalize, ORDNANCE, place_of, rockets, TWINS, type Loadout, type Slot } from './stores'
 
 export type Kind = 'aim9m' | 'aim9x' | 'aim120c' | 'pl10' | 'pl15' | 'pl15e' | 'yj83k' | 'kh58' | 'kh69' | 'blu111' | 'blu110' | 'blu117' | 'bsu86' | 'gbu38' | 'gbu32' | 'gbu31' | 'gbu12' | 'gbu16' | 'gbu10' | 'gbu54' | 'mk82' | 'mk84' | 'agm88' | 'lau61' | 'hydra70' | 'lau10' | 'zuni' | 'lau68' | 'lau131' | 'lau131-apkws' | 'apkws' | 'bru33' | 'bru55' | 'r77m' | 'r74m2' | 'mica-infrared' | 'mica-radar' | 'meteor' | 'asraam' | 'hammer' | 'scalp' | 'at730' | 'bsu49' | 'cbu87' | 'cbu97' | 'cbu103' | 'cbu105' | 'gbu12_plain' | 'gbu38_plain' | 'gbu54_plain' | 'gbu10_plain' | 'gbu31_plain' | 'tank600' | 'ter9a' | 'lau105' | 'agm65d' | 'agm65e' | 'agm65g' | 'agm65h' | 'agm65l' | 'agm84d' | 'lau117' | 'lau118' | 'lau88' | 'suu25' | 'luu2' | 'alq184' | 'rim162' | 'rim116' | 'sm2' | 'hhq9' | 'hq10' | 'litening' | 'litening-right' | 'adapter'
 
@@ -350,6 +350,15 @@ export function owned(station: number, slot: Slot, name: string, shown: readonly
   if (name === `pylon${station}` || name === `centreline${station}`) return shown.filter(pylon)
   const fixture = hardware(name, aircraft) && !KINDS[name.slice(0, -1)]
   return fixture || slot.fixture === 'pylon' ? shown.filter((part) => !tank(part) && !pylon(part)) : []
+}
+
+// falls is owned for another aircraft: the parts its entry draws, less those of
+// what a jettison leaves, since a launcher's entry draws the pylon it hangs from.
+export function falls(station: number, slot: Slot, name: string, carriage: Carriage): string[] {
+  const own = (entry: string) => carriage.parts[entry]?.parts ?? []
+  const key = String(station), left = entries(station, jettison({ [key]: slot }, station, 'rack', carriage.aircraft)[key], carriage.aircraft)
+  const stays = left.includes(name) ? [] : left.flatMap(own)
+  return own(name).filter((part) => !stays.includes(part))
 }
 
 // braced is the diameter in metres of the store a wing pylon's BRU-32 hangs,

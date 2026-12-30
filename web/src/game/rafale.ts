@@ -45,7 +45,7 @@ export function carriage(points: Points): Carriage['parts'] {
     const launcher = bare.some((part) => part.startsWith('launcher_'))
     if (launcher && point.store) {
       const pylon = bare.filter((part) => part.startsWith('pylon_'))
-      parts[`pylon${number}`] = { parts: pylon }
+      parts[`pylon-small${number}`] = { parts: pylon }
       parts[`at730${number}`] = { round: { part: pylon[0], kind: 'at730' } }
       for (const [letter, side] of Object.entries(RACK)) parts[`hammer${number}${letter}`] = { round: { part: pylon[0], kind: 'hammer', rack: { name: `at730${number}`, kind: 'at730', side } } }
     }

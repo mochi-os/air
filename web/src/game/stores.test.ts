@@ -1464,7 +1464,7 @@ describe('the strike stores of a Rafale', () => {
   })
   it('leave the pylon when the rack is thrown off, and nothing where air-to-ground is not granted', () => {
     const lo = normalize({ 3: { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] } }, 'rafale')
-    expect(entries(3, lo['3'], 'rafale')).toEqual(['pylon3', 'at7303', 'hammer3a', 'hammer3b', 'hammer3c'])
+    expect(entries(3, lo['3'], 'rafale')).toEqual(['pylon-small3', 'at7303', 'hammer3a', 'hammer3b', 'hammer3c'])
     expect(jettison(lo, 3, 'rack', 'rafale')['3']).toEqual({ fixture: 'pylon', stores: [] })
     expect(granted(lo, 'open', false, 'rafale')['3']).toEqual({ fixture: '', stores: [] })
   })

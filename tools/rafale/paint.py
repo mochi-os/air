@@ -715,7 +715,7 @@ def dressed(model, small=False):
 
 	gone = {n: (np.eye(3), np.array([0, 1000.0, 0])) for n in model.model.parts if n.startswith(STORES)}
 	down = {"gear.nose": 1.0, "gear.main": 1.0, "gear.doors": 0.5}
-	return blend.Dress("rafale", {n: size // (4 if small else 1) for n, size in (("paint", 8192), ("wing", 8192), ("fitting", 4096), ("tank", 4096), ("stores", 4096))}, sheet, share, COLOURS, SURFACES, painter.paint, poses={None: gone, "fitting": {**model.moved(down), **gone}, "tank": {}, "stores": {n: v for n, v in gone.items() if n.startswith("tank")}})
+	return blend.Dress("rafale", {n: size // (4 if small else 1) for n, size in (("paint", 8192), ("wing", 8192), ("fitting", 4096), ("tank", 4096), ("stores", 4096))}, sheet, share, COLOURS, SURFACES, painter.paint, poses={None: gone, "fitting": {**model.moved(down), **gone}, "tank": {}, "stores": {n: v for n, v in gone.items() if n.startswith(("tank", "launcher"))}})     # a pylon stays when what hangs on it goes
 
 
 if __name__ == "__main__":     # a look at the charts without Blender: OUT.jpg

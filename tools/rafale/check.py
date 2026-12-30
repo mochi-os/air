@@ -275,6 +275,37 @@ def bores(glb, joints, at, radius=0.015):
 	return sorted(struck)
 
 
+def floors(glb):
+	# How much of the sky's light the painted sheet leaves each pylon's floor, 0 to 1: it is bare once what hung there has gone
+	import io
+	from PIL import Image
+	out, pictures = {}, {}
+	document, data = glb.document, glb.binary
+	for node in document["nodes"]:
+		if not node.get("name", "").startswith("pylon_"):
+			continue
+		light = area = 0.0
+		for part in document["meshes"][node["mesh"]]["primitives"]:
+			texture = document["materials"][part["material"]].get("occlusionTexture")
+			if not texture:     # a draft's flat colour
+				continue
+			source = document["textures"][texture["index"]]["source"]
+			if source not in pictures:
+				view = document["bufferViews"][document["images"][source]["bufferView"]]
+				pictures[source] = np.asarray(Image.open(io.BytesIO(data[view.get("byteOffset", 0) :][: view["byteLength"]])).convert("RGB"))[..., 0]
+			sheet = pictures[source]
+			rows = glb.array(part["indices"]).reshape(-1, 3).astype(int)
+			points, at = glb.array(part["attributes"]["POSITION"])[rows], glb.array(part["attributes"]["TEXCOORD_0"])[rows].mean(1)
+			across = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 0])
+			size = np.linalg.norm(across, axis=1)
+			down = across[:, 1] < -0.95 * size
+			column, row = (np.clip((at[down] * sheet.shape[::-1]).astype(int), 0, np.array(sheet.shape[::-1]) - 1)).T
+			light, area = light + float((sheet[row, column] / 255 * size[down]).sum()), area + float(size[down].sum())
+		if area:
+			out[node["name"]] = light / area
+	return out
+
+
 def main():
 	glb, document = Glb(sys.argv[1]), json.loads(Path(sys.argv[2]).read_text())
 	joints, failed = document["joints"], []
@@ -329,6 +360,9 @@ def main():
 	worst = max(lit, key=lit.get)
 	print(f"9 g: the shading of {len(lit)} bending parts, the worst {lit[worst]:.2f} degrees off its bent skin ({worst})")
 	failed += [f"9 g: {name}'s shading is {off:.1f} degrees off its bent skin" for name, off in lit.items() if off > 0.4]
+	bare = floors(glb)
+	print("bare pylons: the light their floors keep: " + (", ".join(f"{name} {share:.0%}" for name, share in bare.items()) or "a draft, with none painted"))
+	failed += [f"{name}'s floor is shaded to {share:.0%} by what hangs on it" for name, share in bare.items() if share < 0.7]
 	sides = {}
 	for name, points in drawn.items():     # a nozzle's petals are counted round it, so its ring is compared whole
 		if "left" in name or "right" in name:

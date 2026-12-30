@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest'
 import points from '../assets/fa18c.json'
 import { airframe } from './airframes'
 import { pose as swing, rig, type Joint } from './joints'
-import { braced, built as models, closed, grip, KINDS, needed, outfit, owned, parts, place, pose, RACKS, rounds, seat, within, type Fittings, type Hardpoint, type Points } from './hang'
+import { braced, built as models, closed, falls, grip, KINDS, needed, outfit, owned, parts, place, pose, RACKS, rounds, seat, within, type Fittings, type Hardpoint, type Points } from './hang'
 import { departed, entries, fitting, hardware, jammed, jettison, left, mask, masked, normalize, ORDNANCE, order, place_of, PRESETS, resolve, seized, sequence, SHOWCASE, standard, throws, type Fitment } from './stores'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 6)
@@ -631,7 +631,7 @@ describe('the engine hangs the loadout on our model', () => {
     return { group, x, msl: 1, amraam: 1, loadout: null as unknown, order: undefined as unknown }
   }
   const stocked: unknown[][] = []
-  const run = new Function('THREE', 'hang_parts', 'hang_owned', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'hang_pose', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
+  const run = new Function('THREE', 'hang_parts', 'hang_owned', 'hang_falls', 'hang_braced', 'hang_closed', 'hang_rounds', 'hang_place', 'hang_seat', 'hang_racks', 'hang_within', 'hang_grip', 'hang_pose', 'stores_entries', 'stores_standard', 'stores_order', 'sequence', 'departed', 'stores_hardware', 'stores_ordnance', 'round_kinds', 'stores_left', 'hang_pose', 'stores_place', 'hang_stock', 'hang_needed', `
     const cfg={ shadows:false }, layer_own_group=()=>{}, init_missile_model=()=>{}, _v=new THREE.Vector3();
     let SURFACE=false, ground_rule=false, _pose={};
     const missile_protos={ aim9m:new THREE.Group(), aim120c:new THREE.Group(), blu111:new THREE.Group(), bru33:new THREE.Group(), lau61:new THREE.Group(), hydra70:new THREE.Group(), litening:new THREE.Group() };
@@ -649,7 +649,7 @@ describe('the engine hangs the loadout on our model', () => {
     ${lift('apply_stores')}
     ${lift('exterior_value')}
     const ground=(on)=>{ ground_rule=on; }, value=(x,drive,name)=>{ _pose={ x }; return exterior_value(drive,name); };
-    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, points:MISSILE_POINTS, rocket:missile_protos.hydra70 };`)(THREE, parts, owned, braced, closed, rounds, place, seat, RACKS, within, grip, pose, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
+    return { apply_stores, store_position, stages_stores, update_rails, rounds_far, ground, value, points:MISSILE_POINTS, rocket:missile_protos.hydra70 };`)(THREE, parts, owned, falls, braced, closed, rounds, place, seat, RACKS, within, grip, pose, entries, standard, order, sequence, departed, hardware, ORDNANCE, KINDS, left, pose, place_of, (...given: unknown[]) => stocked.push(given), needed) as {
     rocket: THREE.Object3D
     points: Record<string, { joints?: object }>
     ground: (on: boolean) => void
