@@ -12,7 +12,7 @@
 // beside the game as <name>-new.glb until it is finished, kept out of git, so a
 // clone without one lists none.
 const files = import.meta.glob<string>(
-  ['../assets/cbu*-new.glb', '../assets/gbu*_plain-new.glb', '../assets/{ter9a,lau105,lau88,suu25,luu2,alq184,tank600,bsu49}-new.glb', '../assets/{lau131,apkws,probe}{,-new}.glb'],
+  ['../assets/cbu{87,97,103,105}.glb', '../assets/{ter9a,lau105,suu25,luu2,alq184,tank600}.glb', '../assets/gbu*_plain-new.glb', '../assets/{lau88,bsu49}-new.glb', '../assets/{lau131,apkws,probe}{,-new}.glb'],
   { query: '?url', import: 'default', eager: true }
 )
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))

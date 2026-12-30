@@ -13,7 +13,7 @@ import { built as rounds, type Carriage, type Kind, type Seat, type Side } from 
 import { pose, rig, type Joint } from './joints'
 import type { Jet } from './raptor'
 
-const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88-new.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
+const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88{,-new}.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -22,7 +22,7 @@ const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.g
 // built is each model tools/f16 has built, by its file's name, to its url.
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
-// file is a jet's model, or its distant stage's, by its own name or as <name>-new.
+// file is a model, or its distant stage, by its own name or as <name>-new.
 const file = (name: string): string => (`${name}.glb` in built ? `${name}.glb` : `${name}-new.glb`)
 
 // Points is what is read here of a model's points file (tools/f16 build.py),
@@ -43,18 +43,6 @@ const documents = Object.fromEntries(
   ])
 )
 
-// clean is a jet as it flies with nothing hung outside but its wingtip
-// launchers and, on Pakistan's, the conformal tanks.
-export function clean(scene: Object3D, points?: Pick<Points, 'stores' | 'conformal'>): Object3D {
-  const jet = scene.clone(true)
-  const own = new Set(points?.conformal ?? [])
-  for (const name of points?.stores ?? []) {
-    const part = jet.getObjectByName(name)
-    if (part && !own.has(name)) part.visible = false
-  }
-  return jet
-}
-
 // parked is a jet as it stands: its legs down under its weight, its doors open
 // and every pylon, tank and pod on. posed answers its joints as they were at
 // rest, for the viewer to move them from there.
@@ -70,9 +58,8 @@ export function parked(scene: Object3D, document: Pick<Document, 'joints' | 'poi
   return jet
 }
 
-// views is what the model viewer shows: each jet standing, and clean in
-// flight; the cockpit as the pilot sees it, from aft and above; the HARM; and
-// the Air Force's plain bombs.
+// views is what the model viewer shows: each jet standing; the cockpit as the
+// pilot sees it, from aft and above; the HARM; and the Air Force's plain bombs.
 interface View {
   name: string
   url: string
@@ -84,12 +71,9 @@ export const views: View[] = [
     const name = file(kind)
     const url = built[name]
     if (!url) return []
-    return [
-      { name, url, prepare: (scene) => parked(scene, document) },
-      { name: `${name} (clean)`, url, prepare: (scene) => clean(scene, document.points) },
-    ]
+    return [{ name, url, prepare: (scene) => parked(scene, document) }]
   }),
-  ...['f16-cockpit-new.glb', 'agm88-new.glb', 'mk82-new.glb', 'mk84-new.glb'].flatMap((name): View[] => {
+  ...['f16-cockpit-new.glb', file('agm88'), 'mk82-new.glb', 'mk84-new.glb'].flatMap((name): View[] => {
     const url = built[name]
     if (!url) return []
     const prepare = (scene: Object3D) => {

@@ -1,0 +1,227 @@
+{
+	"frame": {
+		"origin": {
+			"station": 39.1,
+			"about": "at its centre of gravity; stations are inches aft of its nose, a flare's its lit end"
+		}
+	},
+	"joints": {
+		"flare_aft_lower_left": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					4.0,
+					0.0
+				],
+				[
+					5.0,
+					1.0
+				]
+			]
+		},
+		"flare_aft_lower_right": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					6.0,
+					0.0
+				],
+				[
+					7.0,
+					1.0
+				]
+			]
+		},
+		"flare_aft_upper_left": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					7.0,
+					0.0
+				],
+				[
+					8.0,
+					1.0
+				]
+			]
+		},
+		"flare_aft_upper_right": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					5.0,
+					0.0
+				],
+				[
+					6.0,
+					1.0
+				]
+			]
+		},
+		"flare_fore_lower_left": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.0
+				]
+			]
+		},
+		"flare_fore_lower_right": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					2.0,
+					0.0
+				],
+				[
+					3.0,
+					1.0
+				]
+			]
+		},
+		"flare_fore_upper_left": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					3.0,
+					0.0
+				],
+				[
+					4.0,
+					1.0
+				]
+			]
+		},
+		"flare_fore_upper_right": {
+			"motion": "show",
+			"drive": "flares",
+			"keys": [
+				[
+					1.0,
+					0.0
+				],
+				[
+					2.0,
+					1.0
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 2.4384,
+		"diameter": 0.3556,
+		"nose": [
+			0.99314,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.44526,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.18288,
+			0.0
+		],
+		"lugs": [
+			[
+				0.1778,
+				0.18288,
+				0.0
+			],
+			[
+				-0.1778,
+				0.18288,
+				0.0
+			]
+		],
+		"flares": [
+			{
+				"node": "flare_aft_upper_left",
+				"place": [
+					-0.96977,
+					0.07214,
+					-0.07214
+				]
+			},
+			{
+				"node": "flare_aft_lower_right",
+				"place": [
+					-0.96977,
+					-0.07214,
+					0.07214
+				]
+			},
+			{
+				"node": "flare_aft_upper_right",
+				"place": [
+					-0.96977,
+					0.07214,
+					0.07214
+				]
+			},
+			{
+				"node": "flare_aft_lower_left",
+				"place": [
+					-0.96977,
+					-0.07214,
+					-0.07214
+				]
+			},
+			{
+				"node": "flare_fore_upper_left",
+				"place": [
+					-0.05537,
+					0.07214,
+					-0.07214
+				]
+			},
+			{
+				"node": "flare_fore_lower_right",
+				"place": [
+					-0.05537,
+					-0.07214,
+					0.07214
+				]
+			},
+			{
+				"node": "flare_fore_upper_right",
+				"place": [
+					-0.05537,
+					0.07214,
+					0.07214
+				]
+			},
+			{
+				"node": "flare_fore_lower_left",
+				"place": [
+					-0.05537,
+					-0.07214,
+					-0.07214
+				]
+			}
+		]
+	},
+	"stages": {
+		"far": 3.2
+	}
+}

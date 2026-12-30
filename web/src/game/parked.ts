@@ -75,6 +75,27 @@ export function light(name: string): string | undefined {
   return files[`../assets/${name}-parked.glb`] ?? files[`../assets/${name}-parked-new.glb`]
 }
 
+// built is every light model, by its file's name
+export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// near is a light model as it stands close by, for the model viewer: a clone
+// without its far shapes, its glass blended as the engine blends it (lot_paint)
+export function near(scene: THREE.Object3D): THREE.Object3D {
+  const jet = scene.clone(true)
+  jet.traverse((o) => {
+    const mesh = o as THREE.Mesh
+    if (!mesh.isMesh) return
+    if (FAR.some((f) => mesh.name.startsWith(f))) mesh.visible = false
+    const material = mesh.material as THREE.Material
+    if (material.name !== 'parked_glass') return
+    const pane = material.clone()
+    pane.setValues({ transparent: true, depthWrite: false, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor })
+    pane.userData.glass = true // it reflects the viewer's sky (model.ts glazed)
+    mesh.material = pane
+  })
+  return jet
+}
+
 const BURN = 900 // s a wreck burns, a guess: nobody comes to put it out
 const FIERCE = 240 // s of them at its height
 const SEEN = 40_000 // m: past this from the eye their smoke is not drawn

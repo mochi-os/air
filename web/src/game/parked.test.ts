@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import type { Puff } from './damage'
-import { blazing, BURNING, DESTROYED, Parked, recorded, report, type Report, type Stand, WHOLE, written } from './parked'
+import { blazing, built, BURNING, DESTROYED, near, Parked, recorded, report, type Report, type Stand, WHOLE, written } from './parked'
 
 const berth = (x: number, y: number) => ({ position: [x, y, 0] as [number, number, number], attitude: [0, 0, 0, 1] as [number, number, number, number] })
 const ashore = { folded: false, ship: '' }
@@ -149,6 +149,25 @@ describe('the parked aircraft drawn', () => {
     expect(colour(0)).toBe(1)
     expect(colour(1)).toBeLessThan(0.1)
     expect(casts[0].cast.map((c) => c.count)).toEqual([2, 1])
+  })
+})
+
+describe('a parked aircraft in the model viewer', () => {
+  it('is listed by its file, and drawn as it stands close by with its glass blended', () => {
+    expect(Object.keys(built)).toContain('fa18c-parked.glb')
+    const scene = new THREE.Group()
+    for (const name of ['body', 'legs', 'far_body', 'far_legs', 'dim_body', 'dim_legs', 'glass']) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ name: name === 'glass' ? 'parked_glass' : 'paint' }))
+      mesh.name = name
+      scene.add(mesh)
+    }
+    const jet = near(scene)
+    expect(jet.children.filter((o) => o.visible).map((o) => o.name)).toEqual(['body', 'legs', 'glass'])
+    const pane = (jet.getObjectByName('glass') as THREE.Mesh).material as THREE.Material
+    expect(pane).toMatchObject({ transparent: true, depthWrite: false, vertexColors: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, userData: { glass: true } })
+    // the library's own is left as it was
+    expect(scene.children.every((o) => o.visible)).toBe(true)
+    expect(((scene.getObjectByName('glass') as THREE.Mesh).material as THREE.Material).transparent).toBe(false)
   })
 })
 

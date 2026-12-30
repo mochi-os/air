@@ -1,0 +1,81 @@
+{
+	"frame": {
+		"origin": {
+			"station": 14.0,
+			"about": "at its centre of gravity; stations are inches aft of its nose, a flare's its lit end"
+		}
+	},
+	"joints": {
+		"parachute": {
+			"motion": "scale",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					0.001
+				],
+				[
+					0.05,
+					0.02
+				],
+				[
+					1.0,
+					1.0
+				]
+			],
+			"axis": [
+				-0.57735,
+				0.57735,
+				0.57735
+			]
+		},
+		"timer": {
+			"motion": "show",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					1.0
+				],
+				[
+					0.05,
+					0.0
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 0.9144,
+		"diameter": 0.12446,
+		"nose": [
+			0.3556,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-0.5588,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"flame": [
+			0.3556,
+			0.0,
+			0.0
+		],
+		"canopy": [
+			-0.2032,
+			0.0,
+			0.0
+		]
+	}
+}

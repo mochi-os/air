@@ -1,0 +1,140 @@
+{
+	"frame": {
+		"origin": {
+			"station": 41.82,
+			"about": "on the axis at the centre of gravity; stations are inches aft of the sensor's tip"
+		}
+	},
+	"joints": {
+		"fin_lower_left": {
+			"motion": "rotate",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.570796
+				]
+			],
+			"axis": [
+				0.0,
+				0.70711,
+				-0.70711
+			]
+		},
+		"fin_lower_right": {
+			"motion": "rotate",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.570796
+				]
+			],
+			"axis": [
+				0.0,
+				-0.70711,
+				-0.70711
+			]
+		},
+		"fin_upper_left": {
+			"motion": "rotate",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.570796
+				]
+			],
+			"axis": [
+				0.0,
+				0.70711,
+				0.70711
+			]
+		},
+		"fin_upper_right": {
+			"motion": "rotate",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					1.0,
+					1.570796
+				]
+			],
+			"axis": [
+				0.0,
+				-0.70711,
+				0.70711
+			]
+		},
+		"strap": {
+			"motion": "show",
+			"drive": "open",
+			"keys": [
+				[
+					0.0,
+					1.0
+				],
+				[
+					0.01,
+					0.0
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 2.3368,
+		"diameter": 0.39624,
+		"nose": [
+			1.06223,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.27457,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			-0.00203,
+			0.19812,
+			0.0
+		],
+		"lugs": [
+			[
+				0.17577,
+				0.19812,
+				0.0
+			],
+			[
+				-0.17983,
+				0.19812,
+				0.0
+			]
+		]
+	},
+	"stages": {
+		"far": 2.1,
+		"open": 2.6
+	}
+}
