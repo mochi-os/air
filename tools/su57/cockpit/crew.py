@@ -31,7 +31,7 @@ CLOTHES = {      # linear colour, roughness, metalness
 	"crew_helmet": ((0.62, 0.63, 0.62), 0.35, 0), "crew_edge": ((0.020, 0.020, 0.021), 0.6, 0), "crew_visor": ((0.020, 0.017, 0.014), 0.06, 0), "crew_face": ((0.42, 0.25, 0.18), 0.6, 0),
 	"crew_mask": ((0.25, 0.27, 0.28), 0.55, 0), "crew_hose": ((0.020, 0.020, 0.021), 0.7, 0), "crew_strap": ((0.36, 0.36, 0.34), 0.9, 0), "crew_red": ((0.42, 0.020, 0.018), 0.5, 0), "crew_steel": ((0.45, 0.46, 0.46), 0.4, 0.8),
 }
-WOVEN = {"crew_suit": (2.2, 0.15), "crew_flap": (2.4, 0.18), "crew_strap": (3.0, 0.2)}
+WOVEN = {"crew_suit": (2.2, 0.15, 0, ""), "crew_flap": (2.4, 0.18, 0, ""), "crew_strap": (3.0, 0.2, 0, "")}
 lining.COLOURS.update({k: v[0] for k, v in CLOTHES.items()})
 lining.SURFACES.update({k: v[1:] for k, v in CLOTHES.items()})
 lining.WOVEN.update(WOVEN)
@@ -295,5 +295,5 @@ def laid(parts, draft, folder):
 	if unknown:
 		raise ValueError(f"finishes without a colour: {sorted(unknown)}")
 	every = lambda node: True
-	dress = blend.Dress("su57_crew", {"cockpit": SHEET}, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.2, shaded=2048, poses={"rest": ({}, every, every)}, facing=True)
+	dress = blend.Dress("su57_crew", {"cockpit": SHEET}, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.2, shaded=2048, poses={"rest": ({}, every, every)}, facing=True, worn=True)
 	return blend.laid(parts, {}, dress, draft, folder and folder / "crew")

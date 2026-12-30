@@ -64,6 +64,8 @@ def aircraft(model, points, target):
 				continue
 			if wears == "fittings" and not (name.startswith("gear_") and args[2].get("gear.main")):
 				colours = np.where(yellow(colours)[..., None], skin, colours)
+			if wears == "fittings" and name.startswith("gear_") and "door" in name:
+				wears = "fitting"      # a door's inside, which the J-20's script leaves out while the door is shut
 			if wears == "burner":
 				colours, wears = np.broadcast_to(far.stages.TINT, colours.shape).copy(), "fittings"
 			yield name, tris, colours, f"lamp_{wears}" if wears.startswith(("lens", "lamp", "port", "starboard", "tail", "flash")) else wears, store
