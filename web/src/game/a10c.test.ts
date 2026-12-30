@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { advance, carriage, CONTACTS, FLAP, value, type Moving, type Points as Jet } from './a10c'
 import { airframe } from './airframes'
 import { STATE } from './flight'
-import { built, closed, flown, grip, pose, rounds, seat, type Hardpoint } from './hang'
+import { built, closed, flown, grip, pose, rounds, seat, type Hardpoint, type Kind } from './hang'
 import { entries, jams, matches, normalize, outcome, outcomes, permitted, put, setup, type Slot } from './stores'
 
 // flight.ts asks it for one function, and the package needs a page
@@ -93,7 +93,9 @@ describe('the A-10C’s own drives', () => {
   })
 })
 
-describe.skipIf(!existsSync(model) || !built.ter9a || !built.lau105)('the A-10C’s stores', () => {
+// A clone lacks the models still kept out of git, and so do these tests there.
+const UNFINISHED: Kind[] = ['lau117', 'lau88', 'bsu49', 'mk82', 'mk84', 'gbu10_plain', 'gbu12_plain', 'gbu31_plain', 'gbu38_plain', 'gbu54_plain']
+describe.skipIf(!existsSync(model) || UNFINISHED.some((name) => !built[name]))('the A-10C’s stores', () => {
   const read = () => JSON.parse(readFileSync(model, 'utf8')) as { points: Jet }
   const jet = existsSync(model) ? read().points : ({ hardpoints: {} } as Jet)
   const parts = carriage(jet), wear = { aircraft: 'a10c', parts }

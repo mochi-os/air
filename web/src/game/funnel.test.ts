@@ -88,32 +88,72 @@ describe('the shimmer', () => {
   const view = new THREE.PerspectiveCamera(60, 2, 0.5, 5000)
   view.position.set(0, 40, 200)
   view.updateMatrixWorld()
-  const drawn = (at: [number, number, number], target: THREE.WebGLRenderTarget | null = null) => {
-    const [copies, renders]: [number[][], number] = [[], 0]
-    const seen = { copies, renders }
+  const drawn = (at: [number, number, number], picture: THREE.WebGLRenderTarget | null = null) => {
+    const seen = { copies: [] as number[][], made: [] as number[][], reads: [] as number[][], renders: 0, merges: [] as number[][] }
     const renderer = {
       autoClear: true,
       copyFramebufferToTexture: (corner: THREE.Vector2, copy: THREE.Texture) => seen.copies.push([corner.x, corner.y, copy.image.width, copy.image.height]),
-      render: () => seen.renders++,
+      initTexture: (copy: THREE.Texture) => seen.made.push([copy.image.width, copy.image.height]),
+      render: (scene: THREE.Scene) => {
+        const u = ((scene.children[0] as THREE.Mesh).material as THREE.ShaderMaterial).uniforms
+        seen.renders++
+        seen.reads.push([...u.u_ends.value.toArray(), ...u.u_corner.value.toArray(), ...u.u_size.value.toArray(), u.u_frame.value.image.width])
+      },
     } as unknown as THREE.WebGLRenderer
     const shimmer = new Shimmer()
     shimmer.add(FUNNELS.wales.mouths[0], at, { x: -15, z: 0 }, 1, view.position)
-    shimmer.draw(renderer, view, 10, 3840, 1920, target)
+    shimmer.draw(renderer, view, 10, 3840, 1920, picture && { picture, merge: (low?: THREE.Vector2, high?: THREE.Vector2) => seen.merges.push([seen.renders, ...low!.toArray(), ...high!.toArray()]) })
     return seen
   }
 
-  it('copies only the part of the frame it stands in, and reads a target without a copy', () => {
-    const { copies, renders } = drawn([0, 38, -200])
+  it('copies only the part of the frame it stands in, and reads a picture without a copy', () => {
+    const { copies, made, reads, renders } = drawn([0, 38, -200])
     expect(renders).toBe(1)
     expect(copies).toHaveLength(1)
-    expect(copies[0].slice(2)).toEqual([1024, 1024])
-    expect(copies[0][0]).toBeGreaterThanOrEqual(0)
-    expect(copies[0][0]).toBeLessThanOrEqual(3840 - 1024)
-    expect(drawn([0, 38, -200], new THREE.WebGLRenderTarget(3840, 1920))).toEqual({ copies: [], renders: 1 })
+    const [x, y, wide, tall] = copies[0]
+    expect(copies[0].every(Number.isInteger)).toBe(true)
+    expect(Math.max(wide, tall)).toBeLessThan(400)
+    expect(x).toBeGreaterThan(1920 - 400) // about the mouth, in the middle of the view
+    expect(x + wide).toBeLessThan(1920 + 400)
+    expect(made).toEqual([[1024, 1024]]) // the copy's own size, whatever part of it is filled
+    expect(reads).toEqual([[x + 0.5, y + 0.5, x + wide - 0.5, y + tall - 0.5, x, y, 1024, 1024, 1024]]) // and nothing read beyond that part
+    const merged = drawn([0, 38, -200], new THREE.WebGLRenderTarget(3840, 1920))
+    expect(merged.copies).toEqual([])
+    expect(merged.merges).toEqual([[0, x, y, x + wide, y + tall]]) // merged once, before it is read
+    expect(merged.reads).toEqual([[x + 0.5, y + 0.5, x + wide - 0.5, y + tall - 0.5, 0, 0, 3840, 1920, 3840]])
+    expect(drawn([0, 38, 400], new THREE.WebGLRenderTarget(3840, 1920)).merges).toEqual([]) // nothing to draw: nothing merged
   })
 
   it('draws nothing of a funnel far off or behind the eye', () => {
     expect(drawn([0, 38, 200 - NEAR - 10]).renders).toBe(0)
     expect(drawn([0, 38, 400]).renders).toBe(0)
+  })
+
+  it('copies no more than it stands in where that is past the small copy', () => {
+    const { copies, made, reads } = drawn([0, 38, 178])
+    expect(made).toEqual([[3840, 1920]])
+    const [x, y, wide, tall] = copies[0]
+    expect(Math.max(wide, tall)).toBeGreaterThan(1024)
+    expect(wide * tall).toBeLessThan(0.7 * 3840 * 1920)
+    expect(reads[0]).toEqual([x + 0.5, y + 0.5, x + wide - 0.5, y + tall - 0.5, x, y, 3840, 1920, 3840])
+  })
+
+  it('copies up to the edges of the screen and none of what lies off it', () => {
+    const [x, y, wide, tall] = drawn([25, 26, 178]).copies[0] // over the bottom right corner
+    expect([x + wide, y]).toEqual([3840, 0])
+    const [left, bottom, , high] = drawn([-22, 50, 178]).copies[0] // and the top left
+    expect([left, bottom + high]).toEqual([0, 1920])
+    expect(x).toBeGreaterThan(1920)
+    expect(tall).toBeLessThan(1920)
+  })
+
+  it('reads the frame no further than the part of it that is copied, in both its shaders', () => {
+    const shaders: string[] = []
+    new Shimmer().scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.ShaderMaterial | undefined
+      if (m) shaders.push(m.fragmentShader)
+    })
+    expect(shaders).toHaveLength(3)
+    for (const shader of shaders) expect(shader).toMatch(/texture2D\(u_frame,\(clamp\(gl_FragCoord\.xy\+push,u_ends\.xy,u_ends\.zw\)-u_corner\)\/u_size\)/)
   })
 })

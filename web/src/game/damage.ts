@@ -405,6 +405,30 @@ export function veil(puffs: readonly Puff[], eye: Point, lamp: Point): number {
 // WORN is how many holes her materials can draw at once
 export const WORN = 64
 
+// GRAIN is a side of the block of chances her torn and burnt paint is drawn from, which
+// repeats. Worked out in her materials, they were a third of what the driver took to make
+// each of her programs, half a second and more that held the game as she arrived.
+export const GRAIN = 64
+export function grain(): Uint8Array {
+  const out = new Uint8Array(GRAIN ** 3)
+  const from = (cell: number) => (((cell + GRAIN / 2) % GRAIN) - GRAIN / 2 + 65536) >>> 0 // the cells about her middle, then around again
+  const spread = (cell: number) => (Math.imul(from(cell), 1664525) + 1013904223) >>> 0
+  const row = Array.from({ length: GRAIN }, (_, cell) => spread(cell))
+  for (let k = 0, at = 0; k < GRAIN; k++)
+    for (let j = 0; j < GRAIN; j++)
+      for (let i = 0; i < GRAIN; i++, at++) {
+        let x = (row[i] + Math.imul(row[j], row[k])) >>> 0
+        let y = (row[j] + Math.imul(row[k], x)) >>> 0
+        let z = (row[k] + Math.imul(x, y)) >>> 0
+        x ^= x >>> 16
+        y ^= y >>> 16
+        z ^= z >>> 16
+        x = (x + Math.imul(y, z)) >>> 0
+        out[at] = Math.round(((x >>> 8) / 16777215) * 255)
+      }
+  return out
+}
+
 // HEAD and PAINT go into the fragment shader of each of her materials (engine.ts
 // ship_harm_receive): the first before its main, the second where her paint's colour
 // is known and before the light falls on it. harm_burnt is left for the finish and
@@ -414,7 +438,7 @@ export const WORN = 64
 // wear sets, so they grow outward from the same places as she is hurt further
 export const HEAD = `precision highp sampler3D;
 uniform float harm_on;
-uniform sampler3D harm_map;
+uniform sampler3D harm_map, harm_grain;
 uniform mat4 harm_matrix;
 uniform vec3 harm_low, harm_size, harm_eye;
 uniform vec4 harm_holes[${WORN}];
@@ -422,10 +446,7 @@ uniform int harm_count;
 uniform float harm_time, harm_deck;
 float harm_burnt=0.0, harm_step=0.0;
 vec3 harm_glow=vec3(0.0);
-float harm_hash(ivec3 p){ uvec3 q=uvec3(p+ivec3(65536)); q=q*1664525u+1013904223u; q.x+=q.y*q.z; q.y+=q.z*q.x; q.z+=q.x*q.y; q^=q>>16u; q.x+=q.y*q.z; return float(q.x>>8u)/16777215.0; }
-float harm_noise(vec3 p){ ivec3 i=ivec3(floor(p)); vec3 f=fract(p); f=f*f*(3.0-2.0*f);
-	return mix(mix(mix(harm_hash(i),harm_hash(i+ivec3(1,0,0)),f.x),mix(harm_hash(i+ivec3(0,1,0)),harm_hash(i+ivec3(1,1,0)),f.x),f.y),
-		mix(mix(harm_hash(i+ivec3(0,0,1)),harm_hash(i+ivec3(1,0,1)),f.x),mix(harm_hash(i+ivec3(0,1,1)),harm_hash(i+ivec3(1,1,1)),f.x),f.y),f.z); }
+float harm_noise(vec3 p){ vec3 f=fract(p); return texture(harm_grain,(floor(p)+f*f*(3.0-2.0*f)+0.5)/${GRAIN}.0).r; }
 float harm_sharp(float often){ return 1.0-smoothstep(0.35,1.0,harm_step*often); }   // how far a pixel, harm_step across, can show a noise so many times a metre
 float harm_fine(vec3 p,float often){ return mix(0.5,harm_noise(p*often+often),harm_sharp(often)); }
 float harm_tear(vec3 p){ return 0.62*harm_noise(p*0.3+17.0)+0.26*harm_fine(p,0.95)+0.12*harm_fine(p,3.1); }

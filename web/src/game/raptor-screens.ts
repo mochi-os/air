@@ -38,6 +38,7 @@ export const SIZE: Record<Screen, { width: number; height: number }> = {
   front_left: { width: 640, height: 480 }, front_right: { width: 640, height: 480 },
 }
 export const WINDOW = { width: 420, height: 64 } // one of the control panel's
+export const READOUT = { width: 240, height: 74 } // the auxiliary radio's
 
 export const PAGES = ['ATK', 'DEF', 'SMS', 'ENG', 'FUEL', 'FCS', 'SYS', 'CHKL'] as const
 export type Page = (typeof PAGES)[number]
@@ -153,12 +154,12 @@ export type Legends = Partial<Record<`${Edge}_${number}`, Legend>>
 const even = (first: number, step: number) => [0, 1, 2, 3, 4].map((k) => first + step * k)
 const SPREAD = even(0.186, 0.157)
 export const PLACE: Record<Screen, Record<Edge, number[]>> = {
-  centre: { top: even(0.25, 0.125), bottom: even(0.25, 0.125), left: even(0.419, 0.125), right: even(0.419, 0.125) },
-  left: { top: SPREAD, bottom: SPREAD, left: even(0.294, 0.157), right: even(0.294, 0.157) },
-  right: { top: SPREAD, bottom: SPREAD, left: even(0.294, 0.157), right: even(0.294, 0.157) },
-  lower: { top: SPREAD, bottom: SPREAD, left: even(0.214, 0.157), right: even(0.214, 0.157) },
-  front_left: { top: [], bottom: [0.255, 0.5, 0.745], left: [], right: [] },
-  front_right: { top: [], bottom: [0.255, 0.5, 0.745], left: [], right: [] },
+  centre: { top: even(0.193, 0.154), bottom: even(0.193, 0.154), left: even(0.278, 0.154), right: even(0.278, 0.154) },
+  left: { top: SPREAD, bottom: SPREAD, left: even(0.274, 0.157), right: even(0.274, 0.157) },
+  right: { top: SPREAD, bottom: SPREAD, left: even(0.274, 0.157), right: even(0.274, 0.157) },
+  lower: { top: SPREAD, bottom: SPREAD, left: even(0.285, 0.157), right: even(0.285, 0.157) },
+  front_left: { top: [], bottom: [0.175, 0.42, 0.665], left: [], right: [] },
+  front_right: { top: [], bottom: [0.335, 0.58, 0.825], left: [], right: [] },
 }
 
 const armed = (f: Flight): Legend => ({ words: f.armed ? 'ARM' : 'SAFE', ask: 'arm', on: f.armed })
@@ -705,6 +706,13 @@ export function line(c: Canvas, own: Own, f: Flight, number: number | null): voi
   const chosen = Boolean(one.what && one.what === own.entry?.what)
   if (one.on) block(c, 4, 6, width - 8, height - 12, GREEN)
   text(c, `${chosen ? '*' : ''}${one.words}`, 14, height / 2 + 2, 40, one.on ? BLACK : GREEN)
+}
+
+// readout draws the auxiliary radio's window: what it is tuned to.
+export function readout(c: Canvas, words: string): void {
+  const { width, height } = READOUT
+  block(c, 0, 0, width, height, '#050806')
+  text(c, words, width / 2, height / 2 + 2, 50, GREEN, 'center')
 }
 
 // ---- the whole ----

@@ -40,6 +40,12 @@ describe("a helicopter's words in the engine", () => {
     expect(start('h125')).toBeCloseTo(0.5, 6)
     expect(start('fa18c')).toBe(0.85)
   })
+  it('trim a flight begun in the air level at the speed over the ground a match lays a helicopter down at, into its wind', () => {
+    const condition = /\n\tif\((!test_active && ownship\.speed>[^\n]*)\)\{   \/\/ over the ground/.exec(source)?.[1]
+    const trims = (aircraft: string, speed: number, grounded = false) => new Function('test_active', 'ownship', 'rotorcraft', `return ${condition}`)(null, { aircraft, speed, grounded }, rotorcraft) as boolean
+    expect(['h125', 'fa18c'].map((aircraft) => trims(aircraft, 47))).toEqual([true, false])
+    expect([trims('h125', 47, true), trims('h125', 3), trims('fa18c', 180)]).toEqual([false, false, true])
+  })
 
   it('come back whole in a replay, the exhaust still hot and the rotor at its own speed', () => {
     const written = /propeller:(rotor_told\(ownship\.aircraft,out,STATE\)\?\?\[[^\]]*\]\|\|0,[^}]*\])\}/.exec(source)?.[1]

@@ -47,6 +47,11 @@ class Picture {
     this.solid.overrideMaterial = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 2 })
   }
 
+  // sample is one of what stands in it laid many as one, as the parked aircraft are
+  sample(): THREE.Object3D {
+    return new THREE.InstancedMesh(new THREE.BufferGeometry(), this.solid.overrideMaterial!, 1)
+  }
+
   add(object: THREE.Object3D, cut = false) {
     ;(cut ? this.cut : this.solid).add(object)
   }
@@ -145,6 +150,12 @@ export class Shade {
 
   parked() {
     this.apron.again()
+  }
+
+  // samples is what a flight's first frame may not draw with, and a model that
+  // parks later then waits on: for its program to be made with the rest
+  samples(): THREE.Object3D {
+    return this.apron.sample()
   }
 
   // follow draws a picture if the sun has moved, and sets it over the frame

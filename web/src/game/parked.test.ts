@@ -281,7 +281,7 @@ describe('the engine with aircraft parked on a ship', () => {
       ${line(/\nconst CHART=[^\n]*/)}${line(/\nlet CARRIER_YD=[^\n]*/)}
       let CARRIER={ x:0, z:0, deckY:19.9, height:19.9 }, SHIP={ key:"ford" }, nav={ stations:[] }, body=null, sim_time=0, record_started=1, carrier_time=50;
       ${line(/\nfunction rig_fresh\([^\n]*/)}${line(/\nlet carrier_rig=[^\n]*/)}${line(/\nconst _hang_turn=[^\n]*/)}${line(/\nconst _charted_up=[^\n]*/)}
-      const ols_follow=()=>{}, ship_body=()=>body, with_ship=(b,f)=>f(b), aircraft_recorded=name=>name, chart_point=p=>({ x:p.x+7, y:p.y, z:p.z }), homeward=p=>({ x:p.x-7, y:p.y, z:p.z });
+      const pod_eye=(eye)=>eye, ols_follow=()=>{}, ship_body=()=>body, with_ship=(b,f)=>f(b), aircraft_recorded=name=>name, chart_point=p=>({ x:p.x+7, y:p.y, z:p.z }), homeward=p=>({ x:p.x-7, y:p.y, z:p.z });
       const ford={ SHIP, CARRIER, carrier_rig, number:2, under:false }, sailing=[ford];
       ${line(/\nconst lot_sent=[^\n]*/)}
       const lots=["","ford","wales"].map(ship=>({ lot:new Parked(stands,ship) }));

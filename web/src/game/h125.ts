@@ -44,6 +44,8 @@ export function shown(scene: Object3D, sling = false): Object3D {
 // their own wakes: sinking gently under power, neither slow nor fast. footing is how what
 // it stands on moves, m/s, a ship's deck as she steams: without it its skids are not heard
 // to slide. cabin is what its own pilot hears beside.
+const slapping = (speed: number, sink: number, torque: number) =>
+  within((speed - 12) / 10, 0, 1) * within((50 - speed) / 12, 0, 1) * within((sink - 0.5) / 1.5, 0, 1) * within((9 - sink) / 3, 0, 1) * within(torque / 0.25, 0, 1)
 export function sound(words: ArrayLike<number> | null | undefined, footing?: (() => { x: number; z: number }) | null, cabin?: Cabin | null): Rotorcraft {
   if (!words) return { rotor: 1, gas: 0.93, torque: CRUISE.torque, slap: 0, speed: 0, sink: 0, shake: 0, fire: 0.75 }
   const speed = 340 * (words[STATE.mach] || 0), sink = -words[STATE.velocity + 1], stands = words[STATE.wow] > 0.5, under = stands && footing ? footing() : null
@@ -51,8 +53,15 @@ export function sound(words: ArrayLike<number> | null | undefined, footing?: (()
     speed, sink, cabin, shake: Math.max(words[STATE.buffet], words[STATE.tremor] || 0), fire: within((words[STATE.engine + 6] - 450) / 500, 0, 1), // K
     slide: stands ? (under ? Math.hypot(words[STATE.velocity] - under.x, words[STATE.velocity + 2] - under.z) : 0) : null,
     rotor: words[STATE.engine + 2], gas: words[STATE.engine], torque: words[STATE.engine + 7],
-    slap: within((speed - 12) / 10, 0, 1) * within((50 - speed) / 12, 0, 1) * within((sink - 0.5) / 1.5, 0, 1) * within((9 - sink) / 3, 0, 1) * within(words[STATE.engine + 7] / 0.25, 0, 1),
+    slap: slapping(speed, sink, words[STATE.engine + 7]),
   }
+}
+
+// told is the same of one that flies a round and not a flight core (sortie.ts), by its
+// speed, how fast it sinks, its torque and whether it stands: its turbine turns as fast
+// as the core's does standing with its rotors at their speed, and as it does at a cruise.
+export function told(speed: number, sink: number, torque: number, stands: boolean): Rotorcraft {
+  return { rotor: 1, gas: 0.7644 + 0.347 * (torque - 0.193), torque, slap: slapping(speed, sink, torque), speed, sink, shake: 0, fire: 0.75, slide: stands ? 0 : null }
 }
 
 // still is whether its rotors turn too slowly to be seen as discs (tools/h125
@@ -98,6 +107,7 @@ export const row = (() => {
     advance: (moving: Moving | undefined, words: ArrayLike<number> | null | undefined, dt: number, _pulled?: number, _rounds?: unknown, clear?: readonly number[]) => advance(moving, words, dt, clear),
     feet: FEET, // the engine measures how high each is
     rotors: sound,
+    told,
     wash: WASH,
     still,
     // its rotors' discs, each frame's from how they turn

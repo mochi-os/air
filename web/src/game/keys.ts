@@ -99,10 +99,10 @@ export const KEY_DEFAULTS: Record<string, string> = {
   'secure.port': 'Shift+KeyZ',
   'secure.starboard': 'Shift+KeyX',
   'radar.silent': 'Shift+KeyR',
-  'sensor.forward': 'KeyV', // the stick's sensor control switch (#27): forward is ACM, its one keyboard default; aft, left and right assign the TDC, unbound like the TDC itself, whose slew the mouse is on the attack format
+  'sensor.forward': 'KeyV', // the stick's sensor control switch (#27): forward is ACM, its one keyboard default; left and right give the TDC to a DDI, and toward the display that has it work its page; aft is unbound
   'sensor.aft': 'None',
-  'sensor.left': 'None',
-  'sensor.right': 'None',
+  'sensor.left': 'Shift+BracketLeft',
+  'sensor.right': 'Shift+BracketRight',
   'tdc.up': 'Shift+ArrowUp', // the throttle designator controller (#32), on the look keys' chord (#324): the radar cursor in every view while an air-to-air master puts the attack format under the TDC
   'tdc.down': 'Shift+ArrowDown',
   'tdc.left': 'Shift+ArrowLeft',

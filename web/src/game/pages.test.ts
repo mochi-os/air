@@ -2392,9 +2392,9 @@ describe("the HUD view's SA panel", () => {
   })
   it('redraws the pit\'s displays in the cockpit view only: the panel draws its picture itself', () => {
     const run = new Function(`let ddi_dirty=false, screens_last=0, now=1000; const cfg={ view:"hud" }, drawn=[];
-      const performance={ now:()=>now }, devicePixelRatio=1, innerWidth=1000, renderer={ domElement:{ width:1000 } }, face_extent=()=>[400,400];
+      const performance={ now:()=>now }, devicePixelRatio=1, innerWidth=1000, frame_target=null, sharp={ faces:false }, renderer={ domElement:{ width:1000 } }, face_extent=()=>[400,400];
       ${source.slice(source.indexOf('const DDI_GRAIN='), source.indexOf('\n', source.indexOf('const DDI_GRAIN=')))}
-      ${lift('ddi_size')}
+      ${lift('ddi_size')} ${lift('face_dpr')}
       const ddi_state={ left:{ page:"sms", menu:"" }, right:{ page:"fuel", menu:"" } }, DDI_PAGES={ sms:{}, fuel:{} };
       const screen=(display)=>({ display, canvas:{ width:256 }, tex:{ dispose(){} }, mesh:{} });
       const ownship={ group:{ userData:{ screens:[screen("left"), screen("right")] } } };
@@ -2413,12 +2413,12 @@ describe("the HUD view's SA panel", () => {
 describe('the TAC and SUPT menus', () => {
   const menus = new Function(`${/\nconst DDI_MENUS=\{[\s\S]*?\};/.exec(source)?.[0] ?? ''}; return DDI_MENUS`)() as Record<string, [number, string, string][]>
   const built = [...(/\nconst DDI_PAGES=\{([\s\S]*?)\};/.exec(source)?.[1] ?? '').matchAll(/(\w+):\{draw:/g)].map((m) => m[1])
-  function run(menu: string, press = 0, designator = 'center', shows = 'hud', computers = { one: true, two: true }, time = 0, priority = false, hud = false) {
-    return new Function('avionics', `let ddi_draws=0, ddi_dirty=false, shown='', spin_up=false, last_out=[], designator=${JSON.stringify(designator)};
+  function run(menu: string, press = 0, designator = 'center', shows = 'hud', computers = { one: true, two: true }, time = 0, priority = false, hud = false, pod = false) {
+    return new Function('avionics', `const pod_aboard=()=>${pod}; let ddi_draws=0, ddi_dirty=false, shown='', spin_up=false, last_out=[], designator=${JSON.stringify(designator)};
       const sim_time=${time}, glance=${time}, mc=()=>(${JSON.stringify(computers)}), display_test={ on:false }, hmd={ priority:${priority} }, helmet={ exit:()=>{} }, hud_priority=${hud};
       const ddi_state={ left:{ page:${JSON.stringify(shows)}, menu:${JSON.stringify(menu)} } }, DDI_PAGES={}, DDI_MENUS=${JSON.stringify(menus)};
       function cautions_draw(){} function ddi_show(d,p){ shown=p; } const caution_page=()=>null, caution_host=()=>null;
-      ${lift('ddi_legend')} ${lift('ddi_render')} ${lift('ddi_press')} ${lift('diamond')}
+      ${lift('ddi_legend')} ${lift('ddi_render')} ${lift('ddi_press')} ${lift('diamond')} ${lift('ddi_offers')}
       const text=[], rects=[], moves=[];
       const x=new Proxy({}, { get:(t,k)=>{ if(k==='fillText') return (s,px,py)=>text.push([String(s),px,py]); if(k==='strokeRect') return (a,b,c,d)=>rects.push([a,b,c,d]); if(k==='measureText') return (s)=>({ width:10*String(s).length }); if(k==='moveTo'||k==='lineTo') return (px,py)=>moves.push([px,py]); return ()=>{}; }, set:()=>true });
       if(${press}) ddi_press('left',${press}); else ddi_render(x,512,'left');
@@ -2454,6 +2454,15 @@ describe('the TAC and SUPT menus', () => {
     const d = run('tac')
     expect(d.text.filter((t) => t[0] !== 'TAC')).toEqual([['STORES', 10, 96], ['RDR ATTK', 10, 176], ['HUD', 10, 256], ['SA', 502, 256], ['EW', 336, 482], ['MENU', 256, 482]])
   })
+  it('offers FLIR on a DDI with a targeting pod aboard, and nowhere without', () => {
+    const shows = (pod: boolean) => run('tac', 0, 'center', 'hud', { one: true, two: true }, 0, false, false, pod).text.filter((t) => t[0] === 'FLIR')
+    expect([shows(true), shows(false)]).toEqual([[['FLIR', 96, 30]], []])
+    const press = (pod: boolean) => run('tac', 6, 'center', 'hud', { one: true, two: true }, 0, false, false, pod).shown
+    expect([press(true), press(false)]).toEqual(['flir', ''])
+    const offers = new Function(`const pod_aboard=()=>({}), avionics={ offered:()=>true }; ${lift('ddi_offers')}
+      return ['left','right','center'].map((d)=>[ddi_offers(d,'tac','flir',{}), ddi_offers(d,'tac','sa',{})]);`)()
+    expect(offers).toEqual([[true, true], [true, true], [false, true]]) // never on the MPCD
+  })
   it('puts each SUPT option at its pushbutton', () => {
     const d = run('supt')
     expect(d.text.filter((t) => t[0] !== 'SUPT')).toEqual([['HSI', 10, 336], ['ADI', 10, 416], ['HMD', 10, 256], ['GPS', 10, 96], ['CHKLST', 502, 96], ['ENG', 502, 176], ['FCS', 502, 416], ['FUEL', 96, 482], ['FPAS', 176, 482], ['UFC BU', 416, 482], ['MUMI', 416, 30], ['BIT', 256, 30], ['MENU', 256, 482]])
@@ -2461,7 +2470,7 @@ describe('the TAC and SUPT menus', () => {
   // GPS (figure 2-22, pushbutton 5) has no page of its own: it is the HSI on its GPS point data display (figure 24-8).
   it('opens the HSI on its GPS point data display from GPS, whatever the DATA sublevel was showing', () => {
     const gps = (data: string) => new Function('avionics', `let ddi_dirty=false, shown="", pressed=[]; const mc=()=>({ one:true, two:true }), display_test={ on:false }, ddi_state={ left:{ page:"hud", menu:"supt" } }, DDI_PAGES={}, DDI_MENUS=${JSON.stringify(menus)};
-      const hsi_state={ level:"", check:true, data:${JSON.stringify(data)} }, ddi_show=(d,p)=>{ shown=p; }, caution_page=()=>null, data_press=(pb)=>{ pressed.push(pb); hsi_state.data="gps"; return true; };
+      const hsi_state={ level:"", check:true, data:${JSON.stringify(data)} }, ddi_show=(d,p)=>{ shown=p; }, ddi_offers=()=>true, caution_page=()=>null, data_press=(pb)=>{ pressed.push(pb); hsi_state.data="gps"; return true; };
       ${lift('ddi_press')} const took=ddi_press("left",5); return { took, shown, pressed, ...hsi_state };`)(avionics)
     expect(gps('wypt')).toEqual({ took: true, shown: 'hsi', pressed: [3], level: 'data', check: false, data: 'gps' })
     expect(gps('gps')).toMatchObject({ took: true, shown: 'hsi', pressed: [], data: 'gps' }) // already there: its own pushbutton 3 is another option

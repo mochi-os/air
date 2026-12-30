@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import ts from 'typescript'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { place } from './place'
 import { still as works_still } from './works'
 
 // The carrier under way: the flight core flies the ship's track and the
@@ -476,7 +477,7 @@ describe('spotting on the catapult under way', () => {
   const pushed = (speed: number) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, asked=null, cold_start=false; const b=new Float64Array(117);
     const ownship={ flown:true, grounded:true, speed:${speed}, throttle:0, pos:{ x:-18457, y:22.4, z:7484 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>{ if(sent) b.set(sent); return b; }, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotor_running=()=>false, flight_poise=()=>{}, piston_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
+    const airframe=()=>({ engines:2 }), mission_start=()=>"carrier", flight_get=()=>{ if(sent) b.set(sent); return b; }, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>19.94, rotorcraft=()=>false, rotor_running=()=>false, flight_poise=()=>{}, piston_running=()=>false, stance_of=()=>2.46, FUEL=()=>4000, stores_catalog=()=>null;
     const flight_footing=(x,y,z)=>{ asked=[x,y,z]; return { x:2.44, y:0, z:-0.89 }; };   // the deck's own velocity where the jet sits
     const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>{ flight_get(); ownship.q={ w:0.8, x:0, y:0, z:0.6 }; }, seated=()=>{ flight_get(); };   // the loadout and the stance (#188), which read the core's state back into the words being laid
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
@@ -661,7 +662,7 @@ describe('the carrier under way in the engine', () => {
     rig.updateMatrixWorld()
     const dir = new THREE.Vector3(0.4, 0.8, -0.3).normalize()
     const cfg = { shadows: true }
-    const h = new Function('THREE', 'renderer', 'scene', 'carrier_model', 'carrier_rig', 'sun_dir', 'cfg', `
+    const h = new Function('THREE', 'renderer', 'scene', 'carrier_model', 'carrier_rig', 'sun_dir', 'cfg', 'place', `
       const D2R=Math.PI/180, SHIP={ length:330 }, carrier_far=null;
       ${['LAYER_SHIP', 'ship_camera', 'ship_scratch', '_ship_her', '_ship_eye', 'SHADE_LEAST'].map((name) => constant(name)).join('\n')}
       ${lift('ship_light')}${lift('ship_shaded')}${lift('ship_undrawn')}${lift('ship_body')}
@@ -672,7 +673,7 @@ describe('the carrier under way in the engine', () => {
       ${lift('ship_still')}
       ${lift('ship_draw')}
       ${lift('ship_carry')}
-      return { ship_cast, ship_shade, ship_sun, ship_uniforms };`)(THREE, renderer, scene, ship, rig, dir, cfg)
+      return { ship_cast, ship_shade, ship_sun, ship_uniforms };`)(THREE, renderer, scene, ship, rig, dir, cfg, place)
     sun = h.ship_sun
     // a mesh of hers lies on her layer as well as the eye's, and casts into no map until her pass: three draws a
     // caster into every directional light's map a pass gathers, and the eye's pass gathers the sun
@@ -805,7 +806,7 @@ describe('the carrier under way in the engine', () => {
 
   it("has her materials take the sun's light through her own map, beside the cloud's beam", () => {
     const h = new Function('THREE', `
-      const cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, light_uniforms={}, jet_uniforms={}, CLOUD_SHADOW_RESOLVE="", LIGHT_RESOLVE="", JET_RESOLVE="", LIGHT_ROUND="";
+      const SURFACE=false, cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, light_uniforms={}, jet_uniforms={}, CLOUD_SHADOW_RESOLVE="", LIGHT_RESOLVE="", JET_RESOLVE="", LIGHT_ROUND="";
       const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:new THREE.Matrix4()}, ship_size:{value:new THREE.Vector2()}, ship_on:{value:0} };
       ${lift('cloud_shadow_receive')}
       ${lift('lit_compile')}
@@ -832,6 +833,18 @@ describe('the carrier under way in the engine', () => {
     expect(fragment.slice(loop)).toMatch(/^getDirectionalLightInfo\( directionalLight, directLight \);\n\t\tif\(u_light_sun>0\.0\) directLight\.color=light_row\(0\.0,v_shadow_world\.y\);\n\t\tdirectLight\.color\*=shadow_beam\*ship_lit;/)
     expect(fragment.match(/ship_lit/g)).toHaveLength(3)
     expect(fragment).not.toContain('#include <lights_fragment_begin>')
+    // its lamps counted as it is drawn, so that the driver writes their light out once: known ahead, it wrote it out for each
+    const lamps = fragment.slice(fragment.indexOf('PointLight pointLight;'), fragment.indexOf('SpotLight spotLight;'))
+    expect(lamps).toMatch(/for \( int i = 0; i < lamp_count; i \+\+ \) \{\s+pointLight = pointLights\[ i \];[^#]*if\(directLight\.visible\) RE_Direct\([^#]*\}\s+#endif/)
+    expect(lamps).not.toMatch(/unroll|UNROLLED|NUM_POINT_LIGHTS; /)
+    expect(fragment).toContain('uniform int lamp_count;')
+    const count = shader.uniforms.lamp_count as { value: number }
+    expect(count.value).toBe(0)
+    shader.uniforms.pointLights = { value: [{}, {}] } // three's, of the scene being drawn
+    expect(count.value).toBe(2)
+    shader.uniforms.pointLights = { value: [{}, {}, {}] }
+    expect(count.value).toBe(3)
+    expect(/const JET_RESOLVE=`[^`]*`/.exec(source)![0]).toContain('for(int i=0;i<jet_count;i++){')
   })
 
   it("draws the ship into her own shadow map pushed back by each face's slant, so her deck never shadows itself", () => {

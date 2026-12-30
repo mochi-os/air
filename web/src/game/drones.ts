@@ -7,9 +7,11 @@
 // a pattern of its own where it belongs, for the pilot to look at and to shoot
 // down. They never react. Each flies a closed route laid on the chart, straight
 // legs joined by arcs, so where it is, how it stands and how fast it goes are a
-// function of the time since the flight began and of nothing else.
+// function of the time since the flight began and of nothing else. The H125's has
+// stops in it, on the ground and at a hover (sortie.ts).
 
 import { attitude, HOME, rotate, type Quat, type Vec } from './earth'
+import { Sortie, type Step, type Waypoint } from './sortie'
 
 const GRAVITY = 9.80665 // m/s²
 const FOOT = 0.3048 // m
@@ -36,6 +38,7 @@ export interface Drone {
   corners: Corner[]
   aside?: number // m to the right of the route: a wingman's place beside the jet that flies it
   quiet?: boolean // it has no jet's roar
+  round?: { waypoints: Waypoint[]; stands: number } // a helicopter's in place of a height held: the same corners, and how high it stands
 }
 
 // Pose is where a drone is and how it moves, in the chart's frame (HOME): x to
@@ -44,6 +47,8 @@ export interface Pose {
   position: Vec
   velocity: Vec
   attitude: Quat
+  torque?: number // a helicopter's, a share of its most
+  stands?: boolean // on its skids
 }
 
 // through is the speed through the air, m/s, of an indicated speed in knots at
@@ -82,6 +87,62 @@ function tour(kind: string, feet: number, incidence: number, start: number, corn
   return { kind, height: feet * FOOT, incidence, start, quiet: true, corners: corners.map(([x, z, turn, knots]) => ({ x, z, radius: turn, speed: knots * KNOT })) }
 }
 
+// PAD is where the H125 lands at Midway: open grass south of the main apron, clear
+// of the trees, the parked aircraft and the taxiways, and how high its ground is, m.
+export const PAD = { x: -1276, z: 2908, ground: 4.81 }
+// SITS is how the H125 stands on level ground: how high its own middle is, m
+// (h125-rotors.ts FEET), and how its nose does, rad (world parked/stances.json).
+export const SITS = { height: 1.465, nose: 0.00778 }
+
+// round is the H125's: it stands on its pad, its rotors turning, lifts off and goes
+// west and north over the beach, hovers off each island to look at it, tours the
+// lagoon and the reef at 500 ft, and comes back in from the west to set down. By
+// the runway it keeps under 300 ft, below the circuit.
+function round(): Drone {
+  const stands = PAD.ground + SITS.height, low = stands + 85, sight = 61, high = 500 * FOOT
+  const west = { x: -2800, z: 3195 }, line = Math.hypot(west.x - PAD.x, west.z - PAD.z)
+  const at = (x: number, z: number, turn: number, knots: number, height: number, steps?: Step[]): Waypoint => ({ x, z, radius: turn, speed: knots * KNOT, height, ...(steps && { steps }) })
+  const out = (metres: number, turn: number, knots: number, above: number, steps?: Step[]) =>
+    at(PAD.x + ((west.x - PAD.x) * metres) / line, PAD.z + ((west.z - PAD.z) * metres) / line, turn, knots, stands + above, steps)
+  const look = (from: number, to: number): Step[] => [{ seconds: 5 }, { seconds: 10, nose: from }, { seconds: 14, nose: to }, { seconds: 10, nose: 'onward' }, { seconds: 3 }]
+  const waypoints = [
+    out(0, 0, 0, 3, [
+      { seconds: 5 },
+      { seconds: 9, height: stands },
+      { seconds: 70 },
+      { seconds: 8, waits: true },
+      { seconds: 6, height: stands + 3 },
+      { seconds: 4 },
+      { seconds: 15, nose: 'onward' },
+      { seconds: 3 },
+    ]),
+    out(60, 0, 18, 5),
+    out(250, 0, 45, 24),
+    out(600, 0, 60, 78),
+    out(1180, 450, 60, 85),
+    at(-2430, 1380, 500, 60, low),
+    at(-1420, 1230, 500, 45, 75),
+    at(-900, 1150, 0, 0, sight, look(200, 150)),
+    at(-580, 919, 500, 45, 75),
+    at(960, -193, 1000, 75, low),
+    at(1854, -839, 1500, 75, high),
+    at(3200, 0, 500, 50, 90),
+    at(3700, 200, 0, 0, sight, look(190, 230)),
+    at(3790, -250, 500, 45, 85),
+    at(4100, -1800, 900, 80, high),
+    at(2100, -2700, 1000, 90, high),
+    at(-2000, -2700, 1200, 90, high),
+    at(-3400, -900, 1200, 85, high),
+    at(-3100, 900, 1500, 75, low),
+    at(west.x, west.z, 450, 60, low),
+    out(900, 0, 60, 80),
+    out(450, 0, 40, 74),
+    out(45, 0, 0, 3, [{ seconds: 9, waits: true }]),
+    out(22, 0, 8, 3),
+  ]
+  return { kind: 'h125', height: high, incidence: 0, start: 0.05, corners: waypoints, round: { waypoints, stands } }
+}
+
 // Where the free flight stations lie on the chart (claude/plans/air-defences.md,
 // Where the carrier groups sail). The Ford's is where she sails when the flight
 // begins.
@@ -94,8 +155,8 @@ export const FUJIAN = { x: -56750, z: -45310 }
 // each at its own height, all of them under the tanker's track at 20,000 ft;
 // two fly together between Midway and the Ford; the ships' own jets hold over
 // their ships; and the Su-57 beyond the Fujian. Three sightseers tour Midway,
-// low: the H125 in the lagoon, looking at each island's beaches from the side
-// away from the runway, and the two SR22s round the reef and round the atoll.
+// low: the H125 from its pad there and round the lagoon, and the two SR22s round
+// the reef and round the atoll.
 export function drones(ford: { x: number; z: number }): Drone[] {
   const pair = { x: (MIDWAY.x + ford.x) / 2, z: (MIDWAY.z + ford.z) / 2 }
   return [
@@ -104,16 +165,7 @@ export function drones(ford: { x: number; z: number }): Drone[] {
     hold('typhoon', MIDWAY.x + 9000, MIDWAY.z + 9000, 17000, 270, 40, 8000, 0.35),
     hold('f16c52', MIDWAY.x - 9000, MIDWAY.z + 9000, 16000, 270, 310, 8000, 0.8),
     hold('a10c', MIDWAY.x - 4000, MIDWAY.z - 10000, 8000, 200, 270, 5000, 0.2),
-    tour('h125', 500, -3, 0, [
-      [-3400, 650, 900, 80],
-      [-1300, -450, 3000, 50],
-      [1800, -800, 2500, 75],
-      [4000, 0, 600, 45],
-      [3900, -2200, 900, 85],
-      [1800, -3700, 1200, 90],
-      [-2200, -3700, 1200, 90],
-      [-3600, -1500, 1200, 90],
-    ]),
+    round(),
     tour('sr22', 1500, 2, 0.5, [
       [-3800, 5300, 2000, 120],
       [4700, 3900, 1800, 120],
@@ -171,7 +223,7 @@ export class Route {
   readonly turn: number // rad: what a lap turns through, one whole turn either way
   private readonly area: number // rad m: the heading summed along a lap
   private readonly stretches: Stretch[] = []
-  private readonly marks: Mark[] = []
+  readonly marks: Mark[] = []
 
   constructor(corners: Corner[]) {
     const n = corners.length
@@ -232,6 +284,15 @@ export class Route {
     return on.heading + on.curvature * into + laps * this.turn
   }
 
+  // track is where the route is a distance along it, and its heading there.
+  track(along: number): { x: number; z: number; heading: number } {
+    const { on, into, laps } = this.stretch(along), heading = on.heading + on.curvature * into
+    const [x, z] = on.curvature
+      ? [on.x + (Math.sin(heading) - Math.sin(on.heading)) / on.curvature, on.z + (Math.cos(heading) - Math.cos(on.heading)) / on.curvature]
+      : [on.x + Math.cos(heading) * into, on.z - Math.sin(heading) * into]
+    return { x, z, heading: heading + laps * this.turn }
+  }
+
   // summed is the heading summed along the route from its first corner, so that
   // its mean over any length of the route is one subtraction.
   private summed(along: number): number {
@@ -245,11 +306,7 @@ export class Route {
   // square to that jet's heading as it takes up its bank, so that the wingman's
   // speed grows and falls with the turn and never steps.
   at(time: number, aside = 0): { x: number; z: number; heading: number; speed: number; bank: number } {
-    const { along, speed } = this.reach(time), { on, into } = this.stretch(along)
-    const heading = on.heading + on.curvature * into
-    const [x, z] = on.curvature
-      ? [on.x + (Math.sin(heading) - Math.sin(on.heading)) / on.curvature, on.z + (Math.cos(heading) - Math.cos(on.heading)) / on.curvature]
-      : [on.x + Math.cos(heading) * into, on.z - Math.sin(heading) * into]
+    const { along, speed } = this.reach(time), { x, z, heading } = this.track(along)
     const window = speed * ROLL, bend = (this.heading(along + window) - this.heading(along - window)) / (2 * window)
     const square = (this.summed(along + window) - this.summed(along - window)) / (2 * window), swing = aside * bend
     const ahead = Math.cos(heading) + swing * Math.cos(square), port = Math.sin(heading) + swing * Math.sin(square) // over the leader's speed
@@ -282,9 +339,26 @@ function upright(up: Vec): Quat {
   return { x: up.z / whole, y: 0, z: -up.x / whole, w: whole / 2 }
 }
 
+// routed is a drone's way round, ready to be flown.
+export function routed(drone: Drone): Route | Sortie {
+  const route = new Route(drone.corners)
+  return drone.round ? new Sortie(route, drone.round.waypoints, drone.round.stands, SITS.nose) : route
+}
+
 // posed is a drone's pose a time after the flight began: its place over the
-// curved sea, level with the sea under it.
-export function posed(drone: Drone, route: Route, time: number): Pose {
+// curved sea, level with the sea under it, or for one that lands, over the chart
+// as the ground is laid.
+export function posed(drone: Drone, route: Route | Sortie, time: number): Pose {
+  if (route instanceof Sortie) {
+    const at = route.at(time + drone.start * route.lap)
+    return {
+      position: { x: at.x, y: at.y, z: at.z },
+      velocity: at.velocity,
+      attitude: turned(spin('y', at.heading), turned(spin('z', at.pitch), spin('x', -at.bank))),
+      torque: at.torque,
+      stands: at.stands,
+    }
+  }
   const at = route.at(time + drone.start * route.lap, drone.aside)
   const { point, level: sea } = HOME.sea(at.x, at.z)
   const up = rotate(sea, { x: 0, y: 1, z: 0 }), level = upright(up), h = drone.height
@@ -294,6 +368,16 @@ export function posed(drone: Drone, route: Route, time: number): Pose {
     velocity: rotate(level, { x: Math.cos(at.heading) * at.speed, y: 0, z: -Math.sin(at.heading) * at.speed }),
     attitude: turned(level, turned(spin('y', at.heading), turned(spin('x', -at.bank), spin('z', lift)))),
   }
+}
+
+// waiting is whether a helicopter stays as it is a time after the flight began,
+// hovering short of its pad or standing on it, because the pilot is in the way: near
+// its pad or the line it comes and goes by, and low. pilot is where, on the chart.
+export function waiting(drone: Drone, route: Route | Sortie, time: number, pilot: Vec): boolean {
+  if (!drone.round || !(route instanceof Sortie) || !route.waits(time + drone.start * route.lap)) return false
+  const legs = drone.round.waypoints, short = legs[legs.length - 2], x = short.x - PAD.x, z = short.z - PAD.z
+  const along = Math.min(1, Math.max(0, ((pilot.x - PAD.x) * x + (pilot.z - PAD.z) * z) / (x * x + z * z)))
+  return Math.hypot(pilot.x - PAD.x - x * along, pilot.z - PAD.z - z * along) < 30 && pilot.y - PAD.ground < 40
 }
 
 // Fall is how a stricken drone moves: its velocity, m/s, and its attitude, in
@@ -327,6 +411,22 @@ export function falling(now: Fall, up: Vec, torn: number, thrust: number, speed:
   const roll = torn ? torn * TUMBLE : down < 0 ? -SPIRAL : SPIRAL
   const rolled = turned(now.attitude, spin('x', roll * seconds))
   return { velocity, attitude: turned(toward(rotate(rolled, { x: 1, y: 0, z: 0 }), velocity, Math.min(1, WEATHERCOCK * seconds)), rolled) }
+}
+
+const SINK = 18 // m/s: how fast a helicopter comes down with nobody at its controls
+const SLOWING = 8 // s: how long it takes to lose most of its way
+const SWING = 2.5 // rad/s: how fast its turbine swings it round, to port, with nobody at its pedals
+const DROOP = 0.06 // rad/s: how fast its nose goes down
+
+// dropping is a stricken helicopter's motion some seconds on: its rotor still turns,
+// so it comes down upright, faster and faster to a limit, losing its way, and swings
+// round on what thrust its turbine has left (0 to 1).
+export function dropping(now: Fall, up: Vec, thrust: number, seconds: number): Fall {
+  const v = now.velocity, climb = dot(v, up), slower = Math.exp(-seconds / SLOWING)
+  const rise = -SINK + (climb + SINK) * Math.exp((-seconds * GRAVITY) / SINK)
+  const along = (k: 'x' | 'y' | 'z') => (v[k] - up[k] * climb) * slower + up[k] * rise
+  const swing = SWING * thrust * Math.min(1, Math.max(0, -climb / 5)) * seconds
+  return { velocity: { x: along('x'), y: along('y'), z: along('z') }, attitude: turned(turned(now.attitude, spin('y', swing)), spin('z', -DROOP * seconds)) }
 }
 
 const dot = (a: Vec, b: Vec) => a.x * b.x + a.y * b.y + a.z * b.z

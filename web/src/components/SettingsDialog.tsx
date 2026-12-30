@@ -1754,14 +1754,6 @@ function GraphicsPanel({
               onChange={(v) => set('render_scale', v)}
             />
             <SliderRow
-              label={<Trans>Exterior detail</Trans>}
-              value={config.exterior_detail}
-              min={1}
-              max={6}
-              step={1}
-              onChange={(v) => set('exterior_detail', v)}
-            />
-            <SliderRow
               label={<Trans>Effects detail</Trans>}
               value={config.effects_quality}
               min={0}

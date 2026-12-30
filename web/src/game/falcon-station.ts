@@ -14,11 +14,12 @@
 // which way the engine's and the seat's switches run.
 import { CLASS } from './airframes'
 import type { Points } from './cockpit'
-import { built } from './falcon'
+import { built, sight } from './falcon'
 import * as dials from './falcon-dials'
 import * as hud from './falcon-hud'
 import * as pages from './falcon-screens'
-import { ordered, type Caution, type Cockpit, type Face, type Flight, type Game, type Load, type Scan, type Station, type Wire } from './station'
+import * as pods from './pod'
+import { ordered, type Carrier, type Caution, type Cockpit, type Face, type Flight, type Game, type Load, type Scan, type Station, type Wire } from './station'
 
 const D = Math.PI / 180, FOOT = 0.3048, FEET = 1 / FOOT, MILES = 1 / 1852
 const POUND = 0.45359237, PSI = 1 / 6.894757
@@ -63,6 +64,17 @@ export interface Own {
   spun: number // when the starter's crank is next tried
   cautioned: Set<string> // the caution lights lit last
   alert: boolean // MASTER CAUTION, lit for one of them
+  sniper: Sniper
+  ranging: boolean // the game's range is being stepped for the radar's page, whatever the hands' controls work
+}
+// Sniper is what this jet keeps of its targeting pod beside the pod's own state
+// (pod.ts), which the game steps: null where it has none to give.
+export interface Sniper {
+  pod: NonNullable<Game['pod']> | null
+  air: boolean // its A-A mode
+  fighting: boolean // the jet was last ready to fight in the air, which sets that mode
+  resume: '' | 'area' | 'point' // what it held before the cursor took it off, to hold again
+  drawn: number // when a display last drew its page, s of the game
 }
 const FULL = 5 // l of oxygen
 // Its displays offer the page of HARM's own targeting pod to a jet that carries one
@@ -71,7 +83,7 @@ export const kept = (points: Pick<Points, 'joints'>, hunter = false): Own => ({
   displays: pages.fresh(hunter),
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, joint.rest]]))),
   simulate: false, light: { left: { ...pages.LIGHT }, right: { ...pages.LIGHT } }, oxygen: FULL, emergency: 1, running: false, emitter: '', asked: -Infinity, spun: -Infinity,
-  cautioned: new Set(), alert: false,
+  cautioned: new Set(), alert: false, sniper: { pod: null, air: false, fighting: false, resume: '', drawn: -Infinity }, ranging: false,
 })
 
 // pass is a time gone by: the oxygen breathed, five hours' worth, and the emergency
@@ -153,6 +165,24 @@ export function glass(f: Flight, own: Own): hud.State {
   }
 }
 
+// carried tells whether the jet has its targeting pod, powered from its own switch.
+const carried = (f: Flight) => f.loads.some((one) => one.fixture === 'sniper')
+const fed = (f: Flight, own: Own) => carried(f) && f.power.main && own.switches.sensor_right === 1
+
+// watched is the pod as its page shows it, null with none aboard or its power off.
+export function watched(f: Flight, own: Own): pages.Pod | null {
+  const { sniper } = own, game = sniper.pod, p = game?.state
+  if (!game || !p || p.power === 'off' || !fed(f, own)) return null
+  const looks = pods.looks(p)
+  return {
+    power: p.power, mode: sniper.air ? 'A-A' : 'A-G', looks, masked: p.masked, picture: looks && !p.masked && game.ready() ? game.picture : null,
+    narrow: p.narrow, zoom: p.zoom, polarity: p.sensor === 'television' ? 'TV' : p.polarity === 'black' ? 'BHOT' : 'WHOT',
+    track: p.hold === 'slave' ? '' : p.hold === 'area' && !p.coasting ? 'AREA' : p.hold === 'point' && !p.coasting ? 'POINT' : 'INR',
+    gain: p.gain !== null && p.level !== null ? { gain: p.gain, level: p.level } : null,
+    laser: { armed: p.laser.armed, firing: p.laser.firing, code: p.laser.code }, range: p.range, measured: p.measured, bearing: p.bearing, elevation: p.elevation, half: p.half,
+  }
+}
+
 const BAR = 2.2 * D, BEAM = 1.6 * D // the step from bar to bar, and half the beam's height
 
 export function picture(f: Flight, own: Own): pages.State {
@@ -168,7 +198,7 @@ export function picture(f: Flight, own: Own): pages.State {
     stores: f.loads.map((one) => ({ station: one.station, launcher: RAILS[one.fixture] ?? (use(one) === 'ground' ? RACK : ''), name: one.name ? named(one.name) : '', count: one.count, use: use(one) })),
     gun: f.gun, weapon: f.weapon ? (f.weapon.name === 'gun' ? 'gun' : named(f.weapon.name)) : '', station: f.weapon?.station ?? 0,
     emitters: own.switches.system_warning === 0 ? [] : f.threats.map((one) => ({ ...one, chosen: one.name === own.emitter })),
-    pod: null, // with the pod's own work
+    pod: watched(f, own),
     route: f.route, steer: f.steer && { ...f.steer, time: f.steer.time ?? 0, altitude: f.steer.altitude ?? 0 }, floor: f.floor,
     fuel: { left: f.fuel.inside + f.fuel.outside, flow: f.fuel.flow, bingo: f.fuel.bingo }, radios: [f.radios[0] ?? '', f.radios[1] ?? ''], code: f.code,
     countermeasures: { ...f.countermeasures, low: 10, on: f.power.main && own.switches.system_dispenser === 1 && own.switches.dispenser_mode > 0 },
@@ -269,13 +299,128 @@ export function heed(own: Own, on: Set<string>): Set<string> {
   return own.alert ? on.add('master_caution') : on
 }
 
+// ---- the targeting pod ----
+//
+// What works it is as a guide to a simulation of the jet has it (chucks-f16): the
+// target switch up tracks the thing under the cross, right the area round it, left
+// steps the camera, down lets go; the expand button changes the field, the trigger
+// fires the laser with its switch at ARM. Guessed: that it follows the steerpoint in
+// either master mode that is not against aircraft, that the head turns in on the
+// ground and with the gear down, as the Litening's, and that an area or a thing held
+// is taken up again once the cursor is let go. The point it holds is not yet handed to
+// the weapons.
+
+// aimed is the pod's state while the hands' controls work it: its page has them and
+// its power is on.
+const aimed = (f: Flight | null, own: Own): pods.Pod | null => (f && own.sniper.pod && fed(f, own) && pages.aimed(own.displays) ? own.sniper.pod.state : null)
+
+// manage is the target management switch, pushed one of its four ways over the pod.
+export type Way = 'up' | 'right' | 'down' | 'left'
+export function manage(own: Own, way: Way): void {
+  const { pod: game } = own.sniper
+  if (!game) return
+  const { state: p, world } = game
+  if (way === 'left') camera(p)
+  else {
+    own.sniper.resume = ''
+    if (way === 'down') pods.hold(p, 'slave', world)
+    else if (way === 'right' || !pods.hold(p, 'point', world)) pods.hold(p, 'area', world)
+  }
+}
+// camera steps from white hot to black hot to the television and round.
+function camera(p: pods.Pod): void {
+  if (p.sensor === 'television') pods.sense(p, 'infrared', 'white')
+  else if (p.polarity === 'white') pods.sense(p, 'infrared', 'black')
+  else pods.sense(p, 'television', 'white')
+}
+const ZOOMS = 5 // presses from the field's own picture to the largest
+
+// slewed is the cursor control over the pod: true where the pod had it.
+export function slewed(f: Flight | null, own: Own, x: number, y: number): boolean {
+  const p = aimed(f, own), { sniper } = own, moving = x !== 0 || y !== 0
+  if (!sniper.pod) return false
+  const { state, world } = sniper.pod
+  if (p && moving && (p.hold === 'area' || p.hold === 'point')) {
+    sniper.resume = p.hold
+    pods.hold(p, 'place', world)
+  }
+  pods.slew(state, p ? x : 0, p ? y : 0)
+  if (sniper.resume && !(p && moving)) {
+    if (!pods.hold(state, sniper.resume, world)) pods.hold(state, 'area', world)
+    sniper.resume = ''
+  }
+  return p !== null
+}
+
+// PUSHED is the way the target switch goes for each of the game's keys.
+const PUSHED: Record<string, Way> = { acquire: 'up', 'tdc.designate': 'up', 'sensor.forward': 'up', 'radar.undesignate': 'down', 'sensor.aft': 'down' }
+
+// keyed is one of the game's keys for the radar, by its name in keys.ts: true where
+// the pod or the displays had it. Left and right give a display the hands' controls,
+// and pushed again toward the pod's page hold the area under its cross.
+export function keyed(f: Flight | null, own: Own, action: string): boolean {
+  const d = own.displays, p = aimed(f, own)
+  if (action === 'sensor.left' || action === 'sensor.right') {
+    const side = action === 'sensor.left' ? 'left' : 'right'
+    if (f?.scan?.mode === 'close') return false // the radar's own, in a dogfight
+    if (d.sensor !== side) d.sensor = side
+    else if (p) manage(own, 'right')
+    return true
+  }
+  if (!p || own.ranging) return false
+  if (action === 'range.up' || action === 'range.down') pods.zoom(p, p.zoom + ((action === 'range.down' ? 1 : -1) * (pods.ZOOM - 1)) / ZOOMS)
+  else if (PUSHED[action]) manage(own, PUSHED[action])
+  else return false
+  return true
+}
+
+// follow is the pod's own part of a frame: its mode goes with the jet's, and it is
+// told what to look at until it is slewed or given something to hold.
+export function follow(f: Flight, own: Own): void {
+  const { sniper } = own, fighting = f.mode === 'missile' || f.mode === 'gun'
+  if (!sniper.pod) return
+  if (fighting !== sniper.fighting) {
+    sniper.fighting = fighting
+    if (fighting !== sniper.air) turn(own, fighting)
+  }
+  const target = sniper.air ? f.target?.toward : null, place = sniper.air ? null : sniper.pod.steer()
+  pods.slave(sniper.pod.state, place ? { place } : { toward: target ?? f.path ?? f.body.forward })
+}
+// turn puts the pod in its A-A mode or its A-G, following afresh.
+function turn(own: Own, air: boolean): void {
+  own.sniper.air = air
+  manage(own, 'down')
+}
+
+const RECENT = 0.5 // s: how long after its page was last drawn a display still counts as showing it
+
+// carrier is what the jet asks of its pod now.
+export function carrier(f: Flight, own: Own, type: string, wires: Record<string, Wire>): Carrier | null {
+  const view = sight(type), at = (name: string) => wires[name]?.read?.() ?? 0
+  if (!view || !carried(f)) return null
+  return {
+    sight: view, switch: fed(f, own) ? 'on' : 'off', shut: f.grounded || f.gear > 0.02,
+    laden: f.loads.some((one) => one.station > 2 && one.station < 8 && (one.fixture !== '' || one.name !== '')), // under the wings and the belly
+    laser: at('laser_arm') === 1 && !f.grounded ? 'armed' : 'safe', trigger: at('trigger') > 0 && f.mode !== 'gun' && f.weapon?.name !== 'gun',
+    shown: f.time - own.sniper.drawn < RECENT,
+  }
+}
+
 // ---- controls ----
 
 // perform does what a key of the displays asks of the jet, and says whether it could.
 export function perform(game: Game, own: Own, f: Flight, ask: string): boolean {
   const [what, ...rest] = ask.split(' '), value = rest.join(' ')
   const codes = f.loads.filter((one) => use(one)).map((one) => one.name), missile = f.loads.find((one) => use(one) === 'air')
-  if (what === 'radar') game.act(`radar.${value}`)
+  if (what === 'pod') {
+    const p = own.sniper.pod?.state
+    if (!p) return false
+    if (value === 'mode') turn(own, !own.sniper.air)
+    else if (value === 'field') pods.field(p, !p.narrow)
+    else if (value === 'camera') camera(p)
+    else if (value === 'gain') p.gain = p.level = p.gain === null ? 0.5 : null
+    else if (p.level !== null) p.level = clamp(p.level + (value === 'level up' ? 1 : -1) / pages.NINE)
+  } else if (what === 'radar') game.act(`radar.${value}`)
   else if (what === 'weapon') {
     const code = value === 'gun' ? 'gun' : codes.find((one) => named(one) === value)
     if (!code) return false
@@ -347,7 +492,20 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   w.pitch_override = { read: () => 1 - other('stick_paddle'), set: (v) => game.act('override', v ? -1 : 1) } // sprung to NORM; the key holds it at OVRD
   w.trim_vertical = { read: () => -other('stick_trim_longitudinal') } // forward is +1 here and -1 there
   w.throttle_speedbrake = { read: () => other('throttle_speedbrake') - 1 }
-  w.target_management_vertical = { read: () => other('throttle_designator_press') - other('stick_undesignate') }
+  // the target management switch does what the game's keys do that lock and let go,
+  // which the pod has first while its page has the controls
+  let thumb = 0
+  w.target_management_vertical = {
+    read: () => thumb || other('throttle_designator_press') - other('stick_undesignate'),
+    set: (v) => {
+      thumb = v
+      if (v) game.act(v > 0 ? 'acquire' : 'radar.undesignate')
+    },
+  }
+  push('expand', () => {
+    const p = aimed(seen(), own)
+    if (p) pods.field(p, !p.narrow)
+  })
   w.countermeasures_vertical = { read: () => 1 - (theirs.throttle_dispense?.read?.() ?? 1) } // forward, none, aft
   w.throttle_elevation = { read: () => other('throttle_elevation'), act: (way) => game.act(way > 0 ? 'antenna.up' : 'antenna.down') }
   w.throttle_dogfight = { // guns, none, missiles
@@ -442,6 +600,12 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
     },
   }
 
+  const ranged = (longer: boolean) => {
+    own.ranging = true
+    game.act(longer ? 'range.up' : 'range.down')
+    own.ranging = false
+  }
+
   // the displays' own keys
   const strike = (name: string, way = 1) => {
     const f = seen()
@@ -458,10 +622,17 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
           const f = seen()
           if (!f || !f.power.main) return
           const d = own.displays, state = picture(f, own), before = d.range.radar, ask = pages.press(d, state, side, edge, number)
-          if (d.range.radar !== before) game.act(d.range.radar > before ? 'range.up' : 'range.down') // the game's range, which the page follows
+          if (d.range.radar !== before) ranged(d.range.radar > before)
           else if (ask) perform(game, own, f, ask)
         })
-    for (const name of pages.ROCKERS) w[`display_${side}_${name}`] = { set: (v) => pages.rock(own.light[side], name, v) }
+    for (const name of pages.ROCKERS)
+      w[`display_${side}_${name}`] = {
+        set: (v) => {
+          const d = own.displays[side], f = seen(), p = own.sniper.pod?.state
+          if (name !== 'gain' || pages.shown(d) !== 'TGP' || d.menu || !p || !f || !fed(f, own)) pages.rock(own.light[side], name, v)
+          else if (p.gain !== null) p.gain = clamp(p.gain + Math.sign(v) / pages.NINE)
+        },
+      }
   }
   return w
 }
@@ -473,6 +644,7 @@ const SLOW = new Set<dials.Dial>(['oxygen', 'emergency_fuel', 'cabin_altitude', 
 
 export function start(game: Game, points: Points): Station {
   const own = kept(points)
+  own.sniper.pod = game.pod ?? null
   let last: Flight | null = null, frame = 0
   // once keeps what a frame's state came to, for the several faces that read it.
   const once = <T>(make: (f: Flight, own: Own) => T) => {
@@ -486,7 +658,11 @@ export function start(game: Game, points: Points): Station {
   const knob = (name: string) => clamp(wires[name]?.read?.() ?? 1)
   const { display, data_entry, threat_scope, dispenser_readout } = pages.SIZE
   const faces: Face[] = [
-    ...(['left', 'right'] as const).map((side): Face => ({ glass: `display_${side}`, ...display, bright: (f) => (f.power.main && own.switches.power_displays ? own.light[side].bright : 0), draw: (on, f) => pages.draw(on, side, own.displays, screen(f), own.light[side]) })),
+    ...(['left', 'right'] as const).map((side): Face => ({ glass: `display_${side}`, ...display, bright: (f) => (f.power.main && own.switches.power_displays ? own.light[side].bright : 0), draw: (on, f) => {
+      const d = own.displays[side]
+      if (pages.shown(d) === 'TGP' && !d.menu) own.sniper.drawn = f.time
+      pages.draw(on, side, own.displays, screen(f), own.light[side])
+    } })),
     { glass: 'data_entry', ...data_entry, every: 0.1, bright: (f) => (f.power.main && own.switches.power_upfront ? knob('lighting_data') : 0), draw: (on, f) => pages.data(on, own.displays, screen(f)) },
     { glass: 'threat_scope', ...threat_scope, every: 0.05, bright: (f) => (f.power.main && own.switches.system_warning ? 1 : 0), draw: (on, f) => pages.threats(on, screen(f)) },
     { glass: 'dispenser_readout', ...dispenser_readout, every: 0.2, bright: (f) => (f.power.main ? knob('dispenser_bright') : 0), draw: (on, f) => pages.dispenser(on, screen(f)) },
@@ -502,12 +678,19 @@ export function start(game: Game, points: Points): Station {
       return f.lights.test ? on : heed(own, on)
     },
     step: (f, seconds) => {
-      if (!last) own.switches.stores_category = f.loads.some((one) => one.name in HELD) ? 0 : 1 // set for what hangs on it before the flight
+      if (!last) { // set for what hangs on it before the flight
+        own.switches.stores_category = f.loads.some((one) => one.name in HELD) ? 0 : 1
+        own.switches.sensor_right = carried(f) ? 1 : 0
+      }
       last = f
       frame++
       pass(f, own, seconds)
       tend(game, own, f)
+      follow(f, own)
     },
+    pod: () => (last ? carrier(last, own, game.type, wires) : null),
+    key: (action) => keyed(last, own, action),
+    slew: (x, y) => slewed(last, own, x, y),
   }
 }
 

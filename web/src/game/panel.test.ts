@@ -38,7 +38,7 @@ const press = /\nfunction pit_press\(action,direction\)\{ const d=[\s\S]*?\n\t\}
 
 // The detailed cockpit (#308) as the engine works it: cockpit.ts fits the points file's joints, each a node under its
 // parent at rest, and engine.ts's pit_wiring, pit_new_click and pit_new_wire, their types stripped, tie each control
-// to the game; frame runs pit_new_light's flight of the cockpit, the hands and levers and every wired control, in a
+// to the game; frame runs pit_new_pose's flight of the cockpit, the hands and levers and every wired control, in a
 // scope that hands every name they reach the test's state or a stand-in answering everything.
 const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { dials?: Record<string, unknown> } }
 const loose: unknown = new Proxy(function () {}, { get: (_t, k) => (k === Symbol.toPrimitive ? () => 0 : loose), apply: () => loose })
@@ -56,7 +56,7 @@ function cockpit(scope: Record<string, unknown>) {
   }
   for (const name of Object.keys(points.joints)) node(name)
   const f = fit(root, points, () => new THREE.MeshBasicMaterial())
-  if (!flown) throw new Error('pit_new_light\'s flight of the cockpit not found in engine.ts')
+  if (!flown) throw new Error('pit_new_pose\'s flight of the cockpit not found in engine.ts')
   const text = stripped ??= ts.transpileModule(['pit_wiring', 'pit_new_wire', 'pit_new_spring', 'pit_answering', 'pit_new_click', 'pit_press'].map(lift).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
   Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, pit_fly: fly, pit_new: { fitted: f, pose: 0 }, pit_values: {}, pit_wire_lists: new WeakMap(), setTimeout: (fn: () => void) => fn() }, { ...scope })
   scope.ownship = { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null }, ...(scope.ownship as object) }
@@ -173,7 +173,7 @@ describe('the electrical power panel (#21, #116)', () => {
   const pushed = (throttle: number, cold = false, rundown = 0) => new Function(`const STATE={ position:0, velocity:3, attitude:6, omega:10, fuel:13, engine:14, stabilator:22, demand:33, normal:34, extension:35, catapult:36, stroke:37, wire:38, wow:39, contact:40, touch:41, engine_harm:45, stress:54, time:55, element:57, gear_harm:106, rundown:110 };
     let flight_active=true, prev_wire=0, test_active=false, sent=null, cold_start=${cold}; const b=new Float64Array(117); b.fill(${rundown},110,114);
     const ownship={ flown:true, grounded:true, speed:0, throttle:${throttle}, pos:{ x:0, y:10, z:0 }, vel_dir:{ x:1, y:0, z:0 }, q:{ w:1, x:0, y:0, z:0 }, gearTarget:0 };
-    const airframe=()=>({ engines:2 }), mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, rotor_running=()=>false, flight_poise=()=>{}, piston_running=()=>false, stance_of=()=>2, FUEL=()=>4000, stores_catalog=()=>null, flight_footing=()=>({ x:0, y:0, z:0 });
+    const airframe=()=>({ engines:2 }), mission_start=()=>"runway", flight_get=()=>b, flight_set=(state)=>{ sent=Array.from(state); }, sync_core=()=>{}, ground_height=()=>0, rotorcraft=()=>false, rotor_running=()=>false, flight_poise=()=>{}, piston_running=()=>false, stance_of=()=>2, FUEL=()=>4000, stores_catalog=()=>null, flight_footing=()=>({ x:0, y:0, z:0 });
     const flight_stores=()=>{}, own_mask=()=>0, own_fitting=()=>undefined, own_spent=()=>'', rested=()=>false, seated=()=>{};   // the loadout and the stance (#188): no centre or rest in this stand-in core
     ${/\nconst IDLE=[^\n]*\n/.exec(source)?.[0] ?? ''} ${lift('handle_down')} ${lift('flight_push')}
 } flight_push(); return [...sent.slice(14,18),...sent.slice(110,114)];`)() as number[] // the lift stops at the function's own closing brace, which stands alone
@@ -184,7 +184,7 @@ describe('the electrical power panel (#21, #116)', () => {
     expect(system().generators(words({ spoolL: idle[0], spoolR: idle[2] }))).toEqual([true, true])
   })
   it('trims an air start with its loadout on, as a Case II start (#138)', () => {
-    expect(source).toMatch(/if\(!test_active && ownship\.speed>50 && !ownship\.grounded\)\{\n\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\);[^\n]*\n\t\tflight_level\(/)
+    expect(source).toMatch(/if\(!test_active && ownship\.speed>\(rotorcraft\(ownship\.aircraft\)\?20:50\) && !ownship\.grounded\)\{[^\n]*\n\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\);[^\n]*\n\t\tflight_level\(/)
   })
   it('trims a Case II start with its loadout on (#132)', () => {
     expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)

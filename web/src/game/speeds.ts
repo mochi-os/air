@@ -327,21 +327,21 @@ const j35: Table = {
 // The F-22A, light on 500 kg of fuel and heavy with full tanks, its missiles in
 // its bays. Its stall with the wheels down is flown to the stick's stop
 const f22: Table = {
-  weights: [21265, 28930],
+  weights: [21298, 28963],
   altitudes: [30, 4572, 9144],
   rows: [
-    { id: 'vx-mil', cells: [[525, 523], [414, 417], [312, 317]] },
+    { id: 'vx-mil', cells: [[525, 523], [414, 417], [312, 316]] },
     { id: 'vx-ab', cells: ['vertical', [447, 448], [335, 336]] },
-    { id: 'vy-mil', cells: [[536, 532], [446, 447], [333, 334]] },
-    { id: 'vy-ab', cells: [[563, 564], [468, 468], [350, 350]] },
+    { id: 'vy-mil', cells: [[536, 532], [446, 447], [333, 333]] },
+    { id: 'vy-ab', cells: [[563, 564], [468, 468], [350, 351]] },
     { id: 'vyse', cells: [[524, 524], [437, 438], [329, 330]] },
-    { id: 'glide', cells: [[217, 254], [219, 257], [224, 262]] },
-    { id: 'corner', cells: [[270, 292], [284, 332], [297, 344]] },
-    { id: 'sustained', cells: [[301, 305], [235, 235], [181, 195]] },
-    { id: 'tightest', cells: [[163, 162], [133, 121], [160, 173]] },
-    { id: 'vs1', cells: [[89, 104], [91, 107], [94, 126]] },
+    { id: 'glide', cells: [[218, 254], [220, 258], [225, 262]] },
+    { id: 'corner', cells: [[270, 293], [285, 332], [297, 344]] },
+    { id: 'sustained', cells: [[308, 308], [235, 238], [181, 195]] },
+    { id: 'tightest', cells: [[163, 162], [130, 121], [159, 173]] },
+    { id: 'vs1', cells: [[89, 104], [91, 107], [95, 127]] },
     { id: 'vs0', cells: [[86, 101], [88, 103], null] },
-    { id: 'vapp', cells: [[134, 156], [134, 157], null] },
+    { id: 'vapp', cells: [[134, 157], [135, 157], null] },
     // its law accrues overstress past 390 m/s equivalent (flight/carefree.go)
     { id: 'vne', cells: [[758, 758], [796, 796], [823, 823]] },
   ],

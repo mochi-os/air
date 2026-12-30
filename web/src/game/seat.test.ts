@@ -99,6 +99,41 @@ describe('the displays', () => {
     expect(draw).toHaveBeenCalledTimes(4)
   })
 
+  // the frames in which each of some faces is drawn, a frame every `step` seconds from 0
+  function drawn(faces: Partial<Face>[], frames: number, step: number, before = (_: number) => {}): number[][] {
+    const times: number[][] = faces.map(() => [])
+    let frame = 0
+    const { list } = laid(...faces.map((one, k) => face({ ...one, draw: () => void times[k].push(frame) })))
+    for (; frame < frames; frame++) {
+      before(frame)
+      show(list, blank(), frame * step)
+    }
+    return times
+  }
+  const large = { width: 1000, height: 1000, every: 0.05 }
+
+  it('are drawn one of the large ones a frame, in turn, and the small ones as they ask', () => {
+    // twenty frames a second, slower than any of them asks for
+    expect(drawn([large, large, large, { every: 0.05 }], 8, 0.06)).toEqual([[0, 1, 4, 7], [0, 2, 5], [0, 3, 6], [0, 1, 2, 3, 4, 5, 6, 7]])
+    // sixty-four, enough for them all: none waits more than a frame past its time
+    const [a, b, slow] = drawn([{ ...large, every: 1 / 16 }, { ...large, every: 1 / 16 }, { ...large, every: 1 / 4 }], 65, 1 / 64)
+    const longest = (times: number[]) => Math.max(...times.slice(1).map((n, k) => n - times[k]))
+    expect([longest(a), longest(b), longest(slow)]).toEqual([4, 5, 17])
+    expect(a.slice(1).filter((n) => b.includes(n) || slow.includes(n))).toEqual([])
+    expect(b.slice(1).filter((n) => slow.includes(n))).toEqual([])
+  })
+
+  it('wait for no turn when they ask for every frame, are dials, or stand alone', () => {
+    const every = [0, 1, 2, 3]
+    expect(drawn([large, { ...large, every: undefined }, { ...large, reflective: true }], 4, 0.06)).toEqual([every, every, every])
+  })
+
+  it('wait for no turn when they light', () => {
+    let level = 0
+    const times = drawn([large, { ...large, bright: () => level }, { ...large, bright: () => level }], 4, 0.06, (frame) => { level = frame < 2 ? 0 : 1 })
+    expect(times).toEqual([[0, 1, 2, 3], [2], [2]])
+  })
+
   it('are drawn in their own dots, whatever the canvas has', () => {
     const { list, contexts } = laid(face())
     list[0].scale = 4

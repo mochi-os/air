@@ -11,6 +11,7 @@ import { clone as skinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 
 import { built as rounds, type Carriage, type Kind, type Seat, type Side } from './hang'
 import { pose, rig, type Joint } from './joints'
+import type { Sight } from './pod'
 import type { Jet } from './raptor'
 
 const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88{,-new}.glb', '../assets/mk82-new.glb', '../assets/mk84-new.glb'], {
@@ -28,7 +29,7 @@ const file = (name: string): string => (`${name}.glb` in built ? `${name}.glb` :
 // Points is what is read here of a model's points file (tools/f16 build.py),
 // metres in the jet's frame: x forward, y up, z to starboard.
 export interface Points {
-  hardpoints: Record<string, { parts: string[]; rounds?: Record<string, Seat>; store?: unknown }>
+  hardpoints: Record<string, { parts: string[]; rounds?: Record<string, Seat>; store?: unknown; sight?: Sight }>
   gear: Record<string, { static: number }>
   stores: string[]
   conformal?: string[]
@@ -42,6 +43,9 @@ const documents = Object.fromEntries(
     document,
   ])
 )
+
+// sight is what a jet's Sniper sees from where it hangs, null in a jet with none.
+export const sight = (kind: string): Sight | null => documents[kind]?.points.hardpoints['5r']?.sight ?? null
 
 // parked is a jet as it stands: its legs down under its weight, its doors open
 // and every pylon, tank and pod on. posed answers its joints as they were at

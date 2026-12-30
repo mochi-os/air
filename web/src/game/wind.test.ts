@@ -71,7 +71,7 @@ function applied(wind: { x: number; z: number }, before: V) {
 const trades = (() => { const w = weather().wind; return applied(w, vec2(0, 1)) })()
 
 // The ocean material as the engine makes it, and its fragment shader.
-const ocean = source.slice(source.indexOf('const ocean_mat'), source.indexOf(' }) });', source.indexOf('const ocean_mat')))
+const ocean = source.slice(source.indexOf('const ocean_mat'), source.indexOf('wake:WAKE })', source.indexOf('const ocean_mat')))
 const fragment = FRAGMENT({ shadow: '', atmosphere: '', sky: '', clock: '', wake: '' })
 
 // The sea that wind raises: how much of its height runs along each wavevector, from the amplitudes the waves are drawn from.

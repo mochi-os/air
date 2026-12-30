@@ -196,7 +196,7 @@ describe('the engine saves a flight as it flies', () => {
   })
   it('starts each mission\'s saves afresh', () => {
     expect(lift('start_mission')).toContain('mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity;')
-    expect(source).toContain('step_world(h); radar_step(h); rwr_step(h); recording_checkpoint();')
+    expect(source).toContain('step_world(h); radar_step(h); pod_step(h); rwr_step(h); recording_checkpoint();')
   })
 })
 

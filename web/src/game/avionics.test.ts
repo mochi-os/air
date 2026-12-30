@@ -100,6 +100,15 @@ describe('equipment status', () => {
 })
 
 describe('initiated BIT', () => {
+  it('lists the targeting pod, and tests it, only with one aboard', () => {
+    expect(A.within('sensors', { flir: 'absent' }).map((u) => u.label)).toEqual(['RDR']); expect(A.within('sensors', { flir: 'off' }).map((u) => u.label)).toEqual(['RDR', 'FLIR'])
+    const bit = A.fresh()
+    A.start(bit, ['flir', 'rdr'], { flir: 'absent' }, consent())
+    expect(Object.keys(bit.tests)).toEqual(['rdr']); expect(A.failures({ flir: 'absent' }, bit)).toEqual([]); expect(A.failures({ flir: 'off' }, bit)).toEqual([['FLIR', 'OFF']])
+    expect(A.reading('sensors', { flir: 'absent', rdr: 'off' }, bit)).toBe('OFF')
+    A.step(bit, { flir: 'absent' }, 1, false)
+    expect(bit.advisory).toBe(false)
+  })
   it('runs a unit for its time, then reads GO', () => {
     const bit = A.fresh()
     A.start(bit, ['tcn'], {}, consent())

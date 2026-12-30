@@ -342,7 +342,7 @@ describe('where the cautions are drawn', () => {
   const render = (o: { dedicated?: string | null; hosted?: string | null; display: string; menu?: string }) => new Function('o', `let ddi_draws=0, spin_up=false, last_out=[], designator="none"; const calls=[];
     const ddi_state={ [o.display]:{ page:"hsi", menu:o.menu||"" } }, DDI_PAGES={ hsi:{ draw:()=>calls.push("hsi") } }, DDI_MENUS={ tac:[], supt:[] };
     const caution_page=()=>o.dedicated??null, caution_host=()=>o.hosted??null, cautions_draw=()=>calls.push("cautions"), caution_display=()=>calls.push("dedicated"), ddi_legend=()=>{}, diamond=()=>{};
-    const sim_time=0, mc=()=>({ one:true, two:true }), avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
+    const sim_time=0, mc=()=>({ one:true, two:true }), ddi_offers=()=>true, avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
     const x=new Proxy({}, { get:()=>()=>({ width:0 }), set:()=>true });
     ${lift('ddi_render')} ddi_render(x,512,o.display); return calls;`)(o) as string[]
   it('draws them over the page on the display that carries them, and on no other', () => {
@@ -354,7 +354,7 @@ describe('where the cautions are drawn', () => {
     expect(render({ display: 'center', dedicated: 'center', hosted: 'left', menu: 'tac' })).toEqual(['cautions']) // the menu is drawn, not the page
   })
   it('gives the dedicated display no options of its own', () => {
-    const press = (dedicated: string | null) => new Function('dedicated', `let ddi_dirty=false, pressed=0; const ddi_state={ center:{ page:"hsi", menu:"" } }, DDI_MENUS={ tac:[], supt:[] }, DDI_PAGES={ hsi:{ press:()=>{ pressed++; return true; } } }, ddi_show=()=>{}, caution_page=()=>dedicated, mc=()=>({ one:true, two:true }), avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
+    const press = (dedicated: string | null) => new Function('dedicated', `let ddi_dirty=false, pressed=0; const ddi_state={ center:{ page:"hsi", menu:"" } }, DDI_MENUS={ tac:[], supt:[] }, DDI_PAGES={ hsi:{ press:()=>{ pressed++; return true; } } }, ddi_show=()=>{}, caution_page=()=>dedicated, mc=()=>({ one:true, two:true }), ddi_offers=()=>true, avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
       ${lift('ddi_press')} return [ddi_press("center",7), pressed, ddi_press("center",18), ddi_state.center.menu];`)(dedicated)
     expect(press(null)).toEqual([true, 1, true, 'tac']); expect(press('center')).toEqual([false, 0, true, 'tac']) // MENU still works
   })

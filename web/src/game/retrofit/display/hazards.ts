@@ -148,7 +148,7 @@ export function terrain(r: Room): Layout {
     over(c, r, `terrain ${r.wide}`, r.wide, STRIP, x, y, ring, range, arc, o.plan)
     write(c, 'GSL', r.wide - 60, 16, 16, INK.white, 'center', 600)
     const high = altitude(s.flight.place.altitude, room)
-    c.shadowColor = '#000'; c.shadowBlur = 4; put(c, high, r.wide - 14, 42, 26, INK.white, 'right', 600); c.shadowBlur = 0
+    c.shadowColor = '#000'; c.shadowBlur = 4 * c.getTransform().a; put(c, high, r.wide - 14, 42, 26, INK.white, 'right', 600); c.shadowBlur = 0
     if (!w.relief) { box(c, x - 130, y - 74, 260, 36, 4, 'rgba(0,0,0,0.85)', INK.yellow, 1.4); write(c, 'No Terrain Data', x, y - 55, 20, INK.yellow, 'center') }
     if (o.legend) scales(c, s.profile.rotor, FOOTER - 6)
     const near_ = range <= 10 * MILE

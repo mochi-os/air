@@ -14,6 +14,7 @@ import {
   MIRROR_NEAR,
   MIRROR_PIECES,
   MIRROR_RATE,
+  MIRROR_STALE,
   MIRROR_WIDTH,
   MirrorClock,
   mirror_aim,
@@ -309,6 +310,39 @@ describe('the mirrors update thirty times a second on wall time', () => {
     clock.step(1000, true)
     clock.reset()
     expect(clock.step(1005, true)).toBe('scene')
+  })
+  // Dropped for its age, the picture gave way to the glass's clear sky and came back at every frame longer than 0.15 s.
+  it('keeps the last picture through a frame of any length while the mirrors are in use, and one from before they were not for a while', () => {
+    const clock = new MirrorClock()
+    expect(clock.keeps(-Infinity)).toBe(false) // nothing drawn yet
+    clock.step(1000, true)
+    expect(clock.keeps(-Infinity)).toBe(false)
+    clock.step(1300, true)
+    clock.step(9300, true) // eight seconds without a frame
+    expect(clock.keeps(1000)).toBe(true)
+    clock.reset()
+    clock.step(9300 + MIRROR_STALE * 1000, true) // off screen, and back
+    expect(clock.keeps(1000)).toBe(true)
+    clock.reset()
+    clock.reset() // every frame they are off screen
+    const back = 9301 + 2 * MIRROR_STALE * 1000
+    clock.step(back, true)
+    expect(clock.keeps(back - 1)).toBe(false)
+    expect(clock.keeps(back)).toBe(true) // the update begun then
+  })
+  it('shows the glass alone only until it has a picture to keep, of the world and of the jet', () => {
+    const shown: boolean[] = [], mirror = { clock: new MirrorClock(), pieces: [null], faces: [], jets: [{}, {}, {}], carried: { at: -Infinity, views: [], turn: null }, shown: { texture: null as object | null, view: null, at: -Infinity }, material: { uniforms: Object.fromEntries(['tWorld', 'uWorld', 'tJet0', 'tJet1', 'tJet2', 'uPlane0', 'uPlane1', 'uPlane2'].map((k) => [k, { value: { copy() {}, set() {} } }])) } }
+    const state = { now: 0, seen: true }
+    const frame = new Function('k', `const { mirror, state, MIRROR_PIECES }=k, MIRRORS_OFF=false, cfg={ view:"cockpit" }, performance={ now:()=>state.now }, renderer={ getRenderTarget:()=>null, setRenderTarget(){} }, ownship={ group:{ getWorldQuaternion(){} } }, _mirror_turn=null;
+      const mirror_live=()=>true, mirror_seen=()=>state.seen, mirror_targets=()=>{}, cloud_active=()=>true, mirror_face_material=live=>k.shown.push(live);
+      const mirror_scene=now=>{ mirror.carried.at=now; }, mirror_clouds=now=>{ mirror.shown.texture={}; mirror.shown.at=now; };
+      ${lift('mirror_frame')}
+      return (now,seen=true)=>{ state.now=now; state.seen=seen; mirror_frame(); return k.shown.at(-1); };`)({ mirror, state, shown, MIRROR_PIECES }) as (now: number, seen?: boolean) => boolean
+    expect([1000, 1016, 1033].map((now) => frame(now))).toEqual([false, true, true]) // the scene, its clouds, and on
+    expect([1400, 1800, 2900].map((now) => frame(now))).toEqual([true, true, true]) // frames of 0.4 s and more, the update half done or not
+    expect([frame(3000, false), frame(4000)]).toEqual([false, true]) // the eye turned away, and back within MIRROR_STALE
+    expect([frame(4100, false), frame(9000), frame(9016)]).toEqual([false, false, true])
+    expect(source).toContain('if(cfg.view==="ddi"||cfg.view==="map"){ mirror.clock.reset(); return; }') // nor are they in use under a page that covers the screen
   })
 })
 
@@ -670,7 +704,10 @@ describe("the sun's shadow map is drawn once a frame", () => {
     expect(drawn).toBeLessThan(mirrored.indexOf('renderer.render(scene,cam);'))
     // and the developer's stage measure redraws it for each picture it takes, from where it puts the eye
     const measure = /\n\t*const draw=\(i,buffer\)=>\{ pair\.show\(i\); ships_shade\(camera\); renderer\.shadowMap\.needsUpdate=true;[^\n]*/.exec(source)![0]
-    expect(source.replace(cockpit, '').replace(ship, '').replace(measure, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
+    // and the head-down view, which draws no world, for the targeting pod's picture there
+    const apart = lift('pod_apart')
+    expect(apart).toMatch(/ships_shade\(camera\); renderer\.shadowMap\.needsUpdate=true;/)
+    expect(source.replace(cockpit, '').replace(ship, '').replace(measure, '').replace(apart, '').match(/shadowMap\.needsUpdate=true/g)!.length).toBe(1)
   })
 
   // three's own shadow map, driven as the renderer drives it: each render of

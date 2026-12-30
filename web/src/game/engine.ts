@@ -41,7 +41,7 @@ import {
 import { battle_targets, battle_wounds, JETS, infrared_core, flight_cruise, flight_climb, flight_power, flight_poise, flight_load, flight_ready, flight_failure, flight_init, flight_set, flight_get, flight_frame, flight_interval, flight_debt, flight_debris_lay, flight_debris_meet, flight_bomb_drop, flight_bomb_copy, flight_bomb_fall, flight_bomb_predict, flight_bomb_harm, flight_bomb_pieces, BOMB_FALLING, BOMB_BURST, BOMBS_TOLD, flight_mark, flight_ack, flight_level, flight_approach, flight_stores, flight_clear, flight_plan, flight_speed, flight_steer, flight_condition, flight_conditions, flight_arms, flight_missiles, flight_distract, flight_dazzle, flight_leans, flight_ram, flight_voyage, flight_carrier, flight_deck, flight_lying, flight_reframe, flight_wind, flight_drift, flight_footing, flight_version, flight_wake_shed, flight_wake, steps as flight_steps, STATE, battle_hulk, battle_racks, battle_volley, battle_fly, battle_blast, battle_progress, BATTLE, bandit_init, bandit_spawn, bandit_mirror, bandit_menace, bandit_step, bandit_mode, round_launch, round_step, round_ladder, round_ladder_aside, heater_ladder_aside, round_predict, round_distract, round_dazzle, round_drop, flight_catalog, bandit_coast, heater_ladder, bandit_journal, joust_opening, flight_voyages, flight_vessels } from './flight'
 import { audio_crew, audio_radio, audio_voices } from './audio'
 import { flight_tanker_behind, flight_tanker_broken, flight_tanker_drop, flight_tanker_kind, flight_tanker_lay, flight_tanker_others, flight_tanker_pilot, flight_tanker_said, flight_tanker_seat, flight_tanker_take, flight_tankers } from './flight'
-import { drones as drones_listed, falling as drone_falling, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, Route as DroneRoute, standing as drones_standing, UNMEASURED } from './drones'
+import { drones as drones_listed, falling as drone_falling, dropping as drone_dropping, lamps as drone_lamps, shows as drone_shows, blended as drone_blended, LINGER as DRONE_LINGER, need as drone_calls, parted as drone_parted, posed as drone_posed, routed as drone_routed, waiting as drone_waiting, standing as drones_standing, UNMEASURED } from './drones'
 import { journal_notes } from './journal'
 import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FLYING, SORTIE as CHECKPOINT_SORTIE } from './checkpoint'
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
@@ -58,6 +58,12 @@ import { WINDOWS as PIT_WINDOWS, disc as pit_disc, glass as pit_glass, pane as p
 import { clone as skinned_clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { model as model_stock, picture as picture_stock, release as model_release, ship as ship_stock } from './library'
 import { Arrivals } from './arrivals'
+import { place } from './place'
+import { Cover, Shroud, COVERED, stir as cover_stir, margin as cover_margin, cells as cover_cells } from './cover'
+import { speck, SPECK } from './speck'
+import { Frame } from './merge'
+import { upload } from './upload'
+import { unpacking } from './unpack'
 import { address as map_address, PICTURES as FIRE_PICTURES } from './map'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
 import { reconcile as cautions_reconcile, restack as cautions_restack, lines as cautions_lines, host as cautions_host, dedicated as cautions_dedicated } from './cautions'
@@ -68,7 +74,7 @@ import { rig as joints_rig, pose as joints_pose, bays as joints_bays, stow as jo
 import { advance as gear_advance, settled as gear_settled, type Timeline as GearTimeline } from './gear'
 import { rounds as hang_rounds, parts as hang_parts, owned as hang_owned, falls as hang_falls, braced as hang_braced, closed as hang_closed, place as hang_place, seat as hang_seat, within as hang_within, grip as hang_grip, RACKS as hang_racks, built as hang_built, KINDS as round_kinds, flown as round_flown, pose as hang_pose, stock as hang_stock, stand as hang_stand, needed as hang_needed } from './hang'
 // #57 parked: import { start as head_start, shape as head_shape, Euro as HeadEuro } from './head'
-import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
+import { Radar, Picture as RadarPicture, COLUMNS as MAP_COLUMNS, ROWS as MAP_ROWS, LEVELS as MAP_LEVELS, EXPANDS as MAP_EXPANDS, boresight, ranging as radar_range, strike as radar_strike, notched as radar_notched, fixes as radar_fixes, geometry as radar_geometry, pick as radar_pick, WIDTHS as RADAR_WIDTHS, SCALES as RADAR_SCALES, BARS as RADAR_BARS, FRAME as RADAR_FRAME } from './radar'
 import { Rwr, threats, incoming as rwr_incoming, arrived as rwr_arrived, band as rwr_band, ships_heard, SHIP as RWR_SHIP } from './rwr'
 import { attained, chunking, faster, shortfall, slower, stepping, written } from './compression'
 import { words as menace_words, declared as menace_declared } from './menace'
@@ -117,7 +123,6 @@ import { flight_parked, flight_parked_burst, flight_parked_news, flight_parked_t
 import { trees_read, woods_build, type Woods } from './trees'
 import { audio_carry, audio_motor, audio_wrecked, audio_pace, audio_pass, audio_gesture, audio_enable, audio_state, audio_volumes, audio_frame, audio_view, audio_gun, audio_battery, audio_hit, audio_explosion, audio_splash, audio_launch, audio_flare, audio_catapult, audio_trap, audio_touchdown, audio_servo, audio_gear, audio_gearlock, audio_geardoor, audio_eject, audio_parachute, audio_caution, audio_fitted, audio_ring, audio_say, audio_sounds, audio_voice, audio_voiced, audio_horn, audio_seeker, audio_tacan, audio_pickle, audio_departure, audio_law, audio_remote, audio_remote_drop, audio_reset, audio_listener, audio_rwr, audio_rwr_paint, audio_flyby } from './audio'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 // Model binaries are content-hashed bundle assets (assets/fa18c-<hash>.glb), a ship's among them (fleet.ts):
 // the URL changes when the bytes do, so there is no version constant to bump on
 // regen. The dev readout shows the hash.
@@ -126,8 +131,9 @@ import { read as condition_read, merge as condition_merge, lies as condition_lie
 import { step as works_step, still as works_still, shadowless as works_shadowless } from './works'
 import { read as arms_read, told as arms_told, quiet as arms_quiet, stands as arms_stands, lids as arms_lids, due as arms_due, shot as arms_shot, standing as arms_standing, written as arms_written, reel as arms_reel, wound as arms_wound, leaves as arms_leaves, thrown as arms_thrown, flies as arms_flies, hovers as arms_hovers, floats as arms_floats, CLOUD as ARMS_CLOUD } from './arms'
 import { copies as lid_copies, has as lid_had, laid as lid_laid, named as lid_named, parted as lid_parted } from './lids'
-import { grid as harm_grid, stain, roof, vents, smoke as harm_smoke, flames as harm_flames, cloud as harm_cloud, spray as harm_spray, veil as harm_veil, crowd as harm_crowd, CLOUD, BREADTH as HARM_BREADTH, FLARE as HARM_FLARE, worn, WORN } from './damage'
+import { grid as harm_grid, stain, roof, vents, smoke as harm_smoke, flames as harm_flames, cloud as harm_cloud, spray as harm_spray, veil as harm_veil, crowd as harm_crowd, CLOUD, BREADTH as HARM_BREADTH, FLARE as HARM_FLARE, worn, WORN, grain as harm_grain, GRAIN as HARM_GRAIN } from './damage'
 import { FUNNELS, haze as funnel_haze, load as funnel_load, Shimmer } from './funnel'
+import { gas as exhaust_gas, REACH as EXHAUST_REACH } from './exhaust'
 import { spray as bow_spray } from './spray'
 import { SHIPS as FLEET, sailing as ships_sailing, deck as ship_deck, place as ship_place, team as ship_team } from './fleet'
 import { kit as ship_kit, takes as ship_takes } from './kit'
@@ -194,7 +200,11 @@ import { blank as seat_blank, cautioned as seat_cautioned, enlarged as seat_enla
 import { decode as sky_decode, direction as sky_direction, light as sky_light, moon as sky_moon, planet as sky_planet, PLANETS as SKY_PLANETS, precess as sky_precess, seen as sky_seen, sidereal as sky_sidereal, tint as sky_tint } from './sky'
 import { STAR_COUNT, STAR_DATA } from './stars'
 import { bank as proximity_bank, escape as proximity_escape, PROXIMITY, warns as proximity_warns } from './proximity'
-import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_NEAR, MIRROR_PIECE, MIRROR_PIECES, MIRROR_STALE, MIRROR_WIDTH, MirrorClock, mirror_aim, mirror_carried, mirror_live, mirror_material, mirror_near, mirror_normal, mirror_pieces, mirror_plane_from, mirror_setting, mirror_view, mirror_virtual } from './mirror'
+import * as pod_lib from './pod'
+import * as pod_picture from './pod-picture'
+import * as flir_lib from './flir'
+import litening from './litening.json'
+import { MIRROR_CLEAR, MIRROR_HEIGHT, MIRROR_MARGIN, MIRROR_NEAR, MIRROR_PIECE, MIRROR_PIECES, MIRROR_WIDTH, MirrorClock, mirror_aim, mirror_carried, mirror_live, mirror_material, mirror_near, mirror_normal, mirror_pieces, mirror_plane_from, mirror_setting, mirror_view, mirror_virtual } from './mirror'
 
 export type GameConfig = Record<string, unknown>
 
@@ -296,7 +306,7 @@ const DEV_MODE=developing();   // Development features (lib/developer.ts), as th
 if(DEV_MODE) bench_begin();   // FIRST: the #148 sampler must survive an engine-init failure
 
 // ============================================================================ config
-const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256, exterior_detail:3,   // dyn_res defaults ON (#148): slow machines self-tune render_scale down to 0.45 instead of stuttering
+const cfg = { record:true, render_scale:1.0, dyn_res:true, ocean_segments:256,   // dyn_res defaults ON (#148): slow machines self-tune render_scale down to 0.45 instead of stuttering
 	tracers:true, effects_quality:2, stores:stores_migrate(true), flares:true, shadows:false, clouds:"none", afterburner:true,   // effects_quality 0..3 scales expensive translucent work; stores (#17): the per-station loadout
 	view:"hud", framerate:false,   // no sens: the Sensitivity slider was removed because it was a flight-control gain, and the last two reads of it went with it (see sanitize_cfg)
 	task:"free", start:"air", tod:"day" };   // task and start as the menu's DEFAULT_CONFIG has them: a first-time player starts in free flight, in the air over Midway
@@ -314,6 +324,7 @@ let SHIP=ship_kit("ford");
 function sanitize_cfg(){   // runs after every config merge (the server-backed store can hold stale eras too)
 	delete cfg.cats; delete cfg.cat_dy;   // pre-#100 configs carried ship data; the ship files own it now
 	delete cfg.sens;   // the retired Sensitivity slider. Removing the SETTING did not remove the saved VALUE: the config is server-backed, so an account that moved it before the removal still carries it, and the two surviving reads (the multiplayer control sample, the nosewheel pedal) went on scaling by it with no UI left to correct it
+	delete cfg.exterior_detail;   // the retired Exterior detail slider, which nothing read
 	delete cfg.lod;   // the retired Distance LOD switch: nothing ever read it, and the distance stages and spotting dots are the same for every player, never a setting (#3)
 	delete cfg.invert;   // the retired Invert pitch switch — the per-axis "-" reverse flag replaced it (a flyer who used it re-reverses pitch with the axis row's swap button; keyboard users swap their key bindings)
 	delete cfg.vantage;   // the weapon view's retired camera choice: its camera has one place (#315)
@@ -363,12 +374,14 @@ const INDEXER_TEST=DEV_MODE?(new URLSearchParams(location.search).get("indexerte
 const BENCH_PARAMS=DEV_MODE?new URLSearchParams(location.search):null;
 const SSAA_OVERRIDE=BENCH_PARAMS?parseFloat(BENCH_PARAMS.get("ssaa")||""):NaN;
 const MSAA_OFF=BENCH_PARAMS?.get("msaa")==="0";
+const COVER_OFF=BENCH_PARAMS?.get("cover")==="0";   // &cover=0 (dev): the world drawn behind the cockpit too (cover_ready), for comparing
 const SHARP_OFF=BENCH_PARAMS?.get("sharp")==="0";   // &sharp=0 (dev): the faces left at the frame's pixels (sharp_pass), for comparing
 const CLOUD_SHADOW_OFF=BENCH_PARAMS?.get("cloudshadow")==="0";   // skips the cloud shadow pass and its fetch, the cloud layer itself unchanged
 const TEST_SCENARIOS=DEV_MODE;         // (DEV_MODE must be declared FIRST: initializing these from it a line early was a temporal-dead-zone crash at module load)
 let cat_idx=(()=>{ const u=DEV_MODE?parseInt(new URLSearchParams(location.search).get("cat")||"",10):NaN; const c=u>=1&&u<=6?u:(cfg.cat>=1&&cfg.cat<=6?cfg.cat:2); return c-1; })();   // selected catapult (0-based), or the takeoff run of a jet that needs none, shortest first: &cat=1..6 (developer mode) wins, else the menu's choice, else #2 port bow; one the ship has not falls to her last (place_on_cat)
 let menu_hold=false, game_paused=false;   // menu_hold = the Esc popup freeze; the popup is the ONLY pause UI (the old P-pause banner/controls-window plumbing was dead code whose banner drew UNDER the popup)
 let loading=false, loading_t0=0;
+const OPENING=5000, opening={ phase:"first", sync:null, since:0 };   // the flight's first picture (flight_open): to be drawn, drawn, or done and the flight open; the fence behind it and when that was set; and the longest the loading page waits for it, ms
 load_afresh();   // what the last flight waited on is not this one's
 let load_failure=null;   // which of the gate's own model downloads failed first, the carrier or the aircraft, and why (the flight core keeps its own, flight_failure()). A download the menu began and this mission never asks for is not the gate's business
 function load_failed(part,error){ if(!load_failure) load_failure={ part, detail:String((error&&error.message)||error) }; console.error("air model failed:",part,error); }   // said at once: a cockpit that will not fit fails with the gate already open, and the jet flies on without it
@@ -403,11 +416,12 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias:!MSAA_OFF && cfg.cl
 // which three scales by the canvas's height whatever target is bound: each is drawn at its size times the frame's
 // share of the canvas, where in frame_target it was drawn as much larger as the canvas is than the frame.
 const POINT_HEIGHT=1620, screen_points=[], attenuated=[];
-// frame_target: the target the frame renders into while the faces are drawn at the screen's pixels (#18, sharp_pass), the
+// frame_target: the target the frame renders into while it is coarser than the canvas it is drawn up onto (frame_raise), the
 // canvas (null) otherwise; frame_size and frame_height give the frame's own pixels either way.
 let frame_target=null;
-function frame_size(v){ return frame_target?v.set(frame_target.width,frame_target.height):renderer.getDrawingBufferSize(v); }
-function frame_height(){ return frame_target?frame_target.height:renderer.domElement.height; }
+let lifted=false;   // the world is up on the canvas and the cockpit is drawn there (sharp_lift)
+function frame_size(v){ return frame_target&&!lifted?v.set(frame_target.width,frame_target.height):renderer.getDrawingBufferSize(v); }
+function frame_height(){ return frame_target&&!lifted?frame_target.height:renderer.domElement.height; }
 function screen_point(material,size){ screen_points.push({ material, size }); material.size=size*frame_height()/POINT_HEIGHT; return material; }
 function screen_points_resize(){ const k=frame_height()/POINT_HEIGHT; for(const p of screen_points) p.material.size=p.size*k;
 	const share=frame_height()/renderer.domElement.height; for(const p of attenuated) p.material.size=p.size*share; }
@@ -586,14 +600,15 @@ const SKY_SHOWN=`uniform float u_illuminance,u_sun_disc; uniform vec3 u_sun_plac
 		col=mix(col, vec3(dot(col,vec3(0.333)))*ovct, ovc*(1.0-smoothstep(0.0,ovcw,abs(t))));   // CLOUD HORIZON BAND, preset-driven: overcast (strength 1, wide, deck-grey tone) - under an endless deck, rays passing beneath the slab forever showed blue between the deck's far edge and the sea; scattered cumulus (partial strength, narrow, bright haze) - the distant unresolved field
 		float a=length(cross(from,u_sun_place)), disc=dot(from,u_sun_place)>0.0&&sea<=0.0?1.0-smoothstep(0.004651-blur,0.004651+blur,a):0.0;   // the sun's own disc, 0.53 degrees across, its edge a pixel soft, flattened as it sets behind the sea; the glow about it is the air's, in at_sky
 		return col+suncol*u_sun_tint*1.4*disc*u_sun_disc; }`;
+const heated=(shader,kind)=>SURFACE?pod_picture.shown(shader,kind):shader;   // the shaders that light themselves show heat to a targeting pod (pod-picture.ts), for developers
 const sky_mat = new THREE.ShaderMaterial({ side:THREE.BackSide, depthWrite:false, fog:false,
-	uniforms:{ ...atmosphere_uniforms, u_sun:{value:sun_dir}, u_dip:{value:0.0}, u_ovc:{value:0.0}, u_ovct:{value:1.02}, u_ovcw:{value:0.28}, u_sun_col:{value:col_sundisc}, u_blackout:{value:1.0} },
+	uniforms:{ ...atmosphere_uniforms, u_heat:pod_picture.heat, u_sun:{value:sun_dir}, u_dip:{value:0.0}, u_ovc:{value:0.0}, u_ovct:{value:1.02}, u_ovcw:{value:0.28}, u_sun_col:{value:col_sundisc}, u_blackout:{value:1.0} },
 	vertexShader:`varying vec3 v_dir; void main(){ v_dir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-	fragmentShader:`varying vec3 v_dir; uniform vec3 u_sun,u_sun_col; uniform float u_dip,u_ovc,u_ovct,u_ovcw,u_blackout,u_exposure;
+	fragmentShader:heated(`varying vec3 v_dir; uniform vec3 u_sun,u_sun_col; uniform float u_dip,u_ovc,u_ovct,u_ovcw,u_blackout,u_exposure;
 		`+ATMOSPHERE+`
 		`+SKY_SHOWN+`
 		`+GRAIN+`
-		void main(){ vec3 d=normalize(v_dir); vec3 col=sky_dome(d,normalize(u_sun),u_dip,u_ovc,u_ovct,u_ovcw,u_sun_col,u_exposure,max(length(fwidth(d)),1.0e-5)); gl_FragColor=vec4(col*u_blackout,1.0);`+SKY_GRAIN+` }` });
+		void main(){ vec3 d=normalize(v_dir); vec3 col=sky_dome(d,normalize(u_sun),u_dip,u_ovc,u_ovct,u_ovcw,u_sun_col,u_exposure,max(length(fwidth(d)),1.0e-5)); gl_FragColor=vec4(col*u_blackout,1.0);`+SKY_GRAIN+` }`,"sky") });
 const sky = new THREE.Mesh(new THREE.SphereGeometry(30000,32,16),sky_mat); sky.frustumCulled=false; sky.userData.framed=true; scene.add(sky);
 // The canopy's rear-view mirrors (#99) reflect the sky behind the pilot: an
 // environment map baked from the sky dome whenever the time of day sets it. The
@@ -634,7 +649,7 @@ const star_geo=new THREE.BufferGeometry();
 	star_geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3)); star_geo.setAttribute("brightness",new THREE.BufferAttribute(brightness,1));
 	star_geo.setAttribute("size",new THREE.BufferAttribute(size,1)); star_geo.setAttribute("colour",new THREE.BufferAttribute(colour,3)); }
 const stars=new THREE.Points(star_geo,new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-	uniforms:{ ...atmosphere_uniforms, u_opacity:{value:0}, u_scale:{value:1} },   // u_scale: drawing-buffer lines / 1080, so a star keeps its size on a 4K screen and through dynamic resolution
+	uniforms:{ ...atmosphere_uniforms, u_heat:pod_picture.heat, u_opacity:{value:0}, u_scale:{value:1} },   // u_scale: drawing-buffer lines / 1080, so a star keeps its size on a 4K screen and through dynamic resolution
 	vertexShader:`attribute float brightness,size; attribute vec3 colour; uniform float u_scale,u_moon_radius; uniform vec3 u_moon_dir; varying vec3 v_light;
 		`+AIR+BENDING+`
 		void main(){ vec3 d=normalize(position), shows=at_seen(d); gl_Position=projectionMatrix*modelViewMatrix*vec4(shows*length(position),1.0);
@@ -644,9 +659,9 @@ const stars=new THREE.Points(star_geo,new THREE.ShaderMaterial({ transparent:tru
 			vec3 shown=brightness*pow(air,vec3(0.3)); float over=brightness>1.0?max(shown.g,1.0):1.0;   // what a planet outshines white by goes to its width, by its area
 			v_light=hidden?vec3(0.0):colour*shown/over*smoothstep(1.0/400.0,1.9/400.0,left);
 			gl_PointSize=v_light.g>0.0?size*sqrt(over)*u_scale:0.0; }`,
-	fragmentShader:`uniform float u_opacity; varying vec3 v_light;
+	fragmentShader:heated(`uniform float u_opacity; varying vec3 v_light;
 		void main(){ vec2 c=gl_PointCoord*2.0-1.0; float r2=dot(c,c); if(r2>1.0) discard;
-			gl_FragColor=vec4(v_light*exp(-r2*2.0)*u_opacity,1.0); }` }));   // display-referred, as the sky dome it sits in front of
+			gl_FragColor=vec4(v_light*exp(-r2*2.0)*u_opacity,1.0); }`,"none") }));   // display-referred, as the sky dome it sits in front of
 stars.frustumCulled=false; stars.userData.framed=true; scene.add(stars);   // turned by sky_place, never by a move of the frame
 let sky_latitude=MIDWAY.latitude, sky_longitude=MIDWAY.longitude;
 function sky_place(latitude,longitude){   // re-placed once the map's own origin is known, and as the jet flies on
@@ -655,7 +670,6 @@ function sky_place(latitude,longitude){   // re-placed once the map's own origin
 	star_catalogue.forEach((s,i)=>{ const d=sky_direction(s,latitude,local); pos[i*3]=d[0]*STAR_RADIUS; pos[i*3+1]=d[1]*STAR_RADIUS; pos[i*3+2]=d[2]*STAR_RADIUS; });
 	star_geo.attributes.position.needsUpdate=true; }
 sky_place(MIDWAY.latitude,MIDWAY.longitude);
-const star_buffer=new THREE.Vector2();
 
 // time-of-day presets + apply
 const TOD={
@@ -807,14 +821,14 @@ const CLOUD_SHADOW_RESOLVE=`uniform sampler2D u_shadow; uniform vec3 u_shadow_su
 function wake_picture(wide,rows,size){ return new THREE.DataTexture(new Float32Array(wide*rows*size),wide,rows,size===4?THREE.RGBAFormat:THREE.RGFormat,THREE.FloatType); }
 const flare_colour=new THREE.Color(1,0.86,0.66);   // a parachute flare's light, magnesium's white a little warm
 const ocean_mat = new THREE.ShaderMaterial({ fog:false, side:THREE.DoubleSide,
-	uniforms:{ u_flares:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]}, u_flare_colour:{value:flare_colour}, ...atmosphere_uniforms, ...cloud_shadow_uniforms, u_time:{value:0}, u_sun:{value:sun_dir}, u_beam:{value:new THREE.Color(1,1,1)}, u_cloud_flat:{value:0.0}, u_downwind:downwind,   // u_cloud_flat greys the reflection and the far sea under a deck; the shadow itself comes from the shared ground map
+	uniforms:{ u_heat:pod_picture.heat, u_flares:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]}, u_flare_colour:{value:flare_colour}, ...atmosphere_uniforms, ...cloud_shadow_uniforms, u_time:{value:0}, u_sun:{value:sun_dir}, u_beam:{value:new THREE.Color(1,1,1)}, u_cloud_flat:{value:0.0}, u_downwind:downwind,   // u_cloud_flat greys the reflection and the far sea under a deck; the shadow itself comes from the shared ground map
 		u_water:{value:null}, u_calm:{value:null}, u_surf:{value:null}, u_water_half:{value:12000.0}, u_water_on:{value:0.0}, u_body:{value:0.42}, u_glitter:{value:1.0}, u_detail:{value:build_water_detail()}, u_foam:{value:foam_pattern(renderer)}, u_foam_debug:{value:0.0},   // u_body: the share of its colour the open sea gives back
 		u_displacement0:{value:null}, u_displacement1:{value:null}, u_displacement2:{value:null}, u_derivative0:{value:null}, u_derivative1:{value:null}, u_derivative2:{value:null}, u_derivative3:{value:null}, u_breakers:{value:null}, u_rough:{value:null}, u_size:{value:256}, u_facets:{value:2},   // the waves as they stand (waves.ts), set by apply_waves and sea_step
 		u_mesh:{value:new THREE.Vector2()}, u_laid:{value:CASCADES.map(()=>new THREE.Vector2())}, u_foam_laid:{value:new THREE.Vector2()}, u_gust_laid:{value:new THREE.Vector2()}, u_octave_laid:{value:OCTAVES.map(()=>new THREE.Vector4())}, u_wander_laid:{value:new THREE.Vector2()},   // where the disc's middle stands on each pattern (sea_lay)
 		u_wakes:{value:wake_picture(WAKE_ROW,1,4)}, u_trail:{value:wake_picture(WAKE_TRAIL,1,2)}, u_wake_ships:{value:0}, u_wake_sea:{value:0},   // the ships' bow waves and wakes (wake.ts), a row a ship, set each frame by wake_frame
 		u_washes:{value:Array.from({ length:WASH_MOST },()=>new THREE.Vector4())}, u_wash_run:{value:new THREE.Vector4()}, u_wash_count:{value:0},   // the helicopters' washes on the sea (rotorcraft-wash.ts), set each frame by wash_effects
 		u_chart:{value:new THREE.Vector2()}, u_curve:{value:new THREE.Vector2()}, u_home:{value:new THREE.Vector4(1,0,0,1)}, u_home_shift:{value:new THREE.Vector2()} },   // the chart the wake's patterns are laid on; how the sea falls away from the frame's anchor; the chart's plan, where the atoll's imagery is laid (chart_settle)
-	vertexShader:OCEAN_VERTEX(WAKE_RISE), fragmentShader:OCEAN_FRAGMENT({ shadow:CLOUD_SHADOW_RESOLVE, atmosphere:ATMOSPHERE, sky:SKY_SHOWN, clock:SEA_CLOCK, wake:WAKE }) });
+	vertexShader:OCEAN_VERTEX(WAKE_RISE), fragmentShader:heated(OCEAN_FRAGMENT({ shadow:CLOUD_SHADOW_RESOLVE, atmosphere:ATMOSPHERE, sky:SKY_SHOWN, clock:SEA_CLOCK, wake:WAKE }),"sea") });
 // The sea's waves (waves.ts): the spectrum the weather's wind raises, on a grid sized by the effects setting,
 // remade when either changes.
 let waves=null; const _sea_place={ x:0, y:0, z:0 };
@@ -887,16 +901,19 @@ const glare_scene=new THREE.Scene(), glare_view=new THREE.Camera(), glare_at=new
 { const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),glare_mat); quad.frustumCulled=false; glare_scene.add(quad); }
 let glare_frame=null;
 const _corner=new THREE.Vector2(0,0);   // the framebuffer's corner the glare copies from
-function glare_render(){   // after the world, the clouds and the cockpit: the eye sees them all through its own scatter
-	renderer.getDrawingBufferSize(star_buffer); const w=star_buffer.x, h=star_buffer.y, u=glare_mat.uniforms;
-	if(!glare_frame||glare_frame.image.width!==w||glare_frame.image.height!==h){ if(glare_frame) glare_frame.dispose(); glare_frame=new THREE.FramebufferTexture(w,h); }
-	renderer.copyFramebufferToTexture(_corner,glare_frame); u.u_frame.value=glare_frame; u.u_size.value.set(w,h);
+// glare_render lays the glare over what is on the canvas, or draws a frame up onto it with the glare over it; false where there is none to draw.
+function glare_render(frame=null){   // after the world, the clouds and the cockpit: the eye sees them all through its own scatter
+	if(camera.getWorldDirection(glare_mat.uniforms.u_forward.value).dot(sun_dir)<=-0.174) return false;   // well behind the eye, where the pass adds nothing (its `seen` is 0)
+	const { width:w, height:h }=renderer.domElement, u=glare_mat.uniforms;
+	if(!frame){ if(!glare_frame||glare_frame.image.width!==w||glare_frame.image.height!==h){ if(glare_frame) glare_frame.dispose(); glare_frame=new THREE.FramebufferTexture(w,h); }
+		renderer.copyFramebufferToTexture(_corner,glare_frame); }
+	u.u_frame.value=frame??glare_frame; u.u_size.value.set(w,h);
 	u.u_inverse.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).invert(); u.u_eye.value.copy(camera.position); camera.getWorldDirection(u.u_forward.value);
 	glare_at.copy(sun_dir).multiplyScalar(1.0e5).add(camera.position).project(camera);
 	const ahead=camera.getWorldDirection(_glare_ahead).dot(sun_dir)>0.0, x=(glare_at.x*0.5+0.5)*w, y=(glare_at.y*0.5+0.5)*h;
 	u.u_at.value.set(x,y); u.u_radius.value=Math.max(h*0.5*camera.projectionMatrix.elements[5]*Math.tan(0.004651),1.0);   // the disc's radius in pixels
 	u.u_inside.value=ahead?THREE.MathUtils.smoothstep(Math.min(x,w-x,y,h-y),0.0,u.u_radius.value*3.0):0.0;   // how far the disc's own pixels can be trusted to say whether it is hidden
-	renderer.autoClear=false; renderer.render(glare_scene,glare_view); renderer.autoClear=true; }
+	renderer.autoClear=false; renderer.render(glare_scene,glare_view); renderer.autoClear=true; return true; }
 const _glare_ahead=new THREE.Vector3();
 let glare_off=false;   // dev: the glare pass left out, for comparing a frame with and without it
 if(DEV_MODE) (dev_global as any).dev_glare=(off)=>{ if(off!==undefined) glare_off=!!off; const u=glare_mat.uniforms;   // dev: the glare's inputs as the last frame set them, the sun's direction, and the pass on or off
@@ -964,8 +981,8 @@ function cloud_carry(time){ const u=cloud_field_uniforms, w=flight_drift(CLOUDS[
 // ---- volumetric clouds: raymarched, composited against scene depth ----
 // scene renders to an offscreen target (with depth); a fullscreen pass marches a
 // cloud slab and composites over it, stopping at the scene surface for occlusion.
-const CLOUD_CELLS={ 2:[[0,0],[1,1],[1,0],[0,1]], 3:[[1,1],[2,0],[0,2],[0,0],[2,2],[1,0],[1,2],[0,1],[2,1]] };   // the march draws one pixel of each cell a frame, each in its turn: of 2x2, at a quarter of the cost, and of 3x3 in a picture past CLOUD_LARGE pixels, whose pixels are finer than the clouds; the history (acc_mat) keeps them all at full size, so a silhouette is still decided pixel by pixel
-const CLOUD_LARGE=2.5e6, cloud_side=(w,h)=>w*h>CLOUD_LARGE?3:2; let cloud_stride=2;
+const CLOUD_CELLS={ 2:[[0,0],[1,1],[1,0],[0,1]], 3:[[1,1],[2,0],[0,2],[0,0],[2,2],[1,0],[1,2],[0,1],[2,1]], 4:[[0,0],[2,2],[2,0],[0,2],[1,1],[3,3],[3,1],[1,3],[1,0],[3,2],[3,0],[1,2],[0,1],[2,3],[2,1],[0,3]] };   // the march draws one pixel of each cell a frame, each in its turn: of 2x2, at a quarter of the cost, of 3x3 in a picture past CLOUD_LARGE pixels, whose pixels are finer than the clouds, and of a size larger under the lower two Effects settings; the history (acc_mat) keeps them all at full size, so a silhouette is still decided pixel by pixel
+const CLOUD_LARGE=2.5e6, cloud_side=(w,h)=>(w*h>CLOUD_LARGE?3:2)+((cfg.effects_quality??2)<2?1:0); let cloud_stride=2;
 let rt=null, rt_past=null, past_drawn=false, rt_march=null, rt_was=null; const rt_hist=[null,null]; let hist_write=0, hist_valid=false;   // temporal accumulation: the march output is blended into a reprojected history ping-pong
 const invVP=new THREE.Matrix4(), curVP=new THREE.Matrix4(), prevVP=new THREE.Matrix4(); const _buf=new THREE.Vector2();
 // hist_resize takes the clouds' history to another size, as the governor lowers and raises the scale (dynamic_res):
@@ -993,7 +1010,11 @@ function size_rt(){ frame_size(_buf); const w=Math.max(2,_buf.x|0),h=Math.max(2,
 		for(const m of [rt_march,rt_was]) m.texture[1].minFilter=m.texture[1].magFilter=THREE.NearestFilter;
 		rt_hist[0]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType}); rt_hist[1]=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.HalfFloatType});   // accumulated cloud (ping-pong; the reprojection source must be bilinear). In 256 levels a tenth of a small difference rounds away, so the march's grain never averaged out and stood in the fog like woven cloth
 		for(const t of [rt,rt_past]) t.texture.minFilter=t.texture.magFilter=THREE.LinearFilter; }
-	else if(rt.width!==hw||rt.height!==hh){ for(const t of [rt,rt_past]){ t.setSize(hw,hh); Object.assign(t.depthTexture.image,{ width:hw, height:hh }); t.depthTexture.needsUpdate=true; } past_drawn=false; rt_march.setSize(mw,mh); rt_was.setSize(mw,mh); hist_resize(hw,hh); } }
+	else if(rt.width!==hw||rt.height!==hh||rt_march.width!==mw||rt_march.height!==mh){
+		// three lets go of a target's depth only with a target it has drawn into. One size on from another within a frame, rt_past had
+		// been read and not drawn: its depth stayed at the size before last, and every other frame had no clouds until the next change.
+		for(const t of [rt,rt_past]) if(t.width!==hw||t.height!==hh){ t.setSize(hw,hh); t.depthTexture.dispose(); Object.assign(t.depthTexture.image,{ width:hw, height:hh }); t.depthTexture.needsUpdate=true; } past_drawn=false;
+		rt_march.setSize(mw,mh); rt_was.setSize(mw,mh); hist_resize(hw,hh); } }
 const fs_scene=new THREE.Scene(); const fs_cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 // The cloud density field, shared VERBATIM by the raymarcher and the ground shadow
 // pass (cloud_shadow_mat below): ONE field definition, so the shadow that lands on
@@ -1138,7 +1159,7 @@ const CLOUD_FIELD=`
 
 const SCATTER=64, scattered=new THREE.DataTexture(scatter(SCATTER),SCATTER,SCATTER,THREE.RedFormat,THREE.FloatType); scattered.needsUpdate=true;   // the march's jitter (scatter.ts), read texel by texel
 const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:false, depthWrite:false, glslVersion:THREE.GLSL3,   // GLSL3 for MRT: the pass writes colour AND a reprojection-depth attachment (explicit outs replace gl_FragColor)
-	uniforms:{ ...cloud_field_uniforms, tDepth:{value:null}, uCamPos:{value:new THREE.Vector3()}, uInvVP:{value:new THREE.Matrix4()},
+	uniforms:{ ...cloud_field_uniforms, tDepth:{value:null}, tCover:{value:null}, uCover:{value:0.0}, uCamPos:{value:new THREE.Vector3()}, uInvVP:{value:new THREE.Matrix4()},
 		...atmosphere_uniforms, uCurve:{value:new THREE.Vector2()}, uSun:{value:sun_dir}, uSunCol:{value:col_sundisc}, uSky:{value:sky_horizon}, uZenith:{value:sky_zenith},
 		uSunGain:{value:1.0}, uDip:{value:0.0}, uJitter:{value:0.0}, tScatter:{value:scattered}, uAt:{value:new THREE.Vector4(1,1,0,0)}, uExposure:{value:1.05},   // uAt: from the march's own pixels to the view's (cloud_cell)
 		uOvc:{value:0.0}, uOvcT:{value:1.02}, uOvcW:{value:0.28}, uBlackout:{value:1.0}, uBlast:{value:new THREE.Vector4()}, uBlastColour:{value:new THREE.Color()} },   // uBlast: the strongest burst or fire, and how strongly it lights a cloud a metre off (blasts_shine)
@@ -1147,6 +1168,7 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 		layout(location=0) out vec4 oColor;   // premultiplied cloud light + transmittance
 		layout(location=1) out vec4 oDepth;   // R: transmittance-weighted mean march distance / 100 km, G: accumulated alpha (validity), B: 100 m over that distance, its inverse averaged
 		uniform sampler2D tDepth;
+		`+COVERED+`
 		uniform vec3 uCamPos,uSun,uSunCol,uSky,uZenith; uniform mat4 uInvVP;
 		uniform highp sampler2D tScatter; uniform float uExposure,uJitter,uDip,uOvc,uOvcT,uOvcW,uSunGain,uBlackout; uniform vec4 uAt,uBlast; uniform vec3 uBlastColour;
 		`+CLOUD_FIELD_UNIFORMS+`
@@ -1164,6 +1186,7 @@ const cloud_mat=new THREE.ShaderMaterial({ defines:{ FLAT:"0.0" }, depthTest:fal
 		void main(){
 			vec2 at=vUv*uAt.xy+uAt.zw; float depth=texture(tDepth,at).r;
 			vec4 fp=uInvVP*vec4(at*2.0-1.0,1.0,1.0); vec3 ray=normalize(fp.xyz/fp.w-uCamPos); float blur=max(length(fwidth(ray)),1.0e-5);   // a pixel's angle, for the sun's disc: here, before the march's branches
+			if(hidden(ivec2(at*vec2(textureSize(tDepth,0))),true)){ oColor=vec4(0.0,0.0,0.0,1.0); oDepth=vec4(0.0); return; }
 			float sceneDist=1.0e9;
 			if(depth<1.0){ vec4 wp=uInvVP*vec4(at*2.0-1.0,depth*2.0-1.0,1.0); sceneDist=length(wp.xyz/wp.w-uCamPos); }
 			// Intersect the sea plane analytically: the ocean mesh is a finite disc, and
@@ -1440,7 +1463,7 @@ const JET_RESOLVE=`
 	uniform highp sampler2DShadow jet_map; uniform mat4 jet_matrix[${JETS_SHADED}]; uniform float jet_texel[${JETS_SHADED}]; uniform int jet_count;
 	float jet_lit(vec3 world, vec3 n){   // the share of the sun an aircraft's own shadow leaves the point
 		float lit=1.0;
-		for(int i=0;i<${JETS_SHADED};i++){ if(i>=jet_count) break;
+		for(int i=0;i<jet_count;i++){   // to a count the driver cannot see: known, it writes out every pass, and takes half as long again over each program
 			vec3 c=(jet_matrix[i]*vec4(world+n*jet_texel[i]*1.5,1.0)).xyz;
 			if(any(lessThan(c,vec3(0.003,0.003,0.0)))||any(greaterThan(c,vec3(0.997,0.997,1.0)))) continue;
 			vec2 at=(c.xy+vec2(float(i-2*(i/2)),float(i/2)))*0.5; float r=1.2/${JET_MAP.toFixed(1)}, sum=texture(jet_map,vec3(at,c.z))*2.0;   // i18n-format-ok: a number in a shader
@@ -1511,14 +1534,17 @@ function lit_compile(sh){
 		const begin=THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );","getDirectionalLightInfo( directionalLight, directLight );\n\t\tif(u_light_sun>0.0) directLight.color=light_row(0.0,v_shadow_world.y);\n\t\tdirectLight.color*=shadow_beam;")
 			.replace("getPointLightInfo( pointLight, geometryPosition, directLight );","directLight.visible=pointLight.color!=vec3(0.0);\n\t\tif(directLight.visible) getPointLightInfo( pointLight, geometryPosition, directLight );")
 			.replace("getSpotLightInfo( spotLight, geometryPosition, directLight );","directLight.visible=spotLight.color!=vec3(0.0);\n\t\tif(directLight.visible) getSpotLightInfo( spotLight, geometryPosition, directLight );")
+			.replace(/#pragma unroll_loop_start\s+for \( int i = 0; i < NUM_POINT_LIGHTS; i \+\+ \)([^]*?)#if defined\( USE_SHADOWMAP \) && \( UNROLLED_LOOP_INDEX < NUM_POINT_LIGHT_SHADOWS \)[^]*?#endif([^]*?)#pragma unroll_loop_end/,"for ( int i = 0; i < lamp_count; i ++ )$1$2")   // the lamps, none of which casts a shadow, are counted as the jets' shadows are (JET_RESOLVE)
 			.replaceAll("RE_Direct( directLight,","if(directLight.visible) RE_Direct( directLight,");   // a light that is off, as the lamps, the fires and the engines are by day, is passed over
-		sh.fragmentShader="varying vec3 v_shadow_world;\n"+CLOUD_SHADOW_RESOLVE+LIGHT_RESOLVE+JET_RESOLVE+"\n"+sh.fragmentShader
+		const own=sh.uniforms; own.lamp_count={ get value(){ return own.pointLights?.value?.length??0; } };   // those of the scene being drawn: a material may be drawn in several, each with its own
+		sh.fragmentShader="varying vec3 v_shadow_world;\nuniform int lamp_count;\n"+CLOUD_SHADOW_RESOLVE+LIGHT_RESOLVE+JET_RESOLVE+"\n"+sh.fragmentShader
 			.replace("#include <lights_fragment_begin>","float shadow_below=cloud_shadow_below(v_shadow_world), shadow_beam=cloud_shadow_open(v_shadow_world)*(1.0-shadow_below)*jet_lit(v_shadow_world,inverseTransformDirection(normal,viewMatrix));\n"+begin)
 			.replace("#include <lights_fragment_end>",LIGHT_ROUND+"irradiance=mix(irradiance,vec3(dot(irradiance,vec3(0.2126,0.7152,0.0722))),0.85*shadow_below)*mix(u_shadow_ambient.x,u_shadow_ambient.y*u_shadow_hour,shadow_below);   // below a deck the illuminant is grey cloud, not blue sky: luminance-preserving, at the sea's own 0.85 overcast greying; and at night it is next to nothing\n\t#include <lights_fragment_end>")
 			.replace("#include <fog_fragment>",THREE.ShaderChunk.fog_fragment.replace("mix( gl_FragColor.rgb, fogColor, fogFactor )","mix( gl_FragColor.rgb, fogColor*mix(1.0,u_shadow_hour,shadow_below), fogFactor )"));   // the night haze below a deck blacks out with the rest: a lifted fog colour alone kept a distant ship grey
 		// Every token targets THREE r160's exact chunk text, as the sized-particle
 		// injection does; a reworded upgrade would otherwise drop cloud shadows silently.
-		const landed=sh.vertexShader.includes("v_shadow_world=(modelMatrix")&&begin.split("if(directLight.visible)").length===6&&sh.fragmentShader.includes("directLight.color*=shadow_beam")&&sh.fragmentShader.includes("irradiance=mix(irradiance")&&sh.fragmentShader.includes("fogColor*mix(1.0,u_shadow_hour,shadow_below)");
+		if(SURFACE){ sh.uniforms.u_heat=pod_picture.heat; sh.fragmentShader=pod_picture.lit(sh.fragmentShader); }   // and heat, to a targeting pod
+		const landed=sh.vertexShader.includes("v_shadow_world=(modelMatrix")&&begin.split("if(directLight.visible)").length===6&&begin.includes("i < lamp_count")&&sh.fragmentShader.includes("directLight.color*=shadow_beam")&&sh.fragmentShader.includes("irradiance=mix(irradiance")&&sh.fragmentShader.includes("fogColor*mix(1.0,u_shadow_hour,shadow_below)");
 		cloud_shadow_compiles[landed?"injected":"missed"]++;
 		if(!landed) console.warn("cloud shadow injection missed a token — THREE chunk text changed; land is NOT receiving cloud shadows"); }
 // Every lit material of the scene is a receiver: three calls this one for any that names none of its own, a model's copies
@@ -1526,9 +1552,9 @@ function lit_compile(sh){
 THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(sh,r){ if(r===renderer) lit_compile(sh); };
 const comp_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, transparent:true,
 	blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor,   // canvas = cloud.rgb + canvas*tr — the same premultiplied maths the RT composite used, done by the blender over the DIRECT scene render
-	uniforms:{ tCloud:{value:null}, tDepthLow:{value:null}, tDepthHigh:{value:null}, uTexel:{value:new THREE.Vector2(1/512,1/512)}, uNear:{value:0.1}, uFar:{value:130000.0} },
+	uniforms:{ u_heat:pod_picture.heat, tCloud:{value:null}, tDepthLow:{value:null}, tDepthHigh:{value:null}, uTexel:{value:new THREE.Vector2(1/512,1/512)}, uNear:{value:0.1}, uFar:{value:130000.0} },
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
-	fragmentShader:`varying vec2 vUv; uniform sampler2D tCloud,tDepthLow,tDepthHigh; uniform vec2 uTexel; uniform float uNear,uFar;
+	fragmentShader:heated(`varying vec2 vUv; uniform sampler2D tCloud,tDepthLow,tDepthHigh; uniform vec2 uTexel; uniform float uNear,uFar;
 		float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }   // window depth -> metres; the raw value is far too non-linear to difference
 		vec4 c0;
 		vec4 clouded(float dref){   // the cloud before what stands dref off, from the marches about the pixel
@@ -1559,14 +1585,15 @@ const comp_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false, tra
 					float d=lin(texelFetch(tDepthHigh,clamp(at+by,ivec2(0),size-1),0).r); if(d>2.0*dref){ past+=0.25; far=max(far,d); } }
 				if(past>0.0) cl=mix(cl,clouded(far),past); }
 			float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(0.06711056,0.00583715))))-0.5;   // half a level of the screen's either way, or smooth fog shows its levels as contour lines; none in the dark
-			gl_FragColor=vec4(cl.rgb+grain/255.0*smoothstep(0.0,0.02,cl.rgb),1.0-cl.a); }` });
+			gl_FragColor=vec4(cl.rgb+grain/255.0*smoothstep(0.0,0.02,cl.rgb),1.0-cl.a); }`,"cloud") });
 const comp_scene=new THREE.Scene(); comp_scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),comp_mat));
 const depth_override=new THREE.MeshBasicMaterial({colorWrite:false});   // depth-only scene pass for the cloud raymarch
 const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
-		uniforms:{ tCur:{value:null}, tAux:{value:null}, tWas:{value:null}, tHist:{value:null}, tDepth:{value:null}, tPast:{value:null}, uPast:{value:0.0}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
+		uniforms:{ tCover:{value:null}, uCover:{value:0.0}, tCur:{value:null}, tAux:{value:null}, tWas:{value:null}, tHist:{value:null}, tDepth:{value:null}, tPast:{value:null}, uPast:{value:0.0}, uCell:{value:new THREE.Vector3(0,0,1)}, uNear:{value:0.1}, uFar:{value:130000.0},
 			uPrevVP:{value:new THREE.Matrix4()}, uInvVP:{value:new THREE.Matrix4()}, uCamPos:{value:new THREE.Vector3()}, uHistValid:{value:0.0}, uHistory:{value:0.90} },
 	vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
 	fragmentShader:`varying vec2 vUv; uniform sampler2D tCur,tAux,tWas,tHist,tDepth,tPast; uniform vec3 uCell; uniform float uNear,uFar,uPast;
+		`+COVERED+`
 		uniform mat4 uPrevVP,uInvVP; uniform vec3 uCamPos; uniform float uHistValid,uHistory;
 		float lin(float d){ float z=d*2.0-1.0; return (2.0*uNear*uFar)/(uFar+uNear-z*(uFar-uNear)); }
 		// other is whether what stood nearest there a frame ago is another thing than what does now: the nearer of the two
@@ -1581,6 +1608,7 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			// the marches about it, each weighed by its nearness and by how well its depth agrees, so that no cloud
 			// bleeds across a silhouette. One that none agrees with keeps its history until its own turn, or without any takes those a little further off.
 			vec2 pixel=floor(gl_FragCoord.xy), q=(pixel-uCell.xy)/uCell.z, near=floor(q+0.5); ivec2 last=textureSize(tDepth,0)-1; float here=lin(texelFetch(tDepth,ivec2(pixel),0).r);
+			if(hidden(ivec2(pixel),false)){ gl_FragColor=vec4(0.0,0.0,0.0,2.0); return; }   // behind the cockpit: no cloud is known there, which no transmittance says, for a later frame that looks for its history here
 			float narrow=0.6*max(uCell.z*uCell.z/4.0,1.0);   // as wide on the screen whatever the cell: by the cell, a larger one blurred the wisps
 			vec4 mn=vec4(1.0e9), mx=vec4(-1.0e9), avg=vec4(0.0), cur=vec4(0.0); float count=0.0, sum=0.0, close=1.0e9, met=0.0, inverse=0.0;
 			for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 c=near+vec2(float(x),float(y)), off=c-q;
@@ -1616,7 +1644,7 @@ const acc_mat=new THREE.ShaderMaterial({ depthTest:false, depthWrite:false,
 			vec2 puv=(pc.xy/pc.w)*0.5+0.5;
 			float w=(alone?1.0:uHistory)*uHistValid;   // the history's share (cloud_history)
 			if(pc.w<=0.0||puv.x<0.0||puv.x>1.0||puv.y<0.0||puv.y>1.0) w=0.0;   // off-screen last frame: no history
-			vec4 hist=texture2D(tHist,puv);
+			vec4 hist=texture2D(tHist,puv); if(hist.a>1.001) w=0.0;   // nor behind the cockpit
 			if(uPast>0.5&&w>0.0){ ivec2 most=textureSize(tPast,0)-1; vec2 at=puv*vec2(most+1)-0.5, part=fract(at); vec4 kept=vec4(0.0); float whole=0.0;
 				for(int y=0;y<=1;y++) for(int x=0;x<=1;x++){ ivec2 p=clamp(ivec2(floor(at))+ivec2(x,y),ivec2(0),most); ivec2 beyond=clamp(p+2*ivec2(x,y)-1,ivec2(0),most); if(other(lin(texelFetch(tPast,p,0).r),here,t)||other(lin(texelFetch(tPast,beyond,0).r),here,t)) continue;   // nor what lay right beside it, which had taken a little of it
 					float k=(x==0?1.0-part.x:part.x)*(y==0?1.0-part.y:part.y); kept+=k*texelFetch(tHist,p,0); whole+=k; }
@@ -1688,7 +1716,7 @@ function ship_shade(view){ const u=ship_uniforms; u.ship_on.value=0;
 	view.updateMatrixWorld(); ship_sphere.copy(ship_bound).applyMatrix4(ship_body().matrixWorld);
 	if(!_ship_frustum.setFromProjectionMatrix(_ship_matrix.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)).intersectsSphere(ship_sphere)) return false;
 	if(SHIP.length*1080/(2*Math.max(_ship_eye.setFromMatrixPosition(view.matrixWorld).distanceTo(ship_sphere.center),1)*Math.tan(view.fov*D2R/2))<SHADE_LEAST) return false;
-	carrier_rig.updateMatrixWorld();   // her own matrices: all her pass reads, and all ship_still compares
+	place(carrier_rig);   // her own matrices: all her pass reads, and all ship_still compares
 	if(ship_still()) ship_carry(); else ship_draw();
 	if(!ship_sun.shadow.map) return false;
 	u.ship_map.value=ship_sun.shadow.map.texture; u.ship_size.value.copy(ship_sun.shadow.mapSize); u.ship_on.value=1; return true; }
@@ -1737,7 +1765,9 @@ function ship_shade_receive(material){ if(!material||ship_receivers.has(material
 	return material; }
 // ship_harm_receive has one of her materials wear her damage (damage.ts HEAD and PAINT): her soot, torn plate, the holes in
 // her decks and what glows in them, read from the picture ship_harm_lay makes of her condition. A whole ship pays a test.
-function ship_harmed(){ return { harm_on:{value:0}, harm_map:{value:null}, harm_matrix:{value:new THREE.Matrix4()}, harm_low:{value:new THREE.Vector3()}, harm_size:{value:new THREE.Vector3(1,1,1)}, harm_eye:{value:new THREE.Vector3()},
+const harm_chances=new THREE.Data3DTexture(harm_grain(),HARM_GRAIN,HARM_GRAIN,HARM_GRAIN);   // every ship's (GRAIN)
+harm_chances.format=THREE.RedFormat; harm_chances.minFilter=harm_chances.magFilter=THREE.LinearFilter; harm_chances.wrapS=harm_chances.wrapT=harm_chances.wrapR=THREE.RepeatWrapping; harm_chances.unpackAlignment=1; harm_chances.needsUpdate=true; on_stop(()=>harm_chances.dispose());
+function ship_harmed(){ return { harm_on:{value:0}, harm_map:{value:null}, harm_grain:{value:harm_chances}, harm_matrix:{value:new THREE.Matrix4()}, harm_low:{value:new THREE.Vector3()}, harm_size:{value:new THREE.Vector3(1,1,1)}, harm_eye:{value:new THREE.Vector3()},
 	harm_holes:{value:Array.from({ length:WORN },()=>new THREE.Vector4())}, harm_count:{value:0}, harm_time:{value:0}, harm_deck:{value:0} }; }
 const harm_receivers=new WeakSet();
 function ship_harm_receive(material){ if(!material||harm_receivers.has(material)) return material; harm_receivers.add(material);
@@ -1752,10 +1782,10 @@ const _listen_ahead=new THREE.Vector3(), _listen_up=new THREE.Vector3();   // th
 // be drawn up onto the canvas; the cockpit pass is then drawn again at the screen's pixels inside the faces the
 // engine draws (the displays, the IFEI's and the UFC's windows, the dials), so the upscale does not smear their
 // lettering. The mask is the faces' own area, whatever lies in front of them: the stick or the vapour over a face is
-// drawn again with it. frame_target is the screen to three (isXRRenderTarget), so every material tone maps and encodes
-// into it as into the canvas, and keeps the bytes the canvas would (RGBA8, no sRGB storage to decode them again);
-// the copy up passes them through. The glare follows, over the whole screen.
-const sharp={ wanted:false, root:null, copy:new THREE.Scene(), mask:new THREE.Scene(), proxies:new Map(), materials:new Set(), info:null };
+// drawn again with it. The frame keeps the bytes the canvas would (merge.ts) and the copy up passes them through. The
+// glare follows, over the whole screen.
+const SHARP_ONCE=0.7;   // of the screen's pixels across: a frame that fine or finer has its cockpit drawn once, at the screen's (sharp_lift), which costs less than drawing it at the frame's and its faces again
+const sharp={ wanted:false, faces:false, once:false, lift:new THREE.Scene(), root:null, copy:new THREE.Scene(), mask:new THREE.Scene(), proxies:new Map(), materials:new Set(), info:null };
 const sharp_copy=new THREE.ShaderMaterial({ uniforms:{ u_frame:{ value:null } }, depthTest:false, depthWrite:false,
 	vertexShader:`varying vec2 v_uv; void main(){ v_uv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
 	fragmentShader:`uniform sampler2D u_frame; varying vec2 v_uv; void main(){ gl_FragColor=texture2D(u_frame,v_uv); }` });
@@ -1763,12 +1793,30 @@ const sharp_copy=new THREE.ShaderMaterial({ uniforms:{ u_frame:{ value:null } },
 const sharp_marker=new THREE.MeshBasicMaterial({ colorWrite:false, depthTest:false, depthWrite:false, side:THREE.DoubleSide,
 	stencilWrite:true, stencilRef:1, stencilFunc:THREE.AlwaysStencilFunc, stencilZPass:THREE.ReplaceStencilOp });   // marks a face's pixels, whatever covers them
 sharp.mask.matrixWorldAutoUpdate=false;   // each stand-in's place is copied from its face
-// sharp_frame sizes frame_target to w by h pixels, or drops it (w 0).
+// sharp_raise draws the world's frame up onto the canvas without what the cockpit hides of it, which would bleed out past the
+// cockpit's edge: each of the four pixels about a point counts by how much of it is the world's, its alpha (sharp_lift).
+const sharp_raise=new THREE.ShaderMaterial({ uniforms:{ u_frame:{ value:null } }, depthTest:false, depthWrite:false,
+	vertexShader:`varying vec2 v_uv; void main(){ v_uv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`,
+	fragmentShader:`uniform sampler2D u_frame; varying vec2 v_uv; void main(){ ivec2 size=textureSize(u_frame,0); vec2 at=v_uv*vec2(size)-0.5, part=fract(at); vec4 sum=vec4(0.0);
+		for(int y=0;y<=1;y++) for(int x=0;x<=1;x++) sum+=texelFetch(u_frame,clamp(ivec2(floor(at))+ivec2(x,y),ivec2(0),size-1),0)*(x==0?1.0-part.x:part.x)*(y==0?1.0-part.y:part.y);
+		gl_FragColor=vec4(sum.rgb/max(sum.a,1.0/512.0),1.0); }` });
+{ const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),sharp_raise); quad.frustumCulled=false; sharp.lift.add(quad); }
+// sharp_lift is sharp_pass's other way, before the cockpit pass, which then draws the cockpit once, on the canvas. The
+// frame's alpha is made to say what of each pixel is the world's: all of it, whatever the world's paints left there, but
+// where the cockpit's stand-ins lie, which leave neither colour nor alpha.
+function sharp_lift(covered){ const gl=renderer.getContext();
+	renderer.setRenderTarget(frame_target); gl.colorMask(false,false,false,true); gl.clearBufferfv(gl.COLOR,0,[0,0,0,1]); gl.colorMask(true,true,true,true); renderer.state.buffers.color.setMask(true);   // and three told of it
+	renderer.autoClear=false; if(covered) cover.lay(renderer,cockpit_cam); renderer.autoClear=true;
+	frame_drawn.merge(); renderer.setRenderTarget(null); sharp_raise.uniforms.u_frame.value=frame_drawn.picture.texture; renderer.render(sharp.lift,glare_view);
+	lifted=true; screen_points_resize(); }
+// sharp_frame sizes frame_target to w by h pixels, or drops it (w 0). It is the target of frame_drawn (merge.ts), whose
+// picture is what has been drawn into it as of the last merge.
+let frame_drawn=null;
 function sharp_frame(w,h){
-	if(!w){ if(frame_target){ frame_target.dispose(); frame_target=null; } return; }
-	if(frame_target){ if(frame_target.width!==w||frame_target.height!==h) frame_target.setSize(w,h); return; }
-	frame_target=new THREE.WebGLRenderTarget(w,h,{ samples:renderer.getContext().getContextAttributes().antialias?4:0 });   // multisampled as the canvas is
-	frame_target.isXRRenderTarget=true; frame_target.texture.colorSpace=THREE.SRGBColorSpace; frame_target.texture.internalFormat="RGBA8"; }
+	if(!w){ if(frame_drawn){ frame_drawn.dispose(); frame_drawn=frame_target=null; } return; }
+	if(frame_drawn){ if(frame_target.width!==w||frame_target.height!==h) frame_drawn.size(w,h); return; }
+	frame_drawn=new Frame(renderer,w,h,renderer.getContext().getContextAttributes().antialias?4:0);   // multisampled as the canvas is
+	frame_target=frame_drawn.target; }
 // sharp_stand places a stand-in on each face of the detailed cockpit, sharing its geometry, where the face is this
 // frame; the count placed.
 function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
@@ -1779,13 +1827,20 @@ function sharp_stand(){ const root=pit_new.root; if(!root) return 0;
 		let p=sharp.proxies.get(o); if(!p){ p=new THREE.Mesh(o.geometry,sharp_marker); p.matrixAutoUpdate=false; p.layers.set(LAYER_OWN); sharp.mask.add(p); sharp.proxies.set(o,p); }
 		p.matrixWorld.copy(o.matrixWorld); p.visible=true; n++; });
 	return n; }
-// sharp_pass: after the cockpit pass into frame_target, its lights still set. The frame copied up onto the canvas, the
+// frame_raise draws the frame up onto the canvas where the view has nothing to draw there after it, by the glare where
+// there is any. The canvas keeps its pixels and its place in the page while the governor changes the frame's: a browser
+// may show what the page lays out a frame or more before the picture drawn for it, so a canvas remade or scaled by the
+// page to suit the frame's new size flashed the old picture at the wrong scale.
+function frame_raise(){ frame_drawn.merge(); renderer.setRenderTarget(null); if(glare_off||!glare_render(frame_drawn.picture.texture)) frame_copy(); }
+function frame_copy(){ sharp_copy.uniforms.u_frame.value=frame_drawn.picture.texture;
+	renderer.render(sharp.copy,glare_view); }
+// sharp_pass: after the cockpit pass into frame_target, its lights still set. The frame copied up onto the canvas, and where the faces want its pixels the
 // faces marked in the stencil, and the cockpit pass again inside them, the airframe outside left out (nothing of it
 // lies over a face). Every material it draws tests the mark for the pass alone.
 function sharp_pass(){
 	const began=performance.now(); let calls=0;
-	renderer.setRenderTarget(null); sharp_copy.uniforms.u_frame.value=frame_target.texture; renderer.render(sharp.copy,glare_view); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
-	if(ownship.group.visible&&sharp_stand()){
+	frame_drawn.merge(); renderer.setRenderTarget(null); frame_copy(); calls+=renderer.info.render.calls;   // autoClear: the canvas's colour, depth and stencil cleared first
+	if(sharp.faces&&ownship.group.visible&&sharp_stand()){
 		const g=ownship.group, x=g.userData.exterior?.object, shown=x?x.visible:false, list=sharp.materials;
 		renderer.autoClear=false; renderer.render(sharp.mask,cockpit_cam); calls+=renderer.info.render.calls;
 		if(x) x.visible=false;
@@ -1880,7 +1935,7 @@ function eye_settle(){ const m=eye.measured, day=tod_preset===TOD.day; eye.settl
 // eye_ahead meters the cockpit before its view first shows it, the jet shown for it as that view will (views_ready).
 function eye_ahead(gl){ const beside=ownship.group.parent.children; eye.settling=true;
 	pit_seen(new Set(),()=>{ beside.push(ownship.group);   // back in the scene, where eye_draw finds it
-		try{ if(pit_new_light()){ eye_light(); eye_draw(gl,false); } } finally{ beside.pop(); } }); }
+		try{ pit_new_pose(); if(pit_new_light()){ eye_light(); eye_draw(gl,false); } } finally{ beside.pop(); } }); }
 // eye_step, each frame before the scene is drawn: `seen` whether the cockpit view is drawn. The adaptation moves
 // while it is, by day only (by night the panels' own lights and the time of day's exposure show them), and the
 // cockpit takes it while it is seen. The frame it comes into view marks the cut (eye_cut).
@@ -1904,14 +1959,16 @@ function render_frame(){
 	{ const wanted=cfg.view==="cockpit"&&!!pit_new.fitted&&!!ownship.group.userData.pitnew; if(wanted!==sharp.wanted){ sharp.wanted=wanted; apply_size(); } }   // the detailed cockpit in view: its faces want the screen's pixels (sharp_pass); any other view lets frame_target go, the head-down one and the map too
 	eye_step(sharp.wanted);
 	ear_place();
-	if(cfg.view==="ddi"||cfg.view==="map") return;   // head-down, or the map: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
+	if(cfg.view==="ddi") pod_apart();   // and a targeting pod's picture, which a page there may show
+	if(cfg.view==="ddi"||cfg.view==="map"){ mirror.clock.reset(); return; }   // head-down, or the map: the opaque 2D panel covers the screen — skip the world passes entirely (the sim and audio run on; set_view marks cloud history stale for the return cut)
 	jets_shade(camera,cfg.view==="cockpit"); shade.follow(renderer,sun_dir,home_root.matrixWorld,cfg.shadows);
 	{ const eye=homeward(camera.position); const ahead=homeward(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(100).add(camera.position)), lens=camera.projectionMatrix.elements; woods?.frame(eye,{ x:(ahead.x-eye.x)/100, y:(ahead.y-eye.y)/100, z:(ahead.z-eye.z)/100 },Math.atan(Math.hypot(1/lens[0],1/lens[5])),sim_time); for(const a of airports) if(a.fittings) a.fittings.visible=Math.hypot(eye.x-a.x,eye.y,eye.z-a.z)<2600; }   // the lights' fittings are less than a pixel from farther
 	sun_follow(); ships_shade(camera); renderer.shadowMap.needsUpdate=true;   // the sun placed and her own map drawn, the frame's first pass over the scene draws the sun's; every later pass reuses it
 	// Cockpit split (#99), stateless per frame so nothing can strand a stale mask:
 	// in cockpit view the world passes skip the ownship layer entirely.
 	const pit = cfg.view==="cockpit";
-	pit_ready(pit);
+	const through=pit&&!!pit_station?.through?.();   // the helmet's own view out through the jet: none of it drawn, and the eye's adaptation held
+	pit_ready(pit); if(pit) pit_new_pose();
 	camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 	const dip=Math.max(camera.position.y,3)/45000;   // #108: where the cloud horizon band centres (sky_dome's ovc), a generous dip below the sea/sky line: a peak clipped below the line is invisible, a crest above it is the band
 	sky_mat.uniforms.u_dip.value=dip; cloud_mat.uniforms.uDip.value=dip;
@@ -1932,7 +1989,10 @@ function render_frame(){
 	{ const deck=CLOUDS[cfg.clouds], hour=cloud_shadow_uniforms.u_shadow_hour.value;
 		const under=deck&&deck.flat>0.5?1-THREE.MathUtils.smoothstep(camera.position.y,deck.base,deck.top):0, blackout=1+(hour-1)*under;
 		if(deck&&deck.flat>0.5) sky_mat.uniforms.u_ovc.value=cloud_mat.uniforms.uOvc.value=under;   // over a deck the sky is clear to the horizon
-		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; frame_size(star_buffer); stars.material.uniforms.u_scale.value=Math.max(1,star_buffer.y/1080); sea_step(); }   // the spectrum's sea at this moment
+		sky_mat.uniforms.u_blackout.value=blackout; cloud_mat.uniforms.uBlackout.value=deck&&deck.flat>0.5?hour:1; stars.material.uniforms.u_opacity.value=(TOD[cfg.tod]||TOD.day).stars*blackout; stars.material.uniforms.u_scale.value=Math.max(1,frame_height()/1080); sea_step(); }   // the spectrum's sea at this moment
+	place(scene); scene.matrixWorldAutoUpdate=false;   // everything shown, once for all the frame's passes
+	frame_drawn?.link();
+	const covered=cover_ready(pit&&!through);
 	if(cloud_active()){ size_rt(); march_turn(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
 		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
 		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
@@ -1943,6 +2003,7 @@ function render_frame(){
 		cloud_cell(++cloud_frame);
 		cloud_carry((MULTIPLAYER&&net&&net.time)?net.time():playback?playback_clock:flight_active?flight_get()[STATE.time]:sim_time);   // the core's clock, on which it moves the clouds' own air. Multiplayer: clouds drift on the SHARED session clock — a local mission clock puts every player's cloud field in a different place, and hiding in cloud must mean the same cloud for everyone
 		if(CLOUDS[cfg.clouds].flat<0.5) cloud_map_frame();
+		cover_shroud(covered);
 		if(cloud_shadow_uniforms.u_shadow_patch.value.w>0.0) cloud_shadow_render();   // before the VISIBLE scene render below, and after the shared cloud clock above: the sea and the land sample the map in the same frame the cloud above them is marched
 		renderer.setRenderTarget(rt_march); renderer.render(fs_scene,fs_cam);   // the raymarch (colour + reprojection depth)
 		const hr=1-hist_write;
@@ -1951,7 +2012,7 @@ function render_frame(){
 		acc_mat.uniforms.uPrevVP.value.copy(prevVP); acc_mat.uniforms.uInvVP.value.copy(invVP); acc_mat.uniforms.uCamPos.value.copy(camera.position);
 		acc_mat.uniforms.uHistValid.value=hist_valid?1.0:0.0; acc_mat.uniforms.uHistory.value=cloud_history();
 		renderer.setRenderTarget(rt_hist[hist_write]); renderer.render(acc_scene,fs_cam);   // blend into the reprojected history
-		renderer.setRenderTarget(frame_target); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all), into frame_target as the canvas while the faces are drawn sharp
+		renderer.setRenderTarget(frame_target); if(covered) cover_lay(); renderer.render(scene,camera);   // the player-visible scene: the EXACT no-clouds path (canvas MSAA and all), into frame_target as the canvas while the faces are drawn sharp
 		comp_mat.uniforms.tCloud.value=rt_hist[hist_write].texture; comp_mat.uniforms.uTexel.value.set(1/rt.width,1/rt.height);
 		comp_mat.uniforms.tDepthLow.value=rt.depthTexture; comp_mat.uniforms.tDepthHigh.value=rt.depthTexture;   // one buffer at full res: the depth weighting still stops the joint filter bleeding cloud across a silhouette, it simply no longer has a resolution gap to bridge
 		comp_mat.uniforms.uNear.value=camera.near; comp_mat.uniforms.uFar.value=camera.far;
@@ -1959,26 +2020,43 @@ function render_frame(){
 		air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit, flames:true },rt,{ through:rt_hist[hist_write].texture, stands:rt_march.texture[1] });
 		glare_mat.uniforms.u_cloud.value=rt_hist[hist_write].texture; glare_mat.uniforms.u_clouded.value=1;
 		prevVP.copy(curVP); hist_valid=true; hist_write=hr;   // this frame's accumulation is next frame's history
-	} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces(); renderer.setRenderTarget(frame_target); renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen); }
-	frame_size(_buf); shimmer.draw(renderer,camera,sim_time,_buf.x,_buf.y,frame_target);   // the ships' hot gas, over the world and before the cockpit
-	const through=pit&&!!pit_station?.through?.();   // the helmet's own view out through the jet: none of it drawn, and the eye's adaptation held
+	} else { glare_mat.uniforms.u_clouded.value=0; vapour_surfaces(); renderer.setRenderTarget(frame_target); if(covered) cover_lay(); renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen); renderer.autoClear=true; }
+	frame_size(_buf); shimmer.draw(renderer,camera,sim_time,_buf.x,_buf.y,frame_drawn);   // the ships' and the jets' hot gas, over the world and before the cockpit
 	mirror_frame();   // before the near pass, which draws the mirrors' faces
+	pod_frame();
 	if(pit){   // the near pass: ownship only, depth cleared, drawn OVER the composited world+clouds — clouds can never bleed onto the panel, and the world shows through the glass
+		if(frame_target&&sharp.once) sharp_lift(covered);
 		cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion);
 		const shaded=pit_new_light(); if(shaded) eye_light();   // the detailed cockpit's own sun, where it has one, as much of it as the eye takes
 		if(eye.cut&&sharp.wanted) eye_cut();   // the view just entered: the eye already adapted to it
+		place(pit_sun); place(pit_sun.target);   // what the light moved since the world was drawn
 		const began=performance.now();
 		const shown=ownship.group.visible; if(through) ownship.group.visible=false;
 		renderer.autoClear=false; renderer.clearDepth(); renderer.render(scene,cockpit_cam); renderer.autoClear=true;
 		if(pit_new.fitted){ const ms=performance.now()-began, was=pit_new.info; pit_new.info={ calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, ms:was&&was.ms!==undefined?was.ms+0.02*(ms-was.ms):ms }; }   // the cockpit pass's cost, its shadow map's included (#302): its calls, and the time its render call takes to submit them, smoothed over about 50 frames
 		if(!through){ frame_size(_buf); air_pass(cockpit_cam,_buf.x,_buf.y,{ own:true }); }   // the pilot's own vapour, over the jet it stands on
 		if(sharp.wanted&&!through) eye_meter();   // the cockpit metered for the eye's adaptation whenever it is in view, at every render scale: frame_target stands only while the frame is coarser than the screen
-		if(frame_target) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
+		if(frame_target&&!lifted) sharp_pass();   // the frame up onto the canvas, the faces drawn again at its pixels, under the same light
 		if(through) ownship.group.visible=shown; else pit_glazing_frame();   // the seat's glass readied for the next frame, and its cube's next face drawn
 		if(shaded){ sun.visible=true; pit_sun.visible=false; }
+		if(lifted){ lifted=false; screen_points_resize(); }
 	}
-	if(!glare_off) glare_render();
+	scene.matrixWorldAutoUpdate=true;
+	if(frame_target&&!pit) frame_raise(); else if(!glare_off) glare_render();
 }
+// What the cockpit hides of the world (cover.ts). cover_ready stands the jet's solid parts in over the view from the seat,
+// where the cockpit pass is about to draw them, and answers whether there are any; cover_lay clears the target now bound
+// and lays them in it, for the world to be drawn behind them with nothing cleared; and cover_shroud has the clouds' march
+// pass by what lies well inside their outline, by as much as the picture moves.
+const cover=new Cover(), shroud=new Shroud(); on_stop(()=>{ cover.dispose(); shroud.dispose(); });
+let cover_share=0;   // the margin inside the outline, as a share of the view's height
+function cover_ready(seated){ if(COVER_OFF||!seated||!ownship.group.visible) return false;
+	cockpit_cam.position.copy(camera.position); cockpit_cam.quaternion.copy(camera.quaternion); cockpit_cam.updateMatrixWorld();
+	return cover.stand(ownship.group,cockpit_cam)>0; }
+function cover_lay(){ renderer.autoClear=true; cover.lay(renderer,cockpit_cam); renderer.autoClear=false; }
+function cover_shroud(covered){ let found=null;
+	if(covered){ cover_share=cover_margin(cover_share,hist_valid?cover_stir(prevVP,invVP,camera.position,camera.aspect):0); found=shroud.find(renderer,cover,cockpit_cam,rt.width,rt.height,cover_cells(cover_share,rt.height)); }
+	for(const u of [cloud_mat.uniforms,acc_mat.uniforms]){ u.tCover.value=found; u.uCover.value=covered?1:0; } }
 // fog_toward gives the lit materials' haze the sky's horizon in the direction `view` faces (one colour a pass:
 // three's fog has no per-pixel sky).
 function fog_toward(view){
@@ -2066,14 +2144,14 @@ function mirror_plane(piece,eye,plane,out){ piece.mesh.updateWorldMatrix(true,fa
 	if(_mirror_normal.dot(_mirror_mean.subVectors(eye,_mirror_point))<0) _mirror_normal.negate();
 	plane.setFromNormalAndCoplanarPoint(_mirror_normal,_mirror_point); return mirror_virtual(eye,_mirror_point,_mirror_normal,out); }
 // mirror_frame runs between the world's passes and the cockpit's: it draws whatever half of an update falls due
-// (MirrorClock) and sets the faces to the live view while a fresh one stands, or to the sky alone.
+// (MirrorClock) and sets the faces to the live view, or to the sky alone until there is one.
 function mirror_frame(){ const now=performance.now();
 	if(MIRRORS_OFF||!mirror_live(cfg.view,cfg.effects_quality??2)||!mirror.pieces.length||!mirror_seen()){ mirror.clock.reset(); mirror_face_material(false); return; }
 	mirror_targets();
 	const step=mirror.clock.step(now,cloud_active()), was=renderer.getRenderTarget();
 	if(step==="scene") mirror_scene(now); else if(step==="clouds") mirror_clouds(now);
 	renderer.setRenderTarget(was);
-	const live=!!mirror.shown.texture&&now-mirror.shown.at<MIRROR_STALE*1000&&now-mirror.carried.at<MIRROR_STALE*1000;
+	const live=!!mirror.shown.texture&&mirror.clock.keeps(mirror.shown.at)&&mirror.clock.keeps(mirror.carried.at);
 	if(live){ const u=mirror.material.uniforms; u.tWorld.value=mirror.shown.texture; u.uWorld.value.copy(mirror.shown.view);
 		ownship.group.getWorldQuaternion(_mirror_turn);
 		for(let k=0;k<MIRROR_PIECES;k++){ const piece=mirror.pieces[k];
@@ -2118,7 +2196,7 @@ function mirror_scene(now){ const eye=camera.position, g=ownship.group, rays=[],
 function mirror_clouds(now){
 	if(!cloud_active()){ mirror.shown.texture=mirror.world.texture; mirror.shown.view.copy(mirror.view); mirror.shown.at=now; mirror.valid=false; return; }
 	const hr=1-mirror.write, u=cloud_mat.uniforms, a=acc_mat.uniforms, c=comp_mat.uniforms;
-	u.tDepth.value=mirror.world.depthTexture; u.uCamPos.value.copy(mirror.eye); cloud_bend(mirror.eye.y); u.uInvVP.value.copy(mirror.inverse); u.uJitter.value=(++mirror.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1);   // small enough to march whole
+	u.tDepth.value=mirror.world.depthTexture; u.uCamPos.value.copy(mirror.eye); cloud_bend(mirror.eye.y); u.uInvVP.value.copy(mirror.inverse); u.uJitter.value=(++mirror.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1); u.uCover.value=a.uCover.value=0;   // small enough to march whole; and the seat's cockpit hides none of it
 	renderer.setRenderTarget(mirror.march); renderer.render(fs_scene,fs_cam);
 	a.tCur.value=mirror.march.texture[0]; a.tAux.value=mirror.march.texture[1]; a.tWas.value=null; a.tHist.value=mirror.hist[hr].texture; a.tDepth.value=mirror.world.depthTexture; a.tPast.value=mirror.past.depthTexture; a.uPast.value=mirror.valid?1:0;
 	a.uPrevVP.value.copy(mirror.previous); a.uInvVP.value.copy(mirror.inverse); a.uCamPos.value.copy(mirror.eye); a.uHistValid.value=mirror.valid?1:0; a.uHistory.value=cloud_history();
@@ -2152,6 +2230,89 @@ if(DEV_MODE) (dev_global as any).dev_mirror_image=(layer)=>{   // dev: a layer's
 	let s=""; for(let i=0;i<px.length;i+=0x8000) s+=String.fromCharCode(...px.subarray(i,i+0x8000));
 	return { width:t.width, height:t.height, data:btoa(s) }; };
 
+// ============================================================================ the targeting pod's picture
+// What a targeting pod sees (pod.ts, pod-picture.ts; claude/plans/air-ground.md), drawn as the mirrors' world is: the
+// world from the pod's eye into pod_view.world, its clouds marched over it into pod_view.out the frame after, and the
+// view finished, grey and levelled, into pod_view.grey, which is read back onto pod_view.canvas without waiting for
+// it: the display pages draw that. Nothing is drawn while no page shows it. In infrared pod_picture.heat has the
+// world's shaders draw how warm things are in place of light.
+const pod=pod_lib.fresh(), flir=flir_lib.fresh();   // the pod, one to a jet, and what the F/A-18C's own page has set
+let pod_asked=null;   // what the aircraft asks of its pod this step (station.ts Carrier), null with none aboard
+const pod_view={ clock:new MirrorClock(pod_picture.RATE), camera:new THREE.PerspectiveCamera(4,1,5,camera.far), finish:pod_picture.levels(), scene:new THREE.Scene(), canvas:document.createElement("canvas"), image:null, pixels:null, buffer:null, sync:null,
+	world:null, past:null, out:null, march:null, grey:null, hist:[null,null], write:0, valid:false, jitter:0, view:new THREE.Matrix4(), inverse:new THREE.Matrix4(), previous:new THREE.Matrix4(),
+	level:{ middle:0.4, gain:1 }, black:false, drawn:-Infinity, ready:false, updates:0, draws:0 };   // drawn: when the last was, wall ms; ready: the canvas holds a picture of what the pod looks at
+pod_view.canvas.width=pod_view.canvas.height=pod_picture.SIDE; pod_view.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),pod_view.finish));
+function pod_targets(){ const v=pod_view, S=pod_picture.SIDE; if(v.world) return;
+	const display=t=>{ t.isXRRenderTarget=true; t.texture.colorSpace=THREE.SRGBColorSpace; t.texture.internalFormat="RGBA8"; return t; };   // as the mirrors' (mirror_targets)
+	[v.world,v.past]=[0,1].map(()=>{ const t=display(new THREE.WebGLRenderTarget(S,S)); t.depthTexture=new THREE.DepthTexture(S,S); return t; });
+	v.out=display(new THREE.WebGLRenderTarget(S,S,{ depthBuffer:false })); v.grey=new THREE.WebGLRenderTarget(S,S,{ depthBuffer:false });
+	v.march=new THREE.WebGLMultipleRenderTargets(S,S,2,{ depthBuffer:false, type:THREE.HalfFloatType }); v.march.texture[1].minFilter=v.march.texture[1].magFilter=THREE.NearestFilter;
+	v.hist=[0,1].map(()=>new THREE.WebGLRenderTarget(S,S,{ depthBuffer:false }));
+	v.pixels=new Uint8Array(S*S*4); v.image=new ImageData(new Uint8ClampedArray(v.pixels.buffer),S,S); }
+// pod_shown is whether a display the pilot is looking at shows the picture now.
+function pod_shown(){ if(!pod_asked||!pod_lib.looks(pod)||pod.masked) return false;
+	if(cfg.view!=="cockpit"&&cfg.view!=="ddi") return false;   // the views that draw the displays
+	if(pit_station) return !!pod_asked.shown;
+	const up=d=>ddi_state[d].page==="flir"&&!ddi_state[d].menu; return cfg.view==="ddi"?up(ddi_focus()):up("left")||up("right"); }
+// pod_frame runs between the world's passes and the cockpit's: it takes a picture that has come back, and draws
+// whatever half of the next falls due.
+function pod_frame(){ const v=pod_view, now=performance.now(); pod_read();
+	if(!pod_shown()){ v.clock.reset(); v.valid=v.ready=false; return; }
+	if(!pit_station&&flir.frozen&&v.ready) return;
+	const step=v.clock.step(now,!!cloud_active()); if(!step) return;
+	const was=renderer.getRenderTarget(); pod_picture.heat.value=pod.sensor==="infrared"?1:0;
+	try{ if(step==="scene") pod_scene(now); else pod_clouds(); }
+	finally{ pod_picture.heat.value=0; renderer.setRenderTarget(was); } }
+// pod_apart draws it in the head-down view, where the frame draws no world: what the frame would have settled first.
+function pod_apart(){ if(!pod_shown()){ pod_frame(); return; }
+	shade.follow(renderer,sun_dir,home_root.matrixWorld,cfg.shadows); sun_follow(); ships_shade(camera); renderer.shadowMap.needsUpdate=true;
+	sun_see(false); air_step(); light_settle(false); light_step(); sun_air(); sky_view_render(camera.position.y); sea_step();
+	place(scene); scene.matrixWorldAutoUpdate=false; pod_frame(); scene.matrixWorldAutoUpdate=true; }
+function pod_scene(now){ const v=pod_view, cam=v.camera, S=pod_picture.SIDE; pod_targets();
+	pod_picture.stand(cam,pod.eye,pod.look,pod.crown,pod.field,pod.range); cam.far=camera.far; cam.updateProjectionMatrix(); cam.layers.set(0);
+	const placed=scene.matrixWorldAutoUpdate, dots=stage_dots?.visible; scene.matrixWorldAutoUpdate=false; if(stage_dots) stage_dots.visible=false;   // the dots are the eye's: here a jet is its model
+	_mirror_fog.copy(scene.fog.color); fog_toward(cam); ships_each(()=>{ if(!ship_uniforms.ship_on.value) ship_shade(cam); });
+	woods?.mirrored(true); renderer.setRenderTarget(v.world); renderer.render(scene,cam); woods?.mirrored(false); v.draws=renderer.info.render.calls;
+	mirror_view(cam,v.view); v.inverse.copy(v.view).invert(); v.drawn=now; v.updates++;
+	if(!v.clock.pending){ air_pass(cam,S,S,{ trails:true, others:true }); v.valid=false; pod_finish(v.world.texture); }
+	scene.fog.color.copy(_mirror_fog); scene.matrixWorldAutoUpdate=placed; if(stage_dots) stage_dots.visible=dots; }
+// pod_clouds lays the clouds over what pod_scene drew, as mirror_clouds does over the mirrors'.
+function pod_clouds(){ const v=pod_view, cam=v.camera, S=pod_picture.SIDE;
+	if(!cloud_active()){ v.valid=false; pod_finish(v.world.texture); return; }
+	const hr=1-v.write, u=cloud_mat.uniforms, a=acc_mat.uniforms, c=comp_mat.uniforms, at=cam.position;
+	u.tDepth.value=a.tDepth.value=v.world.depthTexture; u.uNear.value=a.uNear.value=cam.near; u.uFar.value=a.uFar.value=cam.far;
+	u.uCamPos.value.copy(at); cloud_bend(at.y); u.uInvVP.value.copy(v.inverse); u.uJitter.value=(++v.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1); u.uCover.value=0; a.uCover.value=0;
+	renderer.setRenderTarget(v.march); renderer.render(fs_scene,fs_cam);
+	a.tCur.value=v.march.texture[0]; a.tAux.value=v.march.texture[1]; a.tWas.value=null; a.tHist.value=v.hist[hr].texture; a.tPast.value=v.past.depthTexture; a.uPast.value=a.uHistValid.value=v.valid?1:0;
+	a.uPrevVP.value.copy(v.previous); a.uInvVP.value.copy(v.inverse); a.uCamPos.value.copy(at); a.uHistory.value=cloud_history();
+	renderer.setRenderTarget(v.hist[v.write]); renderer.render(acc_scene,fs_cam);
+	mirror_copy.uniforms.tMap.value=v.world.texture; renderer.setRenderTarget(v.out); renderer.render(mirror_copy_scene,fs_cam);
+	c.tCloud.value=v.hist[v.write].texture; c.uTexel.value.set(1/S,1/S); c.tDepthLow.value=c.tDepthHigh.value=v.world.depthTexture; c.uNear.value=cam.near; c.uFar.value=cam.far;
+	renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;
+	_mirror_fog.copy(scene.fog.color); fog_toward(cam); air_pass(cam,S,S,{ trails:true, others:true },v.world,{ through:v.hist[v.write].texture, stands:v.march.texture[1] },true); scene.fog.color.copy(_mirror_fog);
+	u.uNear.value=a.uNear.value=camera.near; u.uFar.value=a.uFar.value=camera.far;
+	v.previous.copy(v.view); v.valid=true; v.write=hr; [v.world,v.past]=[v.past,v.world]; pod_finish(v.out.texture); }
+// pod_finish levels the view and asks for it back, one at a time; pod_read takes it once it has come.
+function pod_finish(texture){ const v=pod_view, u=v.finish.uniforms, gl=renderer.getContext(), S=pod_picture.SIDE; if(v.sync) return;
+	v.black=pod.sensor==="infrared"&&pod.polarity==="black"; if(pod.level!==null&&pod.gain!==null) v.level=pod_picture.manual(pod.gain,pod.level);
+	u.u_picture.value=texture; u.u_middle.value=v.level.middle; u.u_gain.value=v.level.gain; u.u_black.value=v.black?1:0;
+	renderer.setRenderTarget(v.grey); renderer.render(v.scene,fs_cam);
+	if(!v.buffer){ v.buffer=gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,v.buffer); gl.bufferData(gl.PIXEL_PACK_BUFFER,S*S*4,gl.STREAM_READ); }
+	else gl.bindBuffer(gl.PIXEL_PACK_BUFFER,v.buffer);
+	gl.readPixels(0,0,S,S,gl.RGBA,gl.UNSIGNED_BYTE,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); v.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); }
+function pod_read(){ const v=pod_view; if(!v.sync) return; const gl=renderer.getContext(), state=gl.clientWaitSync(v.sync,0,0); if(state===gl.TIMEOUT_EXPIRED) return;
+	gl.deleteSync(v.sync); v.sync=null; if(state===gl.WAIT_FAILED||!pod_lib.looks(pod)) return;
+	gl.bindBuffer(gl.PIXEL_PACK_BUFFER,v.buffer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,v.pixels); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+	v.canvas.getContext("2d").putImageData(v.image,0,0); v.ready=true;
+	if(pod.level===null||pod.gain===null) v.level=pod_picture.automatic(v.pixels,v.black,v.level); }
+// pod_near is how far off a thing counts as being when its distant model is chosen, for what the pod shows of it, by the
+// main view's field: Infinity while the pod shows nothing of it. pod_eye brings an eye as near what the pod looks at.
+function pod_near(at,size){ return pod_view.drawn>performance.now()-1000&&pod_shown()?pod_picture.nearer(pod_view.camera,at,size,camera.fov):Infinity; }
+const _pod_at=new THREE.Vector3();
+function pod_eye(eye){ if(!pod.place) return eye; _pod_at.set(pod.place.x,pod.place.y,pod.place.z); const near=pod_near(_pod_at,1), far=eye.distanceTo(_pod_at); return near<far?eye.lerp(_pod_at,1-near/far):eye; }
+if(DEV_MODE) (dev_global as any).dev_pod=(set)=>{ if(set) Object.assign(pod,set);   // dev: the pod's state, and how its picture is drawn
+	return { pod:JSON.parse(JSON.stringify(pod)), page:{ ...flir }, shown:pod_shown(), asked:pod_asked&&{ ...pod_asked, sight:undefined }, picture:{ ready:pod_view.ready, updates:pod_view.updates, draws:pod_view.draws, level:pod_view.level }, eye:camera.position.toArray(), things:pod_world.things.length }; };
+
 // ============================================================================ geometry
 function merge_geometries(geos){ let total=0; const parts=geos.map(g=>(g.index?g.toNonIndexed():g)); parts.forEach(g=>total+=g.attributes.position.count);
 	const pos=new Float32Array(total*3),nor=new Float32Array(total*3); let o=0;
@@ -2179,7 +2340,7 @@ function make_jet(){ const g=new THREE.Group();   // afterburner cones only — 
 // wing, its weight and area, for the vapour it draws. cockpit marks one with a cockpit to sit in: any
 // other is flown from the HUD view and the outside ones.
 const AIRCRAFT_MODELS={
-	fa18c:{ cockpit:true, far:fa18c_far_url, stages:fa18c_points.stages, length:17.07,
+	fa18c:{ cockpit:true, far:fa18c_far_url, stages:fa18c_points.stages, length:17.07, shine:{ roughness:0.61, metalness:0.02 },   // the mean of its paint's own surface map: any duller, and its sunlit top darkens as the distant model takes over
 		// Our own model (tools/fa18c), on every jet in every view, in its true frame: its origin, FS 456, WL 105, is the
 		// flight model's centre of gravity, as every point of the server's airframe is.
 		exterior:{ url:fa18c_model_url, points:fa18c_points },   // its distant stages (far) are cut from it in its own frame (tools/fa18c stages.py), hung where it hangs
@@ -2609,11 +2770,12 @@ const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_a
 // The models that come while the flight is flown (arrivals.ts), and the ms of a frame spent on them, past one step, and
 // on taking up their programs, past the wait for the first (drawn_ready)
 const arrivals=new Arrivals(), ARRIVING=4, READYING=8; on_stop(()=>arrivals.clear());
+const SENDING=4e6;   // bytes of a frame sent to the graphics card for a model on its way, past the last part of an image or one shape
 function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
 function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min); if(i<0) i=limits.length;
 	while(i<current&&size<limits[i]*STAGE_MARGIN) i++;   // a nearer stage only past its margin
 	return i; }
-function far_parse(bytes){ return new Promise((resolve,reject)=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder); loader.parse(bytes,"",resolve,reject); }); }
+function far_parse(bytes){ return new Promise((resolve,reject)=>{ const loader=new GLTFLoader(); loader.setMeshoptDecoder(unpacking); loader.parse(bytes,"",resolve,reject); }); }
 async function init_far_model(kind){ const spec=AIRCRAFT_MODELS[kind]; if(!spec||!spec.far||fleet_far[kind]) return; fleet_far[kind]="loading";
 	try{ const [gltf,rounds]=await Promise.all([far_parse(await asset_bytes(spec.far)),far_parse(await asset_bytes(rounds_far_url))]);
 		const body=ship_occlude(far_paint(spec.shine)), glow=new THREE.MeshBasicMaterial({ vertexColors:true });   // the burner glows unlit, as the full model's nozzles do on another jet
@@ -2670,7 +2832,7 @@ const _stage_sky=new THREE.Color(), _stage_ambient=new THREE.Color();
 // drawn as one, from the nth; it answers how many are laid, or -1 when the dots are wanted before they are built.
 function stage_pass(list,n,pos,col){
 	for(const st of list){ const g=st.group; if(!g||!g.userData.stages) continue;
-		const s=g.userData.stages, spec=AIRCRAFT_MODELS[s.kind||g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, d=_stage_eye.distanceTo(g.position), reach=s.reach||DOT_RANGE;
+		const s=g.userData.stages, spec=AIRCRAFT_MODELS[s.kind||g.userData.hasModel]||AIRCRAFT_MODELS.fa18c, away=_stage_eye.distanceTo(g.position), d=Math.min(away,pod_near(g.position,s.length||spec.length)), reach=s.reach||DOT_RANGE;
 		const was=g.userData.stage; let i=stage_for(screen_size(s.length||spec.length,d),Math.max(was,0),s.limits||stage_limits(spec,["medium","far"]));
 		if(i<3&&(st.shorn?.left||st.shorn?.right)) i=s.cut&&i>0?1:0;   // the distant models have both wings, but for a drone's medium one, cut as its wing went (stage_cut)
 		if(i<3&&s.show&&st.told?.lost) i=0;   // a tanker's far model has every piece on
@@ -2679,9 +2841,9 @@ function stage_pass(list,n,pos,col){
 		for(const r of (i===0&&g.userData.exterior?.rounds)||[]){ const held=st.racks?.nodes[r.name]; if(held?.visible) round_stage(held,r.folded?0:d); }   // a store is a fraction of the jet's size, so on one still in full it reaches its own distant stage kilometres sooner
 		{ const s=g.userData.stages; if(s.disc&&s.blades){ s.disc.visible=!g.userData.exterior?.still?.(st.moving); s.blades.visible=!s.disc.visible; } }   // a helicopter's rotors, as they were last seen to turn
 		if(i===0&&was>0&&presenting&&!s.show) apply_anim(st,0);   // posed afresh as it comes back into full view
-		if(i!==3||!g.visible||d>=reach||n>=DOT_MAX) continue;
+		if((d<away?stage_for(screen_size(s.length||spec.length,away),3,s.limits||stage_limits(spec,["medium","far"])):i)!==3||!g.visible||away>=reach||n>=DOT_MAX) continue;   // a jet the pod shows as its model is still a dot to the eye
 		if(!stage_dots) return -1;
-		const c=g.userData.stages.albedo, fade=THREE.MathUtils.clamp((reach-d)/DOT_FADE,0,1);
+		const c=g.userData.stages.albedo, fade=THREE.MathUtils.clamp((reach-away)/DOT_FADE,0,1);
 		pos.setXYZ(n,g.position.x,g.position.y,g.position.z); col.setXYZW(n,c.r*_stage_light.r,c.g*_stage_light.g,c.b*_stage_light.b,fade); n++; }
 	return n; }
 // update_stages picks each aircraft's and the carrier's stage for this frame's view.
@@ -2697,12 +2859,26 @@ function update_stages(){ camera.getWorldPosition(_stage_eye);
 // ship_stage draws the ship in hand full or far for this frame's view, and asks for what it will need: her full model is
 // many megabytes, so a ship but the pilot's own, if his aircraft can land on her, waits for hers until she stands near
 // enough to be drawn in it
-const SHIP_FAR=16, SHIP_REACH=30000;   // reference pixels: where a ship whose far model has not been measured (stagemeasure.py) swaps to it, a little sooner than the Ford's; m: how near one without any far model comes before her full one is loaded
-function ship_size(){ return screen_size(SHIP.length,_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))); }
+const SHIP_FAR=16, SHIP_REACH=30000, SHIP_SPECK=14;   // reference pixels: where a ship whose far model has not been measured (stagemeasure.py) swaps to it, a little sooner than the Ford's; m: how near one without any far model comes before her full one is loaded; reference pixels: where any ship's far model gives way to its speck (speck.ts)
+function ship_size(){ const away=_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z)); return screen_size(SHIP.length,Math.min(away,pod_near(_carrier_at,SHIP.length))); }
 function ship_stage(b){ const limits=SHIP.stages?stage_limits(SHIP,["far"]):[SHIP_FAR,DOT_LIMIT];
 	if(!b.loading&&running&&!loading&&!(b.again>performance.now())&&(b===home&&ship_own()||(SHIP.far&&!b.far_lost?ship_size()>limits[0]*0.6:_stage_eye.distanceTo(_carrier_at.set(CARRIER.x,CARRIER.deckY,CARRIER.z))<SHIP_REACH))) ship_call(b);
-	if(!carrier_far) return; const far=!carrier_model||stage_for(ship_size(),carrier_far.far?1:0,limits)>0;
-	if(far!==carrier_far.far){ carrier_far.far=far; carrier_far.group.visible=far; for(const o of carrier_far.near) o.visible=!far; } }
+	const f=carrier_far, size=ship_size(); if(!f) return;
+	const far=!carrier_model||stage_for(size,f.far?1:0,limits)>0, small=far&&!!f.specks&&stage_for(size,f.small?1:0,[SHIP_SPECK])>0;
+	if(far&&!f.asked&&running&&!loading&&size<SHIP_SPECK*1.5){ f.asked=true; arrivals.add(()=>speck_arrive(b),()=>1e9); }   // after every model still on its way
+	if(far!==f.far||small!==!!f.small) ship_shown(f,far,small); }
+// ship_shown draws a ship in full, by her far model, or by that one's speck, whose deck goes unseen as the far model's own does
+// where her full model lays hers (ship_paired)
+function ship_shown(f,far,small){ f.far=far; f.small=small; f.group.visible=far; for(const o of f.near) o.visible=!far;
+	for(const s of f.specks??[]){ const shows=!(s.deck&&f.paired); s.whole.visible=shows&&!small; s.speck.visible=shows&&small; } }
+// speck_arrive makes the speck of a ship's far model while the flight is flown, once for all the ships that share its shapes
+const specks=new WeakMap();
+function* speck_arrive(b){ const f=with_ship(b,()=>carrier_far), wholes=[], made=[]; f.group.traverse(o=>{ if(o.isMesh) wholes.push(o); });
+	for(const whole of wholes){ let shape=specks.get(whole.geometry);
+		if(!shape){ const size=new THREE.Vector3().setFromMatrixScale(whole.matrixWorld), cell=b.SHIP.length/SPECK; shape=yield* speck(whole.geometry,new THREE.Vector3(cell/size.x,cell/size.y,cell/size.z)); specks.set(whole.geometry,shape); }
+		const o=new THREE.Mesh(shape,whole.material); o.name=whole.name; o.position.copy(whole.position); o.quaternion.copy(whole.quaternion); o.scale.copy(whole.scale); o.renderOrder=whole.renderOrder; o.receiveShadow=true; o.visible=false;   // she casts no shadows so small (SHADE_LEAST)
+		whole.parent.add(o); made.push({ whole, speck:o, deck:ship_kept(whole,f.group) }); }
+	f.specks=made; }
 // ship_load asks for the far models of the ships at sea, which the loading page waits for; and ships_ready for what else
 // it waits for, the pilot's own ship in full where the flight opens aboard her or on the way to her, and answers whether
 // they are all in. From anywhere else she is drawn by her far model as the flight opens, and in full once that has come (ship_stage)
@@ -2729,7 +2905,8 @@ const SHIP_FAR_ORDER=0.5;   // after her deck and the rest of the world, before 
 // APART; an aircraft's, tools/sr22/far.py), as the full model's surface map does; one whose colours have three carries it in the paint and is drawn as it is
 const occlude_receivers=new WeakSet();   // a far model's parts share one material, which takes the term once
 function ship_occlude(material){ if(!material||occlude_receivers.has(material)) return material; occlude_receivers.add(material);
-	const before=material.onBeforeCompile, at="#include <aomap_fragment>";
+	const before=material.onBeforeCompile, at="#include <aomap_fragment>", key=material.customProgramCacheKey()+"occluded";
+	material.customProgramCacheKey=()=>key;   // three tells programs apart by the text of the last change to them, this one's on a ship and an aircraft alike: whichever was drawn first gave the other its program, and in a ship's an aircraft's far model did not show
 	material.onBeforeCompile=(sh,r)=>{ before.call(material,sh,r);
 		if(!sh.fragmentShader.includes(at)) console.warn("ship occlusion injection missed its token: three's chunks changed, and a distant ship's hollows are drawn as light as her sides");   // i18n-format-ok: developer console output, never shown to a user
 		sh.fragmentShader=sh.fragmentShader.replace(at,at+"\n#ifdef USE_COLOR_ALPHA\n\treflectedLight.indirectDiffuse*=vColor.a;\n#endif"); };
@@ -2744,7 +2921,7 @@ function ship_far(scene){ const far=ship_group(ship_copy(scene));
 function ship_kept(o,grp){ for(let p=o;p&&p!==grp;p=p.parent) if(CARRIER_KEEP.test(p.name||"")) return true; return false; }
 function ship_paired(){ const grp=carrier_model, f=carrier_far; if(!grp||!f) return;
 	f.near=[]; grp.traverse(o=>{ if(o.isMesh&&!ship_kept(o,grp)) f.near.push(o); });
-	f.group.traverse(o=>{ if(o.isMesh&&ship_kept(o,f.group)) o.visible=false; });
+	f.paired=true; f.group.traverse(o=>{ if(o.isMesh&&ship_kept(o,f.group)) o.visible=false; });
 	for(const o of f.near) o.visible=!f.far; }
 // ship_file is a ship's model as its file has it, parsed once for all the ships that wear it, and ship_copy one ship's
 // own: its shapes and pictures are shared, its materials hers, which take her shadows and her markings
@@ -2766,7 +2943,7 @@ function stages_fit(g){ const u=g.userData, inverse=new THREE.Matrix4().copy(g.m
 		return [b.min.toArray(),b.max.toArray()].map(w=>w.map(n=>+n.toFixed(2))); };   // i18n-format-ok: developer probe values
 	return { stages:box(u.stages.airframe), model:box(u.exterior&&u.exterior.object) }; }
 if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...remotes.values()])].filter(st=>st.group&&st.group.userData.stages&&!st.tanker).map(st=>({ kind:st.group.userData.stages.kind||st.group.userData.hasModel||"fa18c", stage:STAGES[Math.max(st.group.userData.stage,0)], fit:stages_fit(st.group), size:+screen_size((AIRCRAFT_MODELS[st.group.userData.hasModel]||AIRCRAFT_MODELS.fa18c).length,_stage_eye.distanceTo(st.group.position)).toFixed(2), distance:Math.round(_stage_eye.distanceTo(st.group.position)), visible:st.group.visible, at:[st.group.position.x,st.group.position.y,st.group.position.z].map(Math.round), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(st.group.position.clone().project(camera)) })),   // i18n-format-ok: developer probe values
-	carrier:carrier_far?{ stage:carrier_far.far?"far":"full", size:+ship_size().toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
+	carrier:carrier_far?{ stage:carrier_far.small?"speck":carrier_far.far?"far":"full", size:+ship_size().toFixed(1), screen:(v=>[v.x,v.y].map(c=>+c.toFixed(4)))(carrier_far.group.getWorldPosition(new THREE.Vector3()).project(camera)) }:null, dots:stage_dots?stage_dots.geometry.drawRange.count:0, dot:stage_dots?+stage_dots.material.size.toFixed(2):null });   // i18n-format-ok: developer probe values
 // dev_stage_measure: how much a model's swap between two of its stages changes the picture at `size` reference pixels
 // (its length, as the stages judge it), seen from each of `views` ([azimuth, elevation] degrees about it, in the
 // engine's frame) at the HUD view's field from as far as that size puts it, in a window of a screen `density` real
@@ -2775,13 +2952,15 @@ if(DEV_MODE) (dev_global as any).dev_stages=()=>({ jets:[...new Set([bandit,...r
 // encoded as the canvas is, and answers the largest change of any channel after a 3x3 box (a change a pixel wide
 // counts at a ninth), and the same between the first stage drawn twice, the floor any change stands on. model:
 // "carrier" (the pilot's), "ship:KEY" (any ship at sea, by her key in the fleet, once near enough to have loaded in
-// full), "jet:0-1" or "jet:1-2" (the first other jet carrying distant stages: full and medium, medium and far),
+// full), "speck:KEY" (her far model and its speck, once she has been small enough to have it), "jet:0-1" or "jet:1-2" (the first other jet carrying distant stages: full and medium, medium and far),
 // "tanker" or "drogue" (single player's tanker and its drogues, in full and by their far models),
 // or a round's kind (its full model and its distant stage, hung 400 m above that jet), or KIND_open, a store with its
 // tail or wings out; a rocket's fins are always out, since nobody sees one in its tube by itself. claude/scripts/air
 // stagemeasure.py reads it to find each model's switch.
 let measure_target=null;
 function measure_pair(model){
+	const small=/^speck:(.*)$/.exec(model); if(small){ const f=sailing.map(b=>b.SHIP.key===small[1]?with_ship(b,()=>carrier_far):null).find(f=>f?.specks); if(!f) return null; const was=[f.far,!!f.small];
+		return { object:f.group, length:ship_kit(small[1]).length, show:i=>ship_shown(f,true,i===1), done:()=>ship_shown(f,...was) }; }
 	const b=model==="carrier"?hand:model.startsWith("ship:")?sailing.find(b=>b.SHIP.key===model.slice(5)):undefined;
 	if(b) return with_ship(b,()=>{ const f=carrier_far; if(!f||!carrier_model) return null; const was=f.far;
 		const show=i=>{ f.group.visible=i===1; for(const o of f.near) o.visible=i!==1; };
@@ -2817,11 +2996,12 @@ if(DEV_MODE) (dev_global as any).dev_stage_measure=(model,size,views,density=2,b
 	const n=Math.max(1,Math.round(box*density)), w=Math.min(2048,Math.ceil(2*radius/pair.length*size*density*1.1)+2*n+8), read=new Uint8Array(w*w*4), [a,b,c]=[0,1,2].map(()=>new Float64Array(w*w*4));
 	if(!measure_target){ measure_target=new THREE.WebGLRenderTarget(w,w,{ samples:renderer.getContext().getContextAttributes().antialias?4:0 }); measure_target.isXRRenderTarget=true; measure_target.texture.colorSpace=THREE.SRGBColorSpace; measure_target.texture.internalFormat="RGBA8"; }   // as frame_target: the screen to three
 	else measure_target.setSize(w,w);
-	const saved={ position:camera.position.clone(), quaternion:camera.quaternion.clone(), up:camera.up.clone(), fov:camera.fov, aspect:camera.aspect, view:camera.view&&camera.view.enabled?{...camera.view}:null, layers:camera.layers.mask,
+	const saved={ position:camera.position.clone(), quaternion:camera.quaternion.clone(), up:camera.up.clone(), fov:camera.fov, near:camera.near, aspect:camera.aspect, view:camera.view&&camera.view.enabled?{...camera.view}:null, layers:camera.layers.mask,
 		sky:sky.position.clone(), stars:stars.position.clone(), ocean:ocean?ocean.position.clone():null, sun:sun.position.clone(), target:sun.target.position.clone(), fog:scene.fog.color.clone(), haze:scene.fog.density, disc:atmosphere_uniforms.u_sun_disc.value };
 	const out=[], hidden=[];
 	scene.traverse(o=>{ if((o.isPoints||o.isSprite)&&o.visible){ o.visible=false; hidden.push(o); } });   // her lights, the dots and the particles: drawn alike over either stage, and a light's sprite clipped by either hull's surface would be judged as the hull
 	atmosphere_uniforms.u_sun_disc.value=0;   // a model over the sun's disc is lost in its glare, and an edge a pixel off against it would be judged as a model's whole change
+	if(!/^(carrier$|ship:|speck:)/.test(model)) camera.near=Math.max(camera.near,distance-1.5*radius);   // 5 km off, the depth buffer cannot tell half a metre: a jet's ducts and bays show through its skin, and a stage like the jet itself was judged against that. A ship's order of drawing settles hers
 	try{ camera.fov=field; camera.aspect=1; camera.updateProjectionMatrix(); camera.layers.set(0);
 		for(const [azimuth,elevation] of views){ const e=elevation*D2R, z=azimuth*D2R;
 			camera.position.set(centre.x+distance*Math.cos(e)*Math.sin(z),centre.y+distance*Math.sin(e),centre.z+distance*Math.cos(e)*Math.cos(z));
@@ -2834,7 +3014,7 @@ if(DEV_MODE) (dev_global as any).dev_stage_measure=(model,size,views,density=2,b
 			for(let k=0;k<shifts**2;k++){ camera.setViewOffset(height,height,(height-w)/2+k%shifts/shifts,(height-w)/2+Math.floor(k/shifts)/shifts,w,w); draw(0,a); draw(1,b); draw(0,c); }
 			out.push({ view:[azimuth,elevation], change:+measure_change(a,b,w,n).toFixed(2), floor:+measure_change(a,c,w,n).toFixed(2), ...(images?{ images:[a,b].map(y=>{ const x=Uint8Array.from(y,Math.round); let s=""; for(let i=0;i<x.length;i+=8192) s+=String.fromCharCode(...x.subarray(i,i+8192)); return btoa(s); }) }:{}) }); } }   // i18n-format-ok: developer probe values; images: each stage's pixels (RGBA, bottom row first), for a look
 	finally{ pair.done(); renderer.setRenderTarget(null); for(const o of hidden) o.visible=true;
-		camera.position.copy(saved.position); camera.quaternion.copy(saved.quaternion); camera.up.copy(saved.up); camera.fov=saved.fov; camera.aspect=saved.aspect;
+		camera.position.copy(saved.position); camera.quaternion.copy(saved.quaternion); camera.up.copy(saved.up); camera.fov=saved.fov; camera.near=saved.near; camera.aspect=saved.aspect;
 		if(saved.view) camera.setViewOffset(saved.view.fullWidth,saved.view.fullHeight,saved.view.offsetX,saved.view.offsetY,saved.view.width,saved.view.height); else camera.clearViewOffset();
 		camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camera.layers.mask=saved.layers;
 		sky.position.copy(saved.sky); stars.position.copy(saved.stars); if(ocean&&saved.ocean) ocean.position.copy(saved.ocean);
@@ -2846,11 +3026,17 @@ if(DEV_MODE) (dev_global as any).dev_stage_measure=(model,size,views,density=2,b
 // centimetre from the eye and otherwise wins every click aimed up or right.
 function shown(o){ let n=o; while(n){ if(n.visible===false) return false; n=n.parent; } return true; }
 // A drawn face's resolution follows its size on screen (#121), as the DDIs' does: face_canvas makes its canvas and
-// texture at the face's own pixels, the units its drawing works in, and face_sharpen, every 120 ms in the pit, steps
-// the canvas to the screen pixels the face covers, with the DDIs' hysteresis, and back to its own pixels once it is
-// off screen. A step copies the old picture across, so the face never shows blank, and the face's owner redraws it
-// (sharp_faces); every drawing starts at face_context, which scales the context to the canvas.
+// texture at the face's own pixels, the units its drawing works in, and face_sharpen, every 120 ms in the pit, sizes
+// the canvas to the pixels the face covers. An aircraft's own display (seat.ts) takes the DDIs' sizes, FACE_FINE times
+// as fine as it shows but no finer for that than its own dots, so that one of a thousand dots a side that shows two
+// hundred pixels across is drawn, and sent to the graphics card, at some four hundred.
+// The F/A-18C's other faces, small ones all, step up from their own pixels, and back once off screen. A step copies the
+// old picture across, so the face never shows blank, and the face's owner redraws it (sharp_faces); every drawing
+// starts at face_context, which scales the context to the canvas.
 const FACE_STEPS=[1,2,4], FACE_LIMIT=2048;   // FACE_LIMIT: the most canvas pixels a side
+// FACE_FINE: a canvas blends a line thinner than one of its dots in the screen's own values, which loses most of the
+// line's light; the mipmaps average in true light. So a display is drawn finer than it shows, and they take it down.
+const FACE_FINE=2;
 function face_canvas(width,height){ const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
 	return { canvas, tex:face_texture(canvas), pixels:[width,height], scale:1 }; }
 // face_texture: a drawn face's texture, mipmapped and filtered across its slope, so its lettering stays whole wherever its
@@ -2863,20 +3049,31 @@ function face_context(f){ const x=f.canvas.getContext("2d"); x.setTransform(f.sc
 // A quad of four corners is read at its own corners, found by their uv (a plane laid flat and turned, or the
 // cockpit's glass laid where the points file puts it, cockpit.ts glass); anything else at its box's face in its plane.
 const _face_corners=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
-function face_extent(mesh,dpr){ const g=mesh.geometry, position=g.getAttribute("position"), uv=g.getAttribute("uv"), [a,c,d,e]=_face_corners;
-	if(position&&uv&&position.count===4) for(let i=0;i<4;i++) _face_corners[(uv.getX(i)>0.5?1:0)+(uv.getY(i)>0.5?2:0)].fromBufferAttribute(position,i);   // a its (0,0) corner, c (1,0), d (0,1), e (1,1)
+// A sheet's piece (seat.ts spread) is read at its own four, laid top left, top right, foot left, foot right.
+function face_extent(mesh,dpr,piece){ const g=mesh.geometry, position=g.getAttribute("position"), uv=g.getAttribute("uv"), [a,c,d,e]=_face_corners;
+	if(piece!==undefined) [d,e,a,c].forEach((v,i)=>v.fromBufferAttribute(position,4*piece+i));
+	else if(position&&uv&&position.count===4) for(let i=0;i<4;i++) _face_corners[(uv.getX(i)>0.5?1:0)+(uv.getY(i)>0.5?2:0)].fromBufferAttribute(position,i);   // a its (0,0) corner, c (1,0), d (0,1), e (1,1)
 	else { if(!g.boundingBox) g.computeBoundingBox(); const b=g.boundingBox; a.set(b.min.x,b.min.y,0); c.set(b.max.x,b.min.y,0); d.set(b.min.x,b.max.y,0); e.set(b.max.x,b.max.y,0); }
 	let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
 	for(const v of _face_corners){ v.applyMatrix4(mesh.matrixWorld).project(cockpit_cam); if(v.z>1) return null;   // behind the eye
 		left=Math.min(left,v.x); right=Math.max(right,v.x); low=Math.min(low,v.y); high=Math.max(high,v.y); }
 	if(right<-1||left>1||high<-1||low>1) return null;
 	return [Math.hypot((c.x-a.x)*HW,(c.y-a.y)*HH)*0.5*dpr, Math.hypot((d.x-a.x)*HW,(d.y-a.y)*HH)*0.5*dpr]; }
+// face_dpr: the pixels a face is drawn at to a CSS pixel: the frame's under the render scale the governor sets and any
+// supersampling, or the screen's while sharp_pass draws the faces at them.
+function face_dpr(){ return (frame_target&&!sharp.faces?frame_target:renderer.domElement).width/Math.max(1,innerWidth); }
+// face_need: the pixels a face covers to each of its own, the most of any piece of a sheet; 0 with none of it on screen.
+function face_need(f,dpr){ const parts=f.face?.parts; let need=0;
+	for(let k=0;k<(parts?parts.length:1);k++){ const e=face_extent(f.mesh,dpr,parts?k:undefined), [w,h]=parts?[parts[k].width,parts[k].height]:f.pixels; if(e) need=Math.max(need,e[0]/w,e[1]/h); }
+	return need; }
+// face_scale: the scale for a face that wants need canvas pixels to each of its own, an aircraft's own display fine times as fine.
+function face_scale(f,need,fine=1){ const longest=Math.max(...f.pixels); if(!f.face) return face_step(f.scale,need,FACE_LIMIT/longest);
+	const want=Math.max(need,Math.min(need*fine,1)); return ddi_size(want*longest,Math.round(f.scale*longest),want>1?Math.max(FACE_LIMIT,longest):longest)/longest; }
 // face_step: the scale for a face drawn at scale that wants need canvas pixels to each of its own, at most most.
 function face_step(scale,need,most){ if(need<=scale*1.15&&need>=scale*0.45) return scale;
 	return Math.min(FACE_STEPS.find(v=>v>=need)??FACE_STEPS[FACE_STEPS.length-1],Math.max(1,most)); }
 // face_sharpen: a face stepped to its size on screen; true when it stepped, and wants redrawing.
-function face_sharpen(f,dpr){ const e=face_extent(f.mesh,dpr), [w,h]=f.pixels;
-	const next=face_step(f.scale,e?Math.max(e[0]/w,e[1]/h):0,FACE_LIMIT/Math.max(w,h)); if(next===f.scale) return false;
+function face_sharpen(f,dpr){ const [w,h]=f.pixels, next=face_scale(f,face_need(f,dpr),FACE_FINE); if(next===f.scale) return false;
 	const canvas=document.createElement("canvas"); canvas.width=Math.round(w*next); canvas.height=Math.round(h*next);
 	canvas.getContext("2d").drawImage(f.canvas,0,0,canvas.width,canvas.height);   // the old picture until the owner redraws
 	f.canvas=canvas; f.scale=next; f.tex.dispose(); f.tex.image=canvas; f.tex.needsUpdate=true; return true; }   // WebGL2 canvas textures get immutable storage: a new size needs a new allocation
@@ -2884,7 +3081,7 @@ function face_sharpen(f,dpr){ const e=face_extent(f.mesh,dpr), [w,h]=f.pixels;
 function sharp_faces(u){ return [["radalt",u.radalt,f=>{ f.last=0; }],["rwr",u.rwr,f=>{ f.last=0; }],
 	["brake",u.brake,f=>{ f.psi=null; }],["cabin",u.cabin,f=>{ f.feet=null; }],["clock",u.clock,f=>{ f.shown=""; clock_draw(f); }],["hydraulic",u.hydraulic,f=>{ f.one=null; }],["battery",u.battery,f=>{ f.e=null; }],
 	...["asi","alt","vsi","adi"].map(k=>[k,u.standby&&u.standby[k],()=>{ u.standby.last=0; }]),
-	...pit_new.windows.map(w=>["window."+w.name,w,()=>{ if(w.kind==="ifei") ifei_dirty=true; else ufc_dirty=true; }]),...pit_laid.filter(f=>!f.face.parts).map(f=>[f.mesh.name,f,()=>{ f.due=-Infinity; }])].filter(([,f])=>f); }
+	...pit_new.windows.map(w=>["window."+w.name,w,()=>{ if(w.kind==="ifei") ifei_dirty=true; else ufc_dirty=true; }]),...pit_laid.map(f=>[f.mesh.name,f,()=>{ f.due=-Infinity; }])].filter(([,f])=>f); }
 function faces_sharpen(dpr){ for(const [,f,redraw] of sharp_faces(ownship.group.userData)) if(face_sharpen(f,dpr)) redraw(f); }
 // faces_shown: what the master arm panel, the station select buttons and the RWR control indicator show now
 // (faces.ts Shown), for the cockpit's lights (lamps_update)
@@ -3185,7 +3382,7 @@ function ground_press(){ set_master(master==="ag"?"nav":"ag"); }
 function surfaced(){ return SURFACE&&master==="ag"; }
 // agr_commanded: the mission computer commands AGR (#23, the DCS guide): a target designated in A/G by anything but
 // the radar itself, which goes on mapping with its own designation stabilised on its picture (#24)
-function agr_commanded(){ const d=nav.designation; return surfaced()&&(aim_ranging()||!!d&&d.stage==="tgt"&&d.sensor!=="radar"); }
+function agr_commanded(){ const d=nav.designation; return surfaced()&&(aim_ranging()||!!d&&d.stage==="tgt"&&d.sensor!=="radar"&&d.sensor!=="pod"); }
 // agr_line: the line AGR ranges along: to the CCIP impact while it ranges for CCIP (aim_ranging), else to the target
 const _agr_line=new THREE.Vector3();
 function agr_line(){ if(!RADAR.surface) return null;
@@ -3224,7 +3421,7 @@ let ddi_dirty=false;   // a pushbutton press redraws NOW — the 120 ms cadence 
 // NETS and MIDS stand at pushbuttons 4 and 6 in a jet with MIDS, as this one is: NATOPS
 // leaves their displays to the NATIP, which we do not hold, so they are left off too.
 const DDI_MENUS={
-	tac:[ [5,"STORES","sms"],[4,"RDR ATTK","rdr"],[3,"HUD","hud"],[13,"SA","sa"],[17,"EW","ew"] ],
+	tac:[ [5,"STORES","sms"],[4,"RDR ATTK","rdr"],[3,"HUD","hud"],[13,"SA","sa"],[17,"EW","ew"],[6,"FLIR","flir"] ],
 	supt:[ [2,"HSI","hsi"],[1,"ADI","adi"],[3,"HMD","hmd"],[5,"GPS","gps"],[11,"CHKLST","chklst"],[12,"ENG","eng"],[15,"FCS","fcs"],[20,"FUEL","fuel"],[19,"FPAS","fpas"],[16,"UFC BU","backup"],[10,"MUMI","mumi"],[8,"BIT","bit"] ] };
 function button_of(lx,ly){   // 512-space point -> pushbutton number, 0 between slots (five 80 px slots along the 56..456 span of each edge)
 	const slot=v=>{ const k=Math.floor((v-56)/80); return k>=0&&k<5?k:-1; };
@@ -3250,7 +3447,7 @@ function ddi_press(display,pb){   // true when the press did something (consumes
 	const m=mc(); if(avionics.standby(m)) return false;   // neither mission computer: nothing to press (2.13.4.2.1)
 	if(display_test.on){ if(pb===5) pattern_stop(); else if(!display_test.pressed[display].includes(pb)) display_test.pressed[display].push(pb); ddi_dirty=true; return true; }   // the displays' test pattern: a circle by each button pressed, STOP to end it (2.20.3.10.1)
 	if(pb===18&&(st.menu||st.page!=="grid")){ if(!st.menu&&st.page==="hmd"){ helmet.exit(hmd); hmd.setup=false; } st.menu=st.menu==="tac"?"supt":"tac"; ddi_dirty=true; return true; }   // MENU alternates the two menus; the grid display has its S shift there instead. Off the HMD format it ends an alignment (2.21.12.3)
-	if(st.menu){ const row=DDI_MENUS[st.menu].find(r=>r[0]===pb&&avionics.offered(st.menu,r[2],m));
+	if(st.menu){ const row=DDI_MENUS[st.menu].find(r=>r[0]===pb&&ddi_offers(display,st.menu,r[2],m));
 		if(row&&row[2]==="gps"){ ddi_show(display,"hsi"); hsi_state.level="data"; hsi_state.check=false; if(hsi_state.data!=="gps") data_press(3,display); }   // GPS: the HSI, on its GPS point data display (figure 24-8, #83)
 		else if(row&&row[2]){ ddi_show(display,row[2]); } return !!(row&&row[2]); }   // menu picks record into the master mode's set (#15)
 	if(display===caution_page()) return false;   // the dedicated caution display has no options of its own
@@ -3269,7 +3466,7 @@ function ddi_render(x,size,display){   // size-agnostic: draws the display's cur
 	if(display_test.on){ pattern_draw(x,display); return; }
 	if(st.menu){ const name=st.menu==="tac"?"TAC":"SUPT", w=x.measureText(name).width;   // the menu's name boxed just above MENU (2.13.4.2.1)
 		x.fillText(name,256,446); x.strokeRect(256-w/2-8,446-17,w+16,34);
-		for(const [pb,label,page] of DDI_MENUS[st.menu]) if(avionics.offered(st.menu,page,m)) ddi_legend(x,pb,label,!!page,!!page&&page===st.page); }   // less what a mission computer off takes away
+		for(const [pb,label,page] of DDI_MENUS[st.menu]) if(ddi_offers(display,st.menu,page,m)) ddi_legend(x,pb,label,!!page,!!page&&page===st.page); }   // less what a mission computer off takes away
 	else if(display===caution_page()) caution_display(x,display);   // the dedicated caution display in the HSI's place
 	else{ const p=DDI_PAGES[st.page]; if(p) p.draw(x,display); }
 	if(display===(caution_page()||caution_host())) cautions_draw(x);
@@ -3382,13 +3579,13 @@ function pattern_stop(){ display_test.on=false; avionics.stop(bit); ddi_dirty=tr
 function equipment(){ const m=mc(), core=last_out, hurt=(core&&fcs_jams(core)>0)||electrics.mech, lit=(d)=>displays[d].mode==="off"||(d==="center"&&displays[d].brt<=0)?"off":"ok";
 	const ins=nav.ins.mode==="off"?"off":nav.ins.mode==="align"?"wait":"ok";
 	const gps=!nav.gps.on?"off":nav.gps.search>0?"wait":navigate.cautions(nav).includes("GPS DEGD")?"degraded":"ok";
-	return { mc1:m.one?"ok":"off", mc2:m.two?"ok":"off", fcsa:hurt?"degraded":"ok", fcsb:hurt?"degraded":"ok", rdr:"ok", sms:ownship.torn?"degraded":"ok", wpns:"ok",
+	return { mc1:m.one?"ok":"off", mc2:m.two?"ok":"off", fcsa:hurt?"degraded":"ok", fcsb:hurt?"degraded":"ok", rdr:"ok", flir:!pod_aboard()?"absent":!buses.ac||sensors.infrared==="off"?"off":pod.power==="warming"?"wait":"ok", sms:ownship.torn?"degraded":"ok", wpns:"ok",
 		ins, adc:"ok", ils:radios.ils.on?"ok":"off", bcn:radios.beacon.on?"ok":"off", dl:radios.link.on?"ok":"off", ralt:radalt_on?"ok":"off", tcn:radios.tacan.on?"ok":"off", gps,
 		lddi:lit("left"), rddi:lit("right"), mpcd:lit("center"), hud:knob_level("symbology")>0?"ok":"off", ifei:"ok", dms:"ok", hmd:!hmd.on?"off":helmet.starting(hmd)?"wait":"ok", sdc:"ok", mu:"ok", rwr:suite.receiver.power?"ok":"off", ale:suite.dispenser==="off"?"off":"ok", aspj:suite.jammer==="off"?"off":"ok",
 		csc:"ok", ics:"ok", iff:squawk.on?"ok":"off", com1:uhf.one.on?"ok":"off", com2:uhf.two.on?"ok":"off", l16:terminal.on?"ok":"off" }; }
 const ASPJ_TEST=avionics.UNITS.find(u=>u.key==="aspj").seconds;   // how long the jammer's test runs, at the ECM knob's BIT as from the BIT display
 // avionics_frame steps the tests and the BIT advisory, keeps the radar quiet while it is in test,
-// and takes a display off a page its mission computer no longer drives, to the menu.
+// and takes a display off a page its mission computer no longer drives, or whose pod has gone, to the menu.
 function avionics_frame(dt){ bit_take(); const m=mc();
 	avionics.step(bit,equipment(),dt,DDI_ORDER.some(d=>!ddi_state[d].menu&&ddi_state[d].page==="bit"));
 	helmet_frame(dt);
@@ -3397,7 +3594,7 @@ function avionics_frame(dt){ bit_take(); const m=mc();
 	if(ufc_test.at>-Infinity){ ufc_dirty=true; if(sim_time-ufc_test.at>=10) ufc_test.at=-Infinity; }   // the UFC's test runs its two five-second periods
 	if(!m.one&&hsi_state.level!==""&&hsi_state.level!=="mode"){ hsi_state.level=""; hsi_state.slew=false; ddi_dirty=true; }   // the backup HSI has no position, update or data sublevel (25.1.2)
 	for(const d of DDI_ORDER){ const st=ddi_state[d], menu=["tac","supt"].find(k=>DDI_MENUS[k].some(r=>r[2]===st.page));
-		if(!st.menu&&menu&&!avionics.offered(menu,st.page,m)){ st.menu="tac"; ddi_dirty=true; } }
+		if(!st.menu&&menu&&!ddi_offers(d,menu,st.page,m)){ st.menu="tac"; ddi_dirty=true; } }
 	if(bit_moved()) ddi_dirty=true; }
 // helmet_frame runs the JHMCS (helmet.ts): power from its OFF/BRT knob and the ac buses; an alignment ended
 // by a master mode change - an A/A weapon selected among them - ACM selected or the TDC given to another
@@ -3483,7 +3680,7 @@ function pattern_draw(x,display){ const t=sim_time-display_test.at;
 // INS MAINT, on the wheels, shows the post flight data (2.20.6.3, figure 2-50). CONFIG shows the
 // configuration display: the country code and the mission computers' OFP, the only idents the game
 // has (2.20.6.1, figure 2-49).
-const BIT_LEGENDS={ fcs:{ 5:["FCS"] }, sensors:{ 5:["RDR"] }, stores:{ 5:["SMS"] }, comm:{ 5:["CSC"], 4:["ICS"], 3:["IFF"], 2:["D/L"], 11:["COM1"], 12:["COM2"], 15:["MIDS"] }, nav:{ 5:["INS"], 4:["ADC"], 3:["ILS"], 2:["RALT"], 1:["TCN"], 13:["GPS"] },
+const BIT_LEGENDS={ fcs:{ 5:["FCS"] }, sensors:{ 5:["RDR"], 4:["FLIR"] }, stores:{ 5:["SMS"] }, comm:{ 5:["CSC"], 4:["ICS"], 3:["IFF"], 2:["D/L"], 11:["COM1"], 12:["COM2"], 15:["MIDS"] }, nav:{ 5:["INS"], 4:["ADC"], 3:["ILS"], 2:["RALT"], 1:["TCN"], 13:["GPS"] },
 	displays:{ 5:["DDI","MPCD","HUD"], 4:["IFEI"], 2:["DMS"], 11:["HMD"] }, monitor:{ 5:["SDC"], 4:["MU"] }, ew:{ 3:["ALE-47"] } };
 function bit_press(pb){ const level=bit_state.level, conditions=equipment(), grounded=!!ownship.grounded, consent={ grounded, consent:false, test:nav.ins.knob==="test" };
 	if(pb===10){ avionics.stop(bit); ufc_test.at=-Infinity; hmd.patterns=-1; return true; }   // STOP: every test in progress ends (2.20.3.10.3), and the HMD's test patterns (2.21.11.2)
@@ -3499,11 +3696,11 @@ function bit_press(pb){ const level=bit_state.level, conditions=equipment(), gro
 		if(bit_state.select) avionics.start(bit,avionics.within(group.key).map(u=>u.key),conditions,consent); else bit_state.level=group.key;
 		return true; }
 	if(pb===8){ bit_state.level=""; return true; }
-	if(pb===6){ avionics.start(bit,avionics.within(level).map(u=>u.key),conditions,consent); return true; }   // ALL
+	if(pb===6){ avionics.start(bit,avionics.within(level,conditions).map(u=>u.key),conditions,consent); return true; }   // ALL
 	if(level==="nav"&&bit.asking) return (pb===20||pb===16)&&avionics.place(bit);   // GND or CV
 	if(level==="nav"&&pb===19&&grounded){ bit_state.level="ins"; bit_state.post=1; return true; }   // INS MAINT
 	if(level==="displays"&&pb===3){ ufc_test.at=sim_time; return true; }
-	const units=avionics.within(level).filter(u=>u.button===pb&&(!u.ground||grounded)); if(!units.length) return false;
+	const units=avionics.within(level,conditions).filter(u=>u.button===pb&&(!u.ground||grounded)); if(!units.length) return false;
 	avionics.start(bit,units.map(u=>u.key),conditions,consent);
 	if(level==="displays"&&pb===5) pattern_start();
 	return true; }
@@ -3536,9 +3733,9 @@ function ddi_bit(x){ const level=bit_state.level, conditions=equipment(), ground
 		return; }
 	const group=avionics.GROUPS.find(g=>g.key===level);
 	x.textAlign="center"; x.fillText(group.label,256,96);
-	avionics.within(level).forEach((u,k)=>{ x.textAlign="left"; x.fillText(u.label,180,130+k*20); x.fillText(avionics.status(u,conditions,bit),290,130+k*20); });
+	avionics.within(level,conditions).forEach((u,k)=>{ x.textAlign="left"; x.fillText(u.label,180,130+k*20); x.fillText(avionics.status(u,conditions,bit),290,130+k*20); });
 	ddi_legend(x,6,"ALL",true,false); ddi_legend(x,8,"BIT",true,false);
-	for(const [pb,words] of Object.entries(BIT_LEGENDS[level]||{})){ if(avionics.within(level).filter(u=>u.button===+pb).every(u=>u.ground&&!grounded)) continue;   // a test not allowed in flight has no legend there
+	for(const [pb,words] of Object.entries(BIT_LEGENDS[level]||{})){ if(avionics.within(level,conditions).filter(u=>u.button===+pb).every(u=>u.ground&&!grounded)) continue;   // a test not allowed in flight has no legend there
 		if(words.length===1) ddi_legend(x,+pb,words[0],true,false);
 		else { x.textAlign="left"; x.font="20px monospace"; words.forEach((word,k)=>x.fillText(word,10,96+80*(5-+pb)+(k-1)*20)); x.font="18px monospace"; } }
 	if(level==="displays") ddi_legend(x,3,"UFC",true,sim_time-ufc_test.at<10);
@@ -3628,9 +3825,9 @@ function spin_draw(x,out){ const direction=Math.sign(out[STATE.spin]||0), engage
 const DDI_GRAIN=64, DDI_SIZES=[128,2048];   // a display's canvas: whole steps of DDI_GRAIN pixels a side, between the two sizes
 // ddi_size: the canvas size for a display whose quad spans px of the frame's pixels on its longer side, its canvas now
 // current: kept while px stays within 0.8 to 1.1 of it, against the head's and the zoom's flutter, else the step that
-// holds px, so the canvas is never much finer than the frame shows it; the smallest off screen (px 0).
-function ddi_size(px,current){ if(px>=current*0.8&&px<=current*1.1) return current;
-	return Math.min(DDI_SIZES[1],Math.max(DDI_SIZES[0],Math.ceil(px/DDI_GRAIN)*DDI_GRAIN)); }
+// holds px, so the canvas is never much finer than the frame shows it, nor above most; the smallest off screen (px 0).
+function ddi_size(px,current,most=DDI_SIZES[1]){ if(px>=current*0.8&&px<=current*1.1) return current;
+	return Math.min(most,Math.max(DDI_SIZES[0],Math.ceil(px/DDI_GRAIN)*DDI_GRAIN)); }
 let screens_last=0;
 // The displays in each master mode family's order of usefulness (#236): the 3
 // key's head-down view steps through them, A/A leading with the radar and NAV
@@ -3671,7 +3868,7 @@ function screens_update(){
 	// stale gate is per-cycle, the spend per-screen, so the other MFDs stay cheap.
 	const now=performance.now(); const stale=ddi_dirty||now-screens_last>=120;
 	if(stale){ screens_last=now; ddi_dirty=false; }
-	const dpr=renderer.domElement.width/Math.max(1,innerWidth);   // the canvas's pixels to a CSS pixel, the pixels a face is drawn at: the frame's under the render scale the governor sets and any supersampling, or the screen's while sharp_pass draws the faces at them
+	const dpr=face_dpr();
 	for(const sc of list){
 		{ const st=ddi_state[sc.display];
 			if(!stale&&!(st&&!st.menu&&DDI_PAGES[st.page]&&DDI_PAGES[st.page].animated)) continue; }
@@ -3691,7 +3888,7 @@ function adi_press(pb){ if(pb===20) adi_source="ins"; else if(pb===16) adi_sourc
 const DDI_PAGES={ eng:{draw:ddi_eng}, adi:{draw:ddi_adi,press:adi_press}, hsi:{draw:ddi_hsi,range:hsi_range,reset:hsi_reset,press:hsi_press},
 	sa:{draw:ddi_sa,range:sa_range,reset:sa_reset,press:sa_press}, hud:{draw:ddi_hud},
 	fuel:{draw:ddi_fuel,press:fuel_press}, fcs:{draw:ddi_fcs}, chklst:{draw:ddi_chklst}, ew:{draw:ddi_ew}, sms:{draw:ddi_sms,press:sms_press}, fpas:{draw:ddi_fpas,press:fpas_press}, mumi:{draw:ddi_mumi,press:mumi_press}, backup:{draw:ddi_backup,press:backup_press}, grid:{draw:ddi_grid,press:grid_press}, bit:{draw:ddi_bit,press:bit_press},
-	rdr:{draw:ddi_rdr,range:rdr_range,reset:rdr_reset,press:rdr_press,animated:true}, hmd:{draw:ddi_hmd,press:hmd_press} };   // animated: continuous motion (the sweep, the TDC, fading bricks) — displays showing it redraw at frame rate instead of the 120 ms economy below
+	rdr:{draw:ddi_rdr,range:rdr_range,reset:rdr_reset,press:rdr_press,animated:true}, hmd:{draw:ddi_hmd,press:hmd_press}, flir:{draw:ddi_flir,press:flir_press,animated:true} };   // animated: continuous motion (the sweep, the TDC, fading bricks) — displays showing it redraw at frame rate instead of the 120 ms economy below
 // HSI page state (#99): one nav picture shared by every display showing the
 // format. scale: the distance to the inside of the rose; north: N UP, else T UP;
 // level: the sublevel up - "mode" (24.1.3.2, figure 24-2), "pos" the position
@@ -4983,6 +5180,7 @@ function ifei_hold_end(){ const hold=ifei_hold; ifei_hold=null; return !!hold&&h
 const UFC_PAGES={ ap:["ATTH","HSEL","BALT","RALT","CPL"], iff:["","","","",""], tcn:["T/R","RCV","A/A","X","Y"], ils:["CHNL","","","",""], dl:["","","","",""], link:["","","","",""], bcn:["","","","",""], comm:["","","","",""], time:["","ET","CD","ZTOD",""],   // IFF and COMM write their own windows (ufc_face), and D/L, its Link 16 display and BCN have none NATOPS draws - time: the HSI's TIMEUFC loads it (24.1.3.15), with the MC OFP 10A windows (figure 24-9)
 	wypt:["POSN","HDTH","ELEV","GRID","O/S"], offset:["RNG","BRG","ELEV","GRID",""], elevation:["FEET","MTRS","","",""], range:["FEET","MTRS","NM","YARD",""], bearing:["TRUE","","","",""], seq:["GSPD","TGT","TOT","INS","DEL"], ac:["POSN","","WSPD","WDIR","MVAR"], alt:["ALT","","","",""],   // the HSI's DATA sublevels load these (figure 24-9): a waypoint and its offset, a sequence, the aircraft's data, a low altitude warning
 	mission:["POSN","ELEV","","",""],   // a GPS weapon's pre-planned mission's target, brought up by its mission page's TGT UFC (the DCS F/A-18C guide): its position and its elevation
+	laser:["","","","",""],   // the targeting pod's laser code, brought up by its page's UFC option
 	bomb:["QTY","MULT","INT","RTCL",""],   // the selected A/G weapon's program (#20), brought up from the stores page's UFC option: the quantity, the multiples and the interval (the DCS F/A-18C guide, figure 161), and in MAN the reticle's depression in mils (#21, ufc_offered)
 	station:["X","Y","POSN","ELEV","MVAR"], cv:["POSN","","CHDG","CVEL",""] };   // a TACAN station's data (figure 24-18), and a manual carrier alignment's (figure 24-3)
 // UFC_ENTRY: the pages whose options take a keypad entry, the option selected first
@@ -5066,6 +5264,7 @@ function ufc_enter(func,entry){
 	if(func==="comm") return communication.enter(uhf[uhf.pulled],entry);   // a frequency into the channel selected (23.2.2)
 	if(func==="iff") return identification.enter(squawk,entry);   // a code for the mode in the scratchpad (23.6.1.2)
 	if(func==="bomb") return entry!==""&&delivery.enter(sms_delivery,UFC_PAGES.bomb[ufc.option]||"",+entry);   // the option selected, into the selected weapon's program in use (#20)
+	if(func==="laser") return flir_lib.code(pod,entry);
 	if(UFC_ENTRY.has(func)) return data_enter();
 	const limit=func==="tcn"?126:func==="ils"?20:0, channel=+entry;
 	if(!limit||channel<1||channel>limit) return false;
@@ -6370,6 +6569,7 @@ function pit_new_attach(g){ const x=g.userData.exterior, stock=pit_new_stock; if
 		if(!pit_new.glows.has(key)){ const m=new THREE.MeshBasicMaterial({ color:PIT_LAMPS[colour]??colour, toneMapped:false }); m.userData.colour=colour; m.userData.indexer=indexer; pit_new.glows.set(key,m); }
 		return pit_new.glows.get(key); };
 	pit_new.fitted=pit_fit(root,points,ink,glow); pit_new.root=root; pit_new.bounds=pit_bounds(root); if(pit_station) seat_strip(pit_new.fitted,pit_station);
+	model_casting(root);   // a strap shades the seat though its underside, which no eye reaches, is left out of the model
 	root.traverse(o=>{ if(o.isMesh){ const lit=o.name.startsWith("lamp_"); o.castShadow=!lit; o.receiveShadow=!lit; o.userData.modelmesh=true; } });   // a lamp's glow neither casts nor takes a shadow
 	root.traverse(o=>{ if(!o.isMesh) return; for(const m of [o.material].flat()) if(m&&m.aoMap&&!mirror_mats.includes(m)){ model_sky(m); m.envMap=mirror_env&&mirror_env.texture; m.needsUpdate=true; mirror_mats.push(m); } });   // the panels lit by the sky and reflecting it, from the map the glass and mirrors reflect, each finish by its own roughness and metalness, shadowed by the occlusion its surface map carries (model.ts sky)
 	for(const n of ["canopy_jack","canopy_jack_rod"]) x.object.getObjectByName(n)?.traverse(c=>{ c.userData.simple=true; });
@@ -6510,7 +6710,8 @@ function pit_warm(){ const g=ownship.group, root=pit_new.root, x=g.userData.exte
 		sun.visible=false; pit_sun.visible=true;
 		pass(g,cockpit_cam,null,[]); if(mirrors){ mirror_face_material(false); pass(g,cockpit_cam,null,[]); }   // the faces live, and their silvered glass, which the view shows until its first reflection stands (mirror_frame)
 		pass(g,cockpit_cam,eye_view(),[]);   // and into the eye's meter (eye_meter)
-		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); });
+		sharp_stand(); pass(sharp.mask,cockpit_cam,null,[]); pass(sharp.copy,glare_view,null,[]); pass(sharp.lift,glare_view,null,[]); if(cover.stand(g,cockpit_cam)){ pass(cover.scene,cockpit_cam,null,[]);
+			if(cloud_active()){ pass(cover.scene,cockpit_cam,eye_view(),[]); pass(shroud.quad,glare_view,eye_view(),[]); } } });   // and what finds the clouds it hides (cover_shroud), into a target keyed as its own
 	pit_new.linking=(renderer.info.programs||[]).filter(p=>!made.has(p));
 	return drawn; }
 // pit_seen runs make with the jet shown as the cockpit view shows it and stood out of the scene's children, and puts all
@@ -6669,19 +6870,22 @@ function hyd_face(f,one,two){ const x=face_start(f), R=STANDBY_R;
 		face_needle(x,a,R-16,5);
 		x.font="bold 14px monospace"; face_label(x,a-Math.PI/2,R*0.42,label); }
 	f.tex.needsUpdate=true; }
-function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) return false;
-	if(!pit_new.faces) pit_faces();
-	{ const h=ownship.group.userData.hydraulic, g=ownship.gauges||{}, one=Math.round((g.hyd1??0)*100)/100, two=Math.round((g.hyd2??0)*100)/100; if(h&&(h.one!==one||h.two!==two)){ h.one=one; h.two=two; hyd_face(h,one,two); } }   // redrawn as either system's pressure moves a hundredth of a radian, under a pixel of needle
-	{ const b=ownship.group.userData.battery, g=ownship.gauges||{}, e=Math.round((g.voltsE??16)*20)/20, u=Math.round((g.voltsU??16)*20)/20; if(b&&(b.e!==e||b.u!==u)){ b.e=e; b.u=u; volt_face(b,e,u); } }   // and the voltmeter as either battery's volts move a twentieth of a volt (under a pixel of needle: a draining battery's change every frame)
+// pit_new_pose moves the detailed cockpit's controls, seat and canopy to where they stand this frame, before the world is
+// drawn, which leaves out what they hide (cover_ready), and as the cockpit is drawn over it.
+function pit_new_pose(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) return;
 	{ const g=ownship.gauges, v=pit_values; if(g){   // one record, refilled each frame
 		v["cockpit.throttle_left"]=g.throttleL; v["cockpit.throttle_right"]=g.throttleR;   // the throttle levers follow the flight's own, OFF to MAX (the gauges' lever travel)
 		v["cockpit.pitch"]=g.stickPitch||0; v["cockpit.roll"]=g.stickRoll||0; v["cockpit.rudder"]=hotas.pedals||0;   // the stick follows the hands (back and right positive) and the pedals the feet (right rudder positive), -1 to 1
 		v["cockpit.canopy"]=ownship.canopy??0; v["cockpit.canopy_gone"]=canopy_gone?1:0;   // the mirrors and chart light ride the canopy, and leave with it when it is jettisoned (#113)
 		v["cockpit.compass"]=g.compass==null?undefined:((g.compass/D2R)%360+360)%360;   // the standby compass's card turns to what it reads (compass_card), degrees
 		if(seat_move(ownship.group,Math.min(0.1,Math.max(0,glance-seat_clock)))){ seat_fit=seat_lift; pit_hud(); } seat_clock=glance;   // the seat's motor, and the HUD's window fitted afresh from where it stopped
-		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
+		if(pit_fly(pit_new.fitted,pit_new_wire(pit_new.fitted,v))) pit_new.pose++; } } }   // and every wired control to what the game holds (#308); a pose that moved is counted, for the pointer's ring
+function pit_new_light(){ if(!pit_new.fitted||!ownship.group.userData.pitnew) return false;
+	if(!pit_new.faces) pit_faces();
+	{ const h=ownship.group.userData.hydraulic, g=ownship.gauges||{}, one=Math.round((g.hyd1??0)*100)/100, two=Math.round((g.hyd2??0)*100)/100; if(h&&(h.one!==one||h.two!==two)){ h.one=one; h.two=two; hyd_face(h,one,two); } }   // redrawn as either system's pressure moves a hundredth of a radian, under a pixel of needle
+	{ const b=ownship.group.userData.battery, g=ownship.gauges||{}, e=Math.round((g.voltsE??16)*20)/20, u=Math.round((g.voltsU??16)*20)/20; if(b&&(b.e!==e||b.u!==u)){ b.e=e; b.u=u; volt_face(b,e,u); } }   // and the voltmeter as either battery's volts move a twentieth of a volt (under a pixel of needle: a draining battery's change every frame)
 	for(const [group,m] of pit_new.inks) m.emissiveIntensity=0.6*(group==="placard"||group==="stencil"?0:group==="caution"?(unpowered?0:knob_level("warn")):group==="console"?lighting.consoles:lighting.instrument);   // each lighting group by its interior lights knob, all of them dark with the generators (2.6.2.8); a placard's and a stencil's lettering painted on, lit by no lamp (details.py)
-	if(pit_station){ if(performance.now()-screens_last>=120){ screens_last=performance.now(); faces_sharpen(Math.min(devicePixelRatio||1,2)); } seat_show(pit_laid,flight_now,glance); }   // an aircraft's own displays, each sized to the screen and drawn as it is due
+	if(pit_station){ if(performance.now()-screens_last>=120){ screens_last=performance.now(); faces_sharpen(face_dpr()); } seat_show(pit_laid,flight_now,glance); }   // an aircraft's own displays, each sized to the screen and drawn as it is due
 	{ const f=pit_new.fitted; if(pit_station) pit_shine(f,station_shine); else pit_shine(f,(name,lamp)=>buses.essential&&(lamps_testing||!!pit_lamps[name]||(!!lamp&&pit_wired(f,lamp))));   // a light its own switch lights (the SPN RCVY light at RCVY, #324), or every light under the lights test, on the essential bus as every warning light is (#116)
 		for(const m of pit_new.glows.values()) m.color.set(PIT_LAMPS[m.userData.colour]??m.userData.colour).multiplyScalar(m.userData.indexer?knob_level("indexer"):lighting.warn); }   // WARN/CAUT and the NITE mode dim every warning, caution and advisory light (2.6.2.1, 2.17.2.2); the indexer its own knob
 	pit_sun.color.copy(sun.color); pit_sun.intensity=sun.intensity; pit_shade(pit_sun,ownship.group.matrixWorld,pit_new.bounds,sun_dir);
@@ -6700,7 +6904,7 @@ function station_begin(){ pit_wires=null; const wires=pit_wiring(); flight_now.m
 	pit_station=pit_module.start({ type:ownship.aircraft||own_aircraft(), wires, doors:{ read:()=>1+bay_order, set:v=>{ bay_order=v-1; } }, act:station_act, enter:station_enter, clear:()=>{ peak_g=1; flight_now.most=flight_now.least=ownship.gload??1; }, hold:station_hold,
 		choose:name=>{ if(name.startsWith(SHIPS)){ station_ship(name.slice(SHIPS.length)); return; } const id=station_names.get(name); if(id!==undefined&&!radar_designate(id)){ if(search_tracks.some(w=>w.id===id)) RADAR.undesignate(); designated=id; } }, select:station_select,   // one the infrared sensor alone has takes the radar's place as the target
 		steer:number=>{ if(!nav.waypoints[number]) return; nav.current=number; nav.steer="wypt"; }, ground:station_ground, language:station_language,
-		say:audio_say, ring:audio_ring });
+		say:audio_say, ring:audio_ring, ...(SURFACE&&{ pod:{ state:pod, world:pod_world, picture:pod_view.canvas, ready:()=>pod_view.ready, fix:pod_fix, steer:pod_steer } }) });
 	pit_wires=pit_station.wires; pit_hand=null; station_page=0; station_override=false; station_tongue=station_language(); own_voiced(); }
 // station_restart sits the pilot down afresh. For a new flight the cockpit stays as it is fitted, with new wires and
 // displays; in another language it is fitted again, its legends with it.
@@ -6846,6 +7050,10 @@ function station_route(f){ const p=ownship.pos; f.route.length=0;
 	const b=tacan(), l=approach_deviation(); f.beacon=b?{ bearing:b.bearing, range:b.slant }:null; f.landing=l?{ across:-l.az*3*D2R, up:l.gs*0.8*D2R }:null;   // the needles point at the beam: a jet left of it has it to its right. They read shares of their full throws, 3 degrees across and 0.8 up (approach_deviation), and a station the angles
 	f.radios.length=2; f.radios[0]=communication.scratch(uhf.one).trim(); f.radios[1]=communication.scratch(uhf.two).trim(); f.code=squawk.transponder.codes.three; }
 // ---- what a station does to the game ----
+// station_key offers a cockpit of its own the hands' keys that work the radar and the TDC in the F/A-18C, and the range keys: true where it
+// took this one. Asked only where the keys are read, since sensor() and the rest are called by the radar's own code too.
+const HAND_KEYS=["acquire","radar.undesignate","sensor.forward","sensor.aft","sensor.left","sensor.right","tdc.designate","range.up","range.down"];
+function station_key(ch){ const action=!playback&&pit_station?.key&&HAND_KEYS.find(one=>ch===key_of(one)); return !!action&&pit_station.key(action); }
 // station_act works an action: a cockpit control's (pit_press), else whatever its key does, bound or not.
 function station_act(action,way=0){ if(action==="radar.width"){ rdr_press(7); ddi_dirty=true; return; }
 	if(action==="override"){ station_override=way>0; return; }
@@ -6884,7 +7092,7 @@ function station_scale(f,next){ if(next===f.scale) return; const canvas=document
 // station_view is the displays view: the display chosen, as large as the window lets it.
 function station_view(){ ddi_view_rect=null; hctx.save(); hctx.shadowBlur=0; hctx.fillStyle="#101214"; hctx.fillRect(0,0,HW,HH);
 	const list=station_screens(), f=list[station_page%Math.max(1,list.length)];
-	if(f){ const at=seat_fitted(f.face,HW,HH), dpr=Math.min(devicePixelRatio||1,2); station_scale(f,face_step(f.scale,at.width*dpr/f.pixels[0],FACE_LIMIT/Math.max(...f.pixels))); f.due=-Infinity;
+	if(f){ const at=seat_fitted(f.face,HW,HH), dpr=Math.min(devicePixelRatio||1,2); station_scale(f,face_scale(f,at.width*dpr/f.pixels[0])); f.due=-Infinity;
 		seat_show([f],flight_now,glance);
 		if(f.level!==0){ hctx.globalAlpha=f.level; hctx.drawImage(f.canvas,at.x,at.y,at.width,at.height); hctx.globalAlpha=1; } hctx.strokeStyle="#2a2f33"; hctx.lineWidth=2; hctx.strokeRect(at.x-1,at.y-1,at.width+2,at.height+2); }
 	hctx.restore(); }
@@ -7527,7 +7735,7 @@ const _vapour_turn=new THREE.Quaternion(), _vapour_inverse=new THREE.Matrix4(), 
 // else. Under a cloudy sky the clouds' own depth pass serves (render_frame's rt).
 const VAPOUR_NEAR=400, VAPOUR_FILM=150;   // metres: from further off a cloud's steps, and a sheet's, are under a pixel or two
 let vapour_depth=null, vapour_seen=null;   // the target, once one has been needed, and the depth the world pass now drawing reads, null where none
-const vapour_jets=new THREE.Scene(); vapour_jets.overrideMaterial=depth_override;   // lent the near jets for the pass, whose parent stays the world's scene
+const vapour_jets=new THREE.Scene(); vapour_jets.overrideMaterial=depth_override; vapour_jets.matrixWorldAutoUpdate=false;   // lent the near jets for the pass, whose parent stays the world's scene, where they are placed already
 function vapour_near(){ camera.getWorldDirection(_vapour_eye); const found=[];
 	for(const st of jets_all()){ const v=st&&st.vapour; if(!v||!v.shows.volume||!st.group.visible) continue;
 		if(st===ownship&&!camera.layers.isEnabled(LAYER_OWN)) continue;   // the cockpit view's world pass leaves the pilot's own out
@@ -8597,6 +8805,7 @@ function theatre_carry(was,r){
 	audio_carry(moved,turned); fires.carry(moved,turned); wreckage.carry(moved,turned); for(const b of blazes) moved(b);   // the pieces themselves are the scene's, carried above
 	for(const one of drogues){ turned(one.velocity); turned(one.way); }   // the canopies themselves are the scene's, carried above
 	for(const t of RADAR.tracks){ moved(t); turned_fields(t,"vx","vy","vz"); }
+	pod_carry();
 	for(const t of RADAR.latent){ moved(t); turned_fields(t,"vx","vy","vz"); }   // RWS's latent trackfiles (#325)
 	for(const b of RADAR.bricks){ _carried.x=b.x; _carried.y=0; _carried.z=b.z; moved(_carried); b.x=_carried.x; b.z=_carried.z; }   // a paint's plan position: the frames lean apart too little for its height to matter
 	SEARCH.carry(v=>moved({ ...v }),v=>turned({ ...v }));
@@ -9732,16 +9941,17 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		const ch=(e.shiftKey?"Shift+":"")+k, source=e.isTrusted?"key":"stick";   // the source a view change records: a stick button arrives here as a synthetic key — remappable actions match this, so a shift-chord never fires the bare-key action and vice versa
 		if(!radio_key(ch,e)&&(!playback||watching(ch))){   // a replay answers only the keys that choose what to see; the radio menu's keys answer it alone (#323)
 		if(ch===key_of("launch") && launch_status()===2){ if((ownship.fold??0)>0.02) notice(translate("SPREAD WINGS")); else start_launch(); }   // only when spotted on the cat, lined up, at full power — and never with the wings folded
-		if(ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
-		if(ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
+		const taken=station_key(ch);   // a cockpit of its own had this one
+		if(!taken&&ch===key_of("acquire") && !on_ground()) acquire_press();   // radar-aware acquisition (#30): TWS steps the L&S, otherwise the ACM cone (in flight, Enter is free — the catapult owns it only on deck)
+		if(!taken&&ch===key_of("radar.undesignate")) undesignate_press();   // #30/#27: STT back to search, the L&S gone — or, in TWS, the L&S steps to the next trackfile
 		if(ch===key_of("uncage")){ if(hmd.mode){ helmet.toggle(hmd); ddi_dirty=true; } else if(master==="120c"){ amraam_visual=!amraam_visual; } else if(master==="nav") caged=!caged; else if(master==="9m") seeker_uncage(); else if(surfaced()&&(delivery.gunnery(sms_delivery)==="priority"?sms_delivery.gun:stores_rockets(sms_delivery.selected)?delivery.current(sms_delivery):null)?.mode==="ccip"){ aim_caged=!aim_caged; aiming_at=-1e9; } }   // #27 phase 2: the AIM-120's boresight/MADDOG mode; the 9M's seeker uncaged to track what it has, or caged back to the helmet (9.6.3); in an alignment the switch is the helmet's - held in coarse (helmet_frame), pressed in fine to change axis (2.21.12)
 		if(ch===key_of("jammer")) countermeasures.toggle(suite);   // #31: the ASPJ collapsed to its one real decision — annunciator vocabulary stays English like SIL's
 		if(ch===key_of("radar.silent")) pit_press("radar",0);   // #30: emission discipline is a reflex action — annunciator vocabulary stays English
-		if(ch===key_of("sensor.forward")) sensor("forward");   // the stick's sensor control switch (#27)
-		if(ch===key_of("sensor.aft")) sensor("aft");
-		if(ch===key_of("sensor.left")) sensor("left");
-		if(ch===key_of("sensor.right")) sensor("right");
-		if(ch===key_of("tdc.designate")) tdc_press();   // the throttle's TDC pressed (#32)
+		if(!taken&&ch===key_of("sensor.forward")) sensor("forward");   // the stick's sensor control switch (#27)
+		if(!taken&&ch===key_of("sensor.aft")) sensor("aft");
+		if(!taken&&ch===key_of("sensor.left")) sensor("left");
+		if(!taken&&ch===key_of("sensor.right")) sensor("right");
+		if(!taken&&ch===key_of("tdc.designate")) tdc_press();   // the throttle's TDC pressed (#32)
 		if(ch===key_of("antenna.up")) antenna_step(1);   // the throttle's antenna elevation wheel: point the bars where the target is
 		if(ch===key_of("antenna.down")) antenna_step(-1);
 		if(ch===key_of("radar.mode")) mode_press();   // the attack format's RWS/TWS (#318), and out of ACM to search (#330)
@@ -9792,7 +10002,7 @@ addEventListener("keydown",e=>{ if(e.target instanceof HTMLInputElement||e.targe
 		if(ch===key_of("look.target")) look_press(source);   // Y: latch the padlock on the target, or release it
 		if(ch===key_of("zoom.in")&&cfg.view!=="chase") zoom_step(1,source);     // =/− zoom every view optically; chase keeps them for the orbit distance, its wheel already zooms. Edge-triggered here, and HELD keys sweep continuously from read_input below
 		if(ch===key_of("zoom.out")&&cfg.view!=="chase") zoom_step(-1,source);
-		if(ch===key_of("range.up")||ch===key_of("range.down")){ const direction=ch===key_of("range.down")?1:-1;   // − the radar's longer range, = its shorter, once a press (#329); elsewhere what the zoom keys do
+		if(!taken&&(ch===key_of("range.up")||ch===key_of("range.down"))){ const direction=ch===key_of("range.down")?1:-1;   // − the radar's longer range, = its shorter, once a press (#329); elsewhere what the zoom keys do
 			if(radar_ranging()){ if(!playback) range_step(direction); } else if(cfg.view!=="chase") zoom_step(direction,source); }
 		if(ch===key_of("map")) map_toggle(source);   // M, the map: a view like the others; again, back to the view it came from
 		if(ch===key_of("chat") && MULTIPLAYER && running && onChat){ e.preventDefault(); onChat(chat_scope()); }   // `: the fast path to match chat (#84); MP only — bots do not read
@@ -10184,7 +10394,7 @@ function pit_wiring(){ if(pit_wires) return pit_wires;
 	// the throttles, the stick and the seat: what the hands and keys move
 	w.throttle_lights={ read:()=>ownship.lights?1:0, set:v=>{ ownship.lights=v===1; } };   // OFF aft, ON forward (2.6.1.1)
 	w.throttle_automatic={ read:()=>glance-hotas.atc<0.25?1:0, press:()=>{ hotas.atc=glance; pit_press("atc",0); } };   // pressed by its key or a click, drawn in for a moment
-	w.throttle_raid={ read:()=>glance-hotas.raid<0.25?1:0, press:()=>{ hotas.raid=glance; } };   // RAID/FLIR FOV, drawn in for a moment: no raid mode in the radar, and no FLIR without the pod
+	w.throttle_raid={ read:()=>glance-hotas.raid<0.25?1:0, press:()=>{ hotas.raid=glance; if(!pit_station) flir_lib.field(flir,pod); } };   // RAID/FLIR FOV, drawn in for a moment: the targeting pod's field, and no raid mode in the radar
 	w.throttle_speedbrake={ read:()=>1-speedbrake_switch() };   // RETRACT, OFF, EXTEND: worked by the speedbrake keys
 	w.throttle_dispense={ read:()=>glance-hotas.dispense.at<0.25?1-hotas.dispense.way:1 };   // FWD, OFF, AFT: worked by the dispense keys
 	w.stick_trigger={ read:()=>hotas.trigger?1:0 }; w.stick_paddle={ read:()=>hotas.paddle?1:0 }; w.stick_release={ read:()=>hotas.release?1:0 };   // the weapon release button pressed while held (#22)
@@ -10777,7 +10987,7 @@ function read_input(dt){
 	aim_update(); if(release_tapped) release_hold(false); release_hold(SURFACE&&(release_tapped||release_held()||pad_release)); guided_power();   // the aiming and the weapon release button, for developers (#21, #22), and the GPS weapons' power, which follows the weapon selected
 	nws_step();
 	{ const x=(held("tdc.right")?1:0)-(held("tdc.left")?1:0)||pad_tdc.x, y=(held("tdc.up")?1:0)-(held("tdc.down")?1:0)||pad_tdc.y;
-		if(hmd.mode==="fine") helmet.nudge(hmd,x,y,dt); else tdc_slew(x,y,dt); }   // in fine alignment the TDC moves the helmet's crosses (2.21.12.2)
+		if(hmd.mode==="fine"){ helmet.nudge(hmd,x,y,dt); if(!pit_station) pod_lib.slew(pod,0,0); } else tdc_slew(x,y,dt); }   // in fine alignment the TDC moves the helmet's crosses (2.21.12.2), and nothing else
 	input.guns=hotas.trigger&&(master==="gun"||surfaced()&&delivery.gunnery(sms_delivery)!=="")&&arms.arm&&fed(3,"b");   // the trigger serves the SELECTED weapon (#133): guns only in GUN, and nothing with MASTER ARM at SAFE (2.17.1.2)
 	if(pit_station?.safe?.()) input.guns=false;   // a gun with a switch of its own, off
 	input.trim=(held("trim.up")?1:0)-(held("trim.down")?1:0);   // . / , held: the pitch trim switch (UA attitude datum, PA alpha datum)
@@ -11438,9 +11648,9 @@ if(DEV_MODE) (dev_global as any).dev_playback=()=>{ if(!playback) return null;
 	return { clock:+playback_clock.toFixed(2), duration:+playback.duration.toFixed(2), own:playback.own, jets:[...playback_jets.entries()].filter(([,st])=>st.group.visible).map(([id])=>id), running, record:!!cfg.record, samples:recorder.length,   // i18n-format-ok: developer telemetry, never shown to a user
 		at:at?{ x:+at.x.toFixed(1), y:+at.y.toFixed(1), z:+at.z.toFixed(1), yaw:+at.yaw.toFixed(1) }:null,   // i18n-format-ok: developer telemetry, never shown to a user
 		jet:{ x:+ownship.pos.x.toFixed(1), y:+ownship.pos.y.toFixed(1), z:+ownship.pos.z.toFixed(1), yaw:+((Math.atan2(ownship.fwd.x,-ownship.fwd.z)*180/Math.PI+360)%360).toFixed(1), gear:+(ownship.gear??1).toFixed(2), speed:+(ownship.speed||0).toFixed(1), handle:ownship.gearTarget??1, brake:+(ownship.speedbrake??0).toFixed(2) }, darts:playback_darts, view:cfg.view, held:playback_held, braked:!!playback.tracks.get(playback.own)?.frames.some(f=>playback_number(f.properties,"SpeedBrake",0)>0.5),   // i18n-format-ok: developer telemetry, never shown to a user
-		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, stick:at.properties.Stick??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
+		recorded:at?{ surfaces:at.properties.Surfaces??null, master:at.properties.Master??null, stores:at.properties.Stores??null, heaters:at.properties.Heaters??null, lights:at.properties.Lights??null, canopy:at.properties.Canopy??null, catapult:at.properties.Catapult??null, wire:at.properties.Wire??null, spool:at.properties.Spool??null, buffet:at.properties.Buffet??null, stick:at.properties.Stick??null, radar:at.properties.Radar??null, lock:at.properties.Lock??null, target:at.properties.Target??null, damage:at.properties.Damage??null, beta:at.properties.Beta??null, yawrate:at.properties.YawRate??null }:null, messages:(playback.tracks.get(playback.own)?.frames||[]).filter(f=>f.properties.Radio!==undefined||f.properties.Notice!==undefined).length,
 		effects:{ sparks:_spark_count, bursts:spawn_report.burst, flares:flares.activeList.length }, expect:(playback_expect??=playback_expected()),
-		drawn:{ surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe,ownship.surfaces.canardL,ownship.surfaces.canardR].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
+		drawn:{ buffet:last_out?.[STATE.buffet]||0, shake:seat_shake, surfaces:ownship.surfaces?[ownship.surfaces.stabL,ownship.surfaces.stabR,ownship.surfaces.aileronL,ownship.surfaces.aileronR,ownship.surfaces.rudder,ownship.surfaces.slat,ownship.surfaces.trailingL,ownship.surfaces.trailingR,ownship.surfaces.toe,ownship.surfaces.canardL,ownship.surfaces.canardR].map(r=>Math.round(r/D2R)).join("|"):null, master, declutter, stores:JSON.stringify(ownship.loadout||{}), heaters:ownship.msl|0, lights:!!ownship.lights, canopy:+(ownship.canopy??0).toFixed(2), catapult:core_catapult, launching:!!ownship.launching, wire:ownship.trapped?ownship.wire:0, spool:+(ownship.spool??0).toFixed(2), stick:last_controls?+last_controls.pitch.toFixed(3):null, comms:comms.map(c=>c.text), banner:net_notice_t>0?net_notice:"", fate:ownship.fate??null, crashed:crash_t>0, heard:playback_heard, damage:last_out?damage_words(last_out).join("|"):null, beta:last_out?(last_out[STATE.beta]||0)/D2R:null, yawrate:last_out?-(last_out[STATE.omega+1]||0)/D2R:null, radar:RADAR.silent()?"sil":(RADAR.stt!=null?"stt":RADAR.mode), lock:RADAR.stt, target:hud_target()?designated:null } }; };   // i18n-format-ok: developer telemetry, never shown to a user. dev: the replay's clock, where the recording has the jet and where it is drawn
 // playback_expected counts, for the developer hook, what a recording should
 // make a replay draw: the hits taken, the flares dispensed, the missiles that
 // fused, and how the pilot's own jet ended.
@@ -11476,7 +11686,7 @@ if(DEV_MODE) (dev_global as any).dev_voice=(message)=>{ if(message) audio_voice(
 if(DEV_MODE) (dev_global as any).dev_alert=(name)=>{ ({caution:audio_caution,law:audio_law,horn:()=>audio_horn(true)})[name]?.(); };   // dev: sound one alert tone outside its condition, to audition the mix
 if(DEV_MODE) (dev_global as any).dev_ladder=()=>({ ...hud_ladder, speed:ownship.speed });   // dev: the ladder and its marker as last drawn
 if(DEV_MODE) (dev_global as any).dev_stars=(count=6)=>{   // dev: the brightest catalogue stars on screen now, projected to canvas pixels, so a probe can check a star is drawn where the sky has it
-	const pos=star_geo.attributes.position.array, w=renderer.domElement.clientWidth, h=renderer.domElement.clientHeight, v=new THREE.Vector3(), out=[];
+	const pos=star_geo.attributes.position.array, w=innerWidth, h=innerHeight, v=new THREE.Vector3(), out=[];
 	star_catalogue.forEach((s,i)=>{ if(pos[i*3+1]<STAR_RADIUS*0.12) return; v.set(pos[i*3],pos[i*3+1],pos[i*3+2]).add(camera.position).project(camera);
 		if(v.z<1&&Math.abs(v.x)<0.95&&Math.abs(v.y)<0.95) out.push({ magnitude:s.magnitude, ascension:s.ascension*180/Math.PI, declination:s.declination*180/Math.PI, x:(v.x+1)/2*w, y:(1-v.y)/2*h, altitude:Math.asin(pos[i*3+1]/STAR_RADIUS)*180/Math.PI }); });
 	return out.sort((a,b)=>a.magnitude-b.magnitude).slice(0,count); };
@@ -12029,7 +12239,7 @@ function lot_frame(){ if(!running) return; if(!lots) lot_lay(); if(!lots) return
 		if(!l.ready&&!l.work&&away<LOT_NEAR){ l.work=lot_dress(l); arrivals.add(()=>lot_arrive(l),()=>lot_eye(l).distanceTo(l.lot.middle)); }
 		if(l.lot.look(_lot_eye,screen_size(1,1),playback?playback_clock:Infinity)){ if(b) b.ship_drawn.map=null; else shade.parked(); } } }   // her map is drawn again: a copy goes without its mesh moving (ship_still)
 // lot_eye is where the eye is in a lot's frame
-function lot_eye({ lot }){ camera.getWorldPosition(_lot_eye); if(!lot.ship) return _lot_eye.copy(homeward(_lot_eye)); lot.group.updateWorldMatrix(true,false); return lot.group.worldToLocal(_lot_eye); }
+function lot_eye({ lot }){ pod_eye(camera.getWorldPosition(_lot_eye)); if(!lot.ship) return _lot_eye.copy(homeward(_lot_eye)); lot.group.updateWorldMatrix(true,false); return lot.group.worldToLocal(_lot_eye); }
 function lot_burn(time){ if(!lots||!running) return; const detail=[.4,.6,.8,1][Math.max(0,Math.min(3,Number(cfg.effects_quality??2)))], blows=at=>flight_wind(at.x,at.y+30,at.z), lit=(at,wide,fire)=>{ fires.glow(at[0],at[1]+wide,at[2],4*wide,2.4*Math.sqrt(fire),0); };
 	for(const l of lots){ const b=lot_ship(l); if(l.lot.ship&&(!b||b.under)) continue; const burn=path=>l.lot.burn(time,lot_eye(l),path,blows,detail,harm_billows,harm_tongues,lit);
 		if(!b){ burn((_,[x,y,z])=>{ const p=chart_point({ x, y, z }); return [p.x,p.y,p.z]; }); continue; }
@@ -12078,7 +12288,7 @@ function ship_path(b,time,path=b.harm.path){ const source=playback?ship_recorded
 	if(!now) return ()=>null;
 	const bow=earth_vector(theatre.charted,{ x:Math.cos(now.heading), y:0, z:-Math.sin(now.heading) }), turn=Math.atan2(-bow.z,bow.x)-now.heading, c=Math.cos(turn), s=Math.sin(turn), sea=theatre.frame.sea(o.x,o.z).point.y;
 	if(path.size>240||path.source!==source||!(time>=path.time&&time<path.time+5)) path.clear(); path.source=source; path.time=time;   // a clock set back or on, by a new flight or a replay's bar: another track
-	const second=k=>{ let p=path.get(k); if(!p){ const q=source(k)??now; p={ x:q.x, z:q.z, heading:q.heading, lean:condition_lean((time-k<20?ship_lies(k):null)??condition_lies(lie,k)) }; if(k<time-2) path.set(k,p); } return p; };
+	const fresh=new Map(), second=k=>{ let p=path.get(k)??fresh.get(k); if(!p){ const q=source(k)??now; p={ x:q.x, z:q.z, heading:q.heading, lean:condition_lean((time-k<20?ship_lies(k):null)??condition_lies(lie,k)) }; (k<time-2?path:fresh).set(k,p); } return p; };   // the last seconds' places may still change: kept for this call alone, which asks for each a thousand times over
 	return (t,place)=>{ const k=Math.floor(t), a=second(k), e=second(k+1), f=t-k, p=condition_turned(a.lean,place), q=condition_turned(e.lean,place), y=p[1]+(q[1]-p[1])*f; if(y<0.3) return null;
 		const lx=p[0]+(q[0]-p[0])*f, lz=p[2]+(q[2]-p[2])*f, h=a.heading+Math.atan2(Math.sin(e.heading-a.heading),Math.cos(e.heading-a.heading))*f, dx=a.x+(e.x-a.x)*f-now.x+lx*Math.cos(h)+lz*Math.sin(h), dz=a.z+(e.z-a.z)*f-now.z-lx*Math.sin(h)+lz*Math.cos(h);
 		return [o.x+dx*c+dz*s,sea+y,o.z-dx*s+dz*c]; }; }
@@ -13144,7 +13354,7 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 		sync_core(flight_get()); return;
 	}
 	if(!test_active&&mission_start()==="tanker"&&!ownship.grounded){ flight_stores(own_mask(),own_fitting(),own_spent()); if(tanker_join()) return; }   // behind the tanker, or, where none flies, in the air start
-	if(!test_active && ownship.speed>50 && !ownship.grounded){
+	if(!test_active && ownship.speed>(rotorcraft(ownship.aircraft)?20:50) && !ownship.grounded){   // over the ground: a helicopter laid down at 117 kt into a match's wind makes less than a jet's 50 m/s
 		flight_stores(own_mask(),own_fitting(),own_spent()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
 		flight_level(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, ownship.speed, FUEL());   // trimmed CLEAN level flight — right for air starts, but it threw away the landing start's composed on-speed pose (the PA law then wrestled a clean trim onto approach alpha: nose-down lurch, dead stick)
 		ownship.throttle=rotor_lever(ownship.aircraft,flight_get(),STATE)??ownship.throttle;   // a helicopter's lever, where its trimmed blades stand: it has no spool to climb from the default at
@@ -13680,7 +13890,7 @@ function drones_harm(){ const list=foes().filter(st=>st!==bandit), told=list.len
 		st.harm=w; st.struck+=w.hits;
 		if(gone){ drone_end(st,w.downed?"verdict":"fire"); continue; }
 		PANELS.forEach((panel,k)=>{ if(w.wings[k]>0.5&&!st.shorn?.[panel.side]) drone_tear(st,panel); });
-		if(!st.fell&&(w.killed||st.torn||w.thrust>0.9)){ st.fell=st.speed; jet_claimed(st); } } }   // it flies no pattern again: from here it falls (drones.ts falling)
+		if(!st.fell&&(w.killed||st.torn||w.thrust>0.9)){ st.fell=Math.max(st.speed,1); jet_claimed(st); } } }   // it flies no pattern again: from here it falls (drones.ts falling)
 function drones_step(dt){
 	if(!drones_flown()){ if(drones_up.length) drones_clear(); return; }
 	if(!battle_rigged) return;
@@ -13691,15 +13901,17 @@ function drones_clear(){ for(const st of [...drones_up]) drone_drop(st); }
 function drones_lay(){ let hulk=JETS; const named=[...CATALOGUE,...aircraft_planned(true)];
 	drones_standing(drones_listed(ship_place("free","ford")),AIRCRAFT_MODELS,kind=>battle_hulk(hulk,kind)&&!!++hulk).forEach((drone,k)=>{
 		const st=make_state(new THREE.Vector3(),new THREE.Vector3(1,0,0),0);
-		Object.assign(st,{ drone, slot:DRONE_SLOT+k, hulk:JETS+k, route:new DroneRoute(drone.corners), aircraft:drone.kind, name:named.find(a=>a.kind===drone.kind)?.name||"",
+		Object.assign(st,{ drone, slot:DRONE_SLOT+k, hulk:JETS+k, route:drone_routed(drone), waited:0, aircraft:drone.kind, name:named.find(a=>a.kind===drone.kind)?.name||"",
 			loadout:{}, msl:0, amraam:0, aoa:drone.incidence, struck:0, lamps:drone_lamps(AIRCRAFT_MODELS[drone.kind].exterior.points.points.lights||{}), up:new THREE.Vector3(0,1,0), right:new THREE.Vector3(0,0,1), group:new THREE.Group() });
 		st.group.visible=false; st.group.userData.drone=true; st.group.userData.late=k*0.37; scene.add(st.group); remotes.set(st.slot,st); drones_up.push(st); void init_far_model(drone.kind); });
 	jets_stale=true; }
 function drone_fly(st,dt){
-	if(st.fell){ const now=drone_falling({ velocity:{ x:st.velx, y:st.vely, z:st.velz }, attitude:st.group.quaternion },theatre.frame.upAt(st.pos),st.torn||0,1-st.harm.thrust,st.fell,dt), v=now.velocity;
+	if(st.fell){ const was={ velocity:{ x:st.velx, y:st.vely, z:st.velz }, attitude:st.group.quaternion }, up=theatre.frame.upAt(st.pos), thrust=1-st.harm.thrust;
+		const now=st.drone.round?drone_dropping(was,up,thrust,dt):drone_falling(was,up,st.torn||0,thrust,st.fell,dt), v=now.velocity;
 		drone_pose(st,{ x:st.pos.x+v.x*dt, y:st.pos.y+v.y*dt, z:st.pos.z+v.z*dt },v,now.attitude);
 		const hit=bandit_wrecked(st); if(hit) return drone_end(st,hit); }
-	else{ const at=drone_posed(st.drone,st.route,drones_clock), carry=theatre.charted; drone_pose(st,earth_point(carry,at.position),earth_vector(carry,at.velocity),earth_attitude(carry,at.attitude)); }
+	else{ if(st.drone.round&&drone_waiting(st.drone,st.route,drones_clock-st.waited,homeward(ownship.pos))) st.waited+=dt;   // the pilot is in the helicopter's way
+		const at=drone_posed(st.drone,st.route,drones_clock-st.waited), carry=theatre.charted; st.torque=at.torque; st.stands=at.stands; drone_pose(st,earth_point(carry,at.position),earth_vector(carry,at.velocity),earth_attitude(carry,at.attitude)); }
 	st.group.visible=!!st.shown; if(!st.shown) return;
 	const h=st.harm; if(h){ burn_trail(st.pos,Math.max(h.fire[0],h.fire[1],h.burning?0.7:0,Math.max(...h.wings)*0.9),st.velx,st.vely,st.velz,dt,st);
 		if(h.thrust>0.06) engine_smoke(st.pos,h.thrust,st.velx,st.vely,st.velz,dt,st);
@@ -13737,7 +13949,7 @@ function drone_lights_build(){ const g=new THREE.BufferGeometry(); for(const [na
 function drone_heard(st){ const key="r"+st.slot, p=st.pos, rx=p.x-ownship.pos.x, ry=p.y-ownship.pos.y, rz=p.z-ownship.pos.z, range=Math.hypot(rx,ry,rz)||1;
 	if(range>DRONE_HEARD){ if(st.heard){ st.heard=false; audio_remote_drop(key); } return; }
 	st.heard=true; const vx=st.velx-(ownship.velx||0), vy=st.vely-(ownship.vely||0), vz=st.velz-(ownship.velz||0);
-	audio_pass(key,range,Math.hypot(vx,vy,vz),false,p.x,p.y,p.z);
+	if(!st.drone.round) audio_pass(key,range,Math.hypot(vx,vy,vz),false,p.x,p.y,p.z);
 	if(presenting) jet_heard(key,st,false); }
 // jet_heard tells the ear of a jet once a frame: its engines and how hard each works, how it flies, and whether its gun
 // fires. words are its core's own, for one flown here.
@@ -13745,7 +13957,7 @@ const _nose_heard=new THREE.Vector3();
 function jet_heard(key,st,firing,words=null,footing=undefined){ const kind=st.tanker?"kc30a":jet_named(st), count=st.tanker?2:airframe(kind).engines??2, each=contrail_engines(st), share=(name)=>count>1?(each[0][name]+each[1][name])/2:each[0][name];
 	const nose=st===ownship?st.fwd:_nose_heard.set(1,0,0).applyQuaternion(st.group.quaternion), exterior=st.group?.userData?.exterior;
 	audio_remote(key,{ kind, count, at:{ x:st.pos.x, y:st.pos.y, z:st.pos.z }, going:{ x:st.velx||0, y:st.vely||0, z:st.velz||0 }, nose:{ x:nose.x, y:nose.y, z:nose.z }, power:share("spool"), reheat:share("reheat"), gun:firing?cannon(st).rate:0,
-		piston:exterior?.sound?.(words), rotors:exterior?.rotors?.(words,footing) },playback?playback_clock:sim_time); }
+		piston:exterior?.sound?.(words), rotors:st.drone?.round?AIRCRAFT_MODELS[st.aircraft].told(st.speed,-st.vely,st.torque,!!st.stands&&!st.fell):exterior?.rotors?.(words,footing) },playback?playback_clock:sim_time); }
 // drone_end is a drone's end in the air or on the surface, for the cause named; one that was falling has been told of.
 function drone_end(st,why){ const air=["verdict","self","fire","midair"].includes(why);
 	if(why!=="midair"&&!st.fell) jet_claimed(st);
@@ -13778,10 +13990,12 @@ function drones_dress(){
 	for(const kind of brought) if(!model_worn(kind)) model_drop(kind);
 	for(const st of drones_up.filter(o=>!o.shown&&fleet_far[o.aircraft]===null)) drone_drop(st);   // its distant models never came
 	if(!drone_coming){ const st=drones_up.find(o=>!o.shown&&fleet_far[o.aircraft]?.isObject3D); if(st) drone_coming=drone_appear(st); }
-	if(drone_coming&&drone_coming.next().done) drone_coming=null;
+	if(drone_coming&&work_step(drone_coming)) drone_coming=null;
 	for(const st of drones_up) if(st.shown){ st.need=st.plain?0:drone_need(st); if(st.need>0) st.called=glance; else if(st.dressed&&glance-st.called>DRONE_LINGER) drone_undress(st); }
 	if(!drone_work){ drone_next=drone_pick(); if(drone_next) drone_work=drone_dress(drone_next); }
-	if(drone_work&&drone_work.next().done) drone_work=drone_next=null; }
+	if(drone_work&&work_step(drone_work)) drone_work=drone_next=null; }
+// work_step spends a frame's share on readying a drone, and answers whether it is done
+function work_step(work){ const began=performance.now(); for(;;){ const { done, value }=work.next(); if(done||value===true||performance.now()-began>=ARRIVING) return !!done; } }
 // drone_need is how much a drone calls for its full model (need in drones.ts), by the size its own model is drawn from.
 function drone_need(st){ const limit=st.group.userData.stages.limits[0], { length }=AIRCRAFT_MODELS[st.aircraft], away=camera.position.distanceTo(st.pos), at=_v.copy(st.pos).project(camera);
 	const seen=at.z<=1&&Math.abs(at.x)<=1&&Math.abs(at.y)<=1;
@@ -13791,7 +14005,7 @@ function drone_pick(){ return drones_up.reduce((most,st)=>st.need>0&&!st.dressed
 function* drone_appear(st){ stages_attach(st.group,st.aircraft); yield* model_ready(st.group.userData.stages.root); st.shown=true; }
 function* drone_dress(st){ const kind=st.aircraft, g=st.group; let settled=false; brought.add(kind);
 	init_external_model(kind).catch(e=>console.warn(e)).then(()=>{ settled=true; });
-	while(!settled) yield;
+	while(!settled) yield true;
 	if(!fleet[kind]){ st.plain=true; delete fleet_loading[kind]; return; }   // it never came: this one keeps to its distant models
 	if(st.plain||remotes.get(st.slot)!==st) return;
 	apply_model_to(g,kind); jet_worn(st); g.userData.flames=undefined;   // no drone lights its burners
@@ -13853,6 +14067,23 @@ function plumes_frame(){ const jets=[ownship,bandit]; for(const st of remotes.va
 	const peak=own?Math.max(...own.light):0;   // the flames' whole light, thrown from where it centres
 	nozzle_light.intensity=peak;
 	if(own&&peak>0){ nozzle_light.color.setRGB(own.light[0]/peak,own.light[1]/peak,own.light[2]/peak); nozzle_light.position.copy(_plume_at.copy(own.centre).applyQuaternion(ownship.group.quaternion).add(ownship.group.position)); } }
+// exhausts_frame lays the hot gas behind every jet near the eye (exhaust.ts), once the shimmer is cleared for the frame:
+// from where its nozzles stand and point (its flames' rig has them turned), at the power each engine achieves. Engines
+// far apart, as a tanker's are, have a body of gas each.
+const _gas_at=[new THREE.Vector3(),new THREE.Vector3()], _gas_aft=new THREE.Vector3(), _gas_way=new THREE.Vector3(), _gas_right=new THREE.Vector3(), _gas_flies=new THREE.Vector3(); let exhausts_shown=true;
+function exhausts_frame(){ if(!running||!exhausts_shown||(cfg.effects_quality??2)<1) return; const eye=camera.getWorldPosition(_harm_eye);
+	for(const st of jets_all()){ const g=st&&st.group; if(!g||(st===ownship?crash_t>0:!g.visible)||g.position.distanceTo(eye)>EXHAUST_REACH+20) continue;
+		const x=g.userData.exterior, n=st.tanker?(tanker_data["kc30a.json"] as any)?.points.engines:((x&&x.points)||fa18c_points.points).nozzles; if(!n?.left?.exit||!n.right?.exit) continue;   // a propeller's or a helicopter's has none
+		const r=st.tanker?null:g.userData.plume; _gas_aft.set(0,0,0); if(r) r.root.updateMatrix();
+		[n.left,n.right].forEach((nozzle,i)=>{ const f=r&&r.flames[Math.min(i,r.flames.length-1)], at=_gas_at[i]; _gas_way.set(f?1:-1,0,0);
+			if(f){ at.copy(f.position).applyMatrix4(r.root.matrix); _gas_way.applyQuaternion(f.quaternion).applyQuaternion(r.root.quaternion); } else at.fromArray(nozzle.exit);
+			at.applyQuaternion(g.quaternion).add(g.position); _gas_aft.add(_gas_way); });
+		_gas_aft.normalize().applyQuaternion(g.quaternion); _gas_right.set(0,0,1).applyQuaternion(g.quaternion);
+		const w=flight_wind(g.position.x,g.position.y,g.position.z); _gas_flies.set((st.velx??st.fwd.x*st.speed)-w.x,(st.vely??st.fwd.y*st.speed)-w.y,(st.velz??st.fwd.z*st.speed)-w.z);
+		const speed=_gas_flies.length(), wide=r?r.wide:n.right.radius/0.236, [a,b]=contrail_engines(st).map(e=>exhaust_gas(e.spool,e.reheat,wide,speed,g.position.y)), [port,starboard]=_gas_at;   // against an F/A-18C's nozzle at military power
+		if(port.distanceTo(starboard)>4) for(const [at,gas] of [[port,a],[starboard,b]] as any) shimmer.exhausts.add([at,at],_gas_aft,_gas_right,_gas_flies,[gas,gas],eye);
+		else shimmer.exhausts.add([port,starboard],_gas_aft,_gas_right,_gas_flies,[a,b],eye); } }
+if(DEV_MODE) (dev_global as any).dev_exhausts=(on)=>{ if(on!==undefined) exhausts_shown=!!on; return shimmer.exhausts.count; };   // dev: the hot gas behind the jets, and how many have it
 // A jet's braking parachute (drogue.ts draws it, the flight core flies it). drogue_state is how long ago it was called
 // out and whether it is let go: from the core for a jet it flies here, from the recording in a replay, and for another
 // player's from when his pose first showed it; null on a jet that carries none. ownship.drogueTarget is the pilot's
@@ -14073,6 +14304,7 @@ function reset_ownship(){
 	antiskid=st!=="carrier"&&st!=="deck"&&!recovery_start();   // the ANTI SKID switch as the pre-flight leaves it: OFF for all carrier operations, a cat shot or a recovery (NATOPS 8.2.3), ON from the field and in the air
 	if(airframe(ownship.aircraft).lift){ antiskid=true; ownship.foldTarget=ownship.fold=0; fold_handle="lock"; }   // the F-35B stops on a deck by its brakes alone, and its wings do not fold
 	brake_accumulator=ACCUMULATOR.full; drawn=false;   // a charged brake accumulator, over the 2,600 psi the exterior inspection asks (NATOPS 7.1.2)
+	pod_fresh(); pod.laser.code=pod_lib.CODE; Object.assign(flir,flir_lib.fresh()); Object.assign(flir_aim,{ given:null, follows:null, air:false, trigger:false });
 	Object.assign(sensors,SENSORS);   // the sensor panel's FLIR, LTD/R and LST/NFLR as the pre-flight leaves them
 	for(const k of Object.keys(knobs)) knobs[k]=null; for(const k of Object.keys(thrown)) delete thrown[k]; if(cold_start) thrown.extpwr=EXTERNAL.off;   // EXT PWR at OFF in a cold and dark jet (#133);   // G1: the panel as the pre-flight leaves it - knobs at their levels, the travel-only controls where the model draws them,
 	{ const air=!wheels, wild=()=>(Math.random()*2-1)*3*D2R;   // the helmet (#103): a start in the air hands it over on, warmed and aligned; on the wheels it is OFF, and its line of sight reads off by up to 3° until aligned
@@ -14342,8 +14574,9 @@ function hud_pen(context){ const fill=context.fillText.bind(context);
 		return width===undefined?fill(text,x,y):fill(text,x,y,width); }; }
 hud_pen(hctx);
 let HW=innerWidth, HH=innerHeight;
-function hud_resize(){ HW=innerWidth; HH=innerHeight; const dpr=Math.min(devicePixelRatio||1,2);
-	hud.width=HW*dpr; hud.height=HH*dpr; hud.style.width=HW+"px"; hud.style.height=HH+"px"; hctx.setTransform(dpr,0,0,dpr,0,0); }
+function hud_resize(){ HW=innerWidth; HH=innerHeight; const dpr=Math.min(devicePixelRatio||1,2), w=Math.floor(HW*dpr), h=Math.floor(HH*dpr);
+	if(hud.width!==w||hud.height!==h){ hud.width=w; hud.height=h; }   // set even to what it is, a canvas is made again
+	hud.style.width=HW+"px"; hud.style.height=HH+"px"; hctx.setTransform(dpr,0,0,dpr,0,0); }
 const _p=new THREE.Vector3();
 // proj_point: where a world point lands on the screen, into out when given (the paths that run every frame); null behind the eye.
 function proj_point(v,out){ _p.copy(v).project(camera); if(_p.z>1) return null; out=out||[0,0]; out[0]=(_p.x*0.5+0.5)*HW; out[1]=(-_p.y*0.5+0.5)*HH; return out; }
@@ -15021,7 +15254,7 @@ function ddi_next(shown){ const order=display_order(); return order[(order.index
 // and none on the dedicated caution display, which has no options. The helmet's format (HMD) is left out, as its
 // pick starts the helmet's setup, and GPS too, which is the HSI's data display, not a page of its own.
 function page_press(){ if(pit_station) return; const d=ddi_focus(), st=ddi_state[d], m=mc(); if(!st||avionics.standby(m)||d===caution_page()) return;
-	const order=[]; for(const menu of ["tac","supt"]) for(const [,,page] of DDI_MENUS[menu]) if(page!=="hmd"&&page!=="gps"&&avionics.offered(menu,page,m)&&!order.includes(page)) order.push(page);
+	const order=[]; for(const menu of ["tac","supt"]) for(const [,,page] of DDI_MENUS[menu]) if(page!=="hmd"&&page!=="gps"&&ddi_offers(d,menu,page,m)&&!order.includes(page)) order.push(page);
 	const next=ring(order,st.page); if(!next) return;
 	if(!st.menu&&st.page==="hmd"){ helmet.exit(hmd); hmd.setup=false; }   // leaving the helmet's format leaves its setup, as MENU does
 	ddi_show(d,next); ddi_view_last=0; }   // drawn this frame, as a display step is
@@ -15618,12 +15851,14 @@ function refresh_perf(dt){ pacing.record(dt);   // the frame's real length, uncl
 // 2.25× the pixels for nothing visible.
 function supersample(dpr){ if(Number.isFinite(SSAA_OVERRIDE)) return SSAA_OVERRIDE;   // &ssaa=X (dev) pins it for benchmarking
 	return dpr>1.25?1.0:1.5; }
-function apply_size(){ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2),sc=THREE.MathUtils.clamp(cfg.render_scale,0.3,2.0)*dpr*supersample(dpr);
-	const sharpen=sharp.wanted&&sc<dpr&&!SHARP_OFF, at=sharpen?dpr:sc;   // the frame coarser than the screen in the detailed cockpit: the canvas kept at the screen's pixels for its faces (sharp_pass)
-	renderer.setSize(Math.round(w*at),Math.round(h*at),false); sharp_frame(sharpen?Math.round(w*sc):0,Math.round(h*sc)); screen_points_resize(); pacing.reset(); canvas.style.width=w+"px"; canvas.style.height=h+"px";
+function apply_size(){ const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2),whole=dpr*supersample(dpr),sc=THREE.MathUtils.clamp(cfg.render_scale,0.3,2.0)*whole;
+	const faces=sharp.faces=sharp.wanted&&sc<dpr&&!SHARP_OFF&&(cfg.effects_quality??2)>0, at=faces?dpr:cfg.dyn_res?Math.max(sc,whole):sc, across=Math.round(w*at), down=Math.round(h*at); sharp.once=faces&&sc>=dpr*SHARP_ONCE;   // the frame coarser than the screen in the detailed cockpit: the canvas kept at the screen's pixels for its faces (sharp_pass), or for all of it (sharp_lift). The lowest Effects setting draws it once, at the frame's pixels
+	if(canvas.width!==across||canvas.height!==down) renderer.setSize(across,down,false);   // made again even at the size it is, which holds the page; under the governor it is the whole scale's, which the frame is raised no further than
+	canvas.style.width=w+"px"; canvas.style.height=h+"px"; sharp_frame(sc<at?Math.round(w*sc):0,Math.round(h*sc)); screen_points_resize(); pacing.reset();
 	camera.aspect=w/h; camera.updateProjectionMatrix(); cockpit_cam.aspect=w/h; cockpit_cam.updateProjectionMatrix(); hud_resize(); if(cloud_active()||rt) size_rt(); }
-addEventListener("resize",()=>{ dyn_afresh(); apply_size(); },{ signal });
-if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_target?[frame_target.width,frame_target.height]:[renderer.domElement.width,renderer.domElement.height], sharp:!!frame_target, pass:frame_target?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
+function size_afresh(){ dyn_afresh(); apply_size(); }   // the window, the settings or the mission changed
+addEventListener("resize",size_afresh,{ signal });
+if(DEV_MODE) (dev_global as any).dev_scale=(scale)=>{ if(scale!==undefined){ cfg.dyn_res=false; cfg.render_scale=scale; apply_size(); } return { scale:cfg.render_scale, dynamic:cfg.dyn_res, canvas:[renderer.domElement.width,renderer.domElement.height], frame:frame_size(new THREE.Vector2()).toArray(), sharp:!!frame_target, pass:frame_target?sharp.info:null }; };   // dev: the render scale pinned, the governor off, as a slow machine's governor leaves it; the canvas's pixels and the frame's, apart while sharp_pass draws the faces at the screen's
 let dyn_cd=0, dyn_ceiling=2.0, dyn_ceiling_t=0, dyn_strain=0, dyn_health=0, dyn_compressed=false;
 // A drop of the scale is judged by the first reading after it (dyn_trial: the scale and the frame before it, and the
 // pixels kept). One that bought too little (paid) is undone, and the scale lowered no more (dyn_futile, the frame's length then) until
@@ -16598,6 +16833,76 @@ function map_acquire(){ const p=RADAR.picture;
 	const own=map_own(), aim=map_aim(own);
 	if(!(aim.id!=null&&p.lock(aim.id))&&!p.fix(aim.at.x,aim.at.z)) return false;
 	nav.designation={ ...map_fix(p.track.x,p.track.z), stage:"tgt", sensor:"radar" }; nav.auto=false; ddi_dirty=true; return true; }
+// ---- the targeting pod (pod.ts) ----
+// Where it looks and what it holds, stepped with the world, for developers as all the air-to-ground work is. pod_world is
+// what it sees: the ground, the sea, the ships' decks and the airfield's buildings, and as things to hold the ships,
+// the jets and the aircraft parked. An aircraft with a cockpit of its own asks for its pod itself (station.ts); the
+// F/A-18C's is asked for by its sensor panel and its FLIR page (flir.ts).
+const POD_FAR=60000;   // m: how far off its line of sight is looked for the ground along
+function pod_under(x,y,z){ return sunk(x,y,z)||y<=ground_height(x,z); }
+function pod_strike(from,line,reach){ let far=radar_strike(from,line,pod_under,reach);
+	const at=homeward(from), way=earth_vector(theatre.charting,line);
+	for(const b of obstacles.buildings){ const t=pod_lib.prism(at,way,b.pts,b.topY,far??reach); if(t!==null) far=t; }
+	return far; }
+const pod_seen={ at:NaN, list:[] };
+const pod_world={
+	meet(from,toward){ const far=pod_strike(from,toward,POD_FAR); return far===null?null:{ x:from.x+toward.x*far, y:from.y+toward.y*far, z:from.z+toward.z*far }; },
+	clear(from,to){ const x=to.x-from.x, y=to.y-from.y, z=to.z-from.z, far=Math.hypot(x,y,z)||1; return pod_strike(from,{ x:x/far, y:y/far, z:z/far },far-Math.max(15,far*0.01))===null; },   // short of what stands there itself
+	get things(){ if(pod_seen.at===sim_time) return pod_seen.list; const list=[]; pod_seen.at=sim_time; pod_seen.list=list;
+		for(const c of contacts()) list.push({ id:c.id, position:{ x:c.x, y:c.y, z:c.z }, velocity:{ x:c.vx, y:c.vy, z:c.vz }, size:(AIRCRAFT_MODELS[c.aircraft]??AIRCRAFT_MODELS.fa18c).length/2 });
+		ships_each(()=>{ if(hand.under) return; const home=homeward({ x:CARRIER.x, y:CARRIER.deckY, z:CARRIER.z }), way=earth_vector(theatre.charted,{ y:0, ...map_way(home.x,home.z) }); list.push({ id:"ship:"+SHIP.key, position:{ x:CARRIER.x, y:CARRIER.deckY+10, z:CARRIER.z }, velocity:{ x:way.x, y:way.y, z:way.z }, size:SHIP.length/2 }); });
+		for(const l of lots??[]){ const { lot }=l; if(lot.ship) continue; lot.each((n,stand)=>{ const [x,y,z]=lot.berth(n).position; list.push({ id:LOT_OBJECT+n, position:lot_place(l,{ x, y:y+2, z }), velocity:{ x:0, y:0, z:0 }, size:8 }); }); }
+		return list; } };
+// pod_aboard is the F/A-18C's pod, where it hangs and what it sees from there, null with none aboard that works.
+function pod_aboard(){ const sights=SURFACE&&litening[ownship.aircraft]; if(!sights) return null;
+	for(const station in sights) if(ownship.loadout?.[station]?.fixture==="litening"&&!(ownship.failures||[]).includes(+station)) return { station:+station, sight:sights[station] };
+	return null; }
+function pod_step(dt){ pod_asked=SURFACE&&!playback&&!lost()?(pit_station?pit_station.pod?.()??null:flir_asked()):null;
+	if(!pod_asked){ if(pod.power!=="off") pod_fresh(); return; }
+	if(!pit_station) flir_cue();
+	pod_lib.step(pod,pod_asked.sight,{ position:ownship.pos, forward:ownship.fwd, up:ownship.up||world_up, right:ownship.right, ...pod_asked },pod_world,dt);
+	if(!pit_station) flir_kept(); }
+function pod_fresh(){ const code=pod.laser.code; Object.assign(pod,pod_lib.fresh()); pod.laser.code=code; pod_view.valid=pod_view.ready=false; }
+// pod_carry takes what it holds into a new frame (theatre_carry)
+function pod_carry(){ const cue=pod.cue??{}; for(const p of [pod.place,pod.eye,"place" in cue?cue.place:null]) if(p) moved(p); for(const v of [pod.look,pod.crown,pod.drift,"toward" in cue?cue.toward:null]) if(v) turned(v); pod_seen.at=NaN; pod_view.valid=false; pod_view.clock.reset(); }
+// flir_asked: the F/A-18C's sensor panel and its page. The pod's head turns in with the gear down or stopped on the
+// ground, and its laser is safe on the wheels. The trigger is the page's where it is no gun's.
+const flir_aim={ given:null, follows:null, air:false, trigger:false };   // given: the designation it was last sent after; follows: the thing held when the pod designated it, which the designation goes along with
+function flir_asked(){ const one=pod_aboard(); if(!one) return null;
+	const pulled=hotas.trigger&&(master==="nav"||surfaced())&&delivery.gunnery(sms_delivery)==="";
+	if(pulled&&!flir_aim.trigger) flir_lib.fire(flir,sim_time); flir_aim.trigger=pulled;
+	const laden=Object.entries(ownship.loadout).some(([station,slot])=>+station!==one.station&&+station>1&&+station<9&&(slot?.stores??[]).some(id=>id&&id!=="120c"));
+	return { sight:one.sight, laden, switch:buses.ac?sensors.infrared:"off", shut:!!ownship.grounded||(ownship.gear??0)<0.98, laser:sensors.laser==="arm"&&!ownship.grounded?"armed":"safe", trigger:flir_lib.lasing(flir,pulled,sim_time) }; }
+// flir_cue: what the pod follows until it is slewed or given something to hold: the designated target, against aircraft
+// the radar's, and with neither there, or VVSLV boxed, the way the jet is going. A target something else designates calls
+// it back from a place it was slewed to.
+function flir_cue(){ const air=master!=="nav"&&!surfaced();
+	if(nav.designation!==flir_aim.given){ flir_aim.given=nav.designation; flir_aim.follows=null; if(nav.designation&&pod.hold!=="area"&&pod.hold!=="point") pod_lib.hold(pod,"slave",pod_world); }
+	if(air!==flir_aim.air){ flir_aim.air=air; pod_lib.hold(pod,"slave",pod_world); }
+	const id=air?RADAR.stt??RADAR.ls:null, one=id!=null&&!flir.vector?contacts().find(c=>c.id===id):null, target=air?null:aim_target(), speed=Math.hypot(ownship.velx||0,ownship.vely||0,ownship.velz||0);
+	pod_lib.slave(pod,one?{ place:{ x:one.x, y:one.y, z:one.z } }:(air||flir.vector)&&speed>1?{ toward:{ x:ownship.velx, y:ownship.vely, z:ownship.velz } }:target?{ place:{ ...target.point, y:2*target.elevation-theatre.frame.altitude(target.point) } }:null); }   // at its elevation over the sea there, which falls away from the frame's level
+function flir_kept(){ if(flir.beam==="PTR") pod.measured=false;   // the pointer is seen, and measures nothing
+	if(flir_aim.follows!==null&&flir_aim.follows===pod.held&&!pod.coasting&&nav.designation&&pod.place) Object.assign(nav.designation,pod_fix(pod.place)); }
+function pod_fix(at){ const here=navigate.place(nav,nav_sense(0)); return { x:here.x+at.x-ownship.pos.x, z:here.z+at.z-ownship.pos.z, elevation:theatre.frame.altitude(at) }; }   // a place as the suite holds it, on the position it keeps (hud_designate)
+// pod_steer: the place steered to in the world, for a cockpit of its own to point its pod at: pod_fix run backwards,
+// afresh each time, as the frame moves in flight.
+function pod_steer(){ const goal=nav.designation||nav.steer==="wypt"?navigate.goal(nav):null; if(!goal) return null;
+	const here=navigate.place(nav,nav_sense(0)), at={ x:ownship.pos.x+goal.x-here.x, y:goal.elevation, z:ownship.pos.z+goal.z-here.z };
+	at.y=2*goal.elevation-theatre.frame.altitude(at); return at; }
+// tdc_flir: the TDC is on a display showing the FLIR page. flir_designate is its press there, or Enter: the place under
+// the cross becomes the target. flir_track is the sensor control switch pressed toward that display.
+function tdc_flir(){ const st=ddi_state[designator]; return !hmd.priority&&!hud_priority&&!st.menu&&st.page==="flir"; }
+function flir_designate(){ const at=(master==="nav"||surfaced())&&pod_lib.mark(pod); if(!at) return false;
+	nav.designation={ ...pod_fix(at), stage:"tgt", sensor:"pod" }; nav.auto=false; flir_aim.given=nav.designation; flir_aim.follows=pod.held; flir_lib.range(flir,sim_time); ddi_dirty=true; return true; }
+function flir_track(){ flir_lib.track(flir,pod,pod_world,master!=="nav"&&!surfaced()); ddi_dirty=true; }
+function flir_press(pb){ if(pb!==14) return flir_lib.press(flir,pod,pb); if(pod.power!=="operating") return false;
+	ufc.func=ufc.func==="laser"?"":"laser"; ufc.option=-1; ufc.entry=""; ufc.letter=""; ufc.error=false; ufc.back=""; ufc.half=null; ufc.after=null; uhf.pulled=""; ufc_dirty=true; ufc_update(true); return true; }   // the laser's code, on the UFC
+function ddi_flir(x){ const at=pod_lib.looks(pod)&&pod.place, spot=at&&pod_fix(at), c=spot&&navigate.coordinates(spot), f=ownship.fwd, r=ownship.right, u=ownship.up||world_up, l=pod.look||f, under=ownship.pos.y-ground_height(ownship.pos.x,ownship.pos.z), height=Math.min(theatre.frame.altitude(ownship.pos),under);
+	flir_lib.draw(x,flir,pod,{ picture:pod_view.ready&&!pod.masked?pod_view.canvas:null, place:c&&[navigate.angle(c.latitude,"NS",nav.decimal,nav.precise),navigate.angle(c.longitude,"EW",nav.decimal,nav.precise)], elevation:spot?spot.elevation:0,
+		knots:(ownship.cas??ownship.speed)*1.944, mach:last_out?last_out[STATE.mach]||0:0, height:radalt_inhibited()||height>STATION_SCOPE?null:Math.max(0,height), pitch:Math.asin(THREE.MathUtils.clamp(f.y,-1,1)), roll:-Math.atan2(r.y,u.y),
+		look:{ forward:l.x*f.x+l.y*f.y+l.z*f.z, right:l.x*r.x+l.y*r.y+l.z*r.z }, flash:Math.floor(glance*4)%2===0 });
+	x.save(); x.shadowColor="#000000"; x.shadowBlur=4; for(const one of flir_lib.legends(flir,pod,ufc.func==="laser")) ddi_legend(x,one.button,one.text,true,one.boxed); x.restore(); }
+function ddi_offers(display,menu,page,m){ return avionics.offered(menu,page,m)&&(page!=="flir"||(display!=="center"&&!!pod_aboard())); }   // the FLIR page on either DDI, with a pod aboard
 // map_undesignate: UNDES, or the undesignate switch, in A/G drops the target and any track
 function map_undesignate(){ RADAR.picture.track=null; if(!navigate.undesignate(nav)) return false; ddi_dirty=true; return true; }
 // search_step runs the passive infrared search sensor, on an aircraft that has one, while its switch is on.
@@ -16703,6 +17008,7 @@ function rwr_level(){ return suite.receiver.power&&buses.ac&&fed(3,"a")&&fed(4,"
 // the hardest commitment, and the press leaves it; every other state runs the
 // ACM flow, the visual cone designation when the radar is silent.
 function acquire_press(){
+	if(tdc_flir()&&flir_designate()) return;
 	if(RADAR.mode==="tws"&&RADAR.stt==null&&!RADAR.silent()&&RADAR.tracks.length){
 		const own=radar_own(), half=RADAR.half(), scaleM=RADAR.scale*NM;
 		const seen=RADAR.tracks.map(t=>{ const g=radar_geometry(own,t); return { id:t.id, azimuth:g.azimuth, range:g.range }; });
@@ -16803,6 +17109,7 @@ function sensor(way){
 		return; }
 	if(way==="forward"){ if(aa){ RADAR.auto=true; RADAR.acm="bst"; } else if(surfaced()){ hud_priority=true; ddi_dirty=true; } else if(helmet.ready(hmd)){ hmd.priority=true; ddi_dirty=true; } return; }   // in A/G the TDC to the HUD (#21)
 	const display=way==="aft"?"center":way;
+	if(display===designator&&tdc_flir()){ flir_track(); return; }   // toward the FLIR page it steps what the pod holds
 	if(aa&&display===designator&&ddi_state[display].page==="rdr"&&!ddi_state[display].menu){ aacq(); return; }
 	if(surfaced()&&display===designator&&!hud_priority&&!hmd.priority&&ddi_state[display]?.page==="rdr"&&!ddi_state[display].menu){ map_acquire(); return; }   // in A/G, with the TDC on the radar's format, its track (#49)
 	designator=display; hmd.priority=false; hud_priority=false; helmet.exit(hmd); ddi_dirty=true; }
@@ -16821,10 +17128,11 @@ function mode_press(){
 function antenna_step(d){ RADAR.slew(d); const wheel=pad_levers.antenna; if(wheel){ wheel.armed=false; wheel.rest=undefined; } }
 // tdc_radar: the TDC is on a display showing the attack format, where it moves the cursor
 function tdc_radar(){ const st=ddi_state[designator]; return !hmd.priority&&!hud_priority&&!st.menu&&st.page==="rdr"; }
-function tdc_press(){ hotas.tdc.at=glance; if(hud_priority) hud_designate(); else if(tdc_radar()) tdc_designate(); else if(tdc_hsi()) hsi_designate(); else if(tdc_grid()) grid_designate(); }
+function tdc_press(){ hotas.tdc.at=glance; if(hud_priority) hud_designate(); else if(tdc_radar()) tdc_designate(); else if(tdc_flir()) flir_designate(); else if(tdc_hsi()) hsi_designate(); else if(tdc_grid()) grid_designate(); }
 // tdc_slew moves the cursor on the attack format with the TDC held (#32): full deflection crosses
 // the scan's width, or its range scale, in two seconds
-function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y; if(x||y) hotas.tdc.slewed=glance;
+function tdc_slew(x,y,dt){ hotas.tdc.x=x; hotas.tdc.y=y; if(!pit_station){ const on=tdc_flir(); pod_lib.slew(pod,on?x:0,on?y:0); } if(x||y) hotas.tdc.slewed=glance;
+	if(pit_station?.slew?.(x,y)) return;   // a cockpit of its own has the control on something else
 	if(hud_priority){ if(x||y) hud_slew(x,y,dt); return; }
 	if(x||y){ hsi_slew(x,y,dt); if(tdc_grid()) grid_slew(x,y,dt); }
 	if(!(x||y)||!tdc_radar()) return;
@@ -17629,11 +17937,11 @@ function start_mission(){
 	// master-mode recall (#15) otherwise clobbered it, so headless captures
 	// silently got the recalled set instead of the pages they asked for.
 	if(!playback) ships_muster();   // a recording's own are at sea already (playback_arm)
-	reset_ownship(); dyn_afresh(); apply_size();
+	reset_ownship(); size_afresh();
 	{ const dq=devq.get("ddi"); if(dq) for(const part of dq.split(",")){ const [d,p]=part.split(":"); const st=ddi_state[d]; if(!st) continue;
 		if(DDI_PAGES[p]){ ddi_show(d,p); } else if(p==="tac"||p==="supt") st.menu=p; } }   // &ddi=left:eng,center:supt — headless page/menu selection for captures; records into the mode set like a real pick (#15)
 	menu_hold=false;
-	loading=true; loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false; load_top=0; load_from=null;   // the pointer hidden from the start (pointer_hidden); hold the loading page until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
+	loading=true; loading=!assets_ready(); loading_t0=performance.now(); pointer.moved=-Infinity; warm.begun=false; load_top=0; load_from=null; if(loading) opening.phase="first";   // the pointer hidden from the start (pointer_hidden); hold the loading page until every async asset is in — no piecemeal pop-in of carrier/airfield/airframe
 	running=true; mission_began=Date.now(); own_kills=0; own_deaths=0; traded=false; RWR.reset(); audio_reset(); /* #57 parked: head_begin(); */   // fresh history identity and score per mission — module state survives remounts, and a reused session key would dedup the next joust away
 	mission_done=false; mission_zero=sim_time; fuel_read=false; checkpoint_at=-Infinity; mission_epoch=Date.now();   // a fresh mission may follow an ended one without a page reload (#240)
 	on_config=onConfig||null; on_over=onOver||null; views_fresh();   // the views as a match starts them (#138)
@@ -17689,7 +17997,7 @@ function simulate(dt){ const rate=MULTIPLAYER?1:compression, chunk=MULTIPLAYER?I
 	while(left>1e-9&&running){ const h=Math.min(left,chunk); left-=h;
 		if(performance.now()-began>BUDGET||compression!==rate) left=0;   // over the budget, or the rate changed under the frame (a crash returns it to 1×): this step is the frame's last
 		presenting=left<=1e-9; framed+=h;
-		theatre_follow(); step_world(h); radar_step(h); rwr_step(h); recording_checkpoint(); chunks++; }
+		theatre_follow(); step_world(h); radar_step(h); pod_step(h); rwr_step(h); recording_checkpoint(); chunks++; }
 	presenting=true; simulated.chunks=chunks; simulated.ms=performance.now()-began;
 	sea_advance(framed); }   // the sea runs on the world's clock
 // sea_advance runs the sea's clock on by seconds, wrapped at its period, and keeps it to the one the ships are posed by
@@ -17731,7 +18039,7 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 				load_report({ failure:failure||{ part:"stalled", detail:"" } }); }
 			else { draw_loading(); __raf=requestAnimationFrame(frame); return; } }
 	}
-	if(running && !loading) load_report(null);   // loaded, or never loading (every asset already in): the page goes
+	if(running && !loading && !flight_open()){ __raf=requestAnimationFrame(frame); return; }   // loaded, or never loading (every asset already in)
 	if(running){
 		if(!game_paused){ glance+=dt; ifei_hold_step();   // frozen world stops advancing (the radar and RWR freeze with it), and a held IFEI arrow with it
 			if(playback){ const rate=world_rate(); framed=playback_held?0:dt*rate; audio_pace(rate); sea_advance(framed); playback_step(framed); }   // held - paused, or at the end - the sea, the vapour, the gun gas and the deflectors hold with the jets   // a replay runs in real time, or at the pilot's own time compression when the viewer follows it
@@ -17750,10 +18058,11 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 	if(running){ rounds_frame(); fires.present(); blasts_shine(); _live_particles=streaks_fill(billows_fill()); }   // the rounds' flames and stages, by the camera as it now stands (#314)
 	if(running) tankers_frame();
 	lot_frame();
-	if(running&&!loading){ if(!views_asked){ views_asked=true; arrivals.add(views_ready,()=>1); } arrivals.step(ARRIVING); }   // before any model still on its way, but not a round just fired
+	if(running&&!loading&&opening.phase==="open"){ if(!views_asked){ views_asked=true; arrivals.add(views_ready,()=>1); } arrivals.step(ARRIVING); }   // before any model still on its way, but not a round just fired
 	if(ocean){ ocean.position.x=camera.position.x; ocean.position.z=camera.position.z; }
 	wake_frame();   // after the camera: the wake is laid about the ship's image nearest the eye
 	harm_frame();   // and the smoke of what burns, sorted from it
+	exhausts_frame();   // and the jets' hot gas, after harm_frame clears the last frame's
 	camera_near();
 	sky.position.copy(camera.position); stars.position.copy(camera.position);
 	// Resize BEFORE rendering: setSize clears the drawing buffer, so a dyn-res
@@ -17771,7 +18080,17 @@ function frame(){ const wall=clock.getDelta(); let dt=Math.min(wall,0.05);   // 
 		if(held("look.left")) map_px-=pr; if(held("look.right")) map_px+=pr;
 		if(held("look.up")) map_pz-=pr; if(held("look.down")) map_pz+=pr;
 		draw_map(); }
-	__raf = requestAnimationFrame(frame); }
+	flight_drawn(); __raf = requestAnimationFrame(frame); }
+// flight_open answers whether the flight goes on, and has the loading page go once it may be seen (load_report). Its first
+// picture is drawn behind that page and nothing after it until the graphics card has finished it (flight_drawn), which takes a
+// second and more with all that was sent while loading: with the page gone by then the game was seen to hang as it opened.
+function flight_open(){ const o=opening; if(o.phase==="first") return true;
+	if(o.phase==="drawn"){ const gl=renderer.getContext() as WebGL2RenderingContext;
+		if(o.sync&&gl.clientWaitSync(o.sync,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()-o.since<OPENING) return false;
+		gl.deleteSync(o.sync); o.sync=null; o.phase="open"; pacing.reset(); }
+	load_report(null); return true; }
+function flight_drawn(){ const o=opening; if(o.phase!=="first"||!running||loading) return; const gl=renderer.getContext() as WebGL2RenderingContext;
+	o.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush(); o.since=performance.now(); o.phase="drawn"; }
 // warm: the flight's first frame readied behind the LOADING screen. Left to that frame, linking its programs and
 // uploading its images held the game for 6-13 s on an Intel Lunar Lake, the loading frame before it frozen on the
 // screen naming the carrier, which had long been in. Once every asset is in, warm_begin makes the programs the
@@ -17818,7 +18137,7 @@ function warm_hold(make){ const gl=renderer.getContext() as any, made=new Set(re
 	return programs; }
 // warm_programs compiles the programs the world's own passes draw with in the flight's first frame, into the drawn
 // set: the scene from the eye onto the screen (frame_target is keyed as the screen), on the layers render_frame
-// gives the eye; the clouds' march, their history and their blend over the frame where there are clouds; and from
+// gives the eye; the clouds' march, their history, which is carried to another size when that is changed (hist_resize), and their blend over the frame where there are clouds; and from
 // the cockpit, the mirrors' world, with what a kill leaves and what hangs in the air. Every mesh shown on a pass's layers is compiled, in the eye's first view or not,
 // each pass's planes set by drawing an empty scene first (pit_warm), and the lights gathered from the scene alone.
 function warm_programs(drawn){ const pit=cfg.view==="cockpit", target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear, layers=camera.layers.mask;
@@ -17828,9 +18147,9 @@ function warm_programs(drawn){ const pit=cfg.view==="cockpit", target=renderer.g
 		camera.layers.set(0); if(!pit) camera.layers.enable(LAYER_OWN);
 		pass(shown(camera),camera,frame_target,scene);
 		pass(wreckage.samples(),camera,frame_target,scene);   // what a kill leaves is drawn of materials no jet has
-		pass(reflectors.samples(),camera,frame_target,scene); pass(shimmer.scene,camera,frame_target,null);
+		pass(reflectors.samples(),camera,frame_target,scene); pass(shimmer.scene,camera,frame_target,null); pass(sharp.copy,glare_view,null,null); pass(shade.samples(),fs_cam,eye_view(),null);
 		air_scene.fog=scene.fog; pass(air_samples(),camera,frame_target,air_scene);
-		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); pass(fs_scene,fs_cam,rt_march,null); pass(acc_scene,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
+		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); pass(fs_scene,fs_cam,rt_march,null); for(const history of [acc_scene,hist_scene]) pass(history,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
 		if(pit&&mirror_ready(drawn)){ mirror.camera.layers.set(0); for(const object of [shown(mirror.camera),wreckage.samples()]) pass(object,mirror.camera,mirror.world,scene); pass(air_samples(),mirror.camera,mirror.world,air_scene); } }
 	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
 // mirror_ready makes what the mirrors alone draw with, the world laid under its clouds (mirror_clouds), into the drawn
@@ -17842,8 +18161,26 @@ function mirror_ready(drawn){ if(MIRRORS_OFF||!mirror_live("cockpit",cfg.effects
 function warm_pass(drawn,object,view,into,lit){ renderer.setRenderTarget(into); renderer.clippingPlanes=[]; renderer.autoClear=false; renderer.render(pit_blank,view);
 	for(const m of renderer.compile(object,view,lit)) drawn.add(m); }
 // model_ready readies an object the flight is about to show, a step a call, so that no frame waits on it: the programs
-// its materials draw with in the world, made one after another and then used, and its images.
-function* model_ready(object){ yield* drawn_ready(drawn=>warm_pass(drawn,object,camera,frame_target,scene)); }
+// it draws with in the world and casts its shadow with, made one after another and then used, its images and its shapes.
+function* model_ready(object){ yield* drawn_ready(drawn=>model_warm(drawn,object)); yield* shapes_ready(object); }
+// model_warm compiles those programs. One mesh stands for all that three makes the same one for (drawn_as), since it works
+// that out again for each it is handed, and a ship has hundreds.
+function model_warm(drawn,object){ const seen=new Map(), cast=new Map(), listed=(list,lamps)=>({ traverse:f=>list.forEach(f), traverseVisible:lamps });
+	object.traverse(o=>{ if(!o.material) return; const as=drawn_as(o); if(!seen.has(as)) seen.set(as,o);
+		if(cfg.shadows&&o.isMesh&&(o.castShadow||o.customDepthMaterial)&&!cast.has(as)) cast.set(as,lent(o,{ material:o.customDepthMaterial??[o.material].flat().map(shadow_worn) })); });
+	warm_pass(drawn,listed([...seen.values()],f=>object.traverseVisible(f)),camera,frame_target,scene); if(!cast.size) return;
+	const world=world_lights(); lone_view.layers.enableAll(); warm_pass(drawn,listed([...cast.values()],()=>{}),lone_view,eye_view(),{ traverseVisible:f=>[shadow_caster,...world].forEach(f) }); }
+// drawn_as is what three tells an object's programs apart by: its materials, what it is, and what its shape carries.
+function drawn_as(o){ const g=o.geometry; return [...[o.material].flat().map(m=>m.id),!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.isPoints,...Object.entries(g?.attributes||{}).map(([k,a])=>k+(a as any).itemSize).sort(),...Object.keys(g?.morphAttributes||{})].join(" "); }
+// shapes_ready sends the graphics card an object's shapes, which three sends as each is first drawn: a ship's all in the frame
+// she was first seen in full. Each is drawn once alone (lone_draw).
+const shapes_sent=new WeakSet();
+function* shapes_ready(object){ const parts=[], world=world_lights(); object.traverse(o=>{ if(o.isMesh) parts.push(o); });
+	let size=0, since=performance.now();
+	for(const o of parts){ if(shapes_sent.has(o.geometry)) continue; shapes_sent.add(o.geometry); lone_draw(o,world,-1); size+=shape_size(o.geometry);
+		if(size>=SENDING){ size=0; yield true; since=performance.now(); } else if(performance.now()-since>ARRIVING){ yield; since=performance.now(); } } }
+function shape_size(g){ const arrays=new Set(); for(const a of [g.index,...Object.values(g.attributes)] as any[]) if(a) arrays.add((a.isInterleavedBufferAttribute?a.data:a).array); let size=0; for(const a of arrays as any) size+=a.byteLength; return size; }
+function world_lights(){ const list=[]; scene.traverseVisible(o=>{ if((o as THREE.Light).isLight&&o.layers.test(scene.layers)) list.push(o); }); return list; }   // the scene lies on the world's layer
 // drawn_ready is model_ready for whatever make compiles into the drawn set it is handed.
 function* drawn_ready(make){ const drawn=new Set(), live=p=>(renderer.info.programs||[]).includes(p);
 	const programs=warm_hold(()=>{ const target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear;
@@ -17853,7 +18190,7 @@ function* drawn_ready(make){ const drawn=new Set(), live=p=>(renderer.info.progr
 	let since=0;
 	for(const p of programs) if(live(p)){ p.getUniforms(); p.getAttributes(); const now=performance.now(); since||=now; if(now-since>READYING){ since=0; yield; } }   // so as many a frame as there is time for, for the one wait
 	const images=new Set(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
-	for(const t of images){ renderer.initTexture(t); yield; } }
+	let sent=0; for(const t of images) for(const size of upload(renderer,t as THREE.Texture)){ sent+=size; if(sent>=SENDING){ sent=0; yield true; } else yield; } }   // as much a frame as leaves it unfelt
 // views_ready readies the pilot's jet for the views its flight did not open in, a step a frame once it is under way
 // (arrivals.ts). Left to the first switch to them, that held the game for seconds: the programs the jet is drawn with
 // from outside; what pit_warm leaves of the cockpit's, the eye's meter and what the seat's glass reflects; and the
@@ -17867,7 +18204,7 @@ function* views_ready(){ const g=ownship.group, u=g.userData, x=u.exterior, root
 	{ const walk=o=>{ if(apart.has(o)) return; if(o.material&&o.layers.test(cockpit_cam.layers)) body.push(o); for(const c of o.children) walk(c); }; walk(g); }
 	yield* drawn_ready(drawn=>{ warm_pass(drawn,listed(body),camera,frame_target,scene);
 		if(cloud_active()) warm_pass(drawn,listed(body.map(o=>lent(o,{ material:depth_override }))),camera,rt,scene); });
-	const world=[]; scene.traverseVisible(o=>{ if((o as THREE.Light).isLight&&o.layers.test(scene.layers)) world.push(o); });   // the scene lies on the world's layer
+	const world=world_lights();
 	for(const o of body){ if(!same()) return; if(!o.isMesh||sent.has(o.geometry)) continue; sent.add(o.geometry); lone_draw(o,world,scene.layers.mask); yield; }
 	if(!root||cfg.view==="cockpit") return;   // no cockpit, or drawn already
 	const inside=[], lamps=[pit_sun,hemi,amb]; g.traverse(o=>{ if((o as THREE.Light).isLight) lamps.push(o as any); });
@@ -17881,8 +18218,10 @@ function* views_ready(){ const g=ownship.group, u=g.userData, x=u.exterior, root
 		for(const lights of [seat,world,[sun,hemi,amb]]) warm_pass(drawn,cast,lone_view,eye_view(),{ traverseVisible:f=>[shadow_caster,...lights].forEach(f) }); });   // the shadows its sun casts: three keys their programs by the lights of the scene's draw before, the eye's meter's, the world's or the mirrors'
 	for(const o of inside){ if(!same()) return; if(sent.has(o.geometry)) continue; sent.add(o.geometry); lone_draw(o,seat,cockpit_cam.layers.mask); yield; }
 	const gl=eye_gl(); if(gl&&!eye.measured&&cfg.view!=="cockpit"){ eye_ahead(gl); while(!eye_read(gl)) yield; } }
-// lent answers an object to hand three in its place, but for what is changed: the object itself is left as it is.
-const lent=(o,changes)=>Object.create(o,Object.fromEntries(Object.entries(changes).map(([k,value])=>[k,{ value, writable:true }])));
+// lent answers an object to hand three in its place, but for what is changed: the object itself is left as it is, though
+// a skinned one's sphere is found first, or three would find it again for each lent.
+function lent(o,changes){ if(o.isSkinnedMesh&&!o.boundingSphere) o.computeBoundingSphere();
+	return Object.create(o,Object.fromEntries(Object.entries(changes).map(([k,value])=>[k,{ value, writable:true }]))); }
 // shadow_worn is what three draws a material's shadow in (WebGLShadowMap's getDepthMaterial), and shadow_caster a light that
 // has it make a program as it does while any light casts one, and is counted among none.
 function shadow_worn(m){ const side=m.shadowSide??{ [THREE.FrontSide]:THREE.BackSide, [THREE.BackSide]:THREE.FrontSide, [THREE.DoubleSide]:THREE.DoubleSide }[m.side];
@@ -17963,8 +18302,7 @@ void flight_load();   // the wasm flight core loads alongside the GLBs; assets_r
       const { aircraft, opponent } = cfg   // the jets in the air stay what they are: another is the next mission's
       Object.assign(cfg, updated, { aircraft, opponent })
       sanitize_cfg()
-      dyn_afresh()
-      apply_size()
+      size_afresh()
       apply_effects()
       apply_time_of_day(cfg.tod)
     }

@@ -99,11 +99,23 @@ function spread(face: Face, parts: readonly Part[], screens: Glass['screens']): 
   return { shape, at }
 }
 
+// LARGE is the dots from which a display takes turns with the others so large: no
+// more than one of them is drawn in a frame, or those that ask alike would all fall
+// due on the same one.
+const LARGE = 400_000
+
+// turns is whether a face takes them: not one that asks for every frame, nor a dial,
+// whose card would be seen to step, nor one just lit or resized, which cannot wait.
+function turns({ face, due }: Laid): boolean {
+  return !!face.every && !face.reflective && due !== -Infinity && face.width * face.height >= LARGE
+}
+
 // show sets each face's brightness and draws those that are due by now, seconds on a
-// clock that may be set back. One that is dark is not drawn, and is as soon as it
-// lights. How many it drew.
+// clock that may be set back: of the large displays, the one that has waited longest.
+// One that is dark is not drawn, and is as soon as it lights. How many it drew.
 export function show(laid: readonly Laid[], flight: Flight, now: number): number {
-  let drawn = 0
+  const due: Laid[] = []
+  let turn: Laid | undefined
   for (const f of laid) {
     if (!f.face.reflective) {
       const level = Math.min(1, Math.max(0, f.face.bright ? f.face.bright(flight) : 1))
@@ -114,9 +126,13 @@ export function show(laid: readonly Laid[], flight: Flight, now: number): number
       }
       if (level === 0) continue
     }
-    const every = f.face.every ?? 0
-    if (now < f.due && f.due - now <= every) continue
-    f.due = now + every
+    if (now < f.due && f.due - now <= (f.face.every ?? 0)) continue
+    if (!turns(f)) due.push(f)
+    else if (!turn || f.due < turn.due) turn = f
+  }
+  if (turn) due.push(turn)
+  for (const f of due) {
+    f.due = now + (f.face.every ?? 0)
     const on = f.canvas.getContext('2d')!
     on.setTransform(f.scale, 0, 0, f.scale, 0, 0)
     on.clearRect(0, 0, f.face.width, f.face.height)
@@ -124,9 +140,8 @@ export function show(laid: readonly Laid[], flight: Flight, now: number): number
     f.face.draw(on, flight)
     on.restore()
     f.tex.needsUpdate = true
-    drawn++
   }
-  return drawn
+  return due.length
 }
 
 // touched is the face that takes a hand under a line of sight, and where on it, in its

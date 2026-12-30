@@ -6,17 +6,18 @@
 // What the A-10C's screens show (claude/plans/air-a10.md, Displays): the two colour
 // displays with twenty buttons each, the control display unit, the threat scope, the
 // countermeasures' four windows, the radios' and the clock. The map page's chart,
-// rings and words, the threat scope, the pod's page asleep and the repeater's green
+// rings and words, the threat scope, the pod's page on standby and the repeater's green
 // letters follow frames of a real one (tools/a10/references.json, dvidsv953583); what
-// each page holds follows the simulator manual's words (dcs-a10c2-manual). Where most
-// words stand on a page, the chart's colours by height and the radios' own windows are
-// guesses.
+// each page holds follows the simulator manual's words (dcs-a10c2-manual), and where the
+// pod's words stand its pictures. Where most words stand on the other pages, the chart's
+// colours by height and the radios' own windows are guesses.
 //
 // Pure: the station says how the jet stands and gives a context for each screen, and
 // press and strike answer what a key asks of the jet.
 
 import type { Mode } from './a10c-hud'
 import { box, lines, text, type Context } from './panorama'
+import { looks, ZOOM, type Pod } from './pod'
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852
@@ -52,18 +53,14 @@ export interface Threat {
 // Store is what a station carries, as the stores page writes it: what it is, the rack
 // it hangs from, how many, and how it stands.
 export interface Store { station: number; name: string; rack: string; count: number; use: 'bomb' | 'missile' | 'air' | 'rocket' | ''; status: string }
-export interface Pod {
-  air: boolean // its page for looking at aircraft
-  narrow: boolean
-  zoom: number
-  polarity: 'WHOT' | 'BHOT' | 'CCD'
-  track: string // AREA, POINT, INR-A, INR-P, INR, RATES
-  laser: { armed: boolean; training: boolean; firing: boolean; code: number }
-  measured: boolean // whether the laser has the range
-  range: number | null // m
-  bearing: number // rad off the nose, + right
-  elevation: number // rad, + up
-  place: { north: number; east: number } | null // m from the jet
+// Pointed is the targeting pod as its page shows it: its own state (pod.ts), and what
+// the station works out from that.
+export interface Pointed {
+  state: Pod
+  picture: CanvasImageSource | null // none before the first, and while the jet is in its way
+  place: { north: number; east: number; latitude: number; longitude: number; altitude: number } | null // under its cross: m from the jet, degrees, m above the sea
+  near: boolean // the jet is within five degrees of coming in its way
+  share: number // of the wide picture's width, what the narrow one shows
 }
 export interface Missile { name: string; station: number; status: string; on: number } // status OFF, ALIGN or RDY; s since its power came on
 export interface State {
@@ -89,7 +86,7 @@ export interface State {
   stores: Store[]
   profile: { name: string; use: Store['use']; release: string; fuse: string } | null // the weapon chosen
   missile: Missile | null
-  pod: Pod | null
+  pod: Pointed | null // null with none aboard
   route: { number: number; name: string; north: number; east: number; altitude: number | null }[] // m from the jet
   steer: { number: number; name: string; bearing: number; range: number; time: number | null; altitude: number | null } | null // rad true, m, s, m
   height: ((north: number, east: number) => number | null) | null // m above the sea of the ground there, for the chart
@@ -101,6 +98,17 @@ export interface State {
   hacked: number | null // s on the pilot's own watch
 }
 
+// Looking is what the targeting pod's page keeps of its own.
+export interface Looking {
+  mode: 'ground' | 'standby' | 'air'
+  control: boolean // its control page is up
+  beam: 'LSR' | 'IR' | 'BTH' // the laser, the pointer, which is only seen and measures nothing, or both
+  live: boolean // whether the laser may fire in the mode against aircraft
+  latch: boolean // one press of the laser's button fires it, and the next stops it
+  yard: 'METRIC' | 'USA' | 'OFF' // the ground the cross's right half covers
+  grid: 'LL' | 'MGRS' | 'OFF' // how the place under the cross is written
+  knob: 'GAIN' | 'LVL' // which of the two the arrows work
+}
 // Display is one of the two: a page on each of four buttons, the one shown, and the
 // pages whose words are put away.
 export interface Display { pages: [Page, Page, Page, Page]; chosen: number; plain: Partial<Record<Page, boolean>> }
@@ -114,6 +122,7 @@ export interface Displays {
   hook: 'OWN' | 'CURS' | 'OFF' // where the hooked thing's bearing and range are read from
   grid: 'MGRS' | 'LL' | 'OFF'
   unit: Unit
+  pod: Looking
 }
 export type Sheet = 'POSITION' | 'STEER' | 'WAYPOINT' | 'SYSTEM' | 'NAVIGATION' | 'POINTS' | 'OFFSET' | 'PLAN'
 // Unit is the control display unit: the page chosen by its own keys, what is typed,
@@ -122,6 +131,7 @@ export interface Unit { sheet: Sheet; before: Sheet; typed: string; wrong: boole
 export const fresh = (): Displays => ({
   left: { pages: ['MAV', 'COMM', 'DSMS', 'TAD'], chosen: 3, plain: {} }, right: { pages: ['TGP', 'STAT', 'CDU', 'MSG'], chosen: 0, plain: {} },
   sensor: 'left', range: 2, centred: true, chart: true, hook: 'OWN', grid: 'MGRS', unit: { sheet: 'STEER', before: 'STEER', typed: '', wrong: false, looked: null, first: 0 },
+  pod: { mode: 'standby', control: false, beam: 'LSR', live: false, latch: false, yard: 'METRIC', grid: 'LL', knob: 'GAIN' },
 })
 
 const RANGES = { centred: [5, 10, 20, 40, 80, 160], low: [7.5, 15, 30, 60, 120, 240] }
@@ -157,7 +167,7 @@ const lifted = (s: State, north: number, east: number) => ({ latitude: s.positio
 
 // ---- keys ----
 
-const cycled = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) + 1) % all.length]
+export const cycled = <T>(all: readonly T[], now: T): T => all[(all.indexOf(now) + 1) % all.length]
 // STATIONS is the station beside each button of the stores page: 1 to 5 up the left
 // side, 6 over the top and 7 to 11 down the right.
 export const STATIONS: Partial<Record<Edge, number[]>> = { left: [5, 4, 3, 2, 1], right: [7, 8, 9, 10, 11] }
@@ -179,13 +189,46 @@ export function press(d: Displays, s: State, side: Side, edge: Edge, number: num
   } else if (page === 'DSMS') {
     if (edge === 'top') return number === 3 ? 'station 6' : number === 4 ? 'jettison' : ''
     return `station ${STATIONS[edge]![number - 1]}`
-  } else if (page === 'TGP') {
-    if (edge === 'top' && number === 2) return 'pod ground'
-    if (edge === 'top' && number === 3) return 'pod standby'
-    if (edge === 'top' && number === 4) return 'pod air'
-  } else if (page === 'CDU') return edge === 'top' || number > 4 ? '' : strike(d, s, `unit_line_${edge}_${number}`)
+  } else if (page === 'TGP') return point(d, s, `${edge} ${number}`)
+  else if (page === 'CDU') return edge === 'top' || number > 4 ? '' : strike(d, s, `unit_line_${edge}_${number}`)
   return ''
 }
+// point is a button of the targeting pod's page or of its control page. The buttons of a
+// real one that would do nothing here, its search for another's laser, its focus, its
+// test strip and its warning of steep attitudes, are left off both.
+export const BEAMS = ['LSR', 'IR', 'BTH'] as const
+const MODES: Record<string, Looking['mode']> = { 'top 2': 'ground', 'top 3': 'standby', 'top 4': 'air' }
+function point(d: Displays, s: State, button: string): string {
+  const p = d.pod, at = s.pod?.state, ground = p.mode === 'ground'
+  if (!at) return ''
+  if (MODES[button]) {
+    p.control = false
+    return `pod ${MODES[button]}`
+  }
+  if (p.mode === 'standby') return ''
+  if (button === 'top 1') p.control = !p.control
+  else if (p.control) {
+    if (button === 'right 2' && ground) p.grid = cycled(['LL', 'MGRS', 'OFF'] as const, p.grid)
+    else if (button === 'right 2') p.live = !p.live
+    else if (button === 'right 3' && ground) p.latch = !p.latch
+    else if (button === 'right 4' && ground) p.yard = cycled(['METRIC', 'USA', 'OFF'] as const, p.yard)
+    else if (button === 'right 5' && at.sensor === 'infrared') return 'pod automatic'
+    else if (button === 'left 3' && ground) { // the laser's code, as typed: 1111 to 1788, with no 0 or 9
+      const { typed } = d.unit
+      d.unit.wrong = !/^1[1-7][1-8][1-8]$/.test(typed)
+      if (d.unit.wrong) return ''
+      d.unit.typed = ''
+      return `code ${typed}`
+    }
+  } else if (button === 'right 2' && ground) p.beam = cycled(BEAMS, p.beam)
+  else if (by_hand(at)) {
+    if (button === 'left 1') return 'pod more'
+    if (button === 'left 2') return 'pod less'
+    if (button === 'left 3') p.knob = cycled(['GAIN', 'LVL'] as const, p.knob)
+  }
+  return ''
+}
+const by_hand = (at: Pod) => at.sensor === 'infrared' && at.gain !== null
 // zoom steps the map's range: the rocker at a display's upper left, and the hand's hat.
 export function zoom(d: Displays, way: number): void {
   d.range = Math.max(0, Math.min(RANGES.centred.length - 1, d.range + way))
@@ -255,7 +298,7 @@ const looked = (u: Unit, s: State) => s.route.find((p) => p.number === u.looked)
 
 // ---- drawing ----
 
-const C = { back: '#04070a', green: '#3fe05a', bright: '#63ff7d', yellow: '#ffe04a', white: '#eef2f4', red: '#ff4338', blue: '#4aa3ff', cyan: '#36cfe2', magenta: '#e35be0', dim: '#5d6a60' }
+const C = { back: '#04070a', green: '#3fe05a', bright: '#63ff7d', yellow: '#ffe04a', white: '#eef2f4', red: '#ff4338', blue: '#4aa3ff', cyan: '#36cfe2', magenta: '#e35be0', gold: '#a8902e', dim: '#5d6a60' }
 const TEXT = 36, SMALL = 29
 const digits = (value: number, width: number) => String(Math.round(value)).padStart(width, '0')
 const turned = (radians: number) => Math.round(((radians / D) % 360 + 360) % 360) % 360
@@ -470,37 +513,136 @@ const idle = (c: Context) => {
   text(c, 'NOT SOI', 500, 908, TEXT, C.back, 'center')
 }
 
-// pod is the targeting pod's page: off without one aboard or with its switch off.
-function pod(c: Context, s: State, plain: boolean): void {
-  const p = s.pod, on = C.bright, working = !!s.working.TGP
+// track is what the pod's page calls the way the pod is kept where it looks: "" while it
+// only follows the jet's nose.
+export function track(at: Pod): string {
+  if (!looks(at)) return ''
+  if (at.hold === 'area' || at.hold === 'point') return at.coasting ? `INR-${at.hold === 'area' ? 'A' : 'P'}` : at.hold.toUpperCase()
+  return at.hold === 'rates' ? 'RATES' : at.hold === 'place' || (at.cue && 'place' in at.cue) ? 'INR' : ''
+}
+
+// laser is the designator's letters: which it is, a T before it in training, and an M
+// after it where the jet is in its way. While it fires they come and go twice a second.
+export function laser(look: Looking, at: Pod, clock: number, training = at.laser.training): string {
+  if (look.mode !== 'ground' || !looks(at)) return ''
+  const ready = at.laser.armed || at.laser.training, lit = !at.laser.firing || clock % 0.5 < 0.25
+  return `${ready && lit ? `${training ? 'T' : ''}${{ LSR: 'L', IR: 'P', BTH: 'B' }[look.beam]}` : ''}${at.masked ? ' M' : ''}`.trim()
+}
+
+export const STEPS = 7 // from the least gain or level, 1, to the most, 8
+const notch = (value: number | null) => Math.round((value ?? 0) * STEPS) + 1
+export const ZOOMS = 9 // steps from the field as it is, 0Z, to the most it is magnified
+export const magnified = (at: Pod) => Math.round(((at.zoom - 1) / (ZOOM - 1)) * ZOOMS)
+const LONG = { narrow: 300, wide: 110, boresight: 440, slewed: 220 } // how far the cross's arms reach
+
+type Drawn = Context & Pick<CanvasRenderingContext2D, 'drawImage' | 'transform'>
+
+// maker is the pod's name across its page on standby: leaning, its first letter the
+// tallest, over a thin line, as the frame of the real one has it.
+function maker(c: Drawn): void {
+  c.save()
+  c.transform(1, 0, -0.36, 1, 180, 0)
+  text(c, 'L', 90, 468, 210, C.gold)
+  text(c, 'ITENING', 196, 440, 146, C.gold)
+  c.restore()
+  filled(c, [[160, 556], [520, 548], [880, 520], [520, 556]], C.gold)
+}
+
+// pod is the targeting pod's page. Its symbols are white and lie on the picture, with a
+// dark edge to be made out over a bright one, and its buttons' words green as any page's.
+function pod(c: Drawn, d: Displays, s: State, plain: boolean): void {
+  const p = s.pod, look = d.pod, air = look.mode === 'air', on = C.bright
+  if (!p || p.state.power === 'off') return text(c, 'TGP OFF', 500, 500, 48, C.yellow, 'center')
+  const at = p.state, seeing = looks(at), infrared = at.sensor === 'infrared', awake = at.power === 'operating'
+  if (seeing && p.picture) c.drawImage(p.picture, 0, 0, 1000, 1000)
   if (!plain) {
-    label(c, 'top', 2, 'A-G', !!p && !p.air)
-    label(c, 'top', 3, 'STBY', working && !p)
-    label(c, 'top', 4, 'A-A', !!p?.air)
+    label(c, 'top', 1, awake ? (look.control ? 'RTN' : 'CNTL') : '')
+    label(c, 'top', 2, 'A-G', awake && look.mode === 'ground')
+    label(c, 'top', 3, 'STBY', !awake)
+    label(c, 'top', 4, 'A-A', awake && air)
   }
-  if (!working || !p) return text(c, working ? 'STANDBY' : 'OFF', 500, 500, 48, C.yellow, 'center')
-  plate(c, p.narrow ? 'NARO' : 'WIDE', 20, 78, TEXT, on)
-  plate(c, `${p.zoom}Z`, 20, 120, TEXT, on)
-  plate(c, p.polarity, 980, 78, TEXT, on, 'right')
-  if (s.radar !== null) plate(c, String(Math.round((s.radar * FEET) / 10) * 10), 980, 120, TEXT, on, 'right')
-  // north, and the square that says which way it looks round the jet's nose
-  const bearing = -(s.heading + p.bearing), n = { x: 880, y: 230 }
-  text(c, 'N', n.x, n.y, TEXT, on, 'center')
-  lines(c, [[n.x - Math.sin(bearing) * 44, n.y + Math.cos(bearing) * 44], [n.x + Math.sin(bearing) * 44, n.y - Math.cos(bearing) * 44]], on, 3)
-  filled(c, [0, 2.6, -2.6].map((a) => [n.x + Math.sin(bearing + a) * (a ? 38 : 60), n.y - Math.cos(bearing + a) * (a ? 38 : 60)]), on)
-  const off = Math.acos(Math.max(-1, Math.min(1, Math.cos(p.bearing) * Math.cos(p.elevation)))) / Math.PI, way = Math.atan2(Math.sin(p.bearing) * Math.cos(p.elevation), Math.sin(p.elevation))
-  c.fillStyle = on
-  c.fillRect(500 + Math.sin(way) * off * 380 - 8, 500 - Math.cos(way) * off * 380 - 8, 16, 16)
-  // the cross, a box in it once it holds a thing, and the narrow view's corners
-  const gap = p.track.includes('POINT') ? 40 : 24, long = p.narrow ? 300 : 150
-  for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) lines(c, [[500 + a * gap, 500 + b * gap], [500 + a * long, 500 + b * long]], on, 3)
-  if (p.track.includes('POINT')) box(c, 460, 460, 80, 80, on, 3)
-  if (!p.narrow) for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) lines(c, [[500 + a * 125, 500 + b * 90], [500 + a * 125, 500 + b * 125], [500 + a * 90, 500 + b * 125]], on, 3)
-  text(c, p.track, 440, 850, TEXT, on, 'center')
-  const letter = `${p.laser.training ? 'T' : ''}L`
-  if ((p.laser.armed || p.laser.training) && (!p.laser.firing || s.clock % 0.5 < 0.25)) text(c, letter, 560, 850, TEXT, on, 'center')
-  if (p.range !== null) plate(c, `${p.measured ? 'L' : p.track === 'INR' ? 'E' : 'T'} ${tenth(p.range * MILES)}`, 980, 850, TEXT, on, 'right')
-  if (p.laser.armed) plate(c, `D${p.laser.code}`, 980, 892, SMALL, on, 'right')
+  plate(c, `${magnified(at)}Z`, 20, 30, TEXT, on)
+  plate(c, at.narrow ? 'NARO' : 'WIDE', 15, 76, TEXT, on)
+  plate(c, infrared ? (at.polarity === 'white' ? 'WHOT' : 'BHOT') : 'CCD', 985, 30, TEXT, on, 'right')
+  if (s.radar !== null) plate(c, String(Math.round((s.radar * FEET) / 10) * 10), 985, 76, TEXT, on, 'right')
+  if (at.power === 'warming') {
+    text(c, 'NOT TIMED OUT', 500, 300, 48, C.white, 'center')
+    if (infrared) plate(c, 'FLIR HOT', 500, 350, 24, C.white, 'center')
+    return
+  }
+  if (!awake) return maker(c)
+  if (!plain) buttons(c, look, at)
+  if (d.unit.wrong && look.control) plate(c, 'INPUT ERROR', 500, 620, 48, C.yellow, 'center')
+  if (!seeing) return text(c, 'STOWED', 500, 500, 48, C.yellow, 'center')
+
+  const say = (words: string, x: number, y: number, size: number, align: CanvasTextAlign = 'center') => {
+    text(c, words, x + 3, y + 3, size, C.back, align)
+    text(c, words, x, y, size, C.white, align)
+  }
+  const stroke = (points: number[][], shut = false) => {
+    lines(c, points, C.back, 7, shut)
+    lines(c, points, C.white, 3, shut)
+  }
+  // north and east as they lie over the ground, seen the way the pod looks
+  const across = cross(at.look!, at.crown), n = { x: 800, y: 143 }, north = [-across.z, at.crown.z], east = [across.x, -at.crown.x]
+  const out = (way: number[], far: number, aside = 0) => [n.x + way[0] * far - way[1] * aside, n.y + way[1] * far + way[0] * aside]
+  for (const way of [east, north]) for (const side of [-1, 1]) stroke([out(way, 26 * side), out(way, 56 * side)])
+  filled(c, [out(north, 78), out(north, 48, 10), out(north, 48, -10)], C.white)
+  say('N', n.x, n.y, TEXT)
+  // the square that says which way it looks: in the middle straight down, on the edge level, the jet's nose upward
+  const far = Math.max(0, Math.min(1, 1 + at.elevation / (Math.PI / 2))) * 350, x = 500 + Math.sin(at.bearing) * far, y = 500 - Math.cos(at.bearing) * far
+  c.fillStyle = C.back
+  c.fillRect(x - 10, y - 10, 20, 20)
+  c.fillStyle = C.white
+  c.fillRect(x - 7, y - 7, 14, 14)
+  // the cross, away half of each second as the jet nears its line, its ends barred for the pointer
+  const long = air ? (at.hold === 'slave' ? LONG.boresight : LONG.slewed) : at.narrow ? LONG.narrow : LONG.wide, held = at.hold === 'point' && !at.coasting, half = held ? (air && at.half ? Math.max(20, at.half.x * 500) : 30) : 0, gap = held ? half + 8 : 26
+  if (!(p.near || at.masked) || s.clock % 1 < 0.5)
+    for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      stroke([[500 + a * gap, 500 + b * gap], [500 + a * Math.max(long, gap + 20), 500 + b * Math.max(long, gap + 20)]])
+      if (look.beam !== 'LSR' && !air) stroke([[500 + a * long - b * 14, 500 + b * long - a * 14], [500 + a * long + b * 14, 500 + b * long + a * 14]])
+    }
+  if (held) stroke([[500 - half, 500 - half], [500 + half, 500 - half], [500 + half, 500 + half], [500 - half, 500 + half]], true)
+  if (!at.narrow) {
+    const edge = 500 * p.share
+    for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) stroke([[500 + a * edge, 500 + b * (edge - 40)], [500 + a * edge, 500 + b * edge], [500 + a * (edge - 40), 500 + b * edge]])
+  }
+  say(track(at), 484, 757, 44, 'right')
+  if (air) return
+  say(laser(look, at, s.clock), 612, 757, 44)
+  if (at.range !== null) {
+    say(at.measured && at.laser.armed && look.beam !== 'IR' ? 'L' : at.hold === 'area' || at.hold === 'point' ? 'T' : 'E', 712, 757, 44)
+    say(tenth(at.range * MILES), 914, 757, 44, 'right')
+    const covered = (long / 500) * Math.tan(at.field / 2) * at.range
+    if (look.yard !== 'OFF') say(look.yard === 'USA' ? `${Math.round(covered * FEET)}FT` : `${Math.round(covered)}M`, 790, 465, 44)
+  }
+  if (plain) return
+  plate(c, hours(s.clock), 16, 836, SMALL, on)
+  if (p.place && look.grid !== 'OFF') {
+    plate(c, look.grid === 'LL' ? `${latitude(p.place.latitude)} ${longitude(p.place.longitude)}` : grid(p.place.latitude, p.place.longitude), 500, 824, SMALL, on, 'center')
+    plate(c, String(Math.round(p.place.altitude * FEET)), 500, 860, SMALL, on, 'center')
+  }
+}
+const cross = (a: Pod['crown'], b: Pod['crown']) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x })
+// buttons are the words down the sides of the pod's page, or of its control page.
+function buttons(c: Context, look: Looking, at: Pod): void {
+  const ground = look.mode === 'ground', armed = at.laser.armed ? 'CMBT' : at.laser.training ? 'TRNG' : ''
+  if (!ground && armed) label(c, 'right', 2, `${armed}\n${look.live ? 'ON' : 'OFF'}`)
+  if (look.control) {
+    if (at.sensor === 'infrared') label(c, 'right', 5, at.gain === null ? 'AGC' : 'MGC')
+    if (!ground) return
+    label(c, 'right', 2, look.grid)
+    label(c, 'right', 3, `LATCH\n${look.latch ? 'ON' : 'OFF'}`)
+    label(c, 'right', 4, look.yard === 'OFF' ? 'YARD' : look.yard)
+    label(c, 'left', 3, `L\n${at.laser.code}`)
+    return
+  }
+  if (ground) label(c, 'right', 2, look.beam)
+  if (!by_hand(at)) return
+  label(c, 'left', 3, look.knob)
+  filled(c, [[14, 196], [54, 196], [34, 160]], C.bright)
+  filled(c, [[14, 322], [54, 322], [34, 358]], C.bright)
+  plate(c, look.knob === 'GAIN' ? `${notch(at.gain)}G` : String(notch(at.level)), 15, 259, TEXT, C.bright)
 }
 
 // missile is the page the Maverick's seeker shows on.
@@ -531,14 +673,14 @@ function radios(c: Context, s: State): void {
   })
 }
 
-export function draw(c: Context, side: Side, d: Displays, s: State): void {
+export function draw(c: Drawn, side: Side, d: Displays, s: State): void {
   const one = d[side], page = shown(one), plain = !!one.plain[page]
   c.setLineDash([])
   c.fillStyle = C.back
   c.fillRect(0, 0, 1000, 1000)
   if (page === 'TAD') map(c, d, s, plain)
   else if (page === 'DSMS') stores(c, s)
-  else if (page === 'TGP') pod(c, s, plain)
+  else if (page === 'TGP') pod(c, d, s, plain)
   else if (page === 'MAV') missile(c, s)
   else if (page === 'STAT') status(c, s)
   else if (page === 'COMM') radios(c, s)

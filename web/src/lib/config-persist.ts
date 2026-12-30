@@ -10,7 +10,7 @@
 // nothing saved -> SEED the server from local. A load that failed is no
 // answer: it is asked again, and until one comes the account is unknown.
 import { migrate, normalize, setup, updated } from '../game/stores'
-import { DEFAULT_CONFIG, FRESH, record, settle, succeed, untag, type MissionConfig } from './config'
+import { DEFAULT_CONFIG, FRESH, GRAPHICS_PRESETS, record, settle, succeed, untag, type MissionConfig } from './config'
 
 export type LoadOutcome = 'keep' | 'flush' | 'apply' | 'seed'
 
@@ -81,7 +81,7 @@ export function disclosed(pilot: unknown): boolean {
 // per-account config keeps every key ever written. Retiring a setting means
 // three things - delete the control, delete the reads, and add the key here so
 // the stored value stops travelling.
-export const RETIRED = ['missiles', 'sens', 'ddi', 'vantage'] as const // ddi: the 3 key's display, kept for the flight only since #236; vantage: the weapon view's camera, one place since #315
+export const RETIRED = ['missiles', 'sens', 'ddi', 'vantage', 'exterior_detail'] as const // ddi: the 3 key's display, kept for the flight only since #236; vantage: the weapon view's camera, one place since #315; exterior_detail: nothing drew by it
 
 // stripRetired returns the saved config without any retired key. It copies
 // rather than mutating: the caller reads `missiles` to migrate the loadout, and
@@ -90,6 +90,21 @@ export function stripRetired<T extends Record<string, unknown>>(saved: T): T {
   const out = { ...saved }
   for (const key of RETIRED) delete out[key]
   return out
+}
+
+// FORMER is the Medium and Ultra graphics levels as they were saved until
+// 2026-12-30, and the resolution each has now.
+const FORMER = [
+  { saved: { render_scale: 1, ocean_segments: 192, exterior_detail: 3, effects_quality: 1, shadows: false }, scale: GRAPHICS_PRESETS.med.render_scale },
+  { saved: { render_scale: 1.5, ocean_segments: 512, exterior_detail: 5, effects_quality: 3, shadows: true }, scale: GRAPHICS_PRESETS.ultra.render_scale },
+]
+
+// leveled is the resolution of a config saved as one of them, and undefined for
+// any other. Only a config that still holds the retired exterior_detail is read:
+// it is blanked as the config is loaded (renew), so that a resolution the player
+// sets from then on is theirs, whatever level the rest of their settings are.
+export function leveled(saved: Partial<MissionConfig>): number | undefined {
+  return FORMER.find((level) => Object.entries(level.saved).every(([key, value]) => saved[key] === value))?.scale
 }
 
 // The bandit tiers' former names: a config saved while the intermediate was
@@ -108,7 +123,7 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // a dispenser split kept only where it is a number the pilot set (#233): any
 // other, and a save from before the slider, flies the fight's own (#221), and
 // the key and stick bindings brought up to the present controls (settle,
-// succeed).
+// succeed), and a graphics level that has changed at its present resolution.
 // Read `missiles` BEFORE stripping: it still decides the preset, and
 // stripRetired copies, so it survives here.
 export function absorb(saved: Partial<MissionConfig>): MissionConfig {
@@ -134,6 +149,8 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
     loadouts[name] = { stores: normalize(updated(entry.stores, own.kind), own.kind), fuel, chaff: split }
   }
   const armed = hand ? legacy.armed : undefined
+  const scale = leveled(legacy)
+  if (scale !== undefined) rest.render_scale = scale
   return { ...DEFAULT_CONFIG, ...rest, stores, ...own, loadouts, armed } as MissionConfig
 }
 
@@ -155,7 +172,6 @@ export const DEVICE: readonly (keyof MissionConfig)[] = [
   'render_scale',
   'dyn_res',
   'shadows',
-  'exterior_detail',
   'effects_quality',
   'ocean_segments',
   'afterburner',
@@ -175,9 +191,12 @@ const ACCOUNT: readonly (keyof MissionConfig)[] = [
 ]
 
 // visitor is the config shown to a visitor no one signed in as: `config` with
-// every ACCOUNT setting at its default, and sharing unasked.
+// every ACCOUNT setting at its default, sharing unasked, and the graphics level
+// brought up to the present as a saved config's is (absorb).
 function visitor(config: MissionConfig): MissionConfig {
-  const out: Record<string, unknown> = { ...config }
+  const { exterior_detail: _, ...out }: Record<string, unknown> = { ...config }
+  const scale = leveled(config)
+  if (scale !== undefined) out.render_scale = scale
   for (const key of ACCOUNT) {
     if (key in DEFAULT_CONFIG) out[key] = DEFAULT_CONFIG[key]
     else delete out[key]
@@ -604,7 +623,8 @@ export class Saver {
       // seeded, as a first load with no edit would be.
       this.cancel()
       const whole = this.renew(
-        merged(answer.saved, this.pending.partial(), this.pending.current())
+        merged(answer.saved, this.pending.partial(), this.pending.current()),
+        answer.saved
       )
       this.pending.settle(whole)
       if (answer.saved) this.seeding = null
@@ -614,7 +634,7 @@ export class Saver {
     if (outcome === 'apply' && answer.saved) {
       // Every retired key goes, the stores map is normalized, a legacy save
       // migrates its preset: absorb is the one reading of a saved config.
-      const whole = this.renew(absorb(answer.saved))
+      const whole = this.renew(absorb(answer.saved), answer.saved)
       this.seeding = null
       this.pending.settle(whole)
       void this.save() // what renew owes, if anything
@@ -645,7 +665,13 @@ export class Saver {
   // renew blanks a disclosed pilot secret in a config the server answered
   // with and owes the server the blank, before any token is worked out from
   // it: entering a server mints the next (lobby_enter), as it minted the first.
-  private renew(whole: MissionConfig): MissionConfig {
+  // It owes the server the present resolution of a graphics level saved at its
+  // former one too, and the blank by which that is done once (leveled).
+  private renew(whole: MissionConfig, saved: Partial<MissionConfig> | null): MissionConfig {
+    if (saved && typeof saved.exterior_detail === 'number') {
+      if (leveled(saved) !== undefined) this.pending.owe({ render_scale: whole.render_scale })
+      this.pending.owe({ exterior_detail: null } as unknown as Partial<MissionConfig>)
+    }
     if (!disclosed(whole.pilot)) return whole
     this.pending.owe({ pilot: '' })
     return { ...whole, pilot: '' }

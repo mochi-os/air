@@ -778,6 +778,27 @@ describe('local', () => {
   const worst = (mesh: THREE.SkinnedMesh, eye: THREE.Camera) =>
     Math.max(...[0, 1, 2, 3].map((i) => card(mesh, eye, i).distanceTo(exact(mesh, eye, i))))
 
+  // A pilot's sphere, read by three as he is first drawn, took a seventh of a second over all his points.
+  it("finds a large skinned shape's sphere from a few of its points, and holds every one of them", () => {
+    const { root, panels } = cockpit(0), many = 20000, geometry = new THREE.BufferGeometry(), at = new Float32Array(many * 3)
+    for (let i = 0; i < many; i++) at.set([0.3 * Math.sin(i), 0.2 * Math.cos(i * 1.7), 0.9 * Math.sin(i * 0.013)], i * 3)
+    geometry.setAttribute('position', new THREE.BufferAttribute(at, 3))
+    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(many * 4), 4))
+    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(Float32Array.from({ length: many * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4))
+    const pilot = new THREE.SkinnedMesh(geometry, panels.material)
+    panels.parent!.add(pilot)
+    pilot.bind(panels.skeleton, panels.bindMatrix)
+    expect(local(root)).toBe(true)
+    let read = 0
+    const vertex = pilot.getVertexPosition
+    pilot.getVertexPosition = function (this: THREE.SkinnedMesh, i: number, into: THREE.Vector3) { read++; return vertex.call(this, i, into) }
+    pilot.computeBoundingSphere()
+    expect(read).toBeLessThan(many / 10)
+    const sphere = pilot.boundingSphere!, whole = new THREE.Sphere().setFromPoints(Array.from({ length: many }, (_, i) => vertex.call(pilot, i, new THREE.Vector3())))
+    for (let i = 0; i < many; i++) expect(sphere.containsPoint(vertex.call(pilot, i, new THREE.Vector3()))).toBe(true)
+    expect(sphere.radius).toBeLessThan(1.3 * whole.radius)
+  })
+
   it("skins the cockpit to well under a millimetre at 13 km, where world skinning rounds every vertex its own way by up to one", () => {
     const world = cockpit(13000)
     const before = worst(world.panels, world.eye)

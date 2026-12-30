@@ -7,7 +7,7 @@
 // texture path cannot run: strip the texture references, parse, then decode the
 // images in-process.
 import * as THREE from 'three'
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { unpacking } from './unpack'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
 import { SOFTEN } from './adaptation'
@@ -188,7 +188,7 @@ export function lean({ json, bin }: Parts): Parts {
 function parse(clean: ArrayBuffer): Promise<GLTF> {
   return new Promise((resolve, reject) => {
     const loader = new GLTFLoader()
-    loader.setMeshoptDecoder(MeshoptDecoder)
+    loader.setMeshoptDecoder(unpacking as unknown as Parameters<typeof loader.setMeshoptDecoder>[0])
     loader.parse(clean, '', resolve, (error) =>
       reject(new Error((error && (error as ErrorEvent).message) || 'bad glTF'))
     )

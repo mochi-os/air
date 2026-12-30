@@ -155,7 +155,7 @@ describe('the wiring', () => {
       /if\(!warm_step\(\)\)\{ draw_loading\(\); __raf=requestAnimationFrame\(frame\); return; \}\n\t+loading=false; pacing\.reset\(\);/
     )
     expect(engine).toMatch(
-      /function apply_size\(\)\{[^\n]*\n\tconst sharpen=[^\n]*\n\trenderer\.setSize\([^\n]*\); pacing\.reset\(\);/
+      /function apply_size\(\)\{[^\n]*\n\tconst faces=[^\n]*\n\tif\([^\n]*\) renderer\.setSize\([^\n]*\n[^\n]*; pacing\.reset\(\);/
     )
   })
 
@@ -286,10 +286,9 @@ describe('the governor', () => {
   })
 
   it('starts afresh on a resize, a settings change and a new mission', () => {
-    expect(source).toMatch(
-      /addEventListener\("resize",\(\)=>\{ dyn_afresh\(\); apply_size\(\); \},\{ signal \}\);/
-    )
-    expect(source).toMatch(/\treset_ownship\(\); dyn_afresh\(\); apply_size\(\);\n/)
-    expect(source).toMatch(/ {6}sanitize_cfg\(\)\n {6}dyn_afresh\(\)\n {6}apply_size\(\)\n/)
+    expect(source).toMatch(/\nfunction size_afresh\(\)\{ dyn_afresh\(\); apply_size\(\); \}/)
+    expect(source).toMatch(/addEventListener\("resize",size_afresh,\{ signal \}\);/)
+    expect(source).toMatch(/\treset_ownship\(\); size_afresh\(\);\n/)
+    expect(source).toMatch(/ {6}sanitize_cfg\(\)\n {6}size_afresh\(\)\n/)
   })
 })

@@ -9,23 +9,26 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
 
 import type { Points } from './cockpit'
+import { destination } from './earth'
 import { Database } from './garmin/database'
 import midway from './garmin/midway.json'
 import { read } from './garmin/records'
+import { Relief } from './garmin/terrain'
 import { cut } from './garmin/voice'
 import { H125 } from './h125-profile'
-import { queued, sounds, start, type Clip, type Reach, type Sounding } from './h125-station'
+import { queued, sounds, start, survey, type Clip, type Reach, type Sounding } from './h125-station'
 import { cold, core, flying } from './h125-testing'
 import { STATE } from './flight'
 import { make, paper } from './retrofit/testing'
 import type { Canvas, Flight, Game, Pen, Wire } from './station'
 
+const D = Math.PI / 180
 const file = fileURLToPath(new URL('../assets/h125-cockpit.json', import.meta.url))
 const built = existsSync(file)
 const points = built ? (JSON.parse(readFileSync(file, 'utf8')) as Points) : (null as unknown as Points)
 
-function seat(first: Flight = flying(), fit: Partial<Parameters<typeof start>[2]> = {}) {
-  const held: Record<string, number> = { lights_strobe: 1, lights_landing: 1, lights_position: 0, lights_instrument: 0.5, lights_console: 0.5, throttle_lights: 1 }, heard: string[] = [], acted: string[] = [], asked: [number, number][] = []
+function seat(first: Flight = flying(), fit: Partial<Parameters<typeof start>[2]> = {}, theirs: Record<string, number> = {}) {
+  const held: Record<string, number> = { lights_strobe: 1, lights_landing: 1, lights_position: 0, lights_instrument: 0.5, lights_console: 0.5, lights_flood: 0, lights_chart: 0, throttle_lights: 1, ...theirs }, heard: string[] = [], acted: string[] = [], asked: [number, number][] = []
   const wires: Record<string, Wire> = Object.fromEntries(Object.keys(held).map((name) => [name, { read: () => held[name], set: (v: number) => void (held[name] = v) }]))
   const game: Game = {
     type: 'h125', wires, act: (action) => void acted.push(action), enter: () => true, clear: () => {}, hold: () => {}, choose: () => {}, select: () => {}, steer: () => {},
@@ -73,14 +76,22 @@ describe.skipIf(!built)("the H125's station", () => {
     }
   })
 
-  it('surveys the ground round it for its maps, a little each frame, the nearest first', () => {
+  it('surveys the ground round it for its maps, a little each frame', () => {
     const { asked, run } = seat()
     asked.length = 0
     run(1)
-    const round = asked.filter(([latitude, longitude]) => Math.hypot(latitude - 28.2, longitude + 177.38) > 0.01)
-    expect(round.length).toBeGreaterThan(20 * 200)
+    expect(asked.length).toBeGreaterThan(20 * 200)
     expect(asked.length).toBeLessThan(20 * 400)
-    for (const [latitude, longitude] of round) { expect(Math.abs(latitude - 28.2)).toBeLessThan(0.6); expect(Math.abs(longitude + 177.38)).toBeLessThan(0.7) }
+  })
+
+  it('has ground to show on a map of any range within a second, and then finds it exactly, the nearest first', () => {
+    const relief = new Relief(() => ({ height: 5, water: false })), look = survey(relief), here = { latitude: 28.2 * D, longitude: -177.38 * D, altitude: 0 }
+    const about = (metres: number) => Array.from({ length: 24 }, (_, k) => destination(here, k, metres * (1 + (k % 4)) / 4))
+    for (let frame = 0; frame < 60; frame++) look(here)
+    for (const [reach, point] of [[25000, 60], [100000, 250], [400000, 1000], [1700000, 4000], [7600000, 14000]]) for (const p of about(reach)) expect(relief.drawn(p, point), `${reach} m off`).not.toBeNull()
+    expect(relief.at(destination(here, 1, 25000))).toBeNull()
+    for (let frame = 0; frame < 1500; frame++) look(here)
+    for (const p of about(25000)) expect(relief.at(p)).not.toBeNull()
   })
 
   it('has a face for every glass, and draws each', () => {
@@ -125,6 +136,35 @@ describe.skipIf(!built)("the H125's station", () => {
     for (let i = 0; i < 12; i++) { run(0.1); look() }
     for (const name of seen) expect(known.has(name), name).toBe(true)
     for (const name of ['lamp_port_fore', 'lamp_starboard_aft', 'pulse_light', 'elt', 'audio_com_1', 'audio_marker', 'audio_level_1']) expect(seen.has(name), name).toBe(true)
+  })
+
+  it('lights the cockpit with the ceiling\'s lamps, by their buttons and knobs, and only while they are fed', () => {
+    const { held, put, tap, run } = seat(), light = () => { run(0.1); return [held.lights_flood, held.lights_chart] }
+    expect(light()).toEqual([0, 0])
+    tap('cockpit_light_mode')
+    expect(light()).toEqual([0.6, 0.6])
+    put('cockpit_light', 1)
+    expect(light()).toEqual([1, 1])
+    tap('cockpit_light_mode') // green
+    expect(light()).toEqual([0.4, 0.4])
+    tap('cockpit_light_mode')
+    expect(light()).toEqual([0, 0])
+    tap('cabin_light')
+    expect(light()).toEqual([0.6, 0])
+    const cold = parked()
+    cold.tap('cockpit_light_mode')
+    cold.run(0.1)
+    expect(cold.held).toMatchObject({ lights_flood: 0, lights_chart: 0 })
+  })
+
+  it('has the cockpit\'s lamps on for a flight begun at night', () => {
+    const { held, tap, run, lamps } = seat(flying(), {}, { lights_flood: 1, lights_chart: 1 })
+    expect(held).toMatchObject({ lights_flood: 0.6, lights_chart: 0.6 })
+    expect(lamps()).toContain('lamp_port_fore')
+    tap('cockpit_light_mode')
+    tap('cockpit_light_mode')
+    run(0.1)
+    expect(held).toMatchObject({ lights_flood: 0, lights_chart: 0 })
   })
 
   it('begins cold with everything off, and a flight begun in the air with everything on', () => {
@@ -303,7 +343,7 @@ describe.skipIf(!built)("the H125's station", () => {
     words('display')
     run(2)
     expect(asked.length).toBeGreaterThan(0)
-    for (const [latitude, longitude] of asked) { expect(Math.abs(latitude - 28.2)).toBeLessThan(2); expect(Math.abs(longitude + 177.4)).toBeLessThan(2) }
+    for (const [latitude, longitude] of asked.slice(0, 100)) { expect(Math.abs(latitude - 28.2)).toBeLessThan(2); expect(Math.abs(longitude + 177.4)).toBeLessThan(2) } // the nearest ground first
   })
 
   it('loses what the avionics switch feeds, and all but the essentials when the load is shed', () => {

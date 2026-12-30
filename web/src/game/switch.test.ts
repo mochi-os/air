@@ -96,7 +96,7 @@ describe('the views a flight did not open in', () => {
     const pit_drawn = () => ({ traverse: (f: (x: THREE.Object3D) => void) => [wing, twin, dial, frame].forEach(f) }) // the pilot is not seen from his own seat
     const constant = /\nconst lone_view=[^\n]*/.exec(source)?.[0] ?? '', caster = /\nconst shadow_caster=[^\n]*/.exec(source)?.[0] ?? ''
     const ready = new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'camera', 'glare_view', 'sun', 'pit_sun', 'hemi', 'amb', 'cfg', 'frame_target', 'rt', 'cloud_active', 'depth_override', 'pit_seen', 'pit_drawn', 'glazing_solid', 'mirror', 'eye_view', 'eye_sums', 'eye_gl', 'eye_ahead', 'eye_read', 'eye', 'mirror_ready', 'pit_blank', 'warm_hold', 'material_images',
-      `${lift('warm_pass')} ${lift('drawn_ready')} ${constant} ${caster} ${lift('lone_draw')} ${lift('lent')} ${lift('shadow_worn')} ${lift('views_ready')} return views_ready;`)(
+      `${lift('warm_pass')} ${lift('drawn_ready')} ${lift('world_lights')} ${constant} ${caster} ${lift('lone_draw')} ${lift('lent')} ${lift('shadow_worn')} ${lift('views_ready')} return views_ready;`)(
       THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, camera, glare_view, sun, pit_sun, hemi, amb, { view: o.view ?? 'hud' }, screen, { name: 'cloud depth' }, () => !!o.clouds, material('depth'), pit_seen, pit_drawn, (_m: unknown, w: THREE.Material) => material(`solid ${w.name}`),
       { faces: [{ mesh: mesh('mirror', PIT) }] }, () => world_view, () => ({ name: 'sums' }), () => ({}), () => log.push('metered'), () => { log.push('read'); return !--eye.waits }, eye, () => renderer.compile(mesh('the mirrors'), glare_view, null), new THREE.Scene(), (make: () => void) => { make(); return [] }, () => []) as () => Generator
     return { ready, scene, g, made, drawn, log, renderer, held, planes, pit_new, sun, pit_sun, flood, wing, into: () => into }
@@ -181,9 +181,10 @@ describe('the views a flight did not open in', () => {
     let now = 0
     const program = (name: string, polls: number) => ({ name, isReady: () => { log.push(`poll ${name}`); return polls-- <= 0 }, getUniforms: () => { log.push(`uniforms ${name}`); now += budget * 0.6 }, getAttributes: () => log.push(`attributes ${name}`) })
     const list = [program('a', 1), program('b', 3), program('gone', 9), program('c', 0), program('d', 0), program('e', 0)], images = ['paint', 'panel']
-    const renderer = { info: { programs: list.filter((p) => p.name !== 'gone') }, getRenderTarget: () => null, setRenderTarget() {}, clippingPlanes: [], autoClear: true, initTexture: (t: string) => log.push(`image ${t}`) }
-    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', `${lift('drawn_ready')} return drawn_ready;`)(
-      renderer, (make: () => void) => { make(); return list }, () => images, { now: () => now }, budget) as (make: (drawn: Set<unknown>) => void) => Generator
+    const renderer = { info: { programs: list.filter((p) => p.name !== 'gone') }, getRenderTarget: () => null, setRenderTarget() {}, clippingPlanes: [], autoClear: true }
+    const upload = function* (_renderer: unknown, t: string) { log.push(`image ${t}`); yield 1 }
+    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', `${lift('drawn_ready')} return drawn_ready;`)(
+      renderer, (make: () => void) => { make(); return list }, () => images, { now: () => now }, budget, 4e6, upload) as (make: (drawn: Set<unknown>) => void) => Generator
     const steps: { did: string[]; waits: boolean }[] = []
     for (const work = ready((drawn) => drawn.add('steel')); ; ) { log.length = 0; const { value, done } = work.next(); steps.push({ did: [...log], waits: value === true }); if (done) break }
     const first = steps.findIndex((s) => s.did.some((l) => l.startsWith('uniforms')))
@@ -193,7 +194,106 @@ describe('the views a flight did not open in', () => {
     expect(taken).toEqual([['a', 'b', 'c'], ['d', 'e']].map((names) => names.flatMap((n) => [`uniforms ${n}`, `attributes ${n}`])).concat([[]]).map((did, k) => [...did, ...(k === 1 ? ['image paint'] : k === 2 ? ['image panel'] : [])]).concat([[]]))
   })
 
+  // What is sent waits on the way until the graphics card has taken up what went before it, and a call with no room
+  // for more holds the game until there is.
+  it('sends the images a few megabytes a frame, and the small ones together', () => {
+    const most = Number(/\bSENDING=([\de.]+)/.exec(source)?.[1])
+    const sizes: Record<string, number[]> = { hull: [2e6, 2e6, 2e6, 1e6], dots: [1000], deck: [2e6, 1e6], there: [] }, sent: number[] = []
+    const upload = function* (_renderer: unknown, t: string) { for (const size of sizes[t]) { sent.push(size); yield size } }
+    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', `${lift('drawn_ready')} return drawn_ready;`)(
+      { info: { programs: [] }, getRenderTarget: () => null, setRenderTarget() {} }, (make: () => void) => { make(); return [] }, () => Object.keys(sizes), { now: () => 0 }, 8, most, upload) as (make: (drawn: Set<unknown>) => void) => Generator
+    const frames: number[] = []
+    for (const work = ready((drawn) => drawn.add('steel')); ; ) {
+      sent.length = 0
+      let step
+      do step = work.next()
+      while (!step.done && step.value !== true) // a frame takes steps until it is told to stop, or has no time left
+      frames.push(sent.reduce((a, b) => a + b, 0))
+      if (step.done) break
+    }
+    expect(frames).toEqual([4e6, 5.001e6, 1e6])
+    expect(Math.max(...frames)).toBeLessThan(most + 2e6)
+  })
+
+  // A ship's shapes, 40 MB of them, went with the first frame she was seen in full.
+  it('sends a model\'s shapes before it is seen, each once, a few megabytes a frame', () => {
+    const drawn: string[] = [], lights = [{ name: 'sun' }], sizes: Record<string, number> = { hull: 3e6, island: 1.5e6, mast: 100, rail: 1e6 }
+    const shape = (size: number) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Uint8Array(size - 30), 1)); g.setIndex(new THREE.BufferAttribute(new Uint8Array(30), 1)); return g }
+    const group = new THREE.Group()
+    for (const [name, size] of Object.entries(sizes)) { const m = new THREE.Mesh(shape(size)); m.name = name; m.visible = name !== 'mast'; group.add(m) }
+    const twin = new THREE.Mesh((group.children[0] as THREE.Mesh).geometry); twin.name = 'twin'; group.add(twin)
+    let now = 0
+    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', `const shapes_sent=new WeakSet(); ${lift('shape_size')} ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
+      { layers: new THREE.Layers(), traverseVisible: (f: (o: unknown) => void) => lights.forEach((l) => f({ ...l, isLight: true, layers: new THREE.Layers() })) },
+      (o: THREE.Object3D, world: { name: string }[], layers: number) => { drawn.push(o.name); now += o.name === 'mast' ? 5 : 1; expect([world.map((l) => l.name), layers]).toEqual([['sun'], -1]) }, { now: () => now }, 4e6, 4) as (o: THREE.Object3D) => Generator
+    const steps = (work: Generator) => { const out: [string[], unknown][] = []; for (;;) { drawn.length = 0; const { value, done } = work.next(); out.push([[...drawn], done ? 'done' : value]); if (done) return out } }
+    expect(steps(make(group))).toEqual([[['hull', 'island'], true], [['mast'], undefined], [['rail'], 'done']]) // full, out of time, and in
+    expect(steps(make(group))).toEqual([[[], 'done']]) // another of them has the shapes already
+    expect(lift('model_ready')).toMatch(/drawn_ready\([^]*shapes_ready\(object\)/)
+  })
+
+  // Three works out a program for every mesh it is handed, a ship's hundreds, and its first shadow waited for its own.
+  it('makes a model\'s programs from one mesh of each kind, and its shadow\'s with them', () => {
+    const made: { into: unknown; meshes: string[]; materials: string[]; lights: string[] }[] = [], cfg = { shadows: true }
+    const compile = (object: THREE.Object3D, eye: THREE.Camera, lit: THREE.Object3D) => {
+      const lights: string[] = [], meshes: THREE.Mesh[] = []
+      for (const from of [lit, object]) from.traverseVisible((l) => { if ((l as THREE.Light).isLight && l.layers.test(eye.layers)) lights.push(l.name || (l.castShadow ? 'caster' : '?')) })
+      object.traverse((o) => meshes.push(o as THREE.Mesh))
+      made.push({ into, meshes: meshes.map((m) => m.name), materials: meshes.flatMap((m) => [m.material].flat().map((w) => w.name || w.type)), lights })
+      return new Set(meshes.flatMap((m) => m.material))
+    }
+    let into: unknown
+    const named = <T extends THREE.Object3D>(o: T, name: string) => Object.assign(o, { name })
+    const scene = new THREE.Scene(), sun = named(new THREE.DirectionalLight(), 'sun'), lamp = named(new THREE.PointLight(), 'lamp'), steel = Object.assign(new THREE.MeshStandardMaterial(), { name: 'steel' }), net = Object.assign(new THREE.MeshBasicMaterial(), { name: 'net' })
+    scene.add(sun)
+    const plain = new THREE.BufferGeometry(), tangent = new THREE.BufferGeometry(), cut = Object.assign(new THREE.MeshDepthMaterial(), { name: 'cut' })
+    tangent.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array(4), 4))
+    const group = new THREE.Group(), part = (name: string, g: THREE.BufferGeometry, m: THREE.Material, more = {}) => group.add(named(Object.assign(new THREE.Mesh(g, m), more), name))
+    part('hull', plain, steel, { castShadow: true })
+    part('mast', plain, steel, { castShadow: true })
+    part('deck', tangent, steel)
+    part('rail', plain, net, { customDepthMaterial: cut })
+    group.add(named(new THREE.InstancedMesh(plain, steel, 2), 'chocks'), lamp)
+    const constant = /\nconst lone_view=[^\n]*/.exec(source)![0], caster = /\nconst shadow_caster=[^\n]*/.exec(source)![0]
+    const warm = new Function('THREE', 'renderer', 'scene', 'camera', 'frame_target', 'eye_view', 'cfg', 'pit_blank', `${constant} ${caster} ${lift('lent')} ${lift('shadow_worn')} ${lift('world_lights')} ${lift('warm_pass')} ${lift('drawn_as')} ${lift('model_warm')} return model_warm;`)(
+      THREE, { compile, render() {}, setRenderTarget: (t: unknown) => { into = t } }, scene, new THREE.PerspectiveCamera(), 'screen', () => 'linear', cfg, null) as (drawn: Set<unknown>, o: THREE.Object3D) => void
+    const drawn = new Set<unknown>()
+    warm(drawn, group)
+    expect(made).toEqual([
+      { into: 'screen', meshes: ['hull', 'deck', 'rail', 'chocks'], materials: ['steel', 'steel', 'net', 'steel'], lights: ['sun', 'lamp'] },
+      { into: 'linear', meshes: ['hull', 'rail'], materials: ['MeshDepthMaterial', 'cut'], lights: ['caster', 'sun'] },
+    ])
+    expect([drawn.has(steel), drawn.has(net)]).toEqual([true, true]) // their images follow
+    cfg.shadows = false
+    warm(drawn, group)
+    expect(made).toHaveLength(3)
+  })
+
+  it('takes as many small steps of a drone\'s a frame as there is time for, and one that asks for the frame ends it', () => {
+    let now = 0
+    const step = new Function('performance', 'ARRIVING', `${lift('work_step')} return work_step;`)({ now: () => now }, 4) as (work: Generator<boolean | undefined>) => boolean
+    let taken = 0
+    const work = (function* (): Generator<boolean | undefined> {
+      for (let i = 0; i < 9; i++) { taken++; now += 1; yield }
+      taken++
+      yield true
+      taken++
+    })()
+    const frames = []
+    for (let done = false; !done; ) { done = step(work); frames.push([taken, done]) }
+    expect(frames).toEqual([[4, false], [8, false], [10, false], [11, true]]) // out of time, twice; told to stop; and through
+  })
+
+  // Three finds a skinned shape's sphere as it draws it, by all its bones, and keeps it on what it was handed.
+  it('has a skinned shape\'s sphere found once, however often it is lent', () => {
+    const lent = new Function(`${lift('lent')} return lent;`)() as (o: object, changes: object) => { boundingSphere: unknown; visible: boolean }
+    let found = 0
+    const pilot = { isSkinnedMesh: true, visible: false, boundingSphere: null as unknown, computeBoundingSphere() { found++; this.boundingSphere = 'sphere' } }
+    expect([lent(pilot, { visible: true }), lent(pilot, {})].map((o) => [o.boundingSphere, o.visible])).toEqual([['sphere', true], ['sphere', false]])
+    expect(found).toBe(1)
+  })
+
   it('starts once, when the flight is under way', () => {
-    expect(source).toMatch(/if\(running&&!loading\)\{ if\(!views_asked\)\{ views_asked=true; arrivals\.add\(views_ready,\(\)=>1\); \} arrivals\.step\(ARRIVING\); \}/)
+    expect(source).toMatch(/if\(running&&!loading&&opening\.phase===\"open\"\)\{ if\(!views_asked\)\{ views_asked=true; arrivals\.add\(views_ready,\(\)=>1\); \} arrivals\.step\(ARRIVING\); \}/)
   })
 })

@@ -62,6 +62,7 @@ export interface State {
   shots: Shot[] // nearest first; empty unless the gun is chosen against the air
   steer: { number: number; name: string; bearing: number; range: number; time: number | null; altitude: number | null } | null // bearing magnetic
   mark: { toward: Vector; sound: boolean } | null // the place marked on the ground, and whether one was found
+  laser: string // the targeting pod's, by its page's letters
   depression: number | null // mils: the ring aimed by hand
   written: string | null // what is being typed, in the tape's place
   hack: number | null // s left of the pilot's own count
@@ -366,6 +367,7 @@ function blocks(pen: Pen, s: State): void {
   say(pen, s.source, -4.62, -10.45)
   say(pen, 'M', -4.02, -10.45)
   say(pen, 'A', -4.02, -11)
+  if (s.laser) say(pen, s.laser, -4.62, -11.6)
   if (s.mode === 'NAV' || s.mode === 'GUNS' || s.mode === 'AIR') say(pen, `${s.gun.load}/${Math.round(s.gun.rounds / 10) * 10}`, -3.62, -12.35, 'right')
   else if (s.missile && s.profile) say(pen, `${s.profile.stations} ${s.missile.status}`, -3.62, -12.35, 'right')
   else if (s.profile) say(pen, s.profile.release, -3.62, -12.35, 'right')

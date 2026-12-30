@@ -5,8 +5,12 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
-import { AHEAD, blended, drones, falling, lamps, LINGER, need, parted, posed, Route, shows, standing, UNMEASURED } from './drones'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
+
+import { AHEAD, blended, dropping, drones, falling, lamps, LINGER, need, PAD, parted, posed, Route, routed, shows, standing, UNMEASURED, waiting } from './drones'
+import { row as helicopter } from './h125'
 import { light as sky_light } from './sky'
 import { attitude, between, HOME, point, theatre, vector } from './earth'
 import { place } from './fleet'
@@ -119,7 +123,7 @@ function world(options: Record<string, unknown> = {}) {
   const places: { hulk: number; x: number; y: number; z: number }[] = []
   const loads = new Map<string, () => void>()
   const scope: Record<string, unknown> = {
-    THREE, JETS: 6, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, drone_lamps: lamps, drone_shows: shows, drone_blended: blended, sky_light, DroneRoute: Route,
+    THREE, JETS: 6, pod_near: () => Infinity, glance: 0, view_field: () => 45, DRONE_LINGER: LINGER, drones_listed: drones, drone_falling: falling, drone_calls: need, drone_parted: parted, drone_posed: posed, drone_lamps: lamps, drone_shows: shows, drone_blended: blended, sky_light, drone_routed: routed, drone_dropping: dropping, drone_waiting: waiting,
     LAMPS: { red: 0xff0000, green: 0x00ff00, white: 0xffffff }, POINT_HEIGHT: 1620, light_dot: null, screen_point: (m: THREE.PointsMaterial, size: number) => Object.assign(m, { size }), sim_time: 0.5, drones_standing: standing, UNMEASURED,
     CATALOGUE: [{ kind: 'fa18c', name: 'F/A-18C Hornet' }],
     aircraft_planned: (open: boolean) => (open ? [['f22', 'F-22A Raptor'], ['rafale', 'Rafale EH'], ['j20', 'J-20 Mighty Dragon']].map(([kind, name]) => ({ kind, name })) : []),
@@ -147,7 +151,8 @@ function world(options: Record<string, unknown> = {}) {
       ;(scope.attach as Any)(g, kind)
     },
     jet_worn: note('worn'), jet_owned: () => [{ dispose: note('disposed') }], jet_kind: (kind: string) => kind, own_aircraft: () => 'fa18c', model_release: note('release'),
-    model_ready: function* (object: THREE.Object3D) { log.push(['ready', object.name, object.visible]); yield; yield },
+    ARRIVING: Number(/\bARRIVING=(\d+)/.exec(engine)![1]),
+    model_ready: function* (object: THREE.Object3D) { log.push(['ready', object.name, object.visible]); yield true; yield true }, // a frame given up at each
     remote_drop: (slot: number) => { const st = (scope.remotes as Map<number, Jet>).get(slot); log.push(['drop', slot]); (scope.remotes as Map<number, Jet>).delete(slot); scope.jets_stale = true; if (st) { st.group.visible = false; (scope.scene as THREE.Scene).remove(st.group) } },
     tanker_fallen: note('tanker'), feed: note('feed'), notice: note('notice'), translate: (key: string) => key, explosion_at: (_x: number, _y: number, _z: number, kind: string) => log.push(['explosion', kind]), flight_debris_lay: note('debris'), hit_sparks: (x: number, y: number, z: number, _vx: number, _vy: number, _vz: number, st: Jet) => log.push(['sparks', st.name, Math.round(x), Math.round(y), Math.round(z)]),
     bandit_destroy: note('bandit'), crash_ownship: note('crash'), burn_trail: note('burn'), engine_smoke: note('smoke'), leak_trail: note('leaking'), audio_pass: note('pass'), audio_remote: note('roar'), jet_named: (st: Jet) => st.aircraft, airframe: () => ({ engines: 2 }), contrail_engines: () => [{ spool: 0.8, reheat: 0 }, { spool: 0.8, reheat: 0 }], cannon: () => ({ rate: 100 }), audio_remote_drop: note('hush'),
@@ -710,7 +715,7 @@ describe('what a drone goes without', () => {
     own.pos.copy(st.pos).add(new THREE.Vector3(9000, 0, 0))
     w.frames(2)
     expect(w.of('hush')).toEqual([['r200']])
-    expect(drones({ x: 0, z: 0 }).filter((d) => d.quiet).map((d) => d.kind).sort()).toEqual(['h125', 'sr22', 'sr22t'])
+    expect(drones({ x: 0, z: 0 }).filter((d) => d.quiet).map((d) => d.kind).sort()).toEqual(['sr22', 'sr22t'])
   })
 })
 
@@ -737,5 +742,49 @@ describe('the landing beam a station is given', () => {
     expect((half.across * 180) / Math.PI).toBeCloseTo(-1.5, 9)
     expect((half.up * 180) / Math.PI).toBeCloseTo(-0.4, 9)
     expect(given(null)).toBeNull()
+  })
+})
+
+// It wears its own row of AIRCRAFT_MODELS, so what the engine asks of that is there to be asked.
+describe.runIf(helicopter)('the helicopter among them', () => {
+  const landed = () => {
+    const w = world({ AIRCRAFT_MODELS: { h125: { ...helicopter!, far: 'h125-far', exterior: { url: 'h125.glb', points: { points: {} } } } } })
+    w.camera.position.set(0, 3000, 900000)
+    w.frames(1)
+    w.far.h125 = distant()
+    w.frames(20)
+    return { ...w, h125: w.jet('h125'), own: w.scope.ownship as Jet }
+  }
+  // past flies the drones on by some seconds, four frames to each
+  const past = (w: ReturnType<typeof landed>, seconds: number) => w.frames(seconds * 4, 0.25)
+  const last = (w: ReturnType<typeof landed>) => { const all = w.of('roar'); return all[all.length - 1][1] } // what was last heard
+
+  it('is heard by its rotors in its distant models too, and never as a jet passing', () => {
+    const w = landed()
+    w.own.pos.copy(w.h125.pos).add(new THREE.Vector3(300, 0, 0))
+    w.frames(1)
+    expect(last(w)).toMatchObject({ kind: 'h125', rotors: { rotor: 1, speed: expect.closeTo(0, 6), slide: expect.closeTo(0, 6) } })
+    past(w, 60)
+    expect(last(w)).toMatchObject({ rotors: { rotor: 1, slide: null } }) // off its skids
+    expect(w.of('pass')).toEqual([])
+  })
+  it('stays on its pad while the pilot is beside it, and leaves once they are gone', () => {
+    const w = landed()
+    w.own.pos.copy(w.h125.pos).add(new THREE.Vector3(12, 0, 0))
+    past(w, 200)
+    expect([w.h125.pos.x, w.h125.pos.z].map(Math.round)).toEqual([PAD.x, PAD.z])
+    w.own.pos.x += 500
+    past(w, 60)
+    expect(Math.hypot(w.h125.pos.x - PAD.x, w.h125.pos.z - PAD.z)).toBeGreaterThan(300)
+  })
+  it('ends where it stands when it is killed there', () => {
+    const w = landed(), hulk = w.h125.hulk
+    w.wounds.set(hulk, { killed: true })
+    w.drones_harm()
+    expect(w.h125.fell).toBeGreaterThan(0)
+    w.scope.ground_height = () => PAD.ground
+    past(w, 3)
+    expect(w.of('explosion')).toEqual([['ground']])
+    expect(w.jet('h125')).toBeUndefined()
   })
 })

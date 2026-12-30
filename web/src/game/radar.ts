@@ -105,7 +105,17 @@ export function ranging(
   reach: number = REACH
 ): number | null {
   const off = Math.acos(Math.max(-1, Math.min(1, nose.x * line.x + nose.y * line.y + nose.z * line.z)))
-  if (off > airframe(own.aircraft).radar.gimbal) return null
+  return off > airframe(own.aircraft).radar.gimbal ? null : strike(own, line, below, reach)
+}
+
+// strike is how far along a line (a unit vector) from a point it first meets the
+// surface, within reach, m; null where it does not, or the point is under it.
+export function strike(
+  own: { x: number; y: number; z: number },
+  line: { x: number; y: number; z: number },
+  below: (x: number, y: number, z: number) => boolean,
+  reach: number
+): number | null {
   const under = (t: number) => below(own.x + line.x * t, own.y + line.y * t, own.z + line.z * t)
   if (under(0)) return null
   let near = 0

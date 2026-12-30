@@ -20,13 +20,13 @@ import { box, clamp, type Context, D, INK, KNOT, line, MILE, shape, width, write
 import { final, type Suite, type World } from '../suite'
 import { LAND, near } from '../symbols'
 
-const EARTH = 6371008.8, CELL = 280, SPAN = 12, SIDE = 2 * SPAN + 1, CLOSE = 25 // m of a cell, cells from the middle of a grid to its edge, and the nearest drawn, m
+const EARTH = 6371008.8, CELL = 280, SPAN = 12, SIDE = 2 * SPAN + 1, CLOSE = 25, LEAST = 2.5 // m of a cell, cells from the middle of a grid to its edge, the nearest drawn, m, and the lowest the eye is over the ground, m
 // Grid is one level of the ground: its corners, east and north of the anchor, and its cells' colours.
 interface Grid { size: number; level: number; column: number; row: number; heights: Float32Array; colours: (string | null)[]; order: number[]; missing: boolean; time: number }
 interface Ground { anchor: Place; stretch: number; grids: (Grid | null)[]; airports: Airport[]; towers: Obstacle[]; wires: Line[]; listed: number; sea: boolean }
 const kept = new WeakMap<Kit, Ground>() // drawn from the world alone, so it is no part of the unit's state
 
-interface Eye { x: number; y: number; scale: number; east: number; north: number; up: number; right: readonly number[]; above: readonly number[]; ahead: readonly number[] }
+interface Eye { x: number; y: number; scale: number; east: number; north: number; up: number; close: number; right: readonly number[]; above: readonly number[]; ahead: readonly number[] }
 type Spot = [number, number, number] // right, above and ahead of the eye, m
 
 const flat = (g: Ground, p: { latitude: number; longitude: number }): [number, number] => [signed(p.longitude - g.anchor.longitude) * g.stretch * EARTH, (p.latitude - g.anchor.latitude) * EARTH]
@@ -90,26 +90,35 @@ export const able = (s: Suite, w: World): boolean => !!w.relief && known(w.relie
 export function eye(s: Suite, x: number, y: number, scale: number): Eye {
   const f = s.flight, [sh, ch] = [Math.sin(f.heading), Math.cos(f.heading)], [sp, cp] = [Math.sin(f.pitch), Math.cos(f.pitch)], [sr, cr] = [Math.sin(f.roll), Math.cos(f.roll)]
   const ahead = [sh * cp, ch * cp, sp], lifted = [-sh * sp, -ch * sp, cp], level = [ch, -sh, 0]
-  return { x, y, scale, east: 0, north: 0, up: f.place.altitude, ahead, right: level.map((v, i) => v * cr - lifted[i] * sr), above: level.map((v, i) => v * sr + lifted[i] * cr) }
+  return { x, y, scale, east: 0, north: 0, up: f.place.altitude, close: CLOSE, ahead, right: level.map((v, i) => v * cr - lifted[i] * sr), above: level.map((v, i) => v * sr + lifted[i] * cr) }
 }
 function spot(e: Eye, east: number, north: number, up: number): Spot {
   const x = east - e.east, y = north - e.north, z = up - e.up - (x * x + y * y) / (2 * EARTH) // the earth falls away
   return [x * e.right[0] + y * e.right[1] + z * e.right[2], x * e.above[0] + y * e.above[1] + z * e.above[2], x * e.ahead[0] + y * e.ahead[1] + z * e.ahead[2]]
 }
 const seen = (e: Eye, p: Spot): [number, number] => [e.x + (e.scale * p[0]) / p[2], e.y - (e.scale * p[1]) / p[2]]
-function cut(points: readonly Spot[]): Spot[] { // what of a shape lies ahead of the eye
-  if (points.every((p) => p[2] >= CLOSE)) return [...points]
+function cut(points: readonly Spot[], close: number): Spot[] { // what of a shape lies ahead of the eye
+  if (points.every((p) => p[2] >= close)) return [...points]
   const out: Spot[] = []
   points.forEach((a, i) => {
     const b = points[(i + 1) % points.length]
-    if (a[2] >= CLOSE) out.push(a)
-    if (a[2] >= CLOSE !== b[2] >= CLOSE) { const t = (CLOSE - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, CLOSE]) }
+    if (a[2] >= close) out.push(a)
+    if (a[2] >= close !== b[2] >= close) { const t = (close - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, close]) }
   })
   return out
 }
 function filled(c: Context, e: Eye, points: readonly Spot[], fill: string | null, edge: string | null = null, thick = 1): void {
-  const ahead = cut(points)
+  const ahead = cut(points, e.close)
   if (ahead.length > 2) shape(c, ahead.map((p) => seen(e, p)), fill, edge, thick)
+}
+
+// beneath is the height of the ground as it is drawn under the eye, between the corners of the cell it lies in: null where none is.
+function beneath(g: Ground, e: Eye): number | null {
+  const grid = g.grids[0]
+  if (!grid) return null
+  const x = e.east / grid.size - grid.column + SPAN, y = e.north / grid.size - grid.row + SPAN, i = Math.floor(x), j = Math.floor(y), k = j * SIDE + i, u = x - i, v = y - j, h = grid.heights
+  if (i < 0 || j < 0 || i >= SIDE - 1 || j >= SIDE - 1 || grid.colours[k] === null) return null
+  return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + SIDE] * (1 - u) + h[k + SIDE + 1] * u) * v
 }
 
 export interface Show { headings: boolean; signs: boolean; wide: number; high: number }
@@ -117,6 +126,11 @@ export interface Show { headings: boolean; signs: boolean; wide: number; high: n
 export function scene(c: Context, k: Kit, s: Suite, w: World, x: number, y: number, scale: number, how: Show): Eye {
   const f = s.flight, e = eye(s, x, y, scale), g = refresh(k, w, w.relief!, f.place, s.time)
   ;[e.east, e.north] = flat(g, f.place)
+  const foot = beneath(g, e)
+  if (foot !== null) { // never under the ground, and low over it the ground is drawn from nearer by, so that it reaches the picture's foot
+    e.up = Math.max(e.up, foot + LEAST)
+    e.close = clamp((e.up - foot) / 2, 1, CLOSE)
+  }
   // the sky, and flat ground or sea to the horizon
   const reach = 1700, dip = Math.sqrt(Math.max(0, 2 * f.place.altitude) / EARTH)
   c.save()
@@ -160,11 +174,11 @@ function ground(c: Context, e: Eye, g: Ground, s: Suite, how: Show): void {
       const colour = grid.colours[k]
       if (colour === null || (colour === WATER && g.sea && !hot.size)) continue
       const a = k * 3, b = a + 3, d = (k + SIDE + 1) * 3, f = (k + SIDE) * 3, most = Math.max(at[a + 2], at[b + 2], at[d + 2], at[f + 2])
-      if (most < CLOSE) continue
+      if (most < e.close) continue
       const wide = Math.max(most, 0) * slack + grid.size
       if (Math.min(Math.abs(at[a]), Math.abs(at[d])) > wide) continue
       c.fillStyle = lit && hot.has(k) ? lit[(i + j) % 2] : colour
-      if (Math.min(at[a + 2], at[b + 2], at[d + 2], at[f + 2]) >= CLOSE) {
+      if (Math.min(at[a + 2], at[b + 2], at[d + 2], at[f + 2]) >= e.close) {
         c.beginPath()
         c.moveTo(e.x + (e.scale * at[a]) / at[a + 2], e.y - (e.scale * at[a + 1]) / at[a + 2])
         c.lineTo(e.x + (e.scale * at[b]) / at[b + 2], e.y - (e.scale * at[b + 1]) / at[b + 2])
@@ -174,7 +188,7 @@ function ground(c: Context, e: Eye, g: Ground, s: Suite, how: Show): void {
         c.fill()
         if (level < 2 && most < 9000 * 4 ** level) c.stroke() // the lines over it, in the ground's own order
       } else {
-        const part = cut([[at[a], at[a + 1], at[a + 2]], [at[b], at[b + 1], at[b + 2]], [at[d], at[d + 1], at[d + 2]], [at[f], at[f + 1], at[f + 2]]])
+        const part = cut([[at[a], at[a + 1], at[a + 2]], [at[b], at[b + 1], at[b + 2]], [at[d], at[d + 1], at[d + 2]], [at[f], at[f + 1], at[f + 2]]], e.close)
         if (part.length < 3) continue
         c.beginPath()
         part.forEach((p, n) => { const [x, y] = seen(e, p); if (n) c.lineTo(x, y); else c.moveTo(x, y) })

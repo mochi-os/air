@@ -23,18 +23,18 @@ interface Material {
 }
 function points() {
   const block =
-    /const POINT_HEIGHT=[^\n]*\n(?:\/\/[^\n]*\n)*let frame_target=null;\nfunction frame_size\([^\n]*\nfunction frame_height\([^\n]*\nfunction screen_point\([^\n]*\nfunction screen_points_resize\([^\n]*\n[^\n]*\nfunction attenuate\([^\n]*\n/.exec(
+    /const POINT_HEIGHT=[^\n]*\n(?:\/\/[^\n]*\n)*let frame_target=null;\nlet lifted=false;[^\n]*\nfunction frame_size\([^\n]*\nfunction frame_height\([^\n]*\nfunction screen_point\([^\n]*\nfunction screen_points_resize\([^\n]*\n[^\n]*\nfunction attenuate\([^\n]*\n/.exec(
       source
     )?.[0]
   if (!block) throw new Error('the screen point helpers not found in engine.ts')
   return new Function(
     'renderer',
-    `${block} return { screen_point, screen_points_resize, attenuate, frame:(rt)=>{ frame_target=rt; } };`
+    `${block} return { screen_point, screen_points_resize, attenuate, frame:(rt,up=false)=>{ frame_target=rt; lifted=up; } };`
   ) as (renderer: { domElement: { height: number } }) => {
     screen_point(material: Material, size: number): Material
     screen_points_resize(): void
     attenuate(material: Material): Material
-    frame(target: { height: number } | null): void
+    frame(target: { height: number } | null, up?: boolean): void
   }
 }
 
@@ -77,15 +77,15 @@ describe("a ship's lamps", () => {
 
 describe('screen-space lights', () => {
   it('take the size they were tuned at on a 1080p screen, scaled with the drawing buffer', () => {
-    const renderer = { domElement: { height: 1620 } } // 1080p, supersampled 1.5x
-    const { screen_point, screen_points_resize } = points()(renderer)
+    const canvas = { height: 1620 } // 1080p, supersampled 1.5x
+    const { screen_point, screen_points_resize } = points()({ domElement: canvas })
     const ball = screen_point({ size: 1 }, 11)
     const datum = screen_point({ size: 1 }, 7)
     expect([ball.size, datum.size]).toEqual([11, 7]) // the look it was tuned at
-    renderer.domElement.height = 3240 // a 4K monitor at 100% scaling, supersampled
+    canvas.height = 3240 // a 4K monitor at 100% scaling, supersampled
     screen_points_resize()
     expect([ball.size, datum.size]).toEqual([22, 14]) // the same share of the view
-    renderer.domElement.height = 1620 * 0.45 // dynamic resolution at its floor
+    canvas.height = 1620 * 0.45 // dynamic resolution at its floor
     screen_points_resize()
     expect(ball.size).toBeCloseTo(11 * 0.45, 9)
   })
@@ -96,6 +96,9 @@ describe('screen-space lights', () => {
     frame({ height: 810 }) // the world drawn at half of them into frame_target
     const ball = screen_point({ size: 1 }, 11)
     expect(ball.size).toBeCloseTo(5.5, 9)
+    frame({ height: 810 }, true) // the world up on the canvas, and the cockpit drawn there (sharp_lift)
+    screen_points_resize()
+    expect(ball.size).toBe(11)
     frame(null)
     screen_points_resize()
     expect(ball.size).toBe(11)
@@ -105,8 +108,7 @@ describe('screen-space lights', () => {
   // height whatever target is bound, so in frame_target, at half the canvas's
   // rows, a tracer or a runway light drew twice its size.
   it('size the world-sized points by the frame\'s share of the canvas', () => {
-    const renderer = { domElement: { height: 1620 } }
-    const { screen_points_resize, attenuate, frame } = points()(renderer)
+    const { screen_points_resize, attenuate, frame } = points()({ domElement: { height: 1620 } })
     const tracer = attenuate({ size: 4 })
     expect(tracer.size).toBe(4) // no frame_target: the canvas is the frame
     frame({ height: 810 }) // the frame at half the canvas's rows
@@ -145,7 +147,7 @@ describe('screen-space lights', () => {
       expect(site, site).toMatch(/screen_point\(new THREE\.PointsMaterial\(/)
     expect(source).not.toMatch(/const pscale=/)
     expect(source).toMatch(
-      /renderer\.setSize\(Math\.round\(w\*at\),Math\.round\(h\*at\),false\); sharp_frame\([^;]*\); screen_points_resize\(\);/
+      /renderer\.setSize\(across,down,false\);[^\n]*\n[^\n]* sharp_frame\([^;]*\); screen_points_resize\(\);/
     )
   })
 })

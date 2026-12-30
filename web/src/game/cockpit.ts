@@ -327,6 +327,9 @@ function senses(root: THREE.Object3D, posed: Posed[], points: Points): Record<st
 // depth buffer keeps it in front.
 export const LAMP_LIFT = 0.0002
 
+// SPARSE: points of a large skinned shape for each that its sphere is taken from.
+const SPARSE = 16
+
 // local makes the skinned meshes under root skin in their own frame, not the
 // world's. three skins in the world: each bone's matrix (its world matrix by
 // its inverse bind matrix) carries the jet's height to the graphics card in
@@ -403,7 +406,14 @@ export function local(root: THREE.Object3D): boolean {
         hold(this, () => skinned.computeBoundingBox.call(this))
       }
       mesh.computeBoundingSphere = function (this: THREE.SkinnedMesh) {
-        hold(this, () => skinned.computeBoundingSphere.call(this))
+        const at = this.geometry.attributes.position
+        if (at.count < SPARSE * 256) return hold(this, () => skinned.computeBoundingSphere.call(this))
+        // a pilot's every point by its bones held the game a seventh of a second: every few, and the sphere a little larger
+        const sphere = (this.boundingSphere ??= new THREE.Sphere()).makeEmpty(), point = new THREE.Vector3()
+        hold(this, () => {
+          for (let i = 0; i < at.count; i += SPARSE) sphere.expandByPoint(this.getVertexPosition(i, point))
+        })
+        sphere.radius *= 1.1
       }
     }
   }

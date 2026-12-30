@@ -9,9 +9,10 @@
 // the stores page, the threat scope and the data entry rows, and its brochure the
 // targeting pod's page (tools/f16/references.json, lm-instructor-station and
 // lm-viper-upgrade): where labels, blocks and symbols stand and their colours were
-// measured there, and the pod's box and NOT SOI on dvids880245. The map page, the
-// emitters' page, the HARM's, the menu, the symbols of contacts and what the buttons do beyond
-// their labels are guesses.
+// measured there, and the pod's box and NOT SOI on dvids880245. What works the pod's page,
+// its manual gain and what it says as the pod warms up follow a guide to a simulation of
+// the jet (chucks-f16). The map page, the emitters' page, the HARM's, the menu, the symbols
+// of contacts and what the other buttons do beyond their labels are guesses.
 //
 // Pure: the engine says how the jet stands and gives a context for each screen, and
 // press and strike answer what a key asks of the jet.
@@ -19,7 +20,7 @@
 import type { Zone } from './falcon-hud'
 import { box, lines, text, type Context as Plain } from './panorama'
 
-export type Context = Plain & { globalAlpha: number }
+export type Context = Plain & { globalAlpha: number; shadowColor: string; shadowBlur: number; drawImage: (picture: CanvasImageSource, x: number, y: number, width: number, height: number) => void }
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852, POUNDS = 2.20462
@@ -60,14 +61,21 @@ export interface Emitter {
 // Store is what a station carries: its launcher or rack and what hangs there, as
 // the display writes them.
 export interface Store { station: number; launcher: string; name: string; count: number; use: 'air' | 'ground' | '' } // what it is let go at, '' for a tank or an empty station
+// Pod is the targeting pod with its power on (pod.ts), as its page shows it.
 export interface Pod {
+  power: 'warming' | 'standby' | 'operating'
   mode: 'A-A' | 'A-G'
+  looks: boolean // working, with its head out
+  masked: boolean // the jet is in its way
+  picture: CanvasImageSource | null // a square; none while it sees nothing
   narrow: boolean
   zoom: number
   polarity: 'WHOT' | 'BHOT' | 'TV'
-  track: 'AREA' | 'POINT' | 'INR'
+  track: 'AREA' | 'POINT' | 'INR' | '' // '' while it follows what the jet points it at
+  gain: { gain: number; level: number } | null // set by hand, each 0 to 1; null while it sets its own
   laser: { armed: boolean; firing: boolean; code: number }
   range: number | null // m
+  measured: boolean // by the laser
   bearing: number // rad off the nose, + right
   elevation: number // rad, + up
   half: { x: number; y: number } | null // the tracked thing's box, shares of the picture's half
@@ -122,8 +130,8 @@ export const fresh = (hunter = true): Displays => ({
 
 // Light is what the rocker switches at a display's corners set, each from 0 to 1: how
 // bright it is as a whole, how bright its symbols, how dark its picture's black is and
-// how strongly the radar's returns stand on its page. The pod's manual gain waits for
-// its picture. The words are the legends'; what each does at which setting is guessed,
+// how strongly the radar's returns stand on its page. On the pod's page the last is the
+// pod's own manual gain instead (falcon-station.ts). The words are the legends'; what each does at which setting is guessed,
 // the contrast after the F/A-18C's (engine.ts screen_contrast).
 export interface Light { bright: number; symbol: number; contrast: number; gain: number }
 export const LIGHT: Readonly<Light> = { bright: 1, symbol: 1, contrast: 1, gain: 1 }
@@ -137,6 +145,8 @@ const RANGES = [5, 10, 20, 40, 80, 160]
 const other = (side: Side): Side => (side === 'left' ? 'right' : 'left')
 const step = (range: number, up: boolean) => RANGES[Math.max(0, Math.min(RANGES.length - 1, RANGES.indexOf(range) + (up ? 1 : -1)))]
 export const shown = (d: Display): Page => d.pages[d.chosen]
+// aimed tells whether the hands' controls work the targeting pod: its page has them.
+export const aimed = (d: Displays): boolean => shown(d[d.sensor]) === 'TGP' && !d[d.sensor].menu
 // span is the map's range: the radar's own while coupled to it.
 export const span = (d: Displays): number => (d.coupled ? d.range.radar : d.range.map)
 
@@ -205,8 +215,10 @@ export function press(d: Displays, s: State, side: Side, edge: Edge, number: num
       return next ? `weapon ${next}` : ''
     }
   } else if (page === 'TGP' && s.pod) {
-    if (edge === 'top') return ['pod mode', 'pod laser', 'pod field', '', ''][number - 1]
-    if (edge === 'right' && number === 1) return 'pod polarity'
+    if (edge === 'top') return ['pod mode', '', 'pod field', '', ''][number - 1]
+    if (edge === 'right' && number === 1) return 'pod camera'
+    if (edge === 'left' && number === 3) return 'pod gain'
+    if (edge === 'left' && number > 3 && s.pod.gain) return `pod level ${number === 4 ? 'up' : 'down'}`
   }
   return ''
 }
@@ -532,12 +544,20 @@ function weapon(c: Context, s: State): void {
   s.emitters.slice(0, 5).forEach((one, i) => label(c, 'right', i + 1, one.letters, one.chosen))
 }
 
-// pod is what stands over the targeting pod's picture, which the engine has drawn.
+// nine writes a share as the pod's manual gain is written, 0 to 9.
+export const NINE = 9
+const nine = (share: number) => String(Math.round(share * NINE))
+
+// pod is what stands over the targeting pod's picture. With no picture it says why.
 function pod(c: Context, s: State, sensor: boolean, plain: boolean): void {
   const p = s.pod
   if (!p) return text(c, 'OFF', 500, 480, 60, C.white, 'center')
-  label(c, 'top', 1, p.mode)
-  label(c, 'top', 2, 'LSR', p.laser.armed)
+  label(c, 'top', 1, p.power === 'operating' ? p.mode : 'STBY')
+  if (!sensor) text(c, 'NOT SOI', 500, 230, 44, C.yellow, 'center')
+  if (p.power === 'warming') text(c, 'NOT TIMED OUT', 500, 300, TEXT, C.white, 'center')
+  if (!p.looks) return
+  if (p.masked) text(c, 'MASK', 500, 300, 44, C.yellow, 'center')
+  label(c, 'top', 2, 'LSR', p.laser.armed && (!p.laser.firing || s.clock % 0.5 < 0.3))
   label(c, 'top', 3, p.narrow ? 'NARO' : 'WIDE')
   text(c, `${tenth(p.zoom)}X`, 500, 66, TEXT, C.white, 'center')
   if (!plain) label(c, 'top', 5, 'CNTL')
@@ -549,26 +569,31 @@ function pod(c: Context, s: State, sensor: boolean, plain: boolean): void {
   const away = Math.min(1, Math.acos(Math.max(-1, Math.min(1, Math.cos(p.elevation) * Math.cos(p.bearing)))) / (150 * D)), size = Math.hypot(Math.sin(p.bearing) * Math.cos(p.elevation), Math.sin(p.elevation)) || 1
   c.fillStyle = C.white
   c.fillRect(500 + ((Math.sin(p.bearing) * Math.cos(p.elevation)) / size) * away * 330 - 9, 490 - (Math.sin(p.elevation) / size) * away * 330 - 9, 18, 18)
-  text(c, `${p.polarity === 'TV' ? 'TV' : 'IR'}  ${p.track}`, 500, 680, TEXT, C.white, 'center')
+  label(c, 'left', 3, p.gain ? 'MGC' : 'AGC')
+  if (p.gain) {
+    const [up, down] = [spot('left', 4), spot('left', 5)], x = up.x + 22, middle = (up.y + down.y) / 2
+    for (const [y, way] of [[up.y, -1], [down.y, 1]]) lines(c, [[x - 18, y - way * 12], [x, y + way * 12], [x + 18, y - way * 12]], C.white, 3, true)
+    text(c, `${nine(p.gain.level)}L`, x, middle, TEXT, C.white, 'center')
+    text(c, `${nine(p.gain.gain)}G`, up.x, spot('left', 1).y, TEXT, C.white)
+  }
+  text(c, `${p.polarity === 'TV' ? 'TV' : 'IR'}  ${p.track}`.trim(), 500, 680, TEXT, C.white, 'center')
   text(c, `CODE ${p.laser.code}`, 560, 724, TEXT, C.white, 'center')
-  if (p.range !== null) text(c, `${p.laser.firing ? 'L' : 'T'} ${tenth(p.range * MILES)}`, 210, 758, TEXT, C.white)
-  if (!sensor) text(c, 'NOT SOI', 500, 230, 44, C.yellow, 'center')
+  if (p.range !== null) text(c, `${p.measured ? 'L' : 'T'} ${tenth(p.range * MILES)}`, 210, 758, TEXT, C.white)
 }
 
 function menu(c: Context, d: Displays, one: Display): void {
   for (const m of MENU) if (offered(d, m.page)) label(c, m.edge, m.number, m.page, m.page === shown(one))
 }
 
-// draw puts a large display's page on its canvas. Over the targeting pod's page it
-// leaves the picture already there. Its contrast lies over that picture, or the black
-// where there is none, and its symbols over both.
+// draw puts a large display's page on its canvas: the black, on the targeting pod's
+// page its picture, the contrast over either, and the symbols over that.
 export function draw(c: Context, side: Side, d: Displays, s: State, light: Readonly<Light> = LIGHT): void {
   const one = d[side], page = shown(one)
   c.setLineDash([])
-  if (page !== 'TGP' || one.menu || !s.pod) {
-    c.fillStyle = C.back
-    c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
-  }
+  c.fillStyle = C.back
+  c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
+  const picture = page === 'TGP' && !one.menu && s.pod?.picture
+  if (picture) c.drawImage(picture, 0, 0, SIZE.display.width, SIZE.display.height)
   c.save()
   if (light.contrast < 1) {
     c.globalAlpha = (1 - light.contrast) * MOST
@@ -576,6 +601,10 @@ export function draw(c: Context, side: Side, d: Displays, s: State, light: Reado
     c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
   }
   c.globalAlpha = light.symbol
+  if (picture) {
+    c.shadowColor = C.back // so that the symbols are made out over a bright picture
+    c.shadowBlur = 4
+  }
   if (light.symbol > 0) symbols(c, side, d, s, light.gain)
   c.restore()
 }

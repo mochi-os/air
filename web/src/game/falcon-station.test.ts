@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 import type { Points } from './cockpit'
 import * as pages from './falcon-screens'
 import * as station from './falcon-station'
+import * as pods from './pod'
 import { CAUTIONS, SCANS, type Canvas, type Caution, type Flight, type Game, type Station, type Wire } from './station'
 
 const D = Math.PI / 180, MILE = 1852
@@ -523,5 +524,209 @@ describe.skipIf(!there)('the lamps', () => {
     expect(lit(f, mine).has('threat_launch')).toBe(true)
     mine.switches.system_warning = 0
     expect(lit(f, mine).has('threat_launch')).toBe(false)
+  })
+})
+
+describe.skipIf(!there)('the targeting pod', () => {
+  // A level sea with a lorry on it 6 km ahead, seen from 6,096 m. The game's half is
+  // the shared pod itself (pod.ts), stepped as the engine steps it.
+  const lorry = { id: 7, position: { x: 0, y: 2, z: -6000 }, velocity: { x: 0, y: 0, z: 0 }, size: 4 }
+  const world: pods.World = {
+    meet: (from, toward) => (toward.y < 0 ? { x: from.x - (toward.x * from.y) / toward.y, y: 0, z: from.z - (toward.z * from.y) / toward.y } : null),
+    clear: () => true, things: [lorry],
+  }
+  const eye = { x: 0, y: 6096, z: 0 }, PICTURE = {} as HTMLCanvasElement
+  interface Rig extends Desk { s: Station; state: pods.Pod; go: (more?: Partial<Flight>, seconds?: number) => void; page: () => string[]; place: { at: { x: number; y: number; z: number } | null } }
+  function rig(type = 'f16c52', loads = flying().loads): Rig {
+    const d = desk(type), state = pods.fresh(), place = { at: { x: 0, y: 0, z: -6000 } as Rig['place']['at'] }
+    d.game.pod = { state, world, picture: PICTURE, ready: () => true, fix: (at) => ({ x: at.x, z: at.z, elevation: at.y }), steer: () => place.at }
+    // the engine hands a cockpit's own actions back to it as the keys they are
+    const act = d.game.act, s: Station = station.start({ ...d.game, act: (action, way) => { if (!s.key?.(action)) act(action, way) } }, points)
+    let now = 0, f = flying({ mode: 'ground', weapon: null, loads })
+    const face = s.faces.find((one) => one.glass === 'display_left')!
+    const go = (more: Partial<Flight> = {}, seconds = 0.1) => {
+      for (let i = 0; i < Math.round(seconds / 0.05); i++) {
+        now += 0.05
+        f = { ...f, ...more, time: now }
+        s.step?.(f, 0.05)
+        face.draw(canvas().on, f)
+        const asked = s.pod?.()
+        if (asked) pods.step(state, asked.sight, { position: eye, forward: f.body.forward, up: f.body.up, right: f.body.right, ...asked }, world, 0.05)
+      }
+    }
+    const page = () => { go({}, 0.05); const { on, words } = canvas(); face.draw(on, f); return words } // the displays read each frame once
+    go()
+    state.warmth = pods.WARM
+    s.wires.display_left_bottom_3.press!() // its page, beside the radar's
+    go({}, 3)
+    return { ...d, s, state, go, page, place }
+  }
+  const tap = (r: Rig, name: string, way = 1) => { const w = r.s.wires[name]; if (w.press) w.press(way); else { w.set!(way); w.set!(0) } }
+
+  it('is asked for by either jet that carries one, from where that one hangs, with its switch on', () => {
+    for (const type of ['f16c52', 'f16c52plus']) {
+      const r = rig(type), asked = r.s.pod!()!
+      expect(asked).toMatchObject({ switch: 'on', shut: false, laden: false, laser: 'safe', trigger: false, shown: true })
+      expect(asked.sight.fields.infrared).toEqual({ wide: 4, narrow: 1 })
+      expect([r.state.power, pods.looks(r.state)]).toEqual(['operating', true])
+      r.s.wires.sensor_right.set!(0)
+      r.go()
+      expect(r.state.power).toBe('off')
+      expect(r.page()).toContain('OFF')
+    }
+    expect(rig('f16c52', flying().loads.slice(0, 4)).s.pod!()).toBeNull()
+    expect(rig('f16c52', [...flying().loads, { station: 4, fixture: 'pylon', name: 'tank', count: 1 }]).s.pod!()?.laden).toBe(true)
+  })
+
+  it('draws no picture for a page nobody sees', () => {
+    const r = rig()
+    tap(r, 'display_left_bottom_2') // the radar's page
+    r.go({}, 1)
+    expect(r.s.pod!()!.shown).toBe(false)
+  })
+
+  it('turns its head in on the ground and with the gear down', () => {
+    const r = rig()
+    r.go({ gear: 1 })
+    expect([r.s.pod!()!.shut, pods.looks(r.state)]).toEqual([true, false])
+    r.go({ gear: 0, grounded: true })
+    expect(r.s.pod!()!.shut).toBe(true)
+  })
+
+  it('looks at the steerpoint, and against aircraft at the target', () => {
+    const r = rig()
+    expect(r.state.place).toMatchObject({ x: 0, z: -6000 })
+    expect(r.page()).toEqual(expect.arrayContaining(['A-G', 'WIDE', 'WHOT', 'IR']))
+    r.go({ mode: 'missile' }, 3)
+    const { toward } = flying().target!, long = Math.hypot(toward.x, toward.y, toward.z)
+    expect(r.state.look!.x).toBeCloseTo(toward.x / long)
+    expect(r.page()).toContain('A-A')
+    r.go({ mode: 'ground' }, 3)
+    expect(r.page()).toContain('A-G')
+    tap(r, 'display_left_top_1')
+    r.go()
+    expect(r.page()).toContain('A-A')
+    r.place.at = null
+    tap(r, 'display_left_top_1')
+    r.go({}, 3)
+    expect(r.state.look!.z).toBeCloseTo(-1) // with nothing to steer to, where the jet goes
+  })
+
+  it('is slewed by the cursor only while its page has the controls, and holds what it held again after', () => {
+    const r = rig()
+    expect(r.s.slew!(1, 0)).toBe(true)
+    r.go({}, 0.5)
+    expect(r.state.hold).toBe('place')
+    expect(r.state.place!.x).toBeGreaterThan(50)
+    expect(r.page().some((words) => words.includes('INR'))).toBe(true)
+    r.s.slew!(0, 0)
+    const { x } = r.state.place!
+    r.go({}, 0.5)
+    expect(r.state.place!.x).toBeCloseTo(x)
+
+    expect(r.s.key!('sensor.left')).toBe(true) // pushed toward the page that has the controls: the area
+    expect(r.state.hold).toBe('area')
+    r.s.slew!(-1, 0)
+    r.go({}, 0.3)
+    expect(r.state.hold).toBe('place')
+    r.s.slew!(0, 0)
+    expect(r.state.hold).toBe('area')
+    expect(r.state.place!.x).toBeLessThan(x)
+
+    r.s.slew!(1, 0)
+    tap(r, 'display_management_vertical')
+    expect(r.s.slew!(1, 0)).toBe(false)
+    expect(r.state.push).toEqual({ x: 0, y: 0 })
+    expect(r.state.hold).toBe('area')
+  })
+
+  it('takes the keys that lock and let go while its page has the controls, and leaves the radar them otherwise', () => {
+    const r = rig()
+    for (const action of ['acquire', 'tdc.designate', 'sensor.forward']) {
+      expect(r.s.key!(action), action).toBe(true)
+      expect([r.state.hold, r.state.held]).toEqual(['point', 7])
+      expect(r.page().some((words) => words.includes('POINT'))).toBe(true)
+      expect(r.s.key!('radar.undesignate')).toBe(true)
+      expect(r.state.hold).toBe('slave')
+      r.go()
+    }
+    r.place.at = { x: 3000, y: 0, z: -6000 }
+    r.go({}, 3)
+    expect(r.s.key!('acquire')).toBe(true) // nothing there to track but the ground
+    expect(r.state.hold).toBe('area')
+    expect(r.s.key!('sensor.right')).toBe(true) // the other display has the controls now
+    for (const action of ['acquire', 'tdc.designate', 'sensor.forward', 'radar.undesignate', 'sensor.aft', 'range.up', 'range.down']) expect(r.s.key!(action), action).toBe(false)
+    expect(r.state.hold).toBe('area')
+    r.go({ scan: { ...flying().scan!, mode: 'close' } })
+    expect([r.s.key!('sensor.left'), r.s.key!('sensor.right')]).toEqual([false, false]) // a dogfight's are the radar's
+  })
+
+  it('has the target switch, the expand button and the display’s own buttons', () => {
+    const r = rig()
+    tap(r, 'target_management_vertical')
+    expect(r.state.hold).toBe('point')
+    tap(r, 'target_management_vertical', -1)
+    expect(r.state.hold).toBe('slave')
+    expect(r.done.filter((one) => one.startsWith('act'))).toEqual([])
+    tap(r, 'expand')
+    expect(r.state.narrow).toBe(true)
+    tap(r, 'display_left_top_3')
+    expect(r.state.narrow).toBe(false)
+    const cameras = [0, 1, 2].map(() => { tap(r, 'display_left_right_1'); return r.page().find((words) => ['WHOT', 'BHOT', 'TV'].includes(words)) })
+    expect(cameras).toEqual(['BHOT', 'TV', 'WHOT'])
+    tap(r, 'display_management_vertical')
+    tap(r, 'target_management_vertical')
+    expect(r.done).toContain('act acquire') // the radar's again
+    tap(r, 'expand')
+    expect(r.state.narrow).toBe(false)
+  })
+
+  it('zooms by the range keys, and leaves them to the radar’s page where its own arrows ask', () => {
+    const r = rig()
+    for (let i = 0; i < 7; i++) expect(r.s.key!('range.down')).toBe(true)
+    expect(r.state.zoom).toBe(pods.ZOOM)
+    for (let i = 0; i < 7; i++) r.s.key!('range.up')
+    expect(r.state.zoom).toBe(1)
+    tap(r, 'display_management_vertical')
+    tap(r, 'display_right_bottom_2'); tap(r, 'display_right_left_1') // the radar's page on the right display, from its menu
+    tap(r, 'display_management_vertical')
+    r.done.length = 0
+    tap(r, 'display_right_left_1')
+    expect(r.done).toEqual(['act range.up'])
+    expect(r.state.zoom).toBe(1)
+  })
+
+  it('sets its own gain until it is set by hand, the rocker its contrast and the arrows its level', () => {
+    const r = rig()
+    const gain = () => [r.state.gain, r.state.level].map((one) => one === null ? null : Math.round(one * pages.NINE * 10) / 10)
+    tap(r, 'display_left_gain')
+    expect(gain()).toEqual([null, null])
+    tap(r, 'display_left_left_3')
+    expect(gain()).toEqual([4.5, 4.5])
+    tap(r, 'display_left_gain'); tap(r, 'display_left_left_5')
+    expect(gain()).toEqual([5.5, 3.5])
+    for (let i = 0; i < 9; i++) { tap(r, 'display_left_gain'); tap(r, 'display_left_left_5') }
+    expect(gain()).toEqual([9, 0])
+    tap(r, 'display_left_left_3')
+    expect(gain()).toEqual([null, null])
+  })
+
+  it('ranges with its laser: the switch at ARM, the trigger, off the ground and not with the gun', () => {
+    const r = rig()
+    const trigger = { now: 0 }
+    r.s.wires.trigger = { read: () => trigger.now }
+    r.go()
+    expect(r.page().some((words) => /^T \d/.test(words))).toBe(true)
+    trigger.now = 1
+    r.go()
+    expect(r.state.laser.firing).toBe(false)
+    r.s.wires.laser_arm.set!(1)
+    r.go()
+    expect([r.state.laser.firing, r.state.measured]).toEqual([true, true])
+    expect(r.page().some((words) => /^L \d/.test(words))).toBe(true)
+    r.go({ weapon: { name: 'gun', station: 0, count: 510, ready: false, toward: null, time: null } })
+    expect(r.state.laser.firing).toBe(false)
+    r.go({ weapon: null, grounded: true })
+    expect(r.s.pod!()!.laser).toBe('safe')
   })
 })

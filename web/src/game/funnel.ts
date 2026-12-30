@@ -9,6 +9,8 @@
 
 import * as THREE from 'three'
 import { chance } from './damage'
+import { Exhausts } from './exhaust'
+import type { Frame } from './merge'
 
 type Point = [number, number, number]
 
@@ -134,24 +136,25 @@ export class Shimmer {
     depthWrite: false,
     side: THREE.DoubleSide,
     toneMapped: false,
-    uniforms: { u_frame: { value: null }, u_corner: { value: new THREE.Vector2() }, u_size: { value: new THREE.Vector2(1, 1) }, u_time: { value: 0 }, u_bend: { value: 0 } },
+    uniforms: { u_frame: { value: null }, u_corner: { value: new THREE.Vector2() }, u_size: { value: new THREE.Vector2(1, 1) }, u_ends: { value: new THREE.Vector4() }, u_time: { value: 0 }, u_bend: { value: 0 } },
     vertexShader: `attribute vec4 gas; varying vec4 v_gas;
       void main(){ v_gas=gas; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.0); }`,
     // gas: along the plume, m; across it, -1 to 1; its half width, m; how much it bends
-    fragmentShader: `uniform sampler2D u_frame; uniform vec2 u_corner,u_size; uniform float u_time,u_bend; varying vec4 v_gas;
+    fragmentShader: `uniform sampler2D u_frame; uniform vec2 u_corner,u_size; uniform vec4 u_ends; uniform float u_time,u_bend; varying vec4 v_gas;
       float drawn(vec2 p){ vec3 q=fract(vec3(p.xyx)*0.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       float eddy(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(drawn(i),drawn(i+vec2(1.0,0.0)),f.x),mix(drawn(i+vec2(0.0,1.0)),drawn(i+1.0),f.x),f.y)*2.0-1.0; }
       void main(){
         vec2 p=vec2(v_gas.x-${LEAVES.toFixed(1)}*0.8*u_time,v_gas.y*v_gas.z); // the eddies go up with the gas; i18n-format-ok: a number written into GLSL
         vec2 push=vec2(eddy(p*0.9),eddy(p*0.9+37.0))+0.6*vec2(eddy(p*2.1+11.0),eddy(p*2.1+59.0));
         float soft=1.0-v_gas.y*v_gas.y; push*=soft*soft*v_gas.w*u_bend*0.7;
-        gl_FragColor=vec4(texture2D(u_frame,(gl_FragCoord.xy+push-u_corner)/u_size).rgb,1.0); }`, // i18n-format-ok: a number written into GLSL
+        gl_FragColor=vec4(texture2D(u_frame,(clamp(gl_FragCoord.xy+push,u_ends.xy,u_ends.zw)-u_corner)/u_size).rgb,1.0); }`, // i18n-format-ok: a number written into GLSL
   })
   private count = 0
   private readonly low = new THREE.Vector2()
   private readonly high = new THREE.Vector2()
   private readonly copies = new Map<number, THREE.FramebufferTexture>()
   private readonly point = new THREE.Vector3()
+  readonly exhausts = new Exhausts(this.material.uniforms) // the hot gas behind the jets, over the same copy
 
   constructor() {
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.place, 3).setUsage(THREE.DynamicDrawUsage))
@@ -165,11 +168,12 @@ export class Shimmer {
     this.geometry.setIndex(index)
     const mesh = new THREE.Mesh(this.geometry, this.material)
     mesh.frustumCulled = false
-    this.scene.add(mesh)
+    this.scene.add(mesh, this.exhausts.root)
   }
 
   clear(): void {
     this.count = 0
+    this.exhausts.clear()
   }
 
   // add lays a mouth's plume as the eye sees it: where it is now, the air's way past it, and how hard she is driven
@@ -198,31 +202,37 @@ export class Shimmer {
     this.count++
   }
 
-  // draw lays them over the frame, whose pixels are read from the target it is in, or copied where that is the canvas
-  draw(renderer: THREE.WebGLRenderer, view: THREE.PerspectiveCamera, time: number, width: number, height: number, target: THREE.WebGLRenderTarget | null): void {
-    if (!this.count || !this.bounded(view, width, height)) return
+  // draw lays them over the frame, whose pixels are read from its picture, merged for them, or copied where it is the
+  // canvas: only those they cover, since on a 4K screen the whole costs the graphics card far more than bending it
+  draw(renderer: THREE.WebGLRenderer, view: THREE.PerspectiveCamera, time: number, width: number, height: number, frame: Pick<Frame, 'merge' | 'picture'> | null): void {
+    if (!(this.count || this.exhausts.count) || !this.bounded(view, width, height)) return
     const u = this.material.uniforms
     u.u_time.value = time % 600
     u.u_bend.value = (BENDS * height) / (2 * Math.tan((view.fov * Math.PI) / 360))
-    if (target) {
-      u.u_frame.value = target.texture
+    if (frame) {
+      frame.merge(this.low, this.high)
+      u.u_frame.value = frame.picture.texture
       u.u_corner.value.set(0, 0)
       u.u_size.value.set(width, height)
     } else {
       const small = Math.max(this.high.x - this.low.x, this.high.y - this.low.y) <= SIZE && Math.min(width, height) >= SIZE
-      const [w, h] = small ? [SIZE, SIZE] : [width, height]
+      const [w, h] = small ? [SIZE, SIZE] : [width, height] // the copy's own size: less of it is filled
       let copy = this.copies.get(small ? 0 : 1)
       if (!copy || copy.image.width !== w || copy.image.height !== h) {
         copy?.dispose()
         this.copies.set(small ? 0 : 1, (copy = new THREE.FramebufferTexture(w, h)))
         copy.minFilter = copy.magFilter = THREE.LinearFilter
       }
-      this.low.set(small ? Math.floor(Math.min(this.low.x, width - w)) : 0, small ? Math.floor(Math.min(this.low.y, height - h)) : 0)
+      renderer.initTexture(copy) // at its own size, before three is told the part's
+      const whole = copy.image
+      copy.image = { width: this.high.x - this.low.x, height: this.high.y - this.low.y }
       renderer.copyFramebufferToTexture(this.low, copy)
+      copy.image = whole
       u.u_frame.value = copy
       u.u_corner.value.copy(this.low)
       u.u_size.value.set(w, h)
     }
+    u.u_ends.value.set(this.low.x + 0.5, this.low.y + 0.5, this.high.x - 0.5, this.high.y - 0.5) // nothing beyond them is this frame's
     this.geometry.setDrawRange(0, 6 * (AGES.length - 1) * this.count)
     this.geometry.attributes.position.needsUpdate = this.geometry.attributes.gas.needsUpdate = true
     const clear = renderer.autoClear
@@ -249,15 +259,20 @@ export class Shimmer {
       this.low.set(Math.min(this.low.x, x), Math.min(this.low.y, y))
       this.high.set(Math.max(this.high.x, x), Math.max(this.high.y, y))
     }
-    if (!ahead) return false
-    this.low.set(Math.max(0, this.low.x - 16), Math.max(0, this.low.y - 16))
-    this.high.set(Math.min(width, this.high.x + 16), Math.min(height, this.high.y + 16))
+    if (!ahead) {
+      this.low.set(Infinity, Infinity)
+      this.high.set(-Infinity, -Infinity)
+    }
+    if (!this.exhausts.bounded(view, width, height, this.low, this.high) && !ahead) return false
+    this.low.set(Math.max(0, Math.floor(this.low.x) - 16), Math.max(0, Math.floor(this.low.y) - 16))
+    this.high.set(Math.min(width, Math.ceil(this.high.x) + 16), Math.min(height, Math.ceil(this.high.y) + 16))
     return this.high.x > this.low.x && this.high.y > this.low.y
   }
 
   dispose(): void {
     this.geometry.dispose()
     this.material.dispose()
+    this.exhausts.dispose()
     for (const copy of this.copies.values()) copy.dispose()
   }
 }

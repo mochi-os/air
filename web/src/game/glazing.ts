@@ -400,6 +400,7 @@ export function seat(pane: THREE.Mesh, made: (finish: THREE.Material, place: num
 const _inverse = new THREE.Matrix4()
 export function follow(mesh: THREE.Mesh, material: THREE.ShaderMaterial, jet: THREE.Object3D, camera: THREE.Camera, sun: THREE.Vector3, frame: Shared): void {
   const pane = mesh.userData.glazing as THREE.Object3D
+  pane.updateWorldMatrix(true, false) // hidden from the seat, and so not placed with the rest (place.ts)
   mesh.matrixWorld.copy(pane.matrixWorld)
   _inverse.copy(jet.matrixWorld).invert()
   frame.u_eye.value.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(_inverse)

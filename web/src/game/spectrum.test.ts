@@ -204,6 +204,9 @@ describe('the wiring', () => {
 
   it('steps the waves and their foam once a frame, and hands the sea the foam as it stands', () => {
     expect(engine).toMatch(/function sea_step\(\)\{ if\(!waves\) return; waves\.update\(renderer,ocean_mat\.uniforms\.u_time\.value\); ocean_mat\.uniforms\.u_breakers\.value=waves\.breakers; \}/)
-    expect(engine.match(/\bsea_step\(\);/g)).toHaveLength(1)
+    // once in the frame that draws the world, and once in the head-down view, which draws none but the targeting pod's
+    const apart = /\nfunction pod_apart\([\s\S]*?\n(?=\S)/.exec(engine)![0]
+    expect(apart).toContain('sea_step();')
+    expect(engine.replace(apart, '').match(/\bsea_step\(\);/g)).toHaveLength(1)
   })
 })

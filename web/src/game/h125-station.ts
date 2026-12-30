@@ -137,12 +137,19 @@ export function lit(own: Own): string[] {
   const main = systems.fed(s, g, 'main')
   lamp('pulse_light', main && g.at('pulse_light') > 0.5)
   lamp('elt', g.at('elt') !== 1 && own.clock % 1 < 0.5) // it runs off a battery of its own
-  const cabin = main && own.lamps.cabin && g.at('ceiling_level') > 0.02, cockpit = main && own.lamps.cockpit && g.at('cockpit_light') > 0.02
+  const { cockpit, cabin } = ceiling(own)
   for (const side of ['port', 'starboard']) {
-    lamp(`lamp_${side}_fore`, cockpit)
-    lamp(`lamp_${side}_aft`, cabin)
+    lamp(`lamp_${side}_fore`, cockpit > 0.02)
+    lamp(`lamp_${side}_aft`, cabin > 0.02)
   }
   return on
+}
+// ceiling is how brightly the ceiling's lamps burn, 0 to 1.
+const GREEN = 0.4 // of the white
+function ceiling(own: Own): { cockpit: number; cabin: number } {
+  const { systems: s, given: g, lamps } = own
+  if (!s || !g || !systems.fed(s, g, 'main')) return { cockpit: 0, cabin: 0 }
+  return { cockpit: lamps.cockpit ? g.at('cockpit_light') * (own.mode ? GREEN : 1) : 0, cabin: lamps.cabin ? g.at('ceiling_level') : 0 }
 }
 
 // ---- the lights ----
@@ -173,7 +180,12 @@ function lights(game: Game, own: Own): (first: boolean) => void {
     if (position?.read && position.set && position.read() !== burning) position.set(burning)
     // the panel's own light, by its selector and its knob
     const panel = main && s.lighting ? s.lighting_level * (s.lighting === 2 ? 0.6 : 1) : 0
-    for (const wire of [theirs.lights_instrument, theirs.lights_console]) if (wire?.read && wire.set && Math.abs(wire.read() - panel) > 0.005) wire.set(panel)
+    // the ceiling's lamps light the cockpit, the front pair the pilot's lap too: the game leaves them up at night
+    const { lights_flood: flood, lights_chart: chart } = theirs
+    if (first && flood?.read && flood.read() > 0.02) own.lamps.cockpit = true
+    const { cockpit, cabin } = ceiling(own)
+    for (const [wire, level] of [[theirs.lights_instrument, panel], [theirs.lights_console, panel], [flood, Math.max(cockpit, cabin)], [chart, cockpit]] as const)
+      if (wire?.read && wire.set && Math.abs(wire.read() - level) > 0.005) wire.set(level)
   }
 }
 
@@ -213,17 +225,19 @@ const TONES = { altitude: 'h125/altitude', minimums: 'h125/altitude', message: '
 
 // ---- the ground its maps draw ----
 
-const NEAR = 15 * 1852, MOST = 9e6 // m, how far round it is surveyed at the finest and, four times as far each level, at the coarsest
+const NEAR = 15 * 1852, MOST = 7.7e6 // m, how far round it is surveyed at the finest, four times as far each level up, and at the coarsest, which reaches the corners of the widest map
 const CELLS = 250 // surveyed in a frame, few enough to go unnoticed
-// survey fills the terrain round the aircraft, the nearest and finest first, a few
-// places each frame, and lets go of what lies far behind.
-function survey(relief: Relief): (here: Place) => void {
+// survey fills the terrain round the aircraft a few places each frame, and lets go of
+// what lies far behind: first a sketch for maps of every range, which takes under a
+// second, so that none stays black, then the whole, the nearest and finest first.
+export function survey(relief: Relief): (here: Place) => void {
   let done: Place | null = null
   return (here) => {
     if (done && apart(done, here) < NEAR / 10) return
     done = null
-    for (let level = 0; level < LEVELS; level++) if (relief.fill(here, Math.min(NEAR * 4 ** level, MOST), level, CELLS)) return
-    relief.drop(here, 4 * NEAR)
+    for (const part of ['sketch', 'fill'] as const)
+      for (let level = 0; level < LEVELS; level++) if (relief[part](here, level < LEVELS - 1 ? NEAR * 4 ** level : MOST, level, CELLS)) return
+    relief.drop(here, 5 * NEAR)
     done = here
   }
 }

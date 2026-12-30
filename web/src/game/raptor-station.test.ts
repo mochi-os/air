@@ -20,7 +20,7 @@ const file = fileURLToPath(new URL('../assets/f22-cockpit-new.json', import.meta
 const there = existsSync(file)
 interface Built { screens: Record<string, number[][]>; lamps: Record<string, unknown> }
 // PLAIN stands for the points file in a clone without the model: the switches the tests below work, where each rests.
-const PLAIN: Record<string, [number, number]> = { master_arm: [3, 1], light_landing: [3, 1], auxiliary: [3, 1], bleed_air: [3, 2], lighting_night: [3, 1], stores_jettison_guard: [2, 0], pedal_release: [2, 0], engine_left: [2, 0], engine_right: [2, 0] }
+const PLAIN: Record<string, [number, number]> = { light_landing: [3, 1], light_exterior: [5, 2], light_formation: [3, 1], light_formation_level: [1, 0.6], auxiliary: [3, 0], bleed_air: [5, 2], flight_control: [2, 0], engine_select: [2, 0], zeroize: [2, 0], auxiliary_mode: [4, 3], oxygen: [2, 1], pedal_release: [2, 0] }
 const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : { joints: Object.fromEntries(Object.entries(PLAIN).map(([name, [positions, rest]]) => [name, { positions, rest }])), cockpit: { lamps: {} } }) as Points & { cockpit: Built; joints: Record<string, { at?: number[] }> }
 
 // flying is the jet at 300 knots and 25,000 feet, heading 240 by the compass, with a
@@ -258,12 +258,12 @@ describe('the head-up display', () => {
 })
 
 // SWITCHES are the game's as engine.ts pit_wiring has them, by their positions at the start.
-const SWITCHES = { master_arm: 0, gear_handle: 0, lights_landing: 1, lights_formation: 0, lights_position: 1, lights_strobe: 0, lights_mode: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, bleed_air: 2, engine_crank: 1, sensor_radar: 2, jammer_mode: 0, canopy_switch: 1, lights_test: 1, brake_handle: 0, brake_handle_twist: 0, seat_safety: 1, fuel_probe: 1, symbology_reject: 0, symbology_brightness: 1 }
+const SWITCHES = { master_arm: 0, gear_handle: 0, lights_landing: 1, lights_formation: 0, lights_position: 1, lights_strobe: 0, lights_mode: 1, battery: 0, generator_left: 0, generator_right: 0, auxiliary_power: 1, bleed_air: 2, engine_crank: 1, sensor_radar: 2, jammer_mode: 0, canopy_switch: 1, lights_test: 1, brake_handle: 0, brake_handle_twist: 0, seat_safety: 1, fuel_probe: 1, fuel_dump: 1, fuel_external_wing: 1, fuel_external_centre: 1, flap: 0, generator_tie: 0, identification_keys: 1, recorder_mode: 2, symbology_reject: 0, symbology_brightness: 1 }
 function seat(f = flying()) {
   const held: Record<string, number> = { ...SWITCHES }, done: string[] = [], secured: Record<string, number> = { fire_left: 0, fire_right: 0 }, wires: Record<string, Wire> = {}
   for (const name of Object.keys(SWITCHES)) wires[name] = { read: () => held[name], set: (v) => void (held[name] = v) }
   for (const name of Object.keys(secured)) wires[name] = { read: () => secured[name], press: () => void (secured[name] = 1 - secured[name]) }
-  for (const name of ['master_caution', 'throttle_automatic', 'upfront_identify', 'extinguisher', 'gear_silence', 'dispenser_remote']) wires[name] = { press: () => void done.push(name) }
+  for (const name of ['master_caution', 'throttle_automatic', 'upfront_identify', 'extinguisher', 'gear_silence', 'dispenser_remote', 'flight_reset']) wires[name] = { press: () => void done.push(name) }
   const note = (what: string) => (...list: unknown[]) => void done.push([what, ...list].join(' ').trim())
   const game: Game = { type: 'f22', wires, act: note('act'), enter: (what, value) => { done.push(`enter ${what} ${Math.round(value * 1000) / 1000}`); return true }, clear: note('clear'), hold: note('hold'), choose: note('choose'), select: note('select'), steer: note('steer'), ground: () => 0, language: () => 'english', say: note('say'), ring: note('ring') }
   const own = station.kept(points)
@@ -329,26 +329,95 @@ describe('the controls', () => {
   })
   it('run each switch the way its legend stands, against the game its own way', () => {
     const at = seat(), set = (name: string, v: number) => { at.wires[name].set!(v); return at.wires[name].read!() }
-    expect(at.wires.master_arm.read!()).toBe(2)
-    expect([set('master_arm', 0), at.held.master_arm, set('master_arm', 1), at.held.master_arm, set('master_arm', 2), at.held.master_arm]).toEqual([0, 1, 1, 1, 2, 0])
+    expect([at.wires.master_arm.read!(), set('master_arm', 0), at.held.master_arm, set('master_arm', 1), at.held.master_arm]).toEqual([1, 0, 1, 1, 0])
     expect([at.wires.gear.read!(), set('gear', 0), at.held.gear_handle]).toEqual([1, 0, 1])
     expect([set('light_landing', 0), at.held.lights_landing, set('light_landing', 1), at.held.lights_landing, set('light_landing', 2)]).toEqual([0, 0, 1, 1, 2])
     expect([at.wires.battery.read!(), set('battery', 0), at.held.battery]).toEqual([1, 0, 1])
-    expect([set('auxiliary', 2), at.held.auxiliary_power, set('auxiliary', 1), at.held.auxiliary_power]).toEqual([2, 0, 1, 1])
-    expect([set('bleed_air', 1), at.held.bleed_air, set('bleed_air', 2), at.held.bleed_air]).toEqual([1, 0, 2, 2])
+    expect([at.wires.auxiliary.read!(), set('auxiliary', 1), at.held.auxiliary_power, set('auxiliary', 2), at.held.auxiliary_power, set('auxiliary', 1), at.held.auxiliary_power, set('auxiliary', 0), at.held.auxiliary_power]).toEqual([0, 1, 1, 2, 0, 1, 0, 0, 1])
+    set('auxiliary', 2)
+    at.held.auxiliary_power = 1 // run down by itself, the switch lets go
+    expect(at.wires.auxiliary.read!()).toBe(0)
+    expect([0, 1, 2, 3, 4].map((v) => [set('bleed_air', v), at.held.bleed_air])).toEqual([[0, 0], [1, 3], [2, 2], [3, 1], [4, 0]])
     expect([set('canopy_switch', 2), at.held.canopy_switch, set('canopy_switch', 0), at.held.canopy_switch]).toEqual([2, 0, 0, 2])
-    expect([set('light_strobe', 0), at.held.lights_strobe, set('light_position', 1), at.held.lights_position]).toEqual([0, 1, 1, 0.5])
-    expect([set('refuel_door', 1), at.held.fuel_probe, set('brake_parking', 1), at.held.brake_handle_twist, set('lighting_night', 2), at.held.lights_mode]).toEqual([1, 0, 1, 1, 2, 0])
+    expect([0, 1, 2, 3, 4].map((v) => [set('light_exterior', v), at.held.lights_position, at.held.lights_strobe])).toEqual([[0, 0, 1], [1, 0, 0], [2, 1, 0], [3, 1, 1], [4, 1, 1]])
+    expect([set('refuel_door', 1), at.held.fuel_probe, set('brake_parking', 1), at.held.brake_handle_twist, set('lighting_night', 0), at.held.lights_mode]).toEqual([1, 0, 1, 1, 0, 0])
+    expect([at.wires.fuel_dump.read!(), set('fuel_dump', 1), at.held.fuel_dump, set('fuel_transfer', 1), at.held.fuel_external_wing, at.held.fuel_external_centre, set('fuel_transfer', 0), at.held.fuel_external_wing]).toEqual([0, 1, 0, 1, 2, 2, 0, 1])
+    expect([at.wires.flaps_alternate.read!(), set('flaps_alternate', 0), at.held.flap, set('flaps_alternate', 1), at.held.flap]).toEqual([1, 0, 2, 1, 0])
   })
-  it('cut an engine off by its guarded switch and let it run again', () => {
+  it('light the formation strips as far as the knob on top of theirs, or full', () => {
+    const at = seat(), { light_formation: base, light_formation_level: level } = at.wires
+    expect(base.read!()).toBe(0)
+    base.set!(1)
+    expect([base.read!(), at.held.lights_formation]).toEqual([1, level.read!()])
+    level.set!(0.3)
+    expect(at.held.lights_formation).toBe(0.3)
+    base.set!(2)
+    level.set!(0.5)
+    expect([base.read!(), at.held.lights_formation]).toEqual([2, 1])
+    base.set!(0)
+    level.set!(0.9)
+    expect([base.read!(), at.held.lights_formation]).toEqual([0, 0])
+  })
+  it('turn over the engine the lever picks, test the lamps, look the flight controls over and wipe the codes', () => {
+    const at = seat(), { wires, held, done } = at
+    wires.engine_motor.press!()
+    expect(held.engine_crank).toBe(0)
+    wires.engine_select.set!(1)
+    wires.engine_motor.press!()
+    expect(held.engine_crank).toBe(2)
+    wires.lamp_test.set!(0)
+    expect(held.lights_test).toBe(1)
+    wires.lamp_test.set!(2)
+    expect(held.lights_test).toBe(0)
+    wires.flight_control.set!(0) // its guard shut over a switch never thrown
+    wires.flight_control.set!(1)
+    expect(done).toEqual([])
+    wires.flight_control.set!(0)
+    expect(done).toEqual(['flight_reset'])
+    wires.auxiliary_generator.set!(1)
+    expect(held.generator_tie).toBe(1)
+    wires.zeroize.set!(1)
+    expect(held.identification_keys).toBe(2)
+    wires.zeroize.set!(0)
+    expect(held.identification_keys).toBe(1)
+    wires.recorder.press!()
+    expect(held.recorder_mode).toBe(1)
+    wires.recorder.press!()
+    expect(held.recorder_mode).toBe(2)
+  })
+  it('go through the pages and the steerpoints by the rockers of the control panel', () => {
     const at = seat()
-    at.wires.engine_left.set!(1)
-    expect([at.secured.fire_left, at.wires.engine_left.read!()]).toEqual([1, 1])
-    at.wires.engine_left.set!(0)
-    expect([at.secured.fire_left, at.secured.fire_right]).toEqual([0, 0])
+    at.wires.page.act!(-1)
+    expect(at.own.screens.group).toBe(screens.GROUPS[1])
+    at.wires.page.act!(1)
+    at.wires.page.act!(1)
+    expect(at.own.screens.group).toBe(screens.GROUPS[screens.GROUPS.length - 1])
+    at.wires.step.act!(1)
+    at.wires.step.act!(-1)
+    expect(at.done).toEqual(['steer 3', 'steer 1'])
+  })
+  it('tune the auxiliary radio within its band, by frequency and by preset', () => {
+    const at = seat(), mode = (v: number) => at.wires.auxiliary_mode.set!(v), turn = (knob: number, way: number, times = 1) => { for (let k = 0; k < times; k++) at.wires[`auxiliary_tune_${knob}`].act!(way) }
+    expect(station.readout(at.own)).toBe('243.000')
+    mode(1)
+    turn(1, 1)
+    turn(2, -1)
+    turn(3, 1, 3)
+    expect(station.readout(at.own)).toBe('252.075')
+    turn(1, 1, 15)
+    expect(station.readout(at.own)).toBe('227.075') // round past the top of the band
+    mode(2)
+    turn(3, -1)
+    expect(station.readout(at.own)).toBe('CH 20')
+    mode(3)
+    expect(station.readout(at.own)).toBe('243.000')
+  })
+  it('cut an engine off by its fire light and let it run again', () => {
+    const at = seat()
     at.wires.fire_right.press!()
-    at.wires.fire_right.press!() // pressed again it leaves the engine cut off
-    expect([at.secured.fire_right, at.done]).toEqual([1, ['extinguisher', 'extinguisher']])
+    expect([at.secured.fire_right, at.secured.fire_left, at.done]).toEqual([1, 0, ['extinguisher']])
+    at.wires.fire_right.press!()
+    expect([at.secured.fire_right, at.done]).toEqual([0, ['extinguisher']])
   })
 })
 
@@ -364,27 +433,29 @@ describe('the station', () => {
     expect(starting({ fuel: { ...flying().fuel, inside: 0 } })).toBe(1)
   })
   it('lights a wheel only once it is locked, and the handle while they move', () => {
-    const all = ['wheel_nose', 'wheel_left', 'wheel_right', 'gear_handle', 'fire_left', 'stores_jettison'], own = station.kept(points), on = (more: Partial<Flight>) => [...station.lit(own, flying(more), all)].sort()
+    const all = ['wheel_nose', 'wheel_left', 'wheel_right', 'gear_handle', 'fire_left'], own = station.kept(points), on = (more: Partial<Flight>) => [...station.lit(own, flying(more), all)].sort()
     expect(on({})).toEqual([])
     expect(on({ gear: 0.5 })).toEqual(['gear_handle'])
     expect(on({ gear: 1 })).toEqual(['wheel_left', 'wheel_nose', 'wheel_right'])
     expect(on({ gear: 1, cautions: [{ name: 'gear_left', level: 'caution' }, { name: 'engine_fire_left', level: 'warning' }] })).toEqual(['fire_left', 'gear_handle', 'wheel_nose', 'wheel_right'])
     expect(on({ power: { battery: false, main: false }, gear: 1 })).toEqual([])
-    own.switches.stores_jettison_guard = 1
-    expect(on({})).toEqual(['stores_jettison'])
+    const flow = (time: number) => [...station.lit(own, flying({ time }), ['oxygen_flow'])].length
+    expect([flow(0.5), flow(2), flow(4.5)]).toEqual([1, 0, 1]) // with each breath
+    own.switches.oxygen = 0
+    expect(flow(0.5)).toBe(0)
   })
   it('keeps the two displays up front on the battery alone', () => {
     const made = station.start(seat().game, points), lit = made.faces.filter((one) => one.bright!(flying({ power: { battery: true, main: false } })) > 0).map((one) => one.glass)
-    expect(lit).toEqual(['display_front_left', 'display_front_right', ...[1, 2, 3, 4, 5, 'scratch'].map((one) => `controller_${one}`)])
+    expect(lit).toEqual(['display_front_left', 'display_front_right', ...[1, 2, 3, 4, 5, 'scratch'].map((one) => `controller_${one}`), 'auxiliary_frequency'])
     expect(made.faces.every((one) => one.bright!(flying()) === 1)).toBe(true)
     expect(made.faces.some((one) => one.bright!(blank()) > 0)).toBe(false)
   })
 })
 
 // IDLE are the controls that move and do nothing: what they work is not in the game.
-const IDLE = ['armrest', 'cabin_pressure', 'cabin_temperature', 'chute_manual', 'display_centre_contrast', 'display_front_left_select', 'display_front_right_select', 'display_left_contrast', 'display_lower_contrast', 'display_management_lateral', 'display_management_vertical', 'display_right_contrast', 'expand', 'gravity_suit', 'head_contrast', 'lock_release', 'mark', 'oxygen', 'oxygen_emergency', 'radio_channel', 'throttle_radio_lateral', 'throttle_radio_vertical', 'throttle_sensor_lateral', 'throttle_sensor_vertical', 'throttle_zoom', 'volume_data', 'volume_intercom', 'volume_landing', 'volume_secure', 'volume_voice', 'volume_warning']
-// OWN are those that work the cockpit alone: its displays' brightness, the guards the engine holds a switch by, and the pedals' reach.
-const OWN = ['controller_brightness', 'display_brightness', 'lighting_displays', ...['centre', 'left', 'right', 'lower', 'front_left', 'front_right'].map((one) => `display_${one}_bright`), 'cabin_pressure_guard', 'engine_left_guard', 'engine_right_guard', 'stores_jettison_guard', 'pedal_adjust', 'pedal_release']
+const IDLE = ['aft_automatic', 'armrest', 'cabin_air', 'cabin_pressure', 'cabin_temperature', 'chute_manual', 'communications', 'communications_auxiliary', 'defog', 'display_centre_contrast', 'display_front_left_select', 'display_front_right_select', 'display_left_contrast', 'display_lower_contrast', 'display_management_lateral', 'display_management_vertical', 'display_right_contrast', 'expand', 'hook', 'lock_release', 'mark', 'master_mode', 'oxygen_mixture', 'oxygen_supply', 'oxygen_test', 'refuel_light', 'throttle_alternate', 'throttle_radio_lateral', 'throttle_radio_vertical', 'throttle_sensor_lateral', 'throttle_sensor_vertical', 'throttle_zoom', 'volume_ground', 'volume_intercom', 'volume_voice']
+// OWN are those that work the cockpit alone: its displays' brightness, the auxiliary radio, the oxygen's light, the lever that picks an engine to turn over, the guards the engine holds a switch by, and the pedals' reach.
+const OWN = ['controller_brightness', ...['centre', 'left', 'right', 'lower', 'front_left', 'front_right'].map((one) => `display_${one}_bright`), 'auxiliary_bright', 'auxiliary_mode', 'auxiliary_tune_1', 'auxiliary_tune_2', 'auxiliary_tune_3', 'engine_select', 'oxygen', 'page', 'auxiliary_generator_guard', 'flight_control_guard', 'throttle_alternate_guard', 'zeroize_guard', 'pedal_adjust', 'pedal_release']
 describe.skipIf(!there)('the model', () => {
   it('has the glass each display is drawn on, as it is shaped, and every lamp', () => {
     const made = station.start(seat().game, points)
@@ -394,6 +465,22 @@ describe.skipIf(!there)('the model', () => {
       expect(long(a, b) / long(a, d) / (one.width / one.height), one.glass).toBeCloseTo(1, 1)
     }
     expect([...made.lamps!(flying({ lights: { ...flying().lights, test: true } }))].sort()).toEqual(Object.keys(points.cockpit.lamps).sort())
+  })
+  it('has each key beside a display where its words are drawn', () => {
+    const raw = readFileSync(file.replace(/json$/, 'glb')), { nodes } = JSON.parse(raw.subarray(20, 20 + raw.readUInt32LE(12)).toString()) as { nodes: { name: string; translation?: number[] }[] }
+    const stands = Object.fromEntries(nodes.map((one) => [one.name, one.translation ?? [0, 0, 0]]))
+    const less = (p: number[], q: number[]) => p.map((v, k) => v - q[k]), dot = (p: number[], q: number[]) => p.reduce((sum, v, k) => sum + v * q[k], 0)
+    let count = 0
+    for (const [screen, edges] of Object.entries(screens.PLACE)) {
+      const [corner, across, , down] = points.cockpit.screens[`display_${screen}`]
+      for (const [edge, places] of Object.entries(edges))
+        places.forEach((place, k) => {
+          const name = `display_${screen}_${edge}_${k + 1}`, along = less(edge === 'top' || edge === 'bottom' ? across : down, corner)
+          expect(dot(less(stands[name], corner), along) / dot(along, along), name).toBeCloseTo(place, 2)
+          count++
+        })
+    }
+    expect(count).toBe(86)
   })
   // cockpit.ts lights a lamp's words alone where they light in its own colour, which on a red key would be red on red.
   it('lights each fire light red, its words white on it', () => {
@@ -425,7 +512,7 @@ describe.skipIf(!there)('the model', () => {
     for (const name of Object.keys(points.joints)) {
       touched = 0
       const { read, set, press, act, pull } = made[name] ?? {}
-      read?.(), set?.(1), press?.(), act?.(1), pull?.()
+      read?.(), [1, 2, 0].forEach((one) => set?.(one)), press?.(), act?.(1), pull?.() // every position and back, since some work in one alone
       if (!touched) idle.push(name)
     }
     expect(idle.sort()).toEqual([...IDLE, ...OWN].sort())

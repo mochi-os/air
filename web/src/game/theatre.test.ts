@@ -63,7 +63,7 @@ function harness(): Harness {
     const ownship=stand(), bandit=stand(), remotes=new Map(), sync_core=()=>{}, flight_get=()=>null;
     const pool=()=>({ activeList:[], px:new Float32Array(4), py:new Float32Array(4), pz:new Float32Array(4), vx:new Float32Array(4), vy:new Float32Array(4), vz:new Float32Array(4) });
     const tracers=pool(), flares=pool(), smoke=pool(), strikes=pool(), debris=pool();
-    const missiles=[], trails=new Set(), falling=[], soot_queue=[], blazes=[{ x:7, y:0, z:3 }], fires={ carry:(...how)=>carried.push(how) }, audio_carry=()=>{}, wreckage=fires, carried=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[], drogues=[], SEARCH={ carry(){} };
+    const missiles=[], trails=new Set(), falling=[], soot_queue=[], blazes=[{ x:7, y:0, z:3 }], fires={ carry:(...how)=>carried.push(how) }, audio_carry=()=>{}, pod_carry=()=>{}, wreckage=fires, carried=[], RADAR={ tracks:[], latent:[], bricks:[] }, navigate={ carry(){} }, nav={}, bombs=new Map(), bomb_ends=[], drogues=[], SEARCH={ carry(){} };
     ${line(/^const moving=[^\n]*/m)}
     ${line(/^const _carried=[^\n]*/m)}
     ${line(/^const _back=[^\n]*/m)}

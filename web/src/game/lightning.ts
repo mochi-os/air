@@ -143,6 +143,7 @@ function row(kind: string) {
     far: built[`${kind}-far-new.glb`], // its distant stages, once built
     stages: document.stages,
     length,
+    shine: { roughness: 0.51, metalness: 0 }, // its distant stages': the mean of its paint's own surface map
     exterior: { url, points: document },
     nose: CONTACTS[kind].nose.attach[0],
     stance,

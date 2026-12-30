@@ -18,6 +18,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import type { Heard } from './cabin'
 import type { Points } from './cockpit'
+import type { Own, Pod, Sight, World } from './pod'
 import type { Alarm, Cabin } from './rotorcraft'
 
 // ---- the language ----
@@ -259,6 +260,10 @@ export interface Game {
   ground: (latitude: number, longitude: number) => number | null // m above the sea; null where the world has none yet
   language: () => Language
   say: (phrase: string) => void // a voice's phrase: one of the cockpit's own sounds, or a voice alert by its message (voice.ts)
+  // a targeting pod, stepped by the game while the station's own pod answers: its state, worked by pod.ts's verbs; what it
+  // sees; its picture, a square, and whether that is of what it looks at now; a place of its as the navigation holds one;
+  // and where the place steered to stands, null with none
+  pod?: { state: Pod; world: World; picture: HTMLCanvasElement; ready: () => boolean; fix: (place: Vector) => { x: number; z: number; elevation: number }; steer: () => Vector | null }
   ring: (tone: string) => void // a tone: one of the cockpit's own sounds, or 'caution' or 'altitude' as the F/A-18C sounds them
 }
 
@@ -350,6 +355,10 @@ export interface Hands {
   released?: boolean // its yaw load compensator let out: the pedals bear their whole load
 }
 
+// Carrier is what an aircraft asks of its targeting pod: what it sees from where it
+// hangs, its switches (pod.ts Own), and whether a display shows its picture.
+export type Carrier = Omit<Own, 'position' | 'forward' | 'up' | 'right'> & { sight: Sight; shown: boolean }
+
 // Station is a cockpit in use, from the moment the pilot sits in it.
 export interface Station {
   wires: Record<string, Wire> // by joint name; a control without one moves only itself
@@ -364,6 +373,12 @@ export interface Station {
   alarm?: () => Alarm | null // a tone that goes on for as long as its cause does (rotorcraft.ts), read after step
   cabin?: () => Cabin | null // what is heard inside it beside, the same
   hands?: () => Hands | null // read after step; a cockpit that has this flies by its own autopilot, and the game's stands aside
+  pod?: () => Carrier | null // read each step of the world: the targeting pod it carries, null with none aboard
+  // The hands' controls before the game's radar has them, each true where the cockpit took it. key is a key of the radar's
+  // or the designator's as it goes down, by its name in keys.ts ("acquire", "radar.undesignate", "sensor.left",
+  // "tdc.designate", "range.up"); slew the designator, -1 to 1 right and up, each frame, 0 and 0 with it let go.
+  key?: (action: string) => boolean
+  slew?: (x: number, y: number) => boolean
   hidden?: readonly string[] // nodes of its model that this aircraft has not
   heard?: () => Heard | null // read after step: what its motors and fans are heard doing, in a propeller's aircraft, in place of the F/A-18C's flap motors
   through?: () => boolean // read each frame: true while the helmet shows the pilot the world through the jet, when none of the jet is drawn in the cockpit view, only the symbols

@@ -59,7 +59,7 @@ function cockpit(scope: Record<string, unknown>) {
   return {
     f,
     click: (name: string, d: number) => engine.pit_new_click(f, ring(name), d) as boolean,
-    frame: () => { fly(f, engine.pit_new_wire(f, {})); return f }, // as pit_new_light flies the cockpit each frame
+    frame: () => { fly(f, engine.pit_new_wire(f, {})); return f }, // as pit_new_pose flies the cockpit each frame
   }
 }
 

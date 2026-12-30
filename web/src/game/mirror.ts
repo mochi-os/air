@@ -71,9 +71,11 @@ export const MIRROR_CLEAR = 0.2
 // The nearest an airframe pass's view starts to its virtual eye, metres; it
 // starts at its cut where that lies further (mirror_near).
 export const MIRROR_NEAR = 0.05
-// An update older than this (the mirrors were off screen) is not shown: the
-// faces show the sky alone until a fresh one is drawn.
-export const MIRROR_STALE = 0.15
+// How long the mirrors may be off screen, seconds, for what they showed then to
+// be shown again until a fresh update is drawn: after longer the faces show the
+// sky alone. Mirrors in use keep their last update however long a frame takes:
+// dropped for its age, it gave way to a clear sky and back at every long frame.
+export const MIRROR_STALE = 2
 // The field kept round the reflected rays, radians, so a face's edge never
 // samples the target's clamped border.
 export const MIRROR_MARGIN = (2 * Math.PI) / 180
@@ -250,10 +252,16 @@ export class MirrorClock {
   next = 0
   pending = false
   period: number
+  private idle = true
+  private used = -Infinity // the last frame they were in use
+  private since = Infinity // when what they still show may have been drawn from
   constructor(rate = MIRROR_RATE) {
     this.period = 1000 / rate
   }
   step(now: number, clouds: boolean): 'scene' | 'clouds' | null {
+    if (this.idle && now - this.used > MIRROR_STALE * 1000) this.since = now
+    this.idle = false
+    this.used = now
     if (this.pending) {
       this.pending = false
       return 'clouds'
@@ -268,6 +276,11 @@ export class MirrorClock {
   reset(): void {
     this.next = 0
     this.pending = false
+    this.idle = true
+  }
+  // keeps answers whether what was drawn at `at` is still to be shown.
+  keeps(at: number): boolean {
+    return at >= this.since
   }
 }
 

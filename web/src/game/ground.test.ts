@@ -381,8 +381,9 @@ return radar_agr();`
     const forward = (gate: boolean) =>
       new Function(`let master="ag", castle=null, glance=0, ddi_dirty=false, designator="left", hud_priority=false;
         const SURFACE=${gate}, RADAR={ auto:false, acm:"wacq" }, hmd={ priority:false };
-        const helmet={ slaving:()=>false, ready:()=>true, exit:()=>{} }, mc=()=>({}), aacq=()=>{}, ddi_state={};
+        const helmet={ slaving:()=>false, ready:()=>true, exit:()=>{} }, mc=()=>({}), aacq=()=>{}, ddi_state={ left:{ page:"rdr" } };
         ${lift('surfaced')}
+${lift('tdc_flir')}
 ${lift('sensor')}
 sensor("forward"); const forward=[RADAR.auto, hmd.priority, hud_priority]; sensor("left"); return [...forward, hud_priority, designator];`)() as [boolean, boolean, boolean, boolean, string]
     expect(forward(true), 'the TDC to the HUD (#21, the DCS guide), and back to a display toward it').toEqual([false, false, true, false, 'left'])
@@ -397,7 +398,7 @@ ${lift('agr_commanded')}
 return agr_commanded();`)() as boolean
     expect(commanded('{ stage:"tgt" }')).toBe(true)
     expect([commanded('null', true, 'ag', true), commanded('null', false, 'ag', true)], 'for CCIP with the TDC at the HUD (#21): the radar slaved to the impact').toEqual([true, false])
-    expect([commanded('{ stage:"tgt", sensor:"radar" }'), commanded('{ stage:"oap" }'), commanded('null')]).toEqual([false, false, false])
+    expect([commanded('{ stage:"tgt", sensor:"radar" }'), commanded('{ stage:"tgt", sensor:"pod" }'), commanded('{ stage:"oap" }'), commanded('null')]).toEqual([false, false, false, false]) // the targeting pod ranges its own
     expect([commanded('{ stage:"tgt" }', false), commanded('{ stage:"tgt" }', true, 'nav')]).toEqual([false, false])
   })
 
@@ -607,10 +608,13 @@ describe('the ground picture in A/G', () => {
         const ddi_state={ left:{ page:"rdr", menu:false }, right:{ page:"sms", menu:false }, center:{ page:"rdr", menu:false } };
         ${extra}
         ${lift('surfaced')}
+${lift('tdc_flir')}
 ${lift('sensor')}
 sensor("${way}"); return [acquired, designator];`)() as [number, string]
     expect(pressed('left', 'left')).toEqual([1, 'left'])
     expect(pressed('right', 'left'), 'toward another display: the TDC to it').toEqual([0, 'right'])
+    const flir = 'ddi_state.left.page="flir"; const flir_track=()=>{ acquired+=10; };'
+    expect([pressed('left', 'left', flir), pressed('left', 'right', flir)], 'toward the FLIR page: what the targeting pod holds, once the TDC is there').toEqual([[10, 'left'], [0, 'left']])
     expect(pressed('right', 'right'), 'the TDC on a format that is not the radar\'s').toEqual([0, 'right'])
     expect(pressed('aft', 'center')).toEqual([1, 'center'])
     expect(pressed('left', 'left', 'ddi_state.left.menu=true;')).toEqual([0, 'left'])

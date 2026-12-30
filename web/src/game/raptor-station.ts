@@ -7,11 +7,13 @@
 // integrated control panel and its head-up display fed with how the jet stands
 // (station.ts), its switches tied to the game's, and which lamps are lit.
 //
-// Guessed, since no source open to us says: every legend but the canopy switch's, so
-// what most of the consoles' switches do; the unmarked first places of the arming, bleed
-// air and auxiliary power switches, taken as a simulated arming and as off; what each
-// key of the control panel brings up; and that the jet turns an engine over by itself
-// once its lever leaves cutoff with the auxiliary power unit running.
+// Which controls it has and what each is called follow a simulator's manual, which a photo
+// of a jet in service bears out as far as it shows them (tools/f22/cockpit/panels.json).
+// Guessed, since neither says: what each works here, where the game has something like it;
+// what each key of the control panel brings up, and that its rockers go through the pages
+// and the steerpoints; the auxiliary radio's readout, which nobody answers; when the
+// oxygen's flow light blinks; and that the jet turns an engine over by itself once its
+// lever leaves cutoff with the auxiliary power unit running. The seat's switch is ours.
 import type { Points } from './cockpit'
 import { built } from './raptor'
 import * as hud from './raptor-hud'
@@ -24,14 +26,20 @@ export interface Own {
   screens: screens.Own
   switches: Record<string, number> // where each stands that the game does not hold
   feet: number // how far the pedals stand forward, -1 to 1
+  tuned: { frequency: number; channel: number } // the auxiliary radio's: 25 kHz steps, and a preset of its twenty
 }
 export const kept = (points: Pick<Points, 'joints'>): Own => ({
   screens: screens.fresh(),
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.positions || joint.smooth ? [[name, joint.rest ?? 0]] : []))),
   feet: 0,
+  tuned: { frequency: GUARD, channel: 1 },
 })
 
 const within = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
+const LOWEST = 225 * 40, COUNT = 175 * 40, GUARD = 243 * 40 // the auxiliary radio's band, 225 to 399.975 MHz, in 25 kHz steps
+const TUNE = [400, 40, 1] // what a notch of each of its three knobs is worth
+// readout is what its window shows: the guard frequency, a preset's number, or what was tuned.
+export const readout = (own: Own): string => (own.switches.auxiliary_mode === 2 ? `CH ${own.tuned.channel}` : ((own.switches.auxiliary_mode === 3 ? GUARD : own.tuned.frequency) / 40).toFixed(3)) // i18n-format-ok: the jet's own display
 
 // ---- what a key asks of the jet ----
 
@@ -121,8 +129,9 @@ export function perform(game: Game, own: Own, f: Flight, asked: string): void {
 // ---- the lamps ----
 
 // lit is the lamps on now: the fire buttons, the gear handle's light while the wheels
-// move or are asked for, a light for each wheel locked down, and the stores jettison
-// button's while its guard is up.
+// move or are asked for, a light for each wheel locked down, and the oxygen's flow with
+// each breath.
+const BREATH = 4, DRAWN = 1.5 // s, a breath and the part of it that draws
 export function lit(own: Own, f: Flight, all: Iterable<string>): Set<string> {
   if (!f.power.battery && !f.power.main) return new Set()
   if (f.lights.test) return new Set(all)
@@ -131,7 +140,7 @@ export function lit(own: Own, f: Flight, all: Iterable<string>): Set<string> {
     fire_left: has('engine_fire_left'), fire_right: has('engine_fire_right'), fire_bay: has('fuel_fire'), fire_auxiliary: false,
     gear_handle: (f.gear > 0.02 && !down) || f.alarm === 'gear' || has('gear_nose', 'gear_left', 'gear_right'),
     wheel_nose: down && !has('gear_nose'), wheel_left: down && !has('gear_left'), wheel_right: down && !has('gear_right'),
-    stores_jettison: own.switches.stores_jettison_guard === 1,
+    oxygen_flow: f.power.main && own.switches.oxygen === 1 && f.time % BREATH < DRAWN,
   }
   return new Set([...all].filter((name) => on[name]))
 }
@@ -141,13 +150,14 @@ export function lit(own: Own, f: Flight, all: Iterable<string>): Set<string> {
 const HAND: readonly (readonly [string, string, number?, number?])[] = [ // ours, theirs, and what theirs is taken by and lifted by
   ['trigger', 'stick_trigger'], ['weapon_release', 'stick_release'], ['paddle', 'stick_paddle'], ['trim_vertical', 'stick_trim_longitudinal', -1], ['trim_lateral', 'stick_trim_lateral'],
   ['target_management_vertical', 'stick_sensor_longitudinal', -1], ['target_management_lateral', 'stick_sensor_lateral'], ['throttle_cursor_vertical', 'throttle_designator_longitudinal'], ['throttle_cursor_lateral', 'throttle_designator_lateral'],
-  ['throttle_speedbrake', 'throttle_speedbrake', 1, -1], ['throttle_countermeasures', 'throttle_dispense', -1, 1], ['throttle_cage', 'throttle_cage'], ['eject_left', 'seat_ejection'], ['eject_right', 'seat_ejection'],
+  ['throttle_speedbrake', 'throttle_speedbrake', 1, -1], ['throttle_countermeasures', 'throttle_dispense', -1, 1], ['throttle_cage', 'throttle_cage'], ['eject', 'seat_ejection'],
 ]
 const LEVELS: readonly (readonly [string, string])[] = [ // the knobs that are the game's own, OFF to full
-  ['lighting_consoles', 'lights_console'], ['lighting_instruments', 'lights_instrument'], ['lighting_flood', 'lights_flood'], ['lighting_warnings', 'lights_warning'], ['head_bright', 'symbology_brightness'], ['head_brightness', 'symbology_brightness'],
-  ['volume_first', 'upfront_volume_1'], ['volume_second', 'upfront_volume_2'], ['volume_missile', 'volume_weapon'], ['volume_threat', 'volume_warning'], ['volume_tacan', 'volume_navigation'],
+  ['lighting_consoles', 'lights_console'], ['lighting_instruments', 'lights_instrument'], ['lighting_flood', 'lights_flood'], ['lighting_panel_flood', 'lights_chart'], ['head_brightness', 'symbology_brightness'],
+  ['volume_first', 'upfront_volume_1'], ['volume_second', 'upfront_volume_2'], ['volume_missile', 'volume_warning'], ['volume_navigation', 'volume_navigation'], ['volume_auxiliary', 'volume_weapon'],
 ]
-const GROUPED: readonly screens.Group[] = screens.GROUPS.filter((one) => one !== 'identify')
+const GROUPED: readonly screens.Group[] = screens.GROUPS.filter((one) => one !== 'identify' && one !== 'menu')
+const SOURCE = [0, 3, 2, 1, 0] // DUMP, L, BOTH, R, OFF as the game's bleed air has them: off, the left one off, both, the right one off
 
 // wired ties the switches to the game. A switch runs from its lowest or aft place up or
 // forward, a knob clockwise. seen gives the last frame's state.
@@ -160,16 +170,8 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   const shows = (name: string, read: (f: Flight) => number) => void (w[name] = { read: () => { const f = seen(); return f ? read(f) : 0 } })
   const other = (name: string) => theirs[name]?.read?.() ?? 0
   const turned = (name: string, one: string, order: readonly number[]) => { if (theirs[one]) w[name] = ordered(theirs[one], order) }
-  // placed is a switch with an unmarked first place beside one the game has two of
-  const placed = (name: string, one: string, off: number, on: number) => {
-    if (theirs[one]) w[name] = {
-      read: () => (other(one) === off ? Math.min(1, s[name]) : 2),
-      set: (v) => {
-        s[name] = v
-        theirs[one].set?.(v === 2 ? on : off)
-      },
-    }
-  }
+  // told is a switch the cockpit keeps, the game hearing of each throw
+  const told = (name: string, tell: (v: number, was: number) => void) => void (w[name] = { read: () => s[name], set: (v) => { const was = s[name]; s[name] = v; tell(v, was) } })
 
   // the hands, the feet and what they carry: moved by the game, a click only touches them
   shows('stick_pitch', (f) => f.stick.aft)
@@ -188,19 +190,17 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   if (theirs.seat_safety) w.ejection_arm = theirs.seat_safety // SAFE, ARMED
 
   // the main panel
-  placed('master_arm', 'master_arm', 1, 0) // unmarked, SAFE, ARM
+  turned('master_arm', 'master_arm', [1, 0]) // SAFE, ARM
   turned('gear', 'gear_handle', [1, 0]) // down, up
   w.gear_emergency = { read: () => (other('gear_handle_twist') > 0 ? 1 : 0), set: (v) => { if (v) theirs.gear_handle?.pull?.() } }
-  if (theirs.brake_handle) w.brake_emergency = { read: () => (other('brake_handle') === 1 && other('brake_handle_twist') !== 1 ? 1 : 0), set: (v) => { if (other('brake_handle_twist') !== 1) theirs.brake_handle.set?.(v) } }
   push('horn_silence', () => theirs.gear_silence?.press?.())
   push('stores_jettison', () => game.act('jettison.emergency'))
-  for (const side of ['left', 'right']) push(`fire_${side}`, () => { if (other(`fire_${side}`) !== 1) theirs[`fire_${side}`]?.press?.(); theirs.extinguisher?.press?.() }) // cuts the engine off and lets the bottle go
+  for (const side of ['left', 'right']) push(`fire_${side}`, () => { if (other(`fire_${side}`) !== 1) theirs.extinguisher?.press?.(); theirs[`fire_${side}`]?.press?.() }) // cuts the engine off and lets the bottle go; pressed again, its fuel is let back
   push('fire_bay', () => theirs.extinguisher?.press?.())
   push('fire_auxiliary', () => { theirs.auxiliary_power?.set?.(1); theirs.extinguisher?.press?.() })
-  w.canopy_jettison = { read: () => other('canopy_jettison'), set: (v) => { if (v) theirs.canopy_jettison?.pull?.() }, pull: () => theirs.canopy_jettison?.pull?.() }
   turned('canopy_switch', 'canopy_switch', [2, 1, 0]) // DOWN, HOLD, UP
 
-  // the port console
+  // the port side
   if (theirs.lights_landing) w.light_landing = { // TAXI, OFF, LDG: the game has the one lamp for both
     read: () => (other('lights_landing') === 0 ? (s.light_landing === 0 ? 0 : 2) : 1),
     set: (v) => {
@@ -208,26 +208,50 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
       theirs.lights_landing.set?.(v === 1 ? 1 : 0)
     },
   }
-  for (const [name, one] of [['light_formation', 'lights_formation'], ['light_position', 'lights_position']]) if (theirs[one]) w[name] = { read: () => Math.round(other(one) * 2), set: (v) => theirs[one].set?.(v / 2) }
-  if (theirs.lights_strobe) w.light_strobe = { read: () => (other('lights_strobe') === 1 ? 0 : 1), set: (v) => theirs.lights_strobe.set?.(v ? 0 : 1) } // OFF, on
-  turned('refuel_door', 'fuel_probe', [1, 0]) // CLOSE, OPEN
-  if (theirs.brake_handle_twist) w.brake_parking = { read: () => (other('brake_handle_twist') === 1 ? 1 : 0), set: (v) => theirs.brake_handle_twist.set?.(v ? 1 : 2) }
-  push('fuel_dump', () => game.act('dump'))
-  for (const side of ['left', 'right']) if (theirs[`fire_${side}`]) w[`engine_${side}`] = { read: () => other(`fire_${side}`), set: (v) => { if (v !== other(`fire_${side}`)) theirs[`fire_${side}`].press?.() } } // run, CUTOFF under its guard
-  placed('auxiliary', 'auxiliary_power', 1, 0) // unmarked, OFF, START
-  placed('bleed_air', 'bleed_air', 0, 2) // unmarked, OFF, on
-  turned('battery', 'battery', [1, 0]) // OFF, ON
-  for (const side of ['left', 'right']) turned(`generator_${side}`, `generator_${side}`, [1, 0]) // OFF, on
-
-  // the starboard console
-  for (const [name, one] of LEVELS) if (theirs[one]) w[name] = theirs[one]
-  if (theirs.lights_mode) w.lighting_night = { // unmarked, day, night
-    read: () => (other('lights_mode') === 0 ? 2 : Math.min(1, s.lighting_night)),
+  if (theirs.lights_position && theirs.lights_strobe) w.light_exterior = { // OFF, ANTICOL, both, POS FLASH, POS: the game's stay steady
+    read: () => { const strobe = other('lights_strobe') !== 1; return other('lights_position') > 0 ? (strobe ? 2 : s.light_exterior === 3 ? 3 : 4) : strobe ? 1 : 0 },
     set: (v) => {
-      s.lighting_night = v
-      theirs.lights_mode.set?.(v === 2 ? 0 : 1)
+      s.light_exterior = v
+      theirs.lights_position.set?.(v >= 2 ? 1 : 0)
+      theirs.lights_strobe.set?.(v === 1 || v === 2 ? 0 : 1)
     },
   }
+  if (theirs.lights_formation) { // OFF, as far as the knob on top of it has them, BRT
+    const strips = () => theirs.lights_formation.set?.([0, Math.max(0.05, s.light_formation_level), 1][s.light_formation])
+    w.light_formation = { read: () => (other('lights_formation') > 0 ? Math.max(1, s.light_formation) : 0), set: (v) => { s.light_formation = v; strips() } }
+    told('light_formation_level', () => { if (other('lights_formation') > 0) strips() })
+  }
+  turned('refuel_door', 'fuel_probe', [1, 0]) // CLOSE, OPEN
+  if (theirs.brake_handle_twist) w.brake_parking = { read: () => (other('brake_handle_twist') === 1 ? 1 : 0), set: (v) => theirs.brake_handle_twist.set?.(v ? 1 : 2) }
+  turned('fuel_dump', 'fuel_dump', [1, 0]) // OFF, ON
+  if (theirs.fuel_external_wing) w.fuel_transfer = { read: () => (other('fuel_external_wing') === 2 ? 1 : 0), set: (v) => { for (const tank of ['wing', 'centre']) theirs[`fuel_external_${tank}`]?.set?.(v ? 2 : 1) } } // EXT, INT: the tanks under the wings feed, or wait
+  for (const side of ['left', 'right']) turned(`generator_${side}`, `generator_${side}`, [1, 0]) // RESET, ON
+  w.auxiliary_generator = { set: (v) => { if (v) theirs.generator_tie?.set?.(1) } }
+  if (theirs.auxiliary_power) w.auxiliary = { // OFF, ARM, START: armed, it goes on with what it was doing
+    read: () => (other('auxiliary_power') === 0 && s.auxiliary !== 1 ? 2 : s.auxiliary === 1 ? 1 : 0),
+    set: (v) => {
+      s.auxiliary = v
+      if (v !== 1) theirs.auxiliary_power.set?.(v ? 0 : 1)
+    },
+  }
+  push('engine_motor', () => theirs.engine_crank?.set?.(s.engine_select ? 2 : 0)) // the engine the lever beside it picks
+  told('flight_control', (v, was) => { if (was && !v) theirs.flight_reset?.press?.() }) // back to START, the flight controls look themselves over
+  if (theirs.flap) w.flaps_alternate = { read: () => (other('flap') > 0 ? 0 : 1), set: (v) => theirs.flap.set?.(v ? 0 : 2) } // EXTENDED, NORM
+  w.trim_yaw = { act: (way) => theirs.trim_rudder?.act?.(way) }
+  turned('lighting_night', 'lights_mode', [0, 1]) // NITE, DAY
+  w.lamp_test = { set: (v) => { if (v === 2) theirs.lights_test?.set?.(0) } }
+  for (const [name, one] of LEVELS) if (theirs[one]) w[name] = theirs[one]
+
+  // the starboard side
+  turned('battery', 'battery', [1, 0]) // OFF, ON
+  if (theirs.bleed_air) w.bleed_air = { read: () => (other('bleed_air') === 0 ? (s.bleed_air === 0 ? 0 : 4) : SOURCE.indexOf(other('bleed_air'))), set: (v) => { s.bleed_air = v; theirs.bleed_air.set?.(SOURCE[v]) } }
+  told('zeroize', (v, was) => { if (v !== was) theirs.identification_keys?.set?.(v ? 2 : 1) }) // the game hands the codes back as the guard shuts
+  TUNE.forEach((worth, k) => {
+    w[`auxiliary_tune_${k + 1}`] = { act: (way) => {
+      const { frequency, channel } = own.tuned
+      own.tuned = s.auxiliary_mode === 2 ? { frequency, channel: ((channel + way + 19) % 20) + 1 } : { frequency: LOWEST + ((frequency - LOWEST + way * worth + COUNT) % COUNT), channel }
+    } }
+  })
 
   // the integrated control panel
   for (const group of GROUPED) asks(group, `group:${group}`)
@@ -239,8 +263,9 @@ export function wired(game: Game, own: Own, seen: () => Flight | null): Record<s
   for (let k = 1; k <= 5; k++) asks(`line_${k}`, `line:${k - 1}`)
   asks('clear', 'wipe')
   asks('enter', 'enter')
-  asks('raise', 'step:1')
-  asks('lower', 'step:-1')
+  w.page = { act: (way) => { const { length } = screens.GROUPS; own.screens.group = screens.GROUPS[(screens.GROUPS.indexOf(own.screens.group) - way + length) % length]; own.screens.entry = null } }
+  w.step = { act: (way) => { const f = seen(); if (f) perform(game, own, f, `step:${way}`) } }
+  if (theirs.recorder_mode) push('recorder', () => theirs.recorder_mode.set?.(other('recorder_mode') === 1 ? 2 : 1)) // starts the recorder, or stops it
 
   // the keys round each display do what the words beside them say
   for (const screen of Object.keys(screens.PLACE) as screens.Screen[])
@@ -265,7 +290,7 @@ export function start(game: Game, points: Points): Station {
   const knob = (...names: string[]) => names.reduce((share, name) => share * Math.min(1, (own.switches[name] ?? FULL) / FULL), 1)
   const faces = (Object.keys(screens.SIZE) as screens.Screen[]).map((screen): Face => ({
     glass: `display_${screen}`, ...screens.SIZE[screen], ...(EVERY[screen] && { every: EVERY[screen] }),
-    bright: (f) => (f.power.main || (KEPT_LIT.includes(screen) && f.power.battery) ? knob(`display_${screen}_bright`, 'lighting_displays', 'display_brightness') : 0),
+    bright: (f) => (f.power.main || (KEPT_LIT.includes(screen) && f.power.battery) ? knob(`display_${screen}_bright`) : 0),
     draw: (on, f) => screens.draw(on, own.screens, f, screen),
     touch: (x, y, phase, way) => {
       if (!last) return
@@ -284,6 +309,7 @@ export function start(game: Game, points: Points): Station {
       glass: `controller_${number === null ? 'scratch' : number + 1}`, ...screens.WINDOW, every: 0.1, bright: (f) => (f.power.main || f.power.battery ? knob('controller_brightness') : 0), draw: (on, f) => screens.line(on, own.screens, f, number),
       touch: (_x, _y, phase) => { if (phase === 'down' && last && number !== null) perform(game, own, last, `line:${number}`) },
     })
+  faces.push({ glass: 'auxiliary_frequency', ...screens.READOUT, every: 0.1, bright: (f) => (f.power.main || f.power.battery ? knob('auxiliary_bright') : 0), draw: (on) => screens.readout(on, readout(own)) })
   return {
     wires, faces,
     symbols: { field: hud.FIELD, legible: hud.LEGIBLE, bright: (f) => (f.power.main ? Math.min(1, (game.wires.symbology_brightness?.read?.() ?? 1) / FULL) : 0), draw: (on, f, scale) => hud.draw(on, f, game.wires.symbology_reject?.read?.() ?? 0, scale) },

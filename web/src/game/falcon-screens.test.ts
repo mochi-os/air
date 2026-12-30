@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { along, draw as dial, SCALES, show, SIZE as WINDOWS, swift, type Dial, type State as Needles, type Window } from './falcon-dials'
-import { data, dispenser, draw, entry, fresh, HARM, LIGHT, PAGES, placed, press, rock, ROCKERS, shown, SIZE, span, strike, threats, type Contact, type Context, type Displays, type Edge, type Light, type State } from './falcon-screens'
+import { aimed, data, dispenser, draw, entry, fresh, HARM, LIGHT, PAGES, placed, press, rock, ROCKERS, shown, SIZE, span, strike, threats, type Contact, type Context, type Displays, type Edge, type Light, type Pod, type State } from './falcon-screens'
 
 const D = Math.PI / 180, MILE = 1852, KNOT = 0.514444, FOOT = 0.3048
 // what the display's typeface holds
@@ -14,6 +14,12 @@ const LETTERS = new Set(' "%\'()*+,-./:=?0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ\\_
 
 const contact = (name: string, bearing: number, range: number, more: Partial<Contact> = {}): Contact => ({
   name, north: range * MILE * Math.cos(bearing * D), east: range * MILE * Math.sin(bearing * D), altitude: 24000 * FOOT, heading: Math.PI, speed: 480 * KNOT, closure: 800 * KNOT, kind: 'hostile', source: 'radar', chosen: false, ...more,
+})
+const PICTURE = {} as CanvasImageSource
+// watching is the pod at work, holding a thing.
+const watching = (more: Partial<Pod> = {}): Pod => ({
+  power: 'operating', mode: 'A-G', looks: true, masked: false, picture: PICTURE, narrow: true, zoom: 1.4, polarity: 'WHOT', track: 'POINT', gain: null,
+  laser: { armed: true, firing: true, code: 1688 }, range: 9 * MILE, measured: true, bearing: 20 * D, elevation: -30 * D, half: { x: 0.3, y: 0.2 }, ...more,
 })
 function flying(more: Partial<State> = {}): State {
   return {
@@ -23,7 +29,7 @@ function flying(more: Partial<State> = {}): State {
     stores: [{ station: 1, launcher: 'MRL', name: '120CP', count: 1, use: 'air' }, { station: 2, launcher: 'MRL', name: 'A-9X', count: 1, use: 'air' }, { station: 3, launcher: 'MAU', name: 'MK84', count: 1, use: 'ground' }, { station: 4, launcher: '', name: 'TK370', count: 1, use: '' }, { station: 7, launcher: 'MAU', name: 'MK82', count: 1, use: 'ground' }, { station: 9, launcher: 'MRL', name: '120CP', count: 1, use: 'air' }],
     gun: 510, weapon: '120CP', station: 1,
     emitters: [{ name: 'jet', letters: 'SU', bearing: 25 * D, place: null, level: 'lock', airborne: true, chosen: false }, { name: 'site', letters: '10', bearing: -50 * D, place: { north: 22 * MILE, east: -14 * MILE }, level: 'search', airborne: false, chosen: true }],
-    pod: { mode: 'A-G', narrow: true, zoom: 2.5, polarity: 'WHOT', track: 'POINT', laser: { armed: true, firing: true, code: 1688 }, range: 9 * MILE, bearing: 20 * D, elevation: -30 * D, half: { x: 0.3, y: 0.2 } },
+    pod: watching(),
     route: [{ number: 1, north: -9 * MILE, east: -3 * MILE }, { number: 2, north: 14 * MILE, east: 2 * MILE }], steer: { number: 2, bearing: 8 * D, range: 14.1 * MILE, time: 108, altitude: 900 }, floor: 500 * FOOT, fuel: { left: 2600, flow: 1.1, bingo: 900 },
     radios: ['305.00', '124.80'], code: '4000', countermeasures: { chaff: 60, flares: 14, low: 15, on: true }, ...more,
   }
@@ -124,7 +130,7 @@ describe("the F-16's two displays", () => {
     d.left.pages[0] = 'HAD'
     expect([press(d, s, 'left', 'right', 2), press(d, s, 'left', 'right', 3)]).toEqual(['emitter site', ''])
     d.left.pages[0] = 'TGP'
-    expect([press(d, s, 'left', 'right', 1), press(d, bare(), 'left', 'right', 1)]).toEqual(['pod polarity', ''])
+    expect([press(d, s, 'left', 'right', 1), press(d, bare(), 'left', 'right', 1)]).toEqual(['pod camera', ''])
   })
 
   it("shows the HARMs left, the station the next goes from, and what is heard ahead on its bearing", () => {
@@ -163,6 +169,31 @@ describe("the F-16's two displays", () => {
     d.left.pages[0] = 'SMS'
     expect(page(d, flying())).toEqual(expect.arrayContaining(['2120CP', 'RDY', '51GUN', '1 TK370', 'S-J']))
     expect(page(d, flying({ arm: 'OFF' }))).toContain('SAF')
+  })
+
+  it('says on the pod’s page what it does, and why there is no picture', () => {
+    const tgp = (more: Partial<Pod> | null) => { const d = fresh(); d.left.pages = ['TGP', 'FCR', '']; return page(d, flying({ clock: 0, pod: more && watching(more) })) }
+    expect(tgp(null)).toContain('OFF')
+    const cold = { looks: false, picture: null } as const
+    expect(tgp({ ...cold, power: 'warming' })).toEqual(expect.arrayContaining(['STBY', 'NOT TIMED OUT']))
+    expect(tgp({ ...cold, power: 'warming' })).not.toContain('CODE 1688')
+    expect(tgp({ ...cold, power: 'standby' })).toContain('STBY')
+    expect(tgp({ masked: true, picture: null })).toContain('MASK')
+    const works = tgp({})
+    expect(works).toEqual(expect.arrayContaining(['A-G', 'NARO', '1.4X', 'WHOT', 'IR  POINT', 'AGC', 'L 9.0']))
+    expect(works).not.toContain('MASK')
+    expect(tgp({ measured: false })).toContain('T 9.0')
+    expect(tgp({ polarity: 'TV', track: '' })).toEqual(expect.arrayContaining(['TV']))
+    expect(tgp({ gain: { gain: 1, level: 0 } })).toEqual(expect.arrayContaining(['MGC', '9G', '0L']))
+  })
+
+  it('answers the pod’s buttons with what they ask, the level’s only with the gain set by hand', () => {
+    const d = fresh()
+    d.left.pages = ['TGP', 'FCR', '']
+    const asks = (pod: Pod) => (['top 1', 'top 2', 'top 3', 'right 1', 'left 3', 'left 4', 'left 5'] as const).map((key) => { const [edge, number] = key.split(' '); return press(d, flying({ pod }), 'left', edge as Edge, Number(number)) })
+    expect(asks(watching())).toEqual(['pod mode', '', 'pod field', 'pod camera', 'pod gain', '', ''])
+    expect(asks(watching({ gain: { gain: 0.5, level: 0.5 } })).slice(5)).toEqual(['pod level up', 'pod level down'])
+    expect([aimed(d), aimed({ ...d, sensor: 'right' }), aimed({ ...d, left: { ...d.left, menu: true } })]).toEqual([true, false, false])
   })
 
   it("says the hands are elsewhere over the pod's picture", () => {
@@ -243,11 +274,23 @@ describe("the rockers at a display's corners", () => {
     expect(veils[2]).toBeLessThan(1) // the pod's picture never goes altogether
   })
 
-  it("lie over the pod's picture without painting it out", () => {
-    expect(seen(undefined, tgp()).filter((mark) => mark.whole)).toEqual([])
-    const [veil] = seen(set({ contrast: 0.5 }), tgp())
-    expect(veil).toMatchObject({ whole: true })
-    expect(veil.alpha).toBeLessThan(0.5)
+  it("lie over the pod's picture without painting it out, laid afresh on black each time", () => {
+    const order = (light?: Light, pod: Pod | null = watching()) => {
+      const all: string[] = []
+      const canvas = new Proxy({} as Record<string, unknown>, {
+        get: (own, name: string) => name in own ? own[name] : (...list: unknown[]) => {
+          if (name === 'drawImage') { expect(list).toEqual([PICTURE, 0, 0, 1000, 1000]); all.push('picture') }
+          if (name === 'fillRect' && list[2] === 1000) all.push(own.fillStyle === BLACK ? 'black' : 'veil')
+          if (name === 'fillText') all.push('words')
+        },
+      })
+      draw(canvas as unknown as Context, 'left', tgp(), flying({ pod }), light)
+      return all.filter((one, i) => one !== all[i - 1])
+    }
+    expect(order()).toEqual(['black', 'picture', 'words'])
+    expect(order(set({ contrast: 0.5 }))).toEqual(['black', 'picture', 'veil', 'words'])
+    expect(order(undefined, watching({ picture: null }))).toEqual(['black', 'words'])
+    expect(order(undefined, null)).toEqual(['black', 'words'])
   })
 
   it("weaken what the radar has found, on its page alone, and none of the page's own marks", () => {

@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
+import { WebGLProperties } from 'three/src/renderers/webgl/WebGLProperties.js'
+import { WebGLTextures } from 'three/src/renderers/webgl/WebGLTextures.js'
 import { describe, expect, it } from 'vitest'
 
 // The cloud raymarch's stride schedule, taken from the shader source in
@@ -159,11 +161,37 @@ describe('the depth pictures the clouds are marched against', () => {
   // and every other frame had no clouds.
   it('both take the frame\'s size as soon as it changes', () => {
     const body = /\nfunction size_rt\(\)\{[\s\S]*?\n(?=const fs_scene)/.exec(source)![0]
-    const size = new Function('THREE', `let _buf={ x:640, y:360 }, cloud_stride=2, rt=null, rt_past=null, rt_march=null, rt_was=null, past_drawn=true; const rt_hist=[null,null], cloud_side=()=>2, frame_size=()=>{}, hist_resize=()=>{};
+    const size = new Function('THREE', `let _buf={ x:640, y:360 }, side=2, cloud_stride=2, rt=null, rt_past=null, rt_march=null, rt_was=null, past_drawn=true; const rt_hist=[null,null], cloud_side=()=>side, frame_size=()=>{}, hist_resize=()=>{};
       ${body}
-      return (x,y)=>{ _buf={ x, y }; size_rt(); return [rt,rt_past].map(t=>[t.width,t.height,t.depthTexture.image.width,t.depthTexture.image.height]); };`)(THREE)
+      return (x,y,cells=2)=>{ _buf={ x, y }; side=cells; size_rt(); return cells===2?[rt,rt_past].map(t=>[t.width,t.height,t.depthTexture.image.width,t.depthTexture.image.height]):[rt_march,rt_was].map(t=>[t.width,t.height]); };`)(THREE)
     expect(size(640, 360)).toEqual([[640, 360, 640, 360], [640, 360, 640, 360]])
     expect(size(800, 450)).toEqual([[800, 450, 800, 450], [800, 450, 800, 450]])
+    expect(size(800, 450, 3)).toEqual([[267, 150], [267, 150]]) // the marches too, where only the cells change, by the Effects setting
+  })
+  // three itself keeps the card's pictures here, over a card that notes how large each was made.
+  it('are made again at every size, however few frames came between two', () => {
+    type Picture = { size?: number[] }
+    let bound: Picture = {}
+    const gl = new Proxy({}, { get: (_, name) => (/^create/.test(String(name)) ? () => ({}) : /^[A-Z]/.test(String(name)) ? String(name) : () => {}) })
+    const state = { activeTexture() {}, bindTexture: (_: unknown, t: Picture) => { bound = t ?? {} }, unbindTexture() {}, bindFramebuffer() {}, texStorage2D: (...a: number[]) => { bound.size = a.slice(3) }, texImage2D: (...a: number[]) => { bound.size = a.slice(3, 5) } }
+    const properties = new (WebGLProperties as unknown as new () => { get(o: object): Record<string, Picture | undefined> })()
+    const textures = new (WebGLTextures as unknown as new (...a: unknown[]) => { setupRenderTarget(t: object): void; setTexture2D(t: object, slot: number): void })(
+      gl, { has: () => false, get: () => null }, state, properties, { isWebGL2: true, maxTextureSize: 16384, drawBuffers: true }, { convert: () => 1 }, { memory: { textures: 0 } })
+    const lift = (name: string) => new RegExp(`\\nfunction ${name}\\(\\)\\{[\\s\\S]*?\\n(?=\\S)`).exec(source)![0]
+    const { size, turn } = new Function('THREE', `let _buf={ x:640, y:360 }, cloud_stride=2, rt=null, rt_past=null, rt_march=null, rt_was=null, past_drawn=true; const rt_hist=[null,null], cloud_side=()=>2, frame_size=()=>{}, hist_resize=()=>{};
+      const acc_mat={ uniforms:{ tWas:{}, tPast:{}, uPast:{} } };
+      ${lift('size_rt')}${lift('march_turn')}
+      return { size:(x,y)=>{ _buf={ x, y }; size_rt(); }, turn:()=>{ march_turn(); return { rt, past:acc_mat.uniforms.tPast.value }; } };`)(THREE) as { size: (x: number, y: number) => void; turn: () => { rt: THREE.WebGLRenderTarget; past: THREE.Texture } }
+    const frame = () => {
+      const { rt, past } = turn()
+      if (!properties.get(rt).__webglFramebuffer) textures.setupRenderTarget(rt)
+      textures.setTexture2D(past, 1) // read, whether or not it holds anything yet
+      expect(properties.get(rt.depthTexture).__webglTexture!.size, 'the depth of the size of what is drawn').toEqual([rt.width, rt.height])
+    }
+    for (const [width, height, frames] of [[640, 360, 3], [800, 450, 1], [640, 360, 2], [576, 324, 1], [512, 288, 1], [576, 324, 4], [640, 360, 0], [800, 450, 3]]) {
+      size(width, height)
+      for (let k = 0; k < frames; k++) frame()
+    }
   })
 })
 
@@ -270,9 +298,15 @@ describe('the pixels each frame marches', () => {
   }
 
   it('are every pixel of the view once in as many frames as a cell has, at an odd size too', () => {
-    for (const side of [2, 3]) for (const [w, h] of [[8, 6], [7, 5]]) for (const start of [1, 6]) {
+    for (const side of [2, 3, 4]) for (const [w, h] of [[8, 6], [7, 5]]) for (const start of [1, 6]) {
       const seen = Array.from({ length: side * side }, (_, k) => k).flatMap((k) => marched(start + k, w, h, side)).map(([x, y]) => y * w + x)
       expect(seen.sort((a, b) => a - b)).toEqual(Array.from({ length: w * h }, (_, i) => i))
     }
+  })
+
+  it('are fewer in a large picture, and under the two lower Effects settings', () => {
+    const side = (w: number, h: number, quality?: number) => new Function('cfg', `${/^const CLOUD_LARGE=[^\n]*/m.exec(source)![0]}\nreturn cloud_side(${w},${h})`)({ effects_quality: quality }) as number
+    expect([0, 1, 2, 3, undefined].map((q) => side(3840, 1882, q))).toEqual([4, 4, 3, 3, 3])
+    expect([0, 1, 2, 3, undefined].map((q) => side(1920, 1080, q))).toEqual([3, 3, 2, 2, 2])
   })
 })

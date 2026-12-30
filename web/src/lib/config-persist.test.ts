@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import { PRESETS, migrate, normalize } from '../game/stores'
-import { DEFAULT_CONFIG, TAB_FIELDS, type MissionConfig } from './config'
+import { DEFAULT_CONFIG, graphicsPreset, TAB_FIELDS, type MissionConfig } from './config'
 import {
   absorb,
   anonymous,
@@ -142,7 +142,7 @@ describe('stripRetired', () => {
   })
 
   it('names every retired key in one place', () => {
-    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi', 'vantage'])
+    expect([...RETIRED]).toEqual(['missiles', 'sens', 'ddi', 'vantage', 'exterior_detail'])
     expect(stripRetired({ fuel: 6000, vantage: 'target' })).toEqual({ fuel: 6000 }) // the weapon view's camera choice, one place since #315
   })
 })
@@ -1184,6 +1184,64 @@ describe('a disclosed pilot secret', () => {
     expect(posts).toEqual([])
     const plain = new Saver(new PendingConfig(DEFAULT_CONFIG), async () => true)
     expect(plain.load({ signed: false, saved: null })).toBeNull() // nothing to blank: the cache shown stays
+  })
+})
+
+// The Medium and Ultra graphics levels changed their resolution on 2026-12-30: a
+// player on one of them stays on it, once, and what they set themselves stands.
+describe('a graphics level saved before its resolution changed', () => {
+  const medium = { render_scale: 1, ocean_segments: 192, exterior_detail: 3, effects_quality: 1, shadows: false }
+  const ultra = { render_scale: 1.5, ocean_segments: 512, exterior_detail: 5, effects_quality: 3, shadows: true }
+  const loaded = (saved: Record<string, unknown>, edit?: Partial<MissionConfig>) => {
+    const posts: Partial<MissionConfig>[] = []
+    const pending = new PendingConfig(DEFAULT_CONFIG)
+    const saver = new Saver(pending, async (config) => {
+      posts.push(config)
+      return true
+    })
+    if (edit) saver.edit({ ...pending.current(), ...edit })
+    return { whole: saver.load({ signed: true, saved: saved as Partial<MissionConfig> })!, posts }
+  }
+
+  it('comes back as that level is now, and the account is told so', () => {
+    for (const [name, saved, scale] of [['med', medium, 0.8], ['ultra', ultra, 1]] as const) {
+      const { whole, posts } = loaded(saved)
+      expect(graphicsPreset(whole), name).toBe(name)
+      expect(whole).not.toHaveProperty('exterior_detail')
+      expect(posts, name).toEqual([{ render_scale: scale, exterior_detail: null }])
+    }
+  })
+
+  it('is done once: a resolution set on the new level stays as the player set it', () => {
+    const { whole, posts } = loaded({ ...medium, exterior_detail: null })
+    expect(whole.render_scale).toBe(1)
+    expect(posts).toEqual([])
+  })
+
+  it('leaves the levels that kept theirs, and settings of the player\'s own, but for the retired one', () => {
+    for (const saved of [{ ...medium, render_scale: 0.6, ocean_segments: 96, exterior_detail: 1, effects_quality: 0 }, { ...ultra, render_scale: 1, ocean_segments: 320, exterior_detail: 4, effects_quality: 2 }, { ...ultra, render_scale: 2 }, { ...medium, shadows: true }]) {
+      const { whole, posts } = loaded(saved)
+      expect(whole.render_scale).toBe(saved.render_scale)
+      expect(posts).toEqual([{ exterior_detail: null }])
+    }
+  })
+
+  it('gives way to a resolution picked while the settings were on their way', () => {
+    const { whole, posts } = loaded(ultra, { render_scale: 0.5 })
+    expect(whole.render_scale).toBe(0.5)
+    expect(posts).toEqual([{ render_scale: 0.5, exterior_detail: null }])
+  })
+
+  it('is brought up for a visitor no one signed in as, with nothing sent', () => {
+    const posts: unknown[] = []
+    const saver = new Saver(new PendingConfig({ ...DEFAULT_CONFIG, ...ultra } as MissionConfig), async (config) => {
+      posts.push(config)
+      return true
+    })
+    const shown = saver.load({ signed: false, saved: null })!
+    expect(graphicsPreset(shown)).toBe('ultra')
+    expect(shown).not.toHaveProperty('exterior_detail')
+    expect(posts).toEqual([])
   })
 })
 

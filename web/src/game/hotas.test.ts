@@ -31,7 +31,7 @@ const constant = (name: string) => new RegExp(`\\nconst ${name}=[^\\n]*\\n`).exe
 
 // The detailed cockpit (#308) as the engine works it, the player's jet's alone (pit_new_attach): cockpit.ts fits the
 // points file's joints, each a node under its parent at rest, and engine.ts's pit_wiring, pit_new_click and
-// pit_new_wire, their types stripped, tie each control to the game; frame runs pit_new_light's flight of the cockpit,
+// pit_new_wire, their types stripped, tie each control to the game; frame runs pit_new_pose's flight of the cockpit,
 // the hands, feet and levers and every wired control, in a scope that hands every name they reach the test's state or
 // a stand-in answering everything.
 const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/fa18c-cockpit.json', import.meta.url)), 'utf8')) as Points & { cockpit: Points['cockpit'] & { mirrors?: { joint: string }[] } }
@@ -51,7 +51,7 @@ function cockpit(scope: Record<string, unknown>) {
   }
   for (const name of Object.keys(points.joints)) node(name)
   const f = fit(root, points, () => new THREE.MeshBasicMaterial())
-  if (!flown) throw new Error('pit_new_light\'s flight of the cockpit not found in engine.ts')
+  if (!flown) throw new Error('pit_new_pose\'s flight of the cockpit not found in engine.ts')
   const text = stripped ??= ts.transpileModule(['pit_wiring', 'pit_new_wire', 'pit_new_spring', 'pit_answering', 'pit_new_click', 'pit_press', 'speedbrake_switch'].map(lift).join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText
   Object.assign(scope, { pit_wires: null, pit_answers: new WeakMap(), pit_work: work, pit_let: release, pit_step: step, pit_fly: fly, pit_new: { fitted: f, pose: 0 }, pit_values: {}, pit_wire_lists: new WeakMap(), setTimeout: (fn: () => void) => fn() }, { hotas: hands(), ...scope })
   scope.ownship = { gauges: { throttleL: 0, throttleR: 0, stickPitch: 0, stickRoll: 0, compass: null }, ...(scope.ownship as object) }
@@ -201,7 +201,7 @@ describe('the grips\' switches', () => {
     }
     const left = grips({ tdc: [1, -1], slewed: 9.5 }) // the slew let go half a second ago: tdc_slew is not called again to zero it
     expect([at(left, 'throttle_designator_lateral'), at(left, 'throttle_designator_longitudinal')]).toEqual([0, 0])
-    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false, hud_priority=false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
+    const slew = new Function('hotas', `let glance=10; const hsi_slew=()=>{}, tdc_grid=()=>false, grid_slew=()=>{}, tdc_radar=()=>false, tdc_flir=()=>false, pit_station={}, hud_priority=false; ${/\nfunction tdc_slew\(x,y,dt\)\{[\s\S]*?\n(?=\S)/.exec(source)?.[0] ?? ''} tdc_slew(0.5,0,0.02); const a=hotas.tdc.slewed; glance=11; tdc_slew(0,0,0.02); return [a, hotas.tdc.slewed];`)
     expect(slew(hands())).toEqual([10, 10]) // marked while it moves, not when it stops
   })
 

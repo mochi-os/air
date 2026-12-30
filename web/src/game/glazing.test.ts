@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { FACES, GLAZING, blend, capture, cone, dispose, due, fall, follow, interior, material, meet, phase, reflectance, repaint, scattered, seat, shared, spread, stale, type Interior } from './glazing'
 import { pane } from './model'
+import { place } from './place'
 
 const source = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
 const lift = (name: string) => {
@@ -190,6 +191,10 @@ describe('the seat glass (glazing.ts)', () => {
     const back = frame.u_sun.value.clone().transformDirection(jet.matrixWorld); expect(back.distanceTo(sun.clone().normalize())).toBeLessThan(1e-6)
     const local = v(0.3, 0.2, -0.1), jetted = local.clone().applyMatrix4((list[0] as THREE.ShaderMaterial).uniforms.u_jet.value)
     expect(jetted.distanceTo(local.clone().applyMatrix4(canopy.matrixWorld).applyMatrix4(jet.matrixWorld.clone().invert()))).toBeLessThan(1e-6)
+    // its pane is hidden from the seat, and nothing but this asks where it stands as the canopy slides (place.ts)
+    canopy.visible = false; slide.position.x += 0.4; place(jet)
+    follow(s, list[0] as THREE.ShaderMaterial, jet, camera, sun, frame)
+    expect(v(0, 0, 0).applyMatrix4(s.matrixWorld).applyMatrix4(jet.matrixWorld.clone().invert()).toArray()).toEqual([4.2, 1.3, 0].map((n) => expect.closeTo(n, 6)))
     // three calls it as it draws the mesh
     camera.position.set(5.0, 1.3, 0.1).applyMatrix4(jet.matrixWorld); camera.updateMatrixWorld()
     s.onBeforeRender(null as unknown as THREE.WebGLRenderer, new THREE.Scene(), camera, geometry, list[0], null as unknown as THREE.Group)

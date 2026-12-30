@@ -4,17 +4,23 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@mochi/web', () => ({ getErrorMessage: (_error: unknown, fallback: string) => fallback }))
+
 import { CATALOGUE, planned } from './aircraft'
-import { AHEAD, blended, BREAK, drones, falling, FUJIAN, lamps, MIDWAY, need, parted, posed, Route, shows, standing, WALES, type Drone, type Fall, type Pose } from './drones'
+import { AHEAD, blended, BREAK, dropping, drones, falling, FUJIAN, lamps, MIDWAY, need, PAD, parted, posed, routed, shows, SITS, standing, waiting, WALES, type Drone, type Fall, type Pose, type Route } from './drones'
 import { HOME, rotate } from './earth'
 import { place } from './fleet'
+import { FEET } from './h125-rotors'
 import { light as sky_light } from './sky'
+import { Sortie } from './sortie'
 
 const FOOT = 0.3048, KNOT = 1852 / 3600
 const ford = place('free', 'ford') // where she sails as the flight begins
 const all = drones(ford)
-const routes = new Map(all.map((d) => [d.kind, new Route(d.corners)]))
+const routes = new Map(all.map((d) => [d.kind, routed(d)]))
+const level = all.filter((d) => !d.round) // those that hold a height
 const find = (kind: string): Drone => all.find((d) => d.kind === kind)!
 const flown = (kind: string, time: number): Pose => posed(find(kind), routes.get(kind)!, time)
 const apart = (a: Pose, b: Pose) => Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y, a.position.z - b.position.z)
@@ -32,6 +38,15 @@ function middle(kind: string): { x: number; z: number } {
 const within = (kind: string, place: { x: number; z: number }) => {
   const at = middle(kind)
   return Math.hypot(at.x - place.x, at.z - place.z)
+}
+
+// Midway's runway 06/24 on the chart: its middle, the way 06 lands, and the
+// way north of it. Both ends are flown left-handed, so 06's circuit lies to
+// the north over the lagoon and 24's to the south over the sea.
+const field = { x: -1429, z: 3537 }, down = { x: 0.931, z: -0.365 }, half = 1184
+const beside = (at: { x: number; z: number }) => {
+  const x = at.x - field.x, z = at.z - field.z
+  return { along: x * down.x + z * down.z, north: x * down.z - z * down.x }
 }
 
 describe("free flight's drones", () => {
@@ -70,9 +85,8 @@ describe("free flight's drones", () => {
       return { feet: find(kind).height / FOOT, slowest: Math.min(...speeds), fastest: Math.max(...speeds) }
     }
     const h125 = tour('h125'), sr22 = tour('sr22'), sr22t = tour('sr22t')
-    expect(h125.feet).toBeCloseTo(500, 6)
-    expect(h125.fastest).toBeCloseTo(90, 1)
-    expect(h125.slowest).toBeCloseTo(45, 0) // at the sights
+    expect(h125.fastest).toBeCloseTo(90, 0)
+    expect(h125.slowest).toBeCloseTo(0, 6)
     expect(sr22.feet).toBeCloseTo(1500, 6)
     expect(sr22.slowest).toBeCloseTo(120, 6)
     expect(sr22.fastest).toBeCloseTo(120, 6)
@@ -82,7 +96,7 @@ describe("free flight's drones", () => {
   })
 
   it('stand over the curved sea at their height, wherever they are', () => {
-    for (const d of all)
+    for (const d of level)
       for (const time of [0, 100, 777]) {
         const { position, velocity } = flown(d.kind, time)
         expect(HOME.altitude(position), d.kind).toBeCloseTo(d.height, 0)
@@ -96,11 +110,11 @@ describe("free flight's drones", () => {
   // the sea's under the jet, under a thousandth short of its own up there.
   it('go round without a step in place, speed or attitude, from one lap to the next', () => {
     for (const d of all) {
-      const route = routes.get(d.kind)!
+      const route = routes.get(d.kind)!, axes = d.round ? (['x', 'y', 'z'] as const) : (['x', 'z'] as const)
       let was = flown(d.kind, 0)
       for (let t = 0.25; t < route.lap * 1.2; t += 0.25) {
         const now = flown(d.kind, t)
-        for (const axis of ['x', 'z'] as const) {
+        for (const axis of axes) {
           const mean = (now.velocity[axis] + was.velocity[axis]) / 2
           expect(Math.abs((now.position[axis] - was.position[axis]) / 0.25 - mean), `${d.kind} at ${t}`).toBeLessThan(0.5) // m/s
         }
@@ -117,12 +131,12 @@ describe("free flight's drones", () => {
     const steepest = (d: Drone) => {
       const route = routes.get(d.kind)!
       let most = 0
-      for (let t = 0; t < route.lap; t += 1) most = Math.max(most, Math.abs(route.at(t, d.aside).bank))
+      for (let t = 0; t < route.lap; t += 1) most = Math.max(most, Math.abs((route instanceof Sortie ? route.at(t) : route.at(t, d.aside)).bank))
       return (most * 180) / Math.PI
     }
     for (const d of all) expect(steepest(d), d.kind).toBeLessThan(['h125', 'sr22', 'sr22t'].includes(d.kind) ? 15 : 30)
-    for (const d of all) {
-      const route = routes.get(d.kind)!
+    for (const d of level) {
+      const route = routes.get(d.kind)! as Route
       for (let t = 0; t < route.lap; t += 7) {
         const pose = flown(d.kind, t), later = flown(d.kind, t + 0.5)
         const nose = rotate(pose.attitude, { x: 1, y: 0, z: 0 }), right = rotate(pose.attitude, { x: 0, y: 0, z: 1 })
@@ -138,7 +152,7 @@ describe("free flight's drones", () => {
 
   it('never come near one another, but for the two that fly together', () => {
     for (const at of [ford, { x: -18500, z: 7500 }]) { // and with her elsewhere
-      const list = drones(at), ways = list.map((d) => new Route(d.corners))
+      const list = drones(at), ways = list.map(routed)
       const least = new Map<string, number>()
       for (let t = 0; t < 3600; t += 2) {
         const poses = list.map((d, i) => posed(d, ways[i], t))
@@ -156,16 +170,8 @@ describe("free flight's drones", () => {
     }
   })
 
-  // Midway's runway 06/24 on the chart: its middle, the way 06 lands, and the
-  // way north of it. Both ends are flown left-handed, so 06's circuit lies to
-  // the north over the lagoon and 24's to the south over the sea.
-  const field = { x: -1429, z: 3537 }, down = { x: 0.931, z: -0.365 }, half = 1184
-  const beside = (at: { x: number; z: number }) => {
-    const x = at.x - field.x, z = at.z - field.z
-    return { along: x * down.x + z * down.z, north: x * down.z - z * down.x }
-  }
   it("leave the runway's approaches and its circuit to the pilot", () => {
-    for (const kind of ['h125', 'sr22', 'sr22t']) {
+    for (const kind of ['sr22', 'sr22t']) {
       const route = routes.get(kind)!, height = find(kind).height
       for (let t = 0; t < route.lap; t += 0.5) {
         const { along, north } = beside(route.at(t)), out = Math.abs(along) - half
@@ -177,11 +183,127 @@ describe("free flight's drones", () => {
   })
 })
 
+describe("the H125's round", () => {
+  const drone = find('h125'), route = routes.get('h125') as Sortie, DEGREE = Math.PI / 180
+  const legs = drone.round!.waypoints, every = (step: number) => Array.from({ length: Math.floor(route.lap / step) }, (_, k) => ({ time: k * step, ...route.at(k * step) }))
+  const course = (at: { velocity: { x: number; z: number } }) => Math.atan2(-at.velocity.z, at.velocity.x)
+  const apart = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
+
+  it('begins on its pad, level on its skids as the model stands, and has left it within two minutes', () => {
+    const at = flown('h125', 0), up = rotate(at.attitude, { x: 0, y: 1, z: 0 })
+    expect(SITS.height).toBe(-FEET[0][1])
+    expect(at.position).toEqual({ x: expect.closeTo(PAD.x, 6), y: expect.closeTo(PAD.ground + SITS.height, 6), z: expect.closeTo(PAD.z, 6) })
+    expect([at.stands, Math.hypot(at.velocity.x, at.velocity.y, at.velocity.z) < 1e-9]).toEqual([true, true])
+    expect(up.y).toBeGreaterThan(Math.cos(0.5 * DEGREE))
+    expect(flown('h125', 30).stands).toBe(true)
+    expect(Math.hypot(flown('h125', 120).position.x - PAD.x, flown('h125', 120).position.z - PAD.z)).toBeGreaterThan(500)
+  })
+  it('lands on ground as high as the map has it, all but level under its skids', () => {
+    const field = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../../world/games/air/maps/midway.json', import.meta.url)), 'utf8')).fields[4].relief
+    const packed = Buffer.from(field.heights, 'base64')
+    let at = 0
+    const next = () => { let value = 0; for (let shift = 0; ; shift += 7) { const b = packed[at++]; value |= (b & 127) << shift; if (b < 128) return value } }
+    const columns = next(), list: number[] = []
+    for (let height = 0; at < packed.length; ) {
+      const value = next()
+      for (let count = value ? 1 : 1 + next(); count > 0; count--) {
+        if (list.length % columns === 0) height = 0
+        list.push((height += value & 1 ? -(value >> 1) - 1 : value >> 1))
+      }
+    }
+    const column = Math.floor((PAD.x - field.x) / field.step), row = Math.floor((PAD.z - field.z) / field.step)
+    for (const k of [0, 1, columns, columns + 1]) expect(Math.abs(list[row * columns + column + k] / 100 - PAD.ground)).toBeLessThan(0.04) // m
+  })
+  it('hovers at 200 ft to look at each island, turning, then goes on', () => {
+    const over = (x: number, z: number) => every(0.5).filter((p) => p.speed < 0.5 && Math.hypot(p.x - x, p.z - z) < 5)
+    const stops = legs.filter((w) => w.speed === 0 && w.height > 50)
+    expect(stops).toHaveLength(2)
+    for (const { x, z } of stops) {
+      const held = over(x, z), noses = held.map((p) => p.heading)
+      expect(held.length / 2).toBeGreaterThan(30) // s
+      for (const p of held) expect(p.y / FOOT).toBeCloseTo(200, -1)
+      expect((Math.max(...noses) - Math.min(...noses)) / DEGREE).toBeGreaterThan(40)
+    }
+  })
+  it('flies nose first, leans as it speeds up, slows and turns, and never far', () => {
+    let forward = 0, back = 0
+    for (const p of every(0.5)) {
+      expect(Math.abs(p.pitch) / DEGREE, `${p.time}`).toBeLessThan(7)
+      expect(Math.abs(p.velocity.y), `${p.time}`).toBeLessThan(5) // m/s, 1,000 ft a minute
+      if (p.speed > 5) expect(apart(p.heading, course(p)) / DEGREE, `${p.time}`).toBeLessThan(1)
+      const faster = route.at(p.time + 1).speed - p.speed
+      if (p.speed > 5 && p.speed < 15 && faster > 0.7) forward = Math.min(forward, p.pitch / DEGREE)
+      if (p.speed > 5 && p.speed < 15 && faster < -0.4) back = Math.max(back, p.pitch / DEGREE)
+    }
+    expect(forward).toBeLessThan(-2)
+    expect(back).toBeGreaterThan(4)
+    expect(route.at(20).bank).toBeCloseTo(0, 3) // on its skids, and at a hover its left skid high (its tail rotor pushes it to the left)
+    expect(route.at(4).bank / DEGREE).toBeCloseTo(-3.31, 1)
+  })
+  it('keeps below the circuit by the runway, off its middle, and clear of its approaches', () => {
+    for (const p of every(0.5)) {
+      const { along, north } = beside(p)
+      if (Math.abs(along) < 3500 && Math.abs(north) < 2800) expect(p.y / FOOT, `${p.time}`).toBeLessThanOrEqual(300)
+      expect(Math.abs(north) > (Math.abs(along) < half ? 500 : 700) || Math.abs(along) > 14000, `${p.time}`).toBe(true)
+    }
+  })
+  it('works its turbine hardest at a hover, and least on its skids', () => {
+    const [stood, hovered] = [20, 4].map((t) => route.at(t).torque), cruised = every(1).find((p) => p.speed / KNOT > 85)!.torque
+    expect(stood).toBeLessThan(cruised)
+    expect(cruised).toBeLessThan(hovered)
+    for (const p of every(1)) expect(p.torque).toBeLessThan(0.8)
+  })
+  it('waits, standing or hovering short, while the pilot is at its pad or in its way, and for nothing else', () => {
+    const pad = { x: PAD.x, y: 7, z: PAD.z }, off = drone.start * route.lap, short = legs[legs.length - 2]
+    expect(route.holds).toHaveLength(2)
+    const [lift, land] = route.holds.map((t) => t - off)
+    for (const time of [lift, land]) {
+      const at = flown('h125', time)
+      expect(Math.hypot(at.velocity.x, at.velocity.y, at.velocity.z)).toBeLessThan(1e-6)
+      expect(waiting(drone, route, time, pad)).toBe(true)
+      expect(waiting(drone, route, time, { ...pad, x: (PAD.x + short.x) / 2, z: (PAD.z + short.z) / 2 + 20 })).toBe(true)
+      expect(waiting(drone, route, time, { ...pad, y: 60 })).toBe(false)
+      expect(waiting(drone, route, time, { ...pad, z: pad.z - 188 })).toBe(false) // where the pilot's own flight begins
+    }
+    expect([flown('h125', lift).stands, flown('h125', land).stands]).toEqual([true, false])
+    expect(waiting(drone, route, lift + 20, pad)).toBe(false)
+    expect(waiting(find('sr22'), routes.get('sr22')!, 0, pad)).toBe(false)
+  })
+})
+
+describe('a stricken helicopter', () => {
+  const UP = { x: 0, y: 1, z: 0 }, still: Fall = { velocity: { x: 0, y: 0, z: 0 }, attitude: { x: 0, y: 0, z: 0, w: 1 } }
+  const drop = (start: Fall, thrust: number, seconds: number, rate = 60) => {
+    let now = start, height = 0
+    for (let k = 0; k < seconds * rate; k++) {
+      now = dropping(now, UP, thrust, 1 / rate)
+      height += now.velocity.y / rate
+    }
+    return { ...now, height }
+  }
+  it('comes down from a hover, upright, no faster than its turning rotor lets it', () => {
+    const early = drop(still, 1, 0.5), late = drop(still, 1, 8)
+    expect(early.velocity.y).toBeLessThan(-3.5)
+    expect(late.velocity.y).toBeGreaterThan(-18.01)
+    expect(late.height).toBeLessThan(-80)
+    expect(rotate(late.attitude, UP).y).toBeGreaterThan(0.8)
+  })
+  it('swings round only while its turbine turns, and loses its way', () => {
+    const nose = (thrust: number) => rotate(drop(still, thrust, 1).attitude, { x: 1, y: 0, z: 0 })
+    expect(nose(1).z).toBeLessThan(-0.5) // to port
+    expect(Math.abs(nose(0).z)).toBeLessThan(1e-6)
+    expect(drop({ ...still, velocity: { x: 40, y: 0, z: 0 } }, 0, 8).velocity.x).toBeCloseTo(40 / Math.E, 1)
+  })
+  it('falls the same whatever the frame rate', () => {
+    expect(Math.abs(drop(still, 1, 6, 30).height - drop(still, 1, 6, 240).height)).toBeLessThan(2)
+  })
+})
+
 describe('which drones fly', () => {
   const list = drones(ford)
   const whole = Object.fromEntries(list.map((d) => [d.kind, { exterior: {}, far: 'far.glb' }]))
-  it('leaves the three sightseers without a jet\'s roar', () => {
-    expect(list.filter((d) => d.quiet).map((d) => d.kind)).toEqual(['h125', 'sr22', 'sr22t'])
+  it('leaves the two SR22s without a jet\'s roar', () => {
+    expect(list.filter((d) => d.quiet).map((d) => d.kind)).toEqual(['sr22', 'sr22t'])
   })
   it('takes those with both models in the build and an airframe the core knows', () => {
     expect(standing(list, whole, () => true)).toHaveLength(16)

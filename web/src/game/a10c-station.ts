@@ -11,7 +11,10 @@
 // Guessed, since no source open to us says: the angle the gauge's units count from,
 // how the fuel lies in the tanks once some is burnt, how long the oxygen lasts, the
 // shortest range for a bomb, and what each caution stands for where the game's own
-// faults and the jet's lamps do not match one for one.
+// faults and the jet's lamps do not match one for one. For the targeting pod, that its
+// A-G button points it down the nose again, the words for a head turned in, and that
+// the trigger fires its laser as well as the nosewheel button, whose key in the game
+// lets the autopilot go: the trigger does it in every other jet here.
 import { model as shape } from './a10c'
 import * as dials from './a10c-dials'
 import * as helmet from './a10c-helmet'
@@ -19,8 +22,10 @@ import * as hud from './a10c-hud'
 import * as pages from './a10c-screens'
 import { airframe, CLASS } from './airframes'
 import type { Points } from './cockpit'
+import litening from './litening.json'
+import * as pods from './pod'
 import { ORDNANCE } from './stores'
-import { ordered, type Caution, type Cockpit, type Face, type Flight, type Game, type Load, type Station, type Vector, type Wire } from './station'
+import { ordered, type Carrier, type Caution, type Cockpit, type Face, type Flight, type Game, type Load, type Station, type Vector, type Wire } from './station'
 
 const D = Math.PI / 180, FOOT = 0.3048, KNOT = 1852 / 3600, POUND = 0.45359237, PSI = 1 / 6.894757
 const EARTH = 6371008.8 // m, its mean radius
@@ -98,6 +103,19 @@ export interface Own {
   trimmed: boolean // the takeoff trim asked for
   testing: boolean // the fuel gauge's test held
   detecting: boolean // the fire detectors' test held
+  flicked: { name: string; by: number; at: number } | null // the hat pushed last, for it to be seen
+  aim: Aim
+}
+// Aim is how the hands' controls have the targeting pod, beside what its page keeps.
+interface Aim {
+  ready: boolean // it was running before the flight began
+  steered: boolean // what it follows: the place steered to, or a line down from the nose
+  resume: '' | 'area' | 'point' // what it takes up again once the slew control is let go
+  boat: number | null // where the switch that chooses its camera last stood
+  china: { way: number; at: number } | null // the switch that changes its field held, and since when
+  squeezed: boolean // the nosewheel button held
+  pulled: boolean // either of the laser's controls, a frame ago
+  firing: boolean
 }
 const FULL = 5 // l of oxygen
 const WARM = 180 // s before a Maverick is ready
@@ -106,7 +124,7 @@ const MANY = 100 // seconds of anything too long to count
 // RUNNING is where the switches stand in a jet ready to fly, where the model opens
 // with them off.
 const RUNNING: Record<string, number> = {
-  display_left_power: 2, display_right_power: 2, fire_control: 2, interface_unit: 1, tactical_radio: 1, unit_power: 1, inertial_power: 1, landing_power: 1, targeting_pod: 1, pitot_heat: 1, helmet_sight: 2, gun_arm: 2,
+  display_left_power: 2, display_right_power: 2, fire_control: 2, interface_unit: 1, tactical_radio: 1, unit_power: 1, inertial_power: 1, landing_power: 1, targeting_pod: 1, throttle_boat: 0, pitot_heat: 1, helmet_sight: 2, gun_arm: 2,
   dispenser_warning: 1, dispenser_jammer: 1, dispenser_receiver: 1, dispenser_release: 1, dispenser_mode: 2, multiband_mode: 2, beacon_mode: 0, auxiliary_generator: 0, attitude_trim: 0.5,
 }
 
@@ -115,17 +133,22 @@ export const kept = (points: Pick<Points, 'joints'>): Own => ({
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, RUNNING[name] ?? joint.rest]]))),
   training: false, air: false, delivery: 'CCIP', sight: 0, depression: null, bright: { left: 1, right: 1 }, lit: 1, shifted: false, lettered: false, struck: null, count: 120, until: null, watch: null, program: 0,
   oxygen: FULL, turn: 0, heading: null, dialled: { first: null, second: null, third: 40.5 }, beacon: 74, landing: 11, marks: [], mark: null, powered: 0,
-  starting: { left: null, right: null }, cut: { left: true, right: true }, spun: -Infinity, asked: -Infinity, pressed: null, source: 'steerpoint', pneumatic: false, trimmed: false, testing: false, detecting: false,
+  starting: { left: null, right: null }, cut: { left: true, right: true }, spun: -Infinity, asked: -Infinity, pressed: null, source: 'steerpoint', pneumatic: false, trimmed: false, testing: false, detecting: false, flicked: null,
+  aim: { ready: false, steered: false, resume: '', boat: null, china: null, squeezed: false, pulled: false, firing: false },
 })
 
 const around = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians))
 
 // pass is a time gone by: the oxygen breathed, ten hours' worth, the turn worked out
 // from the heading, and the Mavericks' gyros running up, which a jet met in the air
-// has done already.
+// has done already, as its targeting pod has.
 export function pass(f: Flight, own: Own, seconds: number): void {
   own.oxygen = Math.max(0, own.oxygen - (seconds * FULL) / 36000)
-  if (own.heading === null) own.powered = f.grounded ? 0 : WARM
+  if (own.heading === null) {
+    own.powered = f.grounded ? 0 : WARM
+    own.aim.ready = !f.grounded
+    if (!f.grounded) own.displays.pod.mode = 'ground'
+  }
   else if (seconds > 0) own.turn += (around(f.heading - own.heading) / seconds - own.turn) * Math.min(1, seconds / 0.5)
   own.heading = f.heading
   own.powered = f.power.main && f.loads.some((one) => use(one) === 'missile') ? own.powered + seconds : 0
@@ -253,12 +276,13 @@ function missile(f: Flight, own: Own): pages.Missile | null {
   return one ? { name: named(one.name), station: one.station, status: own.powered <= 0 ? 'OFF' : own.powered < WARM ? 'ALIGN' : 'RDY', on: own.powered } : null
 }
 
-export function glass(f: Flight, own: Own, ground: Height): hud.State {
+export function glass(f: Flight, own: Own, ground: Height, pod: pages.Pointed | null = null): hud.State {
   const { weapon } = f, now = mode(f, own), radar = heard(f, own), path = f.path ?? f.body.forward, load = chosen(f), kind = load ? use(load) : ''
   const over = f.radar ?? Math.max(0, f.position.altitude - (ground(0, 0) ?? 0)), aimed = now === 'CCIP' || now === 'CCRP'
   const toward = aimed && kind !== 'missile' ? (weapon?.toward ?? null) : null
   const fall = toward && toward.y < -1e-3 && weapon?.time ? { toward, range: over / -toward.y, time: weapon.time } : null
   const steer = steering(f, own), off = steer ? around(steer.bearing - f.track) : 0, along = fall ? fall.range * Math.hypot(fall.toward.x, fall.toward.z) : 0
+  const looking = pod && pods.looks(pod.state) && own.displays.pod.mode === 'ground' ? pod.state : null
   const gun = now === 'GUNS' ? flown(f) : null, eye = now === 'CCIP' && kind === 'missile' ? missile(f, own) : null
   return {
     path, heading: f.heading - f.variation, airspeed: f.airspeed, reading: '', load: f.load, altitude: seen(f, own), source: 'RDB'[own.switches.altitude_source] ?? 'B', radar, alert: f.caution, mode: now, arm: arm(f, own),
@@ -268,7 +292,7 @@ export function glass(f: Flight, own: Own, ground: Height): hud.State {
     fall, rocket: kind === 'rocket', least: LEAST, release: now === 'CCRP' && fall && steer && f.groundspeed > 1 ? { off, time: (steer.range * Math.cos(off) - along) / f.groundspeed } : null,
     missile: eye && { toward: weapon?.toward ?? null, range: f.target?.range ?? null, least: f.zone?.least ?? 0, most: f.zone?.most ?? 0, status: eye.status },
     seeker: f.mode === 'missile' ? (weapon?.toward ?? null) : null, ready: weapon?.ready ?? false, shots: f.mode === 'gun' && own.air ? f.shots.map((shot) => ({ toward: shot.toward, half: SPAN / 2 / Math.max(shot.range, 1) })) : [],
-    steer: steer && { ...steer, bearing: steer.bearing - f.variation }, mark: null, depression: own.depression, written: own.displays.unit.typed || null, hack: own.until === null ? null : Math.max(0, own.until - f.time), clock: f.clock, time: f.time,
+    steer: steer && { ...steer, bearing: steer.bearing - f.variation }, mark: looking && { toward: looking.look!, sound: !looking.masked }, laser: looking ? pages.laser(own.displays.pod, looking, f.clock) : '', depression: own.depression, written: own.displays.unit.typed || null, hack: own.until === null ? null : Math.max(0, own.until - f.time), clock: f.clock, time: f.time,
   }
 }
 
@@ -284,7 +308,7 @@ function radio(told: string | undefined, dialled: number | null): string {
   return told?.includes('.') && Number.isFinite(value) ? MEGAHERTZ(value) : (told ?? '')
 }
 
-export function picture(f: Flight, own: Own, ground: Height | null = null): pages.State {
+export function picture(f: Flight, own: Own, ground: Height | null = null, pod: pages.Pointed | null = pointing(null, own, f)): pages.State {
   const s = own.switches, kinds = new Set(f.cautions.map((c) => c.name)), jammer = f.loads.find((one) => (one.name || one.fixture).startsWith('alq')), { weapon } = f, load = chosen(f), on = f.power.main
   return {
     clock: f.clock, day: f.day, heading: f.heading, variation: f.variation, track: f.track, pitch: f.pitch, roll: f.roll, position: f.position, altitude: f.altitude, radar: heard(f, own), airspeed: f.airspeed, true: f.true, groundspeed: f.groundspeed, wind: f.wind,
@@ -292,13 +316,13 @@ export function picture(f: Flight, own: Own, ground: Height | null = null): page
     threats: s.dispenser_receiver ? f.threats : [],
     stores: f.loads.map((one) => ({ station: one.station, name: one.name && one.count > 0 ? named(one.name) : '', rack: RACKS[one.fixture] ?? one.fixture.toUpperCase(), count: one.count, use: use(one), status: one.jammed ? 'HUNG' : use(one) && f.armed && !ORDNANCE[one.name]?.captive ? 'RDY' : '' })), // one that cannot leave its rail is never ready; HUNG, where a hit has jammed its rack, is guessed, as the F/A-18C's
     profile: weapon && load ? { name: named(weapon.name), use: use(load), release: 'SGL', fuse: 'N/T' } : null, missile: missile(f, own),
-    pod: null, // with the pod's own work
+    pod,
     route: route(f, own), steer: steering(f, own), height: ground,
     radios: { first: s.multiband_mode === 0 ? '' : radio(f.radios[0], own.dialled.first), second: s.ultra_function === 0 ? '' : radio(f.radios[1], own.dialled.second), third: s.very_mode === 0 ? '' : MEGAHERTZ(own.dialled.third) },
     beacon: s.beacon_mode === 0 ? '' : `${String(own.beacon).padStart(3, '0')}X`, landing: s.landing_power === 0 ? '' : (108.1 + 0.2 * (own.landing - 1)).toFixed(2), // i18n-format-ok: the jet's own display
     working: {
       CICU: on && s.interface_unit === 1 && !kinds.has('computer_one'), CADC: on, EGI: on && s.inertial_power === 1 && !kinds.has('inertial'), IFFCC: on && s.fire_control === 2 && !kinds.has('computer_two'), DTS: on, CDU: on && s.unit_power === 1,
-      UFC: on, TGP: on && s.targeting_pod === 1 && f.loads.some((one) => one.fixture === 'litening'), HUD: on, HARS: on, JTRS: on && s.tactical_radio === 1, AIU: on,
+      UFC: on, TGP: fed(f, own), HUD: on, HARS: on, JTRS: on && s.tactical_radio === 1, AIU: on,
     },
     countermeasures: {
       chaff: f.countermeasures.chaff, flares: f.countermeasures.flares, mode: LETTERS[s.dispenser_mode] ?? '', program: PROGRAMS[own.program], releasing: false, jamming: f.countermeasures.jamming, jammer: jammer && s.dispenser_jammer ? 'SAM1' : '',
@@ -428,6 +452,155 @@ export function lit(f: Flight, own: Own, down: boolean, all: Iterable<string>): 
   return on
 }
 
+// ---- the targeting pod ----
+//
+// Where it looks and what it holds is pod.ts's, shared; here is what this jet's
+// switches, page and hands ask of it, as the simulator manual has them.
+
+const SIGHTS = (litening as unknown as Record<string, Record<string, pods.Sight>>).a10c
+const BESIDE: Record<number, number> = { 2: 3, 10: 9 } // the station that hides most from a pod on each
+const DOWN = { ground: 0.15, air: 0.041 } // rad under the nose it looks until it is sent elsewhere: 150 mils and 41
+const DRIFT = 30 // m a place followed may move by before the pod is sent after it again: less is only the frames falling between the steps of the world
+const ASLEEP = pods.fresh()
+
+const hung = (f: Flight) => f.loads.find((one) => one.fixture === 'litening' && !one.jammed && SIGHTS[one.station])
+const fed = (f: Flight, own: Own) => f.power.main && own.switches.targeting_pod === 1 && hung(f) !== undefined
+const powered = (f: Flight, own: Own, side: pages.Side) => f.power.main && own.switches[`display_${side}_power`] > 0
+const showing = (f: Flight, own: Own, side: pages.Side) => powered(f, own, side) && pages.shown(own.displays[side]) === 'TGP'
+// aimed is whether the hands' controls work the pod: its page has them, and it sees.
+const aimed = (game: Game, f: Flight, own: Own) => own.displays.sensor !== null && showing(f, own, own.displays.sensor) && fed(f, own) && game.pod !== undefined && pods.looks(game.pod.state)
+
+// stands is where the jet is in the pod's world, worked back from where the pod looks from.
+function stands(f: Flight, view: pods.Sight, state: pods.Pod): Vector {
+  const { eye } = state, off = pods.pivot(view, { position: { x: 0, y: 0, z: 0 }, ...f.body, laden: false, switch: 'on', shut: false, laser: 'safe', trigger: false })
+  return { x: eye.x - off.x, y: eye.y - off.y, z: eye.z - off.z }
+}
+
+// pointing is the pod as its page shows it, null with none aboard. A game that has no
+// pod of its own to look through leaves it on standby.
+export function pointing(game: Pick<Game, 'pod'> | null, own: Own, f: Flight): pages.Pointed | null {
+  const at = hung(f)
+  if (!at) return null
+  if (!game?.pod) return { state: { ...ASLEEP, power: fed(f, own) ? 'standby' : 'off' }, picture: null, place: null, near: false, share: 1 }
+  const { state, picture: seen, ready, fix } = game.pod, view = SIGHTS[at.station], { wide, narrow } = view.fields[state.sensor], looks = pods.looks(state), spot = looks ? state.place : null
+  const from = spot && stands(f, view, state), north = from ? from.z - spot.z : 0, east = from ? spot.x - from.x : 0, near = 5 * D
+  return {
+    state, picture: ready() && !state.masked ? seen : null, share: narrow / wide,
+    place: spot && { north, east, latitude: f.position.latitude + north / EARTH / D, longitude: f.position.longitude + east / EARTH / D / Math.cos(f.position.latitude * D), altitude: fix(spot).elevation },
+    near: looks && [-near, 0, near].some((x) => [-near, 0, near].some((y) => pods.hidden(view, laden(f, at), state.bearing + x, state.elevation + y))),
+  }
+}
+const laden = (f: Flight, at: Load) => f.loads.some((one) => one.station === BESIDE[at.station] && (one.fixture !== '' || one.name !== ''))
+
+// carrier is what the jet asks of its pod now, null with none aboard.
+export function carrier(f: Flight, own: Own, arm: number): Carrier | null {
+  const at = hung(f)
+  if (!at) return null
+  return {
+    sight: SIGHTS[at.station], laden: laden(f, at), switch: !fed(f, own) ? 'off' : own.displays.pod.mode === 'standby' ? 'standby' : 'on', shut: f.grounded || f.gear > 0.02,
+    laser: f.grounded ? 'safe' : ((['training', 'safe', 'armed'] as const)[arm] ?? 'safe'), trigger: own.aim.firing, shown: HANDS.some((side) => showing(f, own, side)),
+  }
+}
+
+// follow is the pod's own part of a frame: its camera as the boat switch has it, its
+// laser, and what it is to look at until it is slewed or given something to hold.
+// pulled is the trigger, which is the laser's where it has nothing else to fire.
+export function follow(game: Game, own: Own, f: Flight, pulled: boolean): void {
+  const { aim, switches: s, displays } = own, look = displays.pod
+  if (!game.pod) return
+  const { state } = game.pod
+  if (state.power === 'warming' && aim.ready) state.warmth = pods.WARM
+  if (state.power !== 'off' || f.grounded) aim.ready = false
+  if (s.throttle_boat !== aim.boat) pods.sense(state, s.throttle_boat === 1 ? 'television' : 'infrared', s.throttle_boat === 2 ? 'black' : 'white')
+  aim.boat = s.throttle_boat
+
+  const on = aim.squeezed || (pulled && (f.mode === 'navigation' || (f.mode === 'ground' && f.weapon?.name !== 'gun')))
+  if (!pods.looks(state)) aim.firing = false
+  else if (look.mode === 'ground' && look.latch) { if (on && !aim.pulled) aim.firing = !aim.firing }
+  else aim.firing = on && (look.mode === 'ground' || look.live)
+  aim.pulled = on
+
+  const { forward, up } = f.body, down = look.mode === 'air' ? DOWN.air : DOWN.ground, place = aim.steered ? steered(game, own, f) : null
+  pods.slave(state, place ? { place } : { toward: unit({ x: forward.x - up.x * down, y: forward.y - up.y * down, z: forward.z - up.z * down }) })
+}
+
+// steered is the place steered to in the pod's world: the game's, or a mark of the
+// pilot's own, which only this cockpit knows.
+function steered(game: Game, own: Own, f: Flight): Vector | null {
+  const { state, steer, fix } = game.pod!, mark = own.marks.find((one) => one.number === own.mark), at = hung(f)
+  if (!mark || !at) return steer()
+  const from = stands(f, SIGHTS[at.station], state), { north, east } = placed(f, mark), place = { x: from.x + east, y: mark.altitude, z: from.z - north }
+  place.y = 2 * mark.altitude - fix(place).elevation // the world's level falls away from the sea's
+  const was = state.cue && 'place' in state.cue ? state.cue.place : null
+  return was && Math.hypot(was.x - place.x, was.y - place.y, was.z - place.z) < DRIFT ? was : place
+}
+
+// send has the pod follow again: the place steered to, or the line down from the nose.
+function send(game: Game, own: Own, to: boolean): void {
+  own.aim.steered = to
+  own.aim.resume = ''
+  if (game.pod) pods.hold(game.pod.state, 'slave', game.pod.world)
+}
+
+// keep is the target management switch over the pod: forward takes the thing under the
+// cross, or where there is none or one is held the area; aft leaves it on the place.
+function keep(game: Game, own: Own, by: number): void {
+  const { state, world } = game.pod!, air = own.displays.pod.mode === 'air', held = state.hold === 'point'
+  own.aim.resume = ''
+  if (by < 0) pods.hold(state, air ? 'rates' : 'place', world)
+  else if ((held || !pods.hold(state, 'point', world)) && !air) pods.hold(state, 'area', world)
+}
+
+// slewed is the throttle's slew control over the pod: true where the pod had it. An
+// area or a thing held is let go meanwhile, and taken up again after.
+export function slewed(game: Game, own: Own, f: Flight | null, x: number, y: number): boolean {
+  if (!game.pod || !f) return false
+  const { state, world } = game.pod, { aim } = own, mine = aimed(game, f, own), moving = mine && (x !== 0 || y !== 0), free = own.displays.pod.mode === 'air' ? 'rates' : 'place'
+  if (moving && (state.hold === 'area' || state.hold === 'point')) {
+    aim.resume = state.hold
+    pods.hold(state, free, world)
+  }
+  pods.slew(state, mine ? x : 0, mine ? y : 0)
+  if (moving && state.hold === 'place') pods.hold(state, free, world)
+  if (aim.resume && !moving) {
+    if (!pods.hold(state, aim.resume, world) && free === 'place') pods.hold(state, 'area', world)
+    aim.resume = ''
+  }
+  return mine
+}
+
+// HATS is the push of a hat that each of the game's keys for a radar's makes here.
+const HATS: Partial<Record<string, readonly [string, number]>> = {
+  'sensor.left': ['coolie_lateral', -1], 'sensor.right': ['coolie_lateral', 1], 'sensor.forward': ['coolie_vertical', 1], 'sensor.aft': ['coolie_vertical', -1],
+  acquire: ['target_management_vertical', 1], 'tdc.designate': ['target_management_vertical', 1], 'radar.undesignate': ['target_management_vertical', -1],
+  'range.up': ['display_management_vertical', -1], 'range.down': ['display_management_vertical', 1],
+}
+// keyed is one of those keys, true where the cockpit had it: the coolie always, the
+// others where they work the pod, and the range keys the map's too.
+export function keyed(game: Game, own: Own, f: Flight | null, wires: Record<string, Wire>, action: string): boolean {
+  const { sensor } = own.displays, pushed = HATS[action]
+  if (!f || !pushed) return false
+  const [name, by] = pushed
+  const map = name === 'display_management_vertical' && sensor !== null && powered(f, own, sensor) && pages.shown(own.displays[sensor]) === 'TAD'
+  if (!name.startsWith('coolie') && !map && !aimed(game, f, own)) return false
+  wires[name].set!(by)
+  return true
+}
+
+// order is what a button of the pod's page asks of the pod.
+function order(game: Game, own: Own, ask: string): void {
+  const look = own.displays.pod, { state } = game.pod!
+  if (ask === 'more' || ask === 'less') {
+    const which = look.knob === 'LVL' ? 'level' : 'gain'
+    state[which] = clamp((Math.round((state[which] ?? MIDDLE) * pages.STEPS) + (ask === 'more' ? 1 : -1)) / pages.STEPS)
+  } else if (ask === 'automatic') state.gain = state.level = state.gain === null ? MIDDLE : null
+  else {
+    look.mode = ask as pages.Looking['mode']
+    if (ask !== 'standby') send(game, own, false)
+  }
+}
+const MIDDLE = 4 / pages.STEPS // the step nearest neither way
+
 // ---- controls ----
 
 // change goes from one mode to another by the game's own two keys.
@@ -469,11 +642,19 @@ export function perform(game: Game, own: Own, f: Flight, ask: string): boolean {
     if (own.switches.steer_source === 1) own.switches.steer_source = 2
     game.steer(Number(value))
   } else if (what === 'mark') {
-    const number = 51 + (own.marks.length ? own.marks[own.marks.length - 1].number - 50 : 0)
-    if (number > 75) return false
     const { latitude, longitude } = f.position
-    own.marks.push({ number, name: `MARK ${String.fromCharCode(65 + number - 51)}`, latitude, longitude, altitude: game.ground(latitude, longitude) ?? 0 })
-  } else return false // the pod's, with its own work
+    return remember(own, { latitude, longitude, altitude: game.ground(latitude, longitude) ?? 0 })
+  } else if (what === 'pod' && game.pod) order(game, own, value)
+  else if (what === 'code' && game.pod) game.pod.state.laser.code = Number(value)
+  else return false
+  return true
+}
+
+// remember marks a place, unless all the letters are taken.
+function remember(own: Own, { latitude, longitude, altitude }: { latitude: number; longitude: number; altitude: number }): boolean {
+  const number = 51 + (own.marks.length ? own.marks[own.marks.length - 1].number - 50 : 0)
+  if (number > 75) return false
+  own.marks.push({ number, name: `MARK ${String.fromCharCode(65 + number - 51)}`, latitude, longitude, altitude })
   return true
 }
 
@@ -528,6 +709,13 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   const button = (name: string, other: string) => void (w[name] = { press: () => (theirs[other]?.press ?? theirs[other]?.pull)?.() })
   // rocker is a control sprung to its middle, which works as it is moved off it
   const rocker = (name: string, work: (f: Flight, by: number) => void) => void (w[name] = { set: (v) => { const f = now(); if (f && v) work(f, v) } })
+  // hat is one of those that a key of the game's pushes too: it is seen to move for either
+  const FLICK = 0.15 // s
+  const hat = (name: string, work: (f: Flight, by: number) => void, read = () => 0) =>
+    void (w[name] = {
+      read: () => { const f = now(), last = own.flicked; return f && last?.name === name && f.time - last.at < FLICK ? last.by : read() },
+      set: (v) => { const f = now(); if (f && v) { own.flicked = { name, by: v, at: f.time }; work(f, v) } },
+    })
   const shows = (name: string, read: (f: Flight) => number) => void (w[name] = { read: () => { const f = now(); return f ? read(f) : 0 } })
   const endless = (name: string, act: (f: Flight, by: number) => void) => void (w[name] = { act: (by) => { const f = now(); if (f) act(f, by) } })
   const other = (name: string) => theirs[name]?.read?.() ?? 0
@@ -538,11 +726,27 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   HANDS.forEach((side, k) => shows(`throttle_${side}`, (f) => Math.max(-0.1, Math.min(1, f.throttles[k] ?? 0))))
   for (const name of ['pedal_left', 'pedal_right']) shows(name, (f) => f.stick.yaw)
   shows('canopy', (f) => f.drive('canopy'))
-  for (const [name, one] of [['weapon_release', 'stick_release'], ['nosewheel_steering', 'stick_paddle'], ['seat_bucket', 'seat_bucket'], ['slew_lateral', 'throttle_designator_lateral'], ['slew_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_speedbrake', 'throttle_speedbrake'], ['flaps', 'flap'], ['yaw_trim', 'trim_rudder'], ['ejection_arm', 'seat_safety'], ['eject_left', 'seat_ejection'], ['eject_right', 'seat_ejection']]) same(name, one)
+  for (const [name, one] of [['weapon_release', 'stick_release'], ['seat_bucket', 'seat_bucket'], ['slew_lateral', 'throttle_designator_lateral'], ['slew_vertical', 'throttle_designator_longitudinal'], ['trim_lateral', 'stick_trim_lateral'], ['throttle_speedbrake', 'throttle_speedbrake'], ['flaps', 'flap'], ['yaw_trim', 'trim_rudder'], ['ejection_arm', 'seat_safety'], ['eject_left', 'seat_ejection'], ['eject_right', 'seat_ejection']]) same(name, one)
   w.seat_adjust = { read: () => 1 + Math.sign(other('seat_height')), act: (way) => theirs.seat_height?.act?.(way) } // down, hold, up
   w.trigger = { read: () => 2 * other('stick_trigger') } // through its first stop to its second
   w.trim_vertical = { read: () => -other('stick_trim_longitudinal') } // forward is +1 here and -1 there
-  w.target_management_vertical = { read: () => other('throttle_designator_press') - other('stick_undesignate') }
+  w.nosewheel_steering = { read: () => Math.max(other('stick_paddle'), own.aim.squeezed ? 1 : 0), press: () => void (own.aim.squeezed = true), release: () => void (own.aim.squeezed = false) } // steers on the ground, and in the air fires the laser
+  hat('target_management_vertical', (f, by) => { if (aimed(game, f, own)) keep(game, own, by) }, () => other('throttle_designator_press') - other('stick_undesignate'))
+  hat('target_management_lateral', (f, by) => { // right, a mark at the place under the pod's cross
+    const place = by > 0 && aimed(game, f, own) && pods.mark(game.pod!.state) ? pointing(game, own, f)?.place : null
+    if (place) remember(own, place)
+  })
+  w.throttle_china = { // forward changes the pod's field, and held either way sends it to the place steered to
+    read: () => own.aim.china?.way ?? 0,
+    press: (way = 1) => { const f = now(); own.aim.china = f && { way, at: f.time } },
+    release: () => {
+      const f = now(), { china } = own.aim
+      own.aim.china = null
+      if (!f || !china || !game.pod) return
+      if (f.time - china.at > 0.5) { if (own.displays.pod.mode === 'ground') send(game, own, true) }
+      else if (china.way > 0 && aimed(game, f, own)) pods.field(game.pod.state, !game.pod.state.narrow)
+    },
+  }
   w.countermeasures_vertical = { read: () => 1 - (theirs.throttle_dispense?.read?.() ?? 1) } // forward, none, aft
   w.master_mode = {
     press: () => void (own.pressed = now()?.time ?? null),
@@ -552,12 +756,12 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
       if (f && since !== null) change(game, own, f, f.time - since > 0.5 ? 'AIR' : after(f, own))
     },
   }
-  rocker('coolie_vertical', (_, by) => { // to the head-up display; the two displays' pages change over
+  hat('coolie_vertical', (_, by) => { // to the head-up display; the two displays' pages change over
     const d = own.displays
     if (by > 0) d.sensor = null
     else [d.left, d.right] = [d.right, d.left]
   })
-  rocker('coolie_lateral', (_, by) => { // to that display, and on it already, to its next page
+  hat('coolie_lateral', (_, by) => { // to that display, and on it already, to its next page
     const side = by < 0 ? 'left' : 'right', d = own.displays
     if (d.sensor === side) d[side].chosen = (d[side].chosen + 1) % 4
     d.sensor = side
@@ -567,12 +771,17 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
     const list = weapons(f), at = list.indexOf(f.weapon?.name ?? '')
     if (list.length) game.select(list[(Math.max(at, by > 0 ? -1 : 0) + by + list.length) % list.length])
   }
-  rocker('display_management_vertical', (f, by) => {
+  hat('display_management_vertical', (f, by) => {
     const d = own.displays
     if (d.sensor === null) step(game, own, f, by)
+    else if (aimed(game, f, own)) pods.zoom(game.pod!.state, 1 + ((pages.magnified(game.pod!.state) + by) * (pods.ZOOM - 1)) / pages.ZOOMS)
     else if (pages.shown(d[d.sensor]) === 'TAD') pages.zoom(d, by)
   })
-  rocker('display_management_lateral', (f, by) => { if (own.displays.sensor === null) cycle(f, by) })
+  hat('display_management_lateral', (f, by) => {
+    const look = own.displays.pod
+    if (own.displays.sensor === null) cycle(f, by)
+    else if (by > 0 && look.mode === 'ground' && aimed(game, f, own)) look.beam = pages.cycled(pages.BEAMS, look.beam)
+  })
 
   // the autopilot
   for (const name of ['autopilot_engage', 'throttle_button']) push(name, (f) => hold(game, own, f))
@@ -656,8 +865,7 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
   endless('landing_frequency', (_, by) => { const value = Math.max(1, Math.min(20, own.landing + by)); if (game.enter('landing', value)) own.landing = value })
 
   // the displays' keys, the control display unit's and the up-front panel's
-  const powered = (f: Flight, side: pages.Side) => f.power.main && s[`display_${side}_power`] > 0
-  const state = (f: Flight) => picture(f, own)
+  const state = (f: Flight) => picture(f, own, null, pointing(game, own, f))
   const strike = (f: Flight, key: string) => {
     const ask = pages.strike(own.displays, state(f), key)
     if (ask && !perform(game, own, f, ask)) own.displays.unit.wrong = true
@@ -666,7 +874,7 @@ export function wired(game: Game, own: Own, now: () => Flight | null): Record<st
     for (const edge of ['top', 'right', 'bottom', 'left'] as const)
       for (let number = 1; number <= 5; number++)
         push(`display_${side}_${edge}_${number}`, (f) => {
-          if (!powered(f, side)) return
+          if (!powered(f, own, side)) return
           const ask = pages.press(own.displays, state(f), side, edge, number)
           if (ask) perform(game, own, f, ask)
         })
@@ -760,7 +968,7 @@ export function start(game: Game, points: Points): Station {
       return value
     }
   }
-  const screen = once((f) => picture(f, own, heights(game, f))), dial = once(needles), wires = wired(game, own, () => last), s = own.switches
+  const target = once((f) => pointing(game, own, f)), screen = once((f) => picture(f, own, heights(game, f), target(f))), dial = once(needles), wires = wired(game, own, () => last), s = own.switches
   const knob = (name: string) => clamp(wires[name]?.read?.() ?? 1)
   const { display, control_display, threat_scope, clock } = pages.SIZE
   const window = (name: pages.Window, bright: (f: Flight) => number, every = 0.2): Face => ({ glass: name, ...pages.SIZE[name], every, bright: (f) => (f.power.main ? bright(f) : 0), draw: (on, f) => pages.show(on, name, own.displays, screen(f)) })
@@ -778,7 +986,7 @@ export function start(game: Game, points: Points): Station {
   return {
     wires,
     faces,
-    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (working(f, own)) hud.draw(on, glass(f, own, heights(game, f)), f.body, scale) } },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, f, scale) => { if (working(f, own)) hud.draw(on, glass(f, own, heights(game, f), target(f)), f.body, scale) } },
     visor: { field: helmet.FIELD, bright: (f) => ((s.helmet_sight === 0 || (s.helmet_sight === 2 && f.power.main)) && !(working(f, own) && hud.near(f.body, f.head.forward, helmet.REACH)) ? 1 : 0), draw: (on, f) => helmet.draw(on, sight(f, own), f.head) }, // BAT, OFF, ON; dark through the head-up display, a guess, where the two would lie over each other
     safe: () => s.gun_arm === 1,
     lamps: (f) => lit(f, own, wires.gear?.read ? wires.gear.read() === 0 : f.gear > 0.5, Object.keys(points.cockpit.lamps ?? {})),
@@ -787,7 +995,11 @@ export function start(game: Game, points: Points): Station {
       frame++
       pass(f, own, seconds)
       tend(game, own, f)
+      follow(game, own, f, (game.wires.stick_trigger?.read?.() ?? 0) > 0)
     },
+    pod: () => (last ? carrier(last, own, wires.laser_arm?.read?.() ?? s.laser_arm) : null),
+    key: (action) => keyed(game, own, last, wires, action),
+    slew: (x, y) => slewed(game, own, last, x, y),
   }
 }
 

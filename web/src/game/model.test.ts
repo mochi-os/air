@@ -390,6 +390,7 @@ describe('casting', () => {
     expect([front.shadowSide, front.side, both.shadowSide]).toEqual([THREE.DoubleSide, THREE.FrontSide, null])
     const source = readFileSync(new URL('./engine.ts', import.meta.url), 'utf8')
     expect(/async function exterior_load\([^]*?\n\treturn/.exec(source)![0]).toContain('model_casting(proto);')
+    expect(/function pit_new_attach\([^]*?pit_new\.warm=true; \}/.exec(source)![0]).toContain('model_casting(root);')
   })
 })
 

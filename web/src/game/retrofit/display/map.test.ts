@@ -147,6 +147,17 @@ describe('terrain', () => {
     expect(b.s.terrain.reduced).toBe(true)
   })
 
+  it('keeps the shadow round the altitude to the size of its figures, whatever the canvas has', () => {
+    const b = bench(sea), blurs: number[] = []
+    b.open('terrain')
+    const c = new Proxy(paper().c, {
+      get: (held, name) => (name === 'getTransform' ? () => ({ a: 0.25 }) : Reflect.get(held, name)),
+      set: (held, name, value) => { if (name === 'shadowBlur') blurs.push(value as number); return Reflect.set(held, name, value) },
+    })
+    display.draw(c, b.u, b.s, b.w, b.k)
+    expect(blurs).toEqual([1, 0]) // the canvas's transform leaves a shadow alone
+  })
+
   it('says that it has none where there is none', () => {
     const b = bench({ ...sea, relief: null })
     b.open('terrain')

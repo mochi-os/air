@@ -457,7 +457,7 @@ describe("each jet's vapour", () => {
 
   it("comes over each view's clouds: after they are laid in the frame, over the pilot's own jet, and in the mirrors", () => {
     const frame = lift('render_frame'), order = (...parts: string[]) => { let at = -1; for (const p of parts) { const next = frame.indexOf(p, at + 1); expect(next, p).toBeGreaterThan(at); at = next } }
-    order('renderer.render(comp_scene,fs_cam)', 'air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit, flames:true },rt,', 'renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen);', 'renderer.render(scene,cockpit_cam)', 'air_pass(cockpit_cam,_buf.x,_buf.y,{ own:true })')
+    order('renderer.render(comp_scene,fs_cam)', 'air_pass(camera,rt.width,rt.height,{ trails:true, others:true, own:!pit, flames:true },rt,', 'renderer.render(scene,camera); frame_size(_buf); air_pass(camera,_buf.x,_buf.y,{ trails:true, others:true, own:!pit, flames:true },vapour_seen); renderer.autoClear=true;', 'renderer.render(scene,cockpit_cam)', 'air_pass(cockpit_cam,_buf.x,_buf.y,{ own:true })')
     expect(source.match(/air_pass\((?:cam|mirror\.camera),MIRROR_WIDTH,MIRROR_HEIGHT,\{ trails:true, others:true \}/g)).toHaveLength(2)
   })
 })

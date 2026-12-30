@@ -639,7 +639,6 @@ export interface MissionConfig {
   tod: 'day' | 'night'
   clouds: 'none' | 'cumulus' | 'high_stratus' | 'mid_stratus' | 'low_stratus'
   render_scale: number
-  exterior_detail: number
   ocean_segments: number
   dyn_res: boolean
   shadows: boolean
@@ -831,7 +830,6 @@ export const TAB_FIELDS: Record<string, string[]> = {
     'render_scale',
     'dyn_res',
     'shadows',
-    'exterior_detail',
     'effects_quality',
     'ocean_segments',
     'afterburner',
@@ -863,7 +861,6 @@ export const DEFAULT_CONFIG: MissionConfig = {
   tod: 'day',
   clouds: 'none',
   render_scale: 1.0,
-  exterior_detail: 3,
   ocean_segments: 256,
   // Dynamic resolution defaults ON (#148): the frame-time governor sheds
   // render_scale (floor 0.45) when frames exceed 18 ms, so slow machines get a
@@ -903,7 +900,6 @@ type GraphicsPatch = Pick<
   MissionConfig,
   | 'render_scale'
   | 'ocean_segments'
-  | 'exterior_detail'
   | 'effects_quality'
   | 'shadows'
 >
@@ -912,35 +908,31 @@ export const GRAPHICS_PRESETS: Record<GraphicsPreset, GraphicsPatch> = {
   low: {
     render_scale: 0.6,
     ocean_segments: 96,
-    exterior_detail: 1,
     effects_quality: 0,
     shadows: false,
   },
   med: {
-    render_scale: 1.0,
+    render_scale: 0.8,
     ocean_segments: 192,
-    exterior_detail: 3,
     effects_quality: 1,
     shadows: false,
   },
   high: {
     render_scale: 1.0,
     ocean_segments: 320,
-    exterior_detail: 4,
     effects_quality: 2,
     shadows: true,
   },
   ultra: {
-    render_scale: 1.5,
+    render_scale: 1.0,
     ocean_segments: 512,
-    exterior_detail: 5,
     effects_quality: 3,
     shadows: true,
   },
 }
 
 // Which preset the current settings ARE, so the Graphics tab can mark the one
-// in force. Equality is over the five preset fields only, and render_scale
+// in force. Equality is over the preset fields only, and render_scale
 // comes off a range input so it is compared with a tolerance.
 export function graphicsPreset(config: MissionConfig): GraphicsPreset | null {
   const same = (a: number | boolean, b: number | boolean) =>

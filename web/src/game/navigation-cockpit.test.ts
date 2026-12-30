@@ -513,7 +513,7 @@ describe('grid coordinates through the UFC and the grid display', () => {
     expect(entry('nav.waypoints[1]=navigate.world(83.5,-177.3735); nav.waypoints[1].offset=null; p(12); p(14); p(5); keys("opt3"); return [grid_face(256,76+0.5*72), grid_state.chosen, grid_face(60,256), grid_face(256,256), grid_state.chosen.band];')).toEqual([false, null, false, true, 'X'])
   })
   it('puts the grid\'s S shift where MENU is on every other display', () => {
-    const s = entry(`${lift('ddi_press')} const DDI_MENUS={ tac:[], supt:[] }, DDI_PAGES={ grid:{ press:grid_press }, rdr:{} }, ddi_show=()=>{}, caution_page=()=>null, avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
+    const s = entry(`${lift('ddi_press')} const DDI_MENUS={ tac:[], supt:[] }, DDI_PAGES={ grid:{ press:grid_press }, rdr:{} }, ddi_show=()=>{}, caution_page=()=>null, ddi_offers=()=>true, avionics={ standby:()=>false, offered:()=>true }, display_test={ on:false };
       const menu=[ddi_press("right",18), ddi_state.right.menu]; ddi_press("right",18); ddi_state.right.menu=""; p(5); keys("opt3"); const south=[ddi_press("right",18), ddi_state.right.menu, grid_state.shift.north];
       ddi_state.right.menu="tac"; ddi_press("right",18); return [menu, south, ddi_state.right.menu];`)
     expect(s).toEqual([[true, 'tac'], [true, '', -1], 'supt'])

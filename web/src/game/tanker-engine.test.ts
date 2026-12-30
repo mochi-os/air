@@ -160,7 +160,7 @@ function staged(limits = [40, 2, 2]) {
   const st = { group, tanker: true, told: { lost: 0 } }
   const dots = { setXYZ: () => {}, setXYZW: () => {} }
   const run = new Function('scope', `with (scope) { ${/\nconst STAGES=[^\n]*/.exec(engine)![0]}\n${/\nconst DOT_SIZE=[^\n]*/.exec(engine)![0]}\n${['screen_size', 'stage_for', 'stage_show', 'stage_pass'].map(lift).join('\n')}\n return stage_pass }`)({
-    THREE, D2R: Math.PI / 180, camera: { fov: 60 }, AIRCRAFT_MODELS: { fa18c: { length: 17 } }, stage_limits: () => [], presenting: true, apply_anim: (o: unknown) => animated.push(o), stage_dots: {},
+    THREE, pod_near: () => Infinity, D2R: Math.PI / 180, camera: { fov: 60 }, AIRCRAFT_MODELS: { fa18c: { length: 17 } }, stage_limits: () => [], presenting: true, apply_anim: (o: unknown) => animated.push(o), stage_dots: {},
     _stage_eye: new THREE.Vector3(), _stage_light: new THREE.Color(1, 1, 1),
   }) as (list: unknown[], n: number, pos: unknown, col: unknown) => number
   const at = (size: number) => {

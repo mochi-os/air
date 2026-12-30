@@ -55,6 +55,15 @@ test('its capitals stand as high as the real display’s, and as close together'
   expect(LEGIBLE.letter / D).toBeCloseTo(0.42, 2)
 })
 
+test('the targeting pod has a diamond where it looks, crossed while the jet is in its way, and its laser’s letters clear of the numbers', () => {
+  const plain = drawn(attack({ laser: '' }), looking(-20)), at = (sound: boolean) => drawn(attack({ laser: 'TB M', mark: { toward: toward(1, -21), sound } }), looking(-20))
+  const [open, masked] = [at(true), at(false)]
+  expect([open.lines.length - plain.lines.length, masked.lines.length - open.lines.length]).toEqual([4, 2])
+  const said = open.words.find((w) => w.said === 'TB M')!, others = open.words.filter((w) => w !== said)
+  expect(others.length).toBe(plain.words.length)
+  expect(others.filter((w) => crossed(box(w), box(said))).map((w) => w.said)).toEqual([])
+})
+
 test('a rocket is aimed by the ring alone, with its range in figures only past the bar’s reach', () => {
   const at = (miles: number, rocket: boolean, mode: Mode = 'CCIP') => drawn(attack({ mode, rocket, shot: null, fall: { toward: toward(1.5, -24), range: miles * MILE, time: 9 } }), looking(-20))
   const [near, far, bomb, marked] = [at(1.5, true), at(3, true), at(3, false), at(1.5, true, 'CCRP')], said = (of: typeof near) => of.words.map((w) => w.said)

@@ -144,7 +144,7 @@ function rig(contacts: { id: string; x: number; y: number; z: number; vx?: numbe
      const pad_levers={}, hotas={ tdc:{ x:0, y:0, at:-Infinity } };
      const ddi_state={ left:{ page:'sms', menu:'' }, right:{ page:'rdr', menu:'' }, center:{ page:'sa', menu:'' } };
      let designator='right', master='120c', ddi_dirty=false, playback=null;
-     let grid_up=false; const grid_calls=[]; const tdc_hsi=()=>false, hsi_designate=()=>{}, hsi_slew=()=>{}, tdc_grid=()=>grid_up, grid_designate=()=>grid_calls.push('designate'), grid_slew=(x,y,dt)=>grid_calls.push([x,y,dt]), nav={}, navigate={ undesignate:()=>false };   // the HSI's use of the TDC and the undesignate button is navigation-cockpit.test.ts's
+     let grid_up=false; const grid_calls=[], pit_station=null, pod={}, pod_lib={ slew:()=>{} }, tdc_flir=()=>false; const tdc_hsi=()=>false, hsi_designate=()=>{}, hsi_slew=()=>{}, tdc_grid=()=>grid_up, grid_designate=()=>grid_calls.push('designate'), grid_slew=(x,y,dt)=>grid_calls.push([x,y,dt]), nav={}, navigate={ undesignate:()=>false };   // the HSI's use of the TDC and the undesignate button is navigation-cockpit.test.ts's
      const contacts=()=>contactList;
      ${code}
      return { RADAR, press:acquire_press, undesignate:undesignate_press,

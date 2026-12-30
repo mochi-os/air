@@ -135,6 +135,7 @@ export const row =
         stages: document.stages,
         length: 18.92,
         exterior: { url: built['f22.glb'], points: document },
+        lining: 'lining', // its canopy's inside, seen from the seat beside its cockpit's walls
         nose: CONTACTS.nose.attach[0],
         stance: 1.83, // where the core stands it with full internal fuel
         flames: true,

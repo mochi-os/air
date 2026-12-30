@@ -98,6 +98,7 @@ export const UNITS: readonly Unit[] = [
   unit('fcsa', 'FCSA', 'fcs', 5, 60, { ground: true }),
   unit('fcsb', 'FCSB', 'fcs', 5, 60, { ground: true }),
   unit('rdr', 'RDR', 'sensors', 5, 120, { dark: true }),
+  unit('flir', 'FLIR', 'sensors', 4, 30, { dark: true }), // the targeting pod, listed only with one aboard; its button and its seconds are guesses
   unit('sms', 'SMS', 'stores', 5, 150, { ground: true }),
   unit('wpns', 'WPNS', 'stores', 0, 30),
   unit('csc', 'CSC', 'comm', 5, 20, { ground: true }),
@@ -128,8 +129,9 @@ export const UNITS: readonly Unit[] = [
   unit('aspj', 'ASPJ', 'ew', 0, 60),
 ]
 // What the engine finds each unit to be: working, switched off, still coming
-// up (an INS aligning, a GPS acquiring), or degraded by a failure.
-type Condition = 'ok' | 'off' | 'wait' | 'degraded'
+// up (an INS aligning, a GPS acquiring), degraded by a failure, or not aboard, and
+// then not listed.
+type Condition = 'ok' | 'off' | 'wait' | 'degraded' | 'absent'
 export type Conditions = Record<string, Condition>
 
 // ---- built-in test (2.20.3.4) ----
@@ -163,8 +165,8 @@ const FAILURES = new Set(['DEGD', 'RESTRT', 'NOT RDY', 'OFF'])
 const ANNOUNCED = new Set(['DEGD', 'RESTRT'])
 // Worst first: what a group reads is the lowest status any of its units reports.
 const ORDER = ['NOT RDY', 'OFF', 'DEGD', 'RESTRT', 'GND/CV?', 'IN TEST', 'PBIT GO', 'GO']
-export function within(group: Group): Unit[] {
-  return UNITS.filter((u) => u.group === group)
+export function within(group: Group, conditions: Conditions = {}): Unit[] {
+  return UNITS.filter((u) => u.group === group && conditions[u.key] !== 'absent')
 }
 export function reading(group: Group, conditions: Conditions, bit: Bit): string {
   const all = within(group).map((u) => status(u, conditions, bit))
@@ -190,7 +192,7 @@ export function start(bit: Bit, keys: readonly string[], conditions: Conditions,
   for (const key of keys) {
     const u = UNITS.find((k) => k.key === key)
     const condition = conditions[key] ?? 'ok'
-    if (!u || u.plain || condition === 'off' || condition === 'wait' || (u.ground && !consent.grounded)) continue
+    if (!u || u.plain || condition === 'absent' || condition === 'off' || condition === 'wait' || (u.ground && !consent.grounded)) continue
     delete bit.results[key]
     if ((u.group === 'fcs' && !consent.consent) || (key === 'ins' && !consent.test)) bit.results[key] = 'restart'
     else if (key === 'ins') bit.asking = true
@@ -216,7 +218,7 @@ export function stop(bit: Bit): void {
 export function step(bit: Bit, conditions: Conditions, dt: number, looking: boolean): void {
   for (const key of Object.keys(bit.tests)) {
     const condition = conditions[key] ?? 'ok'
-    if (condition === 'off' || condition === 'wait') {
+    if (condition === 'absent' || condition === 'off' || condition === 'wait') {
       delete bit.tests[key]
       continue
     }

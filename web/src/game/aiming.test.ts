@@ -364,16 +364,21 @@ describe('the HUD\'s designations', () => {
 })
 
 describe('the TDC at the HUD', () => {
-  const tdc = (priority: boolean, body: string) => new Function(`const calls=[], hotas={ tdc:{} }, glance=0, ddi_state={ left:{ menu:false, page:"rdr" } }, designator="left", hmd={ priority:false }, surfaced=()=>true;
+  const tdc = (priority: boolean, body: string) => new Function(`const calls=[], hotas={ tdc:{} }, glance=0, pit_station=null, pod={}, pod_lib={ slew:()=>{} }, ddi_state={ left:{ menu:false, page:"rdr" } }, designator="left", hmd={ priority:false }, surfaced=()=>true;
     let hud_priority=${priority};
     const hud_designate=()=>calls.push("hud"), hud_slew=(x,y,dt)=>calls.push(["hud",x,y,dt]), tdc_designate=()=>calls.push("radar"), hsi_designate=()=>calls.push("hsi"), grid_designate=()=>calls.push("grid");
     const hsi_slew=()=>calls.push("hsi slew"), grid_slew=()=>calls.push("grid slew"), map_slew=()=>calls.push("map");
-    ${lift('tdc_press')} ${lift('tdc_slew')} ${lift('tdc_radar')} ${lift('tdc_hsi')} ${lift('tdc_grid')} ${body}; return calls;`)() as unknown[]
+    ${lift('tdc_press')} ${lift('tdc_slew')} ${lift('tdc_radar')} ${lift('tdc_hsi')} ${lift('tdc_grid')} ${lift('tdc_flir')} ${body}; return calls;`)() as unknown[]
   it('designates at the HUD on a press and slews its target, the displays taking none of it (the DCS guide)', () => {
     expect(tdc(true, 'tdc_press()')).toEqual(['hud'])
     expect(tdc(true, 'tdc_slew(1,-0.5,0.1)')).toEqual([['hud', 1, -0.5, 0.1]])
     expect(tdc(true, 'tdc_slew(0,0,0.1)')).toEqual([])
     expect(tdc(true, 'calls.push(tdc_radar(), tdc_hsi(), tdc_grid())')).toEqual([false, false, false])
+  })
+  it('designates and slews the targeting pod on its page', () => {
+    const flir = 'const flir_designate=()=>calls.push("flir"); pod_lib.slew=(p,x,y)=>calls.push(["pod",x,y]); ddi_state.left.page="flir";'
+    expect(tdc(false, `${flir} tdc_press(); tdc_slew(1,-1,0.1);`)).toEqual(['flir', ['pod', 1, -1], 'hsi slew'])
+    expect(tdc(true, `${flir} tdc_slew(1,-1,0.1);`), 'the TDC at the HUD: the pod is let go').toEqual([['pod', 0, 0], ['hud', 1, -1, 0.1]])
     expect(tdc(false, 'tdc_press()')).toEqual(['radar'])
     expect(tdc(false, 'tdc_slew(1,0,0.1)')).toEqual(['hsi slew', 'map'])
     for (const page of ['hsi', 'grid']) {

@@ -90,8 +90,13 @@ interface Harness {
   jet: Jet
   posed: Jet[]
   dots(): THREE.Points | null
+  pod(near: number): void
   carrier(far: unknown): void
   sail(x: number): void
+  whole(on: boolean): void // her full model loaded, or still to come
+  called: (() => Iterator<unknown>)[] // what the arrivals were asked for
+  made: THREE.BufferGeometry[] // the shapes a speck was made of
+  speck_limit: number
 }
 
 const part = () => ({ visible: true })
@@ -126,7 +131,7 @@ function harness(wrecks: Jet[] = []): Harness {
     const hemi={ color:new THREE.Color(1,1,1), groundColor:new THREE.Color(0.5,0.5,0.5), intensity:0.9 }, amb={ color:new THREE.Color(1,1,1), intensity:0.4 };
     const AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:jet } }, SHIP={ length:333, stages:carrier }, presenting=true, posed=[];
     const screen_point=(m,s)=>{ m.size=s; return m; }, apply_anim=(st)=>posed.push(st);
-    let stage_dots=null, carrier_far=null;
+    let stage_dots=null, carrier_far=null, podded=Infinity; const pod_near=()=>podded;   // as near as a targeting pod shows a thing, m
     const bandit={ gear:1, group:{ visible:true, position:new THREE.Vector3(), userData:{ stages, stage:-1, hasModel:"fa18c" } } }, remotes=new Map();   // -1: freshly attached, as stages_attach leaves it
     ${lift('screen_size')}
     ${lift('stage_for')}
@@ -137,10 +142,14 @@ function harness(wrecks: Jet[] = []): Harness {
     ${lift('stage_pass')}
     let carrier_model={}; const CARRIER={ x:0, z:0, deckY:0 }, hand={ SHIP, loading:true }, ships_each=(f)=>f(hand), loading=false, ship_call=()=>{ throw new Error('a ship already there loaded again'); };
     ${line(/^const SHIP_FAR=[^\n]*/m)}
+    const running=true, arrivals={ add:(begin)=>called.push(begin) }, called=[], with_ship=(b,f)=>f(b), speck=function*(shape){ yield; made.push(shape); return shape.clone(); }, SPECK=128, made=[];
+    ${lift('ship_kept')}
     ${lift('ship_size')}
     ${lift('ship_stage')}
+    ${lift('ship_shown')}
+    const specks=new WeakMap(); ${lift('speck_arrive')}
     ${lift('update_stages')}
-    return { update_stages, stage_for, screen_size, limits:stage_limits(AIRCRAFT_MODELS.fa18c,["medium","far"]), jet:bandit, posed, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; }, sail:(x)=>{ CARRIER.x=x; } };`
+    return { update_stages, stage_for, screen_size, limits:stage_limits(AIRCRAFT_MODELS.fa18c,["medium","far"]), jet:bandit, posed, pod:(near)=>{ podded=near; }, dots:()=>stage_dots, carrier:(far)=>{ carrier_far=far; }, sail:(x)=>{ CARRIER.x=x; }, whole:(on)=>{ carrier_model=on?{}:null; }, called, made, speck_limit:SHIP_SPECK };`
   )(THREE, stages, wrecks, jet, carrier) as Harness
 }
 
@@ -188,6 +197,17 @@ describe('distance stages', () => {
     expect(at(h, FULL)).toBe('full')
     expect(at(h, MEDIUM)).toBe('medium')
     expect(at(h, FAR)).toBe('far')
+    expect(at(h, DOTTED)).toBe('dot')
+  })
+
+  it("draws a jet a targeting pod looks at by how near the pod's field brings it, and leaves the eye its dot", () => {
+    const h = harness()
+    expect(at(h, DOTTED)).toBe('dot')
+    h.pod(FULL)
+    expect(at(h, DOTTED)).toBe('full')
+    const dots = h.dots()!
+    expect([dots.geometry.drawRange.count, dots.geometry.attributes.color.getW(0)]).toEqual([1, 1]) // as bright as from his own seat
+    h.pod(Infinity)
     expect(at(h, DOTTED)).toBe('dot')
   })
 
@@ -328,6 +348,56 @@ describe('distance stages', () => {
     expect(near.every((o) => o.visible)).toBe(true)
   })
 
+  it('draws a far ship by its speck once it is small, made in flight once for every ship of her shapes, and never her own deck over the full one', () => {
+    const h = harness(), paint = new THREE.MeshStandardMaterial()
+    const [hull, deck] = [new THREE.BoxGeometry(), new THREE.BoxGeometry()]
+    const model = () => {
+      const group = new THREE.Group()
+      for (const [name, shape] of [['far', hull], ['deck', deck]] as const) {
+        const whole = new THREE.Mesh(shape, paint)
+        whole.name = name
+        whole.position.set(-170, -11, -51)
+        whole.scale.setScalar(0.02)
+        whole.renderOrder = 0.5
+        group.add(whole)
+      }
+      group.updateMatrixWorld(true)
+      return { group, near: [] as { visible: boolean }[], far: true, paired: false, small: undefined as boolean | undefined }
+    }
+    const far = model(), at = (size: number) => { h.sail(h.screen_size(333, 1) / size); h.update_stages() }
+    const drawn = () => (far.group.children as THREE.Mesh[]).filter((o) => o.visible).map((o) => `${o.name} ${o.geometry === hull || o.geometry === deck ? 'whole' : 'speck'}`)
+    h.carrier(far)
+    h.whole(false)
+    at(h.speck_limit * 1.6)
+    expect(far.far).toBe(true)
+    expect(h.called).toHaveLength(0) // not wanted yet
+    h.whole(true)
+    at(h.speck_limit * 0.9)
+    at(h.speck_limit * 0.9)
+    expect(h.called).toHaveLength(1) // asked for once
+    expect(drawn()).toEqual(['far whole', 'deck whole']) // the far model until it is there
+    const whole = (work: Iterator<unknown>) => { while (!work.next().done); }
+    whole(h.called[0]())
+    expect(h.made).toEqual([hull, deck])
+    at(h.speck_limit * 0.9)
+    expect(drawn()).toEqual(['far speck', 'deck speck'])
+    const small = far.group.children[2] as THREE.Mesh
+    expect([small.material, small.position.toArray(), small.scale.x, small.renderOrder, small.castShadow]).toEqual([paint, [-170, -11, -51], 0.02, 0.5, false])
+    at(h.speck_limit * 1.05) // inside the margin: still the speck
+    expect(drawn()).toEqual(['far speck', 'deck speck'])
+    at(h.speck_limit * 1.2)
+    expect(drawn()).toEqual(['far whole', 'deck whole'])
+    // the full model in, whose deck is drawn from any distance
+    far.paired = true
+    at(h.speck_limit * 0.9)
+    expect(drawn()).toEqual(['far speck'])
+    // a sister ship shares the shapes, and what was made of them
+    h.carrier(model())
+    at(h.speck_limit * 0.9)
+    whole(h.called[1]())
+    expect(h.made).toHaveLength(2)
+  })
+
 })
 
 describe('distance stages in the engine', () => {
@@ -385,6 +455,12 @@ describe('distance stages in the engine', () => {
     expect(own.userData.stages).toBeNull()
   })
 
+  it("gives the F/A-18C's distant models its paint's own gloss, or its sunlit top darkens as they take over", () => {
+    const row = /\n\tfa18c:\{ cockpit:true[^\n]*?shine:(\{[^}]*\})/.exec(source)?.[1]
+    const spec = { shine: row && new Function(`return ${row}`)() }
+    const laid = new Function('THREE', 'spec', `${/\nfunction far_paint\([^\n]*/.exec(source)?.[0]}\n return far_paint(spec.shine)`)(THREE, spec)
+    expect(laid).toMatchObject({ vertexColors: true, roughness: 0.61, metalness: 0.02 }) // the means of its surface map
+  })
   it("reads each model's stage sizes from its own data file, as measured", () => {
     expect(kit('ford')).toMatchObject({ far: expect.stringContaining('ford-far'), stages: ship.stages })
     expect(lift('ship_stage')).toContain('stage_limits(SHIP,["far"])')
@@ -405,6 +481,11 @@ describe('distance stages in the engine', () => {
   it('retires the Distance LOD switch, dropping the value saved configs still carry', () => {
     expect(lift('sanitize_cfg')).toMatch(/\tdelete cfg\.lod;/)
     expect(source).not.toMatch(/\blod:true\b/)
+  })
+
+  it('retires the Exterior detail slider, which nothing read', () => {
+    expect(lift('sanitize_cfg')).toMatch(/\tdelete cfg\.exterior_detail;/)
+    expect(source.match(/exterior_detail/g)).toHaveLength(1)
   })
 
   it('picks the stages every presented frame and poses only jets drawn in full', () => {
@@ -445,6 +526,24 @@ describe('distance stages in the engine', () => {
     expect(THREE.ShaderChunk.opaque_fragment).toMatch(/#ifdef OPAQUE\s+diffuseColor\.a = 1\.0;/)
   })
 
+  it("keeps an aircraft's far model out of the ships' program, and theirs out of its own", () => {
+    const occlude = new Function(`const occlude_receivers = new WeakSet(); ${lift('ship_occlude')}; return ship_occlude`)() as (m: THREE.Material) => THREE.Material
+    // worn as ship_harm_receive has it: by the text of its last change alone, three would take the two for one
+    const worn = () => {
+      const material = new THREE.MeshStandardMaterial(), own = material.onBeforeCompile
+      material.onBeforeCompile = (shader, renderer) => own.call(material, shader, renderer)
+      return occlude(material)
+    }
+    const plain = () => occlude(new THREE.MeshStandardMaterial())
+    expect(plain().onBeforeCompile.toString()).toBe(worn().onBeforeCompile.toString())
+    expect(plain().customProgramCacheKey()).not.toBe(worn().customProgramCacheKey())
+    // and two of a kind still share one
+    expect(plain().customProgramCacheKey()).toBe(plain().customProgramCacheKey())
+    expect(worn().customProgramCacheKey()).toBe(worn().customProgramCacheKey())
+    // nor is one with the term taken for one without
+    expect(plain().customProgramCacheKey()).not.toBe(new THREE.MeshStandardMaterial().customProgramCacheKey())
+  })
+
   it("draws a far model's own deck until the full model is there, and the full model's from then on", () => {
     const ship = (...names: string[]) => {
       const group = new THREE.Group()
@@ -471,12 +570,13 @@ describe('distance stages in the engine', () => {
 
   // The ships at sea in flight: the one his aircraft can land on comes in full at once, any other as he nears her.
   it("has the pilot's own ship come in full from the start, and another when she is near enough to be drawn in it", () => {
-    const run = (o: { distance: number; far?: boolean; loaded?: boolean; shown?: boolean; own?: boolean; lands?: boolean; loading?: boolean; again?: number; lost?: boolean }) =>
+    const run = (o: { distance: number; far?: boolean; loaded?: boolean; shown?: boolean; own?: boolean; lands?: boolean; loading?: boolean; again?: number; lost?: boolean; podded?: number }) =>
       new Function('o', `const asked=[], full={ visible:true };
         const SHIP={ length:300, far:o.far===false?undefined:"far.glb" }, CARRIER={ x:0, z:0, deckY:0 }, _stage_eye={ distanceTo:()=>o.distance }, _carrier_at={ set(){ return this; } }, running=true;
         ${/\nconst SHIP_FAR=[^\n]*/.exec(source)![0]}
+        const arrivals={ add(){} }; ${lift('ship_shown')}
         const DOT_LIMIT=2.5, screen_size=(length,d)=>length*2000/d, stage_for=(size,was,limits)=>size<limits[0]?1:0, stage_limits=()=>null;
-        const ship_call=(b)=>{ asked.push("full"); }, init_carrier_far=(b)=>{ asked.push("far"); }, ship_own=()=>!!o.lands, loading=!!o.loading, performance={ now:()=>1000 };
+        const ship_call=(b)=>{ asked.push("full"); }, init_carrier_far=(b)=>{ asked.push("far"); }, ship_own=()=>!!o.lands, pod_near=()=>o.podded??Infinity, loading=!!o.loading, performance={ now:()=>1000 };
         const carrier_model=o.loaded?full:null, carrier_far=o.far===false?null:{ far:!!o.shown, group:{ visible:!!o.shown }, near:[full] };
         const b={ SHIP, loading:!!o.loaded, again:o.again??0, far_lost:!!o.lost }, home=o.own?b:{ SHIP, loading:false }, sailing=[{ SHIP },b,{ SHIP:{} }];
         ${lift('ship_size')}${lift('ship_stage')}${lift('ship_load')}
@@ -489,6 +589,9 @@ describe('distance stages in the engine', () => {
     // both there: the full one near, the far one far off
     expect(run({ distance: 20000, loaded: true, shown: true })).toMatchObject({ near: [], far: false, full: true })
     expect(run({ distance: 200000, loaded: true })).toMatchObject({ near: [], far: true, full: false })
+    // as near as his targeting pod brings her
+    expect(run({ distance: 200000, podded: 20000 })).toMatchObject({ near: ['full'], far: true })
+    expect(run({ distance: 200000, loaded: true, shown: true, podded: 20000 })).toMatchObject({ near: [], far: false, full: true })
     // a ship without a far model is loaded in full within reach of her
     expect(run({ distance: 40000, far: false }).near).toEqual([])
     expect(run({ distance: 25000, far: false }).near).toEqual(['full'])
@@ -742,7 +845,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const ranges=[], bombs=new Map(), falling=[], motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }, fires={ present:()=>ranges.push('present') }, blasts_shine=()=>ranges.push('shine'); let _live_particles=0;
       const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
-      const arrivals={ step:()=>{} }, ARRIVING=4, loading=false, views_asked=true;
+      const arrivals={ step:()=>{} }, ARRIVING=4, loading=false, opening={ phase:"open" }, views_asked=true;
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{}, lot_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);
@@ -785,7 +888,7 @@ describe('a store is drawn at its own distance stage', () => {
       'jet_stage',
       `${line(/^const STAGES=[^\n]*/m)}
       ${LIMITS}
-      const camera={ fov:45, position:new THREE.Vector3() }, D2R=Math.PI/180, cfg={ shadows:false }, _stage_eye=camera.position, DOT_RANGE=1e6, AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:{ medium:2, far:1 } } }, presenting=false;
+      const pod_near=()=>Infinity, camera={ fov:45, position:new THREE.Vector3() }, D2R=Math.PI/180, cfg={ shadows:false }, _stage_eye=camera.position, DOT_RANGE=1e6, AIRCRAFT_MODELS={ fa18c:{ length:17.07, stages:{ medium:2, far:1 } } }, presenting=false;
       const MISSILE_POINTS={ bomb:{ points:{ length:${LENGTH} }, stages:{ far:${FAR}, open:${OPEN} } }, tail:{ points:{ length:${LENGTH} }, stages:{ far:${FAR} } }, rack:{ points:{ length:${LENGTH} }, stages:{ far:${RACK} } } }, MOTOR_EXIT={}, round_kinds={}, rounds_far={};
       const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0, missiles=[], darts_pool=[], fox3_pool=[], bombs=new Map(), falling=[], flames=[], motor_seen=(range)=>range, round_flame=(group)=>flames.push(group.userData.round), stage_show=(g,i)=>{ g.userData.stage=i; };
       ${['round_far', 'store_held', 'screen_size', 'round_stage', 'stage_pass', 'rounds_frame', 'round_judge'].map(lift).join('\n')}

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import ford from '../assets/ford.json'
-import { chance, CLOUD, cloud, crowd, FINISH, flames, GLOW, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, veil, vents, worn, BREADTH } from './damage'
+import { chance, CLOUD, cloud, crowd, FINISH, flames, GLOW, GRAIN, grain, grid, HEAD, inside, PAINT, type Puff, type Region, roof, smoke, SMOKE, spray, stain, veil, vents, worn, BREADTH } from './damage'
 
 // a hull of three regions with a house on it and a small radar on that
 const block = (x0: number, x1: number, z: number, bottom: number, top: number): Region['prisms'][0] => ({ outline: [[x0, -z], [x1, -z], [x1, z], [x0, z]], bottom, top })
@@ -308,6 +308,22 @@ describe('her materials', () => {
     expect(made.indexOf(GLOW)).toBeGreaterThan(made.indexOf(FINISH))
     expect(made.indexOf(GLOW)).toBeLessThan(made.indexOf('#include <lights_fragment_begin>'))
     expect(made.startsWith(HEAD)).toBe(true)
+  })
+
+  // The driver took half a second and more to make each of her programs, a third of it over the chances worked out in them.
+  it('draw their chances from a block made ahead, and work none out', () => {
+    expect(HEAD).toContain(`texture(harm_grain,(floor(p)+f*f*(3.0-2.0*f)+0.5)/${GRAIN}.0).r`)
+    expect(HEAD).not.toMatch(/uvec3|>>/)
+    expect(engine).toMatch(/new THREE\.Data3DTexture\(harm_grain\(\),HARM_GRAIN,HARM_GRAIN,HARM_GRAIN\)/)
+    expect(engine).toMatch(/harm_chances\.wrapS=harm_chances\.wrapT=harm_chances\.wrapR=THREE\.RepeatWrapping/)
+    expect(engine).toMatch(/function ship_harmed\(\)\{ return \{[^\n]* harm_grain:\{value:harm_chances\}/)
+    const made = grain(), count = new Array<number>(8).fill(0)
+    expect(made).toHaveLength(GRAIN ** 3)
+    for (const v of made) count[v >> 5]++
+    for (const n of count) expect(n / made.length).toBeCloseTo(1 / 8, 2) // even, and no neighbour told from the last
+    let along = 0
+    for (let i = 1; i < made.length; i++) along += (made[i] - 127.5) * (made[i - 1] - 127.5)
+    expect(Math.abs(along / made.length / 5419)).toBeLessThan(0.02)
   })
 
   it('and say so where a chunk they go by is gone', () => {

@@ -37,13 +37,14 @@ const menus = /\nconst DDI_MENUS=\{[\s\S]*?\};/.exec(source)?.[0] ?? ''
 const legends = /\nconst BIT_LEGENDS=\{[\s\S]*?\};/.exec(source)?.[0] ?? ''
 const world = `const NM=1852, D2R=Math.PI/180, DDI_ORDER=["left","right","center"], STATE={ jam:0 }, FCS_CHANNELS=[0,1,2,3,4,5];
   let sim_time=100, ddi_dirty=false, ufc_dirty=false, buses={ ac:true, essential:true, left:true, right:true }, fed=()=>true, last_out=[0,0,0,0,0,0], radalt_on=true;
+  let podded=true; const pod={ power:"operating" }, pod_aboard=()=>podded?{}:null, sensors={ infrared:"on" };   // a targeting pod aboard, warmed up
   const suite=countermeasures.fresh(true), squawk=identification.fresh(), uhf={ one:communication.fresh(), two:communication.fresh() }, terminal=mids.fresh();
   const ownship={ grounded:true, torn:false, gearTarget:0, pos:{ x:0, y:0, z:0 } }, electrics={ mech:false }, displays={ left:{ mode:"auto", brt:1 }, right:{ mode:"auto", brt:1 }, center:{ mode:"day", brt:1 } };
   const radios={ tacan:{ on:true }, ils:{ on:true }, link:{ on:true }, beacon:{ on:true } }, knobs={ symbology:1 }, knob_level=(k)=>knobs[k], RADAR={ testing:false };
   const ddi_state={ left:{ page:"fcs", menu:"" }, right:{ page:"bit", menu:"" }, center:{ page:"hsi", menu:"" } }, hsi_state={ level:"", slew:false };
   const nav=navigate.fresh(1); navigate.ready(nav,{ x:0, z:0 }); const nav_sense=()=>({ dt:0, x:0, z:0, east:0, south:0, tas:0, heading:0, pitch:0, bank:0, airborne:false, brake:true, power:true, radar:false, deck:false, tacan:null });`
 const defs = [menus + '\n', legends + '\n', line('mc_switch'), line('bit'), line('bit_state'), line('display_test'), line('ufc_test'), line('hmd'), line('PATTERN_BARS')].join('')
-const functions = ['fcs_jams', 'mc', '_mc', 'bit_seen', 'alike', 'bit_take', 'bit_moved', 'pattern_start', 'pattern_stop', 'equipment', 'handle_down', 'avionics_frame', 'pattern_spot', 'pattern_draw', 'bit_press', 'ddi_bit', 'ddi_legend'].map(lift).join('\n')
+const functions = ['fcs_jams', 'mc', '_mc', 'bit_seen', 'alike', 'bit_take', 'bit_moved', 'pattern_start', 'pattern_stop', 'equipment', 'handle_down', 'avionics_frame', 'pattern_spot', 'pattern_draw', 'bit_press', 'ddi_bit', 'ddi_legend', 'ddi_offers'].map(lift).join('\n')
 function cockpit<T>(body: string): T {
   return new Function('navigate', 'avionics', 'THREE', 'countermeasures', 'communication', 'identification', 'mids', 'helmet', `${world} ${defs} ${functions}
     const helmet_frame=()=>{};   // the helmet's own frame is helmet-cockpit.test.ts's
@@ -93,6 +94,9 @@ describe('what each unit is found to be doing', () => {
   it('finds the flight control computers degraded with a channel failed, or on the mechanical link', () => {
     expect(found('last_out=[0,0,1,0,0,0];')).toMatchObject({ fcsa: 'degraded', fcsb: 'degraded' }); expect(found('electrics.mech=true;')).toMatchObject({ fcsa: 'degraded', fcsb: 'degraded' })
     expect(found('last_out=null;')).toMatchObject({ fcsa: 'ok', fcsb: 'ok' })
+  })
+  it('finds the targeting pod warming up, off with its switch or its power, and not there without one', () => {
+    expect([found('pod.power="warming";').flir, found('sensors.infrared="off";').flir, found('buses={ ac:false, essential:true };').flir, found('podded=false;').flir]).toEqual(['wait', 'off', 'off', 'absent'])
   })
   it('finds the SMS degraded once a store has been torn from its rack', () => {
     expect(found('ownship.torn=true;')).toMatchObject({ sms: 'degraded', wpns: 'ok' })
@@ -149,6 +153,10 @@ describe('the frame\'s step', () => {
     const s = cockpit<boolean[]>(`ddi_state.right.page="adi"; last_out=[0,1,0,0,0,0]; avionics_frame(0.1); const raised=bit.advisory, redrawn=ddi_dirty;
       ddi_state.right.page="bit"; ddi_state.right.menu="tac"; avionics_frame(0.1); const behind=bit.advisory; ddi_state.right.menu=""; avionics_frame(0.1); return [raised, redrawn, behind, bit.advisory];`)
     expect(s).toEqual([true, true, true, false]) // the menu over it is not the BIT display
+  })
+  it('takes a display off the FLIR page once the targeting pod has gone', () => {
+    const s = cockpit<unknown[]>(`ddi_state.right.page="flir"; ddi_dirty=false; avionics_frame(0.1); const aboard=[ddi_state.right.menu, ddi_dirty]; podded=false; avionics_frame(0.1); return [aboard, ddi_state.right.menu, ddi_dirty];`)
+    expect(s).toEqual([['', false], 'tac', true])
   })
   it('takes a display off a page its mission computer no longer drives, to the TAC menu, and leaves the HSI', () => {
     const s = cockpit<unknown[]>(`ddi_state.right.page="sa"; mc_switch="one"; ddi_dirty=false; avionics_frame(0.1); const one=[ddi_state.left.menu, ddi_state.right.menu, ddi_state.center.menu, ddi_dirty];

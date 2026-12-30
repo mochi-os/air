@@ -788,14 +788,14 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
 
   // press runs the keydown lines for the zoom, range and radar keys with ch the chord pressed, recording zoom_step.
   type Pressed = { RADAR: Radar; sa: { scale: number }; zoomed: string[]; modes: number; mapped: number[]; press(ch: string): void }
-  const presser = (view: string, options: { playback?: boolean; ag?: boolean } = {}) =>
+  const presser = (view: string, options: { playback?: boolean; ag?: boolean; taken?: boolean } = {}) =>
     new Function('Radar', 'RADAR_SCALES', 'RADAR_BARS', 'KEYS', 'options', `const THREE={MathUtils:{clamp:(v,a,b)=>Math.min(Math.max(v,a),b)}};
       const cfg={ view:${JSON.stringify(view)}, keys:{} }, playback=!!options.playback, RADAR=new Radar(), sa_state={ scale:20 }, zoomed=[], mapped=[];
       let ddi_dirty=false, modes=0; const surfaced=()=>!!options.ag, map_press=(pb)=>{ mapped.push(pb); return true; }, zoom_step=(d,s)=>zoomed.push(d+" "+s), mode_press=()=>modes++;
       ${[lift('key_of'), lift('rdr_range'), lift('rdr_press'), lift('radar_ranging'), lift('range_step')].join('\n')}
-      return { RADAR, sa:sa_state, zoomed, mapped, get modes(){ return modes; }, press:(ch)=>{ const source="key";
+      return { RADAR, sa:sa_state, zoomed, mapped, get modes(){ return modes; }, press:(ch)=>{ const source="key", taken=!!options.taken;
         ${keydown(/\t\tif\(ch===key_of\("radar\.mode"\)\)[^\n]*\n\t\tif\(ch===key_of\("radar\.bars"\)[^\n]*/)}
-        ${keydown(/\t\tif\(ch===key_of\("zoom\.in"\)[^\n]*\n\t\tif\(ch===key_of\("zoom\.out"\)[^\n]*\n\t\tif\(ch===key_of\("range\.up"\)[^\n]*\n[^\n]*/)}
+        ${keydown(/\t\tif\(ch===key_of\("zoom\.in"\)[^\n]*\n\t\tif\(ch===key_of\("zoom\.out"\)[^\n]*\n\t\tif\(!taken&&\(ch===key_of\("range\.up"\)[^\n]*\n[^\n]*/)}
       } };`)(Radar, SCALES, BARS, KEY_DEFAULTS, options) as Pressed
 
   it('steps the radar range in the cockpit and HUD views, longer on − and shorter on =, the SA page following, to the scales\' ends (#329)', () => {
@@ -816,6 +816,9 @@ describe('the keyboard: Shift chords, the range keys and the radar keys', () => 
       r.press('Shift+Minus')
       expect(r.zoomed, view).toEqual(['1 key', '-1 key']) // Shift zooms
       expect(r.RADAR.scale, view).toBe(160)
+      const pod = presser(view, { taken: true }) // the cockpit's own had the key
+      for (const key of ['Minus', 'Equal']) pod.press(key)
+      expect([pod.RADAR.scale, pod.zoomed], view).toEqual([40, []])
     }
   })
 
