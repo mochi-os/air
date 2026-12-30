@@ -20,5 +20,5 @@ export const built: Record<string, { url: string; ship: unknown }> = Object.from
 // missiles is each of her missiles tools/ford/missiles has built, by its file's
 // name, to its url: the Evolved Sea Sparrow and the Rolling Airframe Missile,
 // for the model viewer. The game draws them in flight by hang.ts.
-const rounds = import.meta.glob<string>('../assets/{rim162,rim116}{,-far}-new.glb', { query: '?url', import: 'default', eager: true })
+const rounds = import.meta.glob<string>('../assets/{rim162,rim116}{,-far}.glb', { query: '?url', import: 'default', eager: true })
 export const missiles: Record<string, string> = Object.fromEntries(Object.entries(rounds).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))

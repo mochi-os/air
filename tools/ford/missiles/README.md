@@ -11,6 +11,7 @@ python3 -I round.py check NAME FOLDER/NAME-part.glb FOLDER/NAME-part.json    # a
 python3 -I round.py whole NAME FOLDER/NAME.glb FOLDER/NAME.json              # a round as it ships
 python3 -I round.py ledger                                                   # the guesses in facts.json against GUESSES
 python3 -P far.py FOLDER rim162=FOLDER/rim162.glb rim116=FOLDER/rim116.glb   # their distant stages
+python3 -B ../../bombs/pack.py FOLDER/NAME.glb FOLDER/NAME.json ../../../web/src/assets/NAME.glb   # packed for the game
 ```
 
 - **`round.py`** runs the shared missile build (`../../missiles/build.py`) without changing it, and adds what a round fired
@@ -21,8 +22,10 @@ python3 -P far.py FOLDER rim162=FOLDER/rim162.glb rim116=FOLDER/rim116.glb   # t
   unfolds what folds (0 folded, 1 open, the model resting open).
 - **Shared with the type 45's missiles**: `check` reads the paint's edges with `../../type45/missiles/round.py`, and `far.py`
   is its `far.py` over these facts, with the body cut at a nozzle rim's forward face too.
-- **In the game's files** they sit as `rim162-new.glb` and `rim116-new.glb` with their `.json` and `-far-new.glb`, which the model
-  viewer lists (`web/src/game/ford.ts`).
+- **Packed** last, by the bombs' packer (`../../bombs/README.md`, Pack), which holds the packed file to the build. Keep the build
+  (`references/research/whole/`): the checks and the distant stages read it, and cannot read a packed one.
+- **In the game's files** they sit as `rim162.glb` and `rim116.glb` with their `.json` and `-far.glb`, which the model viewer
+  lists (`web/src/game/ford.ts`).
 
 Every source is in `references.json`; the files themselves, and the scripts that measured them (`references/research/`), are not in
 git. A carrier's Rolling Airframe Missiles are handled only in sealed canisters, so its bare round is known from launch photos
