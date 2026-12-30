@@ -30,7 +30,7 @@ function flying(more: Partial<Flight> = {}): Flight {
   const target = contact('one', 27 * D, 41000, { chosen: true })
   return {
     time: 100.1, clock: 45296, day: 20811, power: { battery: true, main: true }, lights: { instrument: 0.5, console: 0.5, warning: 1, night: false, test: false },
-    body, head: body, path: toward(23 * D, -3 * D), heading: 22 * D, variation: -5 * D, track: 23 * D, pitch: 0, roll, alpha: 4.2 * D, slip: 0, side: 0.05, position: { latitude: 21.35 * D, longitude: 118.72 * D, altitude: 6210 }, grounded: false,
+    body, head: body, path: toward(23 * D, -3 * D), heading: 22 * D, variation: -5 * D, track: 23 * D, pitch: 0, roll, alpha: 4.2 * D, slip: 0, side: 0.05, position: { latitude: 21.35, longitude: 118.72, altitude: 6210 }, grounded: false,
     airspeed: 205, true: 285, groundspeed: 292, mach: 0.9, climb: -15, acceleration: 0.05, load: 1.4, most: 6.8, least: -0.3, altitude: 6210, pressure: 1013, sea: 1011, outside: -25, wind: { from: 240 * D, speed: 12 }, radar: null, floor: 150, weight: 23800,
     engines: [{ speed: 0.96, fan: 0.93, heat: 742, nozzle: 0.31, oil: 320, flow: 1.12, thrust: 0.88, reheat: false }, { speed: 0.97, fan: 0.94, heat: 751, nozzle: 0.55, oil: 318, flow: 3.4, thrust: 1.3, reheat: true }], throttles: [0.9, 1.4],
     fuel: { inside: 6150, capacity: 8300, outside: 0, flow: 4.52, joker: 3200, bingo: 2300, dump: false }, hydraulics: [1, 0.98], auxiliary: 0, cabin: 2300, stick: { right: 0.1, aft: 0.2, yaw: 0 }, trim: { pitch: 0, roll: 0, yaw: 0 }, steering: false,
@@ -107,6 +107,11 @@ describe('the displays', () => {
   it('read true directions less the variation, as a compass does', () => {
     expect(written((on) => display(on, 'left', showing('flight'), flying(), 'english'))).toContain('027') // 22 degrees true, 5 west
     expect(written((on) => display(on, 'left', showing('map'), flying(), 'english'))).toContain('043')
+  })
+  it('gives where the jet is on the map, in degrees and minutes', () => {
+    const at = (latitude: number, longitude: number) => written((on) => display(on, 'left', showing('map'), { ...flying(), position: { latitude, longitude, altitude: 6210 } }, 'english'))
+    expect(at(21.35, 118.72)).toEqual(expect.arrayContaining(["N 21° 21.00'", "E 118° 43.20'"]))
+    expect(at(-0.5, -177.99999)).toEqual(expect.arrayContaining(["S 0° 30.00'", "W 178° 0.00'"]))
   })
 
   it('turn the page by the keys along the top and the foot, and swap with the middle one', () => {

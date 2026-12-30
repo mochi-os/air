@@ -461,7 +461,10 @@ function map(on: Canvas, f: Flight, view: View, say: Say): void {
   }
   pair(on, say('ground_speed'), whole(f.groundspeed * 3.6), 560, 100)
   pair(on, say('wind'), `${degrees(f.wind.from - f.variation)} / ${whole(f.wind.speed)}`, 110, 870)
-  const half = (v: number, [plus, minus]: [string, string]) => `${v < 0 ? minus : plus} ${Math.floor(Math.abs(v) / D)}° ${fixed(((Math.abs(v) / D) % 1) * 60, 2)}'`
+  const half = (v: number, [plus, minus]: [string, string]) => {
+    const parts = Math.round(Math.abs(v) * 6000) // hundredths of a minute, so that 59.999 carries into the degrees
+    return `${v < 0 ? minus : plus} ${Math.floor(parts / 6000)}° ${fixed((parts % 6000) / 100, 2)}'`
+  }
   text(on, half(f.position.latitude, ['N', 'S']), 290, 857, 24, C.white)
   text(on, half(f.position.longitude, ['E', 'W']), 290, 890, 24, C.white)
   target(on, f, say, 936)
