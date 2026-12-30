@@ -28,6 +28,7 @@ export interface Launch {
   number: number // the cell's, or the mount's muzzle counted from 1
   time: number
   round: number // the missile's number as its dart carries it
+  kind?: number // and which missile it is (missiles.ts numbered); an older recording says none
 }
 
 export interface Fire {
@@ -151,12 +152,15 @@ export function read(value: unknown): Arms | null {
         lasts: [0, 1].map((k) => held(more[k] ?? CARRIED, 0, CARRIED)) as [number, number], // an older recording says none
       })
     ),
-    launch: rows(v.launch, 1, 3).map(({ name, n: [number, time, round] }) => ({
-      from: name,
-      number,
-      time,
-      round,
-    })),
+    launch: rows(v.launch, 1, 3).map(
+      ({ name, n: [number, time, round], more: [kind] }) => ({
+        from: name,
+        number,
+        time,
+        round,
+        ...(kind !== undefined && { kind }),
+      })
+    ),
     fire: rows(v.fire, 1, 4).map(
       ({ name, n: [time, rounds, rate, speed] }) => ({
         mount: name,
@@ -509,12 +513,12 @@ export function barrel(
   }
 }
 
-// thrown reports whether a round is thrown clear by gas before its motor lights, as a cold
+// thrown reports whether a round, by its kind's number, is thrown clear by gas before its motor lights, as a cold
 // launch from a cell is (world/games/air/round/kind.go cold): its record's motor waits. Such a
 // launch shows the gas that throws it and no flame at the cell, since the flame belongs to the
 // motor, which lights where the round has reached by then
-export function thrown(round: number): boolean {
-  const motor = (numbered(round)?.body as { motor?: { wait?: number }[] } | undefined)?.motor
+export function thrown(kind = 0): boolean {
+  const motor = (numbered(kind)?.body as { motor?: { wait?: number }[] } | undefined)?.motor
   return (motor?.[0]?.wait ?? 0) > 0
 }
 
@@ -590,7 +594,13 @@ export function written(list: readonly Arms[], now: number): string {
       ])
     ),
     launch: list.flatMap((a) =>
-      a.launch.map((v) => [v.from, v.number, when(v.time), v.round])
+      a.launch.map((v) => [
+        v.from,
+        v.number,
+        when(v.time),
+        v.round,
+        ...(v.kind === undefined ? [] : [v.kind]),
+      ])
     ),
     fire: list.flatMap((a) =>
       a.fire.map((v) => [

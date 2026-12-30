@@ -677,6 +677,14 @@ describe('a round in flight is drawn at its distance stage', () => {
     expect(shown(g)).toEqual([false, false])
   })
 
+  it('keeps its full model as far as its distant stage goes, once the booster that stage has is gone', () => {
+    const stage = harness()
+    const g = holder('aim9m')
+    g.userData.bare = { exit: [0, 0, 0] }
+    const seen = [nine * 1.5, nine * 0.9, DOT * 1.1, DOT * 0.5].map((size) => (stage(g, range(2.8702, size)), shown(g)))
+    expect(seen).toEqual([[true, false], [true, false], [true, false], [false, false]])
+  })
+
   it('comes back to its full model only past the 15% margin', () => {
     const stage = harness()
     const g = holder('aim120c')
@@ -734,7 +742,7 @@ describe('a round in flight is drawn at its distance stage', () => {
       const ranges=[], bombs=new Map(), falling=[], motor_seen=(range)=>range, round_flame=(group,exit,range)=>ranges.push([group.userData.round,exit,range]), billows_fill=()=>0, streaks_fill=n=>n, wreckage={ draw:()=>{} }, fires={ present:()=>ranges.push('present') }, blasts_shine=()=>ranges.push('shine'); let _live_particles=0;
       const audio_motor=()=>{}, _nose_heard=new THREE.Vector3(), playback=null, sim_time=0;
       const missiles=[round, { active:false, mesh:{ position:new THREE.Vector3() } }], darts_pool=[dart, { mesh:{ visible:false } }], fox3_pool=[];
-      const arrivals={ step:()=>{} }, ARRIVING=4, loading=false;
+      const arrivals={ step:()=>{} }, ARRIVING=4, loading=false, views_asked=true;
       let running=true, game_paused=false, zoom_wheel=0, view_zoom=1, zoom_target=1, dt=0.05;
       const cfg={ view:"weapon" }, forecast_frame=()=>{}, weapon_look=()=>{}, view_field=()=>45, sea_advance=()=>{}, menu_backdrop=()=>{}, tankers_frame=()=>{}, lot_frame=()=>{};
       const update_camera=()=>camera.position.set(round.mesh.position.x-25,3000,0);

@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest'
 import { flown, KINDS } from './hang'
+import { boost } from './missiles'
 import { glass, glaze, glazed, repack, split, strip } from './model'
 import { dress, holder, joined, motor_seen, MOTOR_SEEN, WHOLE } from './weapons'
 
@@ -220,7 +221,7 @@ describe('the engine draws each round in flight as its own model', () => {
       'round_stage',
       `const _v=new THREE.Vector3(), _dart_q=new THREE.Quaternion(), missiles=[], _nose_heard=new THREE.Vector3(), audio_motor=()=>{}, playback=null, sim_time=0;
       ${declared('const _round_axis=')}\n${declared('const dart_poses=')}\n${declared('const dart_smokes=')}\n${declared('const MOTORS=')}\n${declared('const _flame_way=')}
-      const bombs=new Map(), falling=[];
+      const bombs=new Map(), falling=[], dart_boosters=new Set(), dart_booster=()=>{};   // a round's booster is drilled apart, below
       ${['dress_round', 'draw_darts', 'dart_pose', 'dart_smoke', 'round_turn', 'rounds_frame', 'round_judge', 'round_flame'].map(lift).join('\n')}
       return Object.assign((darts,age,dt)=>{ draw_darts(darts,age,dt); rounds_frame(); }, { poses:dart_poses });` // the frame lights the rounds once the camera has moved (#314)
     )(
@@ -610,5 +611,83 @@ describe('the engine draws each round in flight as its own model', () => {
     expect(engine).toMatch(
       /const missiles=\[\]; for\(let i=0;i<MSL_MAX;i\+\+\)\{ const m=holder\(new THREE\.Mesh\(missile_geo,missile_mat\)\);/
     )
+  })
+})
+
+describe("a ship's round that leaves on a booster", () => {
+  // the engine's own function, on the Standard Missile 6 as its points file and its record have it
+  const points = JSON.parse(readFileSync(fileURLToPath(new URL('../assets/sm6.json', import.meta.url)), 'utf8')) as { points: { exit: number[] }; terminal: { exit: number[] } }
+  const burn = boost('sm6')
+  function flight(launch: object[], playback: object | null = null) {
+    const falling: { piece: THREE.Object3D; vel: THREE.Vector3 }[] = [], scene = new THREE.Group(), clock = { now: 100 }
+    const booster = new Function(
+      'THREE', 'MISSILE_POINTS', 'playback', 'sailing', 'ship_batteries', 'missile_boost', 'scene', 'falling', 'clock', 'SHOTS',
+      `${declared('const dart_boosters=')}\n${lift('dart_booster')}
+      return dart_booster;`.replace(/playback_clock|carrier_time/g, 'clock.now')
+    )(THREE, { sm6: points, aim120c: {} }, playback, [{ number: 1, reel: { battery: { launch } } }], new Map([[1, { launch }]]), boost, scene, falling, clock, 32768) as (group: THREE.Object3D, d: object) => void
+    const round = (name = 'sm6') => {
+      const group = new THREE.Group(), model = new THREE.Group(), part = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.5, 0.5))
+      part.name = 'booster'
+      part.position.x = -1.657
+      model.add(part)
+      group.add(model)
+      Object.assign(group.userData, { round: name, model })
+      return { group, part }
+    }
+    return { booster, falling, scene, clock, round }
+  }
+  const dart = { ship: 1, number: 32769, store: 'sm6', velocity: [0, 600, 0] }
+
+  it('carries it until its first burn ends, and lets it fall once, from where it was', () => {
+    for (const replay of [null, {}]) {
+      const { booster, falling, scene, clock, round } = flight([{ from: 'cells_aft', number: 49, time: 100, round: 32769 }], replay), { group, part } = round()
+      group.position.set(0, 1500, 0)
+      group.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))
+      clock.now = 100 + burn - 0.1
+      booster(group, dart)
+      expect([part.visible, group.userData.bare, falling.length]).toEqual([true, undefined, 0])
+      clock.now = 100 + burn + 0.1
+      booster(group, dart)
+      expect([part.visible, group.userData.bare, falling.length]).toEqual([false, points.terminal, 1])
+      const at = falling[0].piece.getWorldPosition(new THREE.Vector3())
+      expect(at.distanceTo(new THREE.Vector3(0, 1500 - 1.657, 0))).toBeLessThan(1e-6)
+      expect([falling[0].piece.visible, falling[0].piece.parent, falling[0].vel.y > 500]).toEqual([true, scene, true])
+      booster(group, dart)
+      expect(falling).toHaveLength(1)
+    }
+  })
+
+  it('has none left where the launch was not heard of, or where a replay is moved past its fall', () => {
+    const unheard = flight([]), one = unheard.round()
+    unheard.booster(one.group, dart)
+    expect([one.part.visible, unheard.falling.length]).toEqual([false, 0])
+    const moved = flight([{ from: 'cells_aft', number: 49, time: 100, round: 32769 }], {}), two = moved.round()
+    moved.booster(two.group, dart)
+    moved.clock.now = 100 + burn + 8
+    moved.booster(two.group, dart)
+    expect([two.part.visible, moved.falling.length]).toEqual([false, 0])
+  })
+
+  it('is drawn afresh for each round a slot of the pool shows, and leaves one without a booster alone', () => {
+    const { booster, clock, round } = flight([{ from: 'cells_aft', number: 49, time: 100, round: 32769 }, { from: 'cells_aft', number: 50, time: 106, round: 32770 }]), { group, part } = round()
+    clock.now = 107
+    booster(group, dart)
+    expect(part.visible).toBe(false)
+    booster(group, { ...dart, number: 32770 })
+    expect([part.visible, group.userData.bare]).toEqual([true, undefined])
+    const plain = round('aim120c')
+    plain.group.userData.bare = points.terminal
+    booster(plain.group, { ...dart, store: '120c' })
+    expect([plain.part.visible, plain.group.userData.bare]).toEqual([true, undefined])
+  })
+
+  it('burns from its own nozzle once the booster has gone', () => {
+    const at = (bare: object | undefined) => {
+      let exit = 0
+      new Function('camera', 'MOTOR_EXIT', 'motor_seen', 'round_flame', 'round_stage', 'group', `${lift('round_judge')}\n round_judge(group,0,true)`)(
+        { position: new THREE.Vector3() }, { sm6: points.points.exit[0] }, () => 1, (_: object, from: number) => (exit = from), () => {}, { position: new THREE.Vector3(), userData: { round: 'sm6', bare } })
+      return exit
+    }
+    expect([at(undefined), at(points.terminal)]).toEqual([points.points.exit[0], points.terminal.exit[0]])
   })
 })

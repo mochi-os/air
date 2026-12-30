@@ -105,8 +105,8 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // guide writes a LAU-68. It is offered with seven APKWS alone (apkws, below), the
 // LAU-61 serving for the plain rockets, so its label names them.
 // lau131 is the A-10C's LAU-131A/A launcher of seven 2.75 in rockets and lau131-apkws
-// the same with seven APKWS, which fly unguided as yet and so are worth firing no
-// further than the plain ones.
+// the same with seven APKWS, which steer to the point the jet designates (world
+// battle/guided.go), though the sight still ranges them as plain rockets.
 // yj83k is the J-15T's and J-35's anti-ship missile, let go as these are and
 // without its own flight as yet; missile marks one launched by hand and not aimed by
 // its fall, ship one that goes only with a ship held on the radar (engine.ts
@@ -125,8 +125,15 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // go, the server having no flight for one, so it stands by whatever is armed
 // (engine.ts release_ready). agm65e is the F/A-18C's, the Marine Corps' laser-guided
 // one, captive too, MAV on its stores page (the guide). agm84d is the F/A-18C's
-// Harpoon, hung on the pylon's BRU-32 by its own lugs and captive as well, HPD there
-// (the guide). suu25 is its dispenser of eight LUU-2
+// Harpoon, hung on the pylon's BRU-32 by its own lugs, HPD on its stores page (the
+// guide). The server flies it and lets it go (world round.Kinds and battle.Bombs
+// agm84d), and its charge is that record's; it stays captive here, with no ship of
+// the YJ-83K's kind, until its cockpit pages are wired, which is what ends the
+// pilot's half (task #75 of the weapons session). Flipping it then means dropping
+// captive and marking it ship, so that it too goes only with a ship held on the
+// radar: three assertions read it as carried only (stores, delivery and aiming),
+// and the STORES page's harness needs ship_held, which release_ready asks for
+// before it looks at captive (armament-cockpit.test.ts). suu25 is its dispenser of eight LUU-2
 // illumination flares: holds is what a dispenser lets go one at a time, staying on
 // the jet, and how many it is filled with (world/games/air/battle/flare.go
 // Magazines). luu2 is one of them on its way down, which no station takes.
@@ -154,7 +161,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75, guidance: 'laser' },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
-  agm84d: { mnemonic: 'HPD', retard: false, diameter: 0.343, name: 'AGM-84D', missile: true, captive: true },
+  agm84d: { mnemonic: 'HPD', retard: false, charge: 97.5, diameter: 0.343, name: 'AGM-84D', pounds: 1200, missile: true, captive: true },
   agm88: { mnemonic: 'AG88', mnemonics: { [STANDARD]: 'HARM' }, retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
   kh58: { mnemonic: 'KH58', retard: false, charge: 60, diameter: 0.38, name: 'Kh-58UShK', pounds: 1400, missile: true },
   kh69: { mnemonic: 'KH69', retard: false, charge: 90, diameter: 0.4, name: 'Kh-69', pounds: 1700, missile: true },
@@ -222,7 +229,9 @@ export const MISSILES: Record<string, { name: string; label: string }> = {
   hhq9: { name: 'HHQ-9', label: 'HHQ-9' },
   hq10: { name: 'HQ-10', label: 'HQ-10' },
   sm2: { name: 'SM-2', label: 'SM-2' },
+  sm6: { name: 'SM-6', label: 'SM-6' },
   yj83k: { name: 'YJ-83K', label: 'YJ-83K' },
+  agm84d: { name: 'AGM-84D', label: 'HARPOON' },
 }
 export type Guidance = 'heater' | 'radar'
 const PLAIN: Record<Guidance, string> = { heater: '9m', radar: '120c' }

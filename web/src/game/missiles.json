@@ -187,6 +187,78 @@
     "far": 40000,
     "warhead": 1
   },
+  "agm84d": {
+    "name": "agm84d",
+    "number": 23,
+    "body": {
+      "empty": 480,
+      "motor": [
+        {
+          "wait": 1,
+          "near": 0,
+          "thrust": 2940,
+          "fuel": 60,
+          "flow": 0.09993218887183697,
+          "hold": 0.85,
+          "least": 0.1
+        }
+      ],
+      "reference": 1,
+      "drag": [
+        [
+          0,
+          0.037
+        ],
+        [
+          0.85,
+          0.037
+        ],
+        [
+          0.95,
+          0.04
+        ],
+        [
+          1,
+          0.079
+        ],
+        [
+          1.2,
+          0.07
+        ],
+        [
+          1.5,
+          0.056
+        ]
+      ],
+      "lift": 0.68,
+      "induced": 0.9,
+      "structure": 58.8399,
+      "vector": 0,
+      "thrusters": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.5,
+      "loft": 0,
+      "climb": 0,
+      "full": 0,
+      "fade": 0,
+      "skim": 30,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 30000,
+      "terminal": 25000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 900,
+    "fuse": 10,
+    "arming": 2,
+    "turn": 4,
+    "far": 220000,
+    "warhead": 2.86
+  },
   "agm88": {
     "name": "agm88",
     "number": 14,
@@ -1525,6 +1597,90 @@
   "sm2": {
     "name": "sm2",
     "number": 20,
+    "body": {
+      "empty": 308,
+      "motor": [
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 119819.43272727272,
+          "fuel": 280,
+          "flow": 50.90909090909091
+        },
+        {
+          "wait": 0,
+          "near": 0,
+          "thrust": 11297.2608,
+          "fuel": 120,
+          "flow": 4.8
+        }
+      ],
+      "reference": 1.782,
+      "drag": [
+        [
+          0,
+          0.017
+        ],
+        [
+          0.85,
+          0.017
+        ],
+        [
+          1,
+          0.047
+        ],
+        [
+          1.5,
+          0.038
+        ],
+        [
+          2,
+          0.032
+        ],
+        [
+          3,
+          0.026
+        ],
+        [
+          4,
+          0.023
+        ],
+        [
+          6,
+          0.021
+        ]
+      ],
+      "lift": 0.4,
+      "induced": 0.95,
+      "structure": 294.1995,
+      "vector": 0,
+      "thrusters": 19000
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.4363323129985824,
+      "climb": 0.7853981633974483,
+      "full": 45000,
+      "fade": 22000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 25000,
+      "terminal": 12000,
+      "gimbal": 0.5,
+      "field": 0.9914
+    },
+    "battery": 240,
+    "fuse": 28,
+    "arming": 2,
+    "turn": 4,
+    "far": 150000,
+    "warhead": 1.86
+  },
+  "sm6": {
+    "name": "sm6",
+    "number": 22,
     "body": {
       "empty": 308,
       "motor": [

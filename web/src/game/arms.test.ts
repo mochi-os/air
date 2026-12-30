@@ -70,7 +70,10 @@ describe('read', () => {
         ['gun', 10, 40, 12, 20, -5, 0.25, 7],
         ['gun', 10, 40, 12, 20, -5], // as a recording from before a turn said how long it lasts
       ],
-      launch: [['cells_forward', 7, 11.5, 300]],
+      launch: [
+        ['cells_forward', 7, 11.5, 300, 17],
+        ['cells_forward', 8, 12.5, 301], // as a recording from before it said which missile
+      ],
       fire: [['gun', 12, 4, 0.7, 900]],
       burst: [[1, 2, 3, 13, 3]],
       decoys: [['decoy_port', 2, 14, 100, 60, 5, 17]],
@@ -85,7 +88,10 @@ describe('read', () => {
         aim(10, 40, 12, [20, -5], 'gun', [0.25, 1]),
         aim(10, 40, 12, [20, -5]),
       ],
-      launch: [{ from: 'cells_forward', number: 7, time: 11.5, round: 300 }],
+      launch: [
+        { from: 'cells_forward', number: 7, time: 11.5, round: 300, kind: 17 },
+        { from: 'cells_forward', number: 8, time: 12.5, round: 301 },
+      ],
       fire: [{ mount: 'gun', time: 12, rounds: 4, rate: 0.7, speed: 900 }],
       burst: [{ at: [1, 2, 3], time: 13, charge: 3 }],
       decoys: [
@@ -796,6 +802,7 @@ describe('a round thrown out of its cell before its motor lights', () => {
     expect(thrown(MISSILES.hq10.number)).toBe(false) // hot out of her launcher's tube, where her HHQ-9 is thrown from its cell
     expect(thrown(MISSILES['120c'].number)).toBe(false)
     expect(thrown(0)).toBe(false)
+    expect(thrown()).toBe(false)
   })
 })
 
@@ -812,7 +819,7 @@ describe('in the game', () => {
   })
 
   it('draws a cold launch as gas without a flame, and every other with one', () => {
-    expect(source).toContain('lit=!arms_thrown(m.round)')
+    expect(source).toContain('lit=!arms_thrown(m.kind)')
     expect(source).toContain('if(age<0.35&&lit) muzzle_flash(l,cell?7:2.5);')
     expect(source).toContain('if(!launch_smoke(l,cell)) break;')
     expect(source).toContain('if(lit&&age<PLUMED) launch_light(l,cell,1-age/PLUMED); }') // in every picture, not in those a puff leaves in
