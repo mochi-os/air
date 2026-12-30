@@ -23,15 +23,15 @@ def land(name, model, points=None, assets=ASSETS):
 	if Path(model).read_bytes()[:4] != b"glTF":
 		raise ValueError(f"land: {model} is no model")
 	if points:
-		text, there = Path(points).read_text(), at / f"{name}-new.json"
+		text, there = Path(points).read_text(), at / f"{name}.json"
 		document = json.loads(text)
 		kept = json.loads(there.read_text()).get("stages") if there.exists() else None
 		if kept and "stages" not in document:
 			text = json.dumps(document | {"stages": kept}, indent="\t") + "\n"
-		(at / f"{name}-new.json.landing").write_text(text)
+		(at / f"{name}.json.landing").write_text(text)
 		moves.append(there)
-	shutil.copyfile(model, at / f"{name}-new.glb.landing")
-	moves.append(at / f"{name}-new.glb")
+	shutil.copyfile(model, at / f"{name}.glb.landing")
+	moves.append(at / f"{name}.glb")
 	for to in moves:
 		os.replace(f"{to}.landing", to)
 	return kept

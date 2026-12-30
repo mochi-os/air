@@ -38,10 +38,23 @@ def discs(nozzles, sides=16):
 	return np.array(out)
 
 
+def evened(model, name, material, image):
+	# A part's colour averaged over its faces: a small flat door's few triangles have every corner on its dark seam
+	cuts = 8
+	inside = np.array([[(a + k) / cuts, (b + k) / cuts] for a in range(cuts) for b in range(cuts - a) for k in (1 / 3, 2 / 3) if a + b + 2 * k < cuts])
+	weights = np.column_stack([1 - inside.sum(1), inside])
+	node = next(n for n in model.nodes if n["name"] == name)
+	pieces = [(tris, stages.sample(image[0], np.einsum("sk,tkc->tsc", weights, uv.reshape(-1, 3, 2)).reshape(-1, 2)).reshape(len(tris), -1, 3) * image[1])
+		for (tris, wears), uv in zip(model.meshes[node["mesh"]], model.uvs[node["mesh"]]) if wears == material]
+	return stages.mean(*stages.joined(pieces))
+
+
 def posed(model, joints, drives, images, owner=None):
 	drives = {k: v for k, v in drives.items() if k != "gear"} | ({k: drives["gear"] for k in GEAR} if "gear" in drives else {})
 	out = [(name, tris, np.broadcast_to(stages.TINT, colours.shape).copy() if name.startswith(WITHIN) else colours, material, store)
 		for name, tris, colours, material, store in plain(model, joints, drives, images, owner)]
+	out = [(name, tris, np.broadcast_to(evened(model, name, material, images[material]), colours.shape).copy() if name.startswith("gear_") and material == stages.STOWED else colours, material, store)
+		for name, tris, colours, material, store in out]
 	glow = discs(DOCUMENT["points"]["nozzles"])
 	return [*out, ("burner", glow, np.broadcast_to(np.array(stages.FLAT["burner"]), glow.shape).copy(), "burner", None)]
 
@@ -50,4 +63,4 @@ stages.posed = posed
 
 if __name__ == "__main__":
 	DOCUMENT = json.loads(Path(sys.argv[2]).read_text())
-	stages.build(*sys.argv[1:5])
+	stages.build(*sys.argv[1:5], stages.STOWED)     # the doors' skins wear the same finish as the F/A-18C's

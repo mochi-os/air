@@ -1,0 +1,182 @@
+{
+	"frame": {
+		"origin": {
+			"station": 1600.0,
+			"about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"fin_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.1,
+		"diameter": 0.16,
+		"nose": [
+			1.6,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-1.5,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.7,
+			0.08,
+			0.0
+		],
+		"lugs": [
+			[
+				0.7,
+				0.08,
+				0.0
+			],
+			[
+				-0.78,
+				0.08,
+				0.0
+			]
+		],
+		"hangers": {
+			"about": "each shoe's front right and rear left top corners",
+			"forward": [
+				[
+					0.7,
+					0.098,
+					0.0065
+				],
+				[
+					0.64,
+					0.098,
+					-0.0065
+				]
+			],
+			"aft": [
+				[
+					-0.78,
+					0.098,
+					0.0065
+				],
+				[
+					-0.85,
+					0.098,
+					-0.0065
+				]
+			]
+		},
+		"fins": {
+			"shaft": -1.24,
+			"tips": {
+				"fin_lower_left": [
+					-1.29528,
+					-0.16928,
+					-0.17154
+				],
+				"fin_lower_right": [
+					-1.29528,
+					-0.17154,
+					0.16928
+				],
+				"fin_upper_left": [
+					-1.29528,
+					0.17154,
+					-0.16928
+				],
+				"fin_upper_right": [
+					-1.29528,
+					0.16928,
+					0.17154
+				]
+			}
+		},
+		"reach": {
+			"up": 0.17154,
+			"down": -0.17154,
+			"side": 0.17154
+		}
+	},
+	"stages": {
+		"far": 1.9
+	}
+}

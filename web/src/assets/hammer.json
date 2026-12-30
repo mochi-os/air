@@ -1,0 +1,232 @@
+{
+	"frame": {
+		"origin": {
+			"station": 1868,
+			"about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"fin_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.69466,
+				-0.71934
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.69466,
+				0.71934
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.69466,
+				-0.71934
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.69466,
+				0.71934
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"wing_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.61566,
+				0.78801
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.0821
+				]
+			]
+		},
+		"wing_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.61566,
+				0.78801
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.0821
+				]
+			]
+		},
+		"wing_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-0.71325,
+				-0.70091
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.0821
+				]
+			]
+		},
+		"wing_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.71325,
+				-0.70091
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.0821
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.0,
+		"diameter": 0.273,
+		"nose": [
+			1.868,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-1.132,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.165,
+			0.0
+		],
+		"lugs": [
+			[
+				0.178,
+				0.165,
+				0.0
+			],
+			[
+				-0.178,
+				0.165,
+				0.0
+			]
+		],
+		"fins": {
+			"shaft": 1.068,
+			"tips": {
+				"fin_lower_left": [
+					1.03602,
+					-0.26112,
+					-0.26637
+				],
+				"fin_lower_right": [
+					1.06698,
+					-0.26112,
+					0.26637
+				],
+				"fin_upper_left": [
+					1.06698,
+					0.26112,
+					-0.26637
+				],
+				"fin_upper_right": [
+					1.03602,
+					0.26112,
+					0.26637
+				]
+			}
+		},
+		"span": 1.2932,
+		"reach": {
+			"up": 0.26153,
+			"down": -0.26153,
+			"side": 0.2707
+		}
+	},
+	"stages": {
+		"far": 1.8
+	}
+}

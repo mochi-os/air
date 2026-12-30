@@ -1,0 +1,146 @@
+{
+	"frame": {
+		"origin": {
+			"station": 2446,
+			"about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"fin_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				-1.0
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.0,
+				1.0
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"wing_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				-1.0,
+				0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.1432
+				]
+			]
+		},
+		"wing_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				1.0,
+				0.0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1.1432
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 5.1,
+		"width": 0.624,
+		"depth": 0.496,
+		"nose": [
+			2.446,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-2.654,
+			-0.0295,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.0,
+			0.25275,
+			0.0
+		],
+		"lugs": [
+			[
+				0.381,
+				0.25275,
+				0.0
+			],
+			[
+				-0.381,
+				0.25275,
+				0.0
+			]
+		],
+		"fins": {
+			"tips": {
+				"fin_left": [
+					-2.296,
+					-0.04043,
+					-0.589
+				],
+				"fin_right": [
+					-2.296,
+					-0.04043,
+					0.589
+				]
+			}
+		},
+		"span": 2.83,
+		"reach": {
+			"up": 0.402,
+			"down": -0.556,
+			"side": 0.589
+		}
+	},
+	"stages": {
+		"far": 5.0
+	}
+}
