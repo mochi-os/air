@@ -6,26 +6,111 @@
 		"fins": {"value": 1070, "unit": "mm", "source": "designation66", "note": "the tail fins open, tip to tip, 42 in; 534.5 off the axis in pima9642"},
 		"weight": {"value": 708, "unit": "kg", "source": "designation66", "note": "1,558 lb, of the Medium Range blocks"}
 	},
+	"sm6": {
+		"length": {"value": 4914, "unit": "mm", "source": "photo match", "note": "the missile without its booster, the last 32 inside the clamp; the air-launched AIM-174B, the same without its booster, is given as about 5 m"},
+		"diameter": {"value": 342.9, "unit": "mm", "source": "designation174", "note": "13.5 in, given there as 0.34 m"},
+		"fins": {"value": 1070, "unit": "mm", "source": "photo match", "note": "the tail fins open, tip to tip: 1,060 in the four photos, 1,070 on the Standard Missile 2, whose fins they are. The 1.57 m printed in designation174 fits no part of the round in any photo, whose wings span 703"},
+		"weight": {"value": 860, "unit": "kg", "source": "designation174", "note": "1,890 lb, given there of the AIM-174B"}
+	},
+	"booster": {
+		"length": {"value": 1671, "unit": "mm", "source": "photo match", "note": "from the front of its clamp to its nozzles' mouths"},
+		"diameter": {"value": 533.4, "unit": "mm", "source": "designation174", "note": "21 in, given there as 0.53 m, without its ridges"},
+		"weight": {"value": 640, "unit": "kg", "source": "designation174", "note": "what the whole round's 1,500 kg leaves"}
+	},
 	"whole": {
 		"sm2": {"value": 600, "unit": "mm", "guessed": "how wide the inside of its canister is, square: a Mk 13 canister is 635 mm outside, less its walls"},
-		"fairing": {"value": [[698, 186], [760, 209], [830, 239], [858, 246], [902, 232], [961, 206]], "unit": "mm", "source": "photo match", "note": "the infrared seeker's fairing, seen against the smoke in top: stations, and how far off the axis its ridge stands (3 mm)"},
-		"fittings": {"value": [
-			["a wing's foot", [45, 135, 225, 315], 2700, 8, 208], ["a wing's foot, its other side", [45, 135, 225, 315], 2700, -8, 208], ["a strake", [45, 135, 225, 315], 3900, 12, 200], ["a strake's block", [45, 135, 225, 315], 4360, 14, 190],
-			["a forward shoe", [0, 180], 2160, 39, 195], ["a forward shoe, its other half", [0, 180], 2160, -39, 195], ["between the forward shoes", [0, 180], 2160, 6, 184], ["an aft shoe", [0, 180], 4122, 0, 207],
-			["the channel along the top", [0], 3000, 0, 173.5], ["no channel along the bottom", [180], 3000, 0, 171.45], ["the skin beside a wing", [45, 135, 225, 315], 2700, 40, 171.45], ["the seeker's fairing toward its side", [90], 858, 25, 236.6]
-		], "unit": "mm", "source": "photo match", "note": "what stands on the body: the rolls it stands at, a station, how far beside that roll toward the larger, and how far out it reaches there, square to that roll's side (the skin's own as its radius)"},
-		"faces": {"value": [
-			["a strake's screw", 3798, 189, -17.6, 17.6], ["a strake between its screws", 3870, 189, -16.25, 16.25], ["the plate on the folding half", 4505, 270, -10, 5], ["the lock's housing", 4600, 259, -13.5, 5], ["the blade past them", 4560, 400, -5, 5], ["the round boss", 4508, 212, -10, 8.5]
-		], "unit": "mm", "source": "photo match", "note": "the tail fins standing open and the strakes ahead of them: a station, how far off the axis, and how far its two faces lie from its middle there, the smaller roll's side negative"},
-		"breaks": {"value": [[1563, 1590.5, -11, 11]], "source": "photo match", "note": "where the yellow band is broken at the top, a degree and a half more either side: between two stations and two rolls, no edge to read; `colours` reads the white there"},
-		"colours": {"value": [
-			["radome", 300, [0, 90, 180, 270]], ["paint", 1200, [0, 90, 180, 270]], ["explosive", 1577, [30, 130, 180, 230]], ["paint", 1577, [354]], ["bare", 1720, [0, 90, 180, 270]], ["propellant", 3580, [0, 90, 180, 270]],
-			["window", 840, [350, 170]], ["strip", 840, [11.5, 191.5]], ["paint", 1850, [286]], ["bare", 1850, [106]], ["paint", 840, [35, 215]]
-		], "source": "photo match", "note": "the paint at a station and rolls"},
-		"lettering": {"value": [
-			["the radome's warning", [658, 698], [-87, -40], 0.12, 0.5], ["the radome's warning, its other half", [658, 698], [43, 90], 0.12, 0.5], ["the warhead's mark", [1570, 1583.5], [-100, -76], 0.12, 0.5], ["the warhead's mark opposite", [1570, 1583.5], [80, 104], 0.12, 0.5],
-			["the motor's lettering", [2771, 2915], [250, 302], 0.04, 0.4], ["no lettering on the motor's other side", [2771, 2915], [70, 122], 0, 0.01]
-		], "source": "photo match", "note": "how much of a patch, by its stations and rolls, is darker than the paint round it, least and most"}
+		"sm6": {"value": 600, "unit": "mm", "guessed": "as the Standard Missile 2's: a Mk 21 canister is as wide"},
+		"booster": {"value": 600, "unit": "mm", "guessed": "as its round's"},
+		"length": {"value": 6553, "unit": "mm", "source": "designation174", "note": "21 ft 6 in with the booster, given there as 6.55 m; it sets the photos' scale along the round"},
+		"joint": {"value": 4882, "unit": "mm", "source": "photo match", "note": "where the booster's clamp begins, over the last 32 mm of the missile's tail"},
+		"gravity": {"value": 4013, "unit": "mm", "guessed": "the whole round's, from its stages' masses at their own guessed centres"}
+	},
+	"checks": {
+		"sm2": {
+			"fairing": {"value": [[698, 186], [760, 209], [830, 239], [858, 246], [902, 232], [961, 206]], "unit": "mm", "source": "photo match", "note": "the infrared seeker's fairing, seen against the smoke in top: stations, and how far off the axis its ridge stands (3 mm)"},
+			"fittings": {"value": [
+				["a wing's foot", [45, 135, 225, 315], 2700, 8, 208], ["a wing's foot, its other side", [45, 135, 225, 315], 2700, -8, 208], ["a strake", [45, 135, 225, 315], 3900, 12, 200], ["a strake's block", [45, 135, 225, 315], 4360, 14, 190],
+				["a forward shoe", [0, 180], 2160, 39, 195], ["a forward shoe, its other half", [0, 180], 2160, -39, 195], ["between the forward shoes", [0, 180], 2160, 6, 184], ["an aft shoe", [0, 180], 4122, 0, 207],
+				["the channel along the top", [0], 3000, 0, 173.5], ["no channel along the bottom", [180], 3000, 0, 171.45], ["the skin beside a wing", [45, 135, 225, 315], 2700, 40, 171.45], ["the seeker's fairing toward its side", [90], 858, 25, 236.6]
+			], "unit": "mm", "source": "photo match", "note": "what stands on the body: the rolls it stands at, a station, how far beside that roll toward the larger, and how far out it reaches there, square to that roll's side (the skin's own as its radius)"},
+			"faces": {"value": [
+				["a strake's screw", 3798, 189, -17.6, 17.6], ["a strake between its screws", 3870, 189, -16.25, 16.25], ["the plate on the folding half", 4505, 270, -10, 5], ["the lock's housing", 4600, 259, -13.5, 5], ["the blade past them", 4560, 400, -5, 5], ["the round boss", 4508, 212, -10, 8.5]
+			], "unit": "mm", "source": "photo match", "note": "the tail fins standing open and the strakes ahead of them: a station, how far off the axis, and how far its two faces lie from its middle there, the smaller roll's side negative"},
+			"breaks": {"value": [[1563, 1590.5, -11, 11]], "source": "photo match", "note": "where the yellow band is broken at the top, a degree and a half more either side: between two stations and two rolls, no edge to read; `colours` reads the white there"},
+			"colours": {"value": [
+				["radome", 300, [0, 90, 180, 270]], ["paint", 1200, [0, 90, 180, 270]], ["explosive", 1577, [30, 130, 180, 230]], ["paint", 1577, [354]], ["bare", 1720, [0, 90, 180, 270]], ["propellant", 3580, [0, 90, 180, 270]],
+				["window", 840, [350, 170]], ["strip", 840, [11.5, 191.5]], ["paint", 1850, [286]], ["bare", 1850, [106]], ["paint", 840, [35, 215]]
+			], "source": "photo match", "note": "the paint at a station and rolls"},
+			"lettering": {"value": [
+				["the radome's warning", [658, 698], [-87, -40], 0.12, 0.5], ["the radome's warning, its other half", [658, 698], [43, 90], 0.12, 0.5], ["the warhead's mark", [1570, 1583.5], [-100, -76], 0.12, 0.5], ["the warhead's mark opposite", [1570, 1583.5], [80, 104], 0.12, 0.5],
+				["the motor's lettering", [2771, 2915], [250, 302], 0.04, 0.4], ["no lettering on the motor's other side", [2771, 2915], [70, 122], 0, 0.01]
+			], "source": "photo match", "note": "how much of a patch, by its stations and rolls, is darker than the paint round it, least and most"}
+		},
+		"sm6": {
+			"fittings": {"value": [
+				["a wing's foot", [45, 135, 225, 315], 2700, 8, 205],
+				["a wing's foot, its other side", [45, 135, 225, 315], 2700, -8, 205],
+				["a strake", [45, 135, 225, 315], 3900, 12, 200],
+				["a strake's block", [45, 135, 225, 315], 4550, 14, 190],
+				["a cover beside a strake", [45, 135, 225, 315], 4610, 49, 166],
+				["a cover, its other side", [45, 135, 225, 315], 4610, -49, 166],
+				["a lug beside a wing", [45, 135, 225, 315], 2020, 27, 171.1], ["a hub's bolt", [45, 135, 225, 315], 4705.5, 23.3, 169.8, 0.2], ["a hub's bolt, its other side", [45, 135, 225, 315], 4705.5, -23.3, 169.8, 0.2], ["a hub's face beyond its bolts", [45, 135, 225, 315], 4704, 34, 168.95],
+				["the skin between the wings", [0, 90, 180, 270], 2700, 0, 171.45],
+				["the skin ahead of the wings", [0, 90, 180, 270], 1300, 0, 171.45]
+			], "unit": "mm", "source": "photo match", "note": "what stands on the body, as the Standard Missile 2's"},
+			"faces": {"value": [
+				["a strake's screw", 3851.7, 177, -20.9, 20.9],
+				["a strake between its screws", 3950, 185, -18.2, 18.2],
+				["the tongue, flush with the blade", 4700, 270, -5, 5],
+				["the lock's tube", 4794, 249.5, -12.5, 12.5],
+				["the blade past them", 4754, 400, -5, 5],
+				["the tongue's foot on the hub", 4702, 176, -6, 6]
+			], "unit": "mm", "source": "photo match", "note": "the tail fins and strakes, as the Standard Missile 2's"},
+			"edge": {"value": 0.8, "unit": "mm", "source": "the build", "note": "how far a band's painted edge may stray as its sheet is read: half the sheet's texel, 1.65 mm on this round, the most it can where two of the sheet's pieces meet on the edge itself"},
+			"breaks": {"value": [[1831, 2166, 232, 308]], "source": "photo match", "note": "where the dark section is broken by its one white quarter, half a degree more either side: no edges to read; `colours` reads the white there"},
+			"colours": {"value": [
+				["paint", 300, [0, 90, 180, 270]],
+				["paint", 1300, [0, 90, 180, 270]],
+				["explosive", 1643, [0, 45, 180]],
+				["bare", 2000, [357, 87, 177]],
+				["paint", 2000, [270]],
+				["propellant", 3801, [0, 90, 180, 270]],
+				["window", 868, [16.6, 196.6]],
+				["strip", 886, [355, 175]],
+				["paint", 2065, [35.5, 54.5]]
+			], "source": "photo match", "note": "the paint at a station and rolls"},
+			"lettering": {"value": [
+				["the motor's lettering", [3005, 3149], [250, 302], 0.04, 0.4],
+				["no lettering on the motor's other side", [3005, 3149], [70, 122], 0, 0.01],
+				["the warhead's mark", [1636, 1650], [-100, -76], 0.12, 0.6]
+			], "source": "photo match", "note": "how much of a patch is darker than the paint round it, least and most"}
+		},
+		"booster": {
+			"fittings": {"value": [
+				["a ridge", [45, 135, 225, 315], 600, 0, 276],
+				["a ridge's edge", [45, 135, 225, 315], 600, 28, 276],
+				["the skin beside a ridge", [45, 135, 225, 315], 600, 64, 266.7],
+				["the shoulder at 78", [0, 90, 180, 270], 78, 0, 201],
+				["the shoulder at 118", [0, 90, 180, 270], 118, 0, 241],
+				["the shoulder at 133", [0, 90, 180, 270], 133, 0, 250],
+				["a ridge over the shoulder", [45, 135, 225, 315], 130, 0, 258], ["a ridge where the shoulder is steepest", [45, 135, 225, 315], 64, 0, 197.5],
+				["a pad of the clamp", [17, 73, 197, 253], 25, 0, 168],
+				["the clamp between its pads", [45, 135, 225, 315], 20, 0, 160]
+			], "unit": "mm", "source": "photo match", "note": "what stands on the body, as the Standard Missile 2's"},
+			"faces": {"value": [
+
+			], "unit": "mm", "source": "photo match", "note": "the tail fins and strakes, as the Standard Missile 2's"},
+			"colours": {"value": [
+				["paint", 500, [0, 90, 180, 270]],
+				["propellant", 907, [0, 90, 180, 270]], ["propellant", 907, [45, 135, 225, 315]],
+				["skirt", 1583, [0, 90, 180, 270]],
+				["paint", 1300, [0, 90, 180]]
+			], "source": "photo match", "note": "the paint at a station and rolls"},
+			"lettering": {"value": [
+				["the motor's lettering", [1190, 1334], [254, 286], 0.04, 0.4],
+				["no lettering on its other side", [1190, 1334], [74, 106], 0, 0.01]
+			], "source": "photo match", "note": "how much of a patch is darker than the paint round it, least and most"}
+		}
 	},
 	"layout": {
 		"wear": {"value": {"sections": 0.015, "mottle": 0.02, "grain": 0.008, "seams": 0.04, "smudges": 0.0, "scuffs": 0.0, "edges": 0.0, "edge": 0.3, "fade": 0.02, "bare": [150, 152, 156]}, "guessed": "as the J-15T's missiles: rounds out of sealed cells, clean in every photo"},
@@ -124,6 +209,159 @@
 					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4504, 4512], "across": [181, 189], "kind": "disc", "opacity": 0.9},
 					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4500.5, 4515.5], "across": [205, 219], "kind": "disc", "opacity": 0.55}
 				]}, "measured": "joints, screws, panels, windows and the radome's warning cast from the four solved photos: launch and top see its top and left, pima9642 its left side and pima9644 its underside, where the windows and shoes are the same half a turn on; the motor's blocks of lettering placed from launch3. That the sides no photo shows carry the same is guessed, and so is what the smaller lettering says"}
+		},
+		"sm6": {
+			"about": "The missile without its booster. Four photos of the round at White Sands (museum704, museum048, museum701, museum055), their cameras solved together with 468 marks to 1.7, 0.8, 1.4 and 1.9 px; stations good to 7 mm, distances off the axis to 3. Its black and white blocks, a test round's, and the pin on its right, which no other photo of the type shows, are left out",
+			"sides": 48,
+			"even": true,
+			"gravity": {"value": 2780, "guessed": "as the Standard Missile 2's, moved aft with its motor"},
+			"profile": {"value": [[0, 0], [2, 3.2], [7, 5.7], [13, 8.8], [20, 12.1], [40, 19.6], [60, 26.4], [85, 35.6], [110, 44.9], [140, 56.0], [170, 67.0], [205, 79.7], [240, 91.9], [280, 104.8], [320, 116.5], [365, 128.1], [410, 138.2], [460, 147.8], [510, 155.5], [565, 161.8], [620, 166.2], [655, 167.8], [689, 168.9], [780, 171.45], [4584, 171.45], [4624, 170.2], [4694, 165.2], [4794, 157.8], [4891, 150.6], [4914, 149]], "measured": "the nose is one curve through its outlines in museum704 and museum048, 1.3 mm rms; the tail is the Standard Missile 2's, whose motor and steering section it shares, 194 mm further aft: its joint, fins and hinge read 191 to 200 further aft here"},
+			"bands": {"value": [[0, 13, "tip"], [1624, 1662, "explosive"], [1831.8, 2165, "bare"], [3778.2, 3824, "propellant"]], "measured": "the dark tip, dark section and brown band in museum704 and museum048; the yellow band, which the museum's round lacks, from the live round in profile11, between the wings' tips and the joint ahead, to 6 mm"},
+			"wings": {"value": {"outline": [[1672.6, 160], [1672.6, 172], [1981.8, 351.5], [3168.3, 350.7], [3437, 200], [3437, 160]], "thickness": 9, "bevel": 2.5, "parts": [{"ridge": [[1674.5, [[1.5, 165], [1.5, 171.8], [1, 172.5], [0.5, 173]]], [1702, [[11, 165], [11, 171.2], [5.5, 181], [4.6, 187]]], [1746, [[21.4, 165], [21.4, 171], [8, 205], [4.6, 212]]], [3345, [[21.4, 165], [21.4, 171], [8, 205], [4.6, 212]]], [3435, [[21.4, 165], [21.4, 171], [15.5, 194], [4.6, 200]]]]}]}, "measured": "the outline in all four photos, 2 mm; its foot from museum704, 21 to either side at the skin; the blade's thickness, 9, is guessed as the Standard Missile 2's"},
+			"fins": {"value": {"outline": [[4546, 197], [4675, 534.5], [4803, 439], [4891, 180]], "thickness": 12, "hinge": 4702, "bevel": 3, "parts": [{"sheet": [[4655, 176, 194.6], [4659, 167, 194.4], [4742, 167, 190.3], [4746, 176, 190.1]], "across": [-6, 6], "tuck": [4, 2]}], "fold": {"radius": 226.5, "thickness": 10, "barrel": 5.2, "turn": 115, "root": [[4568, 4634], [4756, 4846]], "tip": [[4636, 4754]], "parts": [{"oval": [[4737, 249.5, 12.5, 18], [4838, 249.5, 12.5, 18], [4848, 249.5, 11.2, 15.5], [4854, 249.5, 8.6, 11.5], [4857, 249.5, 5.3, 6]]}]}}, "measured": "their corners in the four photos, 10 mm along and 5 off the axis, where they are the Standard Missile 2's moved 194 mm aft; the fold, the tongue's foot and the lock's tube, which stands out on both faces, from museum055, museum704 and museum048, 4 mm. Which way the outer half folds, how far, both thicknesses and how far the tube stands out are guessed"},
+			"nozzle": {"value": {"exit": 106, "throat": 62, "depth": 330, "liner": [50, 44, 40], "bottom": "soot"}, "measured": "the Standard Missile 2's, by the same motor; how deep it runs and narrows is guessed"},
+			"lugs": {"value": [], "measured": "none"},
+			"mount": {"value": 2780, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [224, 224, 221], "measured": "white, as the Standard Missile 2's: profile11 and museum048"},
+			"atlas": {"value": 3072},
+			"finishes": {"value": {"bare": [62, 58, 54], "window": [84, 88, 94], "strip": [126, 126, 122], "streak": [112, 108, 102], "tip": [70, 66, 62], "rim": [58, 58, 60], "soot": [20, 19, 18], "black": [28, 28, 30], "metal": [150, 150, 146], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye, from museum704's shade and museum048's sun; the windows give back the sky"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "bare": [0.42, 0.35], "explosive": [0.45, 0.0], "propellant": [0.4, 0.0], "rim": [0.55, 0.2], "window": [0.35, 0.0], "soot": [0.9, 0.0], "liner": [0.85, 0.0], "black": [0.6, 0.0], "metal": [0.42, 0.4], "streak": [0.5, 0.1], "tip": [0.5, 0.2]}, "bare": [0.45, 0.45], "mottle": 0.04}, "guessed": "as the Standard Missile 2's, by eye"},
+			"fittings": {"value": [
+				{"name": "strake", "rolls": [45, 135, 225, 315], "paint": "paint", "bevel": 1.2, "ridge": [[3166, [[21, 162], [21, 171], [16, 196], [12.5, 200]]], [4448, [[21, 162], [21, 171], [16, 196], [12.5, 200]]]]},
+				{"name": "strake_end", "rolls": [45, 135, 225, 315], "paint": "paint", "ridge": [[4450, [[22, 158], [22, 171.5], [17, 187], [14, 190]]], [4624, [[22, 158], [22, 170.5], [17, 187], [14, 190]]], [4642, [[19, 158], [19, 169], [15.5, 184], [12.5, 187]]], [4652, [[13, 158], [13, 168.5], [10.5, 178], [8, 180]]], [4656, [[6, 158], [6, 168], [5, 171], [4, 172]]]]},
+				{"name": "stud", "rolls": [45, 135, 225, 315], "paint": "black", "studs": [3205.4, 3280.4, 3355.6, 3431, 3506, 3581, 3648.5, 3735.8, 3851.7, 4050.9, 4249.6, 4399.6], "height": 177, "radius": 3.2, "sides": [18, 20.9]},
+				{"name": "cover_edge", "rolls": [28.6, 61.4, 118.6, 151.4, 208.6, 241.4, 298.6, 331.4], "paint": "black", "cover": [[4583.4, 9.4, 164, 171.8], [4634.4, 9.4, 163, 170.3], [4646.8, 6.4, 162, 169.8]]},
+				{"name": "cover", "rolls": [28.6, 61.4, 118.6, 151.4, 208.6, 241.4, 298.6, 331.4], "paint": "paint", "cover": [[4584.5, 9, 165, 173.1], [4634, 9, 164, 171.6], [4645.5, 6, 163, 171.1]]},
+				{"name": "lug", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "bevel": 1, "box": [[1909, 1933], [-5.5, 5.5], [166, 173.2]]},
+				{"name": "lug", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "bevel": 1, "box": [[2008, 2032], [-5.5, 5.5], [166, 173.2]]},
+				{"name": "lug", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "bevel": 1, "box": [[2104, 2128], [-5.5, 5.5], [166, 173.2]]},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 1914.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 1927.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 2013.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 2026.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 2109.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "lug_bolt", "rolls": [36.2, 53.8, 126.2, 143.8, 216.2, 233.8, 306.2, 323.8], "paint": "metal", "post": {"centre": 2122.5, "radius": 4, "bottom": -3, "top": 4.2}},
+				{"name": "seat", "rolls": [45, 135, 225, 315], "paint": "black", "post": {"centre": 4704, "radius": 45, "bottom": -30, "top": -3.4, "sides": 40}},
+				{"name": "seat_face", "rolls": [45, 135, 225, 315], "paint": "paint", "post": {"centre": 4704, "radius": 42, "bottom": -8, "top": -2.5, "sides": 40}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4688.5, "across": -21, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4688.5, "across": -21, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4688.5, "across": 21, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4688.5, "across": 21, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4705.5, "across": -23.3, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4705.5, "across": -23.3, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4705.5, "across": 23.3, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4705.5, "across": 23.3, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4722.5, "across": -20.6, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4722.5, "across": -20.6, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "seat_hole", "rolls": [45, 135, 225, 315], "paint": "black", "peg": {"centre": 4722.5, "across": 20.6, "radius": 7.5, "bottom": 162, "top": 169.4}},
+				{"name": "seat_bolt", "rolls": [45, 135, 225, 315], "paint": "bare", "peg": {"centre": 4722.5, "across": 20.6, "radius": 5.2, "bottom": 162, "top": 169.8}},
+				{"name": "rim", "paint": "rim", "ring": [[4890, 147], [4890, 152], [4908, 151.2], [4914.4, 149.6], [4914.4, 105.4], [4906, 105.4], [4906, 147]]}
+			], "measured": "museum704, museum048 and museum055: the strakes behind the wings, their screws, the blocks round the tail's joint, the covers beside them, the fins' hubs with their dark rims and three bolts a side, and the lugs beside the wings' feet. That the quarter no photo shows carries the same, and how thick the covers and lugs are, is guessed"},
+			"markings": {"value": {"smooth": true, "seam": 1.2, "seams": [689.3, 1229.3, 1239.1, 4583.4, 4657.6],
+				"screws": [{"station": 715.4, "count": 18, "phase": 7.7, "radius": 6}, {"station": 1234.6, "count": 18, "phase": 19.6, "radius": 2.6}, {"station": 1849.7, "count": 16, "phase": 18.5, "radius": 5.5}, {"station": 4572.6, "count": 56, "phase": 3.2, "radius": 4.6}],
+				"stencils": [],
+				"round": [
+					{"station": [648.5, 661.5], "rolls": [5.7, 9.6], "kind": "label", "line": 0, "fill": "black"},
+					{"station": [810.7, 946], "rolls": [-37.7, 32.8], "kind": "box", "line": 1.6, "opacity": 0.6, "at": [0, 180]},
+					{"station": [841, 934.5], "rolls": [-14.8, 6.2], "kind": "label", "line": 1.2, "fill": "strip", "colour": "black", "at": [0, 180]},
+					{"station": [826.5, 939], "rolls": [10.9, 22.4], "kind": "label", "line": 1.0, "fill": "window", "colour": "black", "at": [0, 180]},
+					{"dots": [[815, -37], [815, -17], [815, 5.4], [815, 30.4], [867.3, 30.4], [891.6, 30.4], [941.6, 30.2], [941.6, 5.5], [941, -16.9], [941, -37], [864.5, -37], [889, -37]], "at": [0, 180], "radius": 3.6, "colour": "black"},
+					{"dots": [[840.5, 9.1], [916, 9.1], [928.6, 9.1]], "at": [0, 180], "radius": 3, "colour": "black"},
+					{"dots": [[844.5, -13.6], [844.5, -4.6], [844.5, 3.5], [873, 3.4], [900, 3.4], [929, 3.2], [929, -5], [929, -13.6], [900, -13.9], [872, -13.8], [829, 12.2], [829, 21], [855, 12.2], [882, 12.3], [910, 12.3], [882, 20.7], [909.5, 20.8], [937, 20.8], [937, 12.3]], "at": [0, 180], "radius": 2, "colour": "black"},
+					{"station": [1072.5, 1192], "rolls": [-86.5, -61.4], "kind": "box", "line": 1.2, "opacity": 0.35, "at": [0, 180]},
+					{"dots": [[1076, -84.1], [1131, -84.1], [1188, -84.1], [1076, -63.4], [1129.5, -63.4], [1186, -63.4]], "at": [0, 180], "radius": 2.6, "colour": "black"},
+					{"station": [1636, 1650], "rolls": [-101, -75], "text": ["WARHEAD MK 125"], "reads": "back", "at": [0, 180]},
+					{"station": [1833, 2164], "rolls": [232.5, 307.5], "kind": "label", "line": 0, "fill": "paint"},
+					{"station": [1862, 2140], "rolls": [-30.0, -29.4], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [-22.1, -21.5], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [-17.400000000000002, -16.8], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [-7.8999999999999995, -7.3], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [2.3000000000000003, 2.9], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [9.899999999999999, 10.5], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [14.6, 15.200000000000001], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [21.4, 22.0], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"station": [1862, 2140], "rolls": [26.9, 27.5], "kind": "label", "line": 0, "fill": "streak", "ground": "bare", "at": [0, 90, 180]},
+					{"dots": [[2144.6, -25.7], [2144.6, -15.9], [2144.6, 15.6], [2144.6, 25.3]], "at": [0, 90, 180, 270], "radius": 5.5, "colour": "black"},
+					{"station": [2038, 2093], "rolls": [33.4, 37.6], "kind": "label", "line": 0, "fill": "paint", "at": [0, 90, 180, 270]},
+					{"station": [2038, 2093], "rolls": [52.4, 56.6], "kind": "label", "line": 0, "fill": "paint", "at": [0, 90, 180, 270]},
+					{"station": [1869.5, 1879.5], "rolls": [-17.4, 12.7], "kind": "label", "line": 0, "fill": "paint"},
+					{"station": [1871.5, 1877.5], "rolls": [-12, 7], "text": ["HANDLE WITH CARE"], "reads": "back"},
+					{"station": [2121.5, 2141.5], "rolls": [-10.5, 8.2], "kind": "label", "line": 0, "fill": "paint"},
+					{"station": [2141.5, 2150.5], "rolls": [-7.8, 4.1], "kind": "label", "line": 0, "fill": "paint"},
+					{"station": [2123.5, 2131], "rolls": [-9, 6.7], "text": ["POWER SECTION"], "reads": "back"},
+					{"station": [2133, 2140], "rolls": [-9, 6.7], "text": ["P/N 7341906-2"], "reads": "back"},
+					{"station": [2143, 2149.5], "rolls": [-6.5, 2.8], "text": ["S/N 0417"], "reads": "back"},
+					{"station": [2573, 2729], "rolls": [257, 274], "text": ["ROCKET MOTOR", "MK 104", "DUAL THRUST"], "opacity": 0.8},
+					{"station": [3005, 3149], "rolls": [246, 306], "text": ["CONTRACT", "N00024", "LOT 007", "DATE OF", "MANUFACTURE", "03/21", "SERIAL NO", "206158"], "opacity": 0.8},
+					{"station": [3176, 3320], "rolls": [246, 306], "text": ["WARNING", "EXPLOSIVE", "DO NOT DROP", "OR TUMBLE", "KEEP FIRE", "AND SPARKS", "AWAY", "NET 360 KG"], "opacity": 0.8},
+					{"station": [3453, 3535], "rolls": [264, 292], "kind": "box", "line": 2, "inset": 9, "text": ["NO", "LIFT"], "align": "middle"},
+					{"station": [3866, 4050], "rolls": [268, 290], "text": ["GUIDED MISSILE", "INTERCEPT-AERIAL", "RIM-174A"], "opacity": 0.8}
+				],
+				"plates": [
+					{"on": "fins", "rolls": [45, 135, 225, 315], "places": [1923.6, 2021.4, 2118.9, 2186, 2245.3, 2305.7, 2365.6, 2428.3, 2491, 2554, 2620, 2687, 2757, 2828.5, 2904, 2979.4, 3054.6, 3130.2], "width": 7, "across": 180, "kind": "disc", "opacity": 0.85},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4576, 231], [4686, 522]], "width": 1.6, "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4556, 226.5], [4673, 226.5]], "width": 2.2, "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4729, 226.5], [4875, 226.5]], "width": 2.2, "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [45, 315], "path": [[4673.5, 227], [4679, 244], [4679, 299], [4723, 299], [4723, 244], [4728.5, 227]], "width": 7.5, "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [135, 225], "path": [[4673.5, 227], [4679, 244], [4679, 288], [4691, 300.5], [4710, 300.5], [4723, 288], [4723, 244], [4728.5, 227]], "width": 7.5, "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4660, 228], [4660.5, 297], [4687, 320], [4714, 320], [4741, 294], [4733, 232]], "width": 1.2, "kind": "label", "line": 0, "fill": [90, 90, 90]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4674, 226], [4657, 177]], "width": 1.2, "kind": "label", "line": 0, "fill": [90, 90, 90]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4729, 226], [4744.5, 176]], "width": 1.2, "kind": "label", "line": 0, "fill": [90, 90, 90]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "path": [[4741, 291], [4850, 287]], "width": 1.2, "kind": "label", "line": 0, "fill": [90, 90, 90]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4694.5, 4706.5], "across": [214.5, 236.5], "kind": "label", "line": 0, "fill": [30, 30, 32]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [4698.5, 4702.5], "across": [229, 233.5], "kind": "label", "line": 0, "fill": [190, 180, 150]},
+					{"on": "fins", "rolls": [45, 135, 225, 315], "station": [2360, 2588], "across": [268.5, 303.5], "text": ["NO LIFT/STEP"], "opacity": 0.85},
+					{"on": "fittings", "rolls": [61.4, 151.4, 241.4, 331.4], "station": [4600, 4624], "across": [-10, 13], "text": ["TORQUE", "LOCK FIN", "BEFORE", "HANDLING"], "up": "forward", "opacity": 0.7},
+					{"on": "fittings", "rolls": [28.6, 118.6, 208.6, 298.6], "station": [4604, 4626], "across": [-3, 15], "text": ["TORQUE", "LOCK FIN", "BEFORE", "HANDLING"], "up": "forward", "opacity": 0.7},
+					{"on": "fittings", "rolls": [61.4, 151.4, 241.4, 331.4], "station": [4626.5, 4635.5], "across": [9.5, 18.5], "kind": "disc", "opacity": 0.9},
+					{"on": "fittings", "rolls": [28.6, 118.6, 208.6, 298.6], "station": [4598, 4607], "across": [-22, -13], "kind": "disc", "opacity": 0.9}
+				]}, "measured": "joints, screws, panels, windows, the dark section's cut-outs and labels, and its one white quarter, cast from museum704 and museum048; the slot round each fin's tongue, square-ended on one pair and cut-cornered on the other, its panel lines and the covers' screws from those and museum055; the wings' lettering from the same wing on the air-launched round, air174. That the far side has the same windows is guessed from the Standard Missile 2's; so are the motor's lettering and what the small labels say"}
+		},
+		"booster": {
+			"about": "Its Mk 72 booster, from museum704, museum701, museum055 and museum700; stations from the front of the clamp that joins it to the missile, to 5 mm",
+			"sides": 64,
+			"even": true,
+			"gravity": {"value": 788, "guessed": "the middle of its motor's length, a little aft for its nozzles"},
+			"profile": {"value": [[0, 0], [0, 151], [38, 151], [38.5, 153], [57.8, 153], [59.5, 160.5], [62, 169.3], [66, 179.9], [71, 190.2], [77, 200.2], [85, 211.0], [94, 221.0], [105, 231.0], [118, 240.5], [133, 249.1], [150, 256.5], [168, 261.9], [187, 265.4], [208, 266.7], [1575, 266.7], [1576, 264], [1588, 264], [1589, 261], [1606, 258.5]], "measured": "the shoulder is a quarter of an ellipse, 152 long and 135 high, through its outlines in museum704 and museum055, 3 mm rms; the body at the cited 21 in, 266.5 off the axis where it was left free; the dark skirt from 1576 to 1606"},
+			"bands": {"value": [[-1, 0, "soot"], [885, 930, "propellant"], [1576, 1606, "skirt"]], "measured": "the brown band and the skirt in museum055 and museum701, 4 mm"},
+			"nozzle": {"value": {"exit": 252, "throat": 246, "depth": 46, "liner": [44, 42, 40], "bottom": "soot"}, "measured": "the skirt's rim and the open bay its nozzles stand in, in museum700; the bay's depth is guessed"},
+			"lugs": {"value": [], "measured": "none"},
+			"mount": {"value": 788, "guessed": "nothing hangs it; its centre of gravity stands in"},
+			"paint": {"value": [224, 224, 221], "measured": "white, as the missile"},
+			"atlas": {"value": 2560},
+			"finishes": {"value": {"strap": [60, 60, 64], "pad": [146, 144, 138], "skirt": [72, 76, 86], "soot": [20, 19, 18], "black": [28, 28, 30], "metal": [134, 132, 128], "sheen": {"metallic": 0.3, "roughness": 0.45}}, "guessed": "by eye, from museum055 and museum700"},
+			"surface": {"value": {"finishes": {"paint": [0.42, 0.0], "propellant": [0.4, 0.0], "strap": [0.5, 0.3], "pad": [0.42, 0.4], "skirt": [0.45, 0.35], "soot": [0.9, 0.0], "liner": [0.85, 0.0], "black": [0.6, 0.0], "metal": [0.38, 0.5]}, "bare": [0.45, 0.45], "mottle": 0.04}, "guessed": "no photo gives a sheen without its lighting, so by eye"},
+			"fittings": {"value": [
+				{"name": "clamp", "paint": "strap", "ring": [[1, 151.5], [1, 160], [38, 160], [38, 151.5]]},
+				{"name": "pad", "rolls": [17, 73, 197, 253], "paint": "pad", "bevel": 1.5, "box": [[0, 55], [-14, 14], [152, 168]]},
+				{"name": "pad", "rolls": [339.3, 110.7, 159.3, 290.7], "paint": "pad", "bevel": 1.5, "box": [[0, 55], [-17, 17], [152, 171]]},
+				{"name": "pad_bolt", "rolls": [14.3, 19.7, 70.3, 75.7, 194.3, 199.7, 250.3, 255.7], "paint": "black", "post": {"centre": 44, "radius": 3.4, "bottom": -104.0, "top": -98.0}},
+				{"name": "pad_bolt", "rolls": [336.6, 342.0, 108.0, 113.4, 156.6, 162.0, 288.0, 293.4], "paint": "black", "post": {"centre": 44, "radius": 3.4, "bottom": -101.0, "top": -95.0}},
+				{"name": "latch", "roll": 110.7, "paint": "metal", "bevel": 1.5, "box": [[8, 30], [17, 31], [156, 170]]},
+				{"name": "ridge", "rolls": [45, 135, 225, 315], "paint": "paint", "rib": {"from": 45, "to": 885, "half": 33, "foot": 50, "proud": 11.3, "lip": 9}},
+				{"name": "ridge", "rolls": [45, 135, 225, 315], "paint": "propellant", "rib": {"from": 885, "to": 930, "half": 33, "foot": 50, "proud": 11.3}},
+				{"name": "ridge", "rolls": [45, 135, 225, 315], "paint": "paint", "rib": {"from": 930, "to": 1442, "half": 33, "foot": 50, "proud": 11.3}},
+				{"name": "ridge_end", "rolls": [45, 135, 225, 315], "paint": "paint", "rib": {"from": 1444, "to": 1574, "half": 33, "foot": 33.5, "proud": 11.3}},
+				{"name": "strip", "rolls": [45, 135, 225, 315], "paint": "metal", "box": [[1445, 1567], [33, 36], [262, 272]]},
+				{"name": "strip_screw", "rolls": [45, 135, 225, 315], "paint": "black", "sheet": [[1460, 266, 269], [1461.8, 264.5, 270.5], [1464.2, 264.5, 270.5], [1466, 266, 269]], "across": [35, 36.6]},
+				{"name": "strip_screw", "rolls": [45, 135, 225, 315], "paint": "black", "sheet": [[1497, 266, 269], [1498.8, 264.5, 270.5], [1501.2, 264.5, 270.5], [1503, 266, 269]], "across": [35, 36.6]},
+				{"name": "strip", "rolls": [45, 135, 225, 315], "paint": "metal", "box": [[1445, 1567], [-36, -33], [262, 272]]},
+				{"name": "strip_screw", "rolls": [45, 135, 225, 315], "paint": "black", "sheet": [[1460, 266, 269], [1461.8, 264.5, 270.5], [1464.2, 264.5, 270.5], [1466, 266, 269]], "across": [-36.6, -35]},
+				{"name": "strip_screw", "rolls": [45, 135, 225, 315], "paint": "black", "sheet": [[1497, 266, 269], [1498.8, 264.5, 270.5], [1501.2, 264.5, 270.5], [1503, 266, 269]], "across": [-36.6, -35]},
+				{"name": "bell", "rolls": [45, 135, 225, 315], "paint": "metal", "bell": {"height": 152, "outer": [[1562, 56], [1580, 60], [1626, 67.8], [1659, 71], [1660, 73.3], [1671, 73.3]], "inner": [[1671, 69.3], [1655, 66], [1610, 48], [1580, 34], [1570, 32]]}},
+				{"name": "bore", "rolls": [45, 135, 225, 315], "paint": "soot", "bell": {"height": 152, "outer": [[1571, 31.6], [1580, 33.5], [1610, 47.5], [1655, 65.5], [1662, 67]], "inner": [[1662, 66], [1655, 64.5], [1610, 46.5], [1580, 32.5], [1572, 30.6]]}},
+				{"name": "hub", "paint": "soot", "pipe": [[1562, 0, 0, 72], [1590, 0, 0, 72], [1612, 0, 0, 40]]},
+				{"name": "actuator", "rolls": [0, 90, 180, 270], "paint": "strap", "pipe": [[1562, 0, 206, 24], [1616, 0, 206, 24], [1618, 0, 206, 20]]},
+				{"name": "jack", "rolls": [0, 90, 180, 270], "paint": "metal", "pipe": [[1562, 34, 176, 8], [1640, 34, 168, 8]]},
+				{"name": "jack", "rolls": [0, 90, 180, 270], "paint": "metal", "pipe": [[1562, -34, 176, 8], [1640, -34, 168, 8]]}
+			], "measured": "museum704, museum055 and museum700: the four ridges, 66 across their tops and 11 proud, that run from the clamp over the shoulder to the skirt, with metal strips let into the sides of their ends; the clamp and four of its pads; the four nozzles in line with the ridges, 152 off the axis and 147 across. The pads on the far side are guessed to mirror these; so are the bores and the gear between the nozzles. The brown band crosses the ridges in profile11"},
+			"markings": {"value": {"smooth": true, "seam": 1.2, "seams": [1575.5],
+				"screws": [{"station": 1598, "count": 48, "phase": 3.75, "radius": 3}],
+				"stencils": [],
+				"round": [
+					{"station": [1004, 1160], "rolls": [258, 282], "text": ["ROCKET MOTOR", "MK 72 MOD 2", "BOOSTER"], "opacity": 0.8},
+					{"station": [1190, 1334], "rolls": [252, 288], "text": ["WARNING", "EXPLOSIVE", "DO NOT DROP", "KEEP FIRE", "AND SPARKS", "AWAY", "NET 468 KG"], "opacity": 0.8}
+				]}, "measured": "the skirt's joint and holes from museum700; how many holes go round, and the lettering, are guessed: no photo is sharp enough to show any on a live round"}
 		}
 	}
 }

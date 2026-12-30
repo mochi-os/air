@@ -18,10 +18,10 @@ const files = import.meta.glob<string>('../assets/burke{,-far}{,-new}.glb', {
 })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
-// missiles is her long-range missile as tools/burke/missiles has built it, the
-// Standard Missile 2, by its file's name, to its url, for the model viewer. Her
-// Sea Sparrow is the Ford's (ford.ts).
-const rounds = import.meta.glob<string>('../assets/sm2{,-far}{,-new}.glb', { query: '?url', import: 'default', eager: true })
+// missiles is each long-range missile tools/burke/missiles has built, the
+// Standard Missile 2 she fires and the Standard Missile 6, by its file's name, to
+// its url, for the model viewer. Her Sea Sparrow is the Ford's (ford.ts).
+const rounds = import.meta.glob<string>('../assets/{sm2,sm6}{,-far}{,-new}.glb', { query: '?url', import: 'default', eager: true })
 export const missiles: Record<string, string> = Object.fromEntries(Object.entries(rounds).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // marks is what another ship of her class wears instead: the picture of the

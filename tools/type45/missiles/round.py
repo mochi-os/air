@@ -200,14 +200,16 @@ def moved(p, by):
 	return [round(p[0] + by, 5), *p[1:]]
 
 
-def join(front, back, target, points):
-	# Aster whole: the terminal stage, and the booster as one node behind it, in metres about the whole round's centre of gravity
+def join(front, back, target, points, name="aster30"):
+	# A round whole: its terminal stage, and the booster as one node behind it, in metres about the whole round's centre of gravity.
+	# The booster's front stands at the terminal stage's end, or at `joint`, where it closes over that end
 	reader = load(TOOLS / "j15t/missiles/merge.py")
 	(document, data), (other, more) = (reader.read(f[0]) for f in (front, back))
 	first, second = (json.loads(Path(f[1]).read_text()) for f in (front, back))
-	layout, length, centre = FACTS["layout"], FACTS["aster30"]["length"]["value"], FACTS["whole"]["gravity"]["value"]
-	ahead = (centre - layout["aster30"]["gravity"]["value"]) / 1000
-	behind = (centre - length - layout["booster"]["gravity"]["value"]) / 1000
+	layout, centre = FACTS["layout"], FACTS["whole"]["gravity"]["value"]
+	start = FACTS["whole"].get("joint", FACTS[name]["length"])["value"]
+	ahead = (centre - layout[name]["gravity"]["value"]) / 1000
+	behind = (centre - start - layout["booster"]["gravity"]["value"]) / 1000
 	data += b"\0" * (-len(data) % 4)
 	base = {k: len(document.get(k, [])) for k in ("bufferViews", "accessors", "images", "samplers", "textures", "materials", "meshes", "nodes")}
 
@@ -224,9 +226,8 @@ def join(front, back, target, points):
 
 	for view in other["bufferViews"]:
 		view["byteOffset"] = view.get("byteOffset", 0) + len(data)
-	for node in document["nodes"]:
-		if "children" in node:
-			raise ValueError("a part of the terminal stage carries another")
+	roots = [document["nodes"][k] for k in document["scenes"][0]["nodes"]]      # a fin takes the tip it carries with it
+	for node in roots:
 		node["translation"] = moved(node.get("translation", [0, 0, 0]), ahead)
 	for kind in base:
 		pieces = shifted(other.get(kind, []))
@@ -241,7 +242,7 @@ def join(front, back, target, points):
 	booster = document["nodes"][at["booster"]]
 	booster["children"] = [k for n, k in at.items() if n.startswith("booster_")]
 	booster["translation"] = moved(booster.get("translation", [0, 0, 0]), behind)
-	document["scenes"][0]["nodes"] = [k for n, k in at.items() if not n.startswith("booster_")]
+	document["scenes"][0]["nodes"] = [at[n["name"]] for n in roots] + [at["booster"]]
 	document["buffers"] = [{"byteLength": len(data) + len(more)}]
 	document["extensionsUsed"] = sorted(set(document.get("extensionsUsed", [])) | set(other.get("extensionsUsed", [])))
 	if not document["extensionsUsed"]:
@@ -250,15 +251,16 @@ def join(front, back, target, points):
 	joints = {**first["joints"], **{f"booster_{n}": j for n, j in second["joints"].items()},
 		"booster": {"motion": "slide", "axis": [-1.0, 0.0, 0.0], "drive": "part", "keys": [[0, 0], [1, SLIDE]]}}
 	one, two = first["points"], second["points"]
-	bells = next(f["bell"] for f in FACTS["layout"]["booster"]["fittings"]["value"] if f["name"] == "bell")
+	bells = next(f for f in layout["booster"]["fittings"]["value"] if f["name"] == "bell")
+	across = lambda roll, way: round(bells["bell"]["height"] / 1000 * way(math.radians(roll)), 5) + 0.0
 	mouth = moved(two["exit"], behind)
 	Path(points).write_text(json.dumps({
 		"frame": {"origin": {"station": centre / 25.4, "about": "on the axis at the whole round's centre of gravity; stations are inches aft of the nose's tip"}},
 		"joints": dict(sorted(joints.items())),
-		"points": {"length": round(one["length"] + two["length"], 5), "diameter": two["diameter"], "nose": moved(one["nose"], ahead), "exit": mouth, "gravity": [0.0, 0.0, 0.0], "mount": [0.0, 0.0, 0.0], "lugs": []},
+		"points": {"length": round(start / 1000 + two["length"], 5), "diameter": two["diameter"], "nose": moved(one["nose"], ahead), "exit": mouth, "gravity": [0.0, 0.0, 0.0], "mount": [0.0, 0.0, 0.0], "lugs": []},
 		"terminal": {"length": one["length"], "diameter": one["diameter"], "gravity": [round(ahead, 5), 0.0, 0.0], "exit": moved(one["exit"], ahead)},
 		"booster": {"length": two["length"], "diameter": two["diameter"], "gravity": [round(behind, 5), 0.0, 0.0], "nose": moved(two["nose"], behind),
-			"exits": [[mouth[0], side * bells["height"] / 1000, 0.0] for side in (1, -1)]},
+			"exits": [[mouth[0], across(roll, math.cos), across(roll, math.sin)] for roll in bells["rolls"]]},
 	}, indent="\t") + "\n")
 
 
