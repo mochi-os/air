@@ -307,13 +307,58 @@ def seams(nodes, facing):
 	return out
 
 
-def finer(image, rows, columns, size):
-	# A coarser square image read between its texels at a finer one's
+def based(shade, island):
+	# The island each texel of a baked sheet was baked on, -1 for none, from the finer sheet's own (`island`, square)
+	middles = ((np.arange(len(shade)) + 0.5) * len(island) / len(shade)).astype(int)
+	return np.where(shade < 0, -1, island[np.ix_(middles, middles)])
+
+
+def finer(image, coarse, rows, columns, own, size):
+	# A coarser square image read between its texels at a finer one's, from those baked on the texel's own island alone (the next lies
+	# nearer on the sheet than one coarse texel is wide, and may be the inside of something, all but black), and whether any was near
 	n = image.shape[0]
 	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
 	i, j = y.astype(np.int32), x.astype(np.int32)
-	f, g = (y - i).astype(np.float32), (x - j).astype(np.float32)
-	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
+	total, count = np.zeros(len(i), np.float32), np.zeros(len(i), np.float32)
+	for reach in (0, 1, 2):   # further out where none of the four beside it is its own
+		left = np.flatnonzero(count < 1e-3)
+		if not len(left):
+			break
+		a, b, c, v, u = i[left], j[left], own[left], y[left], x[left]
+		light, heavy = np.zeros(len(left), np.float32), np.zeros(len(left), np.float32)
+		for down in range(-reach, reach + 2):
+			for across in range(-reach, reach + 2):
+				p, q = np.clip(a + down, 0, n - 1), np.clip(b + across, 0, n - 1)
+				weight = (np.maximum(1 + reach - np.abs(v - p), 0) * np.maximum(1 + reach - np.abs(u - q), 0) * (coarse[p, q] == c)).astype(np.float32)
+				light += image[p, q] * weight
+				heavy += weight
+		total[left], count[left] = light, heavy
+	return total / np.maximum(count, 1e-3), count >= 1e-3
+
+
+def lent(shade, coarse, flat, isles, size, place, corners, normal):
+	# One node's shade at its triangles' corners (T, 3), for the slivers no baked texel is near: each corner takes what its own island was
+	# baked there, or what the faces that meet it on the model were, those facing its way before the rest, or else the nearest corner's
+	from mathutils import kdtree
+	spots = flat.reshape(-1, 2) - 0.5
+	value, known = finer(shade, coarse, spots[:, 1], spots[:, 0], np.repeat(isles, 3), size)
+	need, have = np.flatnonzero(~known), np.flatnonzero(known)
+	if not len(need) or not len(have):
+		return np.where(known, value, shade[shade >= 0].mean()).reshape(-1, 3)
+	where, way = place[corners].reshape(-1, 3), normal.reshape(-1, 3)
+	spot = np.unique(np.round(where * 1e5).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
+	order = have[np.argsort(spot[have], kind="stable")]
+	at, start, many = np.unique(spot[order], return_index=True, return_counts=True)
+	tree = kdtree.KDTree(len(at))
+	for k, one in enumerate(order[start].tolist()):
+		tree.insert(where[one].tolist(), k)
+	tree.balance()
+	for one in need.tolist():
+		k = tree.find(where[one].tolist())[1]
+		some = order[start[k]: start[k] + many[k]]
+		weight = np.maximum(way[some] @ way[one], 0) + 0.02
+		value[one] = (value[some] * weight).sum() / weight.sum()
+	return value.reshape(-1, 3)
 
 
 CHUNK = 1 << 20   # texels coloured at once
@@ -330,6 +375,14 @@ def coloured(nodes, corners, size, scale, shade, worker, painted):
 	at = np.flatnonzero(covered)
 	index, weight = index.reshape(-1)[at], weight.reshape(-1, 2)[at]
 	home = np.searchsorted(starts, index, "right") - 1
+	isles = np.concatenate([np.unique(nodes[n].flat.island[corners[n][0]], return_inverse=True)[1] + starts[k] for k, n in enumerate(names)])   # each triangle's island, by a number no other node has
+	own = isles[index]
+	island = np.full(size * size, -1, np.int32)
+	island[at] = own
+	coarse = based(shade, island.reshape(size, size))
+	del island
+	corner = np.concatenate([lent(shade, coarse, corners[n][1], isles[a: b], size, nodes[n].place, nodes[n].corners[corners[n][0]], nodes[n].normal[corners[n][0]]) for n, a, b in zip(names, starts, starts[1:])])
+	short = 0
 	image, sheen = np.zeros((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 	sheen[:] = 255, 140, 0
 	total = np.zeros(3)
@@ -352,19 +405,21 @@ def coloured(nodes, corners, size, scale, shade, worker, painted):
 					colour[q], surface[q] = worker.fitting(p[q], kind)
 			spot = at[m]
 			image[spot] = worker.encoded(colour) * 255 + 0.5
-			sheen[spot, 0] = np.clip(finer(shade, spot // size, spot % size, size), 0, 1) * 255 + 0.5
+			light, near = finer(shade, coarse, spot // size, spot % size, own[m], size)
+			sheen[spot, 0] = np.clip(np.where(near, light, (corner[index[m]] * w).sum(1)), 0, 1) * 255 + 0.5
+			short += (~near).sum()
 			sheen[spot, 1:] = surface * 255 + 0.5
 			total += colour.sum(0)
 	image[np.setdiff1d(np.flatnonzero(~covered), to, assume_unique=True)] = worker.encoded(total / len(at)) * 255 + 0.5
 	image[to], sheen[to] = image[of], sheen[of]
-	print(f"painted {len(at) / size ** 2:.0%} of {size} square", flush=True)
+	print(f"painted {len(at) / size ** 2:.0%} of {size} square; {short / len(at):.2%} of that no baked texel is near", flush=True)
 	return image.reshape(size, size, 3), sheen.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3)).astype(np.uint8)
 
 
 # --- Blender ----------------------------------------------------------------------
 def occlusion(objects, name, size, reach, samples=48):
-	# Cycles' ambient occlusion over one material's sheet, as the objects stand: (size, size), rows running up from the bottom.
-	# Every other material bakes to a scrap
+	# Cycles' ambient occlusion over one material's sheet, as the objects stand: (size, size), rows running up from the bottom, -1 where
+	# nothing was baked. Every other material bakes to a scrap
 	import bpy
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
@@ -378,6 +433,7 @@ def occlusion(objects, name, size, reach, samples=48):
 		wide = size if m.name == name else 8
 		image = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -387,7 +443,7 @@ def occlusion(objects, name, size, reach, samples=48):
 	for o in worn:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = worn[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)      # a margin would be laid over the texels of the objects baked before
 	for m, target, image in made:
 		if m.name == name:
 			pixels = np.empty(size * size * 4, np.float32)

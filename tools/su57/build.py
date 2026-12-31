@@ -268,7 +268,7 @@ def dress(all_, things, rig, corners, scales, folder, job):
 			out[name] = sheets.occlusion(solid, name, job.shaded, job.reach)
 			if part(things, rig, job.parting.get(name, ())):
 				out[name] = sheets.unshut(out[name], sheets.occlusion(solid, name, job.shaded, job.reach))
-			print(f"{name}: occlusion baked, {out[name].mean():.2f} open", flush=True)
+			print(f"{name}: occlusion baked, {out[name][out[name] >= 0].mean():.2f} open", flush=True)
 		pose(things, rig, ())
 		return out
 
