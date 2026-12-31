@@ -288,6 +288,9 @@ def place(m, name, f, parts, node="fixed", finish="panel"):
 		elif kind == "screws":
 			for i, (u, v) in enumerate(at[0]):
 				m.screw(node, f"{own}.{i}", f, u, v, **how)
+		elif kind == "studs":
+			for i, (u, v) in enumerate(at[0]):
+				m.stud(node, f"{own}.{i}", f, u, v, **how)
 		elif kind == "joint":      # the gap between two plates, painted dark
 			for i, (a, b) in enumerate(zip(at[0][:-1], at[0][1:])):
 				a, b = np.asarray(a, float), np.asarray(b, float)

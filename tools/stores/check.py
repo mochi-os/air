@@ -60,7 +60,7 @@ GUESSES = {
 	"layout.triple.rail.where": (1, "how deep the slot between the triple launcher's bars is"),
 	"layout.triple.tail.where": (1, "how its rails' ends are rounded, by eye"),
 	"layout.triple.spring.where": (2, "the sizes of the coils along its rails' edges, by eye, and which edge the lower one's is on"),
-	"layout.triple.lug.where": (2, "how thin its lugs' loops are and the bosses they stand on, by eye"),
+	"layout.triple.lug.where": (1, "the bosses its lugs stand on, by eye"),
 	"layout.triple.marks.where": (1, "its box's plate, by eye"),
 	"layout.jammer.gravity.where": (1, "the pod's centre of gravity, midway between its lugs"),
 	"tank.tank600.weight.where": (1, "what the empty drop tank weighs, by the gallon it holds"),
@@ -411,6 +411,13 @@ def triple(kind, glb, points):
 		axis = top / INCH + [triples.MIDDLE, 0, 0] - triples.MOUNT[1] * up
 		out, near = (q - axis) @ up, np.abs((q - axis) @ np.cross(up, [1.0, 0, 0])) < 2.5
 		rows.append(row("points", f"the {side} round points forward, degrees off", 0, math.degrees(math.acos(np.clip(forward @ [-1, 0, 0], -1, 1))), 0.01, "degrees"))
+		# what carries it, cut across: the frame's post or its pad, and the box or the after frame's pad, come down to its back
+		for word, s in (("the forward frame", 30.0), ("the box" if side == "centre" else "the after frame", 65.0 if side == "centre" else 54.0)):
+			across = verify.cut(model.triangles({}) / INCH, (triples.MIDDLE - s, 0, 0), (1, 0, 0))
+			across = np.stack([triples.MIDDLE - across[..., 0], across[..., 2], across[..., 1]], -1) - axis
+			rise = across @ up - r["back"]
+			beside = (np.abs(across @ np.cross(up, [1.0, 0, 0])).max(1) < 4) & (rise.max(1) > 0.02) & (rise.min(1) < 1)
+			rows.append(row("layout.triple.rail", f"the {side} rail's back to {word}, station {s:g}", 0, max(rise[beside].min(), 0) if beside.any() else math.nan, 0.02))
 		reach = (section - axis) @ up
 		bars = (np.abs((section - axis) @ np.cross(up, [1.0, 0, 0])) < 2.5) & (reach > 0) & (reach < 9)
 		rows.append(row("points", f"the {side} round's axis to the bars its shoes hook on", r["face"], reach[bars].min() if bars.any() else math.nan, 0.02))

@@ -148,16 +148,19 @@ class Store(kit.Pit):
 
 	def tall(self, node, name, station, base, spec, finish="lug"):
 		# A suspension lug on a stem of its own: its loop across the store, its stem broad along it at the foot and drawn in to its crest,
-		# `high` over the skin at `base`
+		# `high` over the skin at `base`. A lug laid out from its class's drawing gives the radius of its outer corners (`corner`) and of
+		# its eye's (`inside`), and its `waist`: how high its stem stops drawing in so fast, and how broad it is there
 		half, eye, high, bar = spec["half"], spec["eye"] / 2, spec["high"], spec["bar"]
 		turn = np.linspace(0, np.pi / 2, 7)
-		outer = [(half, -0.4), (half - 0.08, high * 0.45)] + [(half - 0.12 - 0.5 * (1 - np.cos(t)), high - 0.5 * (1 - np.sin(t))) for t in turn]
-		inner = [(eye, -0.35 if spec.get("bare") else 0.85), (eye, high * 0.45)] + [(eye * np.cos(t), high - bar - eye * (1 - np.sin(t))) for t in turn]
+		corner, inside, lean, inset = spec.get("corner", 0.5), spec.get("inside", eye), 0.0 if "corner" in spec else 0.08, 0.0 if "corner" in spec else 0.12
+		outer = [(half, -0.4), (half - lean, high * 0.45)] + [(half - inset - corner * (1 - np.cos(t)), high - corner * (1 - np.sin(t))) for t in turn]
+		inner = [(eye, -0.35 if spec.get("bare") else 0.85), (eye, high * 0.45)] + [(eye - inside + inside * np.cos(t), high - bar - inside * (1 - np.sin(t))) for t in turn]
+		levels, widths = zip((0, spec["foot"]), *([spec["waist"]] if "waist" in spec else []), (high, spec["crest"]))
 		mirror = lambda p: p + [(-u, v) for u, v in p[::-1]]
 		rings = []
 		for (a, b), (c, d) in zip(mirror(outer), mirror(inner)):
 			o, n = np.array([a, b]), np.array([c, d])
-			thick = np.interp((b + d) / 2, [0, high], [spec["foot"] / 2, spec["crest"] / 2])
+			thick = np.interp((b + d) / 2, levels, [w / 2 for w in widths])
 			k = (o - n) * 0.12
 			rings.append([(station + t, *(np.array([0.0, base]) + p)) for p, t in ((n, -thick * 0.82), (n + k, -thick), (o - k, -thick), (o, -thick * 0.82), (o, thick * 0.82), (o - k, thick), (n + k, thick), (n, thick * 0.82))])
 		self.loft(node, name, rings, finish, closed=True)

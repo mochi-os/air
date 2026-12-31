@@ -1,0 +1,105 @@
+{
+	"frame": {
+		"origin": {
+			"station": 35.730000000000004,
+			"about": "on the axis at the centre of gravity; stations are inches aft of the case's nose face"
+		}
+	},
+	"joints": {
+		"ballute": {
+			"motion": "scale",
+			"axis": [
+				1,
+				1,
+				1
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					1
+				],
+				[
+					1,
+					1000.0
+				]
+			]
+		},
+		"hung": {
+			"motion": "show",
+			"drive": "hung",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					1
+				]
+			]
+		},
+		"lid": {
+			"motion": "slide",
+			"axis": [
+				1,
+				0,
+				0
+			],
+			"drive": "open",
+			"keys": [
+				[
+					0,
+					0
+				],
+				[
+					1,
+					-1.08991
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 2.30835,
+		"diameter": 0.27432,
+		"nose": [
+			1.0353,
+			0.0,
+			0.0
+		],
+		"tail": [
+			-1.27305,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.04953,
+			0.13716,
+			0.0
+		],
+		"lugs": [
+			[
+				0.22733,
+				0.13563,
+				0.0
+			],
+			[
+				-0.12827,
+				0.13716,
+				0.0
+			]
+		],
+		"open": {
+			"area": 1.35767
+		}
+	},
+	"stages": {
+		"far": 6.6,
+		"open": 1.7
+	}
+}

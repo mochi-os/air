@@ -240,10 +240,10 @@ describe.skipIf(!existsSync(model) || UNFINISHED.some((name) => !built[name]))('
     expect(lacking).toEqual([])
     expect([...seen].sort()).toEqual(['bsu49', 'cbu103', 'cbu105', 'cbu87', 'cbu97', 'gbu10_plain', 'gbu12_plain', 'lau131', 'lau131-apkws'])
   })
-  it.skipIf(!existsSync(local('../assets/bsu49-new.glb')))('open the ballute behind its bomb', () => {
+  it.skipIf(!existsSync(local('../assets/bsu49.glb')))('open the ballute behind its bomb', () => {
     const root = new THREE.Group(), { points } = built.bsu49!
     // each part as its model rests, the ballute packed
-    for (const { name, scale } of nodes(local('../assets/bsu49-new.glb'))) {
+    for (const { name, scale } of nodes(local('../assets/bsu49.glb'))) {
       const part = Object.assign(new THREE.Object3D(), { name })
       part.scale.fromArray(scale ?? [1, 1, 1])
       root.add(part)

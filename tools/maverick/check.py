@@ -79,6 +79,7 @@ LAUNCHER_EXEMPT = {
 	"lau117.lug.corner": "part of the outline ../bombs/test_build.py holds to the same drawing",
 	"lau117.lug.draft": "part of the outline ../bombs/test_build.py holds to the same drawing",
 	"lau117.lug.flare": "part of the outline ../bombs/test_build.py holds to the same drawing",
+	"lau117.lug.shoulder": "part of the outline ../bombs/test_build.py holds to the same drawing",
 }
 
 

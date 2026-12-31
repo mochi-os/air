@@ -7,7 +7,8 @@
 # jet's stations by the five flight photos that see its headbox and rails (../references/research/cockpit-solve/seatmap.py;
 # within an inch); its front off dvids7348941; the yellow handles, the arming flag and the chute's handle off
 # commons-a10c-cockpit-2012 and commons-a10a-nmusaf-cockpit-4. Widths across are by eye against the consoles' edges, and
-# the harness's lie and what stands under the pan are guessed. FS, BL, WL, inches. numpy only.
+# the harness's lie, its fittings and what stands under the pan are guessed. The cushion's cut is
+# commons-a10a-nmusaf-cockpit-3's and -4's, its green cloth commons-a10c-cockpit-2012's too. FS, BL, WL, inches. numpy only.
 import numpy as np
 
 from cockpit import chart
@@ -64,17 +65,54 @@ def pads(m, node):
 	fleece(m, node, "seat.back", back, "fleece", 5.0)
 	m.loft(node, "seat.back.rear", (back + [0.32, 0, 0]) * I, "black", facing=(1, 0, 0), smooth=False)      # what the outside sees of it past the beams
 	m.loft(node, "seat.back.rear.front", (back + [0.26, 0, 0]) * I, "black", facing=(-1, 0, 0), smooth=False)      # and from abeam, past the fleece's edge
-	y = 8.2 * np.sign(np.linspace(-1, 1, 33)) * (1 - (1 - np.abs(np.linspace(-1, 1, 33))) ** 1.4)
-	fore = 240.2 - 4.3 * np.clip((np.abs(y) - 2.2) / 1.6, 0, 1) ** 2 * (3 - 2 * np.clip((np.abs(y) - 2.2) / 1.6, 0, 1))      # cut back in the middle, clear of the stick
-	run = np.linspace(0, 1, 30)
-	run = 1 - (1 - run) ** 1.25
-	pan = []
-	for k in run:
-		s = 258.4 + (fore - 258.4) * k
-		edge = np.minimum((8.2 - np.abs(y)) / 1.1, (s - fore) / 1.4)
-		hollow = 0.35 * np.exp(-(((s - 251.0) / 5.0) ** 2)) * np.exp(-((y / 5.0) ** 2))
-		pan.append(np.stack([s, y, 110.55 - hollow - 1.55 * eased(edge)], 1))
-	fleece(m, node, "seat.pad", np.array(pan), "fleece", 60.0)
+	# the cushion: green cloth over foam, cut back in the middle clear of the stick, its corners round, a welt sewn along its edge
+	y = np.concatenate([np.linspace(0, 1.9, 5)[:-1], np.linspace(1.9, 3.6, 25)[:-1], np.linspace(3.6, 6.2, 8)[:-1], 6.2 + 2.0 * np.sin(np.linspace(0, np.pi / 2, 12))])
+	y = np.concatenate([-y[:0:-1], y])
+	run = 1 - (1 - np.linspace(0, 1, 42)) ** 1.35
+	places = np.array([np.stack([REAR + (nose(y) - REAR) * k, y], 1) for k in run])
+	wrinkle = chart.noise(np.concatenate([places * I / np.array([1.0, 2.2]), np.full(places.shape[:2] + (1,), 40.0)], 2).reshape(-1, 3), 30.0, 2).reshape(places.shape[:2]) - 0.5
+	near = np.clip(1 - rim(places) / 3.5, 0, 1)
+	pan = np.concatenate([places, (top(places) + wrinkle * (0.06 + 0.12 * near) * np.clip(rim(places) / 1.0, 0, 1))[..., None]], 2)
+	m.loft(node, "seat.pad", pan * I, "cushion", inside=np.array([250.0, 0, 90.0]) * I)
+	for i, off in enumerate((0.26, 0.8)):      # the welt, and the row of stitching inside it
+		q = outline(off)
+		line = np.concatenate([q, (top(q) + (0.02 if not i else 0.0))[:, None]], 1) * I
+		m.tube(node, f"seat.pad.welt.{i}", line, 2.3 if not i else 1.1, "cushion_dark", columns=6, ends=False)
+
+
+REAR, HALF, CROWN = 258.4, 8.2, 110.55      # the cushion's back edge, FS, half its width, and its top, WL
+
+
+def nose(y):
+	# Its front edge: cut back 4.3 in between its horns, each horn's outer corner round
+	a = np.abs(np.asarray(y, float))
+	k = np.clip((a - 2.15) / 1.25, 0, 1)
+	corner = np.clip(a - (HALF - 1.7), 0, 1.7)
+	return 240.2 - 4.3 * k * k * (3 - 2 * k) + 1.7 - np.sqrt(np.maximum(1.7**2 - corner**2, 0))
+
+
+def outline(off=0.0, count=150):
+	# Round its sides and front from the back on one side to the back on the other, `off` in from its edge, (FS, BL)
+	y = np.concatenate([np.full(12, -HALF), np.linspace(-HALF, HALF, 1200), np.full(12, HALF)])
+	s = np.concatenate([np.linspace(257.6, nose(HALF), 13)[:-1], nose(np.linspace(-HALF, HALF, 1200)), np.linspace(nose(HALF), 257.6, 13)[1:]])
+	q = smooth(np.stack([s, y, 0 * y], 1)[np.r_[True, np.hypot(np.diff(s), np.diff(y)) > 1e-6]], count, closed=False)[:, :2]
+	way = np.gradient(q, axis=0)
+	way /= np.linalg.norm(way, axis=1, keepdims=True)
+	return q + off * np.stack([way[:, 1], -way[:, 0]], 1)
+
+
+def rim(places):
+	# How far each (FS, BL) lies in from that edge
+	q = outline(count=500)
+	p = np.asarray(places, float)
+	return np.sqrt(((p.reshape(-1, 1, 2) - q) ** 2).sum(2).min(1)).reshape(p.shape[:-1])
+
+
+def top(places):
+	# The cushion's top there, WL: hollowed where the pilot sits, rolled over at its edge
+	p = np.asarray(places, float)
+	hollow = 0.35 * np.exp(-(((p[..., 0] - 251.0) / 5.0) ** 2)) * np.exp(-((p[..., 1] / 5.0) ** 2))
+	return CROWN - hollow - 1.55 * eased(rim(p) / 1.25)
 
 
 def sides(m, node):
@@ -177,23 +215,103 @@ def head(m, node):
 		strap(m, PLAIN, node, f"seat.box.strap.{word}", line, 1.1 * I, "green_webbing", over=over, thick=2.2)
 
 
+def lying(line, sign, lift=0.11):
+	# Places along a strap that lies on the cushion, (FS, BL): each on the cloth, or as high as it is given where that is over it
+	p = np.array([(s, sign * b) for s, b, *_ in line], float)
+	given = np.array([row[2] if len(row) > 2 else 0.0 for row in line])
+	return np.concatenate([p, np.maximum(top(p) + lift, given)[:, None]], 1) * I
+
+
+def unit_rows(v):
+	return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+
+
+def cloth(places):
+	# What a strap finds under it at each (FS, BL): the cushion's top, or beyond its edge its side falling away
+	p = np.asarray(places, float)
+	past = np.maximum(np.abs(p[..., 1]) - HALF, nose(p[..., 1]) - p[..., 0])
+	return np.where(past > 0, CROWN - 1.55 - 2.5 * np.maximum(past, 0), top(p))
+
+
+def ribbon(line, wide, under, lift, curl=0.0):
+	# A strap drawn along (FS, BL) over what is under it. Webbing bends along its length and hardly across it: each cut across is
+	# a straight line resting on what stands highest beneath, as low at its middle as that lets it. Gives places and ways across, mm
+	p = np.array(line, float)
+	p = smooth(np.column_stack([p, 0 * p[:, 0]]), len(line) * 9, closed=False)[:, :2]
+	way = np.gradient(p, axis=0)
+	way /= np.linalg.norm(way, axis=1, keepdims=True)
+	side = np.stack([-way[:, 1], way[:, 0]], 1)
+	u = np.linspace(-0.5, 0.5, 13) * wide / I
+	h = under(p[:, None] + side[:, None] * u[:, None])
+	lean = np.linspace(-1.2, 1.2, 97)
+	rests = (h[:, None] - lean[:, None] * u).max(-1)
+	b = lean[np.argmin(rests + 0.03 * lean**2, axis=1)]
+	run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+	near = np.exp(-(((run[:, None] - run) / 0.45) ** 2))
+	near /= near.sum(1, keepdims=True)
+	b = near @ (near @ b)
+	need = (h - b[:, None] * u).max(1)
+	a = need
+	for _ in range(6):
+		a = np.maximum(near @ a, need)
+	a = a + lift + curl * np.clip((run - run[-1] + 1.1) / 1.1, 0, 1) ** 2
+	return np.column_stack([p, a]) * I, np.column_stack([side, b])
+
+
+def release(m, node, name, f, wide, long):
+	# A quick release: its body, the lever let into it with ridges for the finger, the pins that hold it. A guess at a common one
+	m.solid(node, f"{name}.body", f, kit.rectangle(wide, long, 6), -4, 7.5, "buckle", 2.2, foot=True)
+	m.flat(node, f"{name}.gap", f, kit.rectangle(wide * 0.76, long * 0.70, 4), 7.6, "dark")
+	m.solid(node, f"{name}.lever", f, kit.rectangle(wide * 0.70, long * 0.64, 4), 7.0, 10.6, "steel", 1.6)
+	for i in range(4):
+		m.solid(node, f"{name}.ridge.{i}", f, kit.rectangle(wide * 0.56, 1.5) + [0, (0.06 + 0.06 * i) * long], 10.4, 11.6, "steel", 0.5)
+	for s in (-1, 1):
+		m.turned(node, f"{name}.pin.{s}", f, s * wide * 0.43, -long * 0.3, [(2.6, 7.2), (2.5, 8.6), (1.6, 9.3)], "steel_dark", 12)
+
+
+def loop(m, node, name, f, wide, deep=11.0):
+	# The slotted end a strap is sewn round: a frame with its bar
+	m.frame(node, name, f, kit.rectangle(wide, deep, 3), kit.rectangle(wide - 9, deep - 6.5, 1.5), -2.5, 3.8, "buckle", -2.5, 1.0)
+
+
 def harness(m, node):
 	for sign, word in SIDES:
 		at = lambda s, b, w: np.array([s, sign * b, w]) * I
-		line = [at(262.9, 2.5, 135.6), at(260.2, 2.6, 134.6), at(258.2, 2.8, 131.6), at(256.8, 3.2, 126.3), at(257.3, 3.7, 122.4), at(256.9, 4.1, 117.3), at(256.6, 4.4, 113.0), at(254.8, 4.7, 111.25), at(251.6, 5.0, 110.95)]
-		over = np.array([(-0.4, 0, 1), (-0.7, 0, 0.7), (-1, 0, 0.2), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-0.95, 0, 0.3), (-0.4, 0, 0.9), (0, 0, 1)], float)
-		strap(m, PLAIN, node, f"seat.shoulder.{word}", line, 1.75 * I, "green_webbing", over=over, thick=2.6)
-		buckle(m, PLAIN, node, f"seat.shoulder.buckle.{word}", at(256.55, 3.98, 119.0), (0.05, -0.02 * sign, 1), (-1, 0, 0.05), 56, 36)
-		f = toward(at(251.0, 5.05, 111.05), (0, 1, 0), (-1, 0, 0), (0, 0, 1))
-		m.solid(node, f"seat.shoulder.fitting.{word}", f, kit.rectangle(1.9 * I, 1.7 * I, 5), -3, 7, "metal", 2.0, foot=True)
-		m.solid(node, f"seat.shoulder.latch.{word}", f, kit.rectangle(1.1 * I, 0.8 * I, 4) + [0, 3], 6.8, 11, "steel_dark", 1.4)
-		line = [at(257.4, 8.3, 110.3), at(256.2, 7.7, 111.0), at(252.6, 6.9, 111.1), at(248.6, 5.4, 111.2), at(245.8, 3.7, 111.3), at(244.2, 2.0, 111.45)]
-		strap(m, PLAIN, node, f"seat.lap.{word}", line, 1.75 * I, "green_webbing", over=(0, 0, 1), thick=2.6)
-		way = unit(np.array([-1.6, -sign * 1.7, 0]))
-		buckle(m, PLAIN, node, f"seat.lap.buckle.{word}", at(247.6, 4.8, 111.4), way, (0, 0, 1), 56, 34)
-	f = toward(np.array([243.9, 0.9, 111.6]) * I, (0.4, 1, 0), (-1, 0.4, 0), (0, 0, 1))
-	m.solid(node, "seat.lap.clasp", f, kit.rounded(np.array([(1.5, -1.1), (1.5, 1.1), (-1.5, 1.1), (-1.5, -1.1)]) * I, 9), -4, 6, "metal", 2.4, foot=True)
-	m.solid(node, "seat.lap.clasp.lever", f, kit.rectangle(1.6 * I, 1.3 * I, 6), 5.8, 9.5, "steel", 1.6)
+		line = [at(262.9, 2.5, 135.6), at(260.2, 2.6, 134.6), at(258.2, 2.8, 131.6), at(256.8, 3.2, 126.3), at(257.3, 3.6, 122.4), at(256.9, 3.8, 117.3), at(256.5, 3.95, 113.2), at(255.2, 4.0, 111.2)] + list(lying([(253.4, 4.0), (251.7, 3.95)], sign, 0.14))
+		over = np.array([(-0.4, 0, 1), (-0.7, 0, 0.7), (-1, 0, 0.2), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-0.95, 0, 0.3), (-0.6, 0, 0.7), (-0.15, 0, 1), (0, 0, 1)], float)
+		strap(m, PLAIN, node, f"seat.shoulder.{word}", line, 1.75 * I, "green_webbing", over=over, thick=2.6, sewn=((-46, -6),))
+		buckle(m, PLAIN, node, f"seat.shoulder.buckle.{word}", at(256.55, 3.74, 119.0), (0.05, -0.02 * sign, 1), (-1, 0, 0.05), 54, 32)
+		floor = lying([(250.75, 3.95)], sign, 0.14)[0]
+		f = toward(floor, (0, 1, 0), (-1, 0, 0), (0, 0, 1))
+		loop(m, node, f"seat.shoulder.loop.{word}", f.moved(0, -0.98 * I), 52)
+		release(m, node, f"seat.shoulder.fitting.{word}", f, 1.75 * I, 1.65 * I)
+		# the lap strap: out from under the back pad's edge, forward over the cushion and round to the clasp in the middle
+		line = [(s, sign * b) for s, b in [(258.3, 7.1), (256.6, 7.15), (254.6, 7.05), (252.3, 6.65), (249.0, 5.6), (246.0, 4.15), (244.3, 2.75), (243.75, 1.55)]]
+		p, across = ribbon(line, 1.75 * I, cloth, 0.075)
+		strap(m, PLAIN, node, f"seat.lap.{word}", None, 1.75 * I, "green_webbing", lay=(p, across), thick=2.6, sewn=((-44, -5),))
+		k = int(np.argmin(np.abs(p[:, 0] / I - 247.6)))
+		way, flat = unit(p[k + 1] - p[k - 1]), unit(across[k])
+		buckle(m, PLAIN, node, f"seat.lap.buckle.{word}", p[k], way, unit(np.cross(way, flat)) * np.sign(np.cross(way, flat)[2]), 54, 30)
+
+		# its free end, out of the adjuster and back along the strap, a little off it, the tip standing up
+		def beneath(q):
+			d = q[..., None, :] - p[:, :2] / I
+			i = np.argmin((d**2).sum(-1), axis=-1)
+			w = unit_rows(across[i][..., :2])
+			u = (np.take_along_axis(d, i[..., None, None], -2)[..., 0, :] * w).sum(-1)
+			on = np.abs(u) < 0.92
+			return np.maximum(cloth(q), np.where(on, p[i, 2] / I + across[i][..., 2] * u + 0.10, -1e3))
+		run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p[k::-1, :2], axis=0), axis=1))]) / I
+		spots = np.array([0.25, 1.2, 2.4, 3.6, 4.7])
+		c = np.stack([np.interp(spots, run, p[k::-1, j] / I) for j in (0, 1)], 1)
+		off = np.array([0.0, 0.04, 0.12, 0.22, 0.30])[:, None] * np.array([-0.35, -sign * 0.94])
+		q, wide = ribbon(c + off, 1.70 * I, beneath, 0.07, curl=0.16)
+		strap(m, PLAIN, node, f"seat.lap.tail.{word}", None, 1.70 * I, "green_webbing", lay=(q, wide), thick=2.4, sewn=((-14, -4),))
+	middle = lying([(243.7, 0.0)], 1, 0.13)[0]
+	f = toward(middle, (0, 1, 0), (-1, 0, 0), (0, 0, 1))
+	for s in (-1, 1):
+		loop(m, node, f"seat.lap.loop.{s}", f.moved(s * 1.42 * I, 0, 0, 90), 50, 13.0)
+	release(m, node, "seat.lap.clasp", f, 2.35 * I, 1.95 * I)
 
 
 def handles(m, node):
@@ -208,13 +326,29 @@ def handles(m, node):
 		bar(m, f"seat.handle.{word}", line, loop[:, 2], 0.9, "yellow", (0, sign, 0), pull, 0.16)
 		bar(m, f"seat.handle.foot.{word}", [(237.4, sign * 9.62, 110.75), (243.0, sign * 9.62, 110.75)], 1.1, 0.5, "yellow", (0, sign, 0), pull, 0.12)
 		side(m, pull, f"seat.handle.plate.{word}", [(237.35, 109.9), (237.3, 113.0), (238.2, 114.0), (239.7, 114.2), (241.0, 113.9), (242.2, 113.1), (242.7, 111.8), (242.9, 109.9)], sign * 9.18, sign * 9.32, "black", 0)
-		slope = np.radians(19)
-		for way in (1, -1):      # white on black slashes, up the slope of its top
-			f = toward(at(241.0, 9.5, 113.95) + np.array([0, way * 0.45 * I, 0]), (-way * np.cos(slope), 0, way * np.sin(slope)), (np.sin(slope), 0, np.cos(slope)), (0, way, 0))
-			for k in (-0.8, 0.0, 0.8):
-				m.flat(pull, f"seat.handle.slash.{word}.{way}.{k}", f, np.array([(k - 0.24, -0.3), (k + 0.06, -0.3), (k + 0.24, 0.3), (k - 0.06, 0.3)]) * I, 0.2, "black")
-			m.flat(pull, f"seat.handle.words.{word}.{way}", f, kit.rectangle(1.82 * I, 0.25 * I), 0.3, "black")
-			m.text("PULL TO EJECT", f, 0, 0, 0.17 * I, pull, out=0.45)
+		# PULL TO EJECT, white on a black band that follows the loop's top, a slash at each end
+		crest = loop[(loop[:, 0] > 238.7) & (loop[:, 0] < 242.45) & (loop[:, 1] > 112.6), :2]
+		run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(crest, axis=0), axis=1))])
+		spot = lambda t: np.array([np.interp(t, run, crest[:, 0]), np.interp(t, run, crest[:, 1])])
+		for way in (1, -1):
+			def on(t, h, out=0.3):      # a place along the band and up it
+				d = unit(spot(min(t + 0.08, run[-1])) - spot(max(t - 0.08, 0)))
+				p = spot(t) + h * np.array([-d[1], d[0]]) * np.sign(d[0])
+				return np.array([p[0], sign * 9.5 + way * 0.45, p[1]]) * I + [0, way * out, 0]
+			line = lambda a, b, lean=0.0: np.array([[on(np.clip(t + lean * h, 0, run[-1]), h) for h in (-0.16, 0.16)] for t in np.linspace(a, b, max(int((b - a) / 0.12), 2))])
+			middle = run[-1] / 2
+			m.loft(pull, f"seat.handle.words.{word}.{way}", line(middle - 0.98, middle + 0.98), "black", facing=(0, way, 0), smooth=False)
+			for k in (-1, 1):
+				m.loft(pull, f"seat.handle.slash.{word}.{way}.{k}", line(middle + k * 1.2 - 0.09, middle + k * 1.2 + 0.09, 0.6), "black", facing=(0, way, 0), smooth=False)
+			high = 0.17
+			wide = {w: sum(kit.GLYPHS[c]["advance"] for c in w) * high for w in ("PULL", "TO", "EJECT")}
+			at_ = -(sum(wide.values()) + 2 * 0.09) / 2
+			for w, long in wide.items():
+				t = middle - way * (at_ + long / 2)      # read from the left as each side is seen
+				at_ += long + 0.09
+				rise = unit(on(t, 0.1) - on(t, -0.1))
+				f = kit.Face(on(t, 0.0, 0.45), np.cross(rise, (0, way, 0)), rise)
+				m.text(w, f, 0, 0, high * I, pull, out=0.0)
 	# the arming flag to port: up it locks the handles, as they stand on the ground; down, aft, they are armed
 	at = lambda s, w: np.array([s, -9.5, w]) * I
 	foot = at(245.2, 110.6)

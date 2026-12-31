@@ -424,7 +424,8 @@ def lug(station):
 	flare = 1 / math.tan(math.radians(spec["flare"]))
 	below = -0.35
 	top = height - 0.005 - bail   # the crown's centre
-	kink = (base - bail - draft * top) / (flare - draft)   # where the flare meets the drafted bail
+	kink = height - spec["shoulder"]   # where the drafted bail turns out to the flare
+	wide = bail + draft * (top - kink) + flare * kink   # the flare, level with the crown
 
 	def solid(outline, ends, spot):
 		vertices = [spot(e, p, q) for e in ends for p, q in outline]
@@ -435,7 +436,7 @@ def lug(station):
 	front = [(-base, below)] + arc((corner - base, height - corner), corner, 180, 90, 10) + arc((base - corner, height - corner), corner, 90, 0, 10)
 	front += [(base, below), (eye, below), (eye, under), (-eye, under), (-eye, below)]
 	rise = [below, kink, top]
-	side = [(base - flare * z if z < kink else bail + draft * (top - z), z) for z in rise] + arc((0.0, top), bail, 0, 180, 24)[1:-1]
+	side = [(wide - flare * z if z < kink else bail + draft * (top - z), z) for z in rise] + arc((0.0, top), bail, 0, 180, 24)[1:-1]
 	side += [(-a, z) for a, z in reversed(side[: len(rise)])]
 	solids = [
 		solid(front, (station - reach, station + reach), lambda s, a, z: place(s, a, foot + z)),

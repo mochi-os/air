@@ -8,7 +8,7 @@
 // built is each model tools/maverick has built, by its file's name, to its url.
 // A build sits beside the game as <name>-new.glb until it is finished, kept out of
 // git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/agm65[deghl].glb', '../assets/lau117-new.glb'], {
+const files = import.meta.glob<string>(['../assets/agm65[deghl].glb', '../assets/lau117.glb'], {
   query: '?url',
   import: 'default',
   eager: true,

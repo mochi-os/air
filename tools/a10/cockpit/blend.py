@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent.parent))
 import cache  # noqa: E402
 from cockpit import chart  # noqa: E402
+from cockpit import worn  # noqa: E402
 import sheets  # noqa: E402
 import thin  # noqa: E402
 
@@ -33,10 +34,11 @@ class Dress:
 	# Blender's axes, shown and baked choosing nodes; pose(island, finish) -> the
 	# one a face takes its shade from. facing: paint also takes each texel's face's
 	# normal, a stretch of the sheet at a time
-	def __init__(self, name, sheets, sheet, share, colours, surfaces, paint, reach=0.5, shaded=2048, poses=None, pose=None, facing=False):
+	def __init__(self, name, sheets, sheet, share, colours, surfaces, paint, reach=0.5, shaded=2048, poses=None, pose=None, facing=False, corner=0.0):
 		self.name, self.sheets, self.sheet, self.share, self.colours, self.surfaces, self.paint, self.reach, self.shaded = name, sheets, sheet, share, colours, surfaces, paint, reach, shaded
 		every = lambda node: True
 		self.poses, self.pose, self.facing = poses or {"rest": ({}, every, every)}, pose or (lambda island, finish: "rest"), facing
+		self.corner = corner      # metres a second occlusion reaches, of the corners dirt gathers in; with it paint is told that, how far a texel lies from a corner that stands out, and gives its height too, both in millimetres, its texel each place's own
 
 
 def laid(parts, rig, dress, draft=False, folder=None, bends=(), images=None, normals={}):
@@ -105,8 +107,8 @@ def laid(parts, rig, dress, draft=False, folder=None, bends=(), images=None, nor
 			mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", asked.ravel())     # as they are: normals_split_custom_set() averages those a degree or two apart
 			mesh.update()
 			turned = np.degrees(np.arccos(np.clip((facings(mesh) * asked).sum(1), -1, 1)))
-			if turned.max() > 0.2:
-				raise RuntimeError(f"{name}: {(turned > 0.2).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
+			if not turned.max() <= 0.2:     # so that one that is no number is refused too
+				raise RuntimeError(f"{name}: {(~(turned <= 0.2)).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
 			thin.creased(mesh, asked)
 		else:
 			mesh.set_sharp_from_angle(angle=math.radians(thin.CREASE))
@@ -192,9 +194,17 @@ def skinned(objects, rig, meshes):
 		if not thing.data:
 			bpy.data.objects.remove(thing)
 	bpy.ops.object.select_all(action="DESELECT")
+	# every corner numbered, its place and its shading kept: joining the parts and parting them again shades a smooth face without its
+	# neighbour on another sheet, and on some runs whole parts anyhow, some of them no number at all (the Typhoon's cockpit)
+	stood, asked, count = [], [], 0
 	for thing in whole:
-		thing.data.attributes.new("asked", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", facings(thing.data).ravel())
+		turn = np.array(thing.matrix_world)
+		stood.append(corners_at(thing.data) @ turn[:3, :3].T + turn[:3, 3])
+		asked.append(facings(thing.data))
+		thing.data.attributes.new("number", "INT", "CORNER").data.foreach_set("value", np.arange(count, count + len(asked[-1]), dtype=np.int32))
+		count += len(asked[-1])
 		thing.select_set(True)
+	stood, asked, left = np.concatenate(stood), np.concatenate(asked), np.ones(count, int)
 	bpy.context.view_layer.objects.active = whole[0]
 	bpy.ops.object.join()
 	one = bpy.context.view_layer.objects.active
@@ -210,18 +220,43 @@ def skinned(objects, rig, meshes):
 			raise RuntimeError(f"{thing.name} wears {sorted(worn)}")
 		word = meshes[worn.pop()]
 		thing.name = thing.data.name = word
-		asked = np.empty(len(thing.data.loops) * 3, np.float32)     # joining and parting them has left every corner's shading as it was
-		thing.data.attributes["asked"].data.foreach_get("vector", asked)
-		turned = np.degrees(np.arccos(np.clip((facings(thing.data) * asked.reshape(-1, 3)).sum(1), -1, 1)))
-		if turned.max() > TURNED:
-			raise RuntimeError(f"{word}: {(turned > 0.5).sum()} of {len(turned)} corners shaded up to {turned.max():.0f} degrees off once joined")
-		thing.data.attributes.remove(thing.data.attributes["asked"])
+		shading(thing.data, word, stood, asked, left)
 		bpy.context.view_layer.objects.active = thing
 		bpy.ops.object.material_slot_remove_unused()
 		thing.parent = frame
 		thing.modifiers.new("cockpit", "ARMATURE").object = frame
 		out[word] = thing
+	if left.any():
+		raise RuntimeError(f"{np.count_nonzero(left)} of {count} corners were lost or doubled in the joining")
 	return out
+
+
+def corners_at(mesh):
+	# Each corner's place in the mesh
+	at, on = np.empty(len(mesh.vertices) * 3, np.float32), np.empty(len(mesh.loops), np.int32)
+	mesh.vertices.foreach_get("co", at)
+	mesh.loops.foreach_get("vertex_index", on)
+	return at.reshape(-1, 3)[on]
+
+
+def shading(mesh, word, stood, asked, left):
+	# Gives every corner of a joined mesh back the shading it had, by its number, and counts it off in `left`
+	number = np.empty(len(mesh.loops), np.int32)
+	mesh.attributes["number"].data.foreach_get("value", number)
+	mesh.attributes.remove(mesh.attributes["number"])
+	np.subtract.at(left, number, 1)
+	moved = np.abs(corners_at(mesh) - stood[number]).max()
+	if not moved <= 1e-5:
+		raise RuntimeError(f"{word}: corners numbered up to {moved:.6f} m from where they stood")
+	was = np.degrees(np.arccos(np.clip((facings(mesh) * asked[number]).sum(1), -1, 1)))
+	if "custom_normal" in mesh.attributes:
+		mesh.attributes.remove(mesh.attributes["custom_normal"])
+	mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", asked[number].ravel())
+	mesh.update()
+	turned = np.degrees(np.arccos(np.clip((facings(mesh) * asked[number]).sum(1), -1, 1)))
+	print(f"{word}: {(~(was <= TURNED)).sum()} of {len(was)} corners shaded otherwise once joined, set back", flush=True)
+	if not turned.max() <= TURNED:     # so that one that is no number is refused too
+		raise RuntimeError(f"{word}: {(~(turned <= TURNED)).sum()} of {len(turned)} corners shaded up to {turned.max():.0f} degrees off")
 
 
 def standing(objects, moves):
@@ -247,12 +282,12 @@ def standing(objects, moves):
 	return back
 
 
-def shaded(things, copies, dress):
+def shaded(things, copies, dress, reach):
 	# The occlusion of every sheet the things wear, baked a sheet at a time to hold one's texels in memory
 	out = {}
 	for name in dress.sheets:
 		if any(slot.material.name == name for o in things for slot in o.material_slots):
-			out |= sheets.occlusion(things, copies, {name: dress.sheets[name]}, dress.shaded, dress.reach)
+			out |= sheets.occlusion(things, copies, {name: dress.sheets[name]}, dress.shaded, reach)
 	return out
 
 
@@ -265,18 +300,21 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		mesh.attributes["copy"].data.foreach_get("value", flags)
 		mesh.polygons.foreach_get("loop_start", starts)
 		copies[name] = np.repeat(flags, np.diff(np.append(starts, len(mesh.loops)))).astype(np.float32)
-	shades = {}
+	shades, dirt = {}, None
 	for pose, (moves, shown, baked) in dress.poses.items():
 		put = standing(objects, moves)
 		seen, taken = [o for n, o in objects.items() if shown(n)], [o for n, o in objects.items() if baked(n)]
 		for n, o in objects.items():
 			o.hide_render = not shown(n)
-		key = cache.Key("occlusion")
-		key.meshes(seen)
-		key.add([dress.reach, dress.shaded, [o.name for o in taken]], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in dress.sheets))
-		key.code(sheets.occlusion, shaded)
-		group = "occlusion" if pose == "rest" else f"occlusion-{pose}"
-		shades[pose] = cache.fetch(folder, group, key, taken, lambda: shaded(taken, copies, dress))
+		def baking(group, reach):
+			key = cache.Key("occlusion")
+			key.meshes(seen)
+			key.add([reach, dress.shaded, [o.name for o in taken]], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in dress.sheets))
+			key.code(sheets.occlusion, shaded)
+			return cache.fetch(folder, group, key, taken, lambda: shaded(taken, copies, dress, reach))
+		shades[pose] = baking("occlusion" if pose == "rest" else f"occlusion-{pose}", dress.reach)
+		if dress.corner and pose == "rest":
+			dirt = baking("corners", dress.corner)
 		for o in objects.values():
 			o.hide_render = False
 		put()
@@ -287,14 +325,18 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		covered = finish >= 0
 		rows, columns = np.nonzero(covered)
 		at, stands = rows * size + columns, list(dress.poses)
-		worn, laid = finish[covered], island[covered]
-		pairs, which = np.unique(laid.astype(np.int64) * len(names) + worn, return_inverse=True)
+		wears, laid = finish[covered], island[covered]
+		pairs, which = np.unique(laid.astype(np.int64) * len(names) + wears, return_inverse=True)
 		which = np.array([stands.index(dress.pose(islands[k // len(names)], names[k % len(names)])) for k in pairs])[which]
 		shade = np.ones(len(at), np.float32)
 		for k, pose in enumerate(stands):
 			own = which == k
 			if own.any():
 				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
+		if dirt:
+			nook = np.clip(sheets.finer(dirt[name], rows, columns, size), 0, 1).astype(np.float32)
+			fine = worn.scales(parts, corners[name], islands)[laid]
+			reach, height = worn.distance(parts, corners[name], island)[covered] * fine, np.zeros(size * size, np.float32)
 		del rows, columns, which
 		to, of = sheets.spread(covered)
 		image, sheen, total = np.zeros((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8), np.zeros(3)
@@ -305,7 +347,11 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		for a in range(0, len(at), stretch):
 			own = slice(a, a + stretch)
 			more = (facing.reshape(-1, 3)[at[own]],) if dress.facing else ()
-			colour, surface = dress.paint(spots[at[own]].astype(float), worn[own], names, laid[own], islands, texel[name], name, *more)
+			if dirt:
+				colour, surface, rise = dress.paint(spots[at[own]].astype(float), wears[own], names, laid[own], islands, fine[own], name, *more, reach[own], nook[own])
+				height[at[own]] = rise / fine[own]
+			else:
+				colour, surface = dress.paint(spots[at[own]].astype(float), wears[own], names, laid[own], islands, texel[name], name, *more)
 			total += colour.sum(0, dtype=float)
 			for b in range(0, len(colour), 1 << 21):
 				image[at[own][b : b + (1 << 21)]] = chart.encoded(colour[b : b + (1 << 21)]) * 255 + 0.5
@@ -315,15 +361,15 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		image[empty] = (chart.encoded(total / len(at)) * 255 + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]
 		half = sheen.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3)).astype(np.uint8)
-		wear(made[name], sheets.picture(image.reshape(size, size, 3), place / f"{dress.name}_{name}.jpg", 91), sheets.picture(half, place / f"{dress.name}_{name}_surface.jpg", 88))
+		wear(made[name], sheets.picture(image.reshape(size, size, 3), place / f"{dress.name}_{name}.jpg", 91), sheets.picture(half, place / f"{dress.name}_{name}_surface.jpg", 88), sheets.picture(worn.relief(height.reshape(size, size), covered), place / f"{dress.name}_{name}_relief.jpg", 94) if dirt else None)
 		print(f"{name}: painted, {covered.mean():.0%} of its texels, {texel[name]:.2f} mm each", flush=True)
 
 	for name, size in dress.sheets.items():
 		sheet(name, size)
 
 
-def wear(material, colour, surface):
-	# A material's colour, and its occlusion, roughness and metalness from one image as glTF packs them
+def wear(material, colour, surface, relief=None):
+	# A material's colour, its occlusion, roughness and metalness from one image as glTF packs them, and its relief as a normal map
 	nodes, links = material.node_tree.nodes, material.node_tree.links
 	shader = nodes["Principled BSDF"]
 	texture = nodes.new("ShaderNodeTexImage")
@@ -344,3 +390,9 @@ def wear(material, colour, surface):
 	settings = nodes.new("ShaderNodeGroup")
 	settings.node_tree = group
 	links.new(split.outputs["Red"], settings.inputs["Occlusion"])
+	if relief is not None:
+		relief.colorspace_settings.name = "Non-Color"
+		texture, turned = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeNormalMap")
+		texture.image = relief
+		links.new(texture.outputs["Color"], turned.inputs["Color"])
+		links.new(turned.outputs["Normal"], shader.inputs["Normal"])

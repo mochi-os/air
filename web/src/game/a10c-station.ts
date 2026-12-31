@@ -1003,8 +1003,8 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const documents = import.meta.glob<Points>('../assets/a10c-cockpit{,-new}.json', { import: 'default', eager: true })
-const document = (documents['../assets/a10c-cockpit.json'] ?? documents['../assets/a10c-cockpit-new.json']) as Points | undefined
+const documents = import.meta.glob<Points>('../assets/a10c-cockpit.json', { import: 'default', eager: true })
+const document = documents['../assets/a10c-cockpit.json'] as Points | undefined
 const model = shape('a10c-cockpit')
 // cockpit is null until tools/a10 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null

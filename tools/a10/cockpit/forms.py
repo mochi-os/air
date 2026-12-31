@@ -129,17 +129,34 @@ def cushion(m, f, node, name, middle, along, over, wide, long, thick, finish, ro
 		m.cap(node, f"{name}.back", f(np.array(low)), finish, f(np.asarray(middle, float) + over * 400))
 
 
-def strap(m, f, node, name, line, wide, finish, over=None, thick=2.4):
-	# A webbing band along a line of places, its flat side facing `over` (a way, or one a place)
-	p = smooth(np.asarray(line, float), max(len(line) * 5, 8), closed=False)
-	way = np.gradient(p, axis=0)
-	way /= np.linalg.norm(way, axis=1, keepdims=True)
-	over = np.broadcast_to(np.asarray([-1.0, 0, 0] if over is None else over, float), p.shape) if np.ndim(over) != 2 else np.stack([np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(over)), np.asarray(over, float)[:, k]) for k in range(3)], 1)
-	side = np.cross(way, over)
-	side /= np.linalg.norm(side, axis=1, keepdims=True)
+LAID = {}      # each strap's run, for its weave and its stitching (lining.py): places along its middle, the ways along and across it, half its width, and where it is sewn
+
+
+def strap(m, f, node, name, line, wide, finish, over=None, thick=2.4, sewn=(), lay=None):
+	# A webbing band along a line of places, its flat side facing `over` (a way, or one a place); or as `lay` has it already,
+	# (places, the ways across it). sewn: the lengths of it, (from, to) in mm from its first end or, below zero, its last, that are stitched to themselves
+	if lay is None:
+		p = smooth(np.asarray(line, float), max(len(line) * 5, 8), closed=False)
+		way = np.gradient(p, axis=0)
+		way /= np.linalg.norm(way, axis=1, keepdims=True)
+		over = np.broadcast_to(np.asarray([-1.0, 0, 0] if over is None else over, float), p.shape) if np.ndim(over) != 2 else np.stack([np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(over)), np.asarray(over, float)[:, k]) for k in range(3)], 1)
+		side = np.cross(way, over)
+	else:
+		p, side = lay
+		way = np.gradient(p, axis=0)
+		way /= np.linalg.norm(way, axis=1, keepdims=True)
+		over = np.array([0, 0, 1.0])
+	side = side / np.linalg.norm(side, axis=1, keepdims=True)
 	face = np.cross(side, way)
 	face *= np.sign((face * over).sum(1))[:, None]
-	rows = np.stack([p + side * wide / 2 + face * thick / 2, p - side * wide / 2 + face * thick / 2, p - side * wide / 2 - face * thick / 2, p + side * wide / 2 - face * thick / 2], 1)
+	LAID[name] = (f(p), way, side, wide / 2, tuple(sewn))
+	# its edges are woven thicker than its middle, and it lies a little unevenly
+	run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+	ends = np.clip(np.minimum(run, run[-1] - run) / 30, 0, 1)[:, None]
+	lie = lambda phase: face * ends * (0.9 + 0.9 * np.sin(run[:, None] / 23 + phase)) * (1 if lay is None else 0.35)
+	section = [(0.5, 0.0, 0.10), (0.5, -0.8, 0.52), (0.5, -2.6, 0.66), (0.5, -4.4, 0.44)]      # of the width, in from the edge (mm), of the thickness
+	rows = np.stack([p + s * side * (a * wide + b) + face * c * thick + lie(0.0 if s > 0 else 1.7) for s, part in ((1, section), (-1, section[::-1])) for a, b, c in part]
+		+ [p - side * wide / 2 - face * thick / 2, p + side * wide / 2 - face * thick / 2], 1)
 	m.loft(node, name, f(rows), finish, closed=True, smooth=False)
 	m.cap(node, f"{name}.a", f(rows[0]), finish, f(p[1]))
 	m.cap(node, f"{name}.b", f(rows[-1]), finish, f(p[-2]))
@@ -147,10 +164,12 @@ def strap(m, f, node, name, line, wide, finish, over=None, thick=2.4):
 
 
 def buckle(m, f, node, name, at, along, over, wide=54, long=30):
-	# A strap's black adjuster: a frame with its bar
+	# A strap's metal adjuster: a frame with its bar
 	face = f.face(at, np.cross(along, over), along)
-	m.frame(node, name, face, kit.rectangle(wide, long, 3), kit.rectangle(wide - 12, long - 14, 2), -2, 6, "black", -2, 1.0)
-	m.solid(node, f"{name}.bar", face, kit.rectangle(wide - 8, 6), 0, 7.5, "black", 1.0)
+	m.frame(node, name, face, kit.rectangle(wide, long, 5), kit.rectangle(wide - 11, long - 11, 2.5), -1.5, 5.2, "buckle", -1.5, 1.4)
+	m.solid(node, f"{name}.bar", face, kit.rectangle(wide - 8, 5.5), 0, 6.6, "buckle", 1.3)
+	for k in (-1, 0, 1):      # knurled, to hold the webbing
+		m.solid(node, f"{name}.bar.ridge.{k}", face, kit.rectangle(wide - 14, 0.7) + [0, k * 1.4], 6.4, 7.0, "steel_dark", 0)
 
 
 def unit(v):

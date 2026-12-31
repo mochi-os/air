@@ -3925,12 +3925,12 @@
    "about": "The LAU-88A/A off the weapons file's drawing on WF 158 and two photos of it loaded, solved together: the drawing's own perspective, and the photo from ahead by the rims and seams of the three rounds hung on it. The drawing is a sketch, true to about 3 in (76 mm) along the launcher and 1 in (25 mm) up it, so the cited sizes lead and the rest is fitted between. Inches: a station aft of the rails' tips, starboard, and up from the crown the lugs stand on; along a rail, across it and out from its round's own axis",
    "rail": {
     "source": "photo match",
-    "where": "wm-lau88-loaded-1999 and the drawing: the shoulder rounds' axes 16.8 out and 3.9 to 4.5 down, the lower one's 17.3 to 18.0 down; set within that so that the connectors' housings come to the cited width and height. The bars the round's shoes hook on are the LAU-117's (../maverick/launcher.json); how deep the slot between them is, is guessed",
+    "where": "wm-lau88-loaded-1999 and the drawing: the shoulder rounds' axes 16.8 out and 3.9 to 4.5 down, the lower one's 17.3 to 18.0 down; set by them so that the connectors' housings come to the cited width and height, which puts the lower one 0.3 in (7 mm) past its reading, within what the drawing is true to. The bars the round's shoes hook on are the LAU-117's (../maverick/launcher.json); how deep the slot between them is, is guessed",
     "side": [
      16.8,
      -4.0
     ],
-    "low": -18.01,
+    "low": -18.285,
     "face": 6.17,
     "back": 8.07,
     "half": 2.1,
@@ -4036,7 +4036,7 @@
    },
    "frame": {
     "source": "photo match",
-    "where": "wm-lau88-loaded-1999 through its camera for the forward one's outline, half of it from the crown's middle to its foot; the drawing for where along the launcher each stands, its near and its far side's readings meant. The after one carries the box where the forward one has its post",
+    "where": "wm-lau88-loaded-1999 through its camera for the forward one's outline, half of it from the crown's middle to its post, whose `foot`, half as broad as that, stands on the lower rail wherever it lies; the drawing for where along the launcher each stands, its near and its far side's readings meant. The after one carries the box where the forward one has its post",
     "forward": [
      24.5,
      35.5
@@ -4117,12 +4117,9 @@
      [
       1.0,
       -9.0
-     ],
-     [
-      1.65,
-      -9.96
      ]
     ],
+    "foot": 1.65,
     "bolt": -2.35,
     "bevel": 0.22
    },
@@ -4275,13 +4272,19 @@
    },
    "lug": {
     "source": "milstd8591",
-    "where": "fig 4, the 2,000 lb class: 2.485 wide, 2.426 high, its eye 1.14; how thin its loop is, by eye from wm-lau88-trailers-1981, and the boss it stands on, by eye from the drawing",
+    "where": "fig 4, the 2,000 lb class: 2.485 wide, 2.151 high (its crossbar's underside 1.396 over the store and .755 deep), its eye 1.14, its corners R.77 and R.12; its stem .685 across at the crest, drafted 5 degrees to 1.03 below its top and flaring at 58 degrees from there to its foot; the boss it stands on, by eye from the weapons file's drawing",
     "half": 1.2425,
     "eye": 1.14,
-    "high": 2.426,
-    "bar": 0.6,
-    "foot": 1.7,
-    "crest": 0.85,
+    "high": 2.151,
+    "bar": 0.755,
+    "corner": 0.77,
+    "inside": 0.12,
+    "foot": 2.2,
+    "waist": [
+     1.121,
+     0.804
+    ],
+    "crest": 0.685,
     "bare": true,
     "boss": 1.75
    },

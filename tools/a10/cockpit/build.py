@@ -38,7 +38,8 @@ ORIGIN = np.array([432.3, 0.0, 100.0]) * kit.I      # the exterior's, its axes h
 SHEETS = {"cockpit": 4096, "cockpit_shell": 4096, "cockpit_seat": 4096}
 MESHES = {"cockpit": "panels", "cockpit_shell": "panels_shell", "cockpit_seat": "panels_seat", "display": "screens", "lights": "lenses", "glass": "combiner"}
 PLAIN = {"screen": "display", "lens": "lights", "glass": "glass"}
-SHELL = {"wall": 0.5, "floor": 0.4, "footwell": 0.4, "tray": 0.8, "bulkhead": 0.3, "deck": 0.35, "ledge": 0.8, "hood": 0.9, "shield": 0.9, "sill": 0.8, "quilt": 0.7, "rail": 0.5, "arch": 0.7, "pedestal": 0.8, "lattice": 0.7, "projector": 0.7, "sensor": 0.7}      # the words' shares of a texel
+SHELL = {"wall": 0.5, "floor": 0.6, "footwell": 0.4, "tray": 0.8, "bulkhead": 0.3, "deck": 0.35, "ledge": 0.8, "hood": 0.9, "shield": 0.9, "sill": 0.8, "quilt": 0.7, "rail": 0.5, "arch": 1.0, "pedestal": 0.8, "lattice": 0.7, "projector": 0.7, "sensor": 0.7}      # the words' shares of a texel
+NEAR = {"seat.pad": 1.5, "seat.lap": 1.3, "seat.shoulder": 1.2, "stick.grip": 1.3, "seat.box": 0.5, "seat.rail": 0.5, "seat.back": 0.6, "seat.tub": 0.6}      # and those of what lies under the pilot's eye on the third sheet, or behind it, by their first two
 WORKED = ("seat", "stick", "throttle", "pedal", "hat", "strap", "brake", "jettison", "disengage", "receiver", "duct")      # what the third sheet holds, by the names' first word
 OFF = 0.0001     # metres a surface may move in fewer faces: a fifth of a pixel at the closest zoom
 AROUND = ("stick_", "throttle", "seat_bucket", "eject")      # the joints a hand reaches round
@@ -236,7 +237,8 @@ def sheet(node, island, finish):
 
 
 def share(island, finish):
-	return SHELL.get(island.split(".")[0], 1.0) * (0.4 if finish == "dark" else 1.0)
+	words = island.split(".")
+	return SHELL.get(words[0], NEAR.get(".".join(words[:2]), 1.0)) * (0.4 if finish == "dark" else 1.0)
 
 
 def lean(parts, m, folder):
@@ -285,7 +287,7 @@ def main():
 	placed = {n: (blender(j["at"]), j["parent"]) for n, j in m.joints.items()}
 	sizes = {k: v // 4 if quick else v for k, v in SHEETS.items()}
 	solid = lambda node: node != "pane"
-	dress = blend.Dress("a10_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses={"rest": ({}, solid, solid)}, facing=True)
+	dress = blend.Dress("a10_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses={"rest": ({}, solid, solid)}, facing=True, corner=0.012)
 	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES, normals)
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

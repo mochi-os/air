@@ -287,6 +287,14 @@ class Pit(Model):
 				self.flat(node, f"{name}.{k}", face, strip, out, "yellow" if k % 2 else "black")
 			k += 1
 
+	def stud(self, node, name, face, u, v, radius=5.0, proud=2.4):
+		# A quarter-turn fastener's head, one slot across it, in the dark notch it is let into
+		self.flat(node, f"{name}.notch", face, circle(radius + 0.9, 18) + [u, v], 0.12, "dark")
+		self.turned(node, name, face, u, v, [(radius, -0.2), (radius, proud - 0.5), (radius - 0.5, proud)], "stud", 16, smooth=False)
+		a = (hash_(name) % 180) * np.pi / 180
+		d, n = np.array([np.cos(a), np.sin(a)]) * radius * 0.94, np.array([-np.sin(a), np.cos(a)]) * 0.6
+		self.flat(node, f"{name}.slot", face, np.array([d + n, n - d, -d - n, d - n]) + [u, v], proud + 0.1, "dark")
+
 	def screw(self, node, name, face, u, v, radius=3.2, finish="screw", proud=0.8):
 		self.turned(node, name, face, u, v, [(radius, -0.2), (radius, proud * 0.5), (radius * 0.75, proud)], finish, 10)
 		a = (hash_(name) % 180) * np.pi / 180
@@ -390,12 +398,17 @@ class Pit(Model):
 		# shape: bat, paddle (flat), block (square head), lever (its tip a tab) or tip (a metal stem with a coloured cap);
 		# dots: how many round ones stand in a row across a head's end
 		f = face.moved(u, v, 0, turn)
-		self.turned("fixed", f"nut.{name}", f, 0, 0, [(nut, -0.5), (nut, 2.0), (nut * 0.86, 2.5), (nut * 0.74, 2.5), (nut * 0.70, 4.4), (nut * 0.52, 4.7)], "metal", 14, smooth=False)
+		# its hexagonal nut, the threaded neck standing out of it, and the slot across that the lever works in, the seal's orange in it
+		# (dvidsv953583-t2807_5)
+		self.solid("fixed", f"nut.{name}", f, circle(nut, 6, (hash_(name) % 60) * np.pi / 180), -0.5, 2.4, "metal", 0.5)
+		self.turned("fixed", f"nut.{name}.neck", f, 0, 0, [(nut * 0.74, 2.0), (nut * 0.74, 4.1), (nut * 0.64, 4.7)], "metal", 14, smooth=False)
+		self.flat("fixed", f"nut.{name}.slot", f, rectangle(nut * 0.56, nut * 1.12, nut * 0.2), 4.78, "dark")
+		self.flat("fixed", f"nut.{name}.seal", f, rectangle(nut * 0.30, nut * 0.94, nut * 0.1), 4.86, "orange")
 		kind = {"positions": len(points), "rest": rest} | ({"springs": springs} if springs else {}) | ({"holds": holds} if holds else {})
 		self.control(name, f.at(0, 0, 2.0), "rotate", -f.across, [[i, float(np.radians(p * throw))] for i, p in enumerate(points)], grip=(f.at(0, 0, tall * 0.8), max(radius * 2.2, 5.0)), **kind)
 		up = Face(f.at(0, 0, 2.0), f.across, f.up)
 		if shape == "bat":
-			self.turned(name, f"toggle.{name}", up, 0, 0, [(radius * 0.62, 0), (radius * 0.62, tall * 0.35), (radius, tall * 0.8), (radius * 0.92, tall * 0.93), (radius * 0.5, tall)], finish, 12)
+			self.turned(name, f"toggle.{name}", up, 0, 0, [(radius * 0.5, 0), (radius * 0.56, tall * 0.36), (radius * 0.94, tall * 0.72), (radius, tall * 0.84), (radius * 0.9, tall * 0.93), (radius * 0.62, tall * 0.985), (radius * 0.2, tall)], finish, 14)
 		elif shape == "tip":
 			self.turned(name, f"toggle.{name}", up, 0, 0, [(radius * 0.8, 0), (radius * 0.95, tall * 0.62)], "metal", 12)
 			self.turned(name, f"toggle.{name}.tip", up, 0, 0, [(radius * 0.95, tall * 0.58), (radius * 1.25, tall * 0.62), (radius * 1.25, tall * 0.95), (radius, tall)], cap or "yellow", 14)

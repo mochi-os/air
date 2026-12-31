@@ -311,9 +311,9 @@ def left(m, node, own, ahead, f):
 	for deep, w, d in ((0.0, 0.72, 0.72), (0.12, 0.93, 0.93), (0.35, 1.0, 1.0), (1.1, 1.02, 1.02), (1.14, 0.96, 0.96), (1.26, 0.96, 0.96), (1.3, 1.02, 1.02), (2.0, 0.98, 0.98), (2.35, 0.85, 0.85), (2.5, 0.6, 0.6)):
 		rows.append((middle * I - np.array([0, deep, 0.02 * deep]) * I, (-1, 0, 0), (0, 0, 1), oval(1.12 * I * w, 1.5 * I * d, 2.9, 44)))
 	p = np.array([c + q[:, :1] * np.asarray(a, float) + q[:, 1:2] * np.asarray(b, float) for c, a, b, q in rows])
-	m.loft(node, "throttle.left", p, "case", closed=True)
-	m.cap(node, "throttle.left.end", p[0], "case", p[4].mean(0), smooth=True)
-	m.cap(node, "throttle.left.back", p[-1], "case", p[4].mean(0), smooth=True)
+	m.loft(node, "throttle.left", p, "rubber", closed=True)
+	m.cap(node, "throttle.left.end", p[0], "rubber", p[4].mean(0), smooth=True)
+	m.cap(node, "throttle.left.back", p[-1], "rubber", p[4].mean(0), smooth=True)
 	fore = toward(middle * I + np.array([-1.13, -0.75, 0.75]) * I, (0, 1, 0), (0, 0, 1), (-1, 0, 0))
 	button(m, "throttle_button", fore, 0, 0, node, 0.24 * I, 0.3 * I, "red")
 	low = toward(middle * I + np.array([-1.13, -1.75, -0.3]) * I, (0, 1, 0), (0, 0, 1), (-1, 0, 0))
@@ -403,7 +403,7 @@ def receiver(m):
 	on = lambda a, r: f.at(u * I, (v + a * c + r * s) * I, (-1.4 + r * c - a * s) * I) / I
 	bar(m, "receiver.arm", [on(0, 0.7), on(0, 2.2), on(0.05, 2.9)], 0.5, 0.16, "black", f.across, node, 0.03)
 	line = np.array([on(a, r) for a, r in ((0.62, 2.95), (0.45, 2.98), (0.1, 3.0), (-0.5, 2.98), (-1.05, 2.9), (-1.4, 2.8))])
-	bar(m, "receiver.tongue", line, [0.55, 0.88, 0.96, 0.78, 0.56, 0.3], [0.3, 0.46, 0.5, 0.42, 0.32, 0.2], "ivory", unit(on(0, 3) - on(0, 2)), node, 0.09)
+	bar(m, "receiver.tongue", line, [0.55, 0.88, 0.96, 0.78, 0.56, 0.3], [0.3, 0.46, 0.5, 0.42, 0.32, 0.2], "knob", unit(on(0, 3) - on(0, 2)), node, 0.09)
 
 
 def jettison(m):

@@ -104,8 +104,8 @@ def export(parts, rig, path, dress, draft=False, folder=None, bends=(), images=N
 			back = np.empty(len(mesh.loops) * 3, np.float32)
 			mesh.corner_normals.foreach_get("vector", back)
 			turned = np.degrees(np.arccos(np.clip((back.reshape(-1, 3) * asked).sum(1), -1, 1)))
-			if turned.max() > 0.2:
-				raise RuntimeError(f"{name}: {(turned > 0.2).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
+			if not turned.max() <= 0.2:      # a direction that is not a number passes no comparison
+				raise RuntimeError(f"{name}: {(~(turned <= 0.2)).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
 			thin.creased(mesh, asked)
 		else:
 			mesh.set_sharp_from_angle(angle=math.radians(thin.CREASE))
@@ -204,8 +204,8 @@ def upheld(path, objects):
 				raise RuntimeError(f"{node['name']}: {len(wrote)} triangles of {finish} in the file, of {len(asked)}")
 			off = np.degrees(np.arccos(np.clip(wrote[..., 0] * asked[..., 0] - wrote[..., 2] * asked[..., 1] + wrote[..., 1] * asked[..., 2], -1, 1)))
 			most = max(most, off.max())
-			if off.max() > 0.5:
-				raise RuntimeError(f"{node['name']}: {(off > 0.5).sum()} corners of {finish} shaded up to {off.max():.0f} degrees off in the file")
+			if not off.max() <= 0.5:
+				raise RuntimeError(f"{node['name']}: {(~(off <= 0.5)).sum()} corners of {finish} shaded up to {off.max():.0f} degrees off in the file")
 	if left:
 		raise RuntimeError(f"not in the file: {', '.join(sorted(left))}")
 	print(f"shading: as given in the file, to {most:.2f} degrees", flush=True)

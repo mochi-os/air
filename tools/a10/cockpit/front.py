@@ -171,9 +171,9 @@ def middle(m):
 		a, b = side * 1.56, side * 3.06
 		q = np.array([(231.7, 133.34), (231.76, 133.28), (231.76, 132.56), (PLATE, 131.5), (PLATE, 131.8), (230.0, 132.25), (231.25, 133.34)])      # its back cut away under the keypad
 		ring = lambda y: np.column_stack([q[:, 0], np.full(len(q), y), q[:, 1]]) * I
-		m.loft("fixed", f"shield.block.{word}", np.array([ring(a), ring(b)]), "bezel", closed=True, smooth=False)
+		m.loft("fixed", f"shield.block.{word}", np.array([ring(a), ring(b)]), "black", closed=True, smooth=False)
 		for k, (y, z) in enumerate(((a, b), (b, a))):
-			m.cap("fixed", f"shield.block.{word}.{k}", ring(y), "bezel", np.array([230, z, 132.7]) * I)
+			m.cap("fixed", f"shield.block.{word}.{k}", ring(y), "black", np.array([230, z, 132.7]) * I)
 	for name, y, words in FIRE:
 		own = f"fire_{name}"
 		f = kit.Face(np.array([231.62, y, 132.98]) * I, OUT, UP)
@@ -196,7 +196,7 @@ def middle(m):
 		for i, text in enumerate(rows):
 			m.text(text, g, 0, ((len(rows) - 1) / 2 - i) * 0.19 * I + 0.02 * I, 5.0 if len(rows) == 1 else 3.6, own, lamp=own, colour="white")
 		for s in (-1, 1):
-			m.mark([[(s * 0.95, 0.42), (s * 1.35, 0), (s * 0.95, -0.42)]], g.moved(0, 0.02 * I), 4.0, own)
+			m.mark([[(s * 1.86, 0.5), (s * 2.3, 0), (s * 1.86, -0.5)]], g.moved(0, 0.02 * I), 4.0, own)      # clear of the words between them (commons-a10c-cockpit-2012)
 		m.lamps[own] = {"at": g.middle, "normal": g.normal, "right": g.across, "up": g.up, "size": [2 * wide * 0.92, 0.5 * I], "colour": "red", "joint": own}
 		m.tube(own, f"fire.{name}.stem", np.array([(231.5, y, 132.72), (229.6, y + 0.12, 132.45), (227.4, y + 0.2, 132.15)]) * I, 0.19 * I, "black", columns=16)
 		b = kit.Face(np.array([PLATE, y + 0.17, 132.24]) * I, OUT, UP)

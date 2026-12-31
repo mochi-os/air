@@ -26,7 +26,7 @@ STATIONS = {"fa18c": ("4", "5"), "a10c": ("2", "10")}
 # What a jet with a full load hangs beside the pod that hides most: on the A-10C the station inboard, with three stores
 # on either rack that goes there (the rack, then what it holds).
 BESIDE = {"a10c": {"2": "3", "10": "9"}}
-RACKS = (("ter9a", "mk82"), ("lau88-new", "agm65d"))
+RACKS = (("ter9a", "mk82"), ("lau88", "agm65d"))
 # How far across each picture sees, degrees: the wide infrared and both narrow ones as the DCS F/A-18C guide gives them,
 # which gives the television's wide one too.
 FIELDS = {"infrared": {"wide": 4, "narrow": 1}, "television": {"wide": 3.5, "narrow": 1}}

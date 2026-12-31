@@ -188,8 +188,7 @@ def outline(post, by=0.0):
 	# A frame's across the launcher, drawn in by a bevel: the crown, an arm falling to a pad on each side, and, where it has
 	# one, the post to the lower rail
 	half = [tuple(p) for p in FRAME["half"]]
-	if not post:
-		half = half[:13] + [(2.9, -3.24)]
+	half = half + [(FRAME["foot"], R["low"] + R["back"] - 0.02)] if post else half[:13] + [(2.9, -3.24)]
 	corners = np.array(half[1:] + [(-y, z) for y, z in half[:0:-1]])
 	soft = [9.0, 7.0, 4.0, 1.6, 0.5, 0.3, 0.05, 0.05, 0.4, 3.0, 9.0, 9.0, 1.6, 1.4, 4.0, 4.0, 1.2, 0]
 	soft = np.array(soft if post else soft[:12] + [0])

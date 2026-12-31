@@ -19,6 +19,7 @@ import airframe
 import canopy as hood
 import exterior
 import mesh as skins
+import thin
 from cockpit import kit
 from cockpit import panels
 from cockpit.forms import SIDES, bar, quad, smooth, toward
@@ -129,8 +130,11 @@ def floor(m):
 	b = 5.0      # the strip either side of the stick's sunken plate
 	for side, word in SIDES:
 		m.loft("fixed", f"floor.{word}", np.array([[(v, side * y, w) for y, w in ((b, FLOOR - 0.45), (b, FLOOR), (lip + 0.02, FLOOR))] for v in np.linspace(fore, 268, 12)]) * I, "deck", facing=(0, -side * 0.2, 1), smooth=False)
+		# the grey strips riveted over the plate's joints (dvidsv953583-t2813)
+		for i, y in enumerate((b + 0.6, lip - 0.75)):
+			bar(m, f"floor.strip.{word}.{i}", [(fore + 0.2, side * y, FLOOR + 0.02), (241.0, side * y, FLOOR + 0.02)], 1.1, 0.07, "frame", (0, 0, 1), bevel=0.02)
 		for i, v in enumerate(np.linspace(fore + 1.5, 240, 9)):
-			m.turned("fixed", f"floor.rivet.{word}.{i}", toward(np.array([v, side * (b + 0.7), FLOOR]) * I, (1, 0, 0), (0, 1, 0), (0, 0, 1)), 0, 0, [(3.6, -0.2), (3.4, 0.6), (2.2, 1.2)], "deck", 10)
+			m.turned("fixed", f"floor.rivet.{word}.{i}", toward(np.array([v, side * (b + 0.6), FLOOR + 0.055]) * I, (1, 0, 0), (0, 1, 0), (0, 0, 1)), 0, 0, [(3.6, -0.2), (3.4, 0.6), (2.2, 1.2)], "steel_dark", 10)
 	quad(m, "floor.plate", [(fore, -b, FLOOR - 0.45), (fore, b, FLOOR - 0.45), (aft, b, FLOOR - 0.45), (aft, -b, FLOOR - 0.45)], "deck", (0, 0, 1))
 	quad(m, "floor.fore", [(fore, -15, FLOOR), (fore, 15, FLOOR), (fore, 15, HEELS), (fore, -15, HEELS)], "wall", (-1, 0, 0))
 	quad(m, "floor.aft", [(aft, -b, FLOOR - 0.45), (aft, b, FLOOR - 0.45), (aft, b, 93), (aft, -b, 93)], "wall", (1, 0, 0))
@@ -243,6 +247,7 @@ EASE = 1.6      # inches over which the frames' insides are turned round a corne
 
 
 # --- the frames, taken from the exterior ---------------------------------------------------------------
+@functools.lru_cache(1)
 def taken():
 	"""The frames' sheets as the exterior cuts them, behind its glass's skin: {name: (vertices, faces)}, inches. It takes
 	half a minute, so the last answer is kept beside the references, under what it came from."""
@@ -275,7 +280,7 @@ def taken():
 	return out
 
 
-def lining_of(name, deep, proud=0.05):
+def lining_of(name, deep, proud=0.16):
 	"""A frame's inside: the sheet `deep` within the skin, and the walls round its openings, `proud` of the exterior's own."""
 	vertices, faces = taken()[name]
 	p = skins.Part()
@@ -284,6 +289,37 @@ def lining_of(name, deep, proud=0.05):
 	normal = np.concatenate([np.exp(-(((v[:, None] - at[None]) / EASE) ** 2).sum(-1)) @ way for v in np.array_split(vertices, max(1, len(vertices) // 400))])
 	normal /= np.maximum(np.linalg.norm(normal, axis=1), 1e-18)[:, None]
 	return vertices, faces, normal, skins.rims(p), vertices - normal * deep
+
+
+def theirs(name, vertices):
+	"""The inside of the exterior's own frame, laid off by its plain normals (canopy.py's fit), a place for each of the sheet's,
+	and each place's number once those in one place are one."""
+	part = skins.Part()
+	faces = taken()[name][1]
+	part.add(vertices, faces, "rail", [[(0, 0)] * len(f) for f in faces], name)
+	number, plain = skins.welded(part), np.zeros_like(vertices)
+	for f in faces:
+		n = sum(np.cross(vertices[f[i]] - vertices[f[0]], vertices[f[i + 1]] - vertices[f[0]]) for i in range(1, len(f) - 1))
+		for i in f:
+			plain[number[i]] += n
+	plain /= np.maximum(np.linalg.norm(plain, axis=1), 1e-18)[:, None]
+	return vertices - plain[number] * {"windscreen.frame": 1.6, "canopy.frame": hood.FACTS["deep"]}[name], number
+
+
+def cleared(own, number, vertices, normal, back, least=0.12):
+	"""How much further in each place of a frame's inside goes to lie `least` behind the exterior's own."""
+	need = np.zeros(len(vertices))
+	for a in range(0, len(vertices), 200):
+		d = own[None] - back[a:a + 200, None]
+		along = -(d * normal[a:a + 200, None]).sum(-1)
+		beside = np.linalg.norm(d + along[..., None] * normal[a:a + 200, None], axis=-1)
+		need[a:a + 200] = np.where((beside < 0.6) & (np.abs(along) < 1.2), along, -9).max(1)
+	need = np.maximum(need + least, 0)
+	out = np.zeros(len(vertices))
+	for a in range(0, len(vertices), 200):      # eased, never less than any place near by asks for
+		far = np.linalg.norm(back[None] - back[a:a + 200, None], axis=-1)
+		out[a:a + 200] = (np.where(far < 2.4, need * np.clip(1.6 - far / 1.5, 0, 1), 0)).max(1)
+	return out[number]
 
 
 @functools.lru_cache(1)
@@ -298,7 +334,7 @@ def facing():
 	return np.array(at), np.array(way)
 
 
-def framed(m, node, name, sheet, deep, proud=0.05, finish="rail"):
+def framed(m, node, name, sheet, deep, proud=0.16, finish="rail"):
 	vertices, faces, normal, edges, back = lining_of(sheet, deep, proud)
 	shift = np.zeros_like(vertices)
 	walls = []
@@ -315,15 +351,184 @@ def framed(m, node, name, sheet, deep, proud=0.05, finish="rail"):
 	p.vertices = [tuple(v) for v in vertices]
 	shift = shift[skins.welded(p)]      # the two halves keep corners of their own along the crown: both move
 	k = np.linalg.norm(shift, axis=1, keepdims=True)
-	shift = np.where(k > 1e-9, shift / np.maximum(k, 1e-9), 0) * proud
+	way = into = np.where(k > 1e-9, shift / np.maximum(k, 1e-9), 0)
+	shift = way * proud
+	# the exterior's walls round the same openings lean by its own normals, and stood through these along the side windows' feet:
+	# each inner corner goes as far into the opening as clears them, eased along its edge
+	own, number = theirs(sheet, vertices)
+	far = np.where(k[:, 0] > 1e-9, ((own - back) * way).sum(1) + 0.48, 0)
+	rim = np.nonzero(k[:, 0] > 1e-9)[0]
+	near = np.linalg.norm(vertices[rim][:, None] - vertices[rim][None], axis=-1)
+	ahead = way[rim] @ way[rim].T > 0.5
+	wide = np.zeros(len(vertices))
+	wide[rim] = np.maximum((np.where((near < 2.4) & ahead, np.maximum(far[rim], 0)[None] * np.clip(1.6 - near / 1.5, 0, 1), 0)).max(1), proud + 0.12)
+	# what lies within an inch and a half of an edge goes with it, less the further in
+	lean = way * wide[:, None]
+	loose = np.nonzero(k[:, 0] <= 1e-9)[0]
+	apart = np.linalg.norm(vertices[loose][:, None] - vertices[rim][None], axis=-1)
+	pull = np.exp(-((apart / 0.5) ** 2)) + 1e-12
+	lean[loose] = (pull @ lean[rim]) / pull.sum(1, keepdims=True) * np.clip(1 - apart.min(1) / 1.5, 0, 1)[:, None]
 	part = m.part(node)
-	inside = back + shift
-	laid = [flattened(inside[f]) for f in faces]
-	part.add(inside * I, [f[::-1] for f in faces], finish, [[(u * I, v * I) for u, v in q][::-1] for q, _ in laid], [f"{name}.inside.{way}" for _, way in laid], smooth=True)
+	top, rest = vertices - normal * 0.12 + shift, back + shift
+	moved = lean - shift - normal * cleared(own, number, vertices, normal, back)[:, None]
+	edge = lambda low, b, a: np.array([top[b], top[a], low[a], low[b]])      # a stretch of the frame's edge, from its outer side to its inside's
+	sides = [(b, a) for ring in walls for a, b in zip(ring[:-1], ring[1:])]
+	# four slivers, under 2.5 mm across, have corners that cross as they lie: those need only stay as narrow
+	whole, slivers = [f for f in faces if not creased(rest[f], rest[f])], [f for f in faces if creased(rest[f], rest[f])]
+	inside, look, along = rest + moved, whole, sides
+	for _ in range(80):      # no face folded over by it: what bounds one goes less far
+		folded = {number[i] for f in look if creased(inside[f], rest[f]) for i in f} | {number[i] for s in along if creased(edge(inside, *s), edge(rest, *s)) for i in s}
+		folded |= {number[i] for f in slivers if across(inside[f]) > thin.SLIVER * 1000 / I for i in f}
+		if not folded:
+			break
+		moved[np.isin(number, list(folded))] *= 0.92
+		inside, look, along = rest + moved, [f for f in whole if folded & {number[i] for i in f}], [s for s in sides if folded & {number[i] for i in s}]
+	else:
+		raise ValueError(f"{name}: faces still folded over")
+	laid = [flattened(back[f]) for f in faces]      # as they lay before that: seen along an axis, the ones that moved lie over their neighbours
+	faces, sheets, islands = [f[::-1] for f in faces], [], []
+	for i, (f, (flat, way)) in enumerate(zip(faces, laid)):
+		flat = flat[::-1]
+		alone = lapping(inside[f], flat)      # a few lean so far that the triangles they are cut into would lie over one another there: each on a patch of its own
+		sheets.append((level(inside[f]) if alone else flat) * I)
+		islands.append(f"{name}.inside.{way}" + (f".{i}" if alone else ""))
+	part.add(inside * I, faces, finish, sheets, islands, smooth=True)
+	pane = round_glass(vertices, edges) if sheet == "canopy.frame" else None
 	for i, ring in enumerate(walls):
+		if i == pane:      # its corners crowd where the bow turns into the sill, and pleat: one even strip lies over them all
+			bead(m, node, name, finish, *beading(vertices[ring], into[ring], normal[ring], top[ring], inside[ring], own[ring], inside))
+			continue
 		run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(vertices[ring], axis=0), axis=1))]) * I
-		top, low, n = (vertices - normal * 0.12 + shift)[ring] * I, inside[ring] * I, len(ring)
-		part.add(np.vstack([top, low]), [[j + 1, j, j + n, j + 1 + n] for j in range(n - 1)], finish, [[(run[j + 1], 0), (run[j], 0), (run[j], deep * I), (run[j + 1], deep * I)] for j in range(n - 1)], f"{name}.edge.{i}", smooth=False)
+		outer, low, n = top[ring] * I, inside[ring] * I, len(ring)
+		part.add(np.vstack([outer, low]), [[j + 1, j, j + n, j + 1 + n] for j in range(n - 1)], finish, [[(run[j + 1], 0), (run[j], 0), (run[j], deep * I), (run[j + 1], deep * I)] for j in range(n - 1)], f"{name}.edge.{i}", smooth=False)
+
+
+def round_glass(vertices, edges):
+	"""Which of the canopy frame's edges runs round the glass."""
+	return max(range(len(edges)), key=lambda i: -np.abs(hood.aside(hood.PANE)(vertices[edges[i][0]])).mean())
+
+
+BEAD, LEVELS = 0.35, np.array([0.12, 0.42, 0.85, 1.3])      # inches: how far apart its rings stand, and how deep in the opening its columns run
+OVER, EASED = 0.7, 0.6      # how far it laps over the frame's inside, and over what length it is evened out
+
+
+def beading(line, way, normal, top, low, own, sheet):
+	"""A strip round the glass, from under its edge to the frame's inside and a little over that, lying clear of everything the
+	opening's walls hold, ours and the exterior's: its places (rings, columns, 3), and at each ring its line, the way into the
+	opening, the skin's normal, how far out it stands at each level and how deep its corner lies."""
+	new = np.concatenate([[True], np.linalg.norm(np.diff(line, axis=0), axis=1) > 0.02])
+	p, f, n = line[new], way[new], normal[new]
+	run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+	count = int(round(run[-1] / BEAD))
+	s = np.linspace(0, run[-1], count + 1)
+	closed = np.linalg.norm(p[0] - p[-1]) < 0.05
+	even = lambda q: np.stack([np.interp(s, run, q[:, k]) for k in range(q.shape[1])], 1)
+
+	def eased(q, wide):      # no further than the window the most is taken over reaches
+		k = np.arange(-int(np.ceil(wide * 2 / BEAD)), int(np.ceil(wide * 2 / BEAD)) + 1)
+		g = np.exp(-((k * BEAD / wide) ** 2) / 2)
+		at = np.arange(len(q))[:, None] + k
+		at = at % (len(q) - 1) if closed else np.clip(at, 0, len(q) - 1)
+		return (q[at] * (g / g.sum()).reshape((1, -1) + (1,) * (q.ndim - 1))).sum(1)
+	p, f, n = eased(even(p), 0.45), eased(even(f), 0.7), eased(even(n), 0.7)
+	t = (np.roll(p, -1, 0) - np.roll(p, 1, 0)) if not closed else np.concatenate([p[1:], p[1:2]]) - np.concatenate([p[-2:-1], p[:-1]])
+	if not closed:
+		t[0], t[-1] = p[1] - p[0], p[-1] - p[-2]
+	unit = lambda q: q / np.linalg.norm(q, axis=1, keepdims=True)
+	t = unit(t)
+	n = unit(n - (n * t).sum(1, keepdims=True) * t)
+	side = np.cross(t, n)
+	side *= np.sign((side * f).sum(1, keepdims=True))
+	k = np.linspace(0, 1, 13)[:, None, None]
+	filled = lambda a, b: (lambda w: np.concatenate([w[:, :-1] + (w[:, 1:] - w[:, :-1]) * j for j in np.linspace(0, 1, 6)], 1).reshape(-1, 3))(a[None] * (1 - k) + b[None] * k)
+	wall = np.concatenate([filled(top, low), filled(line, own)])
+	corner = filled(low, low)
+	reach = 2 * EASED + 0.15
+	out, deep, back = np.zeros((len(p), len(LEVELS) + 1)), np.zeros(len(p)), np.zeros(len(p))
+	for i in range(len(p)):
+		def seen(q):
+			d = q - p[i]
+			d = d[(np.abs(d @ t[i]) < reach) & ((d ** 2).sum(1) < 16)]      # beside it, not across the cockpit
+			return d @ side[i], -(d @ n[i])
+		u, h = seen(corner)
+		deep[i] = h[np.abs(u) < 1.6].max() + 0.06
+		u, h = seen(wall)
+		near = np.abs(u) < 1.6
+		for j, level in enumerate([*LEVELS, deep[i] - 0.1]):
+			out[i, j] = u[near & (np.abs(h - level) < 0.4)].max() + 0.1
+		u, h = seen(sheet)
+		near = (u > out[i, -1] - OVER - 0.5) & (u < out[i, -1]) & (h < deep[i] + 1.0)
+		back[i] = max(h[near].max() if near.any() else 0, deep[i] - 0.06) + 0.05
+	out, deep, back = eased(np.maximum.accumulate(out, 1), EASED), eased(deep, EASED), eased(back, EASED)
+	rows = [(out[:, j], np.full(len(p), h)) for j, h in enumerate(LEVELS)]
+	rows += [(out[:, -1], deep - 0.12), (out[:, -1] - 0.04, deep - 0.035), (out[:, -1] - 0.13, deep), (out[:, -1] - OVER, back), (out[:, -1] - OVER - 0.03, back - 0.3)]
+	places = np.stack([p + side * u[:, None] - n * h[:, None] for u, h in rows], 1)
+	return places, p, side, n, out, deep
+
+
+def bead(m, node, name, finish, places, *rest):
+	m.loft(node, f"{name}.bead", places * I, finish, along=max(1, len(places) // 24), inside=EYE, inward=True)
+
+
+@functools.lru_cache(1)
+def beaded():
+	"""The strip round the glass as frames() lays it."""
+	pit = kit.Pit()
+	held = []
+	global bead
+	was, bead = bead, lambda m, node, name, finish, *how: held.append(how)
+	try:
+		framed(pit, "fixed", "arch.canopy", "canopy.frame", 1.92)
+	finally:
+		bead = was
+	return held[0]
+
+
+def stands(at, deep):
+	"""How far into the opening the strip stands beside a place on the glass's edge, at a depth."""
+	_, p, _, _, out, _ = beaded()
+	i = np.linalg.norm(p - np.asarray(at, float), axis=1).argmin()
+	return float(np.interp(deep, LEVELS, out[i, :-1]))
+
+
+def across(p):
+	"""How wide a face is where it is narrowest."""
+	middle = p - p.mean(0)
+	return np.ptp(middle @ np.linalg.svd(middle)[2][1])
+
+
+def creased(p, was):
+	"""Whether a face's outline has come to cross itself, or turned over."""
+	ways = [np.cross(q[1:-1] - q[0], q[2:] - q[0]) for q in (p, was)]
+	n, m = ways[0].sum(0), ways[1].sum(0)
+	if n @ m <= 0:
+		return True
+	if (ways[0] @ n > 0).all():
+		return False
+	u = p[1] - p[0]
+	v = np.cross(n, u)
+	try:
+		cut = skins.ears([(float(q @ u), float(q @ v / np.linalg.norm(n))) for q in p - p[0]])
+	except ValueError:
+		return True
+	return any(np.cross(p[b] - p[a], p[c] - p[a]) @ n < -1e-9 * (n @ n) for a, b, c in cut)      # the last of them is what was left, whichever way it faces
+
+
+def lapping(p, q):
+	"""Whether any of the triangles a face will be cut into (thin.cut) is turned over where it is laid, q: it lies over the others there."""
+	a, b, c = (q[list(k)] for k in zip(*thin.cut(p * I / 1000)))
+	u, v = b - a, c - a
+	area = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+	return (area * np.sign(area.sum())).min() < -1e-9
+
+
+def level(p):
+	"""A face laid out on its own plane."""
+	n = np.cross(p[1:-1] - p[0], p[2:] - p[0]).sum(0)
+	n = n / np.linalg.norm(n)
+	u = np.cross(np.eye(3)[np.abs(n).argmin()], n)
+	u /= np.linalg.norm(u)
+	return np.column_stack([(p - p[0]) @ u, (p - p[0]) @ np.cross(n, u)])
 
 
 def flattened(p):
@@ -360,7 +565,7 @@ def rounds():
 
 
 def on_bow(run, deep=0.0, aft=0.0):
-	"""A place on the bow: `run` inches from the crown (to port below zero), `deep` within the skin, `aft` of the edge; and
+	"""A place on the bow: `run` inches from the crown (to port below zero), `deep` within the skin, `aft` of the strip on its edge; and
 	its way along, the skin's normal, and the way its edge faces."""
 	s, p, n = rounds()
 	at = lambda r: np.array([np.interp(r, s, p[:, k]) for k in range(3)])
@@ -371,6 +576,7 @@ def on_bow(run, deep=0.0, aft=0.0):
 	face = np.cross(along, out)
 	face *= np.sign(face[0]) / np.linalg.norm(face)
 	turn = np.array([1, side, 1])
+	aft = aft + stands(here * turn, deep)
 	return (here - out * deep + face * aft) * turn, along * turn, out * turn, face * turn
 
 
@@ -403,8 +609,8 @@ def fittings(m, node):
 			near, far = f.of(a)[2], f.of(b)[2]
 			m.tube(node, f"arch.mirror.post.{name}.{k}", np.array([a, a + (b - a) * np.clip((-7.0 - near) / (far - near), 0, 1)]), 0.3 * I, "black", columns=12)      # ends within the case, short of the glass
 	for side, word in SIDES:
-		for i in range(7):
-			at, along, out, face = on_bow(side * (15.4 + 1.75 * i), 1.0, 0.05)
+		for i, run in enumerate([15.4 + 1.75 * k for k in range(7)] + [5.4]):      # the row runs on over the side mirror (dvidsv593024-t13)
+			at, along, out, face = on_bow(side * run, 1.0, 0.05)
 			f = toward(at * I, along, out, face)
 			m.turned(node, f"arch.snap.{word}.{i}", f, 0, 0, [(0.44 * I, -1.0), (0.44 * I, 1.2), (0.36 * I, 2.4), (0.16 * I, 3.0)], "black", 20)
 		handle(m, node, side, word, last - 4.2)
@@ -432,12 +638,19 @@ def rail(m, node, side, word):
 		w = foot(v) + (top(v) - foot(v)) * share
 		return np.array([v, side * (outside(v, w) - deep), w])
 	v = np.linspace(245.5, 291, 26)
-	bar(m, f"arch.shroud.{word}", [at(k, 1.0, 2.35) + [0, 0, -0.15] for k in v], np.interp(v, [245.5, 247, 289, 291], [0.9, 1.5, 1.5, 0.9]), 0.07, "rail", (0, -side, 0.15), node)
+	_, line, into, skin, out, corner = beaded()
+	here = np.nonzero((line[:, 1] * side > 0) & (line[:, 2] < 140) & (line[:, 0] > 243) & (line[:, 0] < 293))[0]
+	here = here[np.argsort(line[here, 0])]
+	lies = (line + into * (out[:, -1:] - 0.62) - skin * (corner[:, None] + 0.14))[here]      # over the strip round the glass, its top edge a little past the strip's corner
+	along = lambda rows: np.stack([np.interp(v, lies[:, 0], rows[here, j] if len(rows) == len(line) else rows[:, j]) for j in range(3)], 1)
+	half = np.interp(v, [245.5, 247, 289, 291], [0.45, 0.75, 0.75, 0.45])[:, None]
+	head, hem = along(lies) + along(into) * half, along(lies) - np.array([0, 0.148 * side, 0.989]) * half      # its head as the frame leans, or it cuts into the strip; its foot in, before what the exterior has there
+	bar(m, f"arch.shroud.{word}", (head + hem) / 2, np.linalg.norm(head - hem, axis=1), 0.07, "rail", np.array([0, -0.989 * side, 0.148]) - along(skin), node)
 	for i, k in enumerate(np.linspace(247, 289, 7)):
 		m.box(node, f"arch.shroud.clip.{word}.{i}", at(k, 0.93, 2.1) * I, np.array([0.45, 0.24, 0.1]) * I, "rail", bevel=1)
 	for i, k in enumerate(np.arange(243.5, 306, 3.4)):      # the rivets of its seal's retainer
 		p = at(k, 0.22, 1.93)
-		m.turned(node, f"arch.rivet.{word}.{i}", toward(p * I, (1, 0, 0.1), (0, 0, 1), (0, -side, 0.05)), 0, 0, [(3.0, -0.6), (2.8, 0.7), (1.7, 1.3)], "rail", 9)
+		m.turned(node, f"arch.rivet.{word}.{i}", toward(p * I, (1, 0, 0.1), (0, 0, 1), (0, -side, 0.05)), 0, 0, [(3.0, -0.6), (2.8, 0.7), (1.7, 1.3)], "stud", 9)
 	p = at(257.5, 0.5, 1.95)
 	f = toward(p * I, (1, 0, 0.13), (-0.13, 0, 1), (0, -side, 0.08))
 	m.frame(node, f"arch.flood.{word}", f, kit.rectangle(3.3 * I, 2.2 * I, 2), kit.rectangle(2.95 * I, 1.85 * I, 1.5), -4, 11, "case", 7.0, 0.8)

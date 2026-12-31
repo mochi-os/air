@@ -46,7 +46,10 @@ WL 100. `airframe.py`, `surfaces.py`, `nacelle.py` and `look.frame()` take point
   skin and holds the solids they are made of. `mesh.py`: sections joined, faces lofted and cut. `rig.py`: the joints.
   `flex.py`: the wings' bend. `places.py`: the points file.
 - `cabin.py`, `crew.py`: what the glass shows from outside: the detailed cockpit's own pieces, all but the smallest, and the
-  pilot. `cockpit/` is the detailed cockpit the player sits in, a model of its own, in millimetres.
+  pilot. `cockpit/` is the detailed cockpit the player sits in, a model of its own, in millimetres. `cockpit/lining.py` gives
+  each finish its colour, grain, wear and dirt, `cockpit/worn.py` finds the corners that stand out, where paint chips, and
+  makes the relief map; both work without Blender. `cockpit/shell.py` holds the canopy's frames clear of the exterior's, which
+  the seat sees too, and lays one strip round the glass (`beading`) that the mirrors, snaps, handles and shrouds stand on.
 - `markings.json`: every seam, row of rivets, stencil, badge, stain and scuff, by the part of the skin and the way it is looked at,
   read off photos `laid.py` lays flat on the model. `pens.py` draws them, `paint.py` gives each texel its colour, `sheets.py`
   lays the faces out, `blend.py` and `build.py` are the Blender end. Each patch of paint is named for one part alone:

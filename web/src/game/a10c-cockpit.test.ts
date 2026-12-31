@@ -12,9 +12,8 @@ import { BORE, FIELD } from './a10c-hud'
 import { fit, fly, point, rings, type Fitted, type Points } from './cockpit'
 
 // The A-10C's detailed cockpit (tools/a10/cockpit) as the game's own reader takes
-// it. The build stays out of git until it ships, so a clone without it skips
-// this; AIR_A10C_COCKPIT names another build's files, less their endings.
-const at = process.env.AIR_A10C_COCKPIT ?? fileURLToPath(new URL('../assets/a10c-cockpit-new', import.meta.url))
+// it. AIR_A10C_COCKPIT names another build's files, less their endings.
+const at = process.env.AIR_A10C_COCKPIT ?? fileURLToPath(new URL('../assets/a10c-cockpit', import.meta.url))
 const HANDS = ['stick', 'throttle', 'seat', 'eject', 'ejection'] // what a hand reaches round, which hides nothing from the pointer
 
 // load reads a model without its pictures, which node cannot decode.

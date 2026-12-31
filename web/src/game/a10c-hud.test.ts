@@ -88,9 +88,8 @@ test('no word at its sides or its foot runs into another, or off the glass', () 
   }
 })
 
-// The cockpit's points file (tools/a10/cockpit) stays out of git until it ships, so a
-// clone without it skips this; AIR_A10C_COCKPIT names another build's.
-const built = `${process.env.AIR_A10C_COCKPIT ?? fileURLToPath(new URL('../assets/a10c-cockpit-new', import.meta.url))}.json`
+// The cockpit's points file (tools/a10/cockpit); AIR_A10C_COCKPIT names another build's.
+const built = `${process.env.AIR_A10C_COCKPIT ?? fileURLToPath(new URL('../assets/a10c-cockpit', import.meta.url))}.json`
 
 test.skipIf(!existsSync(built))('every word of it falls where the pilot sees the glass clear', () => {
   const { eye, combiner, window } = JSON.parse(readFileSync(built, 'utf8')).cockpit as { eye: number[]; combiner: number[][][]; window: { rise: number; floor: number; side: number }[] }
