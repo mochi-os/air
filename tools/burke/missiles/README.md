@@ -13,6 +13,7 @@ python3 -I round.py check sm2 FOLDER/sm2-part.glb FOLDER/sm2-part.json    # as b
 python3 -I round.py whole sm2 FOLDER/sm2.glb FOLDER/sm2.json              # as it ships
 python3 -I round.py ledger                                                # the guesses in facts.json against GUESSES
 python3 -P far.py FOLDER sm2=FOLDER/sm2.glb sm6=FOLDER/sm6.glb            # their distant stages
+python3 -B ../../texswap.py FOLDER/sm2.glb ../../../web/src/assets/sm2.glb uastc "" 3    # packed for the game, and the 6 the same
 ```
 
 - **`round.py`** runs the shared missile build (`../../missiles/build.py`) without changing it, through the Ford's missiles'
@@ -33,6 +34,9 @@ python3 -P far.py FOLDER sm2=FOLDER/sm2.glb sm6=FOLDER/sm6.glb            # thei
   from machine to machine, so a change to it or to its budget (`../../fa18c/decimate.py`) is tried on two.
 - **Drives**: `control` turns the four tail fins, `open` unfolds their outer halves (0 folded, 1 open, the model resting open),
   and the 6's `part` draws its booster away.
+- **Packed** last: their pictures in KTX2, which stay compressed on the graphics card (a quarter of the memory there), every
+  shape and part left alone. Keep the build (`references/research/whole/`): the checks and the distant stages read it, and
+  cannot read a packed picture.
 - **In the game's files** they are `sm2.glb` and `sm6.glb` with their `.json` and `-far.glb`, which the model viewer lists
   (`web/src/game/burke.ts`); the game draws the 2 (`web/src/game/hang.ts`).
 
