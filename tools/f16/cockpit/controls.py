@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent.parent)]
+import pit  # noqa: E402
 from cockpit import build, front, panels, reach  # noqa: E402
 
 
@@ -33,6 +34,7 @@ FAULTS = {
 	"the canopy's rail as thick beside the hood as behind it": ("shield", "rail.", changed("shield", clear=-2.0)),
 	"the data display's box as deep as it was": ("shield", "data.", changed("data", thick=6.1)),
 	"the data display back on the dials' plate, under the hood": ("reading", "data_entry", moved("data", (-6.0, 0, -0.6))),
+	"the lamps' boxes ahead of the head-up glass's posts, as they stood": ("reading", "refuel_disconnect", lambda: pit.FACTS["hud"].update(box=[[109.6, 114.2], [4.5, 6.2], [123.7, 126.4]])),
 	"the switch panel run back under the hood's side": ("reach", "autopilot_pitch", moved("misc", (-7.0, -3.0, 0))),
 	"the dispenser's panel an inch nearer the seat": ("ride", "seat.arm", moved("dispenser", (0, 1.0, 0))),
 }
@@ -46,7 +48,7 @@ CHECKS = {
 
 def main():
 	assert front.SHIELD is panels.FACTS["shield"], "the hood no longer reads the numbers broken here"
-	kept, missed = copy.deepcopy(panels.FACTS), 0
+	kept, glass, missed = copy.deepcopy(panels.FACTS), copy.deepcopy(pit.FACTS["hud"]), 0
 	whole = build.model()
 	for title, (check, name, _) in FAULTS.items():
 		if found := CHECKS[check](whole, name):
@@ -57,6 +59,7 @@ def main():
 		found = CHECKS[check](build.model(), name)
 		print(f"{'caught' if found else 'MISSED'}  {title}: {[str(k) for k in found]}")
 		missed += not found
+		pit.FACTS["hud"].update(copy.deepcopy(glass))
 		for key, value in kept.items():      # in place: the modules hold these very dictionaries
 			if isinstance(value, dict):
 				panels.FACTS[key].clear()

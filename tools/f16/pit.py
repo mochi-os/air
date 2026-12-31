@@ -102,11 +102,17 @@ def headup(m, top):
 	disc(m, "hud.camera.lens", (112.38, 0, 126.0), (-1, 0, 0), 0.3, "pit_screen", 12)
 	m.box(NODE, "hud.camera.foot", (113.8, 0, 125.0), (0.9, 0.35, 0.7), "pit_box", bevel=0.1)
 	(a, b), (y0, y1), (z0, z1) = f["box"]
+	pitch, wide, tall = f["lamps"]
 	for side, word in SIDES:
-		q = lambda v, shrink: [[v, side * (y0 + shrink), z0 - 0.4 + (v - a) * 0.22], [v, side * (y1 - shrink), z0 - 0.4 + (v - a) * 0.22], [v, side * (y1 - shrink), z1 - shrink], [v, side * (y0 + shrink), z1 - shrink]]
-		solid(m, f"hud.indicator.{word}", [q(a + 1.6, 0.12), q(a + 1.75, 0), q(b - 0.15, 0), q(b, 0.12)], "pit_box")
-		for i, z in enumerate((-0.75, 0.0, 0.75)):      # its three lights, facing the pilot
-			m.box(NODE, f"hud.indicator.lamp.{word}", (b + 0.02, side * (y0 + y1) / 2, (z0 + z1) / 2 + 0.1 + z), (0.04, 0.42, 0.26), "pit_lens", copy=i)
+		# a tall narrow box, its foot drawn in, on a stalk off the shield, and the knob that dims it on its outer side
+		mid = (y0 + y1) / 2
+		ring = lambda v, k: [[v, side * y, z] for y, z in ((mid - 0.2, z0 + k), (mid + 0.2, z0 + k), (y1 - k, z0 + 0.27), (y1 - k, z1 - k), (y0 + k, z1 - k), (y0 + k, z0 + 0.27))]
+		solid(m, f"hud.indicator.{word}", [ring(a, 0.04), ring(a + 0.05, 0), ring(b - 0.05, 0), ring(b, 0.04)], "pit_box")
+		x, ground = (a + b) / 2, line((a + b) / 2, 0)
+		m.tube(NODE, f"hud.indicator.stalk.{word}", [[x, side * mid, w] for w in (ground - 0.05, ground + 0.17, ground + 0.19, z0 + 0.05)], [0.3, 0.3, 0.2, 0.2], "pit_box", columns=16)
+		m.tube(NODE, f"hud.indicator.knob.{word}", [[x + 0.2, side * y, z1 - 0.62] for y in (y1 - 0.05, y1 + 0.45)], 0.05, "pit_metal", columns=8)
+		for i in (-1, 0, 1):      # its three lights, facing the pilot
+			m.box(NODE, f"hud.indicator.lamp.{word}", (b + 0.02, side * mid, (z0 + 0.27 + z1) / 2 + i * pitch), (0.04, wide / 2, tall / 2), "pit_lens", copy=i + 1)
 	m.tube(NODE, "hud.cable", [[104.6, -2.9, line(104.6, -0.5)], [107, -3.2, line(107, 0.1)], [110, -2.9, line(110, -0.3)], [112.6, -3.1, line(112.6, -0.9)]], 0.12, "pit_box", columns=6)
 
 

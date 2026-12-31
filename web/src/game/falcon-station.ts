@@ -59,6 +59,7 @@ export interface Own {
   oxygen: number // l
   emergency: number // share of the emergency unit's fuel
   running: boolean // that unit is
+  boom: { held: number; weighed: number; flowed: number; latched: boolean; parted: number } // a tanker's, by the fuel it gives: what was aboard, kg, and when that was read, when fuel last came in, and when the boom let go, s of the game
   emitter: string // the one chosen on the targeting system's page or HARM's
   asked: number // when the autopilot was last asked for something, s of the game
   spun: number // when the starter's crank is next tried
@@ -82,7 +83,7 @@ const FULL = 5 // l of oxygen
 export const kept = (points: Pick<Points, 'joints'>, hunter = false): Own => ({
   displays: pages.fresh(hunter),
   switches: Object.fromEntries(Object.entries(points.joints).flatMap(([name, joint]) => (joint.rest === undefined ? [] : [[name, joint.rest]]))),
-  simulate: false, light: { left: { ...pages.LIGHT }, right: { ...pages.LIGHT } }, oxygen: FULL, emergency: 1, running: false, emitter: '', asked: -Infinity, spun: -Infinity,
+  simulate: false, light: { left: { ...pages.LIGHT }, right: { ...pages.LIGHT } }, oxygen: FULL, emergency: 1, running: false, boom: { held: 0, weighed: Infinity, flowed: -Infinity, latched: false, parted: -Infinity }, emitter: '', asked: -Infinity, spun: -Infinity,
   cautioned: new Set(), alert: false, sniper: { pod: null, air: false, fighting: false, resume: '', drawn: -Infinity }, ranging: false,
 })
 
@@ -93,6 +94,28 @@ export function pass(f: Flight, own: Own, seconds: number): void {
   own.oxygen = Math.max(0, own.oxygen - (seconds * FULL) / 18000)
   own.running = own.emergency > 0 && (own.switches.emergency_power === 1 || (!f.grounded && !f.power.main))
   if (own.running) own.emergency = Math.max(0, own.emergency - seconds / 600)
+}
+
+// fill tells a tanker's boom by the fuel aboard, since the game does not say when one
+// is latched: with the receptacle open in the air, fuel coming in is the boom latched,
+// and its stopping the boom let go. Slower than a boom's is a match's correction, and
+// faster a jet made ready again.
+const BOOM = [3, 100] // kg/s
+export function fill(f: Flight, own: Own): void {
+  const b = own.boom, held = f.fuel.inside + f.fuel.outside, passed = f.time - b.weighed
+  if (f.grounded || f.drive('receptacle') < 0.98 || passed < 0) {
+    own.boom = { held, weighed: f.time, flowed: -Infinity, latched: false, parted: -Infinity }
+    return
+  }
+  if (passed >= 0.5) {
+    const rate = (held - b.held) / passed
+    if (rate > BOOM[0] && rate < BOOM[1]) b.flowed = f.time
+    b.held = held
+    b.weighed = f.time
+  }
+  const latched = f.time - b.flowed < 1
+  if (b.latched && !latched) b.parted = f.time
+  b.latched = latched
 }
 
 // hold has the autopilot do what its two switches say: the pitch one ATT HOLD, off or
@@ -260,7 +283,12 @@ export function lit(f: Flight, own: Own, down: boolean, all: Iterable<string>): 
   for (const [leg, name] of [['nose', 'gear_nose'], ['left', 'gear_left'], ['right', 'gear_right']] as const) when(`wheel_${leg}`, f.gear > 0.99 && !bad.has(name))
   when('gear_handle', down ? f.gear < 0.99 : f.gear > 0.01)
   when('landing_configuration', f.alarm === 'gear')
-  when('refuel_latched', f.steering)
+  // the door open is READY, the boom latched AR/NWS, as the nosewheel's steering is, and
+  // its letting go DISC for three seconds (the Falcon BMS training manual)
+  const open = f.drive('receptacle') > 0.98, parted = open && f.time - own.boom.parted < 3
+  when('refuel_ready', open && !own.boom.latched && !parted)
+  when('refuel_latched', f.steering || own.boom.latched)
+  when('refuel_disconnect', parted)
   const low = (engine?.oil ?? 0) * PSI < 10 || f.hydraulics.some((share) => share < 1 / 3)
   when('hydraulic', low)
   when('oil', low)
@@ -685,6 +713,7 @@ export function start(game: Game, points: Points): Station {
       last = f
       frame++
       pass(f, own, seconds)
+      fill(f, own)
       tend(game, own, f)
       follow(f, own)
     },

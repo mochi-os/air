@@ -518,6 +518,38 @@ describe.skipIf(!there)('the lamps', () => {
     expect([down.has('gear_handle'), down.has('wheel_nose'), down.has('wheel_left')]).toEqual([false, true, false])
   })
 
+  it('show the refuelling door open, the boom latched while it gives fuel, and its letting go', () => {
+    const mine = own(), names = ['refuel_ready', 'refuel_latched', 'refuel_disconnect']
+    let time = 100, inside = 2000
+    // fly flies on for some seconds with the door so far open, gaining so much fuel a second, and gives the lamps lit
+    const fly = (seconds: number, rate: number, door = 1, more: Partial<Flight> = {}) => {
+      let f = flying()
+      for (let t = 0; t < seconds; t += 1 / 60) {
+        time += 1 / 60
+        inside += rate / 60
+        f = flying({ time, fuel: { ...f.fuel, inside }, drive: (name) => (name === 'receptacle' ? door : 0), ...more })
+        station.fill(f, mine)
+      }
+      return names.filter((name) => lit(f, mine).has(name)).map((name) => name.slice(7))
+    }
+    expect(fly(2, -0.8, 0)).toEqual([])
+    expect(fly(2, 20, 0.5)).toEqual([]) // the door still opening
+    expect(fly(2, -0.8)).toEqual(['ready'])
+    expect(fly(5, 20)).toEqual(['latched'])
+    expect(fly(2.5, -0.8)).toEqual(['disconnect'])
+    expect(fly(3, -0.8)).toEqual(['ready'])
+    expect(fly(2, 0.5)).toEqual(['ready']) // a match's correction
+    inside += 1000 // made ready again
+    expect(fly(2, -0.8)).toEqual(['ready'])
+    expect(fly(5, 20)).toEqual(['latched'])
+    expect(fly(0.1, 0, 0)).toEqual([]) // and nothing of it is kept when the door shuts
+    expect(fly(1, 0)).toEqual(['ready'])
+    expect(fly(3, 20, 1, { grounded: true })).toEqual(['ready']) // fuelled on the ground
+    time = 0 // a new flight
+    expect(fly(1, -0.8)).toEqual(['ready'])
+    expect(names.filter((name) => lit(flying({ steering: true }), own()).has(name))).toEqual(['refuel_latched'])
+  })
+
   it('warn of a launch only with the receiver on', () => {
     const f = flying({ time: 100, threats: [{ name: 'a', letters: '10', bearing: 0, level: 'launch', airborne: false, place: null }] }), mine = own()
     mine.switches.system_warning = 1

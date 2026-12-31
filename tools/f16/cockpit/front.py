@@ -85,7 +85,7 @@ def display(m, name, side):
 
 
 # --- the shield's inside, and the lights along its edge ----------------------------------
-RED, AMBER, GREEN = "red", "amber", "green"
+RED, AMBER, GREEN, BLUE = "red", "amber", "green", "blue"
 FIRE, OIL, CONTROLS, GEAR, HATCH = ((("engine_fire", "ENG FIRE", RED), ("engine", "ENGINE", RED)), (("hydraulic", "HYD/OIL", RED), ("oil", "PRESS", RED)),
 	(("flight_control", "FLCS", RED), ("backup", "DBU ON", RED)), (("landing_configuration", "TO/LDG\nCONFIG", RED), None), (("canopy", "CANOPY", RED), ("oxygen_low", "OXY LOW", RED)))
 LIGHTS = {      # from inboard, each block's lenses, and whether they lie side by side along the rim or one over the other
@@ -257,16 +257,17 @@ def shield(m):
 def indicators(m):
 	# The two small boxes beside the head-up glass: the angle of attack's three marks to port, refuelling's three words to starboard
 	(a, b), (y0, y1), (z0, z1) = pit.FACTS["hud"]["box"]
-	marks = {"left": (("approach_slow", RED, None), ("approach_right", GREEN, None), ("approach_fast", AMBER, None)), "right": (("refuel_ready", GREEN, "RDY"), ("refuel_latched", GREEN, "AR/NWS"), ("refuel_disconnect", AMBER, "DISC"))}
+	pitch, wide, tall = pit.FACTS["hud"]["lamps"]
+	marks = {"left": (("approach_slow", RED, ()), ("approach_right", GREEN, ()), ("approach_fast", AMBER, ())), "right": (("refuel_ready", BLUE, ("RDY",)), ("refuel_latched", GREEN, ("AR", "NWS")), ("refuel_disconnect", AMBER, ("DISC",)))}
 	shapes = {"approach_slow": [[(-0.8, 0.6), (0, -0.6), (0.8, 0.6)]], "approach_right": [[(0.7 * np.cos(t), 0.7 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 17)]], "approach_fast": [[(-0.8, -0.6), (0, 0.6), (0.8, -0.6)]]}
 	for side, word in SIDES:
 		for i, (name, colour, words) in enumerate(marks[word]):
-			g = kit.Face(np.array([b + 0.075, side * (y0 + y1) / 2, (z0 + z1) / 2 + 0.1 + 0.75 * (1 - i)]) * I, (0, 1, 0), (0, 0, 1))
-			m.lamps[name] = {"at": g.at(0, 0, 0.1), "normal": g.normal, "right": g.across, "up": g.up, "size": [20.0, 12.0], "colour": colour, "joint": None}
-			if words:
-				m.text(words, g, 0, 0, 3.6, lamp=name, colour=colour, out=0.25)
-			else:
-				m.mark(shapes[name], g, 5.0, out=0.25)
+			g = kit.Face(np.array([b + 0.075, side * (y0 + y1) / 2, (z0 + 0.27 + z1) / 2 + pitch * (1 - i)]) * I, (0, 1, 0), (0, 0, 1))
+			m.lamps[name] = {"at": g.at(0, 0, 0.1), "normal": g.normal, "right": g.across, "up": g.up, "size": [round(wide * I, 1), round(tall * I, 1)], "colour": colour, "joint": None}
+			for k, text in enumerate(words):
+				m.text(text, g, 0, 3.8 * ((len(words) - 1) / 2 - k), 3.4 if len(words) == 1 else 2.9, lamp=name, colour=colour, out=0.25)
+			if not words:
+				m.mark(shapes[name], g, 4.4, out=0.25)
 				m.legends[-1] |= {"lamp": name, "colour": colour}
 
 
