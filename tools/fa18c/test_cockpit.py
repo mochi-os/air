@@ -5504,6 +5504,23 @@ class SightTest(unittest.TestCase):
 					hits = t[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 0)]
 					self.assertTrue(len(hits) and hits.min() < reach, f"the {'left' if side > 0 else 'right'} hand-hold's {name} boss: the wall {hits.min() / 0.0254 if len(hits) else math.inf:.2f} in on, its reach {reach / 0.0254:.2f}")
 
+	def test_each_hand_holds_grip_stands_as_far_behind_the_bow_frame_as_the_photo_from_the_side_shows(self):
+		# dvids8813925, the canopy shut, level from the left: at the middle of the grip its aft side is 52 px behind the
+		# frame's aft edge at 54.2 px/in, 0.96 in, read to about 0.15 in
+		np = self.np
+		canopy = json.loads((HERE / "facts.json").read_text())["layout"]["panel"]["canopy"]
+		edge = np.array(canopy["frame"]["edge"], float)
+		edge = edge[: len(edge) // 2 + 1]   # the left half, up to the crown
+		points = self.triangles[self.canopy()].reshape(-1, 3)
+		at = np.stack([456 - points[:, 0] / 0.0254, points[:, 1] / 0.0254 + 105, points[:, 2] / 0.0254], 1)
+		for side in (1, -1):
+			lugs = np.array(canopy["handholds"]["lugs"], float)
+			level = lugs[:, 1].mean()
+			reach = np.abs(lugs[:, 2] * side).min() - 0.5, np.abs(lugs[:, 2]).max() + 0.5
+			near = (np.abs(at[:, 1] - level) < 1.5) & (np.sign(at[:, 2]) == -side) & (np.abs(at[:, 2]) > reach[0]) & (np.abs(at[:, 2]) < reach[1]) & (at[:, 0] < 246)
+			behind = (at[near, 0] - np.interp(at[near, 1], edge[:, 1], edge[:, 0])).max()
+			self.assertAlmostEqual(behind, 0.96, delta=0.2, msg=f"the {'left' if side > 0 else 'right'} hand-hold's grip behind the frame's aft edge, in")
+
 	def legend(self, text, near):
 		# the points file's legend reading text nearest the point near (the engine's frame)
 		np = self.np

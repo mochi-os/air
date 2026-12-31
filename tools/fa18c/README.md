@@ -722,7 +722,9 @@ over a narrow band if any, and on the drones, which have no full model on. Both 
 its surface map), and each corner tells the share of the sky it sees, in its colour's fourth value, by which the engine
 dims the sky's light on it (`ship_occlude`). Measure again after building either a model or a
 stage, and build the game after.
-Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models.
+Both are cut from our own models in their own frames, so the engine hangs them where it hangs the models. Cut them on
+the laptop: Blender's collapse comes out a little different on another machine, and on test42 the gear-down part's share
+of the sky came to 0.796 against its skin's 0.714, just over what `farcheck.py` allows, where the laptop's 0.774 passes.
 
 ```
 python3 -I stages.py OUT.glb OUT.json PARTS.glb POSE.json                      # the jet's coloured parts, posed
