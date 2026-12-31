@@ -13,8 +13,8 @@ import * as indicators from './indicators'
 import { CAUTIONS, type Canvas, type Face, type Flight, type Game, type Pen, type Wire } from './station'
 import * as station from './typhoon-station'
 
-const file = fileURLToPath(new URL('../assets/typhoon-cockpit-new.json', import.meta.url)) // kept out of git until the model is in the game
-const built = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Points) : null
+const file = ['typhoon-cockpit', 'typhoon-cockpit-new'].map((name) => fileURLToPath(new URL(`../assets/${name}.json`, import.meta.url))).find(existsSync) // -new while it is being made
+const built = file ? (JSON.parse(readFileSync(file, 'utf8')) as Points) : null
 const D = Math.PI / 180
 
 // KEYS are the keys that are little screens. bare is a cockpit of nothing but the

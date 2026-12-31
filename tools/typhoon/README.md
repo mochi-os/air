@@ -40,13 +40,18 @@ python3 -I ../texswap.py MISSILE.glb GAME.glb uastc "" 3   # each missile's pict
 bays another, `wells`, which the game draws only while the gear's doors stand open. It writes the points file beside the
 model too.
 
-The distant stages come from a painted build with every face (`--whole`), since a missing wall lets the flood in:
+The distant stages come from a painted build with every face (`--whole`), since a missing wall lets the flood in. `far.py`
+cuts them, holds them to the jet from all round and draws `FAR.png` to look at; the missiles' come from their own builds:
 
 ```
-python3 -I far.py MODEL.glb MODEL.json PARTS.glb POSE.json
-blender -b --factory-startup --python-exit-code 1 -P ../fa18c/decimate.py -- PARTS.glb FAR.glb
-python3 -I ../fa18c/farcheck.py -v FAR.glb POSE.json
+python3 -B far.py MODEL.glb MODEL.json FAR.glb
+python3 -B ../far.py meteor meteor.glb meteor.json meteor-far.glb        # and asraam
+~/bin/bwrap-build ../gltfpack-native -i FAR.glb -o PACKED.glb -cc -kn        # both files inside the repository
 ```
+
+Install each as `<name>-far-new.glb` beside the model (`<name>-far.glb` once the model has its finished name), build the client, and let `claude/scripts/air/stagemeasure.py --write
+jet=typhoon` and `rounds=meteor,asraam` find the sizes they take over at, written into the points files as `stages`. A
+rebuild carries them over (`stores.py` `measured`); measure again once the model or its stages change.
 
 ## Frame
 

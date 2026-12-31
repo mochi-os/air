@@ -15,6 +15,12 @@ import { bays, type Joint, pose, rig, stow } from './joints'
 import { copy } from './skins'
 import { carriage, CONTACTS, type Jet, type Points, row, value } from './typhoon'
 
+// asset is where a model's files are, less their endings: the finished one's where there is one.
+const asset = (name: string): string => {
+  const [finished, made] = [name, `${name}-new`].map((file) => fileURLToPath(new URL(`../assets/${file}`, import.meta.url)))
+  return existsSync(`${finished}.glb`) ? finished : made
+}
+
 const D = Math.PI / 180
 const jet = (slat: number, pressure: number, more: Partial<Jet> = {}): Jet => ({ surfaces: { stabL: 0, stabR: 0, rudder: 0, slat: slat * D }, toe: 0, pressure, ...more })
 
@@ -96,7 +102,7 @@ describe.skipIf(!row)('the built model', () => {
   })
   // engine.ts's shed_panels hides the node the points file names, and with it all that rides there.
   it('parts with a wing’s outer half and all that goes with it, and with nothing else', () => {
-    const file = readFileSync(fileURLToPath(new URL('../assets/typhoon-new.glb', import.meta.url)))
+    const file = readFileSync(`${asset('typhoon')}.glb`)
     const nodes = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name: string; mesh?: number; children?: number[] }[]
     const pylons = { left: ['pylon_4', 'rail_2', 'rail_4'], right: ['pylon_3', 'rail_1', 'rail_3'] }
     for (const side of ['left', 'right'] as const) {
@@ -116,9 +122,22 @@ describe.skipIf(!row)('the built model', () => {
   })
 })
 
+const distant = `${asset('typhoon-far')}.glb`
+describe.skipIf(!row || !existsSync(distant))('the distant stages', () => {
+  it('have every part the engine shows, and no other, which would hang on the jet whatever it carries', () => {
+    const file = readFileSync(distant)
+    const names = (JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString()).nodes as { name?: string }[]).flatMap((node) => node.name ?? [])
+    expect(row!.far).toContain('typhoon-far')
+    expect(names.sort()).toEqual(['airframe', 'burner', 'down', 'far', 'up', ...(row!.exterior.points.points.stores as string[])].sort())
+  })
+  it("have the paint's own gloss, without which they go dull as they take over", () => {
+    expect(row!.shine).toEqual({ roughness: 0.62, metalness: 0 })
+  })
+})
+
 // The packed jet as the game's own reader takes it. AIR_TYPHOON names another
 // build's files, less their endings.
-const packed = process.env.AIR_TYPHOON ?? fileURLToPath(new URL('../assets/typhoon-new', import.meta.url))
+const packed = process.env.AIR_TYPHOON ?? asset('typhoon')
 describe.skipIf(!existsSync(`${packed}.glb`))('the packed jet', () => {
   const { joints, points } = JSON.parse(existsSync(`${packed}.json`) ? readFileSync(`${packed}.json`, 'utf8') : '{}') as { joints: Record<string, Joint>; points: { ground: number } }
   // load reads it without its pictures, which node cannot decode

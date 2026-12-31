@@ -27,6 +27,7 @@ import lean  # noqa: E402
 import paint  # noqa: E402
 import places  # noqa: E402
 import rig  # noqa: E402
+import stores  # noqa: E402
 import unseen  # noqa: E402
 
 # Where the model's origin stands: the empty jet's centre of gravity. Guessed:
@@ -219,6 +220,7 @@ def main():
 		"motion": MOTION,
 		"preview": {"azimuth": 20, "elevation": -12},
 		"points": points,
+		**stores.measured("typhoon"),
 	}
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

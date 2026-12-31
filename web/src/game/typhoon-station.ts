@@ -23,7 +23,7 @@ import { outside } from './j15t-hud'
 import type { Pit } from './j15t-station'
 import { shores, type Shores } from './shores'
 import { ordered, pen, type Caution, type Cockpit, type Contact, type Entry, type Face, type Flight, type Game, type Part, type Station, type Vector, type Wire } from './station'
-import { built } from './typhoon'
+import { model as finished } from './typhoon'
 import * as visor from './visor'
 import type { Context } from './panorama'
 
@@ -777,7 +777,8 @@ export function start(game: Game, points: Pit): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Pit>('../assets/typhoon-cockpit-new.json', { import: 'default', eager: true })) as (Pit | undefined)[]
-const model = built['typhoon-cockpit-new.glb']
+const documents = import.meta.glob<Pit>('../assets/typhoon-cockpit{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/typhoon-cockpit.json'] ?? documents['../assets/typhoon-cockpit-new.json']) as Pit | undefined
+const model = finished('typhoon-cockpit')
 // cockpit is the jet's, once tools/typhoon has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null

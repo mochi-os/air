@@ -9,14 +9,16 @@ import type { Layout } from './drogue'
 import type { Jet as Other } from './raptor'
 
 // built is each model tools/typhoon has built, by its file's name, to its url.
-// A build sits beside the game as <name>-new.glb until it ships, kept out of
-// git, so a clone without one lists none.
-const files = import.meta.glob<string>(['../assets/typhoon-new.glb', '../assets/typhoon-cockpit-new.glb', '../assets/typhoon-far-new.glb', '../assets/typhoon-parachute-new.glb', '../assets/meteor-new.glb', '../assets/asraam-new.glb'], {
+// A build being made sits beside them as <name>-new.glb, kept out of git.
+const files = import.meta.glob<string>(['../assets/typhoon{,-cockpit,-far,-parachute}{,-new}.glb', '../assets/{meteor,asraam}{,-new}.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
 })
 export const built: Record<string, string> = Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
+
+// model is one of them, the finished one where there is one.
+export const model = (name: string): string | undefined => built[`${name}.glb`] ?? built[`${name}-new.glb`]
 
 const within = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high)
 
@@ -79,29 +81,32 @@ export const CONTACTS = {
 }
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
-const [document] = Object.values(import.meta.glob<Document>('../assets/typhoon-new.json', { import: 'default', eager: true })) as (Document | undefined)[]
+const documents = import.meta.glob<Document>('../assets/typhoon{,-new}.json', { import: 'default', eager: true })
+const document = (documents['../assets/typhoon.json'] ?? documents['../assets/typhoon-new.json']) as Document | undefined
 if (document) document.points.carriage = carriage(document.points)
-const [canopy] = Object.values(import.meta.glob<Layout>('../assets/typhoon-parachute-new.json', { import: 'default', eager: true })) as (Layout | undefined)[]
+const layouts = import.meta.glob<Layout>('../assets/typhoon-parachute{,-new}.json', { import: 'default', eager: true })
+const canopy = (layouts['../assets/typhoon-parachute.json'] ?? layouts['../assets/typhoon-parachute-new.json']) as Layout | undefined
 
 // row is the jet's entry in engine.ts AIRCRAFT_MODELS, or null in a clone without its
 // model.
 export const row =
-  document && built['typhoon-new.glb']
+  document && model('typhoon')
     ? {
         stages: document.stages,
         length: 15.96,
-        far: built['typhoon-far-new.glb'], // its distant stages, once built
-        exterior: { url: built['typhoon-new.glb'], points: document },
+        far: model('typhoon-far'), // its distant stages
+        shine: { roughness: 0.62, metalness: 0 }, // theirs: its paint's mean roughness; their colours are already dimmed for its trace of metal
+        exterior: { url: model('typhoon')!, points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 2.21, // where the core stands it with full internal fuel
         flames: true,
         flame: 1.07, // each flame's width over an F/A-18C's: the root of their engines' thrusts in full reheat, 90 kN to 78.7
         contacts: CONTACTS,
         value,
-        ...(canopy && built['typhoon-parachute-new.glb'] && { drogue: { url: built['typhoon-parachute-new.glb'], layout: canopy } }), // its braking parachute (drogue.ts), made fast at the points file's place
+        ...(canopy && model('typhoon-parachute') && { drogue: { url: model('typhoon-parachute')!, layout: canopy } }), // its braking parachute (drogue.ts), made fast at the points file's place
         // by the pilot's lights' order (engine.ts exterior_lights); a landing light on each main leg's door
         lights: { position: ['position_left', 'position_right', 'position_tail'], strobe: ['strobe_spine', 'strobe_belly'], landing: ['landing_left', 'landing_right'] },
         wing: { weight: 14000 * 9.81, area: 51.2 }, // N at mid fuel, and the maker's wing area
-        ...(built['typhoon-cockpit-new.glb'] && { cockpit: () => import('./typhoon-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        ...(model('typhoon-cockpit') && { cockpit: () => import('./typhoon-station').then((module) => module.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
       }
     : null

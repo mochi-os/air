@@ -26,6 +26,16 @@ def facts(name):
 	return {k: v["value"] for k, v in entries.items() if isinstance(v, dict) and "value" in v}
 
 
+def measured(name):
+	# The sizes the distant stages stand in below, which claude/scripts/air/stagemeasure.py measures in the game into the installed
+	# points file: carried over until it measures again. A build on another machine finds none, so its points file takes them
+	# from the installed one as it is copied in
+	assets = HERE.parent.parent / "web/src/assets"
+	path = next((p for p in (assets / f"{name}-new.json", assets / f"{name}.json") if p.exists()), None)
+	stages = json.loads(path.read_text()).get("stages") if path else None
+	return {"stages": stages} if stages else {}
+
+
 class Store:
 	# Parts by node, placed from the store's frame into Blender's (metres, x
 	# forward, y to port, z up) with the origin at its centre of gravity
@@ -202,7 +212,7 @@ def build(name, assemble, fins, colours, surfaces, paint, points, sheet=2048, sh
 	cut = thin(m.parts) if thin else {}
 	parts = {n: cut[n][0] if n in cut else p for n, p in m.parts.items()}
 	blend.export(parts, rig, arguments[0], dress, draft, options.get("--cache"), images=options.get("--images"), normals={n: way for n, (_, way) in cut.items() if way is not None})
-	document = {"frame": {"origin": {"station": m.origin, "about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"}}, "joints": {n: joint(engine(axis)) for n, (_, axis) in sorted(turns.items())}, "points": points(m)}
+	document = {"frame": {"origin": {"station": m.origin, "about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"}}, "joints": {n: joint(engine(axis)) for n, (_, axis) in sorted(turns.items())}, "points": points(m), **measured(name)}
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 
 

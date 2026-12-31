@@ -1,0 +1,224 @@
+{
+	"frame": {
+		"origin": {
+			"station": 2036,
+			"about": "on the axis at the centre of gravity; stations are millimetres aft of the nose's tip"
+		}
+	},
+	"joints": {
+		"fin_lower_left": {
+			"motion": "rotate",
+			"axis": [
+				-0.05169,
+				-0.70616,
+				-0.70616
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_lower_right": {
+			"motion": "rotate",
+			"axis": [
+				-0.05169,
+				-0.70616,
+				0.70616
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_left": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				-0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		},
+		"fin_upper_right": {
+			"motion": "rotate",
+			"axis": [
+				0.0,
+				0.70711,
+				0.70711
+			],
+			"drive": "control",
+			"keys": [
+				[
+					-3.14159,
+					-3.14159
+				],
+				[
+					3.14159,
+					3.14159
+				]
+			]
+		}
+	},
+	"points": {
+		"length": 3.67,
+		"diameter": 0.178,
+		"nose": [
+			2.036,
+			0.0,
+			0.0
+		],
+		"exit": [
+			-1.634,
+			0.0,
+			0.0
+		],
+		"gravity": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"mount": [
+			0.31,
+			0.089,
+			0.0
+		],
+		"lugs": [
+			[
+				0.31,
+				0.089,
+				0.0
+			],
+			[
+				-0.336,
+				0.089,
+				0.0
+			],
+			[
+				-1.17,
+				0.089,
+				0.0
+			]
+		],
+		"hangers": {
+			"about": "each hook's front right and rear left top corners",
+			"forward": [
+				[
+					0.31,
+					0.1008,
+					0.0273
+				],
+				[
+					0.264,
+					0.1008,
+					-0.0273
+				]
+			],
+			"centre": [
+				[
+					-0.336,
+					0.1156,
+					0.0621
+				],
+				[
+					-0.3766,
+					0.1156,
+					-0.0621
+				]
+			],
+			"aft": [
+				[
+					-1.17,
+					0.1041,
+					0.0267
+				],
+				[
+					-1.2597,
+					0.1041,
+					-0.0267
+				]
+			]
+		},
+		"intakes": {
+			"about": "x of the mouths and of the boxes' ends, and the right box's corners between them as (y, z); the left is its mirror",
+			"stations": [
+				0.303,
+				-1.63
+			],
+			"corners": [
+				[
+					-0.03279,
+					0.04979
+				],
+				[
+					-0.125,
+					0.142
+				],
+				[
+					-0.177,
+					0.092
+				],
+				[
+					-0.08479,
+					-0.00021
+				]
+			]
+		},
+		"fins": {
+			"shaft": -1.478,
+			"tips": {
+				"fin_lower_left": [
+					-1.5513,
+					-0.26636,
+					-0.23123
+				],
+				"fin_lower_right": [
+					-1.5513,
+					-0.26636,
+					0.23123
+				],
+				"fin_upper_left": [
+					-1.56798,
+					0.20633,
+					-0.20945
+				],
+				"fin_upper_right": [
+					-1.56798,
+					0.20945,
+					0.20633
+				]
+			}
+		},
+		"reach": {
+			"up": 0.20945,
+			"down": -0.26637,
+			"side": 0.23237
+		}
+	},
+	"stages": {
+		"far": 7.0
+	}
+}
