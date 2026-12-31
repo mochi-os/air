@@ -669,6 +669,18 @@ describe('the rounds read the jets at their own time', () => {
     expect(framed.active).toBe(false)
     expect(framed.burst).toBeCloseTo(lockstep.burst, 9)
   })
+  // The 9M closes 10-15 m a step against a 12 m fuse: one that will fly on
+  // nearer holds its fire for the step that brings it nearest, wherever its
+  // steps fall. Burst in the first step inside the fuse, a round flying dead at
+  // the jet went off up to 12 m short, beyond the 5.5 m that kills.
+  it('holds a 9M that is still closing for its closest approach', () => {
+    const round = { x: 800, y: 0, z: -250 } // flying dead at him, 13.3 m nearer each step
+    for (let ahead = 1; ahead <= 25; ahead++) {
+      const m = heater({ x: ahead, y: 3000, z: 0 }, round, 0)
+      expect(m.active, `${ahead} m ahead`).toBe(ahead > 800 / 60)
+      if (!m.active) expect(m.burst, `${ahead} m ahead`).toBeCloseTo(0, 9)
+    }
+  })
 
   // The AMRAAM's core is handed the jet at the round's own time and flies him
   // on across the step itself (round.go Advance): handed where he stands, he

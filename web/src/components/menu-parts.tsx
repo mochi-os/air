@@ -34,6 +34,15 @@ import { ArrowLeft, ChevronRight, type LucideIcon } from 'lucide-react'
 import type { MissionConfig } from '../lib/config'
 import { CLOUD_ICONS, DUEL_ICONS, TOD_ICONS } from './menu-icons'
 
+// The front page's buttons, and the join page's servers (ServerList.tsx):
+// compact cards, the icon beside the name. They are real buttons, so Enter and
+// Space open them as any button does, and a button holds phrasing content only,
+// so the parts are spans and the box is the Card's classes rather than a Card.
+// Flight log is a real link instead (middle-click, open in a new tab), dressed
+// the same.
+export const TILE =
+  'group bg-surface-1 text-card-foreground border-border hover:border-primary/40 hover:bg-hover focus-visible:border-ring focus-visible:ring-ring/50 flex cursor-pointer flex-row items-center gap-3 rounded-lg border-[length:var(--card-border-width)] px-3.5 py-3 text-start shadow-[var(--card-shadow)] transition-all outline-none focus-visible:ring-[3px]'
+
 export function SectionLabel({
   id,
   children,

@@ -108,10 +108,16 @@ export function leveled(saved: Partial<MissionConfig>): number | undefined {
   return FORMER.find((level) => Object.entries(level.saved).every(([key, value]) => saved[key] === value))?.scale
 }
 
-// The bandit tiers' former names: a config saved while the intermediate was
-// called the pilot and the expert the ace still names them so.
+// The bandit tiers by every name a config may have been saved under: their own,
+// and their former ones (the ladder was first rookie, pilot, veteran, ace).
 const TIERS = new Map<string, MissionConfig['bandit']>([
+  ['novice', 'novice'],
+  ['intermediate', 'intermediate'],
+  ['expert', 'expert'],
+  ['superhuman', 'superhuman'],
+  ['rookie', 'novice'],
   ['pilot', 'intermediate'],
+  ['veteran', 'expert'],
   ['ace', 'expert'],
 ])
 
@@ -120,7 +126,8 @@ const TIERS = new Map<string, MissionConfig['bandit']>([
 // is armed for (a legacy save
 // carries the retired missiles boolean and no stores map, and migrates to the
 // matching preset, #17, and one saved as a preset that has changed takes the
-// present one), a bandit saved under a tier's former name renamed, and
+// present one), a bandit saved under a tier's former name renamed and one of no
+// tier left to the default, whose name the setup page would show as a blank, and
 // a dispenser split kept only where it is a number the pilot set (#233): any
 // other, and a save from before the slider, flies the fight's own (#221), and
 // the key and stick bindings brought up to the present controls (settle,
@@ -134,6 +141,7 @@ export function absorb(saved: Partial<MissionConfig>): MissionConfig {
   const kept = stripRetired(legacy) as Partial<MissionConfig>
   const bandit = TIERS.get(String(kept.bandit))
   if (bandit) kept.bandit = bandit
+  else delete kept.bandit
   if (record(kept.keys)) kept.keys = settle(kept.keys)
   if (record(kept.sticks)) kept.sticks = succeed(kept.sticks)
   const { chaff, loadouts: saved_loadouts, armed: _, ...rest } = kept

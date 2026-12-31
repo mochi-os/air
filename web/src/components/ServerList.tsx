@@ -8,19 +8,20 @@
 // the control below this list.
 import type { ReactNode } from 'react'
 import { Trans, useLingui } from '@lingui/react/macro'
-import { useFormat } from '@mochi/web'
-import { Users } from 'lucide-react'
+import { cn, useFormat } from '@mochi/web'
+import { Server as ServerIcon, Users } from 'lucide-react'
 import {
   server_mismatch,
   server_offline,
   server_order,
   type Server,
 } from '../game/servers'
+import { TILE } from './menu-parts'
 
 export type { Server }
 
-// Row is a server in the list: plain text, lit under the pointer, with no box
-// of its own.
+// Row is a server in the list: a card as the front page's buttons are, so that
+// it reads as something to click, and flat and grey where it cannot be joined.
 export function Row({
   disabled,
   onClick,
@@ -37,15 +38,23 @@ export function Row({
       type='button'
       disabled={disabled}
       onClick={onClick}
-      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-start text-sm transition-colors ${
+      className={
         disabled
-          ? 'text-muted-foreground/60 cursor-not-allowed'
-          : 'hover:bg-hover'
-      }`}
+          ? 'text-muted-foreground/60 flex w-full cursor-not-allowed items-center gap-3 border-[length:var(--card-border-width)] border-transparent px-3.5 py-3 text-start'
+          : cn(TILE, 'w-full')
+      }
     >
-      <span className='min-w-0 flex-1 truncate'>{children}</span>
+      <ServerIcon
+        className={cn(
+          'size-4 shrink-0',
+          !disabled && 'group-hover:text-primary transition-colors'
+        )}
+      />
+      <span className='min-w-0 flex-1 truncate text-sm font-semibold'>
+        {children}
+      </span>
       {detail && (
-        <span className='text-muted-foreground ms-2 flex shrink-0 items-center gap-1 text-xs'>
+        <span className='text-muted-foreground flex shrink-0 items-center gap-1 text-xs'>
           {detail}
         </span>
       )}
@@ -104,7 +113,7 @@ export function ServerList({
   const sorted = server_order(servers, Date.now() / 1000)
 
   return (
-    <div className='col-start-1'>
+    <div className='col-start-1 space-y-2'>
       {sorted.map((s) => (
         <ServerRow key={s.world} server={s} version={version} onPick={onPick} />
       ))}

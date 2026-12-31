@@ -149,6 +149,7 @@ import {
   Segmented,
   SliderRow,
   SplitRow,
+  TILE,
 } from './menu-parts'
 import { FeedbackDialog } from './Feedback'
 
@@ -160,14 +161,6 @@ const LoadoutPreview = lazy(() =>
 // Select trigger and the item row are already laid out as an icon-and-text flex
 // pair upstream, so the icon travels into the closed control along with the
 // selection, and a list of five near-identical words reads as a picture instead.
-
-// The front page's buttons: compact cards, the icon beside its name. They are
-// real buttons, so Enter and Space open them as any button does, and a button
-// holds phrasing content only, so the parts are spans and the box is the Card's
-// classes rather than a Card. Flight log is a real link instead (middle-click,
-// open in a new tab), dressed the same.
-const TILE =
-  'group bg-surface-1 text-card-foreground border-border hover:border-primary/40 hover:bg-hover focus-visible:border-ring focus-visible:ring-ring/50 flex cursor-pointer flex-row items-center gap-3 rounded-lg border-[length:var(--card-border-width)] px-3.5 py-3 text-start shadow-[var(--card-shadow)] transition-all outline-none focus-visible:ring-[3px]'
 
 function TileFace({
   icon: Icon,
@@ -1487,7 +1480,7 @@ function ServerFlow({
         <div className='space-y-4'>
           {/* One plain list: the servers joined before, each with its remove
               button, then the public ones, every row the same width. */}
-          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center'>
+          <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-y-2'>
             {recents.map((r) => {
               const s = matched(r)
               return (

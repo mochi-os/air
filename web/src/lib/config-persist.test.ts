@@ -289,8 +289,11 @@ describe('the partial a flush applies', () => {
     const former = (bandit: string) => absorb({ bandit } as unknown as Partial<MissionConfig>).bandit
     expect(former('pilot')).toBe('intermediate')
     expect(former('ace')).toBe('expert')
+    expect(former('rookie')).toBe('novice')
+    expect(former('veteran')).toBe('expert')
     for (const tier of ['novice', 'intermediate', 'expert', 'superhuman']) expect(former(tier)).toBe(tier)
     expect(absorb({ callsign: 'x' }).bandit).toBe(DEFAULT_CONFIG.bandit)
+    for (const none of ['machine', '', null, 3]) expect(former(none as string)).toBe(DEFAULT_CONFIG.bandit)
   })
   it("keeps a split the player chose, and leaves any other to the fight (#233, #221)", () => {
     expect(absorb({ stores: PRESETS.fox3 }).chaff).toBeUndefined()

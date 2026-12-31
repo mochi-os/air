@@ -8289,9 +8289,10 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 	} else if(!(t&&sim_time-(t.flared_at??-9)<0.8)) m.window=false;   // whoever the target is: their own dispense owns the window
 	if(tracking&&t?.tanker&&tanker_jams(m,at)){ m.blind=seeker.blind; const lure=decoy_lure(at); m.lx=lure.x; m.ly=lure.y; m.lz=lure.z; tracking=false; }
 	// Proximity fuse: independent of the seeker (a broken lock leaves the warhead
-	// live), judged at the closest approach within the step rather than the first
-	// sampled range, which burst outside the 5 m lethal radius. Mirrors the
-	// server.
+	// live), and it fires at the closest approach: in the step where the range
+	// stops closing, never in one that ends with the round still coming nearer,
+	// which burst it anywhere in the 12 m of its fuse, most often beyond the 5.5 m
+	// that kills. Mirrors the server.
 	if(m.flew>m.record.arming && m.life>0 && t && (t===ownship ? crash_t<=0 : (t.group && t.group.visible))){   // the ownship is a target while it FLIES, not while its mesh renders: in the hud view the airframe group is hidden, and gating the fuse on it let four of the bandit's heaters pass at 2-32 m of a straight-and-level pilot without one detonating (recording 01a0175c, 2026-08-18)
 		const rx=(at.x-m.px), ry=at.y-m.py, rz=(at.z-m.pz);
 		const cvx=(t.velx??t.fwd.x*t.speed)-m.vx, cvy=(t.vely??t.fwd.y*t.speed)-m.vy, cvz=(t.velz??t.fwd.z*t.speed)-m.vz;
@@ -8299,7 +8300,7 @@ function step_missiles(dt,behind=0){ for(const m of missiles){ if(!m.active){ co
 		const ts=squared>1e-9?THREE.MathUtils.clamp(-(rx*cvx+ry*cvy+rz*cvz)/squared,0,dt):0;
 		const nx=rx+cvx*ts, ny=ry+cvy*ts, nz=rz+cvz*ts;
 		const near=Math.hypot(nx,ny,nz);
-		if(near<m.record.fuse&&(!t.tanker||ts<dt)){ m.active=false; m.mesh.visible=false;
+		if(near<m.record.fuse&&ts<dt){ m.active=false; m.mesh.visible=false;
 			const bx=t.pos.x+warm.x-nx, by=t.pos.y+warm.y-ny, bz=t.pos.z+warm.z-nz;   // the missile at its nearest point, anchored to the target where he is now, which battle_aim hands the warhead: the burst keeps its place from him as he stood at the round's time
 			m.burst=near; m.closure=Math.sqrt(squared);   // the CONTINUOUS miss and closing speed, recorded (#58): the sampled Least could not tell a 4 m near-kill from an 11.9 m fringe graze, which is what forced #53 to be answered synthetically
 			m.off=(t.fwd&&t.up&&t.right)?{ ahead:-(nx*t.fwd.x+ny*t.fwd.y+nz*t.fwd.z), above:-(nx*t.up.x+ny*t.up.y+nz*t.up.z), right:-(nx*t.right.x+ny*t.right.y+nz*t.right.z) }:undefined;   // target -> burst in the TARGET's body frame: distance and bearing in one field
