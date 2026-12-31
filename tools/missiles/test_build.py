@@ -45,11 +45,11 @@ def build(name, *options, missile="aim120c"):
 
 
 def setUpModule():
-	# two builds for every test here: the AIM-120C as it ships, painted, and
-	# its shape alone with every part a closed solid (a draft that keeps the
-	# faces no view can see, where the parts meet), for the probes
+	# two builds for every test here: the AIM-120C as it ships, painted, its
+	# bakes kept, and its shape alone with every part a closed solid (a draft
+	# that keeps the faces no view can see, where the parts meet), for the probes
 	BUILT["dir"] = tempfile.TemporaryDirectory()
-	BUILT["glb"], BUILT["points"] = build("m")
+	BUILT["glb"], BUILT["points"] = build("m", "--bakes", str(Path(BUILT["dir"].name) / "m.npz"))
 	BUILT["document"] = json.loads(BUILT["points"].read_text())
 	BUILT["whole"], _ = build("whole", "--draft", "--whole")
 
@@ -294,7 +294,6 @@ class EvenTest(unittest.TestCase):
 	def test_an_even_atlas_lays_every_part_at_the_bodys_scale(self):
 		# millimetres a texel, the middle of each part's surface; and no face of the skin runs past the longest piece it is unrolled in
 		facts = json.loads((HERE / "facts.json").read_text())
-		facts["layout"]["aim120c"]["atlas"]["value"] = 256
 		facts["layout"]["aim120c"]["even"] = True
 		path = Path(BUILT["dir"].name) / "even.json"
 		path.write_text(json.dumps(facts))
@@ -307,7 +306,7 @@ class EvenTest(unittest.TestCase):
 			sizes, areas = [], []
 			for primitive in j["meshes"][node["mesh"]]["primitives"]:
 				faces = accessor(primitive["indices"]).reshape(-1, 3)
-				place, flat = accessor(primitive["attributes"]["POSITION"])[faces], accessor(primitive["attributes"]["TEXCOORD_0"])[faces] * 256
+				place, flat = accessor(primitive["attributes"]["POSITION"])[faces], accessor(primitive["attributes"]["TEXCOORD_0"])[faces] * facts["layout"]["aim120c"]["atlas"]["value"]
 				area = np.linalg.norm(np.cross(place[:, 1] - place[:, 0], place[:, 2] - place[:, 0]), axis=1) / 2
 				a, b = flat[:, 1] - flat[:, 0], flat[:, 2] - flat[:, 0]
 				sizes.append(1000 * np.sqrt(area / np.maximum(np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2, 1e-9)))
@@ -503,6 +502,185 @@ class PaintTest(unittest.TestCase):
 		self.assertLess(np.abs(top - top.mean(0)).max(), 0.08)
 
 
+class Sheet:
+	# A painted build's sheet, linear, beside the bakes it was painted from,
+	# rows from the bottom as the bakes have them, and each finish's faces: (the
+	# node, the finish, its triangles' corners on the sheet in texels, their
+	# corners on the missile in Blender's axes, metres)
+	def __init__(self, glb, kept):
+		j, b, base, _ = glb_parts(glb)
+		self.bakes = dict(np.load(kept))
+		self.texel, self.size = float(self.bakes["texel"]), len(self.bakes["part"])
+		paint = next(m for m in j["materials"] if m["name"] == "paint")["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+		view = j["bufferViews"][j["images"][j["textures"][paint]["source"]]["bufferView"]]
+		start = base + view.get("byteOffset", 0)
+		self.encoded = np.asarray(Image.open(io.BytesIO(b[start : start + view["byteLength"]])).convert("RGB"), float)[::-1] / 255
+		model = verify.Model(glb)
+		places = {n["name"]: k for k, n in enumerate(j["nodes"])}
+		above = {child: k for k, n in enumerate(j["nodes"]) for child in n.get("children", [])}
+		self.faces = []
+		for name, k in places.items():
+			if "mesh" not in j["nodes"][k]:
+				continue
+			at, up = np.zeros(3), k
+			while up is not None:   # at rest every node only stands off its parent
+				at, up = at + j["nodes"][up].get("translation", [0, 0, 0]), above.get(up)
+			for (triangles, finish), uvs in zip(model.meshes[j["nodes"][k]["mesh"]], model.uvs[j["nodes"][k]["mesh"]]):
+				if finish == "glass":
+					continue
+				p = triangles + at
+				self.faces.append((name, finish, np.stack([uvs[..., 0], 1 - uvs[..., 1]], -1) * self.size, np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1)))
+
+	def reads(self):
+		# Every texel the lookups on the faces read, the four round each point as
+		# bilinear filtering takes them: (node, finish, rows, columns, how far
+		# the texel's place on the missile lies from the point read, in texels
+		# of that face's own size), points no more than half a texel apart along
+		# each face's shortest side and out to its far corner
+		for name, finish, corners, places in self.faces:
+			short = np.linalg.norm(corners - np.roll(corners, -1, 1), axis=2).argmin(1)
+			corners, places = (some[np.arange(len(some))[:, None], (short[:, None] + np.arange(3)) % 3] for some in (corners, places))
+			sides = lambda some: np.stack([some[:, 1] - some[:, 0], some[:, 2] - some[:, 0]], -1)
+			flat, solid = sides(corners), sides(places)
+			with np.errstate(divide="ignore", invalid="ignore"):
+				across = np.stack([np.stack([flat[:, 1, 1], -flat[:, 0, 1]], -1), np.stack([-flat[:, 1, 0], flat[:, 0, 0]], -1)], 1) / np.linalg.det(flat)[:, None, None]
+				step = np.nan_to_num(np.linalg.norm(solid @ across, axis=(1, 2)), nan=np.inf)   # metres a texel
+			most = 2 ** np.ceil(np.log2(np.maximum(np.linalg.norm(flat, axis=1) / 0.5, 1))).astype(int)
+			for n in np.unique(most, axis=0):
+				i, k = np.meshgrid(np.arange(n[0] + 1) / n[0], np.arange(n[1] + 1) / n[1])
+				share = np.stack([i, k], -1)[i + k <= 1]
+				some = np.flatnonzero((most == n).all(1))
+				for some in np.array_split(some, max(1, len(some) * len(share) // 200000)):
+					at = corners[some, None, 0] + np.einsum("pk,fck->fpc", share, flat[some]) - 0.5
+					point = places[some, None, 0] + np.einsum("pk,fck->fpc", share, solid[some])
+					first = np.floor(at).astype(int)
+					for corner in ((0, 0), (0, 1), (1, 0), (1, 1)):
+						x, y = (first + corner).clip(0, self.size - 1).transpose(2, 0, 1)
+						used = np.abs(1 - np.abs(at - first - corner)).prod(-1) > 0.05
+						off = np.linalg.norm(self.bakes["where"][y, x] - point, axis=-1) / step[some, None]
+						yield name, finish, y[used], x[used], off[used]
+
+	def strays(self):
+		# How many texels the lookups read, to the edges of every face and in its
+		# thinnest corner, that they should not, by node and finish: those of the
+		# sheet between the islands, which is filled with the plain paint, so that
+		# a painted face may, and those of another place on the missile
+		part, empty, astray = np.rint(self.bakes["part"]), {}, {}
+		for node, finish, y, x, off in self.reads():
+			for some, bad in ((empty, (part[y, x] == 0) & (finish != "paint")), (astray, (part[y, x] > 0) & (off > 4))):
+				if bad.any():
+					some.setdefault((node, finish), set()).update((y[bad] * self.size + x[bad]).tolist())
+		return tuple({key: len(texels) for key, texels in some.items()} for some in (empty, astray))
+
+	def seen(self, stations, roll):
+		# The body's skin at each station along a roll as a lookup reads the
+		# sheet there, linear red, green and blue; NaN where no skin is built
+		corners, places = (np.concatenate(some) for some in list(zip(*(face for face in self.faces if face[0] == "body")))[2:])
+		centre, reach = float(self.bakes["centre"]), np.hypot(*places[..., 1:].T).max()
+		at = centre - places[..., 0] / INCH
+		near = (at.max(1) >= stations[0]) & (at.min(1) <= stations[-1])
+		corners, places, a = corners[near], places[near], math.radians(roll)
+		way, u, v = np.array([0, -math.sin(a), math.cos(a)]), places[:, 1] - places[:, 0], places[:, 2] - places[:, 0]
+		p, out = np.cross(way, v), np.full((len(stations), 3), np.nan)
+		across = np.einsum("ij,ij->i", u, p)
+		across[np.abs(across) < 1e-15] = np.nan   # a face along the line of sight
+		for n, station in enumerate(stations):
+			t = np.array([(centre - station) * INCH, 0, 0]) - places[:, 0]
+			q = np.cross(t, u)
+			s, r, far = np.einsum("ij,ij->i", t, p) / across, q @ way / across, np.einsum("ij,ij->i", v, q) / across
+			on = np.flatnonzero((s >= -1e-9) & (r >= -1e-9) & (s + r <= 1 + 1e-9) & (far > 0.4 * reach))   # a line down an edge meets its faces
+			if len(on):
+				k = on[far[on].argmax()]
+				x, y = corners[k, 0] + s[k] * (corners[k, 1] - corners[k, 0]) + r[k] * (corners[k, 2] - corners[k, 0]) - 0.5
+				i, j = int(np.floor(x)), int(np.floor(y))
+				four = self.encoded[j : j + 2, i : i + 2]
+				four = np.where(four <= 0.04045, four / 12.92, ((four + 0.055) / 1.055) ** 2.4)
+				out[n] = np.einsum("a,b,abc->c", [1 - (y - j), y - j], [1 - (x - i), x - i], four)
+		return out
+
+
+class AtlasTest(unittest.TestCase):
+	# The sheet itself, on both missiles, and on the AIM-120C with a ramp let
+	# into its belly whose columns reach over the sheet's cuts, as no real
+	# round's do: the Harpoon's own ramp is tested with it
+	RAMP = {"roll": 180, "reach": 50, "rows": [[60.0, 11.0, 0.0], [61.4, 12.2, 0.22], [74.0, 27.0, 0.9], [76.0, 27.5, 0.9], [76.1, 27.5, 0.0]]}
+
+	@classmethod
+	def setUpClass(cls):
+		folder = Path(BUILT["dir"].name)
+		facts = json.loads((HERE / "facts.json").read_text())
+		nine, _ = build("nine", "--bakes", str(folder / "nine.npz"), missile="aim9m")
+		cls.sheets = {"aim9m": Sheet(nine, folder / "nine.npz"), "aim120c": Sheet(BUILT["glb"], folder / "m.npz")}
+		cls.layouts = {name: {k: v["value"] if isinstance(v, dict) and "value" in v else v for k, v in facts["layout"][name].items()} for name in cls.sheets}
+		facts["layout"]["aim120c"]["ramp"] = {"value": cls.RAMP, "measured": "a test"}
+		(folder / "sunk.json").write_text(json.dumps(facts))
+		sunk, _ = build("sunk", "--bakes", str(folder / "sunk.npz"), "--facts", str(folder / "sunk.json"))
+		cls.sheets["sunk"] = Sheet(sunk, folder / "sunk.npz")
+
+	def test_every_lookup_reads_the_place_it_looks_at(self):
+		for name, sheet in self.sheets.items():
+			empty, astray = sheet.strays()
+			self.assertEqual(empty, {}, f"{name}: between the islands")
+			self.assertEqual(astray, {}, f"{name}: of another place")
+
+	def test_every_texel_a_fitting_reads_wears_its_own_finish(self):
+		# creases included: no texel a lookup on a fitting's face reads is the
+		# plain paint's that fills the sheet between the islands, brighter than
+		# the finish by more than JPEG itself makes it, saving the same sheet
+		# with those texels the finish's own colour
+		for name, finishes in (("aim9m", ("metal", "bare", "bracket", "wheel")), ("aim120c", ("metal",))):
+			sheet, own = self.sheets[name], self.sheets[name].encoded.copy()
+			looks = {finish: np.array(self.layouts[name]["finishes"][finish]) / 255 for finish in finishes}
+			reads = {finish: np.zeros((sheet.size, sheet.size), bool) for finish in finishes}
+			for _, finish, y, x, _ in sheet.reads():
+				if finish in reads:
+					reads[finish][y, x] = True
+			for finish, at in reads.items():
+				self.assertGreater(at.sum(), 100, f"{name} {finish}")
+				own[at] = looks[finish]
+			saved = io.BytesIO()
+			Image.fromarray((own * 255 + 0.5).astype(np.uint8)).save(saved, "JPEG", quality=90, subsampling=0)   # as build.py saves it
+			saved = np.asarray(Image.open(saved).convert("RGB"), float) / 255
+			for finish, at in reads.items():
+				self.assertLess(float((sheet.encoded[at] - looks[finish]).max()), float((saved[at] - looks[finish]).max()) + 0.05, f"{name} {finish}")
+
+	def test_a_bands_edge_lies_at_its_station_all_round_the_body(self):
+		# by how much of the skin near it wears the paint behind it, at each
+		# roll, wherever its texels lie on each piece of the sheet; but for the
+		# edges a joint's line runs beside, and between paints as light
+		sheet, layout, off = self.sheets["aim9m"], self.layouts["aim9m"], []
+		steps = np.linspace(-3.5, 3.5, 57) * sheet.texel
+		for edge in sorted({edge for start, end, _ in layout["bands"] for edge in (start, end)}):
+			if min(abs(edge - seam) for seam in layout["markings"]["seams"]) < 5 * sheet.texel:
+				continue
+			at = []
+			for roll in np.arange(1.0, 360, 4):
+				colour = sheet.seen(edge + steps, roll)
+				ahead, behind = np.median(colour[:8], 0), np.median(colour[-8:], 0)
+				if (behind - ahead) @ (behind - ahead) > 0.02:
+					at.append(steps[-1] - float(((colour - ahead) @ (behind - ahead) / ((behind - ahead) @ (behind - ahead))).sum()) * (steps[1] - steps[0]))
+			if len(at) > 40:
+				off.append(float(np.sqrt(np.mean(np.square(at)))) / sheet.texel)
+		self.assertGreater(len(off), 6)
+		self.assertLess(np.mean(off), 0.15, np.round(off, 3))
+
+	def test_a_joint_is_drawn_whole_where_the_sheet_is_cut(self):
+		# the sheet cuts the skin at the joints, so half of each one's line lies
+		# on either piece: all round the body it takes as much light as anywhere
+		sheet, seams = self.sheets["aim9m"], self.layouts["aim9m"]["markings"]["seams"]
+		steps, line = np.linspace(-4, 4, 33) * sheet.texel, []
+		for seam in seams:
+			for roll in np.arange(2.5, 360, 7.5):
+				light = sheet.seen(seam + steps, roll) @ [0.2126, 0.7152, 0.0722]
+				if np.isnan(light).any():
+					continue
+				beside = np.interp(steps, [-3 * sheet.texel, 3 * sheet.texel], [np.median(light[:6]), np.median(light[-6:])])
+				line.append(float((1 - light / beside).sum() * (steps[1] - steps[0])))
+		line = np.array(line)
+		self.assertGreater(len(line), 100)
+		self.assertGreater(float(np.percentile(line, 2)), 0.4 * float(np.median(line)), np.sort(line).round(4)[:12])
+
+
 def changed(change):
 	# A copy of the facts, changed in place by `change`
 	facts = json.loads((HERE / "facts.json").read_text())
@@ -607,8 +785,7 @@ class CacheTest(unittest.TestCase):
 		self.bakes("indexed", edit=('else painting.PARTS["fittings"] if o.name == "fittings"', 'else painting.PARTS["fin"] if o.name == "fittings"'))
 
 	def test_the_code_bakes_again(self):
-		self.bakes("unwrapped", edit=('	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=0.006)\n',
-			'	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=0.006)   # changed\n'))
+		self.bakes("unwrapped", edit=('shape_method="AABB")   # by their boxes', 'shape_method="AABB")   # by their own boxes'))
 
 
 if __name__ == "__main__":

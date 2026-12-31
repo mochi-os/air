@@ -35,4 +35,4 @@ Its serial numbers are made up; the joint and part numbers it wears are drawing 
 ## Tests
 
     python3 -I test_check.py
-    python3 /home/alistair/mochi/claude/scripts/heavy.py 2 -- timeout 600 python3 -I test_build.py
+    python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 1200 python3 -I test_build.py

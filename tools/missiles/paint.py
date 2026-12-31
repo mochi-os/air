@@ -83,6 +83,69 @@ def noise(points, scale, seed):
 	return out
 
 
+def spread(covered, margin):
+	# Which texel each of an atlas takes its bakes from: its own where a face
+	# reaches, for `margin` texels round an island the nearest of the island's,
+	# and further out none (-1). Blender lays its own margin part by part, over
+	# the faces of the parts baked before
+	size = len(covered)
+	source = np.where(covered, np.arange(size * size).reshape(size, size), -1)
+	for _ in range(margin):
+		wide = np.pad(source, 1, constant_values=-1)
+		for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+			source = np.where(source < 0, wide[1 + dy : 1 + dy + size, 1 + dx : 1 + dx + size], source)
+	return source
+
+
+def onward(where, covered, source):
+	# Each texel's place (`where`), and round an island (spread()'s source) the
+	# place the skin would have had there, run straight on by the island's last
+	# step: a joint's line or a band's edge lying where the atlas cuts the skin
+	# is then painted whole on both sides of the cut
+	size, out = len(covered), where.copy()
+	out[source < 0] = 0
+	y, x = np.nonzero((source >= 0) & ~covered)
+	at = np.divmod(source[y, x], size)
+	out[y, x] = where[at]
+	for step, back in ((y - at[0], (at[0] - np.sign(y - at[0]), at[1])), (x - at[1], (at[0], at[1] - np.sign(x - at[1])))):
+		inside = tuple(np.clip(b, 0, size - 1) for b in back)
+		on = covered[inside] & (step != 0)
+		out[y[on], x[on]] += (where[at] - where[inside])[on] * np.abs(step[on, None])
+	return out
+
+
+def changes(layout):
+	# Where the body's paint changes along it, as build.py gives each ring its
+	# paint: (station, the finish ahead of it, the finish behind)
+	end = layout["radome"]["end"] if "radome" in layout else -math.inf
+	at = lambda s: "radome" if s <= end else next((paint for a, b, paint in layout.get("bands", []) if a <= s <= b), "paint")
+	ends = {s for a, b, _ in layout.get("bands", []) for s in (a, b)} | ({end} if "radome" in layout else set())
+	first, last = max(layout["profile"][0][0], layout.get("dome", -math.inf)), layout["profile"][-1][0]
+	sides = [(s, at(s - 1e-3), at(s + 1e-3)) for s in sorted(ends) if first < s < last]
+	return [change for change in sides if change[1] != change[2]]
+
+
+def edged(layout, centre, values, looks, where, part, size):
+	# The body's finishes shared out where one ends along it (changes()): a
+	# texel (`size` inches along the body) an edge crosses takes of each
+	# finish's look (its colour, or its roughness and metalness) the share of it
+	# that finish covers. As baked it wears the one its middle lies on, so an
+	# edge stood up to a texel off itself from one piece of the atlas to the next
+	ends = changes(layout)
+	if not ends:
+		return values
+	station, _, _ = places(where, centre)
+	here = np.zeros(station.shape, bool)
+	for s, _, _ in ends:
+		here |= np.abs(station - s) < size / 2
+	here &= part == PARTS["body"]
+	near, far, out = station[here] - size / 2, station[here] + size / 2, values.copy()
+	out[here] = 0
+	for start, end, finish in zip([-math.inf] + [s for s, _, _ in ends], [s for s, _, _ in ends] + [math.inf], [ends[0][1]] + [behind for _, _, behind in ends]):
+		out[here] += (np.clip(np.minimum(far, end) - np.maximum(near, start), 0, None) / size)[:, None] * np.asarray(looks[finish], float)
+	return out
+
+
 def band(distance, width, size):
 	# the share of a texel (`size` inches across) a line `width` wide covers,
 	# its middle `distance` from the texel's: lines thinner than a texel fade

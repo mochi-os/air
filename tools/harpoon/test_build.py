@@ -4,10 +4,11 @@
 #
 # Builds the Harpoon as drafts, one with every part a closed solid, and tests what check.py does not: its openings open and
 # its solids solid, the intake's ramp let into a skin with no hole in it, its wings and fins thinner at the tip, its bands
-# where they are laid, every piece of it held by another, and the same bytes from the same inputs.
+# where they are laid, every piece of it held by another, and the same bytes from the same inputs. Painted, that its sheet
+# is read where it was painted, the ramp's floor included.
 #
-# usage: python3 /home/alistair/mochi/claude/scripts/heavy.py 2 -- timeout 600 python3 -I test_build.py
-import json, math, subprocess, sys, tempfile, unittest
+# usage: python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 1200 python3 -I test_build.py
+import importlib.util, json, math, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,10 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "verify")]
 import check  # noqa: E402
 import convert  # noqa: E402
 import model as verify  # noqa: E402
+
+found = importlib.util.spec_from_file_location("rounds", HERE.parent / "missiles/test_build.py")
+rounds = importlib.util.module_from_spec(found)
+found.loader.exec_module(rounds)
 
 INCH = 0.0254
 LAYOUT = check.missiles.FACTS["layout"]["agm84d"]
@@ -154,6 +159,12 @@ class Shape(unittest.TestCase):
 				loose.append([round(float(v) / INCH, 1) for v in own.reshape(-1, 3).mean(0)])
 		self.assertEqual(loose, [])
 		self.assertGreater(number.max(), 60)
+
+	def test_every_lookup_reads_the_place_it_looks_at(self):
+		# painted: no other round wears a ramp, whose floor lies apart on the sheet from the skin its sides stand it off
+		kept = Path(BUILT["folder"].name) / "bakes.npz"
+		glb, _ = build("painted", "--bakes", str(kept))
+		self.assertEqual(rounds.Sheet(glb, kept).strays(), ({}, {}))
 
 	def test_the_same_inputs_build_the_same_bytes(self):
 		for k in range(2):

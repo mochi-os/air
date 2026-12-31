@@ -74,7 +74,14 @@ own launchers, racks and pylons are part of `fa18c.glb` (../fa18c), not these.
 The build paints an atlas (`layout.atlas` texels a side, the base colour of every material but the glass): the
 body's skin unrolled in pieces between its joints and the fins' rolls, every other part projected flat, then
 Cycles' bakes of ambient occlusion, normals, and by emission each material's colour, each texel's place and the part
-it lies on, and `paint.py` over them, saved as JPEG (quality 90, full colour resolution: a quarter of PNG's size,
+it lies on, each island's carried on up to 16 texels round it (`paint.spread()`: Blender's own margin runs over the faces of
+islands lying closer than that), its places running on past its edge (`paint.onward()`) so that a joint's line lying on a
+cut of the sheet is painted whole; an island or bevel thinner than 2.3 texels is stretched across to that, or it could
+hold no texel's middle and wear the paint between the islands (`packed()`), and a ramp's floor lies apart from the skin
+beside it. One fault is left: a strip ending in a point narrower than a texel for more than those 16 (a ramp's
+side wall, where it deepens over inches) reads another place's paint at the point. The AIM-9M, AIM-120C, AIM-9X and
+Harpoon have none. Over the bakes comes `paint.py`, a texel where one finish of the body meets the next sharing
+both by how much of it each covers (`paint.edged()`), saved as JPEG (quality 90, full colour resolution: a quarter of PNG's size,
 the mottle and grain being what PNG compresses worst). That takes one to two minutes; `--draft` leaves it out, and `--bakes` keeps the
 bakes for a look at the paint without Blender. `--cache DIR` keeps the atlas's UVs and bakes between builds (`../cache.py`),
 under a key of every part's faces, what the unwrap lays the body's skin by, the colours and part indices baked, and the code:
@@ -107,6 +114,8 @@ Keep `OUT.glb`: `../fa18c/stages.py` reads its pictures for the rounds' distant 
 the layout makes solid and points it leaves empty, by the winding number of a draft built `--whole` (the shipped
 build leaves the solids open where they meet); its paint, by the atlas the body's own UVs show where the markings
 and joints are; and that the shipped build keeps no face no view can see, which the whole draft shows the check
-finding. `../test_hidden.py` tests the hidden-face test itself on boxes, in Blender:
+finding; and, on the AIM-9M's sheet too, that every lookup reads the place it looks at, that no fitting reads the
+plain paint between the islands, that a band's edge lies at its station on every piece of the sheet, and that a
+joint's line is whole where the sheet is cut. `../test_hidden.py` tests the hidden-face test itself on boxes, in Blender:
 
     blender -b --factory-startup --python-exit-code 1 -P ../test_hidden.py

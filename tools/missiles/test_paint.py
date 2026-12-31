@@ -41,6 +41,97 @@ class BandTest(unittest.TestCase):
 		self.assertEqual(float(paint.band(np.array(1.0), 0.035, 0.07)), 0.0)
 
 
+class SpreadTest(unittest.TestCase):
+	def test_an_island_is_carried_on_round_it_and_never_over_another(self):
+		# two islands four texels apart in an atlas of 24: each keeps its own
+		# texels, the gap between goes to the nearer, and past `margin` texels
+		# nothing is taken
+		covered = np.zeros((24, 24), bool)
+		covered[8:12, 3:8], covered[8:12, 12:15] = True, True
+		source = paint.spread(covered, 5)
+		own = np.arange(24 * 24).reshape(24, 24)
+		np.testing.assert_array_equal(source[covered], own[covered])
+		np.testing.assert_array_equal(source[9, 8:12] % 24, [7, 7, 12, 12])
+		np.testing.assert_array_equal(source[9, 15:22] % 24, [14, 14, 14, 14, 14, 23, 23])   # -1 past the margin
+		self.assertEqual((source[9, 20], source[2, 5], source[3, 5]), (-1, -1, 8 * 24 + 5))
+
+
+class OnwardTest(unittest.TestCase):
+	def test_a_place_runs_on_past_its_islands_edge(self):
+		# an island whose places climb 0.5 a texel along and 0.25 up: the same
+		# past its edges, corners included, and nothing beyond the margin
+		y, x = np.mgrid[0:24, 0:24]
+		skin = np.stack([0.5 * x, 0.25 * y, np.ones((24, 24))], -1)
+		covered = np.zeros((24, 24), bool)
+		covered[8:14, 6:14] = True
+		source = paint.spread(covered, 4)
+		out = paint.onward(np.where(covered[..., None], skin, 0), covered, source)
+		np.testing.assert_allclose(out[source >= 0], skin[source >= 0])
+		self.assertEqual(float(np.abs(out[source < 0]).max()), 0)
+
+	def test_a_joint_at_the_sheets_cut_is_drawn_whole(self):
+		# two pieces of the body cut at a joint, whose line is narrower than a
+		# texel: read across each piece's last texel and on past the cut, the
+		# line covers its own width, wherever the cut falls among the texels
+		size, wide = 0.04, 0.035
+		for shift in np.arange(0.05, 1, 0.1):
+			covered = np.zeros((40, 40), bool)
+			covered[10:20, 10:20] = True
+			station = (np.arange(40) + 0.5 - 20 + shift) * size   # the cut at 0, the last texel's middle short of it
+			where = np.zeros((40, 40, 3))
+			where[..., 0] = station
+			out = paint.onward(np.where(covered[..., None], where, 0), covered, paint.spread(covered, 8))[15, :, 0]
+			line = paint.band(out[16:24], wide, size)
+			self.assertAlmostEqual(float(line.sum() * size), wide, places=6)
+
+
+class EdgedTest(unittest.TestCase):
+	LAYOUT = {"profile": [[0, 0], [2, 3], [100, 3]], "dome": 1.5, "radome": {"end": 20},
+		"bands": [[1.5, 6, "guidance"], [40.0, 42.0, "yellow"], [42.0, 44.0, "brown"]]}
+	LOOKS = {"radome": (1, 1, 1), "guidance": (0, 1, 0), "paint": (0.5, 0.5, 0.5), "yellow": (1, 1, 0), "brown": (0.2, 0.1, 0)}
+
+	def strip(self, start, size, count=60, part="body"):
+		# a row of texels along the top of the body, each baked the colour of
+		# the finish its middle lies on, before and after its edges are shared
+		station = start + (np.arange(count) + 0.5) * size
+		where = np.stack([(100 - station) * paint.INCH, np.zeros(count), np.full(count, 3 * paint.INCH)], -1)[None]
+		baked = np.array([self.LOOKS["yellow" if 40 <= s <= 42 else "brown" if 42 < s <= 44 else "paint"] for s in station], float)[None]
+		return baked, paint.edged(self.LAYOUT, 100, baked, self.LOOKS, where, np.full((1, count), paint.PARTS[part]), size)
+
+	def test_where_the_paint_changes(self):
+		# not at the dome's end, whose glass wears no paint, nor inside the
+		# radome, which is one paint whatever the bands say of it
+		self.assertEqual(paint.changes(self.LAYOUT), [(20, "radome", "paint"), (40.0, "paint", "yellow"), (42.0, "yellow", "brown"), (44.0, "brown", "paint")])
+		self.assertEqual(paint.changes({"profile": [[0, 0], [100, 3]]}), [])
+
+	def test_an_edge_lies_at_its_station_wherever_it_falls_among_the_texels(self):
+		# the yellow band's length read back off the texels, as the blue it
+		# lacks: exact for every place of the grid, where the baked texels
+		# alone are up to a texel out
+		out, raw = [], []
+		for shift in np.arange(0, 0.07, 0.01):
+			baked, shared = self.strip(39.0 - shift, 0.07, 42)   # as far as the yellow's end, before the brown
+			ahead = lambda row: float(((row[0, :28, 2] - 0) / 0.5).sum() * 0.07) - (1.0 + shift)
+			out.append(ahead(shared))
+			raw.append(ahead(baked))
+		np.testing.assert_allclose(out, 0, atol=1e-6)
+		self.assertGreater(np.ptp(raw), 0.05)
+
+	def test_a_band_narrower_than_a_texel_keeps_its_share(self):
+		layout = {"profile": [[0, 0], [100, 3]], "bands": [[50.0, 50.04, "brown"]]}
+		for shift in np.arange(0, 0.07, 0.01):
+			station = 49.8 - shift + (np.arange(6) + 0.5) * 0.07
+			where = np.stack([(100 - station) * paint.INCH, np.zeros(6), np.full(6, 3 * paint.INCH)], -1)[None]
+			out = paint.edged(layout, 100, np.full((1, 6, 3), 0.5), self.LOOKS, where, np.full((1, 6), paint.PARTS["body"]), 0.07)
+			self.assertAlmostEqual(float(((0.5 - out[..., 2]) / 0.5).sum() * 0.07), 0.04)
+
+	def test_only_the_body_is_shared_and_only_where_an_edge_crosses(self):
+		baked, shared = self.strip(39.0, 0.07)
+		self.assertEqual(int(np.any(baked != shared, -1).sum()), 2)   # one texel at each edge in reach
+		baked, shared = self.strip(39.0, 0.07, part="fittings")
+		np.testing.assert_array_equal(baked, shared)
+
+
 class DrawTest(unittest.TestCase):
 	def test_lettering_fills_its_box(self):
 		ink, fill = paint.draw({"station": [0, 4], "arc": [0, 1], "text": ["AIM"], "stretch": True})

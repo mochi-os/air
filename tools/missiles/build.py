@@ -25,6 +25,7 @@ from pathlib import Path
 import bmesh
 import bpy
 import numpy as np
+from bpy_extras import mesh_utils
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
@@ -33,6 +34,7 @@ sys.path.insert(0, str(HERE.parent))
 import paint as painting  # noqa: E402
 import cache  # noqa: E402
 import hidden  # noqa: E402
+import islands  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 
 
@@ -621,6 +623,13 @@ def cull():
 
 # The longest piece of the body's skin one island of the atlas holds, inches
 PIECE = 36.0
+# Clear texels between two islands of the atlas, the least an island is across
+# (any shape 2.2 wide holds some texel's middle, so gets paint: a thin edge
+# would otherwise wear the paint between the islands), and how far round each
+# its bakes are carried on, or half way to the next
+GAP = 5
+LEAST = 2.3
+MARGIN = 16
 
 
 def pieces():
@@ -657,13 +666,77 @@ def evened(parts):
 			loop.uv = loop.uv * scale
 
 
-def unwrap(parts):
+def stretched(o, least):
+	# Stretches each of a part's islands that is thinner than `least` straight
+	# across, a little past it for the next packing's scale; how many it did. A
+	# face alone on its island is kept wide for its length too, or its tip, past
+	# the last texel it holds, would run out of the margin's reach
+	layer = o.data.uv_layers.active.data
+	count = 0
+	for island in mesh_utils.mesh_linked_uv_islands(o.data):
+		loops = [i for p in island for i in o.data.polygons[p].loop_indices]
+		spots = [layer[i].uv.copy() for i in loops]
+		thin, across, low = islands.narrowest(spots)
+		wide = max(least, 2 / MARGIN * max((a - b).length for a in spots for b in spots)) if len(island) == 1 else least
+		if thin >= wide:
+			continue
+		if thin < 1e-9:
+			raise ValueError(f"{o.name}: an island of no width")
+		across = Vector(across)
+		for i, spot in zip(loops, spots):
+			layer[i].uv = spot + across * (across.dot(spot) - low) * (wide * 1.1 / thin - 1)
+		count += 1
+	return count
+
+
+def parted(o, least):
+	# Lays each face apart on a part's islands that are thinner than `least` all
+	# through (a bevel run round a plate, which stands wide as a frame), judged
+	# by twice their area over the length of their edge; how many it did. One
+	# with a face too long for the margin to reach its tip stays whole
+	layer = o.data.uv_layers.active.data
+	count = 0
+	for island in mesh_utils.mesh_linked_uv_islands(o.data):
+		area, edges, long = 0.0, {}, 0.0
+		for p in island:
+			loops = o.data.polygons[p].loop_indices
+			for i, j in zip(loops, [*loops[1:], loops[0]]):
+				a, b = layer[i].uv, layer[j].uv
+				area += (a.x * b.y - b.x * a.y) / 2
+				key = tuple(sorted((o.data.loops[i].vertex_index, o.data.loops[j].vertex_index)))
+				edges.setdefault(key, []).append((a - b).length)
+				long = max(long, (a - b).length)
+		if len(island) < 2 or long > least * MARGIN or 2 * abs(area) >= least * sum(e[0] for e in edges.values() if len(e) == 1):
+			continue
+		for k, p in enumerate(island):
+			for i in o.data.polygons[p].loop_indices:
+				layer[i].uv = layer[i].uv + Vector((k + 1, 0)) * least
+		count += 1
+	return count
+
+
+def packed(parts, size):
+	# The islands packed GAP texels apart, those thinner than LEAST stretched across to it first;
+	# the packing sets the scale, so until none is
+	for _ in range(20):
+		bpy.ops.object.mode_set(mode="EDIT")
+		bpy.ops.mesh.select_all(action="SELECT")
+		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")   # by their boxes: by their outlines takes minutes for no more cover
+		bpy.ops.object.mode_set(mode="OBJECT")
+		if not sum(parted(o, LEAST / size) + stretched(o, LEAST / size) for o in parts):
+			return
+	raise SystemExit(f"{MISSILE}: islands of the atlas still under {LEAST} texels across")
+
+
+def unwrap(parts, size):
 	# Unique UVs: every part projected flat by its faces' directions, then the
 	# body's skin laid out again as itself unrolled, in pieces between its
 	# joints (and no longer than PIECE) and between the fins' rolls, so the
 	# long body packs as near-square islands. With `even` the rest is laid at
 	# the body's scale, and body() rings the skin at the pieces' ends: a face
-	# running on past one would carry its island the body's whole length
+	# running on past one would carry its island the body's whole length. A
+	# ramp's floor lies apart from the skin its sides stand it off, or a lookup
+	# along either's edge would read the other
 	bpy.ops.object.select_all(action="DESELECT")
 	for o in parts:
 		o.select_set(True)
@@ -693,22 +766,23 @@ def unwrap(parts):
 		start = next((a for a, b in lengths if a <= front < b), lengths[-1][0])
 		turn = math.degrees(math.atan2(-centre.y, centre.z)) % 360
 		quarter = (math.floor((turn + 45) / 90) * 90 - 45) % 360
+		sunken = "ramp" in LAYOUT and any(math.hypot(v.co.y + origin.y, v.co.z + origin.z) / INCH < radius_at(LAYOUT["profile"], s) - 0.01 for v, s in zip(face.verts, stations))
 		for loop in face.loops:
 			p = loop.vert.co + origin
 			r = math.hypot(p.y, p.z)
 			roll = math.degrees(math.atan2(-p.y, p.z)) % 360 if r > 1e-6 else turn
-			loop[uv].uv = ((CG - p.x / INCH - start) * INCH, ((roll - quarter) % 360) / 360 * 2 * math.pi * max(r, 1e-6))
+			across = (roll - quarter) % 360
+			across -= 360 * (across > 225)   # a corner of a face lying across the cut, before it and not a turn on
+			loop[uv].uv = ((CG - p.x / INCH - start) * INCH, (across + 360 * sunken) / 360 * 2 * math.pi * max(r, 1e-6))
 	mesh.to_mesh(body.data)
 	mesh.free()
-	bpy.ops.object.mode_set(mode="EDIT")
-	bpy.ops.mesh.select_all(action="SELECT")
-	bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin=0.006)
-	bpy.ops.object.mode_set(mode="OBJECT")
+	packed(parts, size)
 
 
 def baked(kind, size, parts, emit=None, **options):
 	# One bake into a float image the size of the atlas, as an array (rows
-	# from the atlas's bottom, float32, as Blender keeps them). emit: per material,
+	# from the atlas's bottom, float32, as Blender keeps them), nothing beyond
+	# the faces' own texels (bakes() carries them on). emit: per material,
 	# a function making the shader whose emission is baked
 	image = bpy.data.images.new(kind, size, size, alpha=False, float_buffer=True)
 	image.colorspace_settings.name = "Non-Color"
@@ -729,7 +803,7 @@ def baked(kind, size, parts, emit=None, **options):
 			clear = nodes.new("ShaderNodeBsdfTransparent")
 			links.new(clear.outputs["BSDF"], nodes["Material Output"].inputs["Surface"])
 			temporary.append(clear)
-	bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=8, **options)
+	bpy.ops.object.bake(type="EMIT" if emit else kind, use_clear=True, margin=0, **options)
 	pixels = np.empty(len(image.pixels), np.float32)
 	image.pixels.foreach_get(pixels)
 	pixels = pixels.reshape(size, size, 4)
@@ -760,16 +834,16 @@ def paint(folder=None, keep=None):
 	# indices baked, and the code that unwraps and bakes
 	key = cache.Key(MISSILE)
 	key.meshes(parts)
-	key.add([size, LENGTH, PIECE, sorted(LAYOUT.get("markings", {}).get("seams", [])), EVEN],
+	key.add([size, LENGTH, PIECE, GAP, LEAST, MARGIN, sorted(LAYOUT.get("markings", {}).get("seams", [])), EVEN],
 		{name: list(c) for name, c in COLOURS.items()}, {o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, unwrap, pieces, evened)
+	key.code(bakes, baked, unwrap, pieces, evened, packed, parted, stretched, islands.narrowest, islands.outline, radius_at, painting.spread, painting.onward)
 	made = cache.fetch(folder, MISSILE, key, parts, lambda: bakes(parts, size))
 	shade = made["shade"].astype(np.float64)
 	normal = made["normal"].astype(np.float64) * 2 - 1
 	albedo = made["albedo"].astype(np.float64)
 	where = made["where"].astype(np.float64)
 	part = made["part"].astype(np.float64)
-	covered = np.abs(np.linalg.norm(normal, axis=-1) - 1) < 0.1
+	covered = part > 0   # texels a face reaches, and their margins, by the part bake's one sample: the normals' many fall short of unit length across a crease
 	steps = []
 	for a, b in ((where[:, 1:], where[:, :-1]), (where[1:], where[:-1])):
 		d = np.linalg.norm(a - b, axis=-1)
@@ -781,7 +855,8 @@ def paint(folder=None, keep=None):
 	# there, and its colour is the paint's alone: in both it would shade twice
 	layout, index = dict(LAYOUT, wear=dict(value(FACTS["layout"]["wear"]), **value(LAYOUT.get("wear", {})))), np.rint(part).astype(int)
 	mapped = "surface" in LAYOUT
-	out = painting.colour(layout, CG, albedo, np.ones_like(shade) if mapped else shade, where, normal, index, np.full(shade.shape, texel))
+	edged = lambda values, looks: painting.edged(layout, CG, values, looks, where, index, texel)
+	out = painting.colour(layout, CG, edged(albedo, {n: c[:3] for n, c in COLOURS.items()}), np.ones_like(shade) if mapped else shade, where, normal, index, np.full(shade.shape, texel))
 	# texels no part covers: the paint, so the atlas's smaller mip levels bleed no black into the edges
 	out[~covered] = np.asarray(COLOURS["paint"][:3])
 	from PIL import Image
@@ -800,7 +875,7 @@ def paint(folder=None, keep=None):
 		texture.image = image
 		m.node_tree.links.new(texture.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
 	if mapped:
-		surface = painting.surface(layout, CG, finished(albedo, covered), shade, where, index)
+		surface = painting.surface(layout, CG, edged(finished(albedo, covered), LAYOUT["surface"]["finishes"]), shade, where, index)
 		surface[~covered] = (1, *LAYOUT["surface"]["finishes"]["paint"])
 		surfaced(surface)
 
@@ -854,8 +929,9 @@ def bakes(parts, size):
 	# The atlas's UVs (unwrap()) and Cycles' bakes on them, as their pixels
 	# (rows from the atlas's bottom): the ambient occlusion, the normals in
 	# the missile's axes, each material's colour, each texel's place and the
-	# part it lies on (its pass index)
-	unwrap(parts)
+	# part it lies on (its pass index), each island's carried on round it
+	# (painting.spread(), painting.onward())
+	unwrap(parts, size)
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -874,7 +950,15 @@ def bakes(parts, size):
 	albedo = baked("albedo", size, parts, emit=colour)[..., :3]
 	where = baked("where", size, parts, emit=lambda m, nodes: nodes.new("ShaderNodeNewGeometry").outputs["Position"])[..., :3]
 	part = baked("part", size, parts, emit=lambda m, nodes: nodes.new("ShaderNodeObjectInfo").outputs["Object Index"])[..., 0]
-	return {"shade": shade, "normal": normal, "albedo": albedo, "where": where, "part": part}
+	source = painting.spread(part > 0.5, MARGIN)
+	where = painting.onward(where, part > 0.5, source)
+
+	def carried(texels):
+		out = texels.reshape(size * size, -1)[source].reshape(texels.shape)
+		out[source < 0] = 0
+		return out
+
+	return {"where": where, **{name: carried(texels) for name, texels in (("shade", shade), ("normal", normal), ("albedo", albedo), ("part", part))}}
 
 
 def measured(name):
