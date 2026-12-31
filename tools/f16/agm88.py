@@ -51,7 +51,7 @@ def assemble():
 	bend, end, lip = tail["from"] * INCH, tail["radius"] * INCH, tail["lip"] * INCH
 	m.turned("body", "skin", [(float(s), R) for s in np.linspace(stations[-1], bend, 44)], "paint", along=2, round_=2)
 	m.turned("body", "skin.tail", [(float(s), float(np.interp(s, [bend, LENGTH], [R, end]))) for s in np.linspace(bend, LENGTH - 1.5, 10)] + [(LENGTH, end - 1.5)], "paint", along=2, round_=2)
-	m.turned("body", "rim", [(LENGTH, end - 1.5), (LENGTH, end - lip)], "paint")
+	m.turned("body", "rim", [(LENGTH, end - 1.5), (LENGTH, end - lip)], "paint", facing=1)
 	deep = LENGTH - tail["deep"] * INCH
 	m.turned("body", "bell", [(LENGTH, end - lip), (deep, end - lip)], "closure", inward=True)
 	m.cap("body", "cover", stores.circle(deep, end - lip), "closure", (deep - 300, 0, 0))

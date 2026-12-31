@@ -253,7 +253,7 @@ describe("the rockers at a display's corners", () => {
     for (const page of PAGES) {
       const d = fresh()
       d.left.pages = [page, '', '']
-      const [before, after] = [seen(undefined, d), seen(set({ symbol: 0.4 }), d)]
+      const s = flying({ pod: watching({ picture: null }) }), [before, after] = [seen(undefined, d, 'left', s), seen(set({ symbol: 0.4 }), d, 'left', s)]
       expect(after.length, page).toBe(before.length)
       expect(after.some((mark) => mark.alpha === 0.4), page).toBe(true)
       after.forEach((mark) => expect(mark.alpha, `${page} ${mark.how} ${mark.words}`).toBe(mark.colour === BLACK ? 1 : 0.4))
@@ -279,9 +279,9 @@ describe("the rockers at a display's corners", () => {
       const all: string[] = []
       const canvas = new Proxy({} as Record<string, unknown>, {
         get: (own, name: string) => name in own ? own[name] : (...list: unknown[]) => {
-          if (name === 'drawImage') { expect(list).toEqual([PICTURE, 0, 0, 1000, 1000]); all.push('picture') }
+          if (name === 'drawImage') { expect(list).toEqual([PICTURE, 0, 0, 1000, 1000]); expect(own.globalAlpha).toBeCloseTo(0.8); all.push('picture') }
           if (name === 'fillRect' && list[2] === 1000) all.push(own.fillStyle === BLACK ? 'black' : 'veil')
-          if (name === 'fillText') all.push('words')
+          if (name === 'fillText') { expect(own.globalAlpha).toBe(1); all.push('words') } // the picture alone is dimmed
         },
       })
       draw(canvas as unknown as Context, 'left', tgp(), flying({ pod }), light)
@@ -291,6 +291,25 @@ describe("the rockers at a display's corners", () => {
     expect(order(set({ contrast: 0.5 }))).toEqual(['black', 'picture', 'veil', 'words'])
     expect(order(undefined, watching({ picture: null }))).toEqual(['black', 'words'])
     expect(order(undefined, null)).toEqual(['black', 'words'])
+  })
+
+  it('edge each symbol in black over the picture, and on no other page', () => {
+    const strokes = (pod: Pod | null) => {
+      const all: { how: string; colour: unknown; width: number; list: unknown[] }[] = []
+      const canvas = new Proxy({} as Record<string, unknown>, {
+        get: (own, name: string) => name in own ? own[name] : (...list: unknown[]) => { if (/^stroke/.test(name)) all.push({ how: name, colour: own.strokeStyle, width: own.lineWidth as number, list }) },
+      })
+      draw(canvas as unknown as Context, 'left', tgp(), flying({ pod }))
+      return all
+    }
+    const all = strokes(watching()), half = all.length / 2, under = all.slice(0, half), over = all.slice(half)
+    expect(half).toBeGreaterThan(20)
+    over.forEach((one, i) => expect(under[i]).toEqual({ ...one, colour: BLACK, width: one.width + 8 }))
+    const dim = seen(set({ symbol: 0.4 }), tgp()).filter((mark) => !mark.whole), edges = dim.slice(0, dim.length / 2)
+    expect(edges.every((mark) => mark.colour === BLACK && mark.alpha === 0.4)).toBe(true) // they fade with their symbols
+    expect(over.filter((one) => one.colour === BLACK).length).toBeLessThan(4) // the letters cut out of a lit label alone
+    const plain = strokes(watching({ picture: null }))
+    expect(over).toEqual(plain.map((one) => ({ ...one, width: one.width + 3 }))) // the same symbols, heavier
   })
 
   it("weaken what the radar has found, on its page alone, and none of the page's own marks", () => {

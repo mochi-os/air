@@ -20,7 +20,7 @@
 import type { Zone } from './falcon-hud'
 import { box, lines, text, type Context as Plain } from './panorama'
 
-export type Context = Plain & { globalAlpha: number; shadowColor: string; shadowBlur: number; drawImage: (picture: CanvasImageSource, x: number, y: number, width: number, height: number) => void }
+export type Context = Plain & { globalAlpha: number; lineJoin: CanvasLineJoin; drawImage: (picture: CanvasImageSource, x: number, y: number, width: number, height: number) => void }
 
 const D = Math.PI / 180
 const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILES = 1 / 1852, POUNDS = 2.20462
@@ -284,6 +284,8 @@ function asked(e: Entry, s: State): string {
 
 const C = { back: '#04060a', white: '#eef2f4', blue: '#3a46e6', cyan: '#36cfe2', green: '#4dea5c', yellow: '#ffdc3a', red: '#ff3f38', dim: '#7d868c' }
 const TEXT = 34, SMALL = 28
+const UNDER = 0.8 // of the pod's picture's brightness, so that the white over it is made out (guessed)
+const BOLD = 3, EDGE = 4 // how much heavier a symbol's strokes are over it, and the black round each (guessed, as they read best over greys and white at the size the seat shows)
 const VEIL = '#5e5e5e', MOST = 0.75 // the grey a picture's black rises to as its contrast falls, and how much of it at the least
 const digits = (value: number, width: number) => String(Math.round(value)).padStart(width, '0')
 const turned = (radians: number) => ((radians / D) % 360 + 360) % 360
@@ -291,8 +293,10 @@ const wrap = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians
 const tenth = (value: number) => value.toFixed(1) // i18n-format-ok: the jet's own display
 const hours = (time: number) => [time / 3600, (time / 60) % 60, time % 60].map((v) => digits(Math.floor(v), 2)).join(':')
 const SLOT = (number: number) => 500 + (number - 3) * 171
-// spot is where a button's label stands, as the photo has them
-const spot = (edge: Edge, number: number) => ({ x: edge === 'left' ? 14 : edge === 'right' ? 986 : SLOT(number), y: edge === 'top' ? 26 : edge === 'bottom' ? 966 : SLOT(number) })
+// spot is where a button's label stands, as the photo has them but for those along the
+// top and the sides: the frame stands 6 mm proud of the glass and hides 17 of it along
+// the top and 10 along the side toward the pilot from the seat
+const spot = (edge: Edge, number: number) => ({ x: edge === 'left' ? 24 : edge === 'right' ? 976 : SLOT(number), y: edge === 'top' ? 42 : edge === 'bottom' ? 966 : SLOT(number) })
 
 function label(c: Context, edge: Edge, number: number, words: string, on = false): void {
   if (!words) return
@@ -479,8 +483,8 @@ const STATION: Record<number, [number, number, number]> = { 5: [395, 72, 3], 4: 
 function stores(c: Context, s: State): void {
   label(c, 'top', 1, s.mode === 'NAV' ? 'STBY' : s.mode === 'MSL' ? 'AAM' : s.mode === 'AG' ? 'A-G' : 'GUN')
   label(c, 'top', 5, 'INV', true)
-  text(c, `${digits(s.gun / 10, 2)}GUN`, 14, 178, TEXT, C.white)
-  text(c, 'PGU28', 14, 222, TEXT, C.white)
+  text(c, `${digits(s.gun / 10, 2)}GUN`, 24, 178, TEXT, C.white)
+  text(c, 'PGU28', 24, 222, TEXT, C.white)
   if (s.weapon === 'gun') box(c, 6, 152, 118, 96, C.white, 3)
   for (const [station, [x, y, rows]] of Object.entries(STATION)) {
     const one = s.stores.find((r) => r.station === Number(station))
@@ -559,9 +563,9 @@ function pod(c: Context, s: State, sensor: boolean, plain: boolean): void {
   if (p.masked) text(c, 'MASK', 500, 300, 44, C.yellow, 'center')
   label(c, 'top', 2, 'LSR', p.laser.armed && (!p.laser.firing || s.clock % 0.5 < 0.3))
   label(c, 'top', 3, p.narrow ? 'NARO' : 'WIDE')
-  text(c, `${tenth(p.zoom)}X`, 500, 66, TEXT, C.white, 'center')
+  text(c, `${tenth(p.zoom)}X`, 500, 82, TEXT, C.white, 'center')
   if (!plain) label(c, 'top', 5, 'CNTL')
-  text(c, p.polarity, 986, 158, TEXT, C.white, 'right')
+  text(c, p.polarity, 976, 158, TEXT, C.white, 'right')
   for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) lines(c, [[500 + a * 36, 490 + b * 36], [500 + a * 170, 490 + b * 130]], C.white, 3)
   for (const a of [-1, 1]) for (const b of [-1, 1]) lines(c, [[500 + a * 190, 490 + b * 145], [500 + a * 225, 490 + b * 145], [500 + a * 225, 490 + b * 110]], C.white, 3)
   if (p.half) box(c, 500 - p.half.x * 500, 490 - p.half.y * 500, p.half.x * 1000, p.half.y * 1000, C.white, 3)
@@ -585,6 +589,20 @@ function menu(c: Context, d: Displays, one: Display): void {
   for (const m of MENU) if (offered(d, m.page)) label(c, m.edge, m.number, m.page, m.page === shown(one))
 }
 
+// over is the canvas for symbols that lie over a picture: their strokes heavier, or for
+// their edges in black, wider still, and as strongly as the canvas stands at.
+function over(c: Context, edges: boolean): Context {
+  return new Proxy(c as unknown as Record<string, unknown>, {
+    get: (own, name: string) => (typeof own[name] === 'function' ? (own[name] as (...list: unknown[]) => unknown).bind(own) : own[name]),
+    set: (own, name: string, value) => {
+      if (name === 'lineWidth') own[name] = value + BOLD + (edges ? 2 * EDGE : 0)
+      else if (!edges) own[name] = value
+      else if (name !== 'globalAlpha') own[name] = name === 'fillStyle' || name === 'strokeStyle' ? C.back : value
+      return true
+    },
+  }) as unknown as Context
+}
+
 // draw puts a large display's page on its canvas: the black, on the targeting pod's
 // page its picture, the contrast over either, and the symbols over that.
 export function draw(c: Context, side: Side, d: Displays, s: State, light: Readonly<Light> = LIGHT): void {
@@ -593,19 +611,20 @@ export function draw(c: Context, side: Side, d: Displays, s: State, light: Reado
   c.fillStyle = C.back
   c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
   const picture = page === 'TGP' && !one.menu && s.pod?.picture
-  if (picture) c.drawImage(picture, 0, 0, SIZE.display.width, SIZE.display.height)
   c.save()
+  c.globalAlpha = UNDER
+  if (picture) c.drawImage(picture, 0, 0, SIZE.display.width, SIZE.display.height)
+  c.globalAlpha = 1
   if (light.contrast < 1) {
     c.globalAlpha = (1 - light.contrast) * MOST
     c.fillStyle = VEIL
     c.fillRect(0, 0, SIZE.display.width, SIZE.display.height)
   }
   c.globalAlpha = light.symbol
-  if (picture) {
-    c.shadowColor = C.back // so that the symbols are made out over a bright picture
-    c.shadowBlur = 4
-  }
-  if (light.symbol > 0) symbols(c, side, d, s, light.gain)
+  if (picture && light.symbol > 0) {
+    c.lineJoin = 'round' // or the wide edge of a letter's corner is a spike
+    for (const edges of [true, false]) symbols(over(c, edges), side, d, s, light.gain) // to be made out over a bright picture
+  } else if (light.symbol > 0) symbols(c, side, d, s, light.gain)
   c.restore()
 }
 
@@ -619,7 +638,7 @@ function symbols(c: Context, side: Side, d: Displays, s: State, gain: number): v
   else if (page === 'WPN') weapon(c, s)
   else if (page === 'TGP') pod(c, s, d.sensor === side, one.plain)
   if (!one.menu && s.steer && page !== 'SMS' && page !== '') text(c, `${digits(Math.round(turned(s.steer.bearing)) % 360, 3)} ${digits(Math.min(999, s.steer.range * MILES), 2)}`, 22, 886, SMALL, C.cyan)
-  if (!one.menu && d.sensor === side && (page === 'FCR' || page === 'TGP')) box(c, 4, 4, 992, 992, C.white, 4)
+  if (!one.menu && d.sensor === side && (page === 'FCR' || page === 'TGP')) box(c, 14, 22, 972, 968, C.white, 4)
   if (!one.plain || one.menu) label(c, 'bottom', 1, 'SWAP')
   one.pages.forEach((name, i) => (!one.plain || i === one.chosen) && label(c, 'bottom', i + 2, name, i === one.chosen))
   label(c, 'bottom', 5, page === 'SMS' && !one.menu ? 'S-J' : 'DCLT', one.plain && page !== 'SMS')
