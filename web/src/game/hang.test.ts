@@ -1055,7 +1055,10 @@ describe('the model viewer', () => {
     expect(listed).toHaveLength(1)
     expect(listed[0]).toMatch(/^\s*\.\.\.Object\.entries\(built\)\.map\(.*\),$/)
     const fetched = viewer.split('\n').filter((line) => /\bconst bombs\b/.test(line))
-    expect(fetched).toEqual(['    const bombs = Object.keys(built) as Kind[]'])
+    // those this copy has, as its list of models is of (lib/held.ts)
+    expect(fetched).toEqual(['    const bombs = (Object.keys(built) as Kind[]).filter((kind) => present(built[kind]!.url))'])
+    expect(viewer).toContain('const models = MODELS.filter((m) => present(m.url))')
+    expect(viewer).toContain('{models.map((m) => (')
     expect(viewer).toContain('outfit(jet, LOADOUTS[worn].stores, missiles, FITTINGS, true)')
     expect(viewer).not.toMatch(/\bavailable\(|developer=1/) // no model in progress waits on developer mode
   })
@@ -1069,8 +1072,8 @@ describe('the model viewer', () => {
       const name = kind === 'lau131-apkws' ? 'lau131' : kind // the same launcher, loaded with other rockets
       expect(model.file).toBe(`${name}.glb`)
       expect(model.url).toContain(`/${name}.glb`)
-      // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15; the targeting pod's pylon never leaves the jet, and is drawn whole, as the LUU-2 flare is
-      if (!['pl15e', 'litening-pylon', 'luu2'].includes(kind)) expect(model.far).toContain(`/${kind}-far.glb`)
+      // the folding PL-15 rides only in the J-35's shut bay, and flies as the PL-15; the targeting pod's pylon never leaves the jet, and is drawn whole, as the LUU-2 flare is; the AIM-9X's is in rounds-far.glb with the AIM-9M's and AIM-120C's
+      if (!['pl15e', 'litening-pylon', 'luu2', 'aim9x'].includes(kind)) expect(model.far).toContain(`/${kind}-far.glb`)
       expect(moving).toContain(name)
     }
   })

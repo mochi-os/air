@@ -66,6 +66,7 @@ import * as typhoon from '../game/typhoon'
 import * as type45 from '../game/type45'
 import * as wales from '../game/wales'
 import { useMissionConfig } from '../lib/config-store'
+import { present } from '../lib/held'
 import { turning, type Turning } from './turning'
 import * as type055 from '../game/type055'
 
@@ -350,11 +351,20 @@ const MODELS: Entry[] = [
     along: name.includes('cockpit') ? ([-1, 0.45, 0.15] as [number, number, number]) : undefined,
   })),
   // Our own Typhoon, its missiles and its cockpit as tools/typhoon builds them,
-  // the cockpit seen as the pilot sees it.
+  // the cockpit seen as the pilot sees it, and of its distant stages the medium
+  // one gear up with every store's fittings, the far silhouette beside it.
   ...Object.entries(typhoon.built).map(([name, url]) => ({
     name,
     url,
     prepare: (gltf: GLTF) => {
+      if (name.includes('-far')) {
+        const stage = staged(gltf)
+        const down = stage.getObjectByName('down')
+        if (down) down.visible = false
+        const far = stage.getObjectByName('far')
+        if (far) far.position.z -= 14
+        return stage
+      }
       const model = skinned(gltf.scene) // the jet's moving parts are bones too
       model.updateMatrixWorld(true)
       return model
@@ -496,7 +506,7 @@ function vessel(name: string): (() => Promise<Moving>) | undefined {
 // shipped, exporting motion(points)
 // (cycle.ts aircraft). One without that file has no Motion button yet.
 const AIRCRAFT = import.meta.glob<(points: cycle.Aircraft) => cycle.Motion>(['../game/motion/*.ts', '!../game/motion/*.test.ts'], { import: 'motion' })
-const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aster30,ceptor,hhq9,f22,hq10,rim116,rim162,rafale,at730,hammer,mica-infrared,mica-radar,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right,litening-pylon,agm65d,agm65e,agm65g,agm65h,agm65l,cbu87,cbu97,cbu103,cbu105,ter9a,lau105,suu25,luu2,alq184,tank600,blu111,blu110,blu117,bsu86,mk82,mk84,gbu38,gbu32,gbu31,gbu12,gbu16,gbu10,gbu54,bru33,bru55}.json'], { import: 'default' })
+const POINTS = import.meta.glob<cycle.Aircraft>(['../assets/*-new.json', '../assets/{aim9x,aster30,ceptor,hhq9,f22,f35a,f35b,f35c,hq10,rim116,rim162,rafale,at730,hammer,mica-infrared,mica-radar,typhoon,meteor,asraam,scalp,j15t,pl10,pl15,yj83k,j20,su57,r77m,r74m2,kh58,kh69,lau10,lau68,zuni,j35,h125,f16c52,f16c52plus,kc30a,sr22,sr22t,pl15e,a10c,lau131,apkws,sm2,sm6,agm84d,agm88,lau61,hydra70,lau118,litening-left,litening-right,litening-pylon,agm65d,agm65e,agm65g,agm65h,agm65l,cbu87,cbu97,cbu103,cbu105,ter9a,lau105,suu25,luu2,alq184,tank600,blu111,blu110,blu117,bsu86,mk82,mk84,gbu38,gbu32,gbu31,gbu12,gbu16,gbu10,gbu54,bru33,bru55,bsu49,gbu10_plain,gbu12_plain,gbu31_plain,gbu38_plain,gbu54_plain,lau117,lau88}.json'], { import: 'default' })
 function flying(name: string): (() => Promise<Moving>) | undefined {
   const model = name.match(/^(.+?)(?:-new)?\.glb/)?.[1]
   const own = AIRCRAFT[`../game/motion/${model}.ts`]
@@ -718,7 +728,6 @@ export function ModelViewer({
 }) {
   const mount = useRef<HTMLDivElement>(null)
   const view = useRef<View | null>(null)
-  const chosen = (MODELS.find((m) => m.name === file) ?? MODELS[0]).name
   const [status, setStatus] = useState(LOADING) // empty once the model is drawn
   const [count, setCount] = useState<number | null>(null) // the shown model's polygons
   const [raised, setRaised] = useState(false) // the Ford's blast deflectors asked up
@@ -729,6 +738,8 @@ export function ModelViewer({
   const time = useRef(0) // how many seconds into their raise they stand
   const { formatNumber } = useFormat()
   const [config] = useMissionConfig()
+  const models = MODELS.filter((m) => present(m.url)) // those this copy has, as the settings' answer says
+  const chosen = (models.find((m) => m.name === file) ?? models[0]).name
   const registration = registered(config.registration) // the player's own, on a model that carries one
 
   useEffect(() => {
@@ -1074,7 +1085,7 @@ export function ModelViewer({
     const jet = loaded
     let wanted = true
     // the distant stage wears the rounds' distant stage, the jet our own missiles and the bombs built
-    const bombs = Object.keys(built) as Kind[]
+    const bombs = (Object.keys(built) as Kind[]).filter((kind) => present(built[kind]!.url))
     const sources =
       chosen === 'fa18c-far.glb'
         ? [model(rounds_far_url, current.renderer)]
@@ -1107,7 +1118,7 @@ export function ModelViewer({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {MODELS.map((m) => (
+            {models.map((m) => (
               <SelectItem key={m.name} value={m.name}>
                 {m.name}
               </SelectItem>

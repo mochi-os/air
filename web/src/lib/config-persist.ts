@@ -31,6 +31,7 @@ export interface Answer {
   saved: Partial<MissionConfig> | null
   // The account the config belongs to, which the saves after it go under.
   identity?: string
+  held?: boolean // whether this copy has what a release leaves out (held.ts)
 }
 
 // anonymous is whether a config/load that failed said no one is signed in: a

@@ -1771,7 +1771,10 @@ function MissionPanel({
                       },
                       {
                         value: 'superhuman',
-                        label: <Trans>Superhuman</Trans>,
+                        label: (
+                          <Trans>Superhuman, no human factor limitations</Trans>
+                        ),
+                        chosen: <Trans>Superhuman</Trans>,
                         icon: Signal,
                       },
                     ]}

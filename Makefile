@@ -73,7 +73,11 @@ release: vendor web/dist/index.html
 	# The head-tracking runtime (tracking-1.0.1, 10 MB of MediaPipe wasm and
 	# model) stays out while head tracking is parked: no code can load it, and
 	# every server downloads the zip whole. Unparking it removes the exclusion.
-	zip -r $(RELEASE)/$(APP)_$(VERSION).zip app.json *.star lib labels web/dist -x 'web/dist/tracking-1.0.1/*'
+	#
+	# The build puts the models of what is not released, the ground-attack and
+	# anti-ship weapons, in assets/withheld (web/src/lib/withheld.ts), and the
+	# client offers them only where they are.
+	zip -r $(RELEASE)/$(APP)_$(VERSION).zip app.json *.star lib labels web/dist -x 'web/dist/tracking-1.0.1/*' -x 'web/dist/assets/withheld/*'
 	# Tagged by claude/scripts/commit.sh when the version bump is committed:
 	# tagging here runs before that commit, so the tag named the one before it.
 

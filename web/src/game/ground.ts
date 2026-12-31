@@ -14,10 +14,12 @@
 // server enforces for everyone in that match, whoever joins.
 
 import { developing } from '../lib/developer'
+import { held } from '../lib/held'
 
 // available reports whether this page may use air-to-ground at all: whether
-// Development features is on. Opening air-to-ground to every player is this
-// function's change alone.
+// Development features is on, in a copy that has the weapons, which a release
+// leaves out (lib/withheld.ts). Opening air-to-ground to every player is this
+// function's change, once a release has them.
 export function available(): boolean {
-  return developing()
+  return developing() && held()
 }

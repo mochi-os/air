@@ -12,6 +12,7 @@ import {
 } from '@mochi/web'
 import { DEFAULT_CONFIG, type MissionConfig } from './config'
 import { develop } from './developer'
+import { hold } from './held'
 import {
   type Answer,
   type Label,
@@ -30,6 +31,7 @@ type ConfigPayload = {
   config?: Partial<MissionConfig>
   name?: string
   identity?: string
+  held?: boolean
 }
 
 // The signed-in identity's display name (from config/load) — the default
@@ -120,6 +122,7 @@ async function loadConfig(): Promise<Answer | null> {
       signed: !!identity,
       saved: Object.keys(config).length ? config : null,
       identity,
+      held: payload?.held === true,
     }
   } catch (problem) {
     const status = isHttpError(problem) ? problem.response?.status : undefined
@@ -185,6 +188,10 @@ export function useMissionConfig(): [
     DEFAULT_CONFIG
   )
   develop(config.developer)
+  // Whether this copy has what a release leaves out, cached beside the config
+  // so that the page opens on the last answer, and never saved with it.
+  const [held, setHeld] = useShellStorage<boolean>('air.held', false)
+  hold(held)
   // pending carries the latest edited config with its dirty flag, updated
   // synchronously in the edit path (see PendingConfig): an edit made while
   // config/load is in flight is newer than the server's value and must survive
@@ -224,6 +231,7 @@ export function useMissionConfig(): [
     void ask(loadConfig, () => stopped).then((answer) => {
       if (!answer) return
       identityRef.current = answer.identity ?? ''
+      if (answer.held !== undefined) setHeld(answer.held)
       const whole = saver.load(answer)
       if (whole) setStored(whole)
       setSettled(true)

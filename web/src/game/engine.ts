@@ -23,6 +23,7 @@
 // mounted by the React <GameCanvas> via startGame().
 import { bench_begin, bench_register } from './bench'
 import { developing } from '../lib/developer'
+import { present } from '../lib/held'
 import { atc_step, cruise_step } from './atc'
 import { ONSPEED, pass_down, pass_grade, pass_ramp, pass_sample, pass_start, pass_wire, tally } from './lso'
 import { deaths as playback_deaths, items as playback_items, number as playback_number, parse as playback_parse, released as playback_released, scene as playback_scene } from './playback'
@@ -2360,7 +2361,7 @@ const AIRCRAFT_MODELS={
 		contacts:{ nose:{ attach:[4.47548,-1.81482,0], radius:0.296, travel:0.45, strut:4.5e5, tyre:9.0e5, limit:0.008 },
 			left:{ attach:[-0.9398,-1.91533,-1.58369], radius:0.375, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 },
 			right:{ attach:[-0.9398,-1.91533,1.58369], radius:0.377, travel:0.5, strut:9e5, tyre:1.17e6, limit:0.048 } } },
-	...(raptor_row?{ f22:raptor_row }:{}), ...falcon_rows, ...(j20_row?{ j20:j20_row }:{}), ...(su57_row?{ su57:su57_row }:{}), ...(j15t_row?{ j15t:j15t_row }:{}), ...(rafale_row?{ rafale:rafale_row }:{}), ...(typhoon_row?{ typhoon:typhoon_row }:{}), ...lightning_rows, ...(j35_row?{ j35:j35_row }:{}), ...(a10c_row?{ a10c:a10c_row }:{}), ...cirrus_rows, ...helicopter_rows };   // left out where its model is not built: a jet so named is then drawn as the standard one (jet_kind)
+	...(raptor_row?{ f22:raptor_row }:{}), ...falcon_rows, ...(j20_row?{ j20:j20_row }:{}), ...(su57_row?{ su57:su57_row }:{}), ...(j15t_row?{ j15t:j15t_row }:{}), ...(rafale_row?{ rafale:rafale_row }:{}), ...(typhoon_row?{ typhoon:typhoon_row }:{}), ...lightning_rows, ...(j35_row?{ j35:j35_row }:{}), ...(a10c_row?{ a10c:a10c_row }:{}), ...cirrus_rows, ...helicopter_rows };   // left out where its model is not built, or not in this copy (lib/held.ts): a jet so named is then drawn as the standard one (jet_kind)
 // cockpit_fitted reports whether the pilot's aircraft has a cockpit to sit in.
 function cockpit_fitted(){ return !!AIRCRAFT_MODELS[jet_kind(own_aircraft())].cockpit; }
 // The clickable rig entries (#19): each names the action a click on its node fires
@@ -7218,7 +7219,7 @@ async function init_external_model(kind){
 // first time a jet hangs one; a jet that spawned before the fetch finished gets its rounds when it lands. A round in
 // flight, ours, the bandit's or another player's, is drawn as its own model too (dress_round).
 const MISSILE_URLS={ aim9m:aim9m_model_url, aim120c:amraam_model_url }, MISSILE_POINTS={ aim9m:aim9m_points, aim120c:aim120c_points };
-for(const [kind,built] of Object.entries(hang_built)){ MISSILE_URLS[kind]=built.url; MISSILE_POINTS[kind]=built.points; }   // the bombs, hung the same way where their models are built (hang.ts built)
+for(const [kind,built] of Object.entries(hang_built)){ if(present(built.url)) MISSILE_URLS[kind]=built.url; MISSILE_POINTS[kind]=built.points; }   // the bombs, hung the same way where their models are built (hang.ts built) and this copy has them (lib/held.ts)
 const MOTOR_EXIT={ "9m":aim9m_points.points.exit[0], "120c":aim120c_points.points.exit[0] };   // each round's nozzle exit along its own axis, where its flame is drawn
 for(const kind in hang_built){ const p=hang_built[kind].points.points, exit=p.exit||(stores_ordnance[kind]?.rocket?p.tail:null); if(exit) MOTOR_EXIT[kind]=exit[0]; }   // and by model, for a round that flies as another of its class
 const missile_protos={}, missile_pending={}; let missiles_coming=0;   // how many are on their way

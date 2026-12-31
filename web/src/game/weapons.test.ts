@@ -530,6 +530,7 @@ describe('the engine draws each round in flight as its own model', () => {
         'model_glazed',
         'round_whole',
         'round_joined',
+        'present',
         `const running=false, loading=false; let missiles_coming=0;\n${declared('const MISSILE_URLS=')}\n${declared('for(const [kind,built] of Object.entries(hang_built))')}\n${lift('round_far')}\n${lift('far_paint')}\n${lift('init_missile_model')}\nreturn { init_missile_model, MISSILE_POINTS };`
       )(
         THREE,
@@ -563,7 +564,8 @@ describe('the engine draws each round in flight as its own model', () => {
         { texture: sky },
         glazed,
         WHOLE,
-        joined
+        joined,
+        (url: string) => !url.startsWith('withheld/')
       ) as { init_missile_model: (kind: string) => Promise<void> | undefined; MISSILE_POINTS: Record<string, unknown> }
     const bare = load({})
     expect(bare.init_missile_model('blu111')).toBeUndefined()
@@ -572,6 +574,8 @@ describe('the engine draws each round in flight as its own model', () => {
     await built.init_missile_model('blu111')
     expect(fetched).toEqual(['blu111.glb'])
     expect(built.MISSILE_POINTS.blu111).toBe(points)
+    expect(load({ blu111: { url: 'withheld/blu111.glb', points } }).init_missile_model('blu111')).toBeUndefined() // nor for one this copy lacks (lib/held.ts)
+    expect(fetched).toEqual(['blu111.glb'])
     expect(reflecting).toEqual([]) // a bomb has no glass
     // a targeting pod's windows reflect the sky the canopy does, each from a copy of its own that follows the sky as it changes
     await load({ 'litening-left': { url: 'litening-left.glb', points } }).init_missile_model('litening-left')

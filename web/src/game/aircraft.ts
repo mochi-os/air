@@ -30,7 +30,7 @@ export interface Aircraft {
 export const CATALOGUE: readonly Aircraft[] = [
   { kind: STANDARD, name: 'F/A-18C Hornet', recorded: 'FA-18C', released: airframe(STANDARD).released, symbol: '18' },
   { kind: 'f22', name: 'F-22A Raptor', recorded: 'F-22A', released: airframe('f22').released, symbol: '22' },
-  { kind: 'f16c52', name: 'KF-16C Block 52 Fighting Falcon', recorded: 'F-16C-52', released: airframe('f16c52').released, symbol: '16' },
+  { kind: 'f16c52', name: 'F-16C Block 52 Fighting Falcon', recorded: 'F-16C-52', released: airframe('f16c52').released, symbol: '16' },
   { kind: 'f16c52plus', name: 'F-16C Block 52+ Fighting Falcon', recorded: 'F-16C-52+', released: airframe('f16c52plus').released, symbol: '16' },
   { kind: 'j20', name: 'J-20', recorded: 'J-20', released: airframe('j20').released, symbol: '20', lettered: true },
   { kind: 'su57', name: 'Su-57 Felon', recorded: 'Su-57', released: airframe('su57').released, symbol: '57', lettered: true },
@@ -68,7 +68,7 @@ export interface Planned {
 }
 
 const PLANNED: readonly Planned[] = [
-  { kind: 'f16c52', name: 'KF-16C Block 52 Fighting Falcon', gun: true },
+  { kind: 'f16c52', name: 'F-16C Block 52 Fighting Falcon', gun: true },
   { kind: 'f16c52plus', name: 'F-16C Block 52+ Fighting Falcon', gun: true },
   { kind: 'h125', name: 'H125', gun: false },
   { kind: 'sr22', name: 'SR22', gun: false },

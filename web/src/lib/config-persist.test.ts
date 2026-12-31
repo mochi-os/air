@@ -1358,10 +1358,13 @@ describe('the config hook', () => {
   const hook = readFileSync(fileURLToPath(new URL('./config-store.ts', import.meta.url)), 'utf8')
 
   it('settles once config/load has answered, and asks again while it fails (#96, #229)', () => {
-    expect(hook).toMatch(/ask\(loadConfig, \(\) => stopped\)\.then\(\(answer\) => \{\s*if \(!answer\) return\s*identityRef\.current = answer\.identity \?\? ''\s*const whole = saver\.load\(answer\)\s*if \(whole\) setStored\(whole\)\s*setSettled\(true\)/)
+    expect(hook).toMatch(/ask\(loadConfig, \(\) => stopped\)\.then\(\(answer\) => \{\s*if \(!answer\) return\s*identityRef\.current = answer\.identity \?\? ''\s*if \(answer\.held !== undefined\) setHeld\(answer\.held\)\s*const whole = saver\.load\(answer\)\s*if \(whole\) setStored\(whole\)\s*setSettled\(true\)/)
     expect(hook).toMatch(/catch \(problem\) \{\s*const status = isHttpError\(problem\) \? problem\.response\?\.status : undefined\s*return anonymous\(status, useAuthStore\.getState\(\)\.token, isInShell\(\)\)\s*\? \{ signed: false, saved: null \}\s*: null/) // only an anonymous failure answers
     expect(hook).toMatch(/return \(\) => \{\s*stopped = true\s*detach\(\)/)
     expect(hook).toMatch(/return \[config, setConfig, settled\]/)
+    // whether this copy has what a release leaves out: the last answer until the server's comes, which only an account's load gives (held.ts)
+    expect(hook).toMatch(/const \[held, setHeld\] = useShellStorage<boolean>\('air\.held', false\)\s*hold\(held\)/)
+    expect(hook).toMatch(/held: payload\?\.held === true,/)
     expect(hook).toMatch(/pending\.sync\(config\)/)
     expect(hook).toMatch(/setStored\(saver\.edit\(next\)\)/) // shown as the saver has it, over a load the page is yet to draw (#370)
   })

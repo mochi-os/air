@@ -223,7 +223,10 @@ def config_load(a):
 	config = {}
 	for row in mochi.db.rows("select name, value from settings"):
 		config[row["name"]] = json.decode(row["value"], None)
-	return {"data": {"config": config, "name": a.user.identity.name, "identity": a.user.identity.id}}
+	# held is whether this copy of the app has the models a release leaves out
+	# (web/src/lib/withheld.ts), which the client offers only where it is.
+	held = len(mochi.app.asset.list("web/dist/assets/withheld")) > 0
+	return {"data": {"config": config, "name": a.user.identity.name, "identity": a.user.identity.id, "held": held}}
 
 # config_save() -> {"data": {"saved": bool, "kept": dict}}: upsert each posted key. Each key carries its stamp, the number of the page's (its session's) edit of it: the server takes a page's edit of a key once, and never one older than an edit of the key it has taken from that page, so a flush sent beside a save still out, or a save sent again after its answer was lost, cannot undo a later save, the page's own or another page's made in between. The save's other keys are written. Saves of different pages are ordered by the time the server takes them. A minted pilot secret, once stored, is never replaced or blanked: a tab that minted another, or still owes the blank that replaced a disclosed one, is answered with the stored secret under kept, to adopt.
 def config_save(a):

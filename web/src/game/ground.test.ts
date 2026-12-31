@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CREDIT, credit, recent } from './fate'
 import { develop } from '../lib/developer'
+import { hold } from '../lib/held'
 import { available } from './ground'
 import { MISSILES } from './missiles'
 import { ranging, geometry, pick, Picture, Radar, COLUMNS, ROWS, LEVELS, NM, EXPANDS } from './radar'
@@ -16,6 +17,17 @@ describe('available', () => {
   afterEach(() => {
     develop(false)
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+    hold(false)
+  })
+
+  it('stays shut in a copy without the weapons, whatever the setting', () => {
+    vi.stubEnv('DEV', false)
+    develop(true)
+    hold(false)
+    expect(available()).toBe(false)
+    hold(true)
+    expect(available()).toBe(true)
   })
 
   it('opens air-to-ground with Development features on alone', () => {
