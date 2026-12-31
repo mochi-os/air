@@ -1,0 +1,1000 @@
+{
+	"about": "The F-22A's numbers, each with its source's id in references.json and the place in it. Inches, degrees and pounds as the sources give them; the build converts once. Entries under `layout` are our own readings or guesses, and each says which. A source whose number is known to be wrong for the built aircraft is not here: the 1990s target weights (31,670 lb empty, 60,000 lb take-off) and vt-f22-2009's 42.5 ft span.",
+	"overall": {
+		"length": {
+			"value": 745,
+			"unit": "in",
+			"source": "usaf-factsheet",
+			"where": "General characteristics",
+			"also": "usaf-3view, side view",
+			"note": "62 ft 1 in"
+		},
+		"span": {
+			"value": 534,
+			"unit": "in",
+			"source": "usaf-factsheet",
+			"where": "General characteristics",
+			"also": "usaf-3view, front view; lm-product-card p. 2",
+			"note": "44 ft 6 in"
+		},
+		"height": {
+			"value": 200,
+			"unit": "in",
+			"source": "usaf-factsheet",
+			"where": "General characteristics",
+			"also": "lm-product-card p. 2 (16.67 ft)",
+			"note": "16 ft 8 in; the drawing prints 16 ft 5 in (197 in). The strut setting of neither is known, so photos of a standing jet decide the height above ground, and this one holds the model only to 3 in"
+		}
+	},
+	"wing": {
+		"area": {
+			"value": 840,
+			"unit": "ft2",
+			"source": "lm-product-card",
+			"where": "p. 2"
+		},
+		"sweep": {
+			"leading": {
+				"value": 42,
+				"unit": "deg",
+				"source": "gs-design",
+				"where": "page text",
+				"also": "vt-f22-2005 p. 6",
+				"note": "the drawing traces to 41.9"
+			},
+			"trailing": {
+				"value": 17,
+				"unit": "deg",
+				"source": "vt-f22-2005",
+				"where": "p. 6",
+				"note": "swept forward; the drawing gives 18.7 over a short run, 1 to 2 deg uncertain"
+			}
+		},
+		"taper": {
+			"value": 0.1685,
+			"unit": "",
+			"source": "vt-f22-2005",
+			"where": "p. 6",
+			"note": "the drawing gives 0.167; vt-f22-2009 and vt-f22-2011 say 0.155"
+		},
+		"anhedral": {
+			"value": 3.25,
+			"unit": "deg",
+			"source": "vt-f22-2005",
+			"where": "p. 7",
+			"note": "at the leading edge; a student paper, so head-on photos decide"
+		},
+		"thickness": {
+			"root": {
+				"value": 5.92,
+				"unit": "% chord",
+				"source": "vt-f22-2011",
+				"where": "p. 8",
+				"note": "a student paper; not built: layout.wing"
+			},
+			"tip": {
+				"value": 4.29,
+				"unit": "% chord",
+				"source": "vt-f22-2011",
+				"where": "p. 8",
+				"note": "as the root's: layout.wing"
+			}
+		},
+		"twist": {
+			"root": {
+				"value": 0.5,
+				"unit": "deg",
+				"source": "vt-f22-2005",
+				"where": "p. 7",
+				"note": "vt-f22-2011 p. 8 says 5, taken as 0.5 with its point lost"
+			},
+			"tip": {
+				"value": -3.1,
+				"unit": "deg",
+				"source": "vt-f22-2005",
+				"where": "p. 7"
+			}
+		}
+	},
+	"tailplane": {
+		"span": {
+			"value": 348,
+			"unit": "in",
+			"source": "lm-product-card",
+			"where": "p. 2",
+			"note": "29 ft; the drawing traces to 350.4 in"
+		},
+		"area": {
+			"value": 136,
+			"unit": "ft2",
+			"source": "vt-f22-2005",
+			"where": "p. 6",
+			"note": "the source does not say one or both"
+		}
+	},
+	"fin": {
+		"cant": {
+			"value": 27.7,
+			"unit": "deg",
+			"source": "usaf-3view",
+			"where": "front view, mean of the outer edge (25.7) and the inner (29.7)",
+			"note": "within 1.5; photos decide"
+		}
+	},
+	"canopy": {
+		"size": {
+			"value": [140, 45, 27],
+			"unit": "in",
+			"source": "gs-cockpit",
+			"where": "page text",
+			"note": "long, wide, tall, with its frame"
+		},
+		"thickness": {
+			"value": 0.75,
+			"unit": "in",
+			"source": "gs-cockpit",
+			"where": "page text",
+			"note": "two sheets, no bow"
+		},
+		"motion": {
+			"value": "comes down, slides forward, locks with pins",
+			"unit": "",
+			"source": "gs-cockpit",
+			"where": "page text"
+		}
+	},
+	"gear": {
+		"arrangement": {
+			"value": "single wheels; nose retracts forward, mains outward",
+			"unit": "",
+			"source": "gs-systems",
+			"where": "page text",
+			"note": "the mains' swing outboard is seen in dvids-v886589"
+		},
+		"doors": {
+			"value": "nose clamshell doors and lower inboard main doors linked to their legs",
+			"unit": "",
+			"source": "gs-systems",
+			"where": "page text"
+		},
+		"base": {
+			"value": 240.6,
+			"unit": "in",
+			"source": "usaf-3view",
+			"where": "side view, axle to axle",
+			"note": "20.0 to 20.1 ft, within 2 in"
+		},
+		"track": {
+			"value": 126,
+			"unit": "in",
+			"source": "usaf-3view",
+			"where": "front view, tyre middles",
+			"note": "within 2 in"
+		},
+		"axle": {
+			"nose": {
+				"value": 224.4,
+				"unit": "in",
+				"source": "usaf-3view",
+				"where": "side view",
+				"note": "aft of the nose"
+			},
+			"main": {
+				"value": 465.6,
+				"unit": "in",
+				"source": "usaf-3view",
+				"where": "side view",
+				"note": "aft of the nose"
+			}
+		},
+		"tyre": {
+			"main": {
+				"value": [37, 11.5, 18],
+				"unit": "in",
+				"source": "wbparts-main-tyre",
+				"where": "item name",
+				"note": "diameter, width, rim"
+			},
+			"nose": {
+				"value": [23.5, 7.5, 10],
+				"unit": "in",
+				"source": "wbparts-nose-tyre",
+				"where": "item size",
+				"note": "the listing does not name the F-22; the tyre itself reads ?3.5x7.5R10 in dvids6884041"
+			}
+		},
+		"clearance": {
+			"value": 15.95,
+			"unit": "deg",
+			"source": "vt-f22-2005",
+			"where": "p. 6",
+			"note": "tail to ground about the main tyre; the drawing gives 16.2"
+		}
+	},
+	"surfaces": {
+		"count": {
+			"value": 14,
+			"unit": "",
+			"source": "flight-common",
+			"where": "page text",
+			"note": "tailplanes, rudders, ailerons, flaperons, leading-edge flaps, and the bleed and bypass doors of each inlet"
+		},
+		"flap": {
+			"landing": {
+				"value": 35,
+				"unit": "deg",
+				"source": "fas-flight-test",
+				"where": "page text",
+				"note": "20 with one engine out; 1998 software"
+			}
+		},
+		"slat": {
+			"range": {
+				"value": [0, 40],
+				"unit": "deg",
+				"source": "mit-slides",
+				"where": "p. 3, synoptic",
+				"note": "a display scale, not a stated limit"
+			}
+		},
+		"brake": {
+			"flight": {
+				"value": "ailerons up, flaperons down, both rudders trailing edge out",
+				"unit": "",
+				"source": "fas-flight-test",
+				"where": "page text",
+				"also": "mit-transcript p. 33"
+			},
+			"landing": {
+				"value": "rudders only",
+				"unit": "",
+				"source": "fas-flight-test",
+				"where": "page text"
+			}
+		},
+		"refuelling": {
+			"value": "leading-edge flaps, flaperons and ailerons droop as the receptacle opens",
+			"unit": "",
+			"source": "mit-transcript",
+			"where": "p. 34"
+		},
+		"takeoff": {
+			"value": "both rudders trailing edge in, weight on wheels, to help rotation",
+			"unit": "",
+			"source": "mit-transcript",
+			"where": "p. 30"
+		},
+		"relief": {
+			"value": "both ailerons up at high g",
+			"unit": "",
+			"source": "mit-transcript",
+			"where": "p. 37"
+		}
+	},
+	"nozzle": {
+		"vector": {
+			"value": 20,
+			"unit": "deg",
+			"source": "gs-f119",
+			"where": "page text",
+			"note": "up and down; smithsonian-vectoring says 24"
+		},
+		"use": {
+			"value": "pitch only, the two together",
+			"unit": "",
+			"source": "flight-balancing",
+			"where": "page text"
+		}
+	},
+	"bay": {
+		"main": {
+			"value": "two folding doors opening outward; three missiles a side, the middle one ahead",
+			"unit": "",
+			"source": "gs-weapons",
+			"where": "page text",
+			"note": "two leaves a side seen in dvids6858806 and dvids6383979"
+		},
+		"side": {
+			"value": "two doors, hinged at the top and the bottom",
+			"unit": "",
+			"source": "gs-weapons",
+			"where": "page text"
+		},
+		"stroke": {
+			"value": 9,
+			"unit": "in",
+			"source": "powermotion-bays",
+			"where": "page text",
+			"also": "flight-arming (230 mm)",
+			"note": "the main launcher, LAU-142/A"
+		},
+		"speed": {
+			"value": 8.1,
+			"unit": "m/s",
+			"source": "flight-arming",
+			"where": "page text",
+			"note": "prototype tests; gs-weapons says more than 25 ft/s"
+		},
+		"rail": {
+			"value": "the side launcher swings out nose first, a few degrees out and down",
+			"unit": "",
+			"source": "flight-arming",
+			"where": "page text"
+		}
+	},
+	"gun": {
+		"kind": {
+			"value": "M61A2, 480 rounds, 6000 a minute",
+			"unit": "",
+			"source": "gs-weapons",
+			"where": "page text",
+			"note": "on the right side above the inlet"
+		},
+		"door": {
+			"value": 90,
+			"unit": "deg",
+			"source": "gs-weapons",
+			"where": "page text",
+			"note": "opens in milliseconds; no photo of it open"
+		}
+	},
+	"stations": {
+		"value": 4,
+		"unit": "",
+		"source": "gs-weapons",
+		"where": "page text",
+		"note": "two under each wing, 5000 lb each; 600 gal tanks"
+	},
+	"mass": {
+		"empty": {
+			"value": 43340,
+			"unit": "lb",
+			"source": "usaf-factsheet",
+			"where": "General characteristics"
+		},
+		"maximum": {
+			"value": 83500,
+			"unit": "lb",
+			"source": "usaf-factsheet",
+			"where": "General characteristics"
+		},
+		"fuel": {
+			"value": 18000,
+			"unit": "lb",
+			"source": "usaf-factsheet",
+			"where": "General characteristics",
+			"note": "internal; 26,000 with two tanks"
+		},
+		"clean": {
+			"value": [63000, 64000],
+			"unit": "lb",
+			"source": "mit-transcript",
+			"where": "p. 45",
+			"note": "at take-off, spoken"
+		},
+		"gravity": {
+			"value": 37.14,
+			"unit": "ft",
+			"source": "vt-f22-2005",
+			"where": "p. 12",
+			"note": "aft of the nose. vt-f22-2011 p. 3 says 38.35: with the traced axles (18.7 and 38.8 ft) that leaves 2% of the weight on the nose wheel, too little to steer, where this leaves 8%"
+		}
+	},
+	"performance": {
+		"thrust": {
+			"wet": {
+				"value": 35000,
+				"unit": "lb",
+				"source": "lm-product-card",
+				"where": "p. 2",
+				"note": "class, each engine"
+			},
+			"dry": {
+				"value": 23500,
+				"unit": "lb",
+				"source": "vt-f22-2011",
+				"where": "p. 5",
+				"note": "vt-f22-2009 says 25,000; twz-brown's ratio of 1.5 gives 23,300"
+			}
+		},
+		"supercruise": {
+			"value": 1.76,
+			"unit": "Mach",
+			"source": "sar-2010",
+			"where": "p. 8",
+			"note": "dry, best altitude"
+		},
+		"sustained": {
+			"value": 3.7,
+			"unit": "g",
+			"source": "sar-2010",
+			"where": "p. 8",
+			"note": "Mach 0.9, 30,000 ft, full power"
+		},
+		"acceleration": {
+			"value": 52.4,
+			"unit": "s",
+			"source": "sar-2010",
+			"where": "p. 8",
+			"note": "Mach 0.8 to 1.5 at 30,000 ft"
+		},
+		"load": {
+			"value": [-3, 9],
+			"unit": "g",
+			"source": "twz-brown",
+			"where": "page text"
+		},
+		"ceiling": {
+			"value": 60000,
+			"unit": "ft",
+			"source": "twz-brown",
+			"where": "page text",
+			"also": "gs-specs",
+			"note": "vt-f22-2011 says 65,000"
+		},
+		"takeoff": {
+			"value": [150, 160],
+			"unit": "kt",
+			"source": "mit-transcript",
+			"where": "p. 32"
+		},
+		"touchdown": {
+			"value": 120,
+			"unit": "kt",
+			"source": "flight-first",
+			"where": "page text",
+			"note": "first flight"
+		},
+		"onspeed": {
+			"value": 12,
+			"unit": "deg",
+			"source": "fas-flight-test",
+			"where": "page text",
+			"note": "angle of attack, landing; 1998 software"
+		},
+		"neutral": {
+			"value": 34.8,
+			"unit": "ft",
+			"source": "vt-f22-2005",
+			"where": "p. 12",
+			"note": "aft of the nose, subsonic"
+		}
+	},
+	"cockpit": {
+		"displays": {
+			"value": {
+				"primary": [8, 8],
+				"secondary": [6.25, 6.25],
+				"upfront": [3, 4]
+			},
+			"unit": "in",
+			"source": "gs-cockpit",
+			"where": "page text",
+			"note": "one primary, three secondary, two up front (mit-slides p. 3)"
+		},
+		"hud": {
+			"value": [30, 25],
+			"unit": "deg",
+			"source": "gs-cockpit",
+			"where": "page text",
+			"note": "field of view; about 4.5 in tall"
+		},
+		"nose": {
+			"value": 15,
+			"unit": "deg",
+			"source": "gs-cockpit",
+			"where": "page text",
+			"note": "view over the nose"
+		},
+		"stick": {
+			"value": {
+				"side": 0.5,
+				"forward": 0.25,
+				"aft": 0.5
+			},
+			"unit": "in",
+			"source": "mit-transcript",
+			"where": "p. 27",
+			"note": "travel; gs-cockpit says 0.25 in all"
+		}
+	},
+	"layout": {
+		"about": "Readings of our own, not cited sizes. Inches aft of the nose, out from the centreline.",
+		"planform": {
+			"corners": {
+				"chine": [221.3, 74.6],
+				"inlet": [334.5, 86.2],
+				"tip_leading": [496.4, 267.0],
+				"tip_trailing": [542.3, 267.0],
+				"tailplane_leading": [675.1, 175.2],
+				"tailplane_trailing": [725.0, 175.1]
+			},
+			"source": "usaf-3view",
+			"where": "top view",
+			"note": "traced from the drawing, 1.15 in a pixel (references/research/edges.py); chine: where the edge from the nose turns into the inlet side; inlet: where that side meets the wing. Each axis on its own scale (1.157 along, 1.145 across). Within 2 in."
+		},
+		"motion": {
+			"source": "video",
+			"note": "Read frame by frame by the close-ups sweep, not yet checked again.",
+			"bay_main_open": {
+				"value": 0.9,
+				"unit": "s",
+				"where": "dvids-v744272, 66.29 to 67.2 s",
+				"note": "an edited film: its speed is not proven"
+			},
+			"bay_side_open": {
+				"value": 0.3,
+				"unit": "s",
+				"where": "dvids-v744272, 66.25 to 66.55 s",
+				"note": "the same film"
+			},
+			"bay_close": {
+				"value": [0.25, 0.43],
+				"unit": "s",
+				"where": "dvids-v149512, 8.1 to 8.35 s and 17.5 to 17.93 s",
+				"note": "main and side together"
+			},
+			"gear_main_up": {
+				"value": 1.0,
+				"unit": "s",
+				"where": "dvids-v886589, 11.1 to 12.1 s",
+				"note": "real speed, checked against the runway boards; both together"
+			}
+		},
+		"canopy_open": {
+			"about": "What the open canopy turns about and how far, from its corners, painted seams, sill edge and glass's edge: 21.1 degrees about station 231.9, waterline 39.7 in dvids7062361 and 22.6 about 231.5, 39.5 in dvids7092310 with dvids4414297, whose misses are 0.6 in rms (references/research/pit-2026-12-24, canopythird.py and canopyfit.py). Turned shut about that hinge, the jack's pin and five other known places are met by one camera for dvids8603289 within 0.23 in rms (plancast.py).",
+			"source": "photo match",
+			"unit": "in, deg",
+			"value": {"hinge": [231.7, 39.6], "open": 22.0},
+			"uncertainty": {"hinge": 2.0, "open": 1.0}
+		},
+		"headbox": {
+			"about": "The seat's headbox in the seat's own frame (aft, out, up from its reference point, the back's lean taken out), from dvids4414297 to starboard, dvids7092310 to port and dvids8603289 from above, each side's part taken as one and the seat's height left free between the jets (references/research/pit-2026-12-24, headpair.py, plancast.py and boxcast.py; the plan's camera fits seven known places within 0.23 in rms): the shell's front face, its half width at the shoulder and the foot and their heights; the airspeed arm's spring, fore and aft; the pack's half width at the shell and at its back; the box behind, its cap fore and aft, half width and top.",
+			"source": "photo match",
+			"unit": "in",
+			"value": {"shell": {"aft": 2.0, "half": [4.3, 4.6], "up": [38.1, 26.8]}, "spring": [[2.8, 5.3, 37.6], [5.9, 5.2, 37.3]], "pack": {"half": [4.4, 3.2], "aft": 9.3}, "box": {"aft": [12.3, 16.2], "half": 3.1, "up": 40.5}},
+			"uncertainty": {"shell": 0.5, "spring": 0.5, "pack": 0.7, "box": 0.8}
+		},
+		"seat": {
+			"about": "The seat below its headbox in the seat's own frame (aft, out, up from its reference point, the back's lean taken out), from dvids8630196, a seat repaired for an in-service F-22 seen from ahead and below: its camera (28 mm lens) solved from eleven of the headbox's places, 0.6 in the worst, with the pan's own pairs mirrored and its front held at aft -14.7, within the solve's 4 in of depth (references/research/seat-2026-12-29, seatcam.py, seatpair.py and seatread.py; a strap read through it is 1.8 in wide, the webbing's usual). The side plates: half their spacing, their tips and feet; the ejection handle on the middle line: its loop's width and height; the humps under the thighs: inner and outer edge, top and foot; the bolted strip under them; the shoulder straps' width and their fittings' foot; the back cushion's half width at its top and its foot.",
+			"source": "photo match",
+			"unit": "in",
+			"value": {
+				"plate": {"half": 10.05, "tip": [-18.7, 0.0], "foot": [-20.1, -12.3]},
+				"handle": {"width": 4.7, "high": 4.8, "hinge": -5.9},
+				"hump": {"half": [3.85, 9.05], "up": [-3.95, -6.5]},
+				"strip": {"half": 7.75, "up": -7.7},
+				"strap": {"wide": 1.8, "out": 1.43, "foot": 15.5},
+				"back": {"half": [7.45, 8.5], "up": [23.0, 7.4]}
+			},
+			"uncertainty": {"plate": 2.0, "handle": 0.5, "hump": 0.5, "strip": 0.5, "strap": 0.5, "back": 0.5}
+		},
+		"oxygen": {
+			"about": "The two green bottles behind the seat, a side each: the middle at waterline 47 (station, out), how far it leans aft and out an inch down, the radius and the length with its rounded ends. dvids4414297 and dvids7092310 solved together, their edges met within 0.15 in; the width agrees with dvids8603289's. What they hold is read from their colour, the US marking for breathing oxygen: no source names them.",
+			"source": "photo match",
+			"unit": "in",
+			"value": {"middle": [190.7, 9.4], "lean": [0.37, 0.18], "radius": 2.07, "length": 11.4},
+			"uncertainty": {"middle": 1.0, "radius": 0.15, "length": 0.5}
+		},
+		"solved": {
+			"about": "Fixed points triangulated from 27 photos of several jets at once (references/research/solve.py, 2026-12-23): station, waterline and buttline in inches from the nose's tip, starboard, then the spread and how many photos see each. Two halves of the photos with none in common agree to 1.2 in at the median. The skin misses side_hole_port by 1.7 in: the side wall over the side bay (stations 300 to 460, 72 to 84 out) stands about 1 in too full by one pair of photos, dvids9954840 and dvids9954832, recorded and left.",
+			"source": "photo match",
+			"value": {
+				"apex": [-0.0, 0.0, 0.0, 0.0, 24],
+				"bay_aft": [428.6, -29.4, 0.0, 1.1, 3],
+				"bay_front": [268.6, -31.2, 0.0, 0.8, 4],
+				"beam_front": [552.5, -16.3, 0.1, 0.8, 5],
+				"belly_panel_aft": [540.5, -17.5, -0.4, 0.5, 4],
+				"boom_aft_inner": [685.5, 8.0, 45.1, 0.5, 16],
+				"boom_aft_outer": [710.8, 10.5, 74.1, 0.5, 13],
+				"canopy_aft": [220.7, 54.2, -0.0, 0.3, 9],
+				"canopy_bow_corner": [109.4, 33.2, 10.6, 0.2, 6],
+				"canopy_bow_seam_low": [101.4, 31.2, 6.7, 0.5, 3],
+				"canopy_frame_aft": [212.9, 39.7, 19.1, 0.3, 3],
+				"canopy_frame_corner": [107.6, 26.5, 14.6, 0.2, 6],
+				"canopy_frame_front": [94.4, 30.0, -0.1, 0.2, 10],
+				"canopy_front": [100.2, 32.9, 0.0, 0.2, 12],
+				"canopy_glass_aft": [209.1, 45.6, 15.9, 0.3, 3],
+				"diamond_aft_port": [494.1, -27.6, -28.6, 0.5, 7],
+				"diamond_aft_starboard": [494.2, -27.4, 21.0, 0.5, 7],
+				"diamond_bay_port": [255.6, -30.1, -23.4, 1.5, 2],
+				"diamond_front_port": [451.5, -28.7, -25.4, 0.5, 7],
+				"diamond_front_starboard": [451.5, -28.8, 25.2, 0.5, 7],
+				"diamond_middle": [471.3, -25.7, -0.5, 2.0, 2],
+				"diamond_side_port": [473.9, -28.3, -22.0, 0.5, 7],
+				"diamond_side_starboard": [473.9, -28.1, 22.1, 0.5, 7],
+				"door_port": [390.8, 24.6, -62.0, 0.5, 3],
+				"door_starboard": [424.8, 23.1, 62.0, 0.4, 4],
+				"exhaust_port": [426.0, 22.0, -64.2, 0.4, 9],
+				"fin_root_leading": [511.2, 20.8, 59.5, 0.4, 12],
+				"fin_stub_bottom": [670.7, 15.5, 56.5, 0.5, 9],
+				"fin_stub_top": [664.9, 27.9, 62.8, 0.5, 8],
+				"fin_tip_leading": [562.7, 130.0, 116.7, 0.4, 21],
+				"fuel_door_aft": [406.1, 35.1, 0.0, 0.5, 3],
+				"fuel_door_front": [372.6, 36.3, 0.2, 0.5, 3],
+				"guide_aft": [378.1, 36.1, 6.4, 0.3, 5],
+				"guide_front": [343.9, 36.6, 11.7, 0.3, 9],
+				"hatch_upper": [276.4, 35.0, 20.5, 0.3, 6],
+				"hex_outer_port": [498.9, -9.2, -62.3, 0.8, 5],
+				"hex_side_starboard": [495.5, -24.2, 42.8, 3.2, 2],
+				"inlet_lower_inner_aft": [217.9, -20.8, 20.1, 0.2, 7],
+				"inlet_lower_inner_fore": [213.3, -17.4, 18.4, 0.2, 11],
+				"inlet_lower_outer": [239.9, -25.0, 44.7, 0.2, 14],
+				"inlet_side_upper": [194.1, 12.5, 39.3, 0.2, 11],
+				"inlet_upper_inner": [189.8, 13.4, 34.6, 0.2, 16],
+				"inlet_upper_outer": [225.7, 6.6, 74.8, 0.2, 18],
+				"nose_hole": [106.1, -0.5, 23.9, 0.2, 7],
+				"nose_sensor": [88.7, 27.0, -0.0, 0.2, 10],
+				"nose_window": [78.8, -10.5, 14.3, 0.2, 10],
+				"probe": [70.6, -3.2, 23.1, 0.2, 12],
+				"sensor_spine": [276.1, 44.7, 0.1, 0.3, 13],
+				"side_hole_port": [320.0, 4.6, -74.8, 0.3, 8],
+				"sill_seam_aft_low": [178.2, 36.0, 22.1, 0.3, 3],
+				"sill_seam_aft_top": [183.3, 42.1, 19.3, 0.3, 3],
+				"sill_seam_front_low": [142.1, 31.7, 21.5, 0.2, 3],
+				"sill_seam_front_top": [147.1, 37.6, 19.6, 0.2, 3],
+				"skirt_inner": [616.8, 28.8, 15.3, 0.6, 3],
+				"skirt_lower_inner": [616.8, -13.7, 15.6, 0.7, 6],
+				"skirt_lower_notch": [608.4, -17.1, 25.6, 0.5, 7],
+				"skirt_lower_outer": [617.1, -13.8, 35.7, 0.7, 4],
+				"skirt_outer": [616.8, 29.0, 35.5, 0.6, 3],
+				"slat_gap": [344.5, 10.5, 94.9, 0.3, 7],
+				"slot_aft": [255.3, 21.6, 47.4, 0.2, 11],
+				"slot_front": [243.7, 15.2, 60.6, 0.2, 12],
+				"spine_vent_aft": [487.4, 29.6, 0.3, 0.4, 6],
+				"spine_vent_notch": [468.1, 31.3, -0.1, 0.5, 4],
+				"stinger_tip": [690.4, 8.1, -0.1, 0.5, 14],
+				"strip_nose_aft": [150.4, 6.8, 30.3, 0.3, 3],
+				"strip_nose_front": [135.8, 6.6, 30.0, 0.2, 3],
+				"well_outer_aft": [472.0, 6.1, 97.0, 0.6, 4],
+				"well_outer_front": [444.5, 6.6, 97.1, 0.6, 4],
+				"window_upper": [227.4, 22.1, 33.7, 0.2, 10],
+				"wing_root_leading": [335.5, 11.2, 85.2, 0.3, 17],
+				"wing_seam_front": [385.9, 19.5, 74.0, 0.3, 9],
+				"wing_seam_jog": [488.9, 19.1, 72.9, 0.4, 8],
+				"wing_seam_outer": [369.8, 15.9, 92.0, 0.3, 8]
+			}
+		},
+		"origin": {
+			"value": [445.7, 4.0, 0],
+			"unit": "in",
+			"source": "guess",
+			"note": "station from mass.gravity; height guessed midway between the humps over the engines (38) and the belly under them (-29), a little under the nozzles' axis (7.5), where a jet's mass lies"
+		},
+		"gear": {
+			"value": {
+				"nose": {
+					"contact": [224, -65.3, 0]
+				},
+				"main": {
+					"contact": [461.5, -67, 64],
+					"axle": [461.3, -51.5, 69.6]
+				}
+			},
+			"unit": "in",
+			"source": "photo match",
+			"note": "parked; taxiing jets sit up to 7 in higher on the nose leg (references/research/movers.py)"
+		},
+		"wing": {
+			"thickness": {
+				"value": {"root": 4.3, "middle": 3.6, "tip": 3.5},
+				"unit": "% chord",
+				"source": "photo match",
+				"where": "dvids6158900; borne out by dvids6737733, dvids10112234 and dvids10112354",
+				"note": "fitted to the wing's outlines within 0.3 in; the cited 5.92 and 4.29 left them by 1.95 in, both faces alike"
+			}
+		},
+		"stores": {
+			"tank": {
+				"value": {"length": 241.4, "diameter": 32.4, "nose": [267.9, -31.1], "rise": 2.83, "out": 122.8},
+				"unit": "in; deg",
+				"source": "photo match",
+				"where": "dvids8645673, dvids8645681 and dvids6979830 fitted together",
+				"note": "station and waterline of its nose; outlines within 0.3 in; it holds some 635 US gal by its outside, 600 by its name. Built 123.4 out, with its pylon"
+			},
+			"pylon": {
+				"value": {"front": 363.6, "aft": 505.4, "out": 123.6, "thickness": 5.2},
+				"unit": "in",
+				"source": "photo match",
+				"where": "outline: dvids8645673 and dvids8645681, within an inch of each other; thickness and distance out: dvids6979830",
+				"note": "the dark pads under a wing without one read 127 out in dvids9954846; built 123.4"
+			}
+		},
+		"guessed": {
+			"about": "What no source or photo gives, each with what it rests on and the scripts' names that hold it. check.py's ledger lists them.",
+			"flex": {
+				"value": 0.5,
+				"unit": "in per g at the tip",
+				"source": "guess",
+				"where": "build.RISE, build.ROOT",
+				"note": "no loaded photo is measured; stiff for its span: about 4.5 in at 9 g"
+			},
+			"slot": {
+				"value": 0.35,
+				"unit": "in",
+				"source": "guess",
+				"where": "exterior.GAP",
+				"note": "round each control surface: the photos show a thin dark line"
+			},
+			"nozzle_inside": {
+				"value": "flat walls narrowing to the throat, side plates between the flaps, the turbine's cone and vanes at the front of the pipe",
+				"unit": "",
+				"source": "guess",
+				"where": "exterior.NOZZLE",
+				"note": "photos see the outer third; gs-f119 gives two flat flaps turning 20 degrees"
+			},
+			"engine_face": {
+				"value": [446.0, 25.55, 8.0, 19.5],
+				"unit": "in",
+				"source": "guess",
+				"where": "exterior.FACE",
+				"note": "station, buttline, waterline and radius: from the engine's length and the room the ducts and the main legs leave"
+			},
+			"ducts": {
+				"value": "rise over the weapon bays, turned inboard",
+				"unit": "",
+				"source": "guess",
+				"where": "exterior.OVER, exterior.BAYS",
+				"note": "gs-design says they hide the engine's face; their path is what the bays leave"
+			},
+			"launcher_travel": {
+				"value": "two rod stages, half each",
+				"unit": "",
+				"source": "guess",
+				"where": "bays.launchers",
+				"note": "the 9 in stroke is cited; how the rods share it is not"
+			},
+			"launcher_form": {
+				"value": "box body, two hooks, sway guides",
+				"unit": "",
+				"source": "guess",
+				"where": "bays.launchers",
+				"note": "from bay close-ups that show its underside only"
+			},
+			"rail_swing": {
+				"value": 9.0,
+				"unit": "deg",
+				"source": "guess",
+				"where": "bays.flanks",
+				"note": "flight-arming says a few degrees out and down"
+			},
+			"rounds": {
+				"value": "AIM-120C lugs over the hooks, AIM-9X back on the rail's guide",
+				"unit": "",
+				"source": "guess",
+				"where": "bays.RAILS, bays.SHOE",
+				"note": "places along the bay fitted to photos of loaded bays, within 2 in; depth from the launchers"
+			},
+			"bay_depth": {
+				"value": {"main_roof": -10.0, "side": 14.0},
+				"unit": "in",
+				"source": "guess",
+				"where": "bays.ROOF, bays.DEEP",
+				"note": "waterline of the main roof and the side bays' depth: a round, its launcher and the ducts over them need this"
+			},
+			"bay_fittings": {
+				"value": "frames, looms, hoses, bottles and boxes",
+				"unit": "",
+				"source": "guess",
+				"where": "bays.room, bays.flanks",
+				"note": "kinds and finishes from photos into the open bays; their places filled in between"
+			},
+			"spoiler": {
+				"value": "folded on the bay's front edge",
+				"unit": "",
+				"source": "guess",
+				"where": "bays.spoiler",
+				"note": "photos show a perforated strip ahead of the open bay; its height is guessed"
+			},
+			"canopy_jack": {
+				"value": {"foot": [185.8, 41.0], "stages": "a body, a sleeve and a screw"},
+				"unit": "in",
+				"source": "guess",
+				"where": "canopy.FOOT, canopy.jack",
+				"note": "dvids4414297 and dvids7092310 show the cylinder, fork, collar and the screw's upper 9 in, and its line; the seat hides where it ends and what it slides into"
+			},
+			"pit_bottles": {
+				"value": "the oxygen bottles' cradles, the frames' feet and cross tube, the cases' undersides, and the ends of the port duct and of the starboard hose and wires",
+				"unit": "",
+				"source": "guess",
+				"where": "crew.behind",
+				"note": "the photos show the bottles, valves, hoses, frames and cases themselves; these are what they hide or cut off"
+			},
+			"canopy_slide": {
+				"value": 0.6,
+				"unit": "in",
+				"source": "guess",
+				"where": "canopy.SLIDE",
+				"note": "gs-cockpit says it slides forward onto its pins, not how far"
+			},
+			"seconds": {
+				"value": {"canopy": 9.0, "receptacle": 2.0, "gun": 0.4, "gear": 5.0},
+				"unit": "s",
+				"source": "guess",
+				"where": "build.main",
+				"note": "from like parts; the main legs' own second is timed (layout.motion)"
+			},
+			"receptacle": {
+				"value": {"open": 112.0},
+				"unit": "deg",
+				"source": "guess",
+				"where": "fittings.OPEN, fittings.SEAT",
+				"note": "its outline is read from photos; how far the doors turn and the slipway's depth are not"
+			},
+			"gun_door": {
+				"value": "one leaf hinged on its inboard edge, over a trough with the barrels' mouths at its aft end",
+				"unit": "",
+				"source": "guess",
+				"where": "fittings.GUN, fittings.BARRELS, fittings.hatches",
+				"note": "gs-weapons gives 90 degrees and no photo shows it open. A shot leaves straight ahead, and the skin falls away forward: from the barrel nearest the skin it clears the front of the opening, whose outline the photos fix, only from the aft end"
+			},
+			"intake_doors": {
+				"value": {"flap": 24.0, "louvre": 22.0},
+				"unit": "deg",
+				"source": "guess",
+				"where": "fittings.OPEN, fittings.FLAP, fittings.LOUVRES",
+				"note": "flight-common names a bleed and a bypass door for each inlet; which panel is which and how far they open are guessed"
+			},
+			"gear_pivots": {
+				"value": {"nose": [245.0, 0.0, -17.0], "main": [461.2, 34.45, -18.9]},
+				"unit": "in",
+				"source": "guess",
+				"where": "gear.NOSE, gear.MAIN",
+				"note": "where the stowed wheels clear the skin and the bays (clear.py); the parked tyre then stands 0.4 in (10 mm) short of the photos' contact"
+			},
+			"gear_wells": {
+				"value": "roofs over the stowed wheels",
+				"unit": "",
+				"source": "guess",
+				"where": "gear.ROOM, limbs.cavern",
+				"note": "as deep as the stowed gear and the ducts allow"
+			},
+			"gear_jacks": {
+				"value": "one jack a leg, one for each outer door",
+				"unit": "",
+				"source": "guess",
+				"where": "limbs.jack",
+				"note": "photos show the outer door's; the legs' are hidden"
+			},
+			"sensor_hollow": {
+				"value": 5.0,
+				"unit": "in",
+				"source": "guess",
+				"where": "exterior.DIMPLE",
+				"note": "how far the hollow round the nose's upper sensor reaches; its depth, 1.25 in, is the photos' point under the crown the outlines give"
+			},
+			"strut_travel": {
+				"value": {"nose": 7.0, "main": 6.0},
+				"unit": "in",
+				"source": "guess",
+				"where": "gear.SINK",
+				"note": "from the legs hanging at takeoff against parked jets; the last 2 in unseen"
+			},
+			"beacons": {
+				"value": "red, on the spine and the belly",
+				"unit": "",
+				"source": "guess",
+				"where": "fittings.lamps",
+				"note": "the places of the two that flash: usual ones, no photo of either lit"
+			},
+			"bulges": {
+				"value": {"aileron": 2.7, "flaperon": 3.0},
+				"unit": "in",
+				"source": "guess",
+				"where": "fittings.bulges",
+				"note": "the actuators' swellings under the wing: outline from photos below, depth by eye"
+			},
+			"stores": {
+				"value": "the sway braces, the rack between them, the tank's aft post and the wedges by the wing",
+				"unit": "",
+				"source": "guess",
+				"where": "stores.pylon, stores.tank",
+				"note": "their places from the three photos of layout.stores, their forms by eye"
+			},
+			"pilot": {
+				"value": "a median sitter, helmet where the photos see one",
+				"unit": "",
+				"source": "guess",
+				"where": "crew.HEAD, crew.HIP",
+				"note": "the body's size from a public survey, the kit from photos"
+			},
+			"pit_place": {
+				"value": {"eye": [158.6, 0.0, 49.8], "seat": [163.0, 0.0, 18.3], "floor": 8.0},
+				"unit": "in",
+				"source": "guess",
+				"where": "cockpit/place.EYE, cockpit/place.SEAT, cockpit/place.FLOOR, cockpit/place.DECK",
+				"note": "the eye sees the cited 15 degrees over the nose and stands a fighter's usual 31.5 in over the seat's reference point, which the headbox in three outside photos sets; the floor, the footwells and all behind the seat fill the room there is"
+			},
+			"pit_shell": {
+				"value": "glare shield's nose and what closes its foot down to the sill, head-up display's projector, sills' undersides, deck and bulkhead",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/shell.rear, cockpit/shell.skirt, cockpit/front.shield",
+				"note": "one photo of the whole cockpit sees their near edges; the rest closes the shell against every sight line. The four fire lights stand on the shield where the museum's development jet has them: mit-slides p. 3 and look-topmach-manual show none there on an in-service jet, nor where else they are"
+			},
+			"pit_legends": {
+				"value": "what each control does in the game, and the words no photo can read",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/panels.panel",
+				"note": "where each control stands, its kind and its words are look-topmach-manual's, a simulator's manual that calls itself fiction, held to the groups mit-slides p. 3 sees on an in-service jet; ENTR is ours where it has UNDO; what a switch does is what is published for the jet, or a fighter's usual"
+			},
+			"pit_aft": {
+				"value": "what stands on the aftmost outboard plates (panels.json bank_left_aft, bank_right_aft): the hose block to port; the seat's switch and an air outlet to starboard",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/panels.panel",
+				"note": "no photo shows them; the jet's seat is powered, no open source says where its switch is"
+			},
+			"pit_hands": {
+				"value": "stick, throttle and pedal shapes, what their switches do and the throttles' stops",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/hands.TRAVEL, cockpit/hands.stick",
+				"note": "the grip's shaft, paddle, hand's rest and buttons fitted across to mit-slides p. 3 through its camera (2026-12-30, about 3 mm); how deep they are fore and aft, the trigger, the pedals and what each switch does are after the F-16's; the stick's travel is cited (cockpit.stick)"
+			},
+			"pit_seat": {
+				"value": "depths, cushions and harness",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/seat.build",
+				"note": "what dvids8630196 does not see of the seat (layout.seat): the pan behind its front, the side plates aft of their front edges, how high the cushions stand behind the thigh rolls, the lap belts, the arming lever's flag and how it turns on its box (after the A-10's: up it shows SAFE, down and aft, armed, it hides it. The F-16's session quotes ejectionsite.com/acesiitech.htm for the seat's family to the same effect, up and forward safe, down and back flat against the bucket's side armed; that page was not read here), and the handle's lean; the release behind the starboard plate is the museum jet's. Of the headbox (layout.headbox) the neck between the pack and the box, the pouches' depth and the wedges' feet are guessed"
+			},
+			"pit_travel": {
+				"value": "how far the head leans: 5 in aft or to a side",
+				"unit": "",
+				"source": "guess",
+				"where": "cockpit/sight.HEADS",
+				"note": "a belted pilot's reach"
+			},
+			"paint_level": {
+				"value": 0.196,
+				"unit": "linear",
+				"source": "guess",
+				"where": "paint.BASE",
+				"note": "the tones are measured as shares of each other; their level is the grey the scheme is known by"
+			},
+			"finishes": {
+				"value": "roughness and metalness of each",
+				"unit": "",
+				"source": "guess",
+				"where": "paint.SURFACES",
+				"note": "no source; the paint's low sheen from photos in low sun"
+			},
+			"coat_level": {
+				"value": [3.25, 1.6, 1.3],
+				"unit": "of what plain glass returns face on, red green blue",
+				"source": "guess",
+				"where": "paint.COLOURS[glass]",
+				"note": "the canopy coat's reflection. Its colour is the copper light's in dvids9954850 and dvids9954806, read 14 to 42 degrees off the glass's normal; how strong it is, as much as leaves the pane returning and letting through less than all the light"
+			},
+			"wear": {
+				"value": "grime along seams and round the wells",
+				"unit": "",
+				"source": "guess",
+				"where": "paint.seam",
+				"note": "its strength by eye against dvids9954846; the canopy's frame and handles, pebbled, faded in patches and rubbed pale (paint.Painter.worn), by eye after the cockpit's own black"
+			},
+			"wing_break": {
+				"value": 118.6,
+				"unit": "in",
+				"source": "guess",
+				"where": "exterior.BREAK, exterior.SKIN, exterior.WEBS",
+				"note": "how far out a wing that is shot through parts: where the flight core's outer strips begin (world/games/air/aircraft/f22), 2.2 in inboard of the pylon, which goes with it. What the break shows, the skins' edges and seven spars, is guessed too"
+			},
+			"vitals": {
+				"value": {
+					"engine": [[480, 25.55, 7.5], [588, 25.55, 7.5], 16],
+					"middle": [[0, [222, 0, 22], [254, 0, 18], 12], [1, [277, 0, 29], [388, 0, 27.5], 7.5], [1, [287, 0, -2.5], [412, 0, -2.5], 6.5]],
+					"sides": [[2, [328, 53, 13], [424, 53, 13], 6], [4, [392, 72, 12.6], [418, 111, 11.6], 3.6], [4, [440, 104.5, 11.8], [490, 104.5, 11.8], 4.2], [4, [515, 72, 11.7], [515, 111, 11.7], 3.6], [6, [505, 66, 8.5], [572, 66, 9], 5]],
+					"shells": [[436, 8, -15.2], [436, 44, -14], 5.5],
+					"legs": [5, 7]
+				},
+				"unit": "in",
+				"source": "guess",
+				"where": "build.vitals",
+				"note": "what a round can hit inside, for the server's damage (world/games/air/aircraft/f22 vitals.go, tested against the points file): capsules, each its axis's two ends [aft, out, up] and its radius, tanks after their number, those at the sides the port one's. gs-systems counts eight fuel tanks, one behind the seat, the rest in the fuselage and the wings: that one, one between and over the ducts, a pair over the side bays, a pair in the wings inboard of where they break, a pair outboard of the engines, laid where the model leaves room. The shells lie behind the main bays by the centre of gravity (flight-arming), under the starboard wing's root (gs-weapons). The engines on their nozzles' axes; the legs from pivot to wheel (gear.py), `legs` their radii, nose and main"
+			}
+		}
+	}
+}

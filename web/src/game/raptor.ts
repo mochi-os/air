@@ -4,13 +4,12 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 // The F-22A Raptor (claude/plans/air-f22.md): what tools/f22 has built, by file
-// name. Its cockpit is still being made, kept out of git as f22-cockpit-new, so
-// a clone lists none.
+// name.
 import type { Object3D } from 'three'
 
 import { built as rounds, type Carriage, type Hardpoint, type Kind } from './hang'
 
-const urls = import.meta.glob<string>(['../assets/f22.glb', '../assets/f22-far.glb', '../assets/f22-cockpit-new.glb'], { query: '?url', import: 'default', eager: true })
+const urls = import.meta.glob<string>(['../assets/f22.glb', '../assets/f22-far.glb', '../assets/f22-cockpit.glb'], { query: '?url', import: 'default', eager: true })
 
 export const built: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
@@ -130,7 +129,7 @@ if (document) document.points.carriage = carriage(document.points)
 export const row =
   document && built['f22.glb']
     ? {
-        ...(built['f22-cockpit-new.glb'] && { cockpit: () => import('./raptor-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
+        ...(built['f22-cockpit.glb'] && { cockpit: () => import('./raptor-station').then((m) => m.cockpit) }), // loaded for the pilot's own jet alone (station.ts)
         far: built['f22-far.glb'],
         stages: document.stages,
         length: 18.92,

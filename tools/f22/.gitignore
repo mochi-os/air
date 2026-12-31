@@ -1,0 +1,16 @@
+# Build intermediates
+*.json
+*.glb
+*.png
+__pycache__
+
+# The F-22 build's sources: the manifest, the cited facts, the photos' marks, the lines the skins are lofted
+# through, the cockpit's panels and its lettering are tracked; the fetched reference files are not (fetch.py
+# downloads them, checked by hash)
+!references.json
+!facts.json
+!photos.json
+!shape.json
+!cockpit/panels.json
+!cockpit/ms33558.json
+references/

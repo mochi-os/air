@@ -16,7 +16,7 @@ import { blank, enlarged } from './seat'
 import { CAPITAL, CAUTIONS, tangents, type Canvas, type Flight, type Game, type Pen, type Wire } from './station'
 
 const D = Math.PI / 180, KNOT = 0.514444, FOOT = 0.3048, MILE = 1852, POUND = 0.45359237
-const file = fileURLToPath(new URL('../assets/f22-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/f22-cockpit.json', import.meta.url))
 const there = existsSync(file)
 interface Built { screens: Record<string, number[][]>; lamps: Record<string, unknown> }
 // PLAIN stands for the points file in a clone without the model: the switches the tests below work, where each rests.
@@ -159,40 +159,101 @@ describe('the displays', () => {
 const glass = (f: Flight, clutter = 0) => {
   const said: { words: string; x: number; y: number; long: number }[] = [], all: number[][] = []
   const sound = (...list: number[]) => { if (!list.every(Number.isFinite)) throw new Error(String(list)); all.push(list) }
-  const pen: Pen = { line: sound, path: (list) => sound(...list), ring: sound, dot: sound, text: (one, x, y, size, align) => { sound(x, y, size); const long = (one.length * 0.6 * Math.atan(size)) / D; said.push({ words: one, x: Math.atan(x) / D - (align === 'right' ? long / 2 : align === 'left' ? -long / 2 : 0), y: Math.atan(y) / D, long }) } }
+  const pen: Pen = { line: sound, path: (list) => sound(...list), ring: sound, dot: sound, text: (one, x, y, size, align, _turn, wide = 1) => { sound(x, y, size); const long = (one.length * 0.55 * wide * Math.atan(size)) / D; said.push({ words: one, x: Math.atan(x) / D - (align === 'right' ? long / 2 : align === 'left' ? -long / 2 : 0), y: Math.atan(y) / D, long }) } }
   hud.draw(pen, f, clutter)
   return said
 }
 describe('the head-up display', () => {
-  it('draws in any state, in letters the display face has', () => { for (const f of Object.values(STATES)) for (const clutter of [0, 1, 2]) for (const one of glass(f, clutter)) expect(one.words).toMatch(/^(?!.*(NaN|undefined|Infinity))[A-Z0-9 .:-]+$/i) })
+  it('draws in any state, in letters the display face has', () => { for (const f of [...Object.values(STATES), flying({ mode: 'gun', weapon: { name: 'gun', station: 0, count: 480, ready: false, toward: null, time: Infinity } })]) for (const clutter of [0, 1, 2]) for (const one of glass(f, clutter)) expect(one.words).toMatch(/^(?!.*(NaN|undefined|Infinity))[A-Z0-9 .:/-]+$/i) })
   it('has the speed at the left, the height at the right and the heading along the top', () => {
-    const said = glass(flying()), at = (one: string) => said.find((each) => each.words === one)!
-    expect(at('300')).toMatchObject({ x: expect.closeTo(-6.2, 1), y: expect.closeTo(-3.1, 1) })
-    expect(at('25000')).toMatchObject({ x: expect.closeTo(6.2, 1), y: expect.closeTo(-3.1, 1) })
-    expect(at('24')).toMatchObject({ x: expect.closeTo(0, 1), y: expect.closeTo(-0.65, 1) })
-    for (const each of ['M 0.74', 'G 1.2', 'AOA 5.2', 'ARM', 'AIM-120C 6', 'SHOOT', 'T 12', '11']) expect(at(each), each).toBeTruthy()
+    const said = glass(flying({ climb: 10 })), at = (one: string, side = 0) => said.find((each) => each.words === one && (side ? each.x * side > 4 : Math.abs(each.x) < 1))!
+    expect(at('300', -1)).toMatchObject({ x: expect.closeTo(-6.75, 1), y: expect.closeTo(-6.1, 1) })
+    const [large, small] = [at('25', 1), said.find((each) => each.words === '000')!] // a height's thousands stand larger than the rest
+    expect((large.x - large.long / 2 + small.x + small.long / 2) / 2).toBeCloseTo(6.75, 1)
+    expect(small.x - small.long / 2).toBeCloseTo(large.x + large.long / 2, 1)
+    expect(at('240')).toMatchObject({ x: expect.closeTo(0, 1), y: expect.closeTo(1.15, 1) })
+    for (const each of ['GS', '450', '0.74', '1.2', '5.2', 'ARM', 'AIM-120C 6']) expect(at(each, -1), each).toBeTruthy()
+    for (const each of ['1970 FPM', 'R', '02 240/31.0']) expect(at(each, 1), each).toBeTruthy()
+    expect(glass(flying({ target: null })).some((one) => one.words === '5:26')).toBe(true) // the time gives way to the reach scale
+    for (const each of ['SHOOT', 'T 12']) expect(at(each), each).toBeTruthy()
   })
-  it('lays the ladder on the world and keeps the tens where they are', () => {
-    const tens = glass(flying({ steer: null, target: null, contacts: [] })).filter((one) => one.words === '10')
-    expect(tens.map((one) => Math.round(one.y))).toEqual([-10]) // the ten above is off the glass, and only the port end is numbered
+  it('lays the ladder on the world, numbered at the port end, below the horizon with a minus', () => {
+    const tens = glass(flying({ steer: null, target: null, contacts: [] })).filter((one) => /^-?10$/.test(one.words))
+    expect(tens.map((one) => [one.words, Math.round(one.x), Math.round(one.y)])).toEqual([['-10', -3, -10]]) // the ten above is off the glass
+  })
+  it('keeps the ladder\'s numbers off the heading\'s, whatever the pitch', () => {
+    const numbers = new Set<string>()
+    for (let pitch = -30; pitch <= 30; pitch += 0.25) {
+      const s = Math.sin(pitch * D), c = Math.cos(pitch * D), body = { forward: { x: c, y: s, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: -s, y: c, z: 0 } }
+      const said = glass(flying({ body, path: null, target: null, contacts: [] })), scale = said.filter((one) => /^[0-9]{2}$/.test(one.words) && Math.abs(one.y - 1.15) < 0.01)
+      expect(scale).toHaveLength(2) // 230 and 250 either side of the boxed 240
+      for (const one of said.filter((one) => /^-?[0-9]{1,2}$/.test(one.words) && Math.abs(one.x) < 4 && !scale.includes(one))) {
+        numbers.add(one.words)
+        for (const other of scale) expect(Math.abs(one.x - other.x) > (one.long + other.long) / 2 || Math.abs(one.y - other.y) > 0.52, `${one.words} on ${other.words} at ${pitch}`).toBe(true)
+      }
+    }
+    expect(numbers.size).toBeGreaterThan(10)
+  })
+  it('breaks the horizon and the ladder round the readings, whatever the pitch and bank', () => {
+    let cut = 0
+    for (const state of [{}, { target: null }, { target: null, mode: 'navigation', weapon: null }, { target: null, radar: null }] as Partial<Flight>[])
+      for (const roll of [0, 25, -60, 90]) for (let pitch = -30; pitch <= 30; pitch += 0.5) {
+        const s = Math.sin(pitch * D), c = Math.cos(pitch * D), lean = Math.cos(roll * D), side = Math.sin(roll * D), up = { x: -s, y: c, z: 0 }
+        const body = { forward: { x: c, y: s, z: 0 }, right: { x: -up.x * side, y: -up.y * side, z: lean }, up: { x: up.x * lean, y: up.y * lean, z: side } }
+        const lines: number[][] = [], rows: { words: string; x: number; y: number; long: number }[] = [], angle = (v: number) => Math.atan(v) / D
+        const f = flying({ ...state, body, path: null, contacts: [], rounds: [] })
+        hud.draw({ line: (...list) => void lines.push(list.map(angle)), path: () => {}, ring: () => {}, dot: () => {}, text: (words, x, y, size, align, turn, wide = 1) => {
+          const long = words.length * 0.55 * wide * angle(size), one = { words, x: angle(x) + (align === 'left' ? long / 2 : align === 'right' ? -long / 2 : 0), y: angle(y), long }
+          if (!turn && one.y < -8 && Math.abs(one.x) > 4) rows.push(one)
+        } }, f)
+        expect(rows.length).toBeGreaterThan(7)
+        cut += lines.length
+        for (const [x0, y0, x1, y1] of lines) for (let k = 0; k <= 40; k++) {
+          const x = x0 + ((x1 - x0) * k) / 40, y = y0 + ((y1 - y0) * k) / 40
+          for (const one of rows) if (Math.abs(x - one.x) < one.long / 2 && Math.abs(y - one.y) < 0.3) throw new Error(`a line on ${one.words} at ${pitch}, banked ${roll}`)
+        }
+      }
+    expect(cut).toBeGreaterThan(5000)
+  })
+  it('points the approach at the beam, the wind the way it blows and the bracket at the speed to fly', () => {
+    const lines = (more: Partial<Flight>) => {
+      const all: number[][] = [], path = (list: readonly number[]) => void all.push(list.map((v) => Math.atan(v) / D))
+      hud.draw({ line: (...list) => path(list), path, ring: (x, y) => path([x, y]), dot: () => {}, text: () => {} }, flying({ mode: 'navigation', gear: 1, target: null, contacts: [], ...more }), 0)
+      return all
+    }
+    const marker = -Math.atan(0.05) / D, rings = (landing: Flight['landing']) => lines({ landing }).filter((l) => l.length === 2)
+    const [port, starboard, low, high] = rings({ across: 1 * D, up: -0.35 * D }) // right of the line and under the path
+    expect([port[0], starboard[0], low[1] - marker, high[1] - marker].map(Math.round)).toEqual([-1, 1, -1, 1])
+    for (const one of [port, starboard]) expect(one[1] - marker).toBeCloseTo(1, 1) // so the path lies above, at one dot of its two
+    for (const one of [low, high]) expect(one[0]).toBeCloseTo(-0.8, 1) // and the line to port
+    expect(rings(null)).toHaveLength(0)
+    const arrow = (from: number, heading: number) => lines({ wind: { from, speed: 15 }, heading }).find((l) => l.length === 4 && Math.abs((l[0] + l[2]) / 2 + 5.9) < 0.01 && Math.abs((l[1] + l[3]) / 2 + 2) < 0.01)!
+    const [head, aside] = [arrow(1, 1), arrow(1 + Math.PI / 2, 1)] // from ahead, and from the right
+    expect(head[3]).toBeLessThan(head[1])
+    expect(aside[2]).toBeLessThan(aside[0])
+    const bracket = (alpha: number) => { const l = lines({ alpha: alpha * D }).find((one) => one.length === 8 && one[2] === one[4] && one[0] > 0.9 && one[0] < 1.1)!; return (l[3] + l[5]) / 2 - marker }
+    expect(bracket(hud.ONSPEED)).toBeCloseTo(0, 1)
+    expect(bracket(hud.ONSPEED - 2)).toBeCloseTo(2, 1) // the nose still to be raised to it
   })
   // The game cuts the symbols to the plate's outline within the points file's window (engine.ts pit_hud).
   it.skipIf(!there)('keeps every number and word of its scales where the glass is seen clear', () => {
     const { eye, combiner, window } = points.cockpit as unknown as { eye: number[]; combiner: number[][][]; window: { rise: number; floor: number; side: number }[] }
     const row = window.find((one) => one.rise === 0)!, right = combiner.flat().filter((one) => one[2] > 0).sort((a, b) => a[1] - b[1])
-    const far = right.reduce((sum, one) => sum + one[0], 0) / right.length - eye[0]
+    const angle = (across: number, one: number[]) => Math.atan(across / (one[0] - eye[0])) / D // each at its own distance, since the glass leans
     const half = (y: number) => { // degrees to the side at y degrees up
-      const up = eye[1] + far * Math.tan(y * D), k = right.findIndex((one) => one[1] >= up)
+      const k = right.findIndex((one) => angle(one[1] - eye[1], one) >= y)
       if (k < 1) return 0
-      const [a, b] = [right[k - 1], right[k]]
-      return Math.atan(Math.min(row.side, a[2] + ((b[2] - a[2]) * (up - a[1])) / (b[1] - a[1])) / far) / D
+      const [[x0, y0], [x1, y1]] = [right[k - 1], right[k]].map((one) => [angle(Math.min(row.side, one[2]), one), angle(one[1] - eye[1], one)])
+      return x0 + ((x1 - x0) * (y - y0)) / (y1 - y0)
     }
-    const floor = Math.atan((row.floor - eye[1]) / far) / D
-    for (const f of [STATES.flying, flying({ load: -2.4, alpha: 25 * D, mach: 1.62, altitude: 58000 * FOOT, airspeed: 1100 * KNOT, climb: 200 })]) {
-      const scales = glass({ ...f, contacts: [], path: null }).filter((one) => !/^[0-9]{1,2}$/.test(one.words)) // but for the ladder's and the heading's, which come and go at the edge
+    const next = right.findIndex((one) => one[1] >= row.floor), [low, high] = [right[next - 1], right[next]], share = (row.floor - low[1]) / (high[1] - low[1])
+    const floor = angle(row.floor - eye[1], low.map((v, k) => v + share * (high[k] - v)))
+    expect(floor).toBeCloseTo(-15.6, 1) // as seen in the game
+    for (const f of [STATES.flying, flying({ target: null }), flying({ load: -2.4, alpha: 25 * D, mach: 1.62, altitude: 58000 * FOOT, airspeed: 1100 * KNOT, climb: 200 })]) {
+      const scales = glass({ ...f, contacts: [], path: null }).filter((one) => !/^-?[0-9]{1,2}$/.test(one.words) || Math.abs(one.x) > 5) // but for the ladder's and the heading's, which come and go at the edge
       expect(scales.length).toBeGreaterThan(9)
       for (const one of scales) {
-        expect(Math.abs(one.x) + one.long / 2, `${one.words} to the side`).toBeLessThan(half(one.y))
+        for (const edge of [-0.25, 0.25]) expect(Math.abs(one.x) + one.long / 2, `${one.words} to the side`).toBeLessThan(half(one.y + edge))
         expect(one.y - 0.3, `${one.words} down`).toBeGreaterThan(floor)
       }
     }
@@ -209,17 +270,16 @@ describe('the head-up display', () => {
     const once = shapes(1), large = shapes(scale), same = (a: number[], b: number[]) => a.length === b.length && a.every((v, k) => Math.abs(v - b[k]) < 1e-9)
     const place = tangents(f.body, f.target!.toward), aim = tangents(f.body, f.weapon!.toward!), way = tangents(f.body, f.path!)
     for (const { rings, lines } of [once, large]) {
-      expect(rings.some(([x, y]) => same([x, y], [0, way.y]))).toBe(true) // the marker
+      expect(lines.filter((l) => l.length === 4 && [l[1], l[3]].every((v) => Math.abs(v - way.y) < 1e-9) && Math.abs(l[0]) < Math.abs(l[2])).length).toBeGreaterThan(1) // the marker's wings
       expect(rings.some(([x, y]) => same([x, y], [aim.x, aim.y]))).toBe(true) // the gun's ring
       expect(lines.some((l) => l.length === 4 && same([(l[0] + l[2]) / 2, (l[1] + l[3]) / 2], [0, 0]) && l[1] === l[3])).toBe(true) // the gun's line
       expect(lines.some((l) => l.length === 8 && same([l[0], l[1]], [l[6], l[7]]) && Math.abs(l[4] - place.x) < 1e-9 && Math.abs((l[1] + l[5]) / 2 - place.y) < 1e-9)).toBe(true) // the target
-      expect(lines.filter((l) => l.length === 4 && Math.abs(l[1]) < 1e-9 && Math.abs(l[3]) < 1e-9 && Math.abs(l[2] - l[0]) > 0.1)).toHaveLength(2) // the horizon
+      expect(lines.filter((l) => l.length === 4 && Math.abs(l[1]) < 1e-9 && Math.abs(l[3]) < 1e-9 && Math.abs(l[2] - l[0]) > 0.02).length).toBeGreaterThan(1) // the horizon, broken round the dials
     }
     const wing = (list: number[][]) => list.filter((l) => l.length === 4 && l[1] < -0.01 && l[3] < -0.055 && l[1] > -0.03 && l[3] > -0.07 && l[0] !== l[2]).map((l) => l.map((v) => Math.round(v * 1e9))) // what a wing spans at the range is an angle
     expect(wing(once.lines).length).toBeGreaterThan(1)
     expect(wing(large.lines)).toEqual(wing(once.lines))
-    const ten = (all: typeof once) => all.letters.find((one) => one.words === '10' && one.y < -0.1)!
-    expect(ten(large).y).toBeCloseTo(ten(once).y, 2)
+    for (const { letters } of [once, large]) expect(Math.abs(letters.find((one) => one.words === '-10')!.y + Math.tan(10 * D))).toBeLessThan(0.02)
     for (const one of once.letters) expect(large.letters.some((other) => other.words === one.words && Math.abs(other.size - one.size * scale) < 1e-9), one.words).toBe(true)
   })
   it('stands in the HUD view about twice as large, whole within the picture', () => {
@@ -235,14 +295,15 @@ describe('the head-up display', () => {
       const f = flying({ airspeed: (1000 + k * 2.5) * KNOT, altitude: (50000 + k * 25) * FOOT }), lines: number[][] = [], numbers: { x: number; y: number; wide: number; tall: number }[] = []
       f.autopilot = { ...f.autopilot, on: engaged, throttle: engaged, altitude: engaged ? f.altitude : null }
       const deg = (v: number) => Math.atan(v) / D, path = (list: readonly number[]) => void lines.push(list.map(deg))
-      hud.draw({ line: (...list) => path(list), path, ring: () => {}, dot: () => {}, text: (words, x, y, size) => { if (/^[0-9]{4,5}$/.test(words)) numbers.push({ x: deg(x), y: deg(y), wide: words.length * 0.3 * deg(size), tall: (CAPITAL * deg(size)) / 2 }) } }, f, 2)
-      expect(numbers).toHaveLength(2)
-      for (const { x, y, wide, tall } of numbers) {
-        const needles = lines.filter((l) => l.length === 4 && [0, 2].every((i) => Math.hypot(l[i] - x, l[i + 1] - y) < 1.28))
+      hud.draw({ line: (...list) => path(list), path, ring: () => {}, dot: () => {}, text: (words, x, y, size, align, _turn, wide = 1) => { const long = words.length * 0.55 * wide * deg(size); numbers.push({ x: deg(x) - (align === 'right' ? long / 2 : 0), y: deg(y), wide: long / 2, tall: (CAPITAL * deg(size)) / 2 }) } }, f, 2)
+      for (const [middle, radius] of [[-6.75, 1.05], [6.75, 1.45]]) {
+        const parts = numbers.filter((one) => Math.hypot(one.x - middle, one.y + 6.1) < 0.9)
+        expect(parts).toHaveLength(middle < 0 ? 1 : 2)
+        const needles = lines.filter((l) => l.length === 4 && [0, 2].every((i) => Math.hypot(l[i] - middle, l[i + 1] + 6.1) < radius))
         expect(needles).toHaveLength(1)
         const [x1, y1, x2, y2] = needles[0]
         expect(Math.hypot(x2 - x1, y2 - y1)).toBeGreaterThan(0.13)
-        for (let i = 0; i <= 20; i++) {
+        for (const { x, y, wide, tall } of parts) for (let i = 0; i <= 20; i++) {
           const across = Math.abs(x1 + ((x2 - x1) * i) / 20 - x), over = Math.abs(y1 + ((y2 - y1) * i) / 20 - y)
           expect(across > wide + 0.02 || over > tall + 0.05, `${k}: ${across} across, ${over} up`).toBe(true)
         }
@@ -250,9 +311,10 @@ describe('the head-up display', () => {
     }
   })
   it('takes the clutter off step by step, and never the flight', () => {
-    expect(glass(flying(), 1).some((one) => one.words.startsWith('R '))).toBe(false)
+    const radar = (clutter: number) => glass(flying(), clutter).some((one) => one.words === 'R')
+    expect([radar(0), radar(1)]).toEqual([true, false])
     const bare = glass(flying(), 2).map((one) => one.words)
-    expect(bare).toEqual(expect.arrayContaining(['300', '25000']))
+    expect(bare).toEqual(expect.arrayContaining(['300', '25', '000']))
     expect(bare).not.toContain('SHOOT')
   })
 })
