@@ -77,7 +77,7 @@ describe("the F-35s' motion", () => {
   })
 
   for (const [name, motion] of Object.entries({ f35a, f35b, f35c })) {
-    const model = local(`../../assets/${name}-new.json`)
+    const model = local(`../../assets/${name}.json`)
     it(`reads the ${name} the same in half seconds as in frames`, () => {
       const [whole, frames] = [motion({ joints: {} }), motion({ joints: {} })]
       for (let i = 0; i < 43; i++) whole.step(0.5)
