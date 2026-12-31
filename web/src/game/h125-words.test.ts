@@ -40,11 +40,20 @@ describe("a helicopter's words in the engine", () => {
     expect(start('h125')).toBeCloseTo(0.5, 6)
     expect(start('fa18c')).toBe(0.85)
   })
-  it('trim a flight begun in the air level at the speed over the ground a match lays a helicopter down at, into its wind', () => {
-    const condition = /\n\tif\((!test_active && ownship\.speed>[^\n]*)\)\{   \/\/ over the ground/.exec(source)?.[1]
-    const trims = (aircraft: string, speed: number, grounded = false) => new Function('test_active', 'ownship', 'rotorcraft', `return ${condition}`)(null, { aircraft, speed, grounded }, rotorcraft) as boolean
-    expect(['h125', 'fa18c'].map((aircraft) => trims(aircraft, 47))).toEqual([true, false])
-    expect([trims('h125', 47, true), trims('h125', 3), trims('fa18c', 180)]).toEqual([false, false, true])
+  it("trim a flight begun in a match's wind at its speed through the air, which the server gives over the ground", () => {
+    const body = /\nfunction laid_speed\(\)[^]*?\n\treturn [^\n]*/.exec(source)?.[0]
+    const push = source.slice(source.indexOf('\nfunction flight_push(){'), source.indexOf('\n// mains_fore_aft'))
+    expect(push).toMatch(/\n\tif\(!test_active && !ownship\.grounded && laid_speed\(\)>50\)\{/)
+    expect(push).toMatch(/flight_level\([^\n]*, laid_speed\(\), FUEL\(\)\);/)
+    const laid = (match: boolean, speed: number) => new Function('MULTIPLAYER', 'ownship', 'flight_wind', `${body}\n return laid_speed()`)(match, { pos: { x: 1, y: 600, z: 2 }, vel_dir: { x: 0.6, y: 0, z: 0.8 }, speed }, () => ({ x: 0.6 * 13, y: 0, z: 0.8 * 13 })) as number
+    expect(laid(true, 73)).toBeCloseTo(60, 6) // downwind
+    expect(laid(false, 60)).toBe(60) // a start of our own
+  })
+  it("keep the pilot's lever when a match's server puts the aircraft back in its place", () => {
+    const snap = /if\(Math\.hypot\(dx,dy,dz\)>20\)(\{[^\n]*? \})   \/\/ way off/.exec(source)?.[1]
+    const ownship = { throttle: 0.7 }
+    new Function('ownship', 'own', 'apply_own_state', 'flight_push', snap!)(ownship, {}, () => {}, () => (ownship.throttle = 0.5))
+    expect(ownship.throttle).toBe(0.7)
   })
 
   it('come back whole in a replay, the exhaust still hot and the rotor at its own speed', () => {

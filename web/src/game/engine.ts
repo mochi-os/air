@@ -13337,6 +13337,12 @@ function rested(){ const g=ground_height(ownship.pos.x,ownship.pos.z), o=flight_
 	ownship.fwd.copy(_level).multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
 	ownship.q.setFromRotationMatrix(_basis.makeBasis(ownship.fwd,_above.crossVectors(_across,ownship.fwd).normalize(),_across));
 	return true; }
+// laid_speed is the speed through the air the ownship is laid down at: a start of our own says it, and a match's
+// server gives the velocity over the ground, with the wind in it. Trimmed at that, a helicopter's lever stands far too
+// high going downwind and too low going into it.
+function laid_speed(){ if(!MULTIPLAYER) return ownship.speed;
+	const w=flight_wind(ownship.pos.x,ownship.pos.y,ownship.pos.z), d=ownship.vel_dir, v=ownship.speed;
+	return Math.hypot(d.x*v-w.x,d.y*v-w.y,d.z*v-w.z); }
 function flight_push(){   // deliver the ownship pose to the core: trimmed level flight when airborne, a composed state on the ground / in a test
 	if(!flight_active) return;
 	prev_wire=-1;
@@ -13354,9 +13360,9 @@ function flight_push(){   // deliver the ownship pose to the core: trimmed level
 		sync_core(flight_get()); return;
 	}
 	if(!test_active&&mission_start()==="tanker"&&!ownship.grounded){ flight_stores(own_mask(),own_fitting(),own_spent()); if(tanker_join()) return; }   // behind the tanker, or, where none flies, in the air start
-	if(!test_active && ownship.speed>(rotorcraft(ownship.aircraft)?20:50) && !ownship.grounded){   // over the ground: a helicopter laid down at 117 kt into a match's wind makes less than a jet's 50 m/s
+	if(!test_active && !ownship.grounded && laid_speed()>50){
 		flight_stores(own_mask(),own_fitting(),own_spent()); seated();   // trimmed as loaded, as Case II is: mounted after, the loadout's weight and drag took 14 kt and 31 m off a Case I entry in 30 s
-		flight_level(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, ownship.speed, FUEL());   // trimmed CLEAN level flight — right for air starts, but it threw away the landing start's composed on-speed pose (the PA law then wrestled a clean trim onto approach alpha: nose-down lurch, dead stick)
+		flight_level(ownship.pos.x,ownship.pos.y,ownship.pos.z, ownship.fwd.x,ownship.fwd.z, laid_speed(), FUEL());   // trimmed CLEAN level flight — right for air starts, but it threw away the landing start's composed on-speed pose (the PA law then wrestled a clean trim onto approach alpha: nose-down lurch, dead stick)
 		ownship.throttle=rotor_lever(ownship.aircraft,flight_get(),STATE)??ownship.throttle;   // a helicopter's lever, where its trimmed blades stand: it has no spool to climb from the default at
 		{ const entry=mission_start();
 			if(entry==="case1"||entry==="case3"){   // pattern and marshal entries HOLD their entry speed: command the power the core just solved, or the spawn's high default spools back up and the jet runs away from 350/250 kt (the free-flight air start keeps its power-on feel). (spool − idle)/(1 − idle) inverts the propulsion idle floor back to a lever position
@@ -17609,7 +17615,7 @@ function net_frame(dt){
 		const own=net.own();
 		if(own&&own.alive&&crash_t<=0){
 			const dx=(own.position[0]-ownship.pos.x), dy=own.position[1]-ownship.pos.y, dz=(own.position[2]-ownship.pos.z);
-			if(Math.hypot(dx,dy,dz)>20){ apply_own_state(own,false); flight_push(); }   // way off (e.g. a woken background tab): snap the dynamics, keep the pilot's controls
+			if(Math.hypot(dx,dy,dz)>20){ const lever=ownship.throttle; apply_own_state(own,false); flight_push(); ownship.throttle=lever; }   // way off (e.g. a woken background tab): snap the dynamics, keep the pilot's controls
 			else if(!flight_active){ const k=Math.min(1,dt*3);
 				ownship.pos.x+=dx*k; ownship.pos.y+=dy*k; ownship.pos.z+=dz*k;
 				ownship.speed+=(own.speed-ownship.speed)*k;

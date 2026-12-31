@@ -184,7 +184,7 @@ describe('the electrical power panel (#21, #116)', () => {
     expect(system().generators(words({ spoolL: idle[0], spoolR: idle[2] }))).toEqual([true, true])
   })
   it('trims an air start with its loadout on, as a Case II start (#138)', () => {
-    expect(source).toMatch(/if\(!test_active && ownship\.speed>\(rotorcraft\(ownship\.aircraft\)\?20:50\) && !ownship\.grounded\)\{[^\n]*\n\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\);[^\n]*\n\t\tflight_level\(/)
+    expect(source).toMatch(/if\(!test_active && !ownship\.grounded && laid_speed\(\)>50\)\{\n\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\);[^\n]*\n\t\tflight_level\(/)
   })
   it('trims a Case II start with its loadout on (#132)', () => {
     expect(source).toMatch(/\(mission_start\(\)==="case2"\|\|mission_start\(\)==="groove"\|\|mission_start\(\)==="final"\)\)\{\n(?:\t\t\/\/[^\n]*\n)*\t\tflight_stores\(own_mask\(\),own_fitting\(\),own_spent\(\)\); seated\(\);\n\t\tconst slope=\{ groove:GROOVE\.slope, final:FINAL\.slope \}\[mission_start\(\)\];[^\n]*\n\t\township\.throttle=slope===undefined\?flight_approach\(ownship\.pos\.x,ownship\.pos\.y,ownship\.pos\.z, ownship\.fwd\.x,ownship\.fwd\.z, 0, FUEL\(\)\):approach_over\(slope\);/) // Case II level; the groove and final on their paths over the surface, through the wind (#133)
