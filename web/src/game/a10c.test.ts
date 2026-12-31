@@ -94,7 +94,7 @@ describe('the A-10C’s own drives', () => {
 })
 
 // A clone lacks the models still kept out of git, and so do these tests there.
-const UNFINISHED: Kind[] = ['lau117', 'lau88', 'bsu49', 'mk82', 'mk84', 'gbu10_plain', 'gbu12_plain', 'gbu31_plain', 'gbu38_plain', 'gbu54_plain']
+const UNFINISHED: Kind[] = ['lau117', 'lau88', 'bsu49', 'gbu10_plain', 'gbu12_plain', 'gbu31_plain', 'gbu38_plain', 'gbu54_plain']
 describe.skipIf(!existsSync(model) || UNFINISHED.some((name) => !built[name]))('the A-10C’s stores', () => {
   const read = () => JSON.parse(readFileSync(model, 'utf8')) as { points: Jet }
   const jet = existsSync(model) ? read().points : ({ hardpoints: {} } as Jet)
