@@ -186,37 +186,117 @@ def armrest(m):
 	m.solid(node, "armrest.pad", pad, kit.rounded([(33, -62), (30, 48), (18, 60), (-18, 60), (-30, 48), (-33, -62)], 10), -7, 8, "pad", 4.0, foot=True, smooth=False)
 
 
+def sheet(m, node, name, left, right, finish, thick=3.2, bevel=0.6, ends=(True, True)):
+	# Bent plate: a strip between two edges, places in millimetres, its face on the side `left to right` crossed with `along`
+	# looks to and its thickness behind that. Each strip its own part
+	a, b = np.asarray(left, float), np.asarray(right, float)
+	across = (b - a) / np.linalg.norm(b - a, axis=1, keepdims=True)
+	along = np.gradient((a + b) / 2, axis=0)
+	face = np.cross(across, along)
+	face /= np.linalg.norm(face, axis=1, keepdims=True)
+	k = bevel
+	rows = np.stack([a + across * k, b - across * k, b - face * k, b - face * (thick - k), b - across * k - face * thick, a + across * k - face * thick, a - face * (thick - k), a - face * k], 1)
+	m.loft(node, name, rows, finish, closed=True, smooth=False)
+	for end, ring, other in ((0, rows[0], rows[1]), (1, rows[-1], rows[-2])):
+		if ends[end]:
+			m.cap(node, f"{name}.end.{end}", ring, finish, other.mean(0))
+
+
+def bent(corner, before, after, radius, steps=4):
+	# The places round a bend at a corner, from the way in to the way out
+	return [corner - unit(before) * radius * (1 - t) ** 2 + unit(after) * radius * t ** 2 for t in np.linspace(0, 1, steps + 1)]
+
+
+def canopy_handle(m):
+	# The canopy's lock handle, one bent sheet on a shaft under the port sill: a plate, two thin legs aft with their ends turned down
+	# into pads, a wide arm inboard with a thumb plate along its forward edge and a tab turned down at its end. Its corners are
+	# triangulated from flickr4133245772 and flickr51284201813, two jets, to a pixel or two in each; where the whole stands holds to about
+	# 0.3 in. The sheet's thickness, the shaft's hidden length and the bracket's back are guessed.
+	# Places are inches on the sheet's own plane, which leans 45 degrees: aft, inboard and down, and out of it toward the pilot
+	f = kit.Face(np.array([123.0, -13.08, 111.36]) * I, (1, 0.042, 0.042), (0, 0.7071, -0.7071))
+	at = lambda u, v, out=0.0: f.at(np.asarray(u, float) * I, np.asarray(v, float) * I, np.asarray(out, float) * I)
+	pivot = at(0.45, -2.15, 0.22)
+	node = m.control("canopy_handle", pivot, "rotate", (1, 0, 0), [[0, 0], [1, 0.35]], positions=2, rest=0, grip=(at(-0.2, 1.3), 24))
+	aft, down, out = f.across, f.up, f.normal
+	yellow = lambda name, left, right, **how: sheet(m, node, f"handle.canopy.{name}", left, right, "yellow", **how)
+	yellow("plate", [at(-0.61, -1.51), at(-0.61, -1.48), at(-0.60, -0.97), at(-0.60, -0.91)], [at(0.86, -1.54), at(0.87, -1.48), at(0.86, -0.97), at(0.86, -0.91)])
+	lip = bent(at(0.13, -0.91), down, -out, 1.6, 2) + [at(0.13, -0.91, -0.44), at(0.10, -0.91, -0.52), at(-0.18, -0.91, -0.90), at(-0.24, -0.91, -1.02)]      # turned down along its inboard edge, deeper ahead
+	half = np.array([0.70, 0.70, 0.70, 0.70, 0.66, 0.36, 0.26]) * I
+	yellow("lip", [p - aft * h for p, h in zip(lip, half)], [p + aft * h for p, h in zip(lip, half)], thick=2.4)
+	# the sleeve: up from the plate's outer edge, round the shaft, on as a flange and out at its end
+	turn = np.radians(np.linspace(-25, 175, 13))
+	knuckle = [(-1.54, 0.0), (-1.70, 0.0)] + [(-2.15 + 0.34 * np.cos(a), 0.22 + 0.34 * np.sin(a)) for a in turn] + [(-2.52, 0.22), (-2.72, 0.24), (-2.84, 0.32), (-2.92, 0.46)]
+	wide = [(0.86, 0.06)] * (len(knuckle) - 4) + [(0.86, 0.30), (0.86, 0.34), (0.84, 0.36), (0.80, 0.40)]
+	yellow("sleeve", [at(w[0], v, o) for (v, o), w in zip(knuckle, wide)], [at(w[1], v, o) for (v, o), w in zip(knuckle, wide)], thick=2.6)
+	# the legs: the inner one straight to a square pad, the outer one bent level, its pad round
+	hang = lambda p, way, long: p + unit(way) * long * I
+	fold = bent(at(3.93, -0.84, 0.0), aft, -out, 4.0)
+	middle = [at(0.87, -1.14), at(1.50, -1.115), at(2.6, -1.01), at(3.55, -0.92), at(3.72, -0.89)] + fold + [hang(at(3.93, -0.84), -out, 0.45), hang(at(3.95, -0.87), -out, 0.90), hang(at(3.95, -0.88), -out, 1.02)]
+	half = np.array([0.185, 0.185, 0.155, 0.14, 0.20] + [0.27, 0.29, 0.30, 0.30, 0.30] + [0.30, 0.30, 0.22]) * I
+	yellow("leg.inner", [p + down * h for p, h in zip(middle, half)], [p - down * h for p, h in zip(middle, half)])
+	inner = [at(0.87, -1.33), at(1.51, -1.31), at(1.95, -1.46), at(2.45, -1.68), at(2.80, -1.83)]
+	outer = [at(0.89, -1.66), at(1.20, -1.55), at(1.52, -1.70), at(1.85, -1.88), at(2.20, -2.09)]
+	level = [np.array(p) * I for p in ((125.81, -14.40, 112.90), (125.81, -15.28, 113.04), (125.22, -14.95, 112.84), (125.37, -15.53, 112.92))]
+	yellow("leg.outer", inner + [level[0], level[1]], outer + [level[2], level[3]])
+	a, b = inner[-1], level[1]
+	way = unit(b - a)
+	edge, down_ = (a + b) / 2, np.array([0.12, 0.0, -1.0])
+	run = [edge - [2.5, 0, 0.35]] + bent(edge + [3.0, 0, 0], (1, 0, 0), down_, 3.0, 3) + [hang(edge + [3.0, 0, 0], down_, d) for d in (0.22, 0.34, 0.44, 0.50, 0.53)]
+	half = np.linalg.norm(b - a) / 2 * np.array([1, 1, 1, 1, 1, 1, 0.93, 0.76, 0.50, 0.28])
+	yellow("pad.outer", [p - way * h for p, h in zip(run, half)], [p + way * h for p, h in zip(run, half)])
+	# the arm, its end's tab and its thumb plate, which stands a little proud of it along a groove
+	yellow("arm", [at(0.17, -0.91), at(0.16, 0.50), at(0.15, 0.62), at(0.17, 1.0), at(0.28, 1.95), at(0.34, 1.99)], [at(0.76, -0.91), at(0.74, 0.50), at(0.74, 0.90), at(0.77, 1.32), at(0.82, 1.45), at(0.82, 1.84)], thick=4.2)
+	run = bent(at(0.96, 1.64), aft, -out, 3.6) + [at(0.97, 1.64, -d) for d in (0.35, 0.55, 0.68, 0.75)]
+	half = np.array([0.20] * 6 + [0.195, 0.15, 0.08]) * I
+	yellow("tab", [p + down * h for p, h in zip(run, half)], [p - down * h for p, h in zip(run, half)])
+	run = [(0.66, -0.62, 0.13), (0.72, -0.64, 0.13), (1.0, -0.63, 0.155), (1.75, -0.55, 0.225), (1.90, -0.50, 0.24), (1.98, -0.38, 0.245), (2.01, -0.24, 0.25)]
+	yellow("thumb", [at(u, v, 0.07) for v, u, _ in run], [at(u, v, 0.07) for v, _, u in run], thick=5.0, bevel=0.9)
+	m.turned(node, "handle.canopy.rivet", f, *(np.array([0.50, 0.58]) * I), [(2.2, -0.4), (2.2, 0.5), (1.4, 0.9)], "metal", 12)
+	m.turned(node, "handle.canopy.rivet.flange", f, *(np.array([0.60, -2.66]) * I), [(2.0, 4.0), (2.0, 6.6), (1.2, 7.2)], "steel_dark", 12)
+	# the catch behind the arm: a steel bar on its stud
+	bar = kit.Face(at(0.72, 0.15, -0.40), down, -aft)
+	bar = bar if bar.normal @ out > 0 else kit.Face(bar.middle, -bar.across, bar.up)
+	m.solid(node, "handle.canopy.catch", bar, kit.rounded(kit.rectangle(1.12 * I, 0.26 * I), 1.2), -1.4, 1.4, "steel", 0.5, foot=True)
+	m.box(node, "handle.canopy.catch.stud", at(0.62, 0.15, -0.25), np.array([0.16, 0.10, 0.11]) * I, "steel_dark", axes=np.array([down, aft, out]), bevel=0.8)
+	# what holds it: a yoke of two rounded lugs on a block under the sill, the shaft through them with its nut aft, and ahead of it the
+	# end of the brown tube it turns
+	side = kit.Face(pivot, down, out)      # looks aft
+	round_ = [(0.31 * np.cos(a), 0.31 * np.sin(a)) for a in np.radians(np.linspace(-90, 90, 13))]
+	tongue = np.array([(-1.50, -0.31), (0.0, -0.31), *round_[1:-1], (0.0, 0.31), (-0.92, 0.31)]) * I      # cut level where the block takes it
+	for word, low, high in (("aft", 0.44, 0.75), ("fore", -0.72, -0.43)):
+		m.solid("fixed", f"handle.canopy.lug.{word}", side, tongue, low * I, high * I, "frame", 0.9, foot=True, middle=(-0.2 * I, 0))
+	m.turned("fixed", "handle.canopy.shaft", side, 0, 0, [(0.19 * I, -0.8 * I), (0.19 * I, 0.86 * I)], "steel", 20)
+	m.solid("fixed", "handle.canopy.nut", side, kit.circle(0.21 * I, 6), 0.75 * I, 0.98 * I, "metal", 0.8)
+	m.turned("fixed", "handle.canopy.bolt", side, 0, 0, [(0.12 * I, 0.9 * I), (0.12 * I, 1.10 * I), (0.09 * I, 1.14 * I)], "steel", 14)
+	m.box("fixed", "handle.canopy.block", np.array([123.45, -15.85, 113.38]) * I, np.array([0.98, 0.72, 0.50]) * I, "frame", bevel=2.0)
+	face = toward(np.array([123.45, -15.13, 113.38]) * I, (1, 0, 0), (0, 0, 1), (0, 1, 0))
+	for k, x in enumerate((-0.72, 0.72)):
+		m.screw("fixed", f"handle.canopy.screw.{k}", face, x * I * face.across[0], -0.12 * I, 3.2)
+	tube = kit.Face(at(-1.24, -1.6, -0.80), aft, out)
+	tube = tube if tube.normal @ down > 0 else kit.Face(tube.middle, -tube.across, tube.up)
+	m.turned("fixed", "handle.canopy.tube", tube, 0, 0, [(6.6, -34), (6.6, -0.8), (5.8, 0), (5.0, -0.4), (4.8, -9)], "bronze", 24, top="dark")
+
+
+def crest(x):
+	"""How high the top of the pan's sides stands, `x` aft of its middle, inches."""
+	return 1.22 + max(1.6 - x, 0) * np.tan(pit.LEAN)
+
+
 def handles(m):
 	# The canopy's own handle on the port sill, yellow; its jettison pull inboard of the port console; the striped chute handle to starboard
-	# Three arms and a paddle in one plane, as flickr4133245772's rays cross it with the hub 2.5 in under the sill, a depth guessed; so is the turn
-	f = kit.Face(np.array([121.7, -14.9, 111.2]) * I, (1, 0, 0), (0, -0.7071, 0.7071))
-	f = f if f.normal[1] > 0 else kit.Face(f.middle, f.across, -f.up)
-	at = lambda *p: np.array(p, float) * I * [1, np.sign(f.up[2])]
-	node = m.control("canopy_handle", f.middle, "rotate", (0, -1, -1), [[0, 0], [1, 0.35]], positions=2, rest=0, grip=(f.at(*at(0.4, -2.7), 8), 24))
-
-	def bar(name, a, b, wide, wider, low=-4.5, high=4.5):
-		a, b = at(*a), at(*b)
-		n = np.array([-(b - a)[1], (b - a)[0]]) / np.linalg.norm(b - a) * I / 2
-		m.solid(node, name, f, np.array([a - n * wide, b - n * wider, b + n * wider, a + n * wide]), low, high, "yellow", 1.6, foot=True)
-	bar("handle.canopy.bar", (-0.45, 1.25), (0.32, -2.1), 0.72, 0.6)
-	bar("handle.canopy.arm.aft", (0.05, 0.1), (2.75, 0.88), 0.62, 0.42, -3.6, 3.6)
-	bar("handle.canopy.arm.low", (0.1, -0.25), (3.85, -0.36), 0.62, 0.42, -3.6, 3.6)
-	m.solid(node, "handle.canopy.tab.aft", f, kit.rounded([at(2.6, 0.6), at(3.35, 0.72), at(3.5, 1.2), at(2.65, 1.25)], 4), -2.5, 5.5, "yellow", 1.4, foot=True)
-	m.solid(node, "handle.canopy.tab.low", f, kit.rounded([at(3.6, -0.85), at(4.25, -0.95), at(4.7, -0.4), at(4.25, 0.12), at(3.65, 0.02)], 3), -2.5, 6.0, "yellow", 1.4, foot=True)
-	m.solid(node, "handle.canopy.paddle", f, kit.rounded([at(-0.55, -2.0), at(1.0, -1.85), at(1.45, -2.2), at(1.4, -3.15), at(-0.45, -3.3)], 4), -4.0, 5.0, "yellow", 1.6, foot=True)
-	m.solid(node, "handle.canopy.lip", f, kit.rounded([at(-0.45, -2.95), at(1.4, -2.85), at(1.4, -3.15), at(-0.45, -3.3)], 1.5), -4.0, 13.0, "yellow", 1.6, foot=True)
-	m.turned("fixed", "handle.canopy.pin", f, *at(0.0, 0.0), [(9, -19), (9, -4.6), (5.5, 5.0), (5.5, 8.5), (4, 9.5)], "metal", 20)
-	# what turns it: a grey box on a lug under the sill, its shaft's end showing aft
-	m.box("fixed", "handle.canopy.gear", f.at(*at(0.45, 0.35), -30), (24, 17, 13), "plate", axes=np.array([f.across, f.up, f.normal]), bevel=3)
-	m.tube("fixed", "handle.canopy.shaft", [f.at(*at(1.3, 0.35), -30), f.at(*at(1.95, 0.35), -30)], 7, "metal", columns=6)
-	m.box("fixed", "handle.canopy.lug", np.array([121.9, -16.6, 112.6]) * I, np.array([1.25, 1.15, 0.45]) * I, "plate", bevel=3)
-	for k, x in enumerate((-0.8, 0.8)):
-		m.tube("fixed", f"handle.canopy.bolt.{k}", np.array([[121.9 + x, -15.9, 112.9], [121.9 + x, -15.9, 113.25]]) * I, 0.2 * I, "metal", columns=12)
-	ring = panels.face(panels.FACTS["radio"]).moved(3.25 * I, -0.4 * I)      # the green ring on the port rail: the emergency oxygen
-	node = m.control("oxygen_emergency", ring.at(0, 0, 4), "slide", ring.normal, [[0, 0], [1, 26]], positions=2, rest=0, grip=(ring.at(0, 0, 12), 16))
-	a = np.linspace(0, 2 * np.pi, 33)
-	m.tube(node, "handle.oxygen", [ring.at(np.cos(t) * 9, np.sin(t) * 19, 11 + 4 * np.sin(t)) for t in a], 3.0, "green", columns=10, ends=False)
-	m.solid("fixed", "handle.oxygen.seat", ring, kit.rectangle(16, 22, 4), -0.5, 7, "black", 1.5)
+	canopy_handle(m)
+	# the emergency oxygen's green ring, the seat's own: it lies along the top of the pan's port side behind the harness's lock, its cable over the edge
+	# (flickr4542377490); how high it stands and its clips are guessed
+	side = lambda x, y, up: (pit.SEAT + [x, y, 0.9 + crest(x) + up]) * I
+	along = side(0, 0, 0) - side(1, 0, 0)
+	ring = kit.Face(side(1.0, -8.85, 0.42), np.array([0, -0.94, 0.34]), along / np.linalg.norm(along))
+	ring = ring if ring.normal[2] > 0 else kit.Face(ring.middle, -ring.across, ring.up)
+	node = m.control("oxygen_emergency", ring.middle, "slide", ring.normal, [[0, 0], [1, 26]], parent="seat_bucket", positions=2, rest=0, grip=(ring.middle, 16))
+	a = np.linspace(0, 2 * np.pi, 41)
+	m.tube(node, "handle.oxygen", [ring.at(np.cos(t) * 9.5, np.sin(t) * 26) for t in a], 2.7, "green", columns=12, ends=False)
+	for k, v in enumerate((-26, 26)):
+		m.tube("seat_bucket", f"handle.oxygen.clip.{k}", [ring.at(0, v, 3.4), ring.at(0, v, 0) - [0, 0, 12]], 2.6, "steel", columns=12)
+	m.tube("seat_bucket", "handle.oxygen.cable", [ring.at(0, -26, -2), side(2.9, -8.93, 0.09), side(3.6, -9.05, -0.03)], 1.0, "steel", columns=8)
 	# yellow, on its two feet on the pan's starboard edge: flickr4542377490's rays to its two ends, taken where they pass over that edge, slope as the pan does
 	a, b = np.array([129.16, 8.95, 107.45]) * I, np.array([133.6, 8.95, 105.96]) * I
 	node = m.control("chute_manual", (a + b) / 2, "slide", (0, 0, 1), [[0, 0], [1, 60]], parent="seat_bucket", positions=2, rest=0, grip=((a + b) / 2, 26))      # the seat's own, and rides with it

@@ -13,7 +13,7 @@ import * as pods from './pod'
 import { CAUTIONS, SCANS, type Canvas, type Caution, type Flight, type Game, type Station, type Wire } from './station'
 
 const D = Math.PI / 180, MILE = 1852
-const file = fileURLToPath(new URL('../assets/f16-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/f16-cockpit.json', import.meta.url))
 const there = existsSync(file)
 const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : null) as Points & { cockpit: { screens: Record<string, unknown>; dials: Record<string, unknown> } }
 

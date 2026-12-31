@@ -429,8 +429,7 @@ describe("the F-16's dials", () => {
   })
 })
 
-// The cockpit's build stays out of git until it ships: a clone without it skips this.
-const at = `${process.env.AIR_FALCON_COCKPIT ?? fileURLToPath(new URL('../assets/f16-cockpit-new', import.meta.url))}.json`
+const at = `${process.env.AIR_FALCON_COCKPIT ?? fileURLToPath(new URL('../assets/f16-cockpit', import.meta.url))}.json`
 describe.skipIf(!existsSync(at))("the screens against the cockpit's points file", () => {
   const cockpit = () => (JSON.parse(readFileSync(at, 'utf8')) as { cockpit: { screens: Record<string, unknown>; dials: Record<string, unknown>; grips: Record<string, unknown> } }).cockpit
   it('draws each dial and each screen it has, and no other', () => {

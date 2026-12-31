@@ -89,7 +89,7 @@ game, by the joint, lamp and glass names of the cockpit's points file.
   parts and `../fa18c/farcheck.py -v` holds them to the jet; look at the picture it draws too, since it passed a black tail.
 - `sheets.py`, `blend.py`, `build.py`: the Blender end. `paint.py`: the colour of each texel, on `chart.py`'s charts.
 - `cockpit/`: `shell.py` (walls, floor, sills), `front.py` (hood, displays, head-up display), `panels.py`, `hands.py`
-  (stick, throttle, pedals, handles), `seat.py`, `lining.py` (its finishes), `kit.py` and `forms.py` (what these are made
+  (stick, throttle, pedals, handles), `seat.py`, `lining.py` (its finishes), `worn.py` (how far each place lies from a worn edge, and the relief map), `kit.py` and `forms.py` (what these are made
   of).
 
 To measure and to look:

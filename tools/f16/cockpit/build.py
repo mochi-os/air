@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent)]
 sys.dont_write_bytecode = True
 from cockpit import front  # noqa: E402
+from cockpit import forms  # noqa: E402
 from cockpit import hands  # noqa: E402
 from cockpit import kit  # noqa: E402
 from cockpit import lining  # noqa: E402
@@ -35,7 +36,7 @@ ORIGIN = np.array([320.655, 0.0, 99.105]) * kit.I      # the exterior's (../solv
 SHEETS = {"cockpit": 4096, "cockpit_shell": 4096, "cockpit_seat": 4096}
 MESHES = {"cockpit": "panels", "cockpit_shell": "panels_shell", "cockpit_seat": "panels_seat", "display": "screens", "lights": "lenses", "glass": "combiner"}
 PLAIN = {"screen": "display", "lens": "lights", "glass": "glass"}
-SHELL = {"wall": 0.5, "floor": 0.4, "footwell": 0.4, "tray": 0.8, "bulkhead": 0.25, "deck": 0.35, "ledge": 0.8, "hood": 0.9, "sill": 0.8, "rail": 0.8, "arch": 0.7, "front": 0.2, "canopy": 0.4, "pedestal": 0.8}      # the words' shares of a texel
+SHELL = {"wall": 0.5, "floor": 0.4, "footwell": 0.6, "tray": 0.8, "bulkhead": 0.25, "deck": 0.35, "ledge": 0.8, "hood": 0.9, "sill": 0.8, "rail": 0.8, "arch": 0.7, "front": 0.2, "canopy": 0.4, "pedestal": 0.8}      # the words' shares of a texel
 WORKED = ("seat", "stick", "throttle", "pedal", "hat", "button", "armrest", "handle")      # what the third sheet holds, by the names' first word
 AROUND = ("stick_", "throttle", "seat_", "armrest")      # the joints a hand reaches round
 
@@ -207,7 +208,7 @@ def sheet(node, island, finish):
 
 
 def share(island, finish):
-	return SHELL.get(island.split(".")[0], 1.0) * (0.4 if finish == "dark" else 1.0)
+	return SHELL.get(island.split(".")[0], 1.0) * (0.5 if finish == "dark" else 1.0)
 
 
 TURNS = 6      # of a thumbwheel while its shade is baked
@@ -257,7 +258,9 @@ def main():
 	wheels = sorted(n for n, part in parts.items() if any(i.startswith("wheel.") for i in part.islands))
 	poses = {"rest": ({}, solid, solid)} | {f"wheels-{k}": (rolled(m.joints, wheels, 2 * math.pi * k / TURNS), solid, lambda node: node in wheels) for k in range(TURNS)}
 	pose = lambda island, finish: tuple(k for k in poses if k != "rest") if island.startswith("wheel.") else "rest"
-	dress = blend.Dress("f16_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(), reach=1.6, shaded=512 if quick else 2048, poses=poses, pose=pose, facing=True)
+	ways = lambda p, v: 1000 * (blender(p + v) - blender(p))
+	straps = {name: (1000 * blender(p), ways(p, way), ways(p, side), half, sewn) for name, (p, way, side, half, sewn) in forms.LAID.items()}
+	dress = blend.Dress("f16_cockpit", sizes, sheet, share, lining.COLOURS, lining.SURFACES, lining.Paint(straps), reach=1.6, corner=0.012, shaded=512 if quick else 2048, poses=poses, pose=pose, facing=True)
 	blend.export(parts, placed, arguments[0], dress, False, options.get("--cache"), (), options.get("--images"), MESHES)
 	Path(arguments[1]).write_text(json.dumps(document, indent="\t") + "\n")
 

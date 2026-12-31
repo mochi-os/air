@@ -214,10 +214,40 @@ def finer(image, rows, columns, size):
 	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
 
 
+def settled(shade, covered, island, facing, step, samples=48):
+	"""A baked occlusion with its grain taken out: each texel the mean of those round it on its own part that face its way, but where a
+	real edge stands out of the grain `samples` leave. `step` is the bake's texel in the sheet's; the covered texels', as given."""
+	size = covered.shape[0]
+	own, facing = np.where(covered, island, -1).astype(np.int32), facing.reshape(size, size, 3).astype(np.float32)
+	facing /= np.maximum(np.linalg.norm(facing, axis=-1, keepdims=True), 1e-6)
+
+	def blurred(values, spread):
+		values = values.copy()
+		for axis in (0, 1):
+			total, weight = values * covered, covered.astype(np.float32)
+			for k in range(1, int(2 * spread) + 1):
+				w = np.float32(np.exp(-0.5 * (k / spread) ** 2))
+				a, b = (slice(k, None), slice(None, -k)) if axis == 0 else ((slice(None), slice(k, None)), (slice(None), slice(None, -k)))
+				same = (own[a] == own[b]) & (own[a] >= 0)
+				same &= np.einsum("...i,...i->...", facing[a], facing[b]) > 0.9
+				same = same * w
+				total[a] += values[b] * same
+				total[b] += values[a] * same
+				weight[a] += same
+				weight[b] += same
+			values = total / np.maximum(weight, 1e-6)
+		return values
+	raw = np.zeros((size, size), np.float32)
+	raw[covered] = shade
+	wide, near = blurred(raw, 2.5 * step), blurred(raw, 0.8 * step)
+	grain = np.sqrt(np.clip(wide * (1 - wide), 0, 1) / samples) * 0.4 + 0.004      # what is left of it in the near mean
+	return (wide + (near - wide) * np.clip(np.abs(near - wide) / grain - 2.5, 0, 1))[covered]
+
+
 def picture(array, file, quality):
-	# An image from rows that run up from the bottom, packed into the scene
+	# An image from rows that run up from the bottom, packed into the scene: a JPEG of that quality, or lossless where quality is None
 	from PIL import Image
-	Image.fromarray(array[::-1]).save(file, "JPEG", quality=quality, subsampling=0)
+	Image.fromarray(array[::-1]).save(file, **({"format": "PNG"} if quality is None else {"format": "JPEG", "quality": quality, "subsampling": 0}))
 	image = bpy.data.images.load(str(file))
 	image.pack()
 	image.name = Path(file).stem

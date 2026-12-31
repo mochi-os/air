@@ -14,7 +14,7 @@ import { pose, rig, type Joint } from './joints'
 import type { Sight } from './pod'
 import type { Jet } from './raptor'
 
-const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit-new.glb', '../assets/agm88{,-new}.glb', '../assets/mk82.glb', '../assets/mk84.glb'], {
+const files = import.meta.glob<string>(['../assets/f16c52{,plus}{,-far}{,-new}.glb', '../assets/f16-cockpit.glb', '../assets/agm88{,-new}.glb', '../assets/mk82.glb', '../assets/mk84.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -77,7 +77,7 @@ export const views: View[] = [
     if (!url) return []
     return [{ name, url, prepare: (scene) => parked(scene, document) }]
   }),
-  ...['f16-cockpit-new.glb', file('agm88'), 'mk82.glb', 'mk84.glb'].flatMap((name): View[] => {
+  ...['f16-cockpit.glb', file('agm88'), 'mk82.glb', 'mk84.glb'].flatMap((name): View[] => {
     const url = built[name]
     if (!url) return []
     const prepare = (scene: Object3D) => {

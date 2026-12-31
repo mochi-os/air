@@ -14,9 +14,8 @@ import { carriage, CONTACTS, parked, rows, value, type Points as Places } from '
 import { built, seat } from './hang'
 
 // The F-16's detailed cockpit (tools/f16/cockpit) as the game's own reader takes
-// it. The build stays out of git until it ships, so a clone without it skips
-// this; AIR_FALCON_COCKPIT names another build's files, less their endings.
-const at = process.env.AIR_FALCON_COCKPIT ?? fileURLToPath(new URL('../assets/f16-cockpit-new', import.meta.url))
+// it. AIR_FALCON_COCKPIT names another build's files, less their endings.
+const at = process.env.AIR_FALCON_COCKPIT ?? fileURLToPath(new URL('../assets/f16-cockpit', import.meta.url))
 const model = (kind: string): string => [kind, `${kind}-new`].map((name) => fileURLToPath(new URL(`../assets/${name}.glb`, import.meta.url))).find(existsSync)!
 const HANDS = ['stick', 'throttle', 'seat', 'armrest'] // what a hand reaches round, which hides nothing from the pointer
 

@@ -694,7 +694,7 @@ export function start(game: Game, points: Points): Station {
   }
 }
 
-const [document] = Object.values(import.meta.glob<Points>('../assets/f16-cockpit-new.json', { import: 'default', eager: true })) as (Points | undefined)[]
-const model = built['f16-cockpit-new.glb']
+const [document] = Object.values(import.meta.glob<Points>('../assets/f16-cockpit.json', { import: 'default', eager: true })) as (Points | undefined)[]
+const model = built['f16-cockpit.glb']
 // cockpit is both jets', once tools/f16 has built it.
 export const cockpit: Cockpit | null = document && model ? { model, points: document, languages: ['english'], start: (game) => start(game, document) } : null
