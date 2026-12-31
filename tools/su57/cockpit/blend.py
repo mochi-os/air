@@ -276,7 +276,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images, dark):
 		for k, pose in enumerate(stands):
 			own = which == k
 			if own.any():
-				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
+				shade[own] = np.clip(sheets.finer(shades[pose][name], sheets.based(shades[pose][name], island), rows[own], columns[own], laid[own], size), 0, 1)
 		del rows, columns, which
 		near = sheets.edges(where, facing, island).reshape(-1) if dress.worn else None
 		depths = np.zeros(size * size, np.float16) if name in dress.relief else None

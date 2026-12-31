@@ -143,9 +143,18 @@ class Laid:
 		return own if draft else np.where(self.flat.sheet >= 0, np.array(list(job.sheets))[self.flat.sheet], own)
 
 
+TURNED = np.array([-1.0, -1.0, 1.0])   # the working frame's axes to Blender's
+
+
+def faced(name, made, laid):
+	# Fails where a mesh's corners do not face as its surfaces were given
+	have = np.empty(laid.corners.size * 3, np.float32)
+	made.corner_normals.foreach_get("vector", have)
+	shading.held(name, "its skin", have.reshape(-1, 3, 3) * TURNED, faces.unit(laid.normal))
+
+
 def model(name, laid, origin, draft, job):
 	# A node's faces as one of Blender's meshes about its own origin, wearing each surface's own normals
-	turned = np.array([-1.0, -1.0, 1.0])   # the working frame's axes to Blender's
 	made, corners = bpy.data.meshes.new(name), laid.corners
 	made.vertices.add(len(laid.place))
 	made.vertices.foreach_set("co", (shape.metres(laid.place) - shape.metres(origin)).astype(np.float32).ravel())
@@ -163,14 +172,12 @@ def model(name, laid, origin, draft, job):
 	if made.validate(verbose=True, clean_customdata=False):
 		raise RuntimeError(f"{name}: the mesh had faces Blender finds invalid")
 	# as they are, a direction to a corner: set the usual way they are kept as turns from Blender's own, which are nothing where splinters fan out
-	made.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", (faces.unit(laid.normal).reshape(-1, 3) * turned).astype(np.float32).ravel())
+	made.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", (faces.unit(laid.normal).reshape(-1, 3) * TURNED).astype(np.float32).ravel())
 	edge = np.empty(corners.size, np.int32)
 	made.loops.foreach_get("edge_index", edge)
 	made.edges.foreach_set("use_edge_sharp", shading.creased(corners, laid.normal, edge, len(made.edges)))   # Cycles holds one direction to a corner, and parts the faces that differ there only along edges marked so
 	made.update()
-	have = np.empty(corners.size * 3, np.float32)
-	made.corner_normals.foreach_get("vector", have)
-	shading.held(name, "its skin", have.reshape(-1, 3, 3) * turned, faces.unit(laid.normal))   # before the paint, which takes the better part of an hour; the file is read once written
+	faced(name, made, laid)
 	return made
 
 
@@ -273,6 +280,9 @@ def dress(all_, things, rig, corners, scales, folder, job):
 		return out
 
 	shades = cache.fetch(folder, "occlusion", key, solid, bake)
+	for name, thing in zip(all_, solid):   # Blender 5.0.1 goes on reading the normals from memory it has freed once a cached bake's UVs are laid back
+		thing.data.update()
+		faced(name, thing.data, all_[name])   # before the paint, which takes the better part of an hour; the file is read once written
 	worker = job.painter(all_)
 	place = Path(tempfile.mkdtemp())
 	atexit.register(shutil.rmtree, place, True)   # after the export: each picture is packed into the scene

@@ -98,7 +98,7 @@
 		]
 	},
 	"strip_port": {
-		"note": "509 laid flat on a level strip over the displays; the rest of it lies behind the up-front panel",
+		"note": "509 laid flat on a level strip over the displays; the rest of it lies behind the up-front panel. The windows in its striped cover are guessed after the starboard one's",
 		"middle": [3672, 0, 930],
 		"across": [0, 1, 0],
 		"up": [-0.17, 0, 0.985],
@@ -108,26 +108,26 @@
 			["plate", [[-304, -5], [-276, -5], [-276, 22], [-304, 22]], {"high": 2, "finish": "yellow"}],
 			["lamp", "failure", -290, 8.5, 22, 21, "amber", {"proud": 3.2}],
 			["text", "СМ ОТКАЗ", -291, -10, {"height": 3.0}],
-			["guard", "fire_left", -261, 8, {"wide": 21, "long": 26, "tall": 13, "inner": "key"}],
+			["guard", "fire_left", -261, 8, {"wide": 21, "long": 26, "tall": 13, "inner": "key", "windows": [[-5.6, 1.2], [4.0, 9.8]], "rail": 1.8}],
 			["text", "ПК+ОГНЕТ\nЛЕВ ДВИГ", -229, 2, {"height": 3.4}],
 			["line", [[[-243, -10], [-205, -10], [-205, 8], [-243, 8]]]],
 			["screws", [[-210, -4], [-136, -6], [-136, 22]], {"radius": 2.6}]
 		]
 	},
 	"strip_starboard": {
-		"note": "509 laid flat, as the port one; its cover's arm hides the last third, taken from the port end",
+		"note": "509 laid flat, as the port one; its cover's arm hides the last third, taken from the port end. Its red cover is an open frame there, a bar across it. The four lamps, the cover and its words stand 5 mm outboard of where it puts them, for the eye at rest to see the fuel lamp past the up-front panel",
 		"middle": [3672, 0, 930],
 		"across": [0, 1, 0],
 		"up": [-0.17, 0, 0.985],
 		"thick": 6,
 		"outline": [[326, -15], [190, 90], [101, 90], [101, -11]],
 		"parts": [
-			["key", "annunciator_1", 150, 45, {"size": 20, "lit": "amber", "words": "ТОПЛ", "height": 2.6, "rim": 1}],
-			["key", "annunciator_2", 173, 45, {"size": 20, "lit": "amber", "words": "ГИДРО", "height": 2.6, "rim": 1}],
-			["key", "annunciator_3", 150, 21.5, {"size": 20, "lit": "amber", "words": "ГЕНЕР", "height": 2.6, "rim": 1}],
-			["key", "annunciator_4", 173, 21.5, {"size": 20, "lit": "red", "words": "ПОЖАР", "height": 2.6, "rim": 1}],
-			["guard", "fire_right", 200, 20, {"wide": 25, "long": 27, "tall": 13, "finish": "red", "stripes": false, "inner": "key"}],
-			["text", "ПК+ОГНЕТ\nПРАВ ДВИГ", 204, -2.5, {"height": 3.4}],
+			["key", "annunciator_1", 155, 45, {"size": 20, "lit": "amber", "words": "ТОПЛ", "height": 2.6, "rim": 1}],
+			["key", "annunciator_2", 178, 45, {"size": 20, "lit": "amber", "words": "ГИДРО", "height": 2.6, "rim": 1}],
+			["key", "annunciator_3", 155, 21.5, {"size": 20, "lit": "amber", "words": "ГЕНЕР", "height": 2.6, "rim": 1}],
+			["key", "annunciator_4", 178, 21.5, {"size": 20, "lit": "red", "words": "ПОЖАР", "height": 2.6, "rim": 1}],
+			["guard", "fire_right", 205, 20, {"wide": 25, "long": 27, "tall": 13, "finish": "red", "stripes": false, "inner": "key", "windows": [[-6, 1.2], [4.2, 10.3]]}],
+			["text", "ПК+ОГНЕТ\nПРАВ ДВИГ", 209, -2.5, {"height": 3.4}],
 			["screws", [[127, 21], [290, -7], [224, 40], [112, 80]], {"radius": 3.0}], ["turn", 82, 6, [[11, 0], [11, 5], [6, 5], [6, 16], [4.4, 17]], {"finish": "steel", "columns": 6}]
 		]
 	},

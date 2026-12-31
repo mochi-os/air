@@ -5,7 +5,8 @@
 #
 # python3 sight.py [PICTURE_FOLDER] [--one | --part K/N]: is the cockpit closed? (--part: the Kth of N shares, to run side by side) From the eye, over the head's travel, every sight line that
 # meets nothing of the cockpit has to leave the skin through glass. One that would meet the skin's inside is a leak,
-# drawn magenta, counted and placed. A panel whose face lies under the lining round it is a fault too. numpy and Pillow only.
+# drawn magenta, counted and placed. A panel whose face lies under the lining round it is a fault too, and so is a lamp the
+# pilot cannot see, or a closed cover a click would pass through to what it holds. numpy and Pillow only.
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ SIZE = (440, 330)
 HEADS = ((0, 0, 0), (0, 0, 60), (0, 0, -60), (-150, 0, 0), (0, 130, 20), (0, -130, 20), (-120, 110, -30), (-120, -110, -30))      # the head's travel, guessed
 OUTSIDE = [((2950, 0, 800), a, e) for e in (30, 65) for a in range(0, 360, 60)] + [((4500, 0, 1000), a, e) for e in (30, 65) for a in range(0, 360, 60)]      # where a look from outside points, and from which way
 SLIT = 10      # lines of a look from outside that may slip through, 1.5 cm2 of what it sees: the linings stand a millimetre inside the skin, and end on they show it
+RESTING, LEANT = 0.6, 0.9      # the share of a lamp's face that the eye at rest has to see, and that some lean of the head has to, its cover raised
 LININGS = ("wall", "floor", "footwell", "bulkhead", "deck", "sill", "arch", "pillar", "console")
 VIEWS = [(yaw, pitch) for pitch in (-68, -20, 28) for yaw in range(-180, 180, 60)]
 
@@ -186,6 +188,52 @@ def covered(m, near=40.0):
 	return found
 
 
+def crossed(tris, eye, places, near=3.0):
+	# Which lines from the eye to places close together meet a face more than `near` short of them
+	middle, target = tris.mean(1), places.mean(0)
+	way = target - eye
+	far = np.linalg.norm(way)
+	s = np.clip((middle - eye) @ way / far, 0, far)
+	wide = np.linalg.norm(tris - middle[:, None], axis=2).max(1) + np.linalg.norm(places - target, axis=1).max()
+	a, b, c = np.moveaxis(tris[np.linalg.norm(eye + s[:, None] * way / far - middle, axis=1) <= wide], 1, 0)
+	b, c, p, met = b - a, c - a, eye - a, np.zeros(len(places), bool)
+	r = np.cross(p, b)
+	for i, place in enumerate(places):
+		far = np.linalg.norm(place - eye)
+		way = (place - eye) / far
+		h = np.cross(way, c)
+		e = (b * h).sum(1)
+		e = np.where(np.abs(e) > 1e-9, e, np.inf)
+		u, v, t = (p * h).sum(1) / e, r @ way / e, (c * r).sum(1) / e
+		met[i] = ((u >= 0) & (v >= 0) & (u + v <= 1) & (t > 40) & (t < far - near)).any()
+	return met
+
+
+def dim(m):
+	# Each lamp's share seen from the eye at rest and from the best lean, a cover over it closed for the first and raised for the
+	# second, and whether a line from any lean to the middle of what a closed cover holds, which is what a click follows, passes the cover
+	tris = {}
+	for node, part in m.parts.items():
+		if node != "pane":
+			v = np.asarray(part.vertices, float)
+			tris[node] = np.array([v[[f[0], f[k], f[k + 1]]] for f, finish in zip(part.faces, part.finishes) if finish != "glass" for k in range(1, len(f) - 1)]).reshape(-1, 3, 3)
+	shut, found = np.concatenate(list(tris.values())), {}
+	eyes, k = np.array(shell.EYE) + np.array(HEADS, float), np.linspace(-0.96, 0.96, 7)
+	for name, lamp in sorted(m.lamps.items()):
+		at, right, up = (np.asarray(lamp[w], float) for w in ("at", "right", "up"))
+		places = np.array([at + right * a * lamp["size"][0] / 2 + up * b * lamp["size"][1] / 2 for a in k for b in k])
+		cover, open_, passed = f"{name}_guard", shut, False
+		if cover in tris:
+			j = m.joints[cover]
+			n, angle = np.asarray(j["axis"], float) / np.linalg.norm(j["axis"]), j["keys"][-1][1]
+			d = tris[cover] - j["at"]
+			raised = d * np.cos(angle) + np.cross(n, d) * np.sin(angle) + (d @ n)[..., None] * n * (1 - np.cos(angle)) + j["at"]
+			open_ = np.concatenate([raised, *(t for node, t in tris.items() if node != cover)])
+			passed = any(not crossed(tris[cover], eye, np.asarray(m.grips[name][0], float)[None]).any() for eye in eyes)
+		found[name] = (1 - crossed(shut, eyes[0], places).mean(), max(1 - crossed(open_, eye, places).mean() for eye in eyes), passed)
+	return found
+
+
 if __name__ == "__main__":
 	m = build.model()
 	where, paint = look.triangles(m, ("pane",))
@@ -198,6 +246,10 @@ if __name__ == "__main__":
 	for words, share, deep in covered(m) if share_ == 1 else ():
 		print(f"legend {words}: {share:.0%} of it lies under something, by up to {deep:.1f} mm", flush=True)
 		total += 1
+	for name, (rest, best, passed) in dim(m).items() if share_ == 1 else ():
+		if rest < RESTING or best < LEANT or passed:
+			print(f"lamp {name}: {rest:.0%} seen from the eye at rest, {best:.0%} from the best lean{', and a click passes its closed cover' if passed else ''}", flush=True)
+			total += 1
 	for h, head in list(enumerate(HEADS if "--one" not in sys.argv else HEADS[:1]))[share_ - 1::shares]:
 		eye = np.array(shell.EYE) + head
 		row = 0

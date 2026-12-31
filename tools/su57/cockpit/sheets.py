@@ -153,8 +153,8 @@ def spread(covered, steps=GAP + 2):
 
 def occlusion(objects, copies, images, size, reach, samples=48):
 	# Cycles' ambient occlusion over every sheet at once: {material: (size,
-	# size)}. The copies' faces are moved off the sheets while it bakes, and a
-	# material without a sheet bakes to a scrap
+	# size)}, -1 where nothing was baked. The copies' faces are moved off the
+	# sheets while it bakes, and a material without a sheet bakes to a scrap
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -167,6 +167,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 		wide = size if m.name in images else 8
 		image = made[m.name] = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -189,7 +190,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	for o in objects:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = objects[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)      # a margin would be laid over the texels of the objects baked before
 	move(-2)
 	for m, value in was.items():
 		clear[m].default_value = value
@@ -205,13 +206,34 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	return out
 
 
-def finer(image, rows, columns, size):
-	# A coarser square image read between its texels at a finer one's
+def based(shade, island):
+	# The island each texel of a baked sheet was baked on, -1 for none, from the finer sheet's own (`island`, square)
+	middles = ((np.arange(len(shade)) + 0.5) * len(island) / len(shade)).astype(int)
+	return np.where(shade < 0, -1, island[np.ix_(middles, middles)])
+
+
+def finer(image, coarse, rows, columns, own, size):
+	# A coarser square image read between its texels at a finer one's, from those baked on the texel's own island alone: the next lies
+	# nearer on the sheet than one coarse texel is wide, and may be the inside of something, all but black
 	n = image.shape[0]
 	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
 	i, j = y.astype(np.int32), x.astype(np.int32)
-	f, g = (y - i).astype(np.float32), (x - j).astype(np.float32)
-	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
+	total, count = np.zeros(len(i), np.float32), np.zeros(len(i), np.float32)
+	for reach in (0, 1, 2, 3):   # further out where none of the four beside it is its own, and at last, for a sliver no texel fell on, from any
+		left = np.flatnonzero(count < 1e-3)
+		if not len(left):
+			break
+		a, b, c, v, u = i[left], j[left], own[left], y[left], x[left]
+		light, heavy = np.zeros(len(left), np.float32), np.zeros(len(left), np.float32)
+		for down in range(-reach, reach + 2):
+			for across in range(-reach, reach + 2):
+				p, q = np.clip(a + down, 0, n - 1), np.clip(b + across, 0, n - 1)
+				mine = coarse[p, q] >= 0 if reach == 3 else coarse[p, q] == c
+				weight = (np.maximum(1 + reach - np.abs(v - p), 0) * np.maximum(1 + reach - np.abs(u - q), 0) * mine).astype(np.float32)
+				light += image[p, q] * weight
+				heavy += weight
+		total[left], count[left] = light, heavy
+	return np.where(count >= 1e-3, total / np.maximum(count, 1e-3), 1)
 
 
 def edges(where, facing, island, reach=3):

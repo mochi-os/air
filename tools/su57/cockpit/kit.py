@@ -349,13 +349,18 @@ class Pit(Model):
 		self.guard(f"{name}_guard", f, 0, 0, wide, long, tall, holds={"drive": f"cockpit.{name}", "value": 0}, **how)
 		return f
 
-	def guard(self, name, face, u, v, wide, long, tall, opening=95.0, turn=0.0, finish="yellow", stripes=True, holds=None, wall=1.4, tabs=None):
-		# A cover hinged at its upper edge over a switch, striped yellow and black or plain; tabs: two colours of a flash down its face
+	def guard(self, name, face, u, v, wide, long, tall, opening=95.0, turn=0.0, finish="yellow", stripes=True, holds=None, wall=1.4, tabs=None, windows=None, rail=2.0):
+		# A cover hinged at its upper edge over a switch, striped yellow and black or plain; tabs: two colours of a flash down its face;
+		# windows: [lowest, highest] of each opening through its top, from the lowest up, `rail` in from its sides
 		f = face.moved(u, v, 0, turn)
 		hinge = f.at(0, long / 2, tall * 0.35)
 		self.control(name, hinge, "rotate", -f.across, [[0, 0], [1, float(np.radians(opening))]], positions=2, rest=0, grip=(f.at(0, -long * 0.2, tall), wide * 0.6), **({"holds": holds} if holds else {}))
 		q = rectangle(wide, long)
 		low, high = 0.8, tall
+		if windows:
+			self.windowed(name, f, wide, long, low, high, wall, windows, rail, finish, stripes)
+			self.ears(name, f, wide, long, tall)
+			return f
 		slope = [(wide / 2, -long / 2), (wide / 2, long / 2), (-wide / 2, long / 2), (-wide / 2, -long / 2)]
 		rows = [f.ring(slope, low), f.ring(slope, high - 1.2), f.ring(inset(q, 1.2), high)]
 		self.loft(name, f"guard.{name}", np.array(rows), finish, closed=True, smooth=False)
@@ -371,9 +376,43 @@ class Pit(Model):
 			for k in (-1, 1):
 				self.flat(name, f"guard.{name}.flash.{k}", f, rectangle(strip - 3, long * 0.26) + [-wide * 0.2, k * long * 0.27], high + 0.2, tabs[0])
 			self.flat(name, f"guard.{name}.flash.middle", f, rectangle(strip, long * 0.2) + [-wide * 0.2, 0], high + 0.2, "black")
+		self.ears(name, f, wide, long, tall)
+		return f
+
+	def ears(self, name, f, wide, long, tall):
+		# What a cover's hinge turns in
 		for x in (-1, 1):
 			self.solid("fixed", f"guard.{name}.ear.{x}", f, rectangle(2.0, 6.0) + [x * (wide / 2 + 1.6), long / 2], -0.5, tall * 0.35 + 3, "metal", 0.4)
-		return f
+
+	def windowed(self, name, f, wide, long, low, high, wall, windows, rail, finish, stripes):
+		# An open frame of a cover: its top a plate round each window, the plates meeting halfway across the bars between them
+		half = np.array([wide / 2 - 1.2, long / 2 - 1.2])      # the top's, inside its bevel
+		cuts = [-half[1], *((a[1] + b[0]) / 2 for a, b in zip(windows[:-1], windows[1:])), half[1]]
+		plates = []
+		for (a, b), foot, head in zip(windows, cuts[:-1], cuts[1:]):
+			hole = rectangle(2 * (half[0] - rail), b - a, 1.2, 2) + [0, (a + b) / 2]      # three points a corner, and the plate's beside them
+			edge = hole.copy()
+			edge[[0, 11], 1], edge[[5, 6], 1], edge[[2, 3], 0], edge[[8, 9], 0] = foot, head, half[0], -half[0]
+			edge[[1, 4, 7, 10]] = (half[0], foot), (half[0], head), (-half[0], head), (-half[0], foot)
+			plates.append((edge, hole))
+		round_ = np.array([*plates[0][0][:2], *(p for edge, _ in plates for p in edge[2:5]), *plates[-1][0][5:7], *(p for i, (edge, _) in enumerate(plates[::-1]) for p in edge[7 if not i else 8:11]), plates[0][0][11]])
+		grown = lambda q, by: q * (np.array([wide, long]) / 2 - by) / half
+		self.loft(name, f"guard.{name}", np.array([f.ring(grown(round_, 0), low), f.ring(grown(round_, 0), high - 1.2), f.ring(round_, high)]), finish, closed=True, smooth=False)
+		self.loft(name, f"guard.{name}.inside", np.array([f.ring(grown(round_, wall), low), f.ring(grown(round_, wall), high - wall)]), "black", closed=True, inside=f.at(0, 0, high / 2), inward=True, smooth=False)
+		for i, (edge, hole) in enumerate(plates):
+			middle = hole.mean(0)
+			self.loft(name, f"guard.{name}.top.{i}", np.array([f.ring(edge, high), f.ring(hole, high)]), finish, closed=True, inside=f.at(*middle, high - 1000), smooth=False)
+			self.loft(name, f"guard.{name}.edge.{i}", np.array([f.ring(hole, high), f.ring(hole, high - wall)]), finish, closed=True, inside=f.at(*middle, high - wall / 2), inward=True, smooth=False)
+			self.loft(name, f"guard.{name}.inside.top.{i}", np.array([f.ring(grown(edge, wall), high - wall), f.ring(hole, high - wall)]), "black", closed=True, inside=f.at(*middle, high + 1000), smooth=False)
+		if stripes:      # on each rail and bar, as if laid over the whole
+			x, y = half - 0.1
+			inner = half[0] - rail
+			bars = [(-y, windows[0][0]), *((a[1], b[0]) for a, b in zip(windows[:-1], windows[1:])), (windows[-1][1], y)]
+			spans = [(-x, -inner, -y, y), (inner, x, -y, y)] + [(-inner, inner, a, b) for a, b in bars]
+			way = np.array([np.cos(np.radians(35.0)), np.sin(np.radians(35.0))])
+			for i, (a, b, c, d) in enumerate(spans):
+				q = np.array([(b, c), (b, d), (a, d), (a, c)])
+				self.hazard(name, f"guard.{name}.stripe.{i}", f, q, high + 0.1, first=-((q @ way).min() % 9.0))
 
 	def lamp(self, name, face, u, v, wide, tall, colour, node="fixed", proud=1.0, body="lens", outline=None):
 		f = face.moved(u, v)

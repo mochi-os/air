@@ -58,7 +58,8 @@ A missile is laid with its centre of gravity on the same origin.
   parts with `kit.py` and `forms.py`; `lining.py` paints them, `blend.py` is the Blender end and `build.py` its main.
   `crew.py`: the pilot, and what an outside view sees through the glass, which the airframe's build carries.
   `sight.py` fails on a line of sight that slips past the lining, from the pilot's eye or from outside, and on a panel,
-  a control or a legend that something lies over.
+  a control or a legend that something lies over. So does a lamp the pilot cannot see from his seat, and a closed cover that
+  a click would pass through to its switch.
 - `shading.py`: how the light on a wing turns as the wing bends, written into the model after Blender's export; every
   corner's shading held to what it was given, before the paint and again in the file; and the edges Cycles needs marked
   sharp, without which it bakes one direction over both sides of a crease.
