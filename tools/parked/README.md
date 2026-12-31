@@ -15,6 +15,7 @@ type's own model and build its light one again.
   sheet, or thousands of specks would coarsen the rest; so do faces of one colour, and slivers whose corners merge,
   which Blender's packing never comes back from. A finish drawn from both sides gets faces of its own for its backs,
   kept only where they see more than a five-thousandth of the sky: a hollow nose lets a few lines out through its wells.
+  The farther versions leave out those that see less than a hundredth, the walls of slots narrower than their pixels.
   `TYPES` holds what differs between the types: how far a face may move, the sheet's size, the pylons hung, and for a
   folded one the drives that fold it, `fold` at 1; it stands as its type does, by its type's row in `stances.json`.
 - `lay.py`: packs the islands on the sheet, in Blender.

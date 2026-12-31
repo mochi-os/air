@@ -78,7 +78,7 @@ def assemble(kind):
 	rim = FACTS["rim"]
 	m.turned("body", "step", [(638, wide), (640, R)], "paint")
 	m.turned("body", "skin", [(float(s), R) for s in np.linspace(640, rim - 6, 40)] + [(rim, R - 2)], "paint", along=2, round_=2)
-	m.turned("body", "rim", [(rim, R - 2), (rim, 71)], "metal")
+	m.turned("body", "rim", [(rim, R - 2), (rim, 71)], "metal", facing=1)     # flat, so it is told that it faces aft
 	m.turned("body", "bell", [(rim, 71), (rim - 25, 66), (rim - 70, 52), (rim - 110, 40)], "closure", inward=True)
 	m.cap("body", "throat", stores.circle(rim - 110, 40), "closure", (rim - 300, 0, 0))
 	for clock in (0, 90, 180, 270):     # the vanes that turn the jet, and the strakes beside the seeker

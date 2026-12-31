@@ -91,6 +91,7 @@ MATTE = (0.88, 0.0)     # the roughness and metalness it gives any other that we
 LEAST = 0.03     # metres: a loose piece smaller all round is left out
 MERGED = 1e4   # corners to a metre that are one where they are laid out
 SLIVER, EVENED = 0.0002, 4   # a back that sees less of the sky than this is left out, evened over the faces round it so many times: at 0.01 the walls behind the slot round the F/A-18C's windscreen were, and the sky showed through it
+AFAR, SLIGHT = 0.01, "slight_"     # and one that sees less than this is left out of the farther versions, where such a slot is narrower than a pixel: what begins the name of its part
 WITHIN = 1e-4   # metres a back is held inside its front as it is looked for
 GAP = 4     # texels between two islands
 SPECK = 0.002     # square metres: an island smaller takes one colour throughout, from a swatch
@@ -281,15 +282,17 @@ def gathered(kind, game, points, stance):
 	small[solid] = thin.pieces(at[solid]) < LEAST
 	solid &= ~small
 	back &= solid
+	slight = np.zeros(len(at), bool)
 	seen = shown.looked(at, solid & ~back, solid & ~back)
 	seen |= shown.ringed(at, seen) & solid & ~back   # and those that touch one: a sliver no line met leaves a hairline of sky along a hinge
 	told(f"{seen.sum()} of {(solid & ~back).sum()} triangles can be seen from outside; {small.sum()} were of loose pieces under {LEAST * 1000:.0f} mm")
 	if back.any():
 		some = np.flatnonzero(back)
-		seen[some] = open_sky(at, solid, some) > SLIVER
-		told(f"and {seen[some].sum()} of {len(some)} backs")
+		sky = open_sky(at, solid, some)
+		seen[some], slight[some] = sky > SLIVER, (sky > SLIVER) & (sky <= AFAR)
+		told(f"and {seen[some].sum()} of {len(some)} backs, {slight.sum()} of them only close by")
 	parts = {}
-	for node, mine in (("body", seen & ~lost), ("legs", seen & lost), (LETTERED, keep & (names == LETTERED)), ("glass", keep & through & (names != LETTERED))):
+	for node, mine in (("body", seen & ~lost & ~slight), ("legs", seen & lost & ~slight), (f"{SLIGHT}body", slight & ~lost), (f"{SLIGHT}legs", slight & lost), (LETTERED, keep & (names == LETTERED)), ("glass", keep & through & (names != LETTERED))):
 		for m in np.unique(finish[mine]):
 			some = mine & (finish == m)
 			parts[node, int(m)] = at[some], way[some] / np.maximum(np.linalg.norm(way[some], axis=2, keepdims=True), 1e-9), flat[some]
@@ -628,11 +631,13 @@ def differing(one, two):
 
 
 def built(kind, parts, finishes, pictures, out):
-	drawn = {k: v for k, v in parts.items() if k[0] in ("body", "legs")}
+	drawn = {k: v for k, v in parts.items() if k[0].removeprefix(SLIGHT) in ("body", "legs")}
 	near = thinned(drawn, kind.off)
 	places, ways, flat = (np.concatenate([v[i] for v in near.values()]) for i in range(3))
 	of = np.concatenate([np.full(len(v[0]), m) for (_, m), v in near.items()])
-	node = np.concatenate([np.full(len(v[0]), n) for (n, _), v in near.items()])
+	node = np.concatenate([np.full(len(v[0]), n.removeprefix(SLIGHT)) for (n, _), v in near.items()])
+	bold = np.concatenate([np.full(len(v[0]), not n.startswith(SLIGHT)) for (n, _), v in near.items()])     # what the farther versions are made from
+	farther = {n: bold & (node == n) for n in ("body", "legs")}
 	told(f"{len(places)} triangles kept")
 	sizes = [pictures[f["paint"]].shape[1::-1] if f["paint"] is not None else (1, 1) for f in finishes]
 	paints = {i: halves(pictures[i], True) for i in {f["paint"] for f in finishes if f["paint"] is not None}}
@@ -653,8 +658,8 @@ def built(kind, parts, finishes, pictures, out):
 	for (x, y), tone in zip(cells, swatches):
 		paint[y:y + SWATCH, x:x + SWATCH] = tone[:3] * 255 + 0.5
 		surface[y // 2:(y + SWATCH) // 2, x // 2:(x + SWATCH) // 2] = np.clip(tone[3:], 0, 1) * 255 + 0.5
-	afar = thinned(thin.whole({(f"far_{n}", 0): (places[node == n], ways[node == n], uv[node == n]) for n in ("body", "legs")}, dict.fromkeys(("far_body", "far_legs"), kind.afar)), kind.afar)
-	dim = thinned(thin.whole({(f"dim_{n}", 0): (places[node == n], ways[node == n], 0 * uv[node == n]) for n in ("body", "legs")}, dict.fromkeys(("dim_body", "dim_legs"), kind.dim / 2)), kind.dim) if kind.dim else {}
+	afar = thinned(thin.whole({(f"far_{n}", 0): (places[mine], ways[mine], uv[mine]) for n, mine in farther.items()}, dict.fromkeys(("far_body", "far_legs"), kind.afar)), kind.afar)
+	dim = thinned(thin.whole({(f"dim_{n}", 0): (places[mine], ways[mine], 0 * uv[mine]) for n, mine in farther.items()}, dict.fromkeys(("dim_body", "dim_legs"), kind.dim / 2)), kind.dim) if kind.dim else {}
 	for key, (at, way, _) in dim.items():     # each face in the swatch nearest what shows there, or, where nothing does, what lies nearest its middle
 		mine = np.flatnonzero(node == key[0][4:])
 		normal = np.cross(at[:, 1] - at[:, 0], at[:, 2] - at[:, 0])

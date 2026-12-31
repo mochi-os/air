@@ -105,8 +105,8 @@ def laid(parts, rig, dress, draft=False, folder=None, bends=(), images=None, nor
 			mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "CORNER").data.foreach_set("vector", asked.ravel())     # as they are: normals_split_custom_set() averages those a degree or two apart
 			mesh.update()
 			turned = np.degrees(np.arccos(np.clip((facings(mesh) * asked).sum(1), -1, 1)))
-			if turned.max() > 0.2:
-				raise RuntimeError(f"{name}: {(turned > 0.2).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
+			if not turned.max() <= 0.2:     # so worded, a corner whose shading is no number fails too
+				raise RuntimeError(f"{name}: {(~(turned <= 0.2)).sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
 			thin.creased(mesh, asked)
 		else:
 			mesh.set_sharp_from_angle(angle=math.radians(32))
@@ -213,8 +213,8 @@ def skinned(objects, rig, meshes):
 		asked = np.empty(len(thing.data.loops) * 3, np.float32)     # joining and parting them has left every corner's shading as it was
 		thing.data.attributes["asked"].data.foreach_get("vector", asked)
 		turned = np.degrees(np.arccos(np.clip((facings(thing.data) * asked.reshape(-1, 3)).sum(1), -1, 1)))
-		if turned.max() > TURNED:
-			raise RuntimeError(f"{word}: {(turned > 0.5).sum()} of {len(turned)} corners shaded up to {turned.max():.0f} degrees off once joined")
+		if not turned.max() <= TURNED:     # so worded, a corner whose shading is no number fails too
+			raise RuntimeError(f"{word}: {(~(turned <= TURNED)).sum()} of {len(turned)} corners shaded up to {turned.max():.0f} degrees off once joined")
 		thing.data.attributes.remove(thing.data.attributes["asked"])
 		bpy.context.view_layer.objects.active = thing
 		bpy.ops.object.material_slot_remove_unused()
