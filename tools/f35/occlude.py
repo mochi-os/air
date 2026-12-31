@@ -12,7 +12,9 @@
 # (metres), samples, band (texels baked at a time).
 # With turn (T,) each face's knob or -1 and hinges (K, 8) the knobs' places, axes and the angles they turn between, in radians: a
 # knob's faces take the mean of what they see over its whole travel, or the dark side baked at rest turns up to the light with it.
-# OUT: s0, s1, ... (down, across) 8 bit, rows from the top: the moving parts as they rest, everything else as it is with
+# With bared (T,) the faces that show only where the moving parts stand open, 1, 2, ... by the pose they are shaded in or 0, and for each
+# pose there1, standing1 and facing1 (T,), (T, 3, 3), (T, 3, 3) which are there then, where and turned how, by what stands within `near` metres.
+# OUT: s0, s1, ... (down, across) 8 bit, rows from the top: the other moving parts as they rest, everything else as it is with
 # them off, so that what one uncovers is not black.
 import os
 import sys
@@ -63,13 +65,13 @@ def turn(p):
 	return np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1).astype(np.float32)
 
 
-def made(name, mine):
+def made(name, mine, places="places", normals="normals"):
 	count = int(mine.sum())
 	mesh = bpy.data.meshes.new(name)
 	mesh.vertices.add(count * 3)
 	mesh.loops.add(count * 3)
 	mesh.polygons.add(count)
-	mesh.vertices.foreach_set("co", turn(given["places"][mine]).ravel())
+	mesh.vertices.foreach_set("co", turn(given[places][mine]).ravel())
 	mesh.loops.foreach_set("vertex_index", np.arange(count * 3, dtype=np.int32))
 	mesh.polygons.foreach_set("loop_start", np.arange(0, count * 3, 3, dtype=np.int32))
 	for m in slots:
@@ -83,7 +85,7 @@ def made(name, mine):
 	uv.data.foreach_set("uv", flat.ravel())
 	flats[name], sheets[name] = flat, number
 	mesh.update()
-	mesh.normals_split_custom_set(turn(given["normals"][mine]).reshape(-1, 3).tolist())
+	mesh.normals_split_custom_set(turn(given[normals][mine]).reshape(-1, 3).tolist())
 	thing = bpy.data.objects.new(name, mesh)
 	scene.collection.objects.link(thing)
 	return thing
@@ -92,6 +94,12 @@ def made(name, mine):
 turned = given["turn"] >= 0 if "turn" in given else np.zeros(len(given["sheet"]), bool)
 fixed, moving = made("fixed", ~given["moving"]), made("moving", given["moving"] & ~turned)
 knobs = made("knobs", turned) if turned.any() else None
+opened = []        # by pose: what is shaded in it, and what else moves
+for g in range(1, int(given["bared"].max()) + 1 if "bared" in given else 1):
+	mine = given["bared"] == g
+	opened.append([made(f"{name}{g}", those, f"standing{g}", f"facing{g}") for name, those in (("bared", mine), ("beside", given["moving"] & ~mine & given[f"there{g}"]))])
+	for thing in opened[-1]:
+		thing.hide_render = True
 POSES = 9        # each knob's turns between the ends of its travel, evenly
 
 
@@ -152,6 +160,12 @@ for k, (wide, tall) in enumerate(sizes):
 			pose()
 			knobs.hide_render = True
 		moving.hide_render = True
+		for bared, beside in opened:        # over what they saw shut
+			bared.hide_render = beside.hide_render = False
+			scene.world.light_settings.distance = float(given["near"])
+			bake(bared, k, low, rows, tall)
+			scene.world.light_settings.distance = float(given["reach"])
+			bared.hide_render = beside.hide_render = True
 		bake(fixed, k, low, rows, tall)
 		pixels = read(image)
 		if knobs:

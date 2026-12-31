@@ -7,7 +7,7 @@
 #
 # usage: python3 -B build.py OUT.glb OUT.json [--draft] [--cache DIR] [--scratch DIR]
 #   --draft: sheets a quarter of their size and no occlusion, for a look
-import json, os, struct, sys, tempfile, time
+import copy, json, os, struct, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
@@ -44,6 +44,8 @@ TEAM = ("rudder", "flaperon", "flap_leading", "flap_trailing", "aileron")       
 WEIGHT = {"duct": 0.5, "dark": 0.35, "burner": 0.6, "hose": 0.7}        # a finish's share of its sheet's density
 LINED = 0.5        # what is not skin on the skin's sheet: the doors' insides
 REACH, SAMPLES = 1.2, 48        # how far off a surface still shades another, metres; rays a texel
+NEAR = 0.61        # the same for what shows only open, as the F/A-18C's: by its own castings and what stands beside it, not the whole jet over it, which with no ground below left white legs grey
+OPENERS = ("gear.", "bay.", "hook", "receptacle", "gun", "probe", "bar", "lift.doors", "lift.fan", "lift.vane")        # the drives of what opens, and of what stands in it
 SMOOTH = float(np.cos(np.radians(28)))
 DRIVES = {"flap_leading": "slat", "flap_leading_inner": "slat", "flap_leading_outer": "slat", "flaperon": "trailing", "flaperon_outer": "trailing", "flap_trailing": "trailing", "aileron": "aileron", "rudder": "rudder", "tailplane": "stabilator", "wing": "fold"}
 
@@ -288,6 +290,30 @@ def gather(made, moving):
 	return soup
 
 
+def opened(soup, entries):
+	# What shows only with the legs down and every door open: which triangles, and in each of two poses which are there, without the wings'
+	# stores, their places and normals. The second is for a door that swings wide to let something by and shuts again: it is shaded at its
+	# widest. A door's outer skin and its edges stay as they are shut, or the crack round each would light up
+	drive = {j["drive"]: 1 for j in entries.values() if j.get("drive", "").startswith((*OPENERS, "stores"))} | {"lift.vane": 90}
+	riding, wide = set(), {}
+	for name, (carrier, _) in soup.nodes.items():
+		j = entries.get(name, {})
+		if carrier in riding or name.startswith("launcher_") or j.get("drive", "").startswith(OPENERS):
+			riding.add(name)
+			if "_door" in name:
+				most = max((k[1] for k in j["keys"]), key=abs)
+				if abs(most) > 2 * abs(j["keys"][-1][1]):
+					wide[name] = {**j, "keys": [[0, most], [1, most]]}
+	bared = np.array([0 if n not in riding or f in ("skin", "radome") else 2 if n in wide else 1 for n, f in zip(soup.node, soup.paint)])
+	ahead = copy.copy(soup)
+	ahead.places = soup.places + soup.normals
+	poses = []
+	for standing in (entries, entries | wide)[: bared.max()]:
+		places, there = unseen.posed(soup, standing, sheds(), drive, ())
+		poses.append((there & ~np.array([n.startswith(("pylon_", "pod")) for n in soup.node]), places, unseen.posed(ahead, standing, sheds(), drive, ())[0] - places))
+	return bared, poses, NEAR
+
+
 def lay(soup, sizes):
 	# The faces on their sheets: metres a texel by triangle
 	piece = np.floor(paint.inches(soup.places.mean(1))[:, 0] / 130).astype(int)        # a long body is cut across, so that its length does not set the scale
@@ -353,7 +379,7 @@ def measured():
 	# The sizes each distant stage stands in below, which claude/scripts/air/stagemeasure.py measures in the game into the shipped points file:
 	# carried over they are what the last model measured, so measure again after changing a model or a distant stage
 	try:
-		stages = json.load(open(os.path.join(HERE, "..", "..", "web", "src", "assets", airframe.JET + "-new.json"))).get("stages")
+		stages = json.load(open(os.path.join(HERE, "..", "..", "web", "src", "assets", airframe.JET + ".json"))).get("stages")
 	except FileNotFoundError:
 		stages = None
 	return {"stages": stages} if stages else {}
@@ -391,7 +417,7 @@ def main():
 	tell("laid on their sheets")
 	sky = None
 	if not draft:
-		key, bake = shade.occlusion(soup, sizes, np.array([moving.get(n, (0, {"motion": "morph"}))[1]["motion"] != "morph" for n in soup.node]), REACH, SAMPLES, options.get("--scratch"))
+		key, bake = shade.occlusion(soup, sizes, np.array([moving.get(n, (0, {"motion": "morph"}))[1]["motion"] != "morph" for n in soup.node]), REACH, SAMPLES, options.get("--scratch"), opened=opened(soup, {n: e for n, (_, e, _) in moving.items() if e}))
 		sky = sheets.kept(options.get("--cache"), "occlusion", key, bake)
 		tell("shaded")
 	plain = {name: tuple(paint.SPEC["finishes"].get(name, [[0.5, 0.5, 0.5], 0.05, 0.0])) for name in PLAIN.values()}

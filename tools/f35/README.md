@@ -31,11 +31,13 @@ the other way, and `build.py` reverses every rotation axis and winding as it wri
 - `cockpit.py`: the canopy, the pilot, and the cockpit outside views see, taken from the detailed one.
 - `parts.py`: `nodes()`, every node as triangles by finish, and `rig()`, every joint with its keys.
 - `paint.py`: colours, joints, markings and wear. `python3 -B paint.py OUT.jpg CHART u0 u1 v0 v1 WIDTH` draws a piece of the
-  skin's paint without a build. `shade.py`, `occlude.py`: the shading. `build.py`: sheets, paint, model and points file.
+  skin's paint without a build. `shade.py`, `occlude.py`: the shading, the
+  share of the sky each texel sees. What shows only open (`build.py` `opened()`: legs, launchers, the insides of doors) is shaded
+  as it stands open, by what lies within 24 in, as the F/A-18C's; a door's outer skin and edges as they are shut. `build.py`: sheets, paint, model and points file.
 - `lift.py`: the B's fan, vanes, doors and turning nozzle. `pod.py`: the B's and C's gun pods.
 - `unseen.py`, `skies.py`: what nobody can ever see, left out of a build unless it is given `--whole`. `flat.py`: the reliefs
   too flat to see, left out of every build.
-- `far.py`: the distant models, cut from a `--whole` build. Then `../fa18c/decimate.py`, `far.py --grey` and `../fa18c/farcheck.py` in turn, and packed by `../gltfpack-native -i FAR.glb -o f35a-far-new.glb -cc -kn` in the build sandbox, with a scratch folder holding the tool and the model as its `BWRAP_PROJECT` (it cannot write here). `pack.py`: a build packed for the game, in fewer draws.
+- `far.py`: the distant models, cut from a `--whole` build. Then `../fa18c/decimate.py`, `far.py --grey` and `far.py --judge` in turn (its header has the commands), which runs `../fa18c/farcheck.py`'s checks and holds each part's colour, and the share of the sky it sees, to the jet's as both show from 26 ways round, and packed by `../gltfpack-native -i FAR.glb -o f35a-far.glb -cc -kn` in the build sandbox, with a scratch folder holding the tool and the model as its `BWRAP_PROJECT` (it cannot write here). `pack.py`: a build packed for the game, in fewer draws.
 - `look.py`: pictures and overlays on the photos without Blender (`--drive NAME=SHARE`, `--bare`).
 - `check.py`: poses the built file as the engine does and compares it with the rig; fails sections that cross, dips at
   the middle line, anything inside that stands through the skin, any part of the body that is missing, and faces turned
@@ -79,7 +81,7 @@ the other way, and `build.py` reverses every rotation axis and winding as it wri
     python3 -B clear.py OUT.glb OUT.json
     python3 -B interior_build.py OUT.glb OUT.json [--draft] [--cache DIR]
     python3 -B interior_check.py && python3 -B interior_form.py
-    python3 -B ../texswap.py OUT.glb ../../web/src/assets/f35-cockpit-new.glb uastc "" 3        (the cockpit's pictures packed for the graphics card: 90 MB there instead of 358)
+    python3 -B ../texswap.py OUT.glb ../../web/src/assets/f35-cockpit.glb uastc "" 3        (the cockpit's pictures packed for the graphics card: 90 MB there instead of 358)
 
 `--draft` skips the occlusion, and keeps every face unless given `--lean`. The checks want every face, so run them on a
 `--draft` or `--whole` build. The points file carries over the shipped one's `stages`: measure them again after a change. Run each through `claude/scripts/heavy.py`: 3 GB for the painted exterior, 1.5 for the

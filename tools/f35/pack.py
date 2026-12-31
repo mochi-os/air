@@ -255,7 +255,7 @@ def main():
 	else:
 		base.IMAGES = IMAGES
 		base.packed(made, out, QUALITY)
-	out.with_suffix(".json").write_text(json.dumps({**document, **measured(f"{out.stem}-new.json")}, indent=1) + "\n")
+	out.with_suffix(".json").write_text(json.dumps({**document, **measured(f"{out.stem}.json")}, indent=1) + "\n")
 	problems = compare(source, ford.plain(out), document)
 	for p in problems:
 		print("FAIL", p)

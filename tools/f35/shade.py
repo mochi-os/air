@@ -15,9 +15,11 @@ import sheets
 BAND = 2**22        # texels baked at a time
 
 
-def occlusion(soup, sizes, moving, reach, samples, folder=None, knobs=None):
+def occlusion(soup, sizes, moving, reach, samples, folder=None, knobs=None, opened=None):
 	# As sheets.occlusion: the key of, and a call that makes, the share of the sky each texel sees, 0..255 by sheet. knobs: {node: (its
-	# place, its axis, from, to)} for those that turn far, in the engine's axes and radians: shaded over their whole travel
+	# place, its axis, from, to)} for those that turn far, in the engine's axes and radians: shaded over their whole travel. opened: what
+	# shows only where the moving parts stand open, by triangle: in which pose (1, 2, ..., 0 for what does not), each pose's triangles that are
+	# there, their places and normals, and how far off another shades them then, metres
 	names = list(sizes)
 	number = {n: i for i, n in enumerate(names)}
 	arrays = {"places": soup.places.astype(np.float32), "normals": soup.normals.astype(np.float32), "uv": soup.uv.astype(np.float32), "sheet": np.array([number.get(w, -1) for w in soup.wears]),
@@ -26,6 +28,11 @@ def occlusion(soup, sizes, moving, reach, samples, folder=None, knobs=None):
 		order = {n: i for i, n in enumerate(sorted(knobs))}
 		arrays["turn"] = np.array([order.get(n, -1) for n in soup.node])
 		arrays["hinges"] = np.array([[*place, *axis, low, high] for place, axis, low, high in (knobs[n] for n in order)], float)
+	if opened:
+		bared, poses, near = opened
+		arrays |= {"bared": np.asarray(bared, np.int64), "near": np.float64(near)}
+		for g, (there, places, normals) in enumerate(poses, 1):
+			arrays |= {f"there{g}": np.asarray(there, bool), f"standing{g}": places.astype(np.float32), f"facing{g}": normals.astype(np.float32)}
 	script = Path(__file__).resolve().parent / "occlude.py"
 
 	def bake():

@@ -3,9 +3,8 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
-// The F-35A, F-35C and F-35B (claude/plans/air-f35.md) while they are made: what
-// tools/f35 has built, kept out of git beside the game's models, so a clone
-// without a build lists none.
+// The F-35A, F-35C and F-35B (claude/plans/air-f35.md): what tools/f35 has built,
+// by file name.
 import type { Object3D } from 'three'
 
 import { built as rounds, type Carriage, type Hardpoint, type Kind } from './hang'
@@ -14,7 +13,7 @@ import type { Jet } from './raptor'
 import { copy } from './skins'
 import { PODS } from './stores'
 
-const files = import.meta.glob<string>(['../assets/f35[abc]-new.glb', '../assets/f35[abc]-far-new.glb', '../assets/f35-cockpit-new.glb'], {
+const files = import.meta.glob<string>(['../assets/f35[abc].glb', '../assets/f35[abc]-far.glb', '../assets/f35-cockpit.glb'], {
   query: '?url',
   import: 'default',
   eager: true,
@@ -119,8 +118,8 @@ CONTACTS.f35b = CONTACTS.f35a // the A's own legs
 
 type Document = { points: Points; joints: unknown; motion?: unknown; stages?: Record<string, number> }
 const documents = Object.fromEntries(
-  Object.entries(import.meta.glob<Document>(['../assets/f35a-new.json', '../assets/f35c-new.json', '../assets/f35b-new.json'], { import: 'default', eager: true })).map(
-    ([path, document]) => [path.slice(path.lastIndexOf('/') + 1).replace('-new.json', ''), document]
+  Object.entries(import.meta.glob<Document>(['../assets/f35a.json', '../assets/f35c.json', '../assets/f35b.json'], { import: 'default', eager: true })).map(
+    ([path, document]) => [path.slice(path.lastIndexOf('/') + 1).replace('.json', ''), document]
   )
 )
 
@@ -134,13 +133,13 @@ const SIZES: Record<string, { length: number; stance: number; weight: number; ar
 
 function row(kind: string) {
   const document = documents[kind]
-  const url = built[`${kind}-new.glb`]
+  const url = built[`${kind}.glb`]
   if (!document?.points.hardpoints || !url) return null
   document.points.carriage = carriage(document.points)
   const { length, stance, weight, area } = SIZES[kind]
   return {
-    ...(built['f35-cockpit-new.glb'] && { cockpit: () => import('./lightning-station').then((m) => m.within(document.points.eye!)) }), // all three jets', loaded for the pilot's own alone (station.ts)
-    far: built[`${kind}-far-new.glb`], // its distant stages, once built
+    ...(built['f35-cockpit.glb'] && { cockpit: () => import('./lightning-station').then((m) => m.within(document.points.eye!)) }), // all three jets', loaded for the pilot's own alone (station.ts)
+    far: built[`${kind}-far.glb`], // its distant stages, once built
     stages: document.stages,
     length,
     shine: { roughness: 0.51, metalness: 0 }, // its distant stages': the mean of its paint's own surface map

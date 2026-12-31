@@ -12,10 +12,9 @@ import { bounds, fit, fly, point, rings, type Fitted, type Points } from './cock
 import { carriage, clean, CONTACTS, rows, value, type Points as Places } from './lightning'
 
 // The F-35's detailed cockpit (tools/f35/interior_build.py) as the game's own
-// reader takes it. The build stays out of git until it ships, so a clone
-// without it skips this; AIR_LIGHTNING_COCKPIT names another build's files,
-// less their endings.
-const at = process.env.AIR_LIGHTNING_COCKPIT ?? fileURLToPath(new URL('../assets/f35-cockpit-new', import.meta.url))
+// reader takes it. AIR_LIGHTNING_COCKPIT names another build's files, less
+// their endings.
+const at = process.env.AIR_LIGHTNING_COCKPIT ?? fileURLToPath(new URL('../assets/f35-cockpit', import.meta.url))
 const HANDS = ['stick', 'throttle', 'seat'] // what a hand reaches round, which hides nothing from the pointer
 
 // load reads a model without its pictures, which node cannot decode.
@@ -177,7 +176,7 @@ describe('the F-35 as the game draws it', () => {
 // parts (engine.ts shed_panels): its lamps, and its outer pylon. AIR_LIGHTNING_JETS
 // names another folder to take the jets from.
 describe.each(['f35a', 'f35c', 'f35b'])('%s with a wing torn off', (kind) => {
-  const file = `${process.env.AIR_LIGHTNING_JETS ?? fileURLToPath(new URL('../assets', import.meta.url))}/${kind}-new`
+  const file = `${process.env.AIR_LIGHTNING_JETS ?? fileURLToPath(new URL('../assets', import.meta.url))}/${kind}`
   it.skipIf(!existsSync(`${file}.glb`))('loses what stands outboard of the tear', async () => {
     const { points } = JSON.parse(readFileSync(`${file}.json`, 'utf8')) as { points: Places & { sheds: Record<string, string>; lights: Record<string, { node: string }> } }
     const jet = await load(`${file}.glb`)

@@ -12,7 +12,7 @@ import { fresh, SIZE } from './panorama'
 import { CAUTIONS, type Canvas, type Flight, type Game, type Pen, type Station, type Wire } from './station'
 
 const D = Math.PI / 180, MILE = 1852
-const file = fileURLToPath(new URL('../assets/f35-cockpit-new.json', import.meta.url))
+const file = fileURLToPath(new URL('../assets/f35-cockpit.json', import.meta.url))
 const there = existsSync(file)
 const points = (there ? JSON.parse(readFileSync(file, 'utf8')) : null) as Points & { cockpit: { screens: Record<string, unknown>; lamps: Record<string, unknown> } }
 const engine = readFileSync(fileURLToPath(new URL('./engine.ts', import.meta.url)), 'utf8')
