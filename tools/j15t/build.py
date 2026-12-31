@@ -25,6 +25,7 @@ import look  # noqa: E402
 import paint  # noqa: E402
 import parts as built  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 import unseen  # noqa: E402
 
@@ -156,20 +157,8 @@ def export(parts, rig, path, options):
 def painted(parts, rig, objects, corners, texel, sizes, made, options):
 	# The sheets' colour and surface maps (occlusion, roughness, metalness), onto their materials
 	things = [objects[name] for name in parts]
-	panes = []      # glass shades nothing: its corners stand far off while the occlusion is baked
-	for thing in things:
-		mesh = thing.data
-		slots = [i for i, slot in enumerate(thing.material_slots) if slot.material.name in CLEAR]
-		corner = np.unique([v for polygon in mesh.polygons if polygon.material_index in slots for v in polygon.vertices]).astype(int)
-		if len(corner):
-			at = np.empty(len(mesh.vertices) * 3, np.float32)
-			mesh.vertices.foreach_get("co", at)
-			panes.append((mesh, at.copy()))
-			at.reshape(-1, 3)[corner] += 1000
-			mesh.vertices.foreach_set("co", at)
-			mesh.update()
 	axes = np.array([[-1.0, 0, 0], [0, 0, -1], [0, 1, 0]])      # built.metres() without its shift
-	folder, shades = options.get("--cache"), {}
+	folder, shades, skies = options.get("--cache"), {}, {}
 	for pose in (None, *OPEN):
 		wanted = {n: size for n, size in sizes.items() if (n == pose if pose else n not in OPEN)}
 		stand = look.places(rig, OPEN.get(pose, {}))
@@ -187,14 +176,12 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 		key.add(*sheets.shading(things))
 		key.code(sheets.occlusion)
 		shades |= cache.fetch(folder, group, key, things, lambda: sheets.occlusion(things, wanted, SHADED, REACH))
+		skies |= dict.fromkeys(wanted, slivers.Sky(things, REACH))
 		for thing in things:      # Blender 5.0.1 goes on reading the given normals from memory it has freed once a cached bake's UVs are laid back
 			thing.data.update()
 		print(f"shaded: {', '.join(wanted)}", flush=True)
 	for thing in things:
 		thing.matrix_world = Matrix.Identity(4)
-	for mesh, at in panes:
-		mesh.vertices.foreach_set("co", at)
-		mesh.update()
 	bpy.context.view_layer.update()
 	place, coat = Path(options.get("--images") or tempfile.mkdtemp()), paint.Paint()
 	for name, size in sizes.items():
@@ -206,6 +193,8 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 		finishes = sorted({parts[n].finishes[k] for n, k in owners})
 		finish = np.array([finishes.index(parts[n].finishes[k]) for n, k in owners])
 		normal = np.array([facing(parts[n], k) for n, k in owners], np.float32)
+		isle, coarse = sheets.islands(parts, lambda q: face.reshape(-1)[q], owners, size, shades[name])
+		shade = slivers.Shade(shades[name], coarse, isle, owners, parts, corners[name], size, skies[name])
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 		sheen[:] = (255, 140, 0)
 		where, face, total = where.reshape(-1, 3), face.reshape(-1), np.zeros(3)
@@ -225,7 +214,7 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 						colour[mine], surface[mine] = coat.fitting(p[mine], finishes[one])
 			total += colour.sum(0)
 			image[k] = paint.encoded(colour) * 255 + 0.5
-			sheen[k, 0] = np.clip(sheets.finer(shades[name], k // size, k % size, size), 0, 1) * 255 + 0.5
+			sheen[k, 0] = np.clip(shade.at(k // size, k % size, isle[f], f, where[k]), 0, 1) * 255 + 0.5
 			sheen[k, 1:] = np.clip(surface, 0, 1) * 255 + 0.5
 		image[~covered.reshape(-1)] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]

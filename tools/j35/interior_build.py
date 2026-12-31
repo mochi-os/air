@@ -25,6 +25,7 @@ import interior  # noqa: E402
 import lining  # noqa: E402
 import paint  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 import unseen  # noqa: E402
 import unseen_seat  # noqa: E402
@@ -183,6 +184,9 @@ def painted(parts, objects, corners, texel, materials, sizes, options):
 	if "pane" in objects:
 		objects["pane"].hide_render = True
 	shades = cache.fetch(options.get("--cache"), "occlusion", key, things, lambda: sheets.occlusion(things, sizes, shaded, REACH))
+	sky = slivers.Sky(things, REACH)
+	for thing in things:      # Blender 5.0.1 goes on reading the given normals from memory it has freed once a cached bake's UVs are laid back
+		thing.data.update()
 	if "pane" in objects:
 		objects["pane"].hide_render = False
 	place, names = Path(options.get("--images") or tempfile.mkdtemp()), sorted(lining.COLOURS)
@@ -192,6 +196,8 @@ def painted(parts, objects, corners, texel, materials, sizes, options):
 		at, (to, of) = sheets.filled(covered), sheets.spread(covered)
 		finish = np.array([names.index(parts[n].finishes[k]) for n, k in owners])
 		normal = np.array([facing(parts[n], k) for n, k in owners], np.float32)
+		isle, coarse = sheets.islands(parts, raster.face, owners, size, shades[name])
+		shade = slivers.Shade(shades[name], coarse, isle, owners, parts, corners[name], size, sky)
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 		sheen[:] = (255, 140, 0)
 		total = np.zeros(3)
@@ -201,7 +207,7 @@ def painted(parts, objects, corners, texel, materials, sizes, options):
 			colour, surface = lining.paint(raster.place(k).astype(float) * 1000, normal[f].astype(float), finish[f], names, texel[name])
 			total += colour.sum(0, dtype=float)
 			image[k] = paint.encoded(colour) * 255 + 0.5
-			sheen[k, 0] = np.clip(sheets.finer(shades[name], k // size, k % size, size), 0, 1) * 255 + 0.5
+			sheen[k, 0] = np.clip(shade.at(k // size, k % size, isle[f], f, raster.place(k)), 0, 1) * 255 + 0.5
 			sheen[k, 1:] = surface * 255 + 0.5
 		image[~covered.reshape(-1)] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]

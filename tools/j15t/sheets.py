@@ -180,7 +180,7 @@ def shading(objects):
 
 def occlusion(objects, images, size, reach, samples=48):
 	# Cycles' ambient occlusion over every sheet at once: {material: (size,
-	# size)}. A material without a sheet bakes to a scrap
+	# size)}, and -1 where none was baked. A material without a sheet bakes to a scrap
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -188,11 +188,16 @@ def occlusion(objects, images, size, reach, samples=48):
 	scene.cycles.seed = 0
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	scene.world.light_settings.distance = reach
-	made, targets = {}, []
+	made, targets, glazed = {}, [], []
 	for m in sorted({slot.material for o in objects for slot in o.material_slots}, key=lambda m: m.name):
+		alpha = m.node_tree.nodes["Principled BSDF"].inputs["Alpha"]      # glass shades nothing. It stays where it is: moved off, it draws out the frame's faces that share its corners into a curtain
+		if alpha.default_value < 1:
+			glazed.append((alpha, alpha.default_value))
+			alpha.default_value = 0.0
 		wide = size if m.name in images else 8
 		image = made[m.name] = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -201,7 +206,9 @@ def occlusion(objects, images, size, reach, samples=48):
 	for o in objects:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = objects[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)      # each part's margin would be laid over the texels of those baked before it
+	for alpha, value in glazed:
+		alpha.default_value = value
 	out = {}
 	for m, target in targets:
 		image = made[m.name]
@@ -214,13 +221,16 @@ def occlusion(objects, images, size, reach, samples=48):
 	return out
 
 
-def finer(image, rows, columns, size):
-	# A coarser square image read between its texels at a finer one's
-	n = image.shape[0]
-	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
-	i, j = y.astype(np.int32), x.astype(np.int32)
-	f, g = (y - i).astype(np.float32), (x - j).astype(np.float32)
-	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
+def islands(parts, face, owners, fine, shade):
+	# Each face's island, by number, with -1 last for the bare sheet, and the island each texel of a baked sheet was baked from,
+	# -1 for none. `face` gives those of flat indices of the finer sheet, `fine` a side
+	number, size = {}, len(shade)
+	isle = np.array([number.setdefault((n, parts[n].islands[k]), len(number)) for n, k in owners] + [-1], np.int32)
+	middles = ((np.arange(size) + 0.5) * fine / size).astype(int)
+	coarse = np.where(shade < 0, -1, isle[face((middles[:, None] * fine + middles).ravel())].reshape(size, size))
+	missed = np.isin(isle, coarse, invert=True)
+	print(f"shade: {len(np.unique(isle[missed]))} of {len(number)} islands, {missed.sum()} faces, too thin for a baked texel", flush=True)
+	return isle, coarse
 
 
 def picture(array, file, quality):

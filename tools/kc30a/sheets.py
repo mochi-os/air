@@ -100,18 +100,20 @@ def layout(parts, sheet, weight, size):
 
 def raster(parts, corners, names, size):
 	# What each texel shows, from the islands' own faces (copies share them): its
-	# place (metres, Blender's axes), its finish and its island, each an index, -1
-	# for none. Rows run up from the sheet's bottom
+	# place (metres, Blender's axes), its finish, its island and its face, each an
+	# index, -1 for none. Rows run up from the sheet's bottom
 	islands = sorted({parts[n].islands[k] for n, rows in corners.items() for k in rows})
 	index, wears = {n: i for i, n in enumerate(islands)}, {n: i for i, n in enumerate(names)}
 	where = np.zeros((size, size, 3), np.float32)
 	finish, island = np.full((size, size), -1, np.int16), np.full((size, size), -1, np.int16)
+	face, owners = np.full((size, size), -1, np.int32), []
 	for name, rows in corners.items():
 		part = parts[name]
 		vertices = np.array(part.vertices)
 		for number, uv in rows.items():
 			if part.copies[number]:
 				continue
+			owners.append((name, number))
 			q, v = uv - 0.5, vertices[part.faces[number]]
 			for k in range(1, len(v) - 1):
 				a, b, c = q[0], q[k], q[k + 1]
@@ -131,7 +133,8 @@ def raster(parts, corners, names, size):
 				where[window][keep] = v[0] * (1 - b_ - c_) + v[k] * b_ + v[k + 1] * c_
 				finish[window][keep] = wears[part.finishes[number]]
 				island[window][keep] = index[part.islands[number]]
-	return where, finish, island, islands
+				face[window][keep] = len(owners) - 1
+	return where, finish, island, islands, face, owners
 
 
 def spread(covered, steps=GAP + 2):
@@ -150,8 +153,8 @@ def spread(covered, steps=GAP + 2):
 
 def occlusion(objects, copies, images, size, reach, samples=48):
 	# Cycles' ambient occlusion over every sheet at once: {material: (size,
-	# size)}. The copies' faces are moved off the sheets while it bakes, and a
-	# material without a sheet bakes to a scrap
+	# size)}, and -1 where none was baked. The copies' faces are moved off the
+	# sheets while it bakes, and a material without a sheet bakes to a scrap
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -164,6 +167,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 		wide = size if m.name in images else 8
 		image = made[m.name] = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -182,7 +186,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	for o in objects:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = objects[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)      # each part's margin would be laid over the texels of those baked before it
 	move(-2)
 	out = {}
 	for m, target in targets:
@@ -196,13 +200,10 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	return out
 
 
-def finer(image, rows, columns, size):
-	# A coarser square image read between its texels at a finer one's
-	n = image.shape[0]
-	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
-	i, j = y.astype(np.int32), x.astype(np.int32)
-	f, g = (y - i).astype(np.float32), (x - j).astype(np.float32)
-	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
+def baked(shade, island):
+	# The island each texel of a baked sheet was baked from, -1 for none, from those the finer sheet's texels show (raster())
+	middles = ((np.arange(len(shade)) + 0.5) * len(island) / len(shade)).astype(int)
+	return np.where(shade < 0, -1, island[np.ix_(middles, middles)])
 
 
 def picture(array, file, quality):

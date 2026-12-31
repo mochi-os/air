@@ -30,6 +30,7 @@ import cuts  # noqa: E402
 import gear  # noqa: E402
 import paint as painted  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import reverser  # noqa: E402
 import surfaces  # noqa: E402
 import tail  # noqa: E402
@@ -1701,7 +1702,7 @@ def dress(parts, every, rig, corners, texel, dense, made, folder):
 		mesh.polygons.foreach_get("loop_start", starts)
 		totals = np.diff(np.append(starts, len(mesh.loops)))
 		copies[name] = np.repeat(flags, totals).astype(np.float32)
-	shades = {}
+	shades, skies = {}, {}
 	# each face as it is seen: the skin with the gear, flaps and slats up and the doors shut, the gear, its bays and what the wing's surfaces uncover with all of it out
 	out = {"gear.main": 1.0, "gear.nose": 1.0, "gear.doors": 0.5, **surfaces.OUT, **tail.OUT, "reverser.left": 1.0, "reverser.right": 1.0}
 	kinds = {}     # {(its sheet, island, finish): whether it is one of those only seen uncovered}
@@ -1718,13 +1719,18 @@ def dress(parts, every, rig, corners, texel, dense, made, folder):
 			key.add([OPEN, SHADED], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in names))
 			key.code(sheets.occlusion)
 			shades.update({(name, shut): shade for name, shade in cache.fetch(folder, group, key, things, lambda: sheets.occlusion(things, copies, names, SHADED, OPEN)).items()})
+			skies[shut] = slivers.Sky(things, OPEN)
+			for thing in things:      # Blender 5.0.1 goes on reading the given normals from memory it has freed once a cached bake's UVs are laid back
+				thing.data.update()
 	pods = {"left": Pod(True), "right": Pod(False)}
 	panes = [pane(c)[0] * [1, side, 1] for c in PANES.values() for side in (1, -1)]
 	paint = painted.Paint(COLOURS, panes, {side: opening(Pod(side == "left")) for side in ("left", "right")}, share, bays.seams())
 	names = sorted(set(COLOURS) - set(PLAIN))
 	place = Path(tempfile.mkdtemp())
 	for name, size in SHEETS.items():
-		where, finish, island, islands = sheets.raster(parts, corners[name], names, size)
+		where, finish, island, islands, face, owners = sheets.raster(parts, corners[name], names, size)
+		number = {n: i for i, n in enumerate(islands)}
+		isle = np.array([number[parts[n].islands[k]] for n, k in owners])
 		covered = finish >= 0
 		rows, columns = np.nonzero(covered)
 		p = where[covered].astype(float)
@@ -1744,7 +1750,9 @@ def dress(parts, every, rig, corners, texel, dense, made, folder):
 		late = np.array([[kinds.get((name, i, n), False) for n in names] for i in islands])[island[covered], finish[covered]]
 		for shut in (False, True):   # the sky each sees, which the engine shades the light round it by
 			if (late == shut).any():
-				sheen[at[late == shut], 0] = np.clip(sheets.finer(shades[name, shut], rows[late == shut], columns[late == shut], size), 0, 1) * 255 + 0.5
+				mine, baked = late == shut, sheets.baked(shades[name, shut], island)
+				shade = slivers.Shade(shades[name, shut], baked, isle, owners, parts, corners[name], size, skies[shut])
+				sheen[at[mine], 0] = np.clip(shade.at(rows[mine], columns[mine], island[covered][mine], face[covered][mine], where[covered][mine]), 0, 1) * 255 + 0.5
 		sheen[at[finish[covered] == names.index("torn")], 0] = 140   # what a break lays open, which nothing sees while it is whole
 		sheen[at, 1:] = surface * 255 + 0.5
 		sheen[to] = sheen[of]

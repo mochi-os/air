@@ -27,6 +27,7 @@ import paint  # noqa: E402
 import parts as built  # noqa: E402
 import points  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 import unseen  # noqa: E402
 
@@ -121,12 +122,7 @@ def export(parts, rig, path, options):
 			raise RuntimeError(f"{name}: the mesh had faces Blender finds invalid")
 		if name in normals:
 			sheets.given(mesh, normals[name])
-			back = np.empty(len(mesh.loops) * 3, np.float32)
-			mesh.corner_normals.foreach_get("vector", back)
-			turned = np.degrees(np.arccos(np.clip((back.reshape(-1, 3) * normals[name].reshape(-1, 3)).sum(1), -1, 1)))
-			off = ~(turned <= 0.2)      # and one with no shading at all
-			if off.any():
-				raise RuntimeError(f"{name}: {off.sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
+			held(name, mesh, normals[name])
 		else:
 			mesh.set_sharp_from_angle(angle=math.radians(thin.CREASE))
 		thing = objects[name] = bpy.data.objects.new(name, mesh)
@@ -144,6 +140,8 @@ def export(parts, rig, path, options):
 			bpy.context.scene.collection.objects.link(objects[name])
 	if not draft:
 		painted(parts, rig, objects, corners, texel, sizes, made, options)
+	for name, way in normals.items():
+		held(name, objects[name].data, way)
 	for name in flex.BENT:      # after the paint, whose bake moves corners a key would hold
 		bend(rig, name, objects[name])
 	for name, thing in objects.items():
@@ -155,6 +153,16 @@ def export(parts, rig, path, options):
 		thing.location = at
 	bpy.context.view_layer.update()
 	bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, use_selection=False, export_apply=False, export_animations=False, export_extras=False, export_morph=True)
+
+
+def held(name, mesh, way):
+	# Stops the build unless every corner of a mesh is shaded as way (N, 3) has it
+	back = np.empty(len(mesh.loops) * 3, np.float32)
+	mesh.corner_normals.foreach_get("vector", back)
+	turned = np.degrees(np.arccos(np.clip((back.reshape(-1, 3) * way.reshape(-1, 3)).sum(1), -1, 1)))
+	off = ~(turned <= 0.2)      # and one with no shading at all
+	if off.any():
+		raise RuntimeError(f"{name}: {off.sum()} corners shaded up to {turned.max():.0f} degrees off what was asked")
 
 
 def bend(rig, name, thing):
@@ -173,20 +181,8 @@ def bend(rig, name, thing):
 def painted(parts, rig, objects, corners, texel, sizes, made, options):
 	# The sheets' colour and surface maps (occlusion, roughness, metalness), onto their materials
 	things = [objects[name] for name in parts]
-	panes = []      # glass shades nothing: its corners stand far off while the occlusion is baked
-	for thing in things:
-		mesh = thing.data
-		slots = [i for i, slot in enumerate(thing.material_slots) if slot.material.name in CLEAR]
-		corner = np.unique([v for polygon in mesh.polygons if polygon.material_index in slots for v in polygon.vertices]).astype(int)
-		if len(corner):
-			at = np.empty(len(mesh.vertices) * 3, np.float32)
-			mesh.vertices.foreach_get("co", at)
-			panes.append((mesh, at.copy()))
-			at.reshape(-1, 3)[corner] += 1000
-			mesh.vertices.foreach_set("co", at)
-			mesh.update()
 	axes = np.array([[-1.0, 0, 0], [0, 0, -1], [0, 1, 0]])      # built.metres() without its shift
-	folder, shades = options.get("--cache"), {}
+	folder, shades, skies = options.get("--cache"), {}, {}
 	for pose in (None, *OPEN):
 		wanted = {n: size for n, size in sizes.items() if (n == pose if pose else n not in OPEN)}
 		stand = look.places(rig, OPEN.get(pose, {}))
@@ -205,12 +201,12 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 		key.add(*sheets.shading(things))      # and the shading each corner was given, which the key does not read
 		key.code(sheets.occlusion)
 		shades |= cache.fetch(folder, group, key, things, lambda: sheets.occlusion(things, wanted, SHADED, REACH))
+		skies |= dict.fromkeys(wanted, slivers.Sky(things, REACH))
+		for thing in things:      # Blender 5.0.1 goes on reading the given normals from memory it has freed once a cached bake's UVs are laid back
+			thing.data.update()
 		print(f"shaded: {', '.join(wanted)}", flush=True)
 	for thing in things:
 		thing.matrix_world = Matrix.Identity(4)
-	for mesh, at in panes:
-		mesh.vertices.foreach_set("co", at)
-		mesh.update()
 	bpy.context.view_layer.update()
 	place, coat = Path(options.get("--images") or tempfile.mkdtemp()), paint.Paint()
 	for name, size in sizes.items():
@@ -222,6 +218,8 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 		finishes = sorted({parts[n].finishes[k] for n, k in owners})
 		finish = np.array([finishes.index(parts[n].finishes[k]) for n, k in owners])
 		normal = np.array([facing(parts[n], k) for n, k in owners], np.float32)
+		isle, coarse = sheets.islands(parts, raster.face, owners, size, shades[name])
+		shade = slivers.Shade(shades[name], coarse, isle, owners, parts, corners[name], size, skies[name])
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 		sheen[:] = (255, 140, 0)
 		total = np.zeros(3)
@@ -239,7 +237,7 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 						colour[mine], surface[mine] = coat.fitting(p[mine], finishes[one])
 			total += colour.sum(0, dtype=float)
 			image[k] = paint.encoded(colour) * 255 + 0.5
-			sheen[k, 0] = np.clip(sheets.finer(shades[name], k // size, k % size, size), 0, 1) * 255 + 0.5
+			sheen[k, 0] = np.clip(shade.at(k // size, k % size, isle[f], f, raster.place(k)), 0, 1) * 255 + 0.5
 			sheen[k, 1:] = np.clip(surface, 0, 1) * 255 + 0.5
 		image[~covered.reshape(-1)] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]
