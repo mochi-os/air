@@ -23,7 +23,7 @@ export const hull: string | undefined = built['type055.glb'] ?? built['type055-n
 // missiles is her missile as tools/type055/missiles has built it, the HHQ-9, by
 // its file's name, to its url, for the model viewer. Her HQ-10 is the Fujian's
 // (fujian.ts).
-const rounds = import.meta.glob<string>('../assets/hhq9{,-far}-new.glb', { query: '?url', import: 'default', eager: true })
+const rounds = import.meta.glob<string>('../assets/hhq9{,-far}.glb', { query: '?url', import: 'default', eager: true })
 export const missiles: Record<string, string> = Object.fromEntries(Object.entries(rounds).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]))
 
 // marks is what another ship of her class wears instead, by its file's name, to

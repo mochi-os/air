@@ -11,6 +11,7 @@ python3 -I round.py check FOLDER/hq10-part.glb FOLDER/hq10-part.json    # as bui
 python3 -I round.py whole FOLDER/hq10.glb FOLDER/hq10.json              # as it ships
 python3 -I round.py ledger                                              # the guesses in facts.json against GUESSES
 python3 -P far.py FOLDER hq10=FOLDER/hq10.glb                           # its distant stage
+python3 -B ../../a10/pack.py FOLDER/hq10.glb ../../../web/src/assets/hq10.glb   # packed for the game
 ```
 
 - **`round.py`** runs the shared missile build (`../../missiles/build.py`) without changing it, through the helpers of the
@@ -20,6 +21,8 @@ python3 -P far.py FOLDER hq10=FOLDER/hq10.glb                           # its di
   open).
 - **`far.py`** draws the distant stage from the same facts as closed solids, in the painted missile's mean colours: thinned from
   the missile, as the other ships' rounds are, it tore open at the nose. Its check refuses any open edge.
+- **Packed** last: its pictures in KTX2, which stay compressed on the graphics card (a quarter of the memory there), every
+  other byte as built. `../../a10/pack.py` does it and compares the two.
 - **In the game's files** it sits as `hq10.glb` with its `.json` and `hq10-far.glb`, which the model viewer lists
   (`web/src/game/fujian.ts`).
 

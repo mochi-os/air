@@ -11,6 +11,7 @@ python3 -I round.py check hhq9 FOLDER/hhq9-part.glb FOLDER/hhq9-part.json    # a
 python3 -I round.py whole hhq9 FOLDER/hhq9.glb FOLDER/hhq9.json              # as it ships
 python3 -I round.py ledger                                                   # the guesses in facts.json against GUESSES
 python3 -P far.py FOLDER hhq9=FOLDER/hhq9.glb                                # its distant stage
+python3 -B ../../a10/pack.py FOLDER/hhq9.glb ../../../web/src/assets/hhq9.glb   # packed for the game
 ```
 
 - **`round.py`** runs the shared missile build (`../../missiles/build.py`) without changing it, through the Ford's missiles'
@@ -18,6 +19,8 @@ python3 -P far.py FOLDER hhq9=FOLDER/hhq9.glb                                # i
   body that widens along its length, and vanes in the motor's jet. The shared build has two sets of fins, `fins` and `wings`;
   the vanes are its `wings`, renamed `vane_...` in the finished model and points file.
 - **Drive**: `control` turns the four fins and the four vanes together, in degrees.
+- **Packed** last: its pictures in KTX2, which stay compressed on the graphics card (a quarter of the memory there), every
+  other byte as built. `../../a10/pack.py` does it and compares the two.
 - **In the game's files** it sits as `hhq9.glb` with its `.json` and `hhq9-far.glb`, which the model viewer lists
   (`web/src/game/type055.ts`).
 
