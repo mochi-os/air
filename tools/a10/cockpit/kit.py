@@ -400,8 +400,8 @@ class Pit(Model):
 		f = face.moved(u, v, 0, turn)
 		# its hexagonal nut, the threaded neck standing out of it, and the slot across that the lever works in, the seal's orange in it
 		# (dvidsv953583-t2807_5)
-		self.solid("fixed", f"nut.{name}", f, circle(nut, 6, (hash_(name) % 60) * np.pi / 180), -0.5, 2.4, "metal", 0.5)
-		self.turned("fixed", f"nut.{name}.neck", f, 0, 0, [(nut * 0.74, 2.0), (nut * 0.74, 4.1), (nut * 0.64, 4.7)], "metal", 14, smooth=False)
+		self.solid("fixed", f"nut.{name}", f, circle(nut, 6, (hash_(name) % 60) * np.pi / 180), -0.5, 2.4, "nut", 0.5)
+		self.turned("fixed", f"nut.{name}.neck", f, 0, 0, [(nut * 0.74, 2.0), (nut * 0.74, 4.1), (nut * 0.64, 4.7)], "nut", 14, smooth=False)
 		self.flat("fixed", f"nut.{name}.slot", f, rectangle(nut * 0.56, nut * 1.12, nut * 0.2), 4.78, "dark")
 		self.flat("fixed", f"nut.{name}.seal", f, rectangle(nut * 0.30, nut * 0.94, nut * 0.1), 4.86, "orange")
 		kind = {"positions": len(points), "rest": rest} | ({"springs": springs} if springs else {}) | ({"holds": holds} if holds else {})

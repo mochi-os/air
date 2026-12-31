@@ -22,6 +22,9 @@ import sheets  # noqa: E402
 import thin  # noqa: E402
 
 
+DEEP = 0.07      # the least share of the sky any face is given: in the deepest corners a ray or two decides the bake, and the floor came out in black blots
+
+
 class Dress:
 	# How a model is dressed. sheets: {material: texels a side}; sheet(part,
 	# island, finish) -> the material a face wears, one not in `sheets` a flat
@@ -333,6 +336,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 			own = which == k
 			if own.any():
 				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
+		shade = np.hypot(shade, DEEP).clip(0, 1).astype(np.float32)
 		if dirt:
 			nook = np.clip(sheets.finer(dirt[name], rows, columns, size), 0, 1).astype(np.float32)
 			fine = worn.scales(parts, corners[name], islands)[laid]
