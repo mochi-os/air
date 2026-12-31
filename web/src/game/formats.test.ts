@@ -4,9 +4,9 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 
 import { expect, test } from 'vitest'
-import { DEFAULTS, DISPLAYS, FAILURES, FORMATS, LISTS, SIZE, draw, enter, fresh, keys, legend, press, scale, show, swap, touch, type Contact, type Formats, type Format, type Place, type State } from './formats'
-import type { Context } from './panorama'
+import { DEFAULTS, DISPLAYS, FAILURES, FORMATS, LISTS, SIZE, draw, enter, fresh, keys, legend, paged, press, scale, show, swap, touch, type Contact, type Formats, type Format, type Place, type State } from './formats'
 
+type Context = Parameters<typeof draw>[0]
 const D = Math.PI / 180
 const enemy: Contact = { name: 'bandit', letter: 'A', north: 20000, east: 9000, altitude: 8000, heading: 180 * D, speed: 250, kind: 'hostile', chosen: 1, radar: true, infrared: false, link: false, ranged: true, age: 0 }
 const wing: Contact = { ...enemy, name: 'wingman', letter: 'W', north: -4000, east: 15000, kind: 'friend', chosen: 0, radar: false, link: true }
@@ -35,12 +35,13 @@ const broken = flying({
   warnings: [{ name: 'unheard of', words: 'UNHEARD OF', level: 'warning' }, ...Object.keys(FAILURES).flatMap((name) => (['warning', 'caution', 'advisory'] as const).map((level) => ({ name, words: name.toUpperCase(), level })))],
 })
 
-interface Said { words: string; x: number; y: number }
+interface Said { words: string; x: number; y: number; size: number; align: string }
 // listen is a context that keeps the words drawn on it, and fails on a number
-// that is none or a transform left on.
-function listen(work: (c: Context) => void): Said[] {
+// that is none or a transform left on. ends takes the points its lines run through.
+function listen(work: (c: Context) => void, ends: number[][] = []): Said[] {
   const said: Said[] = [], kept: Record<string, unknown> = {}
-  let at = { x: 0, y: 0 }
+  let at = { x: 0, y: 0, scale: 1 }
+  const placed = (x: unknown, y: unknown) => ({ x: at.x + at.scale * Number(x), y: at.y + at.scale * Number(y) })
   const stack: (typeof at)[] = []
   work(new Proxy(kept, {
     get(target, name: string) {
@@ -49,8 +50,10 @@ function listen(work: (c: Context) => void): Said[] {
         for (const v of list.flat()) if (typeof v === 'number') expect(Number.isFinite(v), `${name}(${list})`).toBe(true)
         if (name === 'save') stack.push({ ...at })
         else if (name === 'restore') at = stack.pop()!
-        else if (name === 'translate') at = { x: at.x + Number(list[0]), y: at.y + Number(list[1]) }
-        else if (name === 'fillText') said.push({ words: String(list[0]), x: at.x + Number(list[1]), y: at.y + Number(list[2]) })
+        else if (name === 'translate') at = { ...at, ...placed(list[0], list[1]) }
+        else if (name === 'scale') at = { ...at, scale: at.scale * Number(list[0]) }
+        else if (name === 'moveTo' || name === 'lineTo') ends.push(Object.values(placed(list[0], list[1])))
+        else if (name === 'fillText') said.push({ words: String(list[0]), ...placed(list[1], list[2]), size: at.scale * parseFloat(String(kept.font)), align: String(kept.textAlign) })
       }
     },
     set(target, name: string, value) {
@@ -141,6 +144,28 @@ test('the warnings key stands only while something is wrong, and opens the worst
   expect(words(f, bad).join(' ')).toContain('LESSER')
 })
 
+// The glass stands behind its frame. How much of it that hides from the seat was
+// read off the model by rays from the eye, over the seat's whole travel: at the
+// top 37 dots, 47 at a corner; at the side nearer the pilot 21, 35 at its corner.
+test('no page puts words where the frame hides them, and its lines run on to the edges', () => {
+  const s = flying({ contacts: [], threats: [], warnings: broken.warnings.slice(0, 12) })
+  for (const format of FORMATS)
+    for (const flag of [null, ...FLAGS])
+      for (const display of ['left', 'right'] as const)
+        for (const w of listen((c) => draw(c, showing(format, flag ? { [flag]: !fresh()[flag] } : {}), s, display))) {
+          const said = `${format} ${flag} ${display} "${w.words}"`, top = w.y - 0.36 * w.size // the font's capitals
+          expect(top, said).toBeGreaterThan(47)
+          expect(w.y + 0.36 * w.size, said).toBeLessThan(SIZE)
+          if (w.align === (display === 'left' ? 'right' : 'left')) expect(display === 'left' ? SIZE - w.x : w.x, said).toBeGreaterThan(top < 90 ? 35 : 21)
+        }
+  for (const [format, over, sides] of [['awareness', {}, 'left right top foot'], ['attack', {}, 'left right top foot'], ['attack', { plan: true }, 'top'], ['elevation', {}, 'left right'], ['elevation', { scope: true }, 'left right']] as const) {
+    const ends: number[][] = []
+    listen((c) => draw(c, showing(format, over), s, 'left'), ends)
+    const past = { left: ends.some(([x]) => x < 0), right: ends.some(([x]) => x > SIZE), top: ends.some(([, y]) => y < 0), foot: ends.some(([, y]) => y > SIZE) }
+    for (const side of sides.split(' ')) expect(past[side as keyof typeof past], `${format} ${JSON.stringify(over)} ${side}`).toBe(true)
+  }
+})
+
 test('the stores page offers each weapon aboard once, and asks for the one pressed', () => {
   const f = showing('stores'), s = flying()
   const names = (['left_2', 'left_3', 'left_4', 'left_5'] as const).map((place) => press(f, s, 'left', place))
@@ -152,10 +177,11 @@ test('the stores page offers each weapon aboard once, and asks for the one press
 test('the cursor finds a track where each page draws it', () => {
   const s = flying()
   for (const [format, over] of [['awareness', {}], ['situation', { tactical: true }], ['attack', {}], ['attack', { plan: true }], ['elevation', {}], ['elevation', { scope: true }]] as const) {
-    const f = showing(format, over), at = listen((c) => draw(c, { ...f, clean: true }, s, 'left')).find((w) => w.words === 'A')
-    expect(at, `${format} ${JSON.stringify(over)}`).toBeDefined()
-    expect(touch(f, { ...s, cursor: { display: 'left', x: at!.x + 4, y: at!.y - 4 } })).toBe('bandit')
-    expect(touch(f, { ...s, cursor: { display: 'left', x: at!.x, y: at!.y + 90 } })).not.toBe('bandit')
+    const f = showing(format, over), found = listen((c) => draw(c, { ...f, clean: true }, s, 'left')).find((w) => w.words === 'A')
+    expect(found, `${format} ${JSON.stringify(over)}`).toBeDefined()
+    const [x, y] = paged(found!.x, found!.y), at = { x, y } // on the page, as the cursor is
+    expect(touch(f, { ...s, cursor: { display: 'left', x: at.x + 4, y: at.y - 4 } })).toBe('bandit')
+    expect(touch(f, { ...s, cursor: { display: 'left', x: at.x, y: at.y + 90 } })).not.toBe('bandit')
   }
   expect(touch(showing('fuel'), { ...s, cursor: { display: 'left', x: 500, y: 500 } })).toBe('')
   expect(touch(showing('attack'), s)).toBe('')

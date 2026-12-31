@@ -33,7 +33,7 @@ which the checks and the distant stages read.
 ```
 python3 -I pack.py OUT.glb OUT.json GAME.glb          # the exterior joined into few meshes, packed, and held to the build
 python3 -I ../texswap.py COCKPIT.glb GAME.glb uastc "" 3   # the detailed cockpit's pictures alone
-python3 -I ../texswap.py MISSILE.glb GAME.glb uastc "" 3   # each missile's pictures alone
+python3 -I ../texswap.py MISSILE.glb GAME.glb uastc "" 3   # each missile's pictures alone, and the parachute's cloth
 ```
 
 `pack.py` is the F-35's (`../f35/pack.py`): what moves becomes the bones of one mesh, `moving`, and the legs with their

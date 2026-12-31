@@ -421,6 +421,27 @@ describe('the screens', () => {
     const { made } = faces(), lowered = (degrees: number) => flying({ head: { forward: { x: 0, y: -Math.sin(degrees * D), z: -Math.cos(degrees * D) }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: Math.cos(degrees * D), z: -Math.sin(degrees * D) } } })
     for (const degrees of [25, 40, 60]) expect(made.visor!.bright!(lowered(degrees)), `${degrees}`).toBe(0)
   })
+  it('draw the cursor under the hand', () => {
+    const { made, by } = faces()
+    for (const [x, y] of [[90, 110], [512, 512], [960, 900]]) {
+      const { touch, draw } = by.display_left, ends: number[][] = [], place = { left: 0, top: 0, scale: 1 }
+      const on = new Proxy({} as Record<string, unknown>, {
+        get: (kept, name: string) => name in kept ? kept[name] : (across: number, down: number) => {
+          if (name === 'translate') { place.left += place.scale * across; place.top += place.scale * down }
+          if (name === 'scale') place.scale *= across
+          if (name === 'save') kept.saved = [...((kept.saved as object[]) ?? []), { ...place }]
+          if (name === 'restore') Object.assign(place, (kept.saved as object[]).pop())
+          if (name === 'moveTo' || name === 'lineTo') ends.push([place.left + place.scale * across, place.top + place.scale * down])
+        },
+      })
+      touch!(x, y, 'down', 1)
+      made.step!(flying(), 0.1)
+      draw(on as unknown as Parameters<typeof draw>[0], flying())
+      const cross = ends.slice(-8) // drawn last: four strokes about the hand
+      expect(cross.reduce((sum, end) => sum + end[0], 0) / 8, `${x} across`).toBeCloseTo(x, 3)
+      expect(cross.reduce((sum, end) => sum + end[1], 0) / 8, `${y} down`).toBeCloseTo(y, 3)
+    }
+  })
   it('choose the track a hand touches', () => {
     const { game, made, by } = faces(), chosen: string[] = []
     game.choose = (name) => void chosen.push(name)

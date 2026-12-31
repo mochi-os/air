@@ -26,6 +26,14 @@ const FEET = 1 / 0.3048, KNOTS = 1 / 0.514444, MILE = 1852
 // SIZE is a glass's dots each way.
 export const SIZE = 1024
 const HALF = SIZE / 2
+// PAGE is where a page lies on its glass, and its scale there. The glass stands
+// behind its frame, which hides the glass's first 37 dots at the top from the
+// highest seat, 47 at a corner, and 21 at the side nearer the pilot, 35 at its corner.
+export const PAGE = { left: 18, top: 30, scale: 0.965 }
+// paged is the place on its page of a dot on the glass.
+export const paged = (x: number, y: number): [number, number] => [(x - PAGE.left) / PAGE.scale, (y - PAGE.top) / PAGE.scale]
+// EDGE is how far past a page's sides a line is drawn that runs off the glass.
+const EDGE = 40
 
 export type Display = 'left' | 'middle' | 'right'
 export const DISPLAYS: Display[] = ['left', 'middle', 'right']
@@ -522,8 +530,8 @@ const seen = (f: Formats, s: State) => s.contacts.filter((t) => f.aged || t.age 
 // and height.
 function footer(c: Context, f: Formats, s: State): void {
   const list = [1, 2].map((k) => s.contacts.find((t) => t.chosen === k))
-  lines(c, [[0, 966], [SIZE, 966]], C.green, 3)
-  lines(c, [[HALF, 966], [HALF, SIZE]], C.white, 3)
+  lines(c, [[-EDGE, 966], [SIZE + EDGE, 966]], C.green, 3)
+  lines(c, [[HALF, 966], [HALF, SIZE + EDGE]], C.white, 3)
   list.forEach((t, i) => {
     if (!t) return
     const x = i * HALF
@@ -616,8 +624,8 @@ export const DRAWN: Record<Format, Drawn> = {
     const x = HALF, y = HALF, { over, up } = chart(f, s, x, y, HALF)
     if (f.land) for (const shore of s.land) if (shore.length > 1) lines(c, shore.map((p) => over(p.north, p.east)), C.land, 4)
     for (const k of [-1, 0, 1]) {
-      lines(c, [[x + (k * HALF) / 2, 0], [x + (k * HALF) / 2, SIZE]], C.grid, 3)
-      lines(c, [[0, y + (k * HALF) / 2], [SIZE, y + (k * HALF) / 2]], C.grid, 3)
+      lines(c, [[x + (k * HALF) / 2, -EDGE], [x + (k * HALF) / 2, SIZE + EDGE]], C.grid, 3)
+      lines(c, [[-EDGE, y + (k * HALF) / 2], [SIZE + EDGE, y + (k * HALF) / 2]], C.grid, 3)
     }
     const half = f.range.awareness / 2, said = Number.isInteger(half) ? whole(half) : tenth(half)
     words(c, whole(f.range.awareness), 24, 30, C.white, 'left', 28)
@@ -724,12 +732,12 @@ export const DRAWN: Record<Format, Drawn> = {
       for (const k of [1, 2, 3, 4]) ring(c, x, foot, (k * foot) / 4, C.grid, (-90 - 70) * D, (-90 + 70) * D)
       for (const a of [-60, -30, 30, 60]) lines(c, [[x, foot], over(a * D, reach)], C.grid)
       for (const side of [-1, 1]) lines(c, [[x, foot], over(side * 70 * D, reach)], C.pale)
-      lines(c, [[x, foot], [x, 0]], C.white)
+      lines(c, [[x, foot], [x, -EDGE]], C.white)
     } else {
-      for (const a of [-30, 30]) lines(c, [[x + a * D * turn, 0], [x + a * D * turn, foot]], C.grid)
+      for (const a of [-30, 30]) lines(c, [[x + a * D * turn, -EDGE], [x + a * D * turn, foot]], C.grid)
       for (const k of [1, 2, 3]) lines(c, [[x - 70 * D * turn, (k * foot) / 4], [x + 70 * D * turn, (k * foot) / 4]], C.grid)
-      for (const side of [-1, 1]) lines(c, [[x + side * 70 * D * turn, 0], [x + side * 70 * D * turn, foot]], C.pale)
-      lines(c, [[x, 0], [x, foot]], C.white)
+      for (const side of [-1, 1]) lines(c, [[x + side * 70 * D * turn, -EDGE], [x + side * 70 * D * turn, foot]], C.pale)
+      lines(c, [[x, -EDGE], [x, foot]], C.white)
     }
     for (const k of [1, 2, 3]) words(c, Number.isInteger((f.range.attack * k) / 4) ? whole((f.range.attack * k) / 4) : tenth((f.range.attack * k) / 4), 932, foot - (k * foot) / 4 - 20, C.pale, 'right', 27)
     // what the radar sweeps, and its place up and down on the strip at the right
@@ -769,12 +777,12 @@ export const DRAWN: Record<Format, Drawn> = {
   // ap_mhdd7 and 12: height up, range across; or a C-scope, bearing across
   elevation(c, f, s) {
     const left = 46, foot = 966, top = 60000 / FEET, reach = f.range.elevation * MILE
-    for (const k of [1, 2, 3]) lines(c, [[0, foot - k * 241], [SIZE, foot - k * 241]], C.grid)
-    lines(c, [[0, foot], [SIZE, foot]], C.grid)
+    for (const k of [1, 2, 3]) lines(c, [[-EDGE, foot - k * 241], [SIZE + EDGE, foot - k * 241]], C.grid)
+    lines(c, [[-EDGE, foot], [SIZE + EDGE, foot]], C.grid)
     if (f.scope) {
       const x = (a: number) => HALF + (a / D) * 6.63, y = (a: number) => 483 - (a / D) * 6.63
       for (const a of [-60, -30, 0, 30, 60]) lines(c, [[x(a * D), 60], [x(a * D), foot]], a ? C.grid : C.white)
-      lines(c, [[0, y(0)], [SIZE, y(0)]], C.white)
+      lines(c, [[-EDGE, y(0)], [SIZE + EDGE, y(0)]], C.white)
       const window = (l: number, r: number, u: number, d: number, colour: string) => lines(c, [[x(l), y(u)], [x(r), y(u)], [x(r), y(d)], [x(l), y(d)]], colour, 3, true)
       if (s.radar.on) window(s.radar.azimuth - s.radar.width, s.radar.azimuth + s.radar.width, s.radar.elevation + s.radar.height, s.radar.elevation - s.radar.height, C.white)
       if (s.infrared.on) window(-s.infrared.left, s.infrared.right, s.infrared.up, -s.infrared.down, C.pale)
@@ -1114,7 +1122,7 @@ export const DRAWN: Record<Format, Drawn> = {
   // ap_mhdd15 and 16: what to do, and what follows
   warnings(c, f, s) {
     const list = serious(s)
-    words(c, f.consequences ? 'CONSEQUENCES' : 'PROCEDURES', HALF, 30, C.white, 'center', 40)
+    words(c, f.consequences ? 'CONSEQUENCES' : 'PROCEDURES', HALF, 34, C.white, 'center', 40)
     if (!list.length) return words(c, 'NO WARNINGS', HALF, HALF, C.green, 'center', 40)
     const at = f.warning % list.length, w = list[at], failure = FAILURES[w.name] ?? UNKNOWN, side = /^[LR] /.exec(w.words)?.[0] ?? ''
     c.fillStyle = w.level === 'warning' ? C.red : C.orange
@@ -1150,13 +1158,17 @@ export const DRAWN: Record<Format, Drawn> = {
   repeater() {},
 }
 
-// draw puts a display's page on its canvas, SIZE dots each way.
-export function draw(c: Context, f: Formats, s: State, display: Display): void {
+// draw puts a display's page on its canvas, SIZE dots each way, where PAGE says.
+export function draw(c: Context & Pick<CanvasRenderingContext2D, 'scale'>, f: Formats, s: State, display: Display): void {
   c.setLineDash([])
   c.fillStyle = C.back
   c.fillRect(0, 0, SIZE, SIZE)
+  c.save()
+  c.translate(PAGE.left, PAGE.top)
+  c.scale(PAGE.scale, PAGE.scale)
   DRAWN[f.shown[display]](c, f, s)
   if (s.cursor?.display === display) cross(c, s.cursor.x, s.cursor.y)
+  c.restore()
 }
 
 // touch answers the name of the track under the cursor, or "", for the throttle's

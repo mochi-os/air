@@ -729,8 +729,9 @@ export function start(game: Game, points: Pit): Station {
       combiner.draw(pen(on, { left: -x, right: x, bottom: low, top: high }, { x: formats.SIZE / 2, y: formats.SIZE / 2 + ((low + high) / 2) * scale, scale }, 'Hornet Display'), sight(f, own), f.body)
     },
     touch: (x, y, touch) => {
+      const [across, down] = formats.paged(x, y)
       if (touch === 'up') own.pointer = null
-      else if (touch !== 'wheel') own.pointer = { display, x, y }
+      else if (touch !== 'wheel') own.pointer = { display, x: across, y: down }
       if (touch !== 'down' || !last) return
       const name = formats.touch(own.formats, { ...whole(last), cursor: own.pointer })
       if (name) game.choose(name)
