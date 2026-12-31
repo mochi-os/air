@@ -67,19 +67,33 @@ class Round(Job):
 		return arms.Paint(self.missile)
 
 
+def covers(finish):
+	# How much of what lies behind a pane it hides
+	return round(1 - sum(GLASS["value"][finish]) / 3, 3)
+
+
+def sheet():
+	# The head-up glass's colour as a matte sheet: what the glass throws back face on, over what the sheet covers
+	face = ((GLASS["index"] - 1) / (GLASS["index"] + 1)) ** 2
+	return tuple(round(face * c * shape.FACTS["paint"]["sheet"]["value"] / covers("combiner"), 4) for c in GLASS["reflection"]["combiner"])
+
+
 def material(finish, job):
 	made = bpy.data.materials.get(finish)
 	if made:
 		return made
-	colour, rough, metal = (GLASS["value"][finish], 0.04, 0.0) if finish in GLASS["value"] else SKIN if finish == "skin" or finish in job.sheets else job.colours[finish]
+	colour, rough, metal = (sheet(), 0.04, 0.0) if finish == "combiner" else (GLASS["value"][finish], 0.04, 0.0) if finish in GLASS["value"] else SKIN if finish == "skin" or finish in job.sheets else job.colours[finish]
 	made = bpy.data.materials.new(finish)
 	made.use_nodes = True
 	shader = made.node_tree.nodes["Principled BSDF"]
 	shader.inputs["Base Color"].default_value = (*colour, 1)
 	shader.inputs["Roughness"].default_value = rough
 	shader.inputs["Metallic"].default_value = metal
-	if finish in GLASS["value"]:
-		shader.inputs["Alpha"].default_value = round(1 - sum(colour) / 3, 3)   # for viewers that draw glass as one opacity
+	if finish == "combiner":
+		shader.inputs["Alpha"].default_value = covers(finish)
+		made.surface_render_method = "BLENDED"
+	elif finish in GLASS["value"]:
+		shader.inputs["Alpha"].default_value = covers(finish)   # for viewers that draw glass as one opacity
 		shader.inputs["Specular Tint"].default_value = (*GLASS["reflection"][finish], 1)
 		shader.inputs["Transmission Weight"].default_value = 1.0   # the exporter writes the index only beside transmission
 		shader.inputs["IOR"].default_value = GLASS["index"]

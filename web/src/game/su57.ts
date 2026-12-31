@@ -143,6 +143,7 @@ export const row =
         far: built['su57-far.glb'],
         stages: document.stages,
         length: 20.1,
+        shine: { roughness: 0.56, metalness: 0 }, // its distant stages': the mean of its paint's own surface map
         exterior: { url: built['su57.glb'], points: document },
         cockpit: () => import('./su57-station').then((module) => module.cockpit), // its own (station.ts), loaded with its model
         nose: CONTACTS.nose.attach[0],

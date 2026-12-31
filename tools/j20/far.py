@@ -106,7 +106,7 @@ def posed(model, joints, drives, images, owner=None):
 	# a lens is far smaller than the triangles left, and one corner landing on it would colour a square metre of wing: it wears
 	# the paint round it. So does the wheel wells' white, close under the wing's top, which the collapsed skin dips into
 	whole = plain(model, joints, drives, images, owner)
-	paint = np.median(np.concatenate([c.reshape(-1, 3) for _, _, c, wears, *_ in whole if wears == "paint"]), axis=0)
+	paint = np.median(np.concatenate([c.reshape(-1, c.shape[2]) for _, _, c, wears, *_ in whole if wears == "paint"]), axis=0)
 	whole = [(name, tris, np.broadcast_to(paint, colours.shape).copy() if wears.startswith(("lamp_", "glass_")) or (name, wears) == ("body", "fitting") else colours, wears, *rest) for name, tris, colours, wears, *rest in whole]
 	for place, (name, tris, colours, *rest) in enumerate(whole):
 		if name.startswith("gear_"):

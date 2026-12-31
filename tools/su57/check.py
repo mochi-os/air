@@ -29,7 +29,7 @@ GUESSES = {
 		"gear.main.swing", "gear.main.brace", "gear.main.well", "gear.main.ram", "gear.nose.swing", "gear.nose.well",
 		"bays.main.launcher", "bays.side.arms",
 		"nozzles.pivot", "nozzles.open", "nozzles.lip", "nozzles.throat", "nozzles.inside",
-		"paint.finishes", "paint.wear", "vitals", "gun.line",
+		"paint.finishes", "paint.sheet", "paint.wear", "vitals", "gun.line",
 	},
 	"arms": {
 		"r77m.gravity", "r77m.wing_thickness", "r77m.fin_thickness", "r77m.colours",
@@ -204,6 +204,18 @@ def leaks(views, texel, allowed):
 	for name, (area, azimuth, elevation) in sorted(found.items(), key=lambda x: -x[1][0]):
 		print(f"  back seen: {name}: {area * 1e4:.0f} cm2 from azimuth {azimuth}, elevation {elevation}")
 	return "faces whose backs show from outside", 0, len(found), 0
+
+
+PANES = {"glass", "windscreen"}      # the finishes the game draws as panes of glass (game/model.ts GLASS)
+
+
+def refracting(glb):
+	# Finishes the file lets light through that the game does not draw as panes: one in view has three.js draw the whole
+	# scene a second time, and freezes the game while it readies that the first time
+	data = Path(glb).read_bytes()
+	document = json.loads(data[20 : 20 + struct.unpack_from("<I", data, 12)[0]])
+	through = {m["name"] for m in document["materials"] if "KHR_materials_transmission" in m.get("extensions", {})}
+	return [("the canopy's finishes that let light through", len(PANES), len(PANES & through), 0), ("other finishes that let light through", 0, len(through - PANES), 0)]
 
 
 def shades(glb):
@@ -659,7 +671,7 @@ def aircraft(glb, points, missiles):
 	told = marked(model)
 	views = list(looks(told, 0.014))
 	rows += [undrawn(told, document), leaks(views, 0.014, 0.004), ("the break's faces, five hundred or more", 500, min(sum(len(t) for t, name in told if name == "break"), 500), 0), ("the break seen while the wing is whole, square centimetres", 0, 1e4 * most(looks(told, 0.004, about="break"), 0.004, False).get("break", (0.0,))[0], 1.0), *parted(model, document)]
-	rows += [torn(glb, model, 5.0), *embers(glb, model), *lit(glb, document["joints"]), *loaded(model, document, missiles), *aboard(model, document), *fired(model, document), glazed(model, document)]
+	rows += [torn(glb, model, 5.0), *embers(glb, model), *lit(glb, document["joints"]), *loaded(model, document, missiles), *aboard(model, document), *fired(model, document), glazed(model, document), *refracting(glb)]
 	return rows + rig(model, document)
 
 
