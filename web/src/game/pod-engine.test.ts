@@ -272,6 +272,28 @@ describe('its place in the engine', () => {
     expect(views.map((view) => shown(view))).toEqual([true, false, false, false, false, false]) // the F/A-18C, its page on the left, the display view on the right
     expect([shown('cockpit', { left: 'rdr' }), shown('cockpit', { menu: 'tac' }), shown('cockpit', { masked: true })]).toEqual([false, false, false])
   })
+  it('lays the clouds over its picture from its own eye, with inputs the cloud shaders have', () => {
+    const inputs = (name: string) => {
+      const from = source.indexOf(`const ${name}=new THREE.ShaderMaterial(`), text = source.slice(from, source.indexOf('vertexShader', from))
+      return Object.fromEntries([...text.matchAll(/\b(\w+):\{ ?value:(?:new THREE\.(\w+)\()?/g)].map(([, input, kind]) => [input, { value: kind ? new (THREE as State)[kind]() : null }]))
+    }
+    const cloud = inputs('cloud_mat'), acc = inputs('acc_mat'), comp = inputs('comp_mat'), drawn: unknown[] = [], finished: unknown[] = []
+    let target: string | null = null
+    const named = (name: string) => ({ name, texture: `${name} colour`, depthTexture: `${name} depth` })
+    const view: State = { camera: { position: new THREE.Vector3(1, 2, 3), near: 7, far: 900 }, world: named('world'), past: named('past'), out: named('out'), march: { name: 'march', texture: ['march light', 'march range'] }, hist: [named('first'), named('second')],
+      write: 0, valid: false, jitter: 0, view: new THREE.Matrix4().makeTranslation(4, 5, 6), inverse: new THREE.Matrix4(), previous: new THREE.Matrix4() }
+    const lay = new Function('pod_view', 'cloud_mat', 'acc_mat', 'comp_mat', 'renderer', 'pod_finish', `const pod_picture={ SIDE:512 }, fs_scene="march", acc_scene="blend", mirror_copy_scene="copy", comp_scene="lay", fs_cam=null, mirror_copy={ uniforms:{ tMap:{ value:null } } }, _mirror_fog={ copy(){} }, scene={ fog:{ color:{ copy(){} } } };
+      const cloud_active=()=>true, cloud_bend=()=>{}, cloud_history=()=>0.9, fog_toward=()=>{}, air_pass=()=>{}; ${lift('pod_clouds')} return pod_clouds;`)(
+      view, { uniforms: cloud }, { uniforms: acc }, { uniforms: comp }, { setRenderTarget: (t: { name: string }) => { target = t.name }, render: (what: string) => drawn.push([what, target]) }, (texture: unknown) => finished.push(texture)) as () => void
+    lay()
+    expect(drawn).toEqual([['march', 'march'], ['blend', 'first'], ['copy', 'out'], ['lay', 'out']])
+    expect([cloud.tDepth.value, acc.tDepth.value, comp.tDepthLow.value, comp.tDepthHigh.value]).toEqual(Array(4).fill('world depth'))
+    expect([acc.uNear.value, acc.uFar.value, comp.uNear.value, comp.uFar.value]).toEqual([7, 900, 7, 900])
+    expect([cloud.uCamPos.value.toArray(), acc.uCamPos.value.toArray(), acc.uPast.value]).toEqual([[1, 2, 3], [1, 2, 3], 0])
+    lay() // the next picture blends into this one's clouds, from where the pod then stood
+    expect([acc.tHist.value, acc.tPast.value, acc.uPast.value, acc.uHistValid.value, acc.uPrevVP.value.equals(view.view)]).toEqual(['first colour', 'world depth', 1, 1, true])
+    expect(finished).toEqual(['out colour', 'out colour'])
+  })
   it('draws heat in the pod\'s passes alone', () => {
     expect(source.match(/pod_picture\.heat\.value=/g)).toHaveLength(2)
     expect(lift('pod_frame')).toMatch(/try\{[^\n]*\n\tfinally\{ pod_picture\.heat\.value=0;/)

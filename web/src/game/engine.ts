@@ -87,6 +87,7 @@ import { overlay_next, overlay_kept, overlay_load, overlay_shows, declutter_load
 import { cloud_patterns, foam_pattern } from './patterns'
 import { scatter } from './scatter'
 import { ladder as light_ladder, at as light_at, HEIGHTS as LIGHT_HEIGHTS, ROWS as LIGHT_ROWS, CEILING as LIGHT_CEILING } from './daylight'
+import { survey as bounce_survey, expanse as bounce_expanse, BENEATH as BOUNCE_BENEATH, SENT as BOUNCE_SENT, ROUND as BOUNCE_ROUND } from './bounce'
 import { Waves } from './waves'
 import { VERTEX as OCEAN_VERTEX, FRAGMENT as OCEAN_FRAGMENT, FACETS, FOAM_TILE, GUST, OCTAVES, ROLLING, SHELTER } from './ocean'
 import { Wake, WAKE, WAKE_RISE, POINTS as WAKE_POINTS, GROUPS as WAKE_GROUPS, ROW as WAKE_ROW, NUMBERS as WAKE_NUMBERS, SHIPS as WAKE_SHIPS, TRAIL as WAKE_TRAIL, hull as wake_hull, row as wake_row, before as wake_before, point as wake_point } from './wake'
@@ -712,7 +713,8 @@ function sun_air(){ const day=tod_preset===TOD.day, slot=air_sunlight(air_tables
 	if(day) glare_mat.uniforms.u_veil.value.copy(sun_glare); else glare_mat.uniforms.u_veil.value.copy(sun_left).multiplyScalar(MOON_GLOW); }   // the sun's: its true beam against the sky, as the disc the screen clips stands for
 // light_day lays the day's light on what reads no height of its own: the sea takes the beam at its face, and three's
 // lamps, for the cockpit and whatever is not a receiver, the light where the eye is (light_eye, each frame).
-function light_day(){ const [r,g,b]=light_at(light_table,0,0); ocean_mat.uniforms.u_beam.value.setRGB(r,g,b).multiplyScalar(TOD.day.sky); light_eye(); apply_light_balance(); }
+function light_day(){ const [r,g,b]=light_at(light_table,0,0); ocean_mat.uniforms.u_beam.value.setRGB(r,g,b).multiplyScalar(TOD.day.sky); bounce_uniforms.u_bounce_dome.value.setRGB(...light_at(light_table,1,0)).multiplyScalar(TOD.day.sky); bounce_beam(); light_eye(); apply_light_balance(); }
+function bounce_beam(){ const u=ocean_mat.uniforms.u_beam.value; bounce_uniforms.u_bounce_beam.value.copy(u).multiplyScalar(Math.max(sun_dir.y,0)); }   // the beam on level ground, as the sea has it
 function light_eye(){ if(tod_preset!==TOD.day||!light_table) return; const y=camera.position.y, k=TOD.day.sky;
 	const lamp=(colour,row)=>{ const [r,g,b]=light_at(light_table,row,y); colour.setRGB(r,g,b); };
 	lamp(sun.color,0); sun.intensity=k; lamp(hemi.color,1); lamp(hemi.groundColor,2); hemi.intensity=k; amb.intensity=0; }
@@ -729,6 +731,7 @@ function apply_time_of_day(t){ const p=TOD[t]||TOD.day; tod_preset=p; air_settle
 	scene.fog.color.setHex(p.fog);
 	hemi.color.setHex(p.hs); hemi.groundColor.setHex(p.hg); hemi.intensity=p.hi; amb.color.setHex(p.ac); amb.intensity=p.ai;
 	sun_beam.copy(sun.color).multiplyScalar(p.sunI); light_uniforms.u_light_sun.value=p===TOD.day?p.sky:0; light_settle(true); if(p===TOD.day) light_day();
+	if(p!==TOD.day){ bounce_uniforms.u_bounce_dome.value.copy(hemi.color).multiplyScalar(hemi.intensity).add(_bounce.copy(amb.color).multiplyScalar(amb.intensity)); bounce_beam(); }
 	apply_light_balance();   // re-derive the cloud lighting against this time of day's lights
 	renderer.toneMappingExposure=p.exp; cloud_mat.uniforms.uExposure.value=p.exp; atmosphere_uniforms.u_exposure.value=p.exp; atmosphere_uniforms.u_illuminance.value=p.sky; moon_place(p); cloud_mat.uniforms.uSunGain.value=cloud_gain(p); stars.material.uniforms.u_opacity.value=p.stars;   // the cloud composite uses the same exposure as the scene
 	sea_hour(p);
@@ -1294,7 +1297,7 @@ function build_cloud_noise(){ [cloud_mat.uniforms.tNoise.value,cloud_mat.uniform
 build_cloud_noise();
 // A context the driver took back and gave again has every image sent to it once more (three's own work), but what the
 // game drew into a texture once is empty: the clouds never came back to a sky that lost them. Each is drawn again.
-canvas.addEventListener("webglcontextrestored",()=>{ build_cloud_noise(); ocean_mat.uniforms.u_foam.value=foam_pattern(renderer); mirror_bake();
+canvas.addEventListener("webglcontextrestored",()=>{ build_cloud_noise(); ocean_mat.uniforms.u_foam.value=foam_pattern(renderer); mirror_bake(); bounce_lay();
 	hist_valid=mirror.valid=false; shadow_frame=0; cloud_map_forget(); },{ signal });
 
 // ---- the cloud map: where there is cumulus, and what light reaches it ----
@@ -1516,6 +1519,12 @@ const LIGHT_ROUND=`if(u_light_sun>0.0){ vec3 light_n=inverseTransformDirection(g
 			radiance+=mix(light_seen,vec3(dot(light_seen,vec3(0.2126,0.7152,0.0722))),0.85*shadow_below)/3.14159*mix(u_shadow_ambient.x,u_shadow_ambient.y,shadow_below);
 		#endif
 	}\n`;
+// What the ground sends up over what the sea would (bounce.ts), drawn into a map once the island stands. It is laid in the chart, as the lagoon's picture is.
+const bounce_uniforms={ u_bounce:{value:null}, u_bounce_on:{value:0}, u_bounce_beam:{value:new THREE.Color(0,0,0)}, u_bounce_dome:{value:new THREE.Color(0,0,0)}, u_home:ocean_mat.uniforms.u_home, u_home_shift:ocean_mat.uniforms.u_home_shift }, _bounce=new THREE.Color();
+const bounce_land=[];   // the island's grounds and their pictures
+function bounce_lay(){ const u=ocean_mat.uniforms, geometry=bounce_expanse(); if(!u.u_water.value) return geometry.dispose();
+	const was=bounce_uniforms.u_bounce.value; bounce_uniforms.u_bounce.value=bounce_survey(renderer,{ geometry, picture:u.u_water.value },bounce_land,ground_airfield).texture; bounce_uniforms.u_bounce_on.value=1; geometry.dispose(); was?.dispose(); }
+if(DEV_MODE) (dev_global as any).dev_bounce=(on?:boolean)=>{ const u=bounce_uniforms; if(on!==undefined) u.u_bounce_on.value=on&&u.u_bounce.value?1:0; return { on:u.u_bounce_on.value, beam:u.u_bounce_beam.value.toArray(), dome:u.u_bounce_dome.value.toArray() }; };   // dev: the ground's own light shown or left out
 const cloud_shadow_receivers=new Set();
 const cloud_shadow_compiles={ injected:0, missed:0 };   // read by dev_shadow: a missed token only reaches console.warn, which a headless probe never sees
 function cloud_shadow_receive(material){ if(!material||cloud_shadow_receivers.has(material)) return material;
@@ -1523,9 +1532,9 @@ function cloud_shadow_receive(material){ if(!material||cloud_shadow_receivers.ha
 	material.onBeforeCompile=lit_compile;
 	return material; }
 function lit_compile(sh){
-		for(const own of [cloud_shadow_uniforms,light_uniforms,jet_uniforms]) for(const key in own) sh.uniforms[key]=own[key];
-		sh.vertexShader="varying vec3 v_shadow_world;\n"+sh.vertexShader
-			.replace("#include <project_vertex>","#include <project_vertex>\n\tvec4 shadow_at=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n\tshadow_at=instanceMatrix*shadow_at;\n#endif\n\tv_shadow_world=(modelMatrix*shadow_at).xyz;");
+		for(const own of [cloud_shadow_uniforms,light_uniforms,jet_uniforms,bounce_uniforms]) for(const key in own) sh.uniforms[key]=own[key];
+		sh.vertexShader="varying vec3 v_shadow_world;\n"+BOUNCE_BENEATH+sh.vertexShader
+			.replace("#include <project_vertex>","#include <project_vertex>\n\tvec4 shadow_at=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\n\tshadow_at=instanceMatrix*shadow_at;\n#endif\n\tv_shadow_world=(modelMatrix*shadow_at).xyz; v_bounce=bounce_beneath(v_shadow_world);");
 		// onBeforeCompile runs BEFORE three expands #include chunks, so the beam gate cannot
 		// be spliced into the directional-light loop by name: the loop is still one
 		// unexpanded "#include <lights_fragment_begin>" line. The chunk is inlined here with
@@ -1537,9 +1546,9 @@ function lit_compile(sh){
 			.replace(/#pragma unroll_loop_start\s+for \( int i = 0; i < NUM_POINT_LIGHTS; i \+\+ \)([^]*?)#if defined\( USE_SHADOWMAP \) && \( UNROLLED_LOOP_INDEX < NUM_POINT_LIGHT_SHADOWS \)[^]*?#endif([^]*?)#pragma unroll_loop_end/,"for ( int i = 0; i < lamp_count; i ++ )$1$2")   // the lamps, none of which casts a shadow, are counted as the jets' shadows are (JET_RESOLVE)
 			.replaceAll("RE_Direct( directLight,","if(directLight.visible) RE_Direct( directLight,");   // a light that is off, as the lamps, the fires and the engines are by day, is passed over
 		const own=sh.uniforms; own.lamp_count={ get value(){ return own.pointLights?.value?.length??0; } };   // those of the scene being drawn: a material may be drawn in several, each with its own
-		sh.fragmentShader="varying vec3 v_shadow_world;\nuniform int lamp_count;\n"+CLOUD_SHADOW_RESOLVE+LIGHT_RESOLVE+JET_RESOLVE+"\n"+sh.fragmentShader
-			.replace("#include <lights_fragment_begin>","float shadow_below=cloud_shadow_below(v_shadow_world), shadow_beam=cloud_shadow_open(v_shadow_world)*(1.0-shadow_below)*jet_lit(v_shadow_world,inverseTransformDirection(normal,viewMatrix));\n"+begin)
-			.replace("#include <lights_fragment_end>",LIGHT_ROUND+"irradiance=mix(irradiance,vec3(dot(irradiance,vec3(0.2126,0.7152,0.0722))),0.85*shadow_below)*mix(u_shadow_ambient.x,u_shadow_ambient.y*u_shadow_hour,shadow_below);   // below a deck the illuminant is grey cloud, not blue sky: luminance-preserving, at the sea's own 0.85 overcast greying; and at night it is next to nothing\n\t#include <lights_fragment_end>")
+		sh.fragmentShader="varying vec3 v_shadow_world;\nuniform int lamp_count;\n"+CLOUD_SHADOW_RESOLVE+LIGHT_RESOLVE+JET_RESOLVE+BOUNCE_SENT+"\n"+sh.fragmentShader
+			.replace("#include <lights_fragment_begin>","float shadow_below=cloud_shadow_below(v_shadow_world), shadow_open=cloud_shadow_open(v_shadow_world)*(1.0-shadow_below), shadow_beam=shadow_open*jet_lit(v_shadow_world,inverseTransformDirection(normal,viewMatrix));\n"+begin)
+			.replace("#include <lights_fragment_end>",LIGHT_ROUND+"irradiance=mix(irradiance,vec3(dot(irradiance,vec3(0.2126,0.7152,0.0722))),0.85*shadow_below)*mix(u_shadow_ambient.x,u_shadow_ambient.y*u_shadow_hour,shadow_below);   // below a deck the illuminant is grey cloud, not blue sky: luminance-preserving, at the sea's own 0.85 overcast greying; and at night it is next to nothing\n\t"+BOUNCE_ROUND+"#include <lights_fragment_end>")
 			.replace("#include <fog_fragment>",THREE.ShaderChunk.fog_fragment.replace("mix( gl_FragColor.rgb, fogColor, fogFactor )","mix( gl_FragColor.rgb, fogColor*mix(1.0,u_shadow_hour,shadow_below), fogFactor )"));   // the night haze below a deck blacks out with the rest: a lifted fog colour alone kept a distant ship grey
 		// Every token targets THREE r160's exact chunk text, as the sized-particle
 		// injection does; a reworded upgrade would otherwise drop cloud shadows silently.
@@ -1994,7 +2003,8 @@ function render_frame(){
 	frame_drawn?.link();
 	const covered=cover_ready(pit&&!through);
 	if(cloud_active()){ size_rt(); march_turn(); const water=ocean.visible; ocean.visible=false;   // the march finds the curved sea for itself (crossing); drawn by the override it is flat, and hid what lies past the curve: a low deck beyond 94 km, a grey line on its horizon
-		scene.overrideMaterial=depth_override; renderer.setRenderTarget(rt); renderer.render(scene,camera);
+		scene.overrideMaterial=depth_override; woods?.covering(true); renderer.setRenderTarget(rt); renderer.render(scene,camera);
+		if(woods){ woods.covering(false); renderer.autoClear=false; renderer.render(woods.cover,camera); renderer.autoClear=true; }   // the trees by their leaves: whole cards cut a square out of the cloud behind each
 		scene.overrideMaterial=null;   // depth-only pass at the cloud buffer's resolution, used for cloud occlusion — no colour, no lighting or textures, and no flames, which write no depth
 		ocean.visible=water;
 		curVP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse); invVP.copy(curVP).invert();
@@ -2280,7 +2290,7 @@ function pod_scene(now){ const v=pod_view, cam=v.camera, S=pod_picture.SIDE; pod
 function pod_clouds(){ const v=pod_view, cam=v.camera, S=pod_picture.SIDE;
 	if(!cloud_active()){ v.valid=false; pod_finish(v.world.texture); return; }
 	const hr=1-v.write, u=cloud_mat.uniforms, a=acc_mat.uniforms, c=comp_mat.uniforms, at=cam.position;
-	u.tDepth.value=a.tDepth.value=v.world.depthTexture; u.uNear.value=a.uNear.value=cam.near; u.uFar.value=a.uFar.value=cam.far;
+	u.tDepth.value=a.tDepth.value=v.world.depthTexture; a.uNear.value=cam.near; a.uFar.value=cam.far;
 	u.uCamPos.value.copy(at); cloud_bend(at.y); u.uInvVP.value.copy(v.inverse); u.uJitter.value=(++v.jitter*0.61803398875)%1; u.uAt.value.set(1,1,0,0); a.uCell.value.set(0,0,1); u.uCover.value=0; a.uCover.value=0;
 	renderer.setRenderTarget(v.march); renderer.render(fs_scene,fs_cam);
 	a.tCur.value=v.march.texture[0]; a.tAux.value=v.march.texture[1]; a.tWas.value=null; a.tHist.value=v.hist[hr].texture; a.tPast.value=v.past.depthTexture; a.uPast.value=a.uHistValid.value=v.valid?1:0;
@@ -2290,7 +2300,6 @@ function pod_clouds(){ const v=pod_view, cam=v.camera, S=pod_picture.SIDE;
 	c.tCloud.value=v.hist[v.write].texture; c.uTexel.value.set(1/S,1/S); c.tDepthLow.value=c.tDepthHigh.value=v.world.depthTexture; c.uNear.value=cam.near; c.uFar.value=cam.far;
 	renderer.autoClear=false; renderer.render(comp_scene,fs_cam); renderer.autoClear=true;
 	_mirror_fog.copy(scene.fog.color); fog_toward(cam); air_pass(cam,S,S,{ trails:true, others:true },v.world,{ through:v.hist[v.write].texture, stands:v.march.texture[1] },true); scene.fog.color.copy(_mirror_fog);
-	u.uNear.value=a.uNear.value=camera.near; u.uFar.value=a.uFar.value=camera.far;
 	v.previous.copy(v.view); v.valid=true; v.write=hr; [v.world,v.past]=[v.past,v.world]; pod_finish(v.out.texture); }
 // pod_finish levels the view and asks for it back, one at a time; pod_read takes it once it has come.
 function pod_finish(texture){ const v=pod_view, u=v.finish.uniforms, gl=renderer.getContext(), S=pod_picture.SIDE; if(v.sync) return;
@@ -3028,15 +3037,16 @@ function shown(o){ let n=o; while(n){ if(n.visible===false) return false; n=n.pa
 // A drawn face's resolution follows its size on screen (#121), as the DDIs' does: face_canvas makes its canvas and
 // texture at the face's own pixels, the units its drawing works in, and face_sharpen, every 120 ms in the pit, sizes
 // the canvas to the pixels the face covers. An aircraft's own display (seat.ts) takes the DDIs' sizes, FACE_FINE times
-// as fine as it shows but no finer for that than its own dots, so that one of a thousand dots a side that shows two
-// hundred pixels across is drawn, and sent to the graphics card, at some four hundred.
+// as fine as it shows, at least FACE_LEAST of its own dots and no finer for either than all of them, so that one of a
+// thousand dots a side that shows two hundred pixels across is drawn, and sent to the graphics card, at some five hundred.
 // The F/A-18C's other faces, small ones all, step up from their own pixels, and back once off screen. A step copies the
 // old picture across, so the face never shows blank, and the face's owner redraws it (sharp_faces); every drawing
 // starts at face_context, which scales the context to the canvas.
 const FACE_STEPS=[1,2,4], FACE_LIMIT=2048;   // FACE_LIMIT: the most canvas pixels a side
 // FACE_FINE: a canvas blends a line thinner than one of its dots in the screen's own values, which loses most of the
 // line's light; the mipmaps average in true light. So a display is drawn finer than it shows, and they take it down.
-const FACE_FINE=2;
+// FACE_LEAST: the least share of its own dots it is drawn at while any of it is on screen: its thin lines are two wide.
+const FACE_FINE=2, FACE_LEAST=0.5;
 function face_canvas(width,height){ const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
 	return { canvas, tex:face_texture(canvas), pixels:[width,height], scale:1 }; }
 // face_texture: a drawn face's texture, mipmapped and filtered across its slope, so its lettering stays whole wherever its
@@ -3066,14 +3076,15 @@ function face_dpr(){ return (frame_target&&!sharp.faces?frame_target:renderer.do
 function face_need(f,dpr){ const parts=f.face?.parts; let need=0;
 	for(let k=0;k<(parts?parts.length:1);k++){ const e=face_extent(f.mesh,dpr,parts?k:undefined), [w,h]=parts?[parts[k].width,parts[k].height]:f.pixels; if(e) need=Math.max(need,e[0]/w,e[1]/h); }
 	return need; }
-// face_scale: the scale for a face that wants need canvas pixels to each of its own, an aircraft's own display fine times as fine.
-function face_scale(f,need,fine=1){ const longest=Math.max(...f.pixels); if(!f.face) return face_step(f.scale,need,FACE_LIMIT/longest);
-	const want=Math.max(need,Math.min(need*fine,1)); return ddi_size(want*longest,Math.round(f.scale*longest),want>1?Math.max(FACE_LIMIT,longest):longest)/longest; }
+// face_scale: the scale for a face that wants need canvas pixels to each of its own, an aircraft's own display fine times as fine
+// and at no less than least, but for one off screen, which wants none.
+function face_scale(f,need,fine=1,least=0){ const longest=Math.max(...f.pixels); if(!f.face) return face_step(f.scale,need,FACE_LIMIT/longest);
+	const want=need&&Math.max(need,Math.min(Math.max(need*fine,least),1)); return ddi_size(want*longest,Math.round(f.scale*longest),want>1?Math.max(FACE_LIMIT,longest):longest)/longest; }
 // face_step: the scale for a face drawn at scale that wants need canvas pixels to each of its own, at most most.
 function face_step(scale,need,most){ if(need<=scale*1.15&&need>=scale*0.45) return scale;
 	return Math.min(FACE_STEPS.find(v=>v>=need)??FACE_STEPS[FACE_STEPS.length-1],Math.max(1,most)); }
 // face_sharpen: a face stepped to its size on screen; true when it stepped, and wants redrawing.
-function face_sharpen(f,dpr){ const [w,h]=f.pixels, next=face_scale(f,face_need(f,dpr),FACE_FINE); if(next===f.scale) return false;
+function face_sharpen(f,dpr){ const [w,h]=f.pixels, next=face_scale(f,face_need(f,dpr),FACE_FINE,FACE_LEAST); if(next===f.scale) return false;
 	const canvas=document.createElement("canvas"); canvas.width=Math.round(w*next); canvas.height=Math.round(h*next);
 	canvas.getContext("2d").drawImage(f.canvas,0,0,canvas.width,canvas.height);   // the old picture until the owner redraws
 	f.canvas=canvas; f.scale=next; f.tex.dispose(); f.tex.image=canvas; f.tex.needsUpdate=true; return true; }   // WebGL2 canvas textures get immutable storage: a new size needs a new allocation
@@ -8678,6 +8689,7 @@ async function generate_world(){
 		// --- airfields (runway / taxiways / aprons) from OpenStreetMap, per map.json ---
 		for(const code of map.airfields||[]){ const af=await read(code+".json"), had=airports.length; home_adopt(()=>{ build_airfield(af); build_buildings(af); });
 			for(let k=had;k<airports.length;k++) airports[k].code=code.toUpperCase(); }   // its code names it among the GPS's points (#105)
+		bounce_lay();   // what the ground gives back, now that the runway is laid on it
 		// The runway loads async, after the initial reset_ownship — a runway start would otherwise fall
 		// through to an air start; re-place on the runway now that it exists.
 		if(["runway","apron","final"].includes(mission_start()) && running && airports.length) reset_ownship();
@@ -8694,7 +8706,7 @@ function build_land(land,polygons,tiles,detail){ island_polygons=polygons;
 	land.fields.forEach((field,n)=>{ const relief=new Relief(field), tile=land.tiles[n], [map,cover]=tiles[n];
 		const material=new THREE.MeshStandardMaterial({ map, color:new THREE.Color(land.scale,land.scale,land.scale), roughness:0.96, metalness:0, polygonOffset:true, polygonOffsetFactor:0, polygonOffsetUnits:-2 });   // from miles off the depth's own steps are deeper than the beach is high: the land wins them
 		cloud_shadow_receive(material); material.onBeforeCompile=sh=>{ lit_compile(sh); shade.compile(sh); ground_compile(sh,{ cover, detail, tile, airfield:ground_airfield }); };
-		const mesh=new THREE.Mesh(relief_geometry(relief,tile),material); mesh.renderOrder=1; scene.add(mesh);   // after what stands on it and before the sea, so that little is shaded that something then hides
+		const mesh=new THREE.Mesh(relief_geometry(relief,tile),material); mesh.renderOrder=1; scene.add(mesh); bounce_land.push({ geometry:mesh.geometry, picture:map, scale:land.scale });   // after what stands on it and before the sea, so that little is shaded that something then hides
 		obstacles.islands.push({ relief, coast:polygons[n] }); }); }
 function build_airfield(af){
 	obstacles.aprons=(af.aprons||[]).map(a=>a.points);   // apron polygons double as a landing surface at apron height
@@ -18155,7 +18167,7 @@ function warm_programs(drawn){ const pit=cfg.view==="cockpit", target=renderer.g
 		pass(wreckage.samples(),camera,frame_target,scene);   // what a kill leaves is drawn of materials no jet has
 		pass(reflectors.samples(),camera,frame_target,scene); pass(shimmer.scene,camera,frame_target,null); pass(sharp.copy,glare_view,null,null); pass(shade.samples(),fs_cam,eye_view(),null);
 		air_scene.fog=scene.fog; pass(air_samples(),camera,frame_target,air_scene);
-		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); pass(fs_scene,fs_cam,rt_march,null); for(const history of [acc_scene,hist_scene]) pass(history,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
+		if(cloud_active()){ size_rt(); if(CLOUDS[cfg.clouds].flat<0.5) for(const [k,kind] of [cloud_find,cloud_room,cloud_shade].entries()) pass(kind.scene,fs_cam,cloud_map[k<2?0:2].targets[1],null); if(woods) pass(woods.cover,camera,rt,null); pass(fs_scene,fs_cam,rt_march,null); for(const history of [acc_scene,hist_scene]) pass(history,fs_cam,rt_hist[0],null); pass(comp_scene,fs_cam,frame_target,null); }
 		if(pit&&mirror_ready(drawn)){ mirror.camera.layers.set(0); for(const object of [shown(mirror.camera),wreckage.samples()]) pass(object,mirror.camera,mirror.world,scene); pass(air_samples(),mirror.camera,mirror.world,air_scene); } }
 	finally{ camera.layers.mask=layers; renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } }
 // mirror_ready makes what the mirrors alone draw with, the world laid under its clouds (mirror_clouds), into the drawn

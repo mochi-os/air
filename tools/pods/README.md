@@ -21,6 +21,12 @@ A-10C; and `litening-pylon`, the short pylon that holds it off the F/A-18C's lef
 - `check.py`: the sizes measured back off a build, where the windows look and what stands before them, the turret's room
   as it turns, the pylon against the pod and the nacelle, the points files, a painted build's atlas, and `GUESSES`: each
   facts text that says it guessed, with what was guessed and why no source served.
+- `sights.py`: what each jet hides from its pod on every station that takes one, clean and laden, with where the pod
+  looks from and its fields of view, written to `web/src/game/litening.json` for the game's picture of it. It reads the
+  finished models unpacked, so run it again when a jet's outside, the pod's or its pylon's changes:
+
+      for name in $(python3 -I sights.py --names); do node ../ford/unpack.mjs ../../web/src/assets/$name.glb FOLDER/$name.glb; done
+      python3 -I sights.py FOLDER ../../web/src/game/litening.json
 
 ## Build
 
@@ -48,5 +54,6 @@ The pylon's foot follows the nacelle's skin, 0.12 in (3 mm) under it. That skin 
 ## Tests
 
     python3 -I test_check.py
+    python3 -I test_sights.py
     python3 -I test_paint.py
     python3 /home/alistair/mochi/claude/scripts/heavy.py 4 -- timeout 3600 python3 -I test_build.py

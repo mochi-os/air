@@ -302,7 +302,8 @@ const LEAF_CUT = `
 	if (grain >= smoothstep(u_band.x, u_band.y, v_away) || grain < smoothstep(u_band.z, u_band.w, v_away)) discard; }
 vec4 leaf = texture2D(u_leaf, vMapUv); float leaf_shape = u_rooted > 0.5 ? leaf.a : leaf.g;
 float leaf_cover = clamp((leaf_shape - 0.36) / max(fwidth(leaf_shape), 0.02) + 0.5, 0.0, 1.0); if (leaf_cover < 0.25) discard;
-if (u_rooted > 0.5) diffuseColor.rgb = leaf.rgb * leaf.rgb / max(leaf.a * leaf.a, 0.05) * vInstanced;`
+`
+const LEAF_COLOUR = `if (u_rooted > 0.5) diffuseColor.rgb = leaf.rgb * leaf.rgb / max(leaf.a * leaf.a, 0.05) * vInstanced;`
 
 interface Place {
   x: number
@@ -313,6 +314,8 @@ interface Place {
 export interface Woods {
   meshes: THREE.InstancedMesh[]
   shade: THREE.InstancedMesh // every tree, for the shadow it throws
+  cover: THREE.Scene // the trees shown, their leaves' own shapes alone, for what is drawn by the depth of the scene
+  covering: (on: boolean) => void // on while the rest of the scene's depth is drawn, in one paint that would make a tree's every card whole
   frame: (eye: Place, look: Place, spread: number, time: number) => void // once a frame: the eye's place in the chart, the way it looks, a metre long, and the half angle it sees across, rad
   mirrored: (on: boolean) => void // on while a mirror's view is drawn, which looks another way: every tree, as it is from afar
   dispose: () => void
@@ -354,6 +357,8 @@ export function woods_build(renderer: THREE.WebGLRenderer, trees: Tree[], floor:
   const stands = { tall: lay(tall), low: lay(low) }
   const smooth = !!renderer.getContextAttributes()?.antialias
   const kinds: { mesh: THREE.InstancedMesh; stand: ReturnType<typeof lay>; band: number[] }[] = []
+  const cover = new THREE.Scene()
+  cover.matrixWorldAutoUpdate = false
   const plant = (geometry: THREE.BufferGeometry, stand: ReturnType<typeof lay>, band: number[], rooted: boolean) => {
     const material = new THREE.MeshStandardMaterial({ map: rooted ? painted.texture : picture.map, vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide, alphaToCoverage: smooth })
     material.onBeforeCompile = (shader) => {
@@ -369,7 +374,7 @@ export function woods_build(renderer: THREE.WebGLRenderer, trees: Tree[], floor:
         LEAF_FRAGMENT +
         '\nvarying vec3 vInstanced;\n' +
         shader.fragmentShader
-          .replace('#include <alphatest_fragment>', LEAF_CUT)
+          .replace('#include <alphatest_fragment>', LEAF_CUT + LEAF_COLOUR)
           .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normalize(vNormal) + (viewMatrix * vec4(u_shadow_sun, 0.0)).xyz * 0.45); // needles let the sun through')
           .replace('#include <opaque_fragment>', smooth ? 'gl_FragColor = vec4(outgoingLight, leaf_cover);' : 'if (leaf_cover < 0.5) discard;\n#include <opaque_fragment>')
     }
@@ -451,6 +456,30 @@ export function woods_build(renderer: THREE.WebGLRenderer, trees: Tree[], floor:
       }
     }
   }
+  for (const { mesh, band } of kinds) {
+    const rooted = mesh.geometry === far
+    const cut = new THREE.InstancedMesh(
+      mesh.geometry,
+      new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        colorWrite: false,
+        uniforms: { u_leaf: { value: rooted ? painted.texture : picture.alpha }, u_band: { value: new THREE.Vector4(...band) }, u_rooted: { value: rooted ? 1 : 0 }, u_sway: sway },
+        vertexShader: LEAF_VERTEX + '\nvarying vec2 vMapUv;\nvoid main() { vMapUv = uv; vec3 transformed = position;' + LEAF_SWAY + '\n\tgl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(transformed, 1.0);\n\tif (v_away < u_band.x || v_away > u_band.w) gl_Position = vec4(0.0, 0.0, -2.0, 1.0); }',
+        fragmentShader: LEAF_FRAGMENT + '\nvarying vec2 vMapUv;\nvoid main() {' + LEAF_CUT + '\n\tif (leaf_cover < 0.5) discard; gl_FragColor = vec4(1.0); }',
+      }),
+      0
+    )
+    cut.instanceMatrix = mesh.instanceMatrix
+    cut.frustumCulled = false
+    cut.matrixWorld = mesh.matrixWorld // the tree's own, wherever its island is carried
+    cover.add(cut)
+  }
+  const covering = (on: boolean) => {
+    kinds.forEach(({ mesh }, k) => {
+      ;(cover.children[k] as THREE.InstancedMesh).count = mesh.count
+      mesh.visible = !on && mesh.count > 0
+    })
+  }
   const mirrored = (on: boolean) => {
     rear.visible = on
     for (const { mesh } of kinds) mesh.visible = !on && mesh.count > 0
@@ -460,5 +489,5 @@ export function woods_build(renderer: THREE.WebGLRenderer, trees: Tree[], floor:
     picture.map.dispose()
     picture.alpha.dispose()
   }
-  return { meshes: [...kinds.map((k) => k.mesh), rear], shade, frame, mirrored, dispose }
+  return { meshes: [...kinds.map((k) => k.mesh), rear], shade, cover, covering, frame, mirrored, dispose }
 }

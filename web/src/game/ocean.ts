@@ -30,8 +30,8 @@ export const OCTAVES = [
 ] // m, a tile's side; radians its crests' axis is turned from the wind; how steep; m/s it runs downwind, as its waves' groups do
 
 export const SHELTER = 0.12 // the share of the waves the reef leaves the lagoon
-const BED = 0.7, // the reflectance a full channel of the lagoon's picture stands for
-  SWELL = 11 // s, the swell's period, which the surf's arrival is laid in
+export const BED = 0.7 // the reflectance a full channel of the lagoon's picture stands for
+const SWELL = 11 // s, the swell's period, which the surf's arrival is laid in
 
 export const VERTEX = (wake: string) => `uniform float u_water_half,u_water_on,u_size; uniform vec2 u_mesh,u_curve,u_home_shift; uniform vec4 u_home; uniform sampler2D u_calm; varying vec3 v_world,v_seen; varying float v_height,v_calm; varying vec2 v_plan,v_flat,v_sag;
 		${LAID} uniform sampler2D u_displacement0,u_displacement1,u_displacement2;

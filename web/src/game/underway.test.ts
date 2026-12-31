@@ -806,7 +806,7 @@ describe('the carrier under way in the engine', () => {
 
   it("has her materials take the sun's light through her own map, beside the cloud's beam", () => {
     const h = new Function('THREE', `
-      const SURFACE=false, cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, light_uniforms={}, jet_uniforms={}, CLOUD_SHADOW_RESOLVE="", LIGHT_RESOLVE="", JET_RESOLVE="", LIGHT_ROUND="";
+      const SURFACE=false, cloud_shadow_receivers=new WeakSet(), cloud_shadow_uniforms={}, cloud_shadow_compiles={ injected:0, missed:0 }, light_uniforms={}, jet_uniforms={}, CLOUD_SHADOW_RESOLVE="", LIGHT_RESOLVE="", JET_RESOLVE="", LIGHT_ROUND="", bounce_uniforms={}, BOUNCE_BENEATH="", BOUNCE_SENT="", BOUNCE_ROUND="";
       const ship_uniforms={ ship_map:{value:null}, ship_matrix:{value:new THREE.Matrix4()}, ship_size:{value:new THREE.Vector2()}, ship_on:{value:0} };
       ${lift('cloud_shadow_receive')}
       ${lift('lit_compile')}

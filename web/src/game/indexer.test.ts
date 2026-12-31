@@ -1602,7 +1602,8 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
       scene.add(sun, mesh('world', 0), mesh('hidden', 0, false), mesh('jet', OWN), mesh('plume', PLUME), mesh('cockpit', PIT), hidden)
       const camera = new THREE.PerspectiveCamera(); camera.layers.set(7)
       const pit_blank = new THREE.Scene(), frame_target = { name: 'frame' }, eye = { name: 'eye' }, held = { name: 'held' }, planes = [new THREE.Plane()], log: string[] = []
-      const fs_scene = new THREE.Scene(), acc_scene = new THREE.Scene(), hist_scene = new THREE.Scene(), comp_scene = new THREE.Scene(), fs_cam = new THREE.Camera(), rt_march = { name: 'march' }, rt_hist = [{ name: 'history' }]
+      const fs_scene = new THREE.Scene(), acc_scene = new THREE.Scene(), hist_scene = new THREE.Scene(), comp_scene = new THREE.Scene(), fs_cam = new THREE.Camera(), rt = { name: 'depth' }, rt_march = { name: 'march' }, rt_hist = [{ name: 'history' }], woods = { cover: new THREE.Scene() }
+      woods.cover.add(mesh('leaves', 0))
       const [cloud_find, cloud_room, cloud_shade] = ['find', 'room', 'shade'].map((name) => { const s = new THREE.Scene(); s.add(mesh(name, 0)); return { scene: s } }), cloud_map = ['close', 'wide', 'light'].map((name) => ({ targets: [{ name: `${name} shown` }, { name }] }))
       for (const [s, name] of [[fs_scene, 'march'], [acc_scene, 'history'], [hist_scene, 'resized'], [comp_scene, 'blend']] as const) s.add(mesh(name, 0))
       const air_scene = new THREE.Scene(), air = new THREE.Group(); air.add(mesh('air', 0))
@@ -1633,11 +1634,11 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
         },
       }
       const drawn = new Set<THREE.Material>()
-      new Function('renderer', 'scene', 'camera', 'cfg', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'hist_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'mirror_copy_scene', 'CLOUDS', 'cloud_find', 'cloud_room', 'cloud_shade', 'cloud_map', 'air_scene', 'air_samples', 'wreckage', 'reflectors', 'shimmer', 'sharp', 'glare_view', 'shade', 'eye_view',
+      new Function('renderer', 'scene', 'camera', 'cfg', 'LAYER_OWN', 'LAYER_PLUME', 'pit_blank', 'frame_target', 'cloud_active', 'size_rt', 'woods', 'rt', 'fs_scene', 'fs_cam', 'rt_march', 'acc_scene', 'hist_scene', 'rt_hist', 'comp_scene', 'MIRRORS_OFF', 'mirror_live', 'mirror', 'mirror_targets', 'mirror_copy_scene', 'CLOUDS', 'cloud_find', 'cloud_room', 'cloud_shade', 'cloud_map', 'air_scene', 'air_samples', 'wreckage', 'reflectors', 'shimmer', 'sharp', 'glare_view', 'shade', 'eye_view',
         `${lift('warm_pass')}; ${lift('mirror_ready')}; ${lift('warm_programs')}; return warm_programs;`)(
-        renderer, scene, camera, { view: o.view, effects_quality: 2, clouds: o.clouds }, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), fs_scene, fs_cam, rt_march, acc_scene, hist_scene, rt_hist, comp_scene, false,
+        renderer, scene, camera, { view: o.view, effects_quality: 2, clouds: o.clouds }, OWN, PLUME, pit_blank, frame_target, () => !!o.clouds, () => log.push('size'), woods, rt, fs_scene, fs_cam, rt_march, acc_scene, hist_scene, rt_hist, comp_scene, false,
         (view: string) => { log.push(`live ${view}`); return true }, mirror, () => log.push('targets'), mirror_copy_scene, { cumulus: { flat: 0 }, stratus: { flat: 1 } }, cloud_find, cloud_room, cloud_shade, cloud_map, air_scene, () => air, { samples: () => wreckage }, { samples: () => reflector }, { scene: shimmer }, { copy }, glare_view, { samples: () => picture }, () => eye)(drawn)
-      return { glare_view, made, log, drawn, camera, renderer, held, planes, frame_target, eye, fs_cam, rt_march, rt_hist, mirror }
+      return { glare_view, made, log, drawn, camera, renderer, held, planes, frame_target, eye, fs_cam, rt, rt_march, rt_hist, mirror }
     }
     const hud = passes({ view: 'hud' })
     expect(hud.made.map((p) => [p.into, p.view, p.layers, p.planes, p.clear, p.meshes, p.lights])).toEqual([
@@ -1666,14 +1667,15 @@ describe('the flight\'s first frame, readied behind the loading screen', () => {
     expect(passes({ view: 'cockpit', mirrors: false }).made).toHaveLength(7)
     expect(passes({ view: 'map', mirrors: true }).made.map((p) => p.layers)).toEqual([0, 0, 0, 0, 1, 1, 0].map((flat) => (flat ? 1 : 1 | (1 << OWN)))) // the map shows the jet, and no mirrors
     const cloudy = passes({ view: 'cockpit', mirrors: true, clouds: 'stratus' })
-    expect(cloudy.made.slice(11).map((p) => [p.into, p.view, p.meshes[0], p.lights])).toEqual([
+    expect(cloudy.made.slice(12).map((p) => [p.into, p.view, p.meshes[0], p.lights])).toEqual([
       [{ name: 'mirror out' }, cloudy.fs_cam, 'copy', 0], ...['world', 'wreckage', 'air'].map((name) => [cloudy.mirror.world, cloudy.mirror.camera, name, expect.any(Number)])]) // the mirrors' world laid under their clouds
     const clouds = passes({ view: 'hud', clouds: 'stratus' })
     expect(clouds.made.slice(7).map((p) => [p.into, p.view, p.meshes, p.lights])).toEqual([
+      [clouds.rt, clouds.camera, ['leaves'], 0], // the trees' leaves, in the depth the clouds stop at
       [clouds.rt_march, clouds.fs_cam, ['march'], 0], [clouds.rt_hist[0], clouds.fs_cam, ['history'], 0], [clouds.rt_hist[0], clouds.fs_cam, ['resized'], 0], [clouds.frame_target, clouds.fs_cam, ['blend'], 0]]) // the clouds' march, history, what takes the history to another size, and blend
     expect(clouds.log).toEqual(['size'])
     const cumulus = passes({ view: 'hud', clouds: 'cumulus' })
-    expect(cumulus.made.slice(7).map((p) => [(p.into as { name: string }).name, p.meshes[0]])).toEqual([['close', 'find'], ['close', 'room'], ['light', 'shade'], ['march', 'march'], ['history', 'history'], ['history', 'resized'], ['frame', 'blend']]) // and, of cumulus, what lays the cloud map
+    expect(cumulus.made.slice(7).map((p) => [(p.into as { name: string }).name, p.meshes[0]])).toEqual([['close', 'find'], ['close', 'room'], ['light', 'shade'], ['depth', 'leaves'], ['march', 'march'], ['history', 'history'], ['history', 'resized'], ['frame', 'blend']]) // and, of cumulus, what lays the cloud map
   })
 
   it('readies the first frame as it will be drawn, and lists the images of what it draws', () => {

@@ -618,18 +618,18 @@ describe("an aircraft's own displays", () => {
   const sharpen = (k: Kit, f: Laid, dpr = 1) => k.face_sharpen(f as unknown as Face, dpr)
   const draw = () => {}
 
-  it('are drawn twice as fine as they show, not at all their own dots', () => {
+  it('are drawn at half their own dots at the least, not at all of them', () => {
     // the Typhoon's: 1024 dots over 159 mm, 0.72 m from the eye, 145 pixels of the screen
     const k = kit(), [f] = lain(k, { middle: square(0, 0, -0.72, 0.159, 0.159) }, { glass: 'middle', width: 1024, height: 1024, draw })
     look(k, 1)
     const across = k.face_extent(f.mesh, 1)![0]
     expect(across).toBeCloseTo(145, 0)
     expect(sharpen(k, f)).toBe(true)
-    expect([f.canvas.width, f.canvas.height, f.scale]).toEqual([320, 320, 320 / 1024])
+    expect([f.canvas.width, f.canvas.height, f.scale]).toEqual([512, 512, 0.5])
     expect(sharpen(k, f)).toBe(false) // and stays there
   })
 
-  it('are left as they are while the head moves a little, sharpened as it zooms, and smallest off screen', () => {
+  it('are drawn twice as fine as they show, left so while the head moves a little, sharpened as it zooms, and smallest off screen', () => {
     const k = kit(), [f] = lain(k, { middle: square(0, 0, -0.72, 0.159, 0.159) }, { glass: 'middle', width: 1024, height: 1024, draw })
     look(k, 1); sharpen(k, f, 2)
     expect(f.canvas.width).toBe(640) // 291 pixels
@@ -656,7 +656,7 @@ describe("an aircraft's own displays", () => {
   it('keep the shape of one wider than it is high, and every dot of one with more than the DDIs may have', () => {
     const k = kit(), [f] = lain(k, { wide: square(0, 0, -0.72, 0.52, 0.215) }, { glass: 'wide', width: 2600, height: 1075, draw })
     look(k, 1); sharpen(k, f)
-    expect([f.canvas.width, f.canvas.height]).toEqual([960, 397]) // 475 pixels across
+    expect([f.canvas.width, f.canvas.height]).toEqual([1344, 556]) // 475 pixels across: half its own
     look(k, 6); sharpen(k, f)
     expect([f.canvas.width, f.canvas.height]).toEqual([2600, 1075])
   })

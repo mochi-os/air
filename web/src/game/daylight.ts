@@ -23,7 +23,7 @@ export const ROWS = 6
 
 // What the sea sends back of the light on it, by colour: the water's own, and
 // the sky it mirrors.
-const SEA: Vector = [0.035, 0.05, 0.075]
+export const SEA: Vector = [0.035, 0.05, 0.075]
 
 // The directions the light is gathered from: RINGS of a like share of the
 // sphere from top to bottom, closer about the horizon, each of ROUND, drawn in
