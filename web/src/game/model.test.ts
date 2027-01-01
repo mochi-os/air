@@ -216,19 +216,29 @@ describe('glaze', () => {
     expect(g.blending).toBe(THREE.CustomBlending)
     expect([g.blendSrc, g.blendDst, g.blendEquation]).toEqual([THREE.OneFactor, THREE.OneFactor, THREE.AddEquation])
     expect([g.color.getHex(), g.metalness, g.envMapIntensity]).toEqual([0xffffff, 1, 1]) // a perfect mirror: the glass's share of it is returned's alone
-    expect([g.transparent, g.depthWrite, g.side]).toEqual([true, false, THREE.DoubleSide])
+    expect([g.transparent, g.depthWrite]).toEqual([true, false])
     expect([g.blendSrcAlpha, g.blendDstAlpha]).toEqual([THREE.ZeroFactor, THREE.OneFactor])
     expect([g.name, g.userData.glass, g.userData.pane]).toEqual(['windscreen', true, undefined])
   })
 
-  it('reflects from its outer face only, by the angle and in its own colour, a plain pane white', () => {
+  it('is drawn on its outer face only, as is each copy, where its pane is drawn on both', () => {
+    const root = new THREE.Group()
+    root.add(new THREE.Mesh(new THREE.BufferGeometry(), windscreen()))
+    glass(root)
+    const [copy] = glazed(root, null)
+    expect([glaze(windscreen()).side, copy.side]).toEqual([THREE.FrontSide, THREE.FrontSide])
+    expect(copy.userData.pane).toBeUndefined()
+    expect(pane(windscreen()).side).toBe(THREE.DoubleSide)
+  })
+
+  it('reflects by the angle and in its own colour, a plain pane white', () => {
     const read = (m: THREE.Material) => {
       const shader = { fragmentShader: 'a\n#include <opaque_fragment>\nb', uniforms: {} as Record<string, { value: THREE.Vector3 | number }> }
       m.onBeforeCompile.call(m, shader as never, null as never)
       return { text: shader.fragmentShader, colour: (shader.uniforms.reflection.value as THREE.Vector3).toArray().map((v) => +v.toFixed(3)), index: shader.uniforms.index.value }
     }
     const coated = read(glaze(windscreen()))
-    expect(coated.text).toBe('uniform vec3 reflection;\nuniform float index;\n' + RETURNED + 'a\noutgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection ) * float( gl_FrontFacing );\n#include <opaque_fragment>\nb')
+    expect(coated.text).toBe('uniform vec3 reflection;\nuniform float index;\n' + RETURNED + 'a\noutgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection );\n#include <opaque_fragment>\nb')
     expect([coated.colour, coated.index]).toEqual([[1, 0.79, 0.38], 1.4905])
     expect(read(glaze(material('glass'))).index).toBe(1.5) // a plain material's
     expect(read(glaze(material('glass'))).colour).toEqual([1, 1, 1])

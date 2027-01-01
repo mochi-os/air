@@ -590,6 +590,10 @@ msgstr "Augošā secībā"
 msgid "asymmetry"
 msgstr "asimetrija"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} augstumā, {speed}, peilējums no jums {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Jūrā"
@@ -724,6 +728,11 @@ msgstr "Akumulators"
 msgctxt "aspect"
 msgid "beam"
 msgstr "sānis"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Aizmugurē"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Aizvērt paneli / atcelt"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Aizvērt meklēšanu"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Tuvošanās"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Displeja skata iespējas"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Parāda mobilo sānu joslu."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Tālu"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

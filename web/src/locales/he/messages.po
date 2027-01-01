@@ -590,6 +590,10 @@ msgstr "סדר עולה"
 msgid "asymmetry"
 msgstr "אסימטריה"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "בגובה {altitude}, {speed}, כיוון {bearing} ממך, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "בים"
@@ -724,6 +728,11 @@ msgstr "מצבר"
 msgctxt "aspect"
 msgid "beam"
 msgstr "בניצב"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "מאחור"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "סגור פאנל / בטל"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "סגור חיפוש"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "מתקרב"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "אפשרויות תצוגת צג"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "מציג את סרגל הצד למובייל."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "רחוק"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

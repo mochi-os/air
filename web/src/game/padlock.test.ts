@@ -64,6 +64,7 @@ function fireball<T>(body: string): T {
     ${lift('look_acquire')}
     ${lift('look_watched')}
     ${lift('look_press')}
+    const tanker_starts=(start)=>start, own_aircraft=()=>"fa18c";
     ${lift('mission_start')}
     ${lift('recovery_start')}
     ${lift('carrier_start')}
@@ -168,6 +169,7 @@ function aboard<T>(body: string): T {
     let carrier_ols={ tdx:1000, dy:0, tdz:-1000 };
     const look_landing=()=>landing, notice=(m)=>notices.push(m), translate=(m)=>m;
     ${lift('on_ground')}
+    const tanker_starts=(start)=>start, own_aircraft=()=>"fa18c";
     ${lift('mission_start')}
     ${lift('recovery_start')}
     ${lift('carrier_start')}
@@ -290,6 +292,7 @@ function replayed(text: string): { start: string; carrier: boolean } {
     const ships_recorded=()=>{};
     let playback=null, playback_rate=0, playback_follow=false, playback_compressed=false, playback_expect=null, playback_clock=0, playback_spool=0, playback_heard=0, playback_stores="", playback_rails=null, playback_ends=null, playback_ended=0, playback_absent=false;
     ${lift('playback_arm')}
+    const tanker_starts=(start)=>start, own_aircraft=()=>"fa18c";
     ${lift('mission_start')}
     ${lift('recovery_start')}
     ${lift('carrier_start')}

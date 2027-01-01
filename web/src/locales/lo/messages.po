@@ -590,6 +590,10 @@ msgstr "ຈາກໜ້ອຍຫາຫຼາຍ"
 msgid "asymmetry"
 msgstr "ຄວາມບໍ່ສົມດຸນ"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "ຢູ່ທີ່ {altitude}, {speed}, ທິດ {bearing} ຈາກທ່ານ, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ຢູ່ທະເລ"
@@ -724,6 +728,11 @@ msgstr "ໝໍ້ໄຟ"
 msgctxt "aspect"
 msgid "beam"
 msgstr "ຂວາງ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "ດ້ານຫຼັງ"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "ປິດແຜງ / ຍົກເລີກ"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "ປິດການຄົ້ນຫາ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "ກຳລັງເຂົ້າໃກ້"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "ຕົວເລືອກມຸມມອງໜ້າຈໍ"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "ສະແດງແຖບຂ້າງມືຖື."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "ໄກ"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

@@ -590,6 +590,10 @@ msgstr "Axxendenti"
 msgid "asymmetry"
 msgstr "asimmetrija"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "f'{altitude}, {speed}, direzzjoni {bearing} minn għandek, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Fuq il-baħar"
@@ -724,6 +728,11 @@ msgstr "Batterija"
 msgctxt "aspect"
 msgid "beam"
 msgstr "mill-ġenb"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Wara"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Agħlaq il-pannell / ikkanċella"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Agħlaq it-tiftix"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Qed joqrob"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Għażliet tal-veduta tal-iskrin"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Juri l-barra tal-ġenb tal-mobile."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Bogħod"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

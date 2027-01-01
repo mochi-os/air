@@ -17,7 +17,8 @@ kokoro and misaki wheels unpacked, for their model and dictionaries) and models/
 its config.json, its .pth and its voices' .pt files side by side, and silero/). It is downloaded code, so it runs in bubblewrap with no
 network and nothing of the home directory. Needs bwrap, sox and ffmpeg, and 3 GB of memory.
 
-Usage: build.py ROOM [speaker ...]
+Usage: build.py ROOM [--new] [speaker ...]
+With --new it makes only those there is no recording of yet.
 The recordings are heard as ../voice.py's are: through a headset, limited like a radio, as 16 kHz mono MP3.
 """
 import json
@@ -47,6 +48,7 @@ STEPS = [2, 3, 4, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100]
 UNHURRIED = 0.95   # a direction's pace
 THOUSANDS = range(1, 32)
 UNITS = ["pounds", "kilograms"]
+AFAR = 30   # how many miles off the tanker is found (tanker.ts)
 
 
 def counted(n):
@@ -63,6 +65,9 @@ def figures():
     for unit in UNITS:
         yield (f"{unit}-passed", f"Four thousand {unit} passed.", unit, False)
         yield from ((f"{n}-{unit}-passed", f"Four thousand {counted(n)} {unit} passed.", f"{counted(n)} {unit}", False) for n in range(100, 1000, 100))
+    for way in range(10, 361, 10):   # each figure of it by itself, as a pilot says a bearing
+        figure = " ".join(["zero", *ONES][int(c)] for c in f"{way:03d}")
+        yield (f"bearing-{way:03d}-{AFAR}-miles", f"Bearing {figure} from you, {counted(AFAR)} miles.", None, None)
 
 
 def spoken(room, jobs, work):
@@ -114,14 +119,17 @@ def shaped(name, said, work, at, before):
 
 def main():
     room, table = Path(sys.argv[1]).resolve(), json.loads((WEB / "game/voices.json").read_text())
-    chosen = sys.argv[2:] or list(table)
+    new = "--new" in sys.argv[2:]
+    chosen = [a for a in sys.argv[2:] if a != "--new"] or list(table)
     jobs, kept = [], {}
     for speaker in chosen:
         voice = table[speaker]
         lines = [(name, text, None, None) for name, text in voice["lines"].items()] + (list(figures()) if speaker == "tanker" else [])
         for name, text, word, before in lines:
-            jobs.append({**{k: voice[k] for k in ("language", "accent", "voice", "pace") if k in voice}, "name": f"{speaker}.{name}", "text": text, **({"cut": word} if word else {}), **({"pace": UNHURRIED} if name.split("-")[0] in DIRECTIONS and speaker == "tanker" else {})})
             kept[f"{speaker}.{name}"] = (speaker, name, before)
+            if new and (WEB / "assets/voice" / speaker / f"{name}.mp3").exists():
+                continue
+            jobs.append({**{k: voice[k] for k in ("language", "accent", "voice", "pace") if k in voice}, "name": f"{speaker}.{name}", "text": text, **({"cut": word} if word else {}), **({"pace": UNHURRIED} if name.split("-")[0] in DIRECTIONS and speaker == "tanker" else {})})
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(4) as pool:
         work = Path(folder)
         said, cuts = spoken(room, jobs, work)

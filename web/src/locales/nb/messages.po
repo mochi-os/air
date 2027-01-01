@@ -590,6 +590,10 @@ msgstr "Stigende"
 msgid "asymmetry"
 msgstr "asymmetri"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "i {altitude}, {speed}, peiling {bearing} fra deg, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Til sjøs"
@@ -724,6 +728,11 @@ msgstr "Batteri"
 msgctxt "aspect"
 msgid "beam"
 msgstr "på tvers"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Bak"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Lukk panel / avbryt"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Lukk søk"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Nærmer seg"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Alternativer for skjermvisning"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Viser sidefeltet for mobil."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Langt unna"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

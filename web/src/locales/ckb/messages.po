@@ -590,6 +590,10 @@ msgstr "سەرکەوتوو"
 msgid "asymmetry"
 msgstr "ناهاوسەنگی"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "لە {altitude}، {speed}، ئاراستەی {bearing} لە تۆوە، {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "لە دەریادا"
@@ -724,6 +728,11 @@ msgstr "پاتری"
 msgctxt "aspect"
 msgid "beam"
 msgstr "لاتەنیشت"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "لە دواوە"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "داخستنی پانێل / هەڵوەشاندنەوە"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "داخستنی گەڕان"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "نزیکبوونەوە"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "هەڵبژاردەکانی دیمەنی شاشە"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "لاتەنیشتی مۆبایل پیشان دەدات."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "دوور"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

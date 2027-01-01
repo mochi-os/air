@@ -21,7 +21,7 @@ function lift(name: string): string {
   const end = /\n(?=[^\s}])/.exec(rest.slice(1))
   return ts.transpileModule(end ? rest.slice(0, end.index + 1) : rest, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
 }
-const PIT = 5
+const PIT = 5, PROBE = 6
 const material = (name: string, more: object = {}) => Object.assign(new THREE.MeshStandardMaterial(), { name, ...more })
 const mesh = (name: string, layer = 0, more: object = {}) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(), material(name))
@@ -47,6 +47,13 @@ describe('the lights in each view', () => {
   })
 })
 
+// What tells a mesh not drawn yet.
+const first = ['drawn_as', 'undrawn', 'drawn_first'].map(lift).join(' ')
+
+// What shapes_ready keeps, and a renderer with no programs.
+const sets = /\nconst shapes_sent=[^\n]*/.exec(source)?.[0] ?? ''
+const unmade = { properties: { get: () => ({}) } }
+
 // A graphics card that takes up what it is sent so many frames after.
 function card(slow = 0) {
   const list: { size: number; due: number }[] = []
@@ -61,13 +68,14 @@ function card(slow = 0) {
 describe('the views a flight did not open in', () => {
   // The pilot's jet, its cockpit and the world's sun and a lamp, a renderer that
   // records what it is asked to make and draw, and the readying itself.
-  const kit = (o: { view?: string; cockpit?: boolean; clouds?: boolean; metered?: boolean } = {}) => {
+  const kit = (o: { view?: string; cockpit?: boolean; clouds?: boolean; metered?: boolean; probe?: boolean } = {}) => {
     const scene = new THREE.Scene(), g = new THREE.Group(), root = new THREE.Group(), holder = new THREE.Group()
     const sun = Object.assign(new THREE.DirectionalLight(), { name: 'sun' }), hemi = Object.assign(new THREE.HemisphereLight(), { name: 'hemi' }), amb = Object.assign(new THREE.AmbientLight(), { name: 'amb' })
     const pit_sun = Object.assign(new THREE.DirectionalLight(), { name: 'pit_sun', visible: false }), lamp = Object.assign(new THREE.PointLight(), { name: 'lamp' }), flood = Object.assign(new THREE.PointLight(), { name: 'flood', visible: false })
     pit_sun.layers.set(PIT)
+    for (const light of [sun, hemi, amb]) light.layers.enable(PROBE)
     const wing = mesh('wing', 0, { castShadow: true }), twin = mesh('twin'), pilot = mesh('pilot', 0, { castShadow: true, visible: false }), distant = mesh('distant'), dial = mesh('dial', PIT, { castShadow: true }), frame = mesh('frame', PIT)
-    twin.geometry = wing.geometry // one shape under two paints is sent once
+    twin.geometry = wing.geometry // one shape under two paints, as a pane's and its reflection's: drawn in each
     holder.add(distant)
     root.add(dial, frame)
     g.add(wing, twin, pilot, holder, root, lamp, flood)
@@ -106,19 +114,26 @@ describe('the views a flight did not open in', () => {
     }
     const pit_drawn = () => ({ traverse: (f: (x: THREE.Object3D) => void) => [wing, twin, dial, frame].forEach(f) }) // the pilot is not seen from his own seat
     const constant = /\nconst lone_view=[^\n]*/.exec(source)?.[0] ?? '', caster = /\nconst shadow_caster=[^\n]*/.exec(source)?.[0] ?? ''
-    const ready = new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'camera', 'glare_view', 'sun', 'pit_sun', 'hemi', 'amb', 'cfg', 'frame_target', 'rt', 'cloud_active', 'depth_override', 'pit_seen', 'pit_drawn', 'glazing_solid', 'mirror', 'eye_view', 'eye_sums', 'eye_gl', 'eye_ahead', 'eye_read', 'eye', 'mirror_ready', 'pit_blank', 'warm_hold', 'material_images',
-      `${lift('warm_pass')} ${lift('drawn_ready')} ${lift('world_lights')} ${constant} ${caster} ${lift('lone_draw')} ${lift('lent')} ${lift('shadow_worn')} ${lift('views_ready')} return views_ready;`)(
+    const ready = new Function('THREE', 'renderer', 'scene', 'ownship', 'pit_new', 'cockpit_cam', 'camera', 'glare_view', 'sun', 'pit_sun', 'hemi', 'amb', 'cfg', 'frame_target', 'rt', 'cloud_active', 'depth_override', 'pit_seen', 'pit_drawn', 'glazing_solid', 'mirror', 'eye_view', 'eye_sums', 'eye_gl', 'eye_ahead', 'eye_read', 'eye', 'mirror_ready', 'pit_blank', 'warm_hold', 'material_images', 'probe_parts', 'probe_alone',
+      `${lift('warm_pass')} ${lift('drawn_ready')} ${lift('world_lights')} ${constant} ${caster} ${lift('lone_draw')} ${lift('lent')} ${lift('shadow_worn')} ${first} ${lift('views_ready')} return views_ready;`)(
       THREE, renderer, scene, { group: g }, pit_new, cockpit_cam, camera, glare_view, sun, pit_sun, hemi, amb, { view: o.view ?? 'hud' }, screen, { name: 'cloud depth' }, () => !!o.clouds, material('depth'), pit_seen, pit_drawn, (_m: unknown, w: THREE.Material) => material(`solid ${w.name}`),
-      { faces: [{ mesh: mesh('mirror', PIT) }] }, () => world_view, () => ({ name: 'sums' }), () => ({}), () => log.push('metered'), () => { log.push('read'); return !--eye.waits }, eye, () => renderer.compile(mesh('the mirrors'), glare_view, null), new THREE.Scene(), (make: () => void) => { make(); return [] }, () => []) as () => Generator
+      { faces: [{ mesh: mesh('mirror', PIT) }] }, () => world_view, () => ({ name: 'sums' }), () => ({}), () => log.push('metered'), () => { log.push('read'); return !--eye.waits }, eye, () => renderer.compile(mesh('the mirrors'), glare_view, null), new THREE.Scene(), (make: () => void) => { make(); return [] }, () => [], () => (o.probe ? [{ mesh: twin }] : []), (draw: (list: THREE.Mesh[]) => void) => { const was = cockpit_cam.layers.mask; cockpit_cam.layers.set(PROBE); twin.layers.set(PROBE); draw([twin]); twin.layers.set(PIT); cockpit_cam.layers.mask = was }) as () => Generator
     return { ready, scene, g, made, drawn, log, renderer, held, planes, pit_new, sun, pit_sun, flood, wing, into: () => into }
   }
   const world = ['sun', 'hemi', 'amb', 'lamp'], seat = ['pit_sun', 'hemi', 'amb', 'lamp', 'flood']
 
-  it('readies the jet from outside under the world\'s lights, and each of its shapes once', () => {
+  it('readies the jet from outside under the world\'s lights, and each of its shapes once in each paint', () => {
     const k = kit()
     ;[...k.ready()]
     expect(k.made[0]).toEqual({ into: { name: 'screen' }, meshes: ['wing', 'twin', 'pilot'], materials: ['wing', 'twin', 'pilot'], lights: world }) // not the detailed cockpit, nor the distant stages
-    expect(k.drawn.slice(0, 2)).toEqual(['wing', 'pilot'].map((name) => ({ mesh: name, lights: world, into: { name: 'screen' }, clear: false, auto: false, culled: false }))) // the pilot too, hidden from the seat the flight opened in
+    expect(k.drawn.slice(0, 3)).toEqual(['wing', 'twin', 'pilot'].map((name) => ({ mesh: name, lights: world, into: { name: 'screen' }, clear: false, auto: false, culled: false }))) // the pilot too, hidden from the seat the flight opened in
+  })
+
+  it('readies the probe the HUD view shows by itself, under the sky\'s lights alone', () => {
+    const k = kit({ probe: true })
+    ;[...k.ready()]
+    expect(k.made[1]).toEqual({ into: { name: 'screen' }, meshes: ['twin'], materials: ['twin'], lights: ['sun', 'hemi', 'amb'] })
+    expect(k.drawn[3]).toMatchObject({ mesh: 'twin', lights: ['sun', 'hemi', 'amb'], into: { name: 'screen' } })
   })
 
   it('makes them for the clouds\' depth as well, where there are clouds', () => {
@@ -138,7 +153,7 @@ describe('the views a flight did not open in', () => {
     const shadows = inside.slice(3)
     expect(shadows.map((p) => p.meshes)).toEqual(Array(3).fill(['wing', 'dial'])) // what casts one
     expect(shadows.flatMap((p) => p.materials)).toEqual(Array(6).fill('MeshDepthMaterial'))
-    expect(k.drawn.slice(2).map((d) => [d.mesh, d.lights])).toEqual([['dial', seat], ['frame', seat]]) // no pilot, and the wing's shape is there already
+    expect(k.drawn.slice(3).map((d) => [d.mesh, d.lights])).toEqual(['wing', 'twin', 'dial', 'frame'].map((name) => [name, seat])) // no pilot; and the wing again, whose program under these lights is another
     expect(k.flood.visible).toBe(false)
   })
 
@@ -164,7 +179,7 @@ describe('the views a flight did not open in', () => {
     for (const o of [{ view: 'cockpit' }, { cockpit: false }]) {
       const k = kit(o)
       ;[...k.ready()]
-      expect([k.made.length, k.drawn.map((d) => d.mesh), k.log], JSON.stringify(o)).toEqual([1, ['wing', 'pilot'], []])
+      expect([k.made.length, k.drawn.map((d) => d.mesh), k.log], JSON.stringify(o)).toEqual([1, ['wing', 'twin', 'pilot'], []])
     }
   })
 
@@ -258,8 +273,8 @@ describe('the views a flight did not open in', () => {
     expect(begun).toEqual(['one', 'other'])
     const drawn: string[] = [], group = new THREE.Group(), slow = card(3)
     for (const name of ['hull', 'island']) { const m = new THREE.Mesh(new THREE.BufferGeometry()); m.name = name; group.add(m) }
-    const shapes = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', `const shapes_sent=new WeakSet(), shape_size=()=>100; ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
-      { layers: new THREE.Layers(), traverseVisible() {} }, (o: THREE.Object3D) => drawn.push(o.name), { now: () => 0 }, 4e6, 4, most, slow) as (o: THREE.Object3D) => Generator
+    const shapes = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', 'renderer', `${sets} const shape_size=()=>100; ${lift('world_lights')} ${first} ${lift('programs_new')} ${lift('shapes_ready')} return shapes_ready;`)(
+      { layers: new THREE.Layers(), traverseVisible() {} }, (o: THREE.Object3D) => drawn.push(o.name), { now: () => 0 }, 4e6, 4, most, slow, unmade) as (o: THREE.Object3D) => Generator
     slow.add(most)
     const work = shapes(group)
     expect([work.next().value, drawn]).toEqual([true, []]) // the frame given up, and nothing sent
@@ -293,16 +308,35 @@ describe('the views a flight did not open in', () => {
     const shape = (size: number) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Uint8Array(size - 30), 1)); g.setIndex(new THREE.BufferAttribute(new Uint8Array(30), 1)); return g }
     const group = new THREE.Group()
     for (const [name, size] of Object.entries(sizes)) { const m = new THREE.Mesh(shape(size)); m.name = name; m.visible = name !== 'mast'; group.add(m) }
-    const twin = new THREE.Mesh((group.children[0] as THREE.Mesh).geometry); twin.name = 'twin'; group.add(twin)
+    const twin = new THREE.Mesh((group.children[0] as THREE.Mesh).geometry, (group.children[0] as THREE.Mesh).material); twin.name = 'twin'; group.add(twin)
     let now = 0
-    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', `const shapes_sent=new WeakSet(); ${lift('shape_size')} ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
+    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', 'renderer', `${sets} ${lift('shape_size')} ${lift('world_lights')} ${first} ${lift('programs_new')} ${lift('shapes_ready')} return shapes_ready;`)(
       { layers: new THREE.Layers(), traverseVisible: (f: (o: unknown) => void) => lights.forEach((l) => f({ ...l, isLight: true, layers: new THREE.Layers() })) },
-      (o: THREE.Object3D, world: { name: string }[], layers: number) => { drawn.push(o.name); now += o.name === 'mast' ? 5 : 1; expect([world.map((l) => l.name), layers]).toEqual([['sun'], -1]) }, { now: () => now }, 4e6, 4, 12e6, card()) as (o: THREE.Object3D) => Generator
+      (o: THREE.Object3D, world: { name: string }[], layers: number) => { drawn.push(o.name); now += o.name === 'mast' ? 5 : 1; expect([world.map((l) => l.name), layers]).toEqual([['sun'], -1]) }, { now: () => now }, 4e6, 4, 12e6, card(), unmade) as (o: THREE.Object3D) => Generator
     const steps = (work: Generator) => { const out: [string[], unknown][] = []; for (;;) { drawn.length = 0; const { value, done } = work.next(); out.push([[...drawn], done ? 'done' : value]); if (done) return out } }
     expect(steps(make(group))).toEqual([[['hull', 'island'], true], [['mast'], undefined], [['rail'], 'done']]) // full, out of time, and in
     expect(steps(make(group))).toEqual([[[], 'done']]) // another of them has the shapes already
     expect(lift('model_ready')).toMatch(/drawn_ready\([^]*shapes_ready\(object\)/)
     expect(lift('model_ready')).toMatch(/if ?\(flown\)\s+jet_warm\(drawn, ?object\)/)
+  })
+
+  // A driver may finish a program only as it is first drawn with. A canopy's reflection has its pane's shape, so was never
+  // drawn apart, and its two programs held the frame a Su-57 was first seen in full for 110 to 160 ms.
+  it('draws a shape again in each paint it has, and waits for the graphics card after each program first drawn', () => {
+    const drawn: string[] = [], slow = card(2), programs = new Map<unknown, unknown>(), group = new THREE.Group()
+    const steel = new THREE.MeshStandardMaterial(), tint = new THREE.MeshStandardMaterial(), glaze = new THREE.MeshStandardMaterial(), other = new THREE.MeshStandardMaterial()
+    for (const [m, name] of [[steel, 'painted'], [tint, 'clear'], [glaze, 'mirrored'], [other, 'painted']] as const) programs.set(m, { currentProgram: [...programs.values()].map((v) => (v as { currentProgram: { name: string } }).currentProgram).find((v) => v.name === name) ?? { name } })
+    const hull = new THREE.BoxGeometry(), canopy = new THREE.BoxGeometry(), bent = new THREE.BoxGeometry()
+    bent.morphAttributes.position = [new THREE.BufferAttribute(new Float32Array(3), 3)]
+    const part = (name: string, g: THREE.BufferGeometry, m: THREE.Material) => group.add(Object.assign(new THREE.Mesh(g, m), { name }))
+    part('hull', hull, steel); part('pane', canopy, tint); part('reflection', canopy, glaze); part('hatch', hull, other); part('wing', bent, steel); part('double', hull, steel)
+    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', 'renderer', `${sets} ${lift('shape_size')} ${lift('world_lights')} ${first} ${lift('programs_new')} ${lift('shapes_ready')} return shapes_ready;`)(
+      { layers: new THREE.Layers(), traverseVisible() {} }, (o: THREE.Object3D) => drawn.push(o.name), { now: () => 0 }, 4e6, 4, 12e6, slow, { properties: { get: (m: unknown) => programs.get(m) } }) as (o: THREE.Object3D) => Generator
+    const steps: string[] = []
+    for (const work = make(group); ; slow.frame()) { drawn.length = 0; const { value, done } = work.next(); steps.push(drawn.join(' ') + (value ? ' | waits' : '')); if (done) break }
+    expect(steps).toEqual(['hull | waits', ' | waits', 'pane | waits', ' | waits', 'reflection | waits', ' | waits', 'hatch wing'])
+    drawn.length = 0
+    expect([make(group).next().done, drawn]).toEqual([true, []]) // another of them has it all already
   })
 
   // Three works out a program for every mesh it is handed, a ship's hundreds, and its first shadow waited for its own.
@@ -367,6 +401,6 @@ describe('the views a flight did not open in', () => {
   })
 
   it('starts once, when the flight is under way', () => {
-    expect(source).toMatch(/if\(running&&!loading&&opening\.phase===\"open\"\)\{ if\(!views_asked\)\{ views_asked=true; arrivals\.add\(views_ready,\(\)=>1\); \} arrivals\.step\(ARRIVING\); \}/)
+    expect(source).toMatch(/if\(running&&!loading&&opening\.phase===\"open\"\)\{ if\(!views_asked\)\{ views_asked=true; arrivals\.add\(gas_ready,\(\)=>1\); arrivals\.add\(views_ready,\(\)=>1\); \} arrivals\.step\(ARRIVING\); \}/)
   })
 })

@@ -522,13 +522,21 @@ describe('the start position', () => {
       expect(position({ ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft, start: 'runway', end: '06' }).shown[0], aircraft).toEqual(['field', [places[0]]])
   })
 
-  it('starts behind the tanker as a place of its own, for developers', () => {
+  it('starts by the tanker as a place of its own, for developers', () => {
     const free: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft: 'fa18c', start: 'air' }
     const { shown, pick } = position(free)
     expect([shown[0][0], shown[0][1]]).toEqual(['field', [...places, tanker]])
     expect(pick(0, 'tanker').start).toBe('tanker')
     const behind = position({ ...free, start: 'tanker' })
-    expect([behind.shown.map(([value]) => value), behind.launch]).toEqual([['tanker'], 'air'])
+    const ways = [['tanker', 'Behind', 'fuel'], ['closing', 'Closing', 'chevrons-right'], ['distant', 'Distant', 'radar']]
+    expect([behind.shown.map(([value, options]) => [value, options]), behind.launch]).toEqual([[['tanker', [...places, tanker]], ['tanker', ways]], 'air'])
+    for (const start of ['closing', 'distant'] as const) {
+      expect(behind.pick(1, start).start).toBe(start)
+      const other = position({ ...free, start })
+      expect([other.shown.map(([value]) => value), other.launch]).toEqual([['tanker', start], 'air'])
+      expect(position({ ...free, start, developer: false }).shown.map(([value]) => value)).toEqual(['field', 'air'])
+      expect(position({ ...free, start, aircraft: 'h125' }).shown.map(([value]) => value)).toEqual(['field', 'air'])
+    }
     expect(behind.pick(0, 'field').start).toBe('runway')
     expect(position({ ...free, start: 'tanker', developer: false }).shown.map(([value, options]) => [value, options])).toEqual([
       ['field', places],
@@ -639,7 +647,7 @@ describe('the stations', () => {
     return elements(probe(armament.type, armament.props)[0])
   }
   function columns(aircraft: string) {
-    const row = editor(aircraft).find((e) => String(e.props.className).includes('grid-cols-[1fr_0.75fr_1fr]'))!
+    const row = editor(aircraft).find((e) => String(e.props.className).includes('grid-cols-[repeat(3,minmax(0,auto))]'))!
     return (row.props.children as Element[]).map((column) => ({
       stations: (column.props.children as { key: string }[]).map((cell) => Number(cell.key)),
       reversed: String(column.props.className).match(/rtl:order-\w+/)?.[0],
@@ -654,9 +662,7 @@ describe('the stations', () => {
     ])
     // one laid out by where its sheet hangs its stores, to port negative, before there is a flight core to ask: the Typhoon's odd stations are its right wing's
     const laid = columns('typhoon').map((column) => column.stations)
-    expect(laid[0]).toEqual([2, 4, 6, 12, 10])
-    expect(laid[1].every((station) => [7, 8].includes(station))).toBe(true)
-    expect(laid[2]).toEqual([1, 3, 5, 11, 9])
+    expect(laid).toEqual([[2, 4, 6, 8, 12, 10], [], [1, 3, 5, 7, 11, 9]])
   })
 
   it('stand under a picture that is there as the page opens, where the menu has fetched its code', async () => {

@@ -590,6 +590,10 @@ msgstr "Monte"
 msgid "asymmetry"
 msgstr "asimetri"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "nan {altitude}, {speed}, nan direksyon {bearing} depi kote ou ye a, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Nan lanmè"
@@ -724,6 +728,11 @@ msgstr "Batri"
 msgctxt "aspect"
 msgid "beam"
 msgstr "sou kote"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Dèyè"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Fèmen panèl / anile"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Fèmen rechèch"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Ap pwoche"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Opsyon vi ekran"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Afiche ba kote mobil la."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Lwen"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

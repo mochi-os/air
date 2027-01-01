@@ -590,6 +590,10 @@ msgstr "صعودی"
 msgid "asymmetry"
 msgstr "عدم تقارن"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "در ارتفاع {altitude}، {speed}، در سمت {bearing} از شما، {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "در دریا"
@@ -724,6 +728,11 @@ msgstr "باتری"
 msgctxt "aspect"
 msgid "beam"
 msgstr "عرضی"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "پشت سر"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "بستن پنل / لغو"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "بستن جست‌وجو"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "در حال نزدیک شدن"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "گزینه‌های نمای نمایشگر"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "نوار کناری موبایل را نمایش می‌دهد."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "دور"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

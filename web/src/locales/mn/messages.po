@@ -590,6 +590,10 @@ msgstr "Өсөхөөр"
 msgid "asymmetry"
 msgstr "тэнцвэргүй байдал"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} өндөрт, {speed}, танаас азимут {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Далайд"
@@ -724,6 +728,11 @@ msgstr "Аккумулятор"
 msgctxt "aspect"
 msgid "beam"
 msgstr "хөндлөн"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Ард"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Самбар хаах / цуцлах"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Хайлтыг хаах"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Ойртож буй"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Дэлгэцийн харагдацын тохиргоо"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Гар утасны хажуугийн самбарыг харуулна."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Хол"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

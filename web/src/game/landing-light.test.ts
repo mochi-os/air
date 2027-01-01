@@ -28,7 +28,7 @@ function body(name: string): string {
 function recovery(config: { task: string; start: string }): boolean | undefined {
   const functions = body('mission_start') + '\n' + body('recovery_start')
   if (!body('recovery_start')) return undefined
-  return new Function('cfg', `${functions}\nreturn recovery_start();`)(config) as boolean
+  return new Function('cfg', `const tanker_starts=(start)=>start, own_aircraft=()=>'fa18c';\n${functions}\nreturn recovery_start();`)(config) as boolean
 }
 
 describe('the landing light stays dark on a carrier recovery', () => {

@@ -931,7 +931,7 @@ describe("the sun's glare", () => {
     expect(pass).toMatch(/vec3 col=frame\+shown\(base\+veil,u_exposure\)-shown\(base,u_exposure\);/)
     expect(pass).toMatch(/vec3 base=unshown\(frame,u_exposure\);/)
     expect(pass).toContain('col+=grain(gl_FragCoord.xy+vec2(47.0,17.0))*smoothstep(0.0,1.0/255.0,col-frame);')   // spread over the screen's levels only where it adds light: black stays black
-    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tscene\.matrixWorldAutoUpdate=true;\n\tif\(frame_target&&!pit\) frame_raise\(\); else if\(!glare_off\) glare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
+    expect(engine).toMatch(/renderer\.render\(scene,cockpit_cam\); renderer\.autoClear=true;\n(?:\t\t[^\n]*\n)*\t\}\n\tprobe_draw\(\);\n\tscene\.matrixWorldAutoUpdate=true;\n\tif\(frame_target&&!pit\) frame_raise\(\); else if\(!glare_off\) glare_render\(\);\n\}/)   // every frame, last: after the cockpit pass and its own bookkeeping (the detailed cockpit's cost and its sun put back, #302)
   })
 })
 

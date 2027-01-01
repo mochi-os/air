@@ -590,6 +590,10 @@ msgstr "A' dìreadh"
 msgid "asymmetry"
 msgstr "neo-cho-chothromachd"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "aig {altitude}, {speed}, gleus {bearing} bhuaibh, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Aig muir"
@@ -724,6 +728,11 @@ msgstr "Bataraidh"
 msgctxt "aspect"
 msgid "beam"
 msgstr "tarsainn"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Air a chùlaibh"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Dùin a' phanail / sguir"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Dùin an lorg"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "A' dlùthachadh"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Roghainnean sealladh sgrìn"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Seallaidh am bàr-thaobh fòn-làimhe."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Fad às"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

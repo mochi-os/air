@@ -590,6 +590,10 @@ msgstr "ಆರೋಹಣ"
 msgid "asymmetry"
 msgstr "ಅಸಮಮಿತಿ"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} ನಲ್ಲಿ, {speed}, ನಿಮ್ಮಿಂದ ದಿಕ್ಕು {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ಸಮುದ್ರದಲ್ಲಿ"
@@ -724,6 +728,11 @@ msgstr "ಬ್ಯಾಟರಿ"
 msgctxt "aspect"
 msgid "beam"
 msgstr "ಪಕ್ಕದಿಂದ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "ಹಿಂದೆ"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "ಫಲಕ ಮುಚ್ಚಿ / ರದ್ದು"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "ಹುಡುಕಾಟ ಮುಚ್ಚಿ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "ಸಮೀಪಿಸುತ್ತಿದೆ"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "ಪ್ರದರ್ಶಕ ನೋಟದ ಆಯ್ಕೆಗಳು"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "ಮೊಬೈಲ್ ಸೈಡ್‌ಬಾರ್ ಪ್ರದರ್ಶಿಸುತ್ತದೆ."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "ದೂರ"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

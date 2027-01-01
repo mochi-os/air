@@ -590,6 +590,10 @@ msgstr "Növekvő"
 msgid "asymmetry"
 msgstr "aszimmetria"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} magasan, {speed}, Öntől {bearing} irányszögben, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Tengeren"
@@ -724,6 +728,11 @@ msgstr "Akkumulátor"
 msgctxt "aspect"
 msgid "beam"
 msgstr "oldalról"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Mögötte"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Panel bezárása / mégse"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Keresés bezárása"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Közeledés"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Kijelzőnézet beállításai"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Megjeleníti a mobil oldalsávot."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Távol"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

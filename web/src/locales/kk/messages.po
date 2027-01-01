@@ -590,6 +590,10 @@ msgstr "Өсу реті"
 msgid "asymmetry"
 msgstr "асимметрия"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} биіктікте, {speed}, сізден азимут {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Теңізде"
@@ -724,6 +728,11 @@ msgstr "Аккумулятор"
 msgctxt "aspect"
 msgid "beam"
 msgstr "көлденең"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Артында"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Тақтаны жабу / болдырмау"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Іздеуді жабу"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Жақындау"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Дисплей көрінісінің параметрлері"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Мобильді бүйір тақтаны көрсетеді."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Алыста"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

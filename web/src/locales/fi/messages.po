@@ -590,6 +590,10 @@ msgstr "Nouseva"
 msgid "asymmetry"
 msgstr "epäsymmetria"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "korkeudella {altitude}, {speed}, suuntima sinusta {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Merellä"
@@ -724,6 +728,11 @@ msgstr "Akku"
 msgctxt "aspect"
 msgid "beam"
 msgstr "sivuttain"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Takana"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Sulje paneeli / peruuta"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Sulje haku"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Lähestyminen"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Näyttönäkymän asetukset"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Näyttää mobiilisivupalkin."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Kaukana"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

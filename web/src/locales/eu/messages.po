@@ -590,6 +590,10 @@ msgstr "Gorakorra"
 msgid "asymmetry"
 msgstr "asimetria"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude}-ra, {speed}, zugandik {bearing} norabidean, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Itsasoan"
@@ -724,6 +728,11 @@ msgstr "Bateria"
 msgctxt "aspect"
 msgid "beam"
 msgstr "alboz"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Atzean"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Itxi panela / utzi"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Itxi bilaketa"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Hurbiltzen"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Pantaila-ikuspegiaren aukerak"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Mugikorraren alboko barra erakusten du."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Urrun"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

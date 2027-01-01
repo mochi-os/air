@@ -76,7 +76,11 @@ describe('what the menu fetches ahead of a flight', () => {
   it('for a start behind the tanker has her in full, and her far model alone otherwise; none for a player without her', async () => {
     const behind = await named(setting('fa18c', 'tanker'))
     expect(behind.slice(behind.indexOf('fa18c-cockpit.glb') + 1, behind.indexOf('flight.wasm'))).toEqual(['kc30a.glb', 'drogue.glb', 'kc30a-far.glb'])
-    expect(await named(setting('fa18c', 'air'))).not.toContain('kc30a.glb')
+    expect(await named(setting('fa18c', 'closing'))).toEqual(behind)
+    for (const start of ['air', 'distant']) {
+      const far = await named(setting('fa18c', start))
+      expect([far.includes('kc30a.glb'), far.includes('kc30a-far.glb')], start).toEqual([false, true])
+    }
     develop(false)
     expect((await named(setting('fa18c', 'air'))).some((url) => url.includes('kc30a'))).toBe(false)
     expect(await named(setting('j20', 'tanker', { task: 'joust' }))).not.toContain('kc30a-far.glb')

@@ -54,6 +54,7 @@ import {
 } from '@mochi/web/components/ui/tooltip'
 import {
   Box,
+  ChevronsRight,
   CircleDot,
   CloudRain,
   Crosshair,
@@ -70,6 +71,7 @@ import {
   PlaneLanding,
   PlaneTakeoff,
   Play,
+  Radar,
   Send,
   Settings,
   Ship,
@@ -247,8 +249,8 @@ function AircraftChoice({
 // does not work from the carrier is offered Midway's points alone, still under
 // the place's name, and a start of hers in hand is shown and flown as the
 // runway; the saved one is left as it was, for the next aircraft that can use
-// it. Developers have a third place: behind the KC-30A, in an aircraft that can
-// take its fuel (game/tanker.ts).
+// it. Developers have a third place: the KC-30A, in an aircraft that can take
+// its fuel, close behind it, closing on it or far off (game/tanker.ts).
 type Place = 'field' | 'ship' | 'tanker'
 // point is the second select's value: the start, with the runway end, catapult
 // or takeoff run it uses, the last of a carrier with fewer than the one saved.
@@ -280,7 +282,7 @@ function Carrier({ ship }: { ship: string }) {
 function StartPosition({ config, onChange }: { config: MissionConfig; onChange: (config: MissionConfig) => void }) {
   const aircraft = fleet.choose(config.aircraft)
   const flown = tanker.starts(ashore(config.start, aircraft), aircraft)
-  const place: Place = flown === 'tanker' ? 'tanker' : aboard(flown) ? 'ship' : 'field'
+  const place: Place = tanker.meets(flown) ? 'tanker' : aboard(flown) ? 'ship' : 'field'
   const ships = sailing('free', developing())
   const carriers = decks(aircraft, ships)
   const carrier = deck(aircraft, ships, config.ship)
@@ -320,7 +322,11 @@ function StartPosition({ config, onChange }: { config: MissionConfig; onChange: 
       { value: 'deck', label: <Trans>Parking</Trans>, icon: SquareParking },
       ...(hook ? recoveries : []),
     ],
-    tanker: [],
+    tanker: [
+      { value: 'tanker', label: <Trans context='tanker start'>Behind</Trans>, icon: Fuel },
+      { value: 'closing', label: <Trans context='tanker start'>Closing</Trans>, icon: ChevronsRight },
+      { value: 'distant', label: <Trans context='tanker start'>Distant</Trans>, icon: Radar },
+    ],
   }
   const places: Choice<string>[] = [
     { value: 'field', label: <Trans>Midway Island</Trans>, icon: MapPin },
@@ -752,9 +758,10 @@ function Armament({
           }
           const [left, middle, right] = grid(aircraft, loadout)
           return (
-            // the wing columns wider than the centreline's: their choices' names are
-            // longer. The left wing is on the left whichever way the page is read
-            <div className='grid grid-cols-[1fr_0.75fr_1fr] gap-2'>
+            // each column as wide as its choices' names, and the three never wider than
+            // the editor: a name past its share is cut short. The left wing is on the
+            // left whichever way the page is read
+            <div className='grid grid-cols-[repeat(3,minmax(0,auto))] gap-2'>
               <div className='space-y-1.5 rtl:order-last'>{left.map(cell)}</div>
               {/* the centreline at the foot of the middle column, level with the fuselage stations */}
               <div className='flex flex-col justify-end'>{middle.map(cell)}</div>

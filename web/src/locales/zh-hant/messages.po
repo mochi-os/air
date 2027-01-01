@@ -590,6 +590,10 @@ msgstr "升冪"
 msgid "asymmetry"
 msgstr "不對稱"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "高度 {altitude}，{speed}，位於你的 {bearing} 方位，{distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "海上"
@@ -724,6 +728,11 @@ msgstr "電瓶"
 msgctxt "aspect"
 msgid "beam"
 msgstr "側向"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "後方"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "關閉面板 / 取消"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "關閉搜尋"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "接近中"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "顯示器視角選項"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "顯示行動裝置側邊欄。"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "遠處"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

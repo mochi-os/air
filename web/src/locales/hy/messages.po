@@ -590,6 +590,10 @@ msgstr "Աճման կարգով"
 msgid "asymmetry"
 msgstr "անհամաչափություն"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "{altitude} բարձրության վրա, {speed}, ազիմուտը ձեզնից {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Ծովում"
@@ -724,6 +728,11 @@ msgstr "Մարտկոց"
 msgctxt "aspect"
 msgid "beam"
 msgstr "կողքից"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Հետևում"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Փակել վահանակը / չեղարկել"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Փակել որոնումը"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Մոտեցում"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Էկրանի տեսքի ընտրանքներ"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Ցուցադրում է բջջային կողագոտին։"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Հեռու"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

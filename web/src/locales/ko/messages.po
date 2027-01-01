@@ -590,6 +590,10 @@ msgstr "오름차순"
 msgid "asymmetry"
 msgstr "비대칭"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "고도 {altitude}, {speed}, 귀기로부터 방위 {bearing}, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "해상"
@@ -724,6 +728,11 @@ msgstr "배터리"
 msgctxt "aspect"
 msgid "beam"
 msgstr "측면"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "후방"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "패널 닫기 / 취소"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "검색 닫기"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "접근 중"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "디스플레이 시점 옵션"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "모바일 사이드바를 표시해요."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "원거리"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

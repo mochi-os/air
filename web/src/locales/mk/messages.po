@@ -590,6 +590,10 @@ msgstr "Растечки"
 msgid "asymmetry"
 msgstr "асиметрија"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "на {altitude}, {speed}, азимут {bearing} од вас, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "На море"
@@ -724,6 +728,11 @@ msgstr "Акумулатор"
 msgctxt "aspect"
 msgid "beam"
 msgstr "бочно"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Зад"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Затвори панел / откажи"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Затвори пребарување"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Приближување"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Опции за погледот на екранот"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Ја прикажува мобилната странична лента."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Далеку"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

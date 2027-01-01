@@ -33,6 +33,7 @@ describe('the ships put to sea', () => {
     let sailing=[], home=null, hand=null, carrier_rig=null; const loaded=[];
     const berth=(key)=>berths.get(key)||null, own_aircraft=()=>aircraft, ship_take=(b)=>{ hand=b; carrier_rig=b.carrier_rig; }, ship_load=()=>loaded.push(home.SHIP.key);
     const WAKE_SHIPS=10, WAKE_ROW=1, WAKE_TRAIL=1, wake_picture=(w,h)=>({ image:{ height:h }, dispose(){} }), ocean_mat={ uniforms:{ u_wake_ships:{ value:3 }, u_wakes:{ value:wake_picture(1,1) }, u_trail:{ value:wake_picture(1,1) } } };
+    const tanker_starts=(start)=>start;
     ${line(/\nfunction mission_start\(\)[^\n]*/)} ${line(/\nfunction ship_chosen\(\)[^\n]*/)}
     ${lift('ships_set')} ships_set(keys);
     return { sailing:sailing.map(b=>[b.SHIP.key,b.number]), home:home.SHIP.key, hand:hand.SHIP.key, loaded, shown:carrier_rig.visible, rows:ocean_mat.uniforms.u_wakes.value.image.height };`)(

@@ -590,6 +590,10 @@ msgstr "Αύξουσα"
 msgid "asymmetry"
 msgstr "ασυμμετρία"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "στα {altitude}, {speed}, διόπτευση {bearing} από εσάς, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Στη θάλασσα"
@@ -724,6 +728,11 @@ msgstr "Μπαταρία"
 msgctxt "aspect"
 msgid "beam"
 msgstr "κάθετα"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Πίσω"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Κλείσιμο πίνακα / ακύρωση"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Κλείσιμο αναζήτησης"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Σε προσέγγιση"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Επιλογές θέας οθόνης"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Εμφανίζει την πλευρική μπάρα κινητού."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Μακριά"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

@@ -590,6 +590,10 @@ msgstr "Hækkandi"
 msgid "asymmetry"
 msgstr "ósamhverfa"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "í {altitude}, {speed}, miðun {bearing} frá þér, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Á sjó"
@@ -724,6 +728,11 @@ msgstr "Rafgeymir"
 msgctxt "aspect"
 msgid "beam"
 msgstr "þvert"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Fyrir aftan"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Loka spjaldi / hætta við"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Loka leit"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Nálgast"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Valkostir skjásýnar"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Sýnir hliðarstiku farsíma."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Langt í burtu"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

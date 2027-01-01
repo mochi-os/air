@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { blank, carry, copied, MOST, noted, phrase, pressing, quit, read, replayed, spoken, WORDS, type State } from './refuelling'
+import { apart, hail, meets, sees } from './tanker'
 
 // The engine's half of the tankers: which it lays or takes from a match, where
 // each stands in the world, what their crews say to this pilot, and what
@@ -41,7 +42,7 @@ function words(slot: number, x: number): number[] {
 }
 
 // PARTS are the functions of the engine's block that the tests call.
-const PARTS = ['tanker_replay', 'tanker_smoke', 'tanker_warm', 'tanker_jams', 'tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased', 'tanker_wear', 'tanker_load'] as const
+const PARTS = ['tanker_replay', 'tanker_smoke', 'tanker_warm', 'tanker_jams', 'tankers_begin', 'tankers_step', 'tanker_event', 'tanker_said', 'tanker_fallen', 'tanker_beside', 'tanker_moved', 'tanker_ready', 'tankers_eased', 'tanker_wear', 'tanker_load', 'tanker_join'] as const
 
 // world is the engine round the tankers: `flown` is what the core has of them.
 function world(options: Record<string, unknown> = {}) {
@@ -70,6 +71,10 @@ function world(options: Record<string, unknown> = {}) {
     tanker_replayed: replayed,
     tanker_spoken: spoken,
     tanker_available: () => true,
+    tanker_apart: apart,
+    tanker_hail: hail,
+    tanker_meets: meets,
+    tanker_sees: sees,
     tanker_built: {},
     tanker_data: {},
     TANKER_VOICE: {},
@@ -104,6 +109,15 @@ function world(options: Record<string, unknown> = {}) {
     translate: (key: string, values: Record<string, string> = {}) => key.replace(/\{(\w+)\}/g, (_, k) => values[k]),
     make_state: (pos: THREE.Vector3, fwd: THREE.Vector3, speed: number) => ({ pos, fwd, speed }),
     flight_tanker_lay: note('lay', true),
+    flight_tanker_behind: note('behind', true),
+    flight_tanker_apart: note('apart', true),
+    flight_get: () => [0.53],
+    sync_core: () => {},
+    STATE: { engine: 0 },
+    IDLE: 0.06,
+    FUEL: () => 2000,
+    own_aircraft: () => 'fa18c',
+    compass: (dx: number, dz: number) => `${String(Math.round((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360).padStart(3, '0')}\u00b0`,
     flight_tanker_take: note('take'),
     flight_tanker_drop: note('drop'),
     flight_tanker_seat: note('seat'),
@@ -225,6 +239,47 @@ describe("single player's own tanker", () => {
     const w = world(options)
     w.tankers_begin()
     expect([w.of('lay'), w.remotes.size, w.tanker_ready()]).toEqual([[], 0, true])
+    expect([w.tanker_join(), w.of('behind'), w.of('apart')]).toEqual([false, [], []])
+  })
+
+  it('has him behind her, closing on her or far off, as he starts, and no other start by her', () => {
+    const start = (at: string) => {
+      const w = world({ mission_start: () => at })
+      w.tankers_begin()
+      return { w, joined: w.tanker_join(), laid: w.of('lay')[0][1] as Record<string, unknown>, behind: w.of('behind'), apart: w.of('apart') }
+    }
+    const behind = start('tanker')
+    expect([behind.joined, behind.behind, behind.apart]).toEqual([true, [[127, [-240, -30, -10], 2000]], []])
+    expect((behind.w.scope.ownship as { throttle: number }).throttle).toBeCloseTo(0.5)
+    const closing = start('closing')
+    expect([closing.joined, closing.behind, closing.apart, closing.laid.low, closing.laid.lap]).toEqual([true, [], [[127, apart('closing', 'fa18c'), 2000]], true, undefined])
+    const laps = Array.from({ length: 20 }, () => start('distant')).map(({ joined, apart: [[slot, place, fuel]], laid }) => {
+      expect([joined, slot, (place as { distance: number }).distance, fuel, laid.low]).toEqual([true, 127, 55560, 2000, undefined])
+      return laid.lap as number
+    })
+    expect(Math.min(...laps)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...laps) - Math.min(...laps)).toBeGreaterThan(0.2) // anywhere on her lap
+    const air = start('air')
+    expect([air.joined, air.behind, air.apart]).toEqual([false, [], []])
+    expect([behind.laid.lap, behind.laid.low, air.laid.lap, air.laid.low]).toEqual([undefined, undefined, undefined, undefined])
+  })
+
+  it('calls him once, five seconds after a start far off, with where she is from him, and after no other', () => {
+    const heard = (at: string, options: Record<string, unknown> = {}) => {
+      const w = world({ mission_start: () => at, ...options })
+      w.tankers_begin()
+      w.flown.push(words(127, 100)) // at 100, -300: north of him and a little east
+      w.tanker_join()
+      for (const clock of [0, 4.9, 5, 5.1, 60]) {
+        w.scope.sim_time = clock
+        w.tankers_step(1 / 60)
+        if (clock < 5) expect(w.of('comm')).toEqual([])
+      }
+      return [w.of('comm').map(([text]) => text), w.of('radio')]
+    }
+    expect(heard('distant')).toEqual([['KC-30A: AT 20000 ft, 275 kt, BEARING 020° FROM YOU, 30 NM'], [[['at-20000-feet-275-knots', 'bearing-020-30-miles']]]])
+    expect(heard('distant', { uhf: { one: { on: false } } })).toEqual([[], []])
+    for (const at of ['tanker', 'closing', 'air']) expect(heard(at), at).toEqual([[], []])
   })
 
   it('stands in the world where the core has it, and is hidden once the core has it no more', () => {

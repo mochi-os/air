@@ -590,6 +590,10 @@ msgstr "د کم څخه ډېر"
 msgid "asymmetry"
 msgstr "ناانډولتیا"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "په {altitude} کې، {speed}، له تاسو څخه سمت {bearing}، {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "په سمندر کې"
@@ -724,6 +728,11 @@ msgstr "بټرۍ"
 msgctxt "aspect"
 msgid "beam"
 msgstr "اړخيز"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "شاته"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "پینل وتړئ / لغوه کړئ"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "لټون وتړئ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "نږدې کېدل"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "د ښودنې لید غوراوي"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "موبایل څنګې پټۍ ښیي."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "لرې"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

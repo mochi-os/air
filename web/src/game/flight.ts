@@ -21,6 +21,7 @@ import { REASONS } from './darts'
 import { reading as carrier_reading } from './wake'
 import type { Fitment } from './stores'
 import type { Core as InfraredCore } from './infrared'
+import type { Apart } from './tanker'
 
 // Encoded state layout (float64 words).
 export const SIZE = 134 // 57 base + 40 element losses + 8 channel jams + lost mass + 3 gear-leg damages (#78) + pitch-damper washout + PA trim datum + buffet + roll-trim datum + wing and centreline external fuel + the spin recovery latch + the inflight IDLE stop's latch + each engine's rundown below idle + the trailing-edge flaps and the rudder toe-in + the canards and their two jams + the ship that holds the jet + the two parts of the airflow that trail the angle of attack + the g limiter's override and its Mach number of a moment ago + the leading edge flaps' difference (each appended LAST so no earlier index moved)
@@ -168,7 +169,7 @@ interface Core {
   debris_meet?(output: Uint8Array): number | string
   bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string, x?: number, y?: number, z?: number): boolean | string
   bomb_copy?(words: Uint8Array, store: string, pop?: boolean): boolean | string
-  bomb_fall?(dt: number, output: Uint8Array): number | string
+  bomb_fall?(dt: number, output: Uint8Array, x?: number, y?: number, z?: number, others?: number[]): number | string
   bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array, slant?: number): boolean | string
   bomb_harm?(input: Uint8Array, output: Uint8Array): number | string
   bomb_pieces?(output: Uint8Array): number | string
@@ -251,6 +252,7 @@ interface Core {
   tanker_state?(most: number, output: Uint8Array): number | string
   tanker_said?(): string
   tanker_behind?(slot: number, x: number, y: number, z: number, fuel: number): string
+  tanker_apart?(slot: number, place: string, fuel: number): string
   tanker_broken?(broken: boolean): string
   tanker_pilot?(slot: number, seconds: number): Standin | string
 }
@@ -750,8 +752,9 @@ export function flight_reframe(latitude: number, longitude: number): void {
 // pull and its fuel are his at once.
 
 // flight_tanker_lay puts single player's tanker on its racetrack at the jet's
-// clock, about a place on the chart.
-export function flight_tanker_lay(slot: number, pattern: { x: number; z: number; heading: number; length?: number; altitude?: number; speed?: number }): boolean {
+// clock, about a place on the chart: a share of a lap round it already, and as
+// low and slow as it comes down to for the aircraft flown, where asked.
+export function flight_tanker_lay(slot: number, pattern: { x: number; z: number; heading: number; length?: number; altitude?: number; speed?: number; lap?: number; low?: boolean }): boolean {
   return !!core?.tanker_lay && !faulted('tanker_lay', core.tanker_lay(slot, JSON.stringify(pattern)))
 }
 
@@ -848,6 +851,11 @@ export function flight_tanker_said(): Said[] {
 // its axes, with some fuel aboard. Read the state back after it.
 export function flight_tanker_behind(slot: number, place: [number, number, number], fuel: number): boolean {
   return !!core?.tanker_behind && !faulted('tanker_behind', core.tanker_behind(slot, ...place, fuel))
+}
+
+// flight_tanker_apart puts the jet in level flight some way off a tanker.
+export function flight_tanker_apart(slot: number, place: Apart, fuel: number): boolean {
+  return !!core?.tanker_apart && !faulted('tanker_apart', core.tanker_apart(slot, JSON.stringify(place), fuel))
 }
 
 // flight_tanker_pilot is the stick and throttle that take the jet to a tanker,
@@ -1970,11 +1978,25 @@ export function flight_bomb_copy(
 // room for them, so none falling goes undrawn and no burst goes untold. The
 // second answer has room for everything, and tells again where the falling
 // bombs the first told are, so a bomb's last word stands.
-export function flight_bomb_fall(dt: number): Bomb[] | null {
+// spot is the point the jet is holding its laser spot on, which every laser
+// weapon of its own in the air flies to while it goes on being given and loses
+// as soon as it stops. Left out, nothing is lasing: a Paveway in the air then
+// has nothing to steer by and falls on from where it lost the light, which is
+// what the pilot undesignating does to it.
+// others is where the OTHER pilots hold their spots, [slot, x, y, z] each, which the core matches against each copy's
+// shooter (world air.go spots): a host flies another jet's laser weapon as a copy of its own and cannot otherwise know
+// the path the server flies it. It rides behind the ownship's own spot, so a call that holds none still passes three
+// words for it: NaN is how "none" arrives, as it does at a release.
+export function flight_bomb_fall(dt: number, spot?: { x: number; y: number; z: number } | null, others?: number[]): Bomb[] | null {
   if (!core?.bomb_fall) return null
   const out = new Map<number, Bomb>()
   for (let step = dt, ask = 0; ask < 2; step = 0, ask++) {
-    const left = core.bomb_fall(step, new Uint8Array(bomb_out.buffer))
+    const held = spot ?? { x: NaN, y: NaN, z: NaN }
+    const left = others
+      ? core.bomb_fall(step, new Uint8Array(bomb_out.buffer), held.x, held.y, held.z, others)
+      : spot
+        ? core.bomb_fall(step, new Uint8Array(bomb_out.buffer), spot.x, spot.y, spot.z)
+        : core.bomb_fall(step, new Uint8Array(bomb_out.buffer))
     if (typeof left === 'string') {
       console.error('flight bomb:', left)
       return null

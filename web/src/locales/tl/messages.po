@@ -590,6 +590,10 @@ msgstr "Pataas"
 msgid "asymmetry"
 msgstr "asimetriya"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "nasa {altitude}, {speed}, direksyong {bearing} mula sa iyo, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Sa dagat"
@@ -724,6 +728,11 @@ msgstr "Baterya"
 msgctxt "aspect"
 msgid "beam"
 msgstr "pahalang"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Sa likod"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Isara ang panel / kanselahin"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Isara ang paghahanap"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Papalapit"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Mga opsyon ng tanaw ng display"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Ipinapakita ang mobile sidebar."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Malayo"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

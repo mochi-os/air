@@ -1112,6 +1112,13 @@ export interface InputSample {
   seeker: [number, number] | null // the 9M seeker's line while the helmet slaves it (helmet.ts pack: world azimuth and elevation, hundredths of a degree), else null; a server that predates it searches the nose cone
   watched: number // the number of the AIM-120 the weapon view rides, its dart's low 16 bits, which the server keeps among the six darts it sends (#285); -1 for none
   release?: Release // the bombs this sample lets go (#36): the server releases them at its tick; a server that predates it reads nothing
+  // The point the jet is holding its laser spot on, in the theatre's frame,
+  // which its own laser weapons already in the air fly to (world air.go lased).
+  // Left off where nothing is lasing, and that is how the spot goes out: there
+  // is no word for the lasing having stopped, since one that went missing would
+  // leave a weapon flying to a spot nobody holds. A server that predates it
+  // reads nothing, so a Paveway of its falls as it is aimed.
+  lasing?: [number, number, number]
   // How many fixed 1/60 steps the core integrated this sample for (#176). The
   // client has always recorded it against the mark ring; sending it lets the
   // server apply the sample for the same number of ticks, so the state the

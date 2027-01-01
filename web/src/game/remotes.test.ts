@@ -575,7 +575,7 @@ describe('the weapon view', () => {
     expect([r.state().watch, r.watched()]).toEqual(['m0', -1])
     r.press()
     expect([r.state().watch, r.watched()]).toEqual(['d9', 9])
-    expect(lift('net_frame')).toContain('watched:watched_dart(), release:bomb_owed??undefined };')
+    expect(lift('net_frame')).toContain('watched:watched_dart(), release:bomb_owed??undefined, lasing:lasing_spot() };')
   })
   it("enters on a match's oldest AMRAAM by its launch, though the server sends the nearest first", () => {
     const dart = (number: number) => ({ position: [0, 3000, 0], velocity: [300, 0, 0], shooter: 3, radar: true, number })

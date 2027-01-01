@@ -148,6 +148,7 @@ function world(setting: Setting = {}): World {
      let MULTIPLAYER=!!setting.multiplayer, ground_rule=setting.rule??true, master=setting.master??'ag';
      const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10, ENDS=16, BOMBS_TOLD=64, BOMB_FALLING=0, BOMB_BURST=1, BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:'BLU-111', cbu87:'CBU-87' }, PIECES=2048, soot_queue=[], held=new Map(), flight_bomb_pieces=()=>{ const out=new Map(held); held.clear(); return out; }, puff_burst=()=>{}, audio_explosion=()=>{}, ground_height=()=>12, BOMB_KIND='Weapon+Bomb';
      const _bomb_was=new THREE.Vector3(), _bomb_now=new THREE.Vector3(), _bomb_turn=new THREE.Quaternion(), _sunk={ x:0, y:0, z:0 };
+     const lasing_at=()=>null, lasing_others=()=>undefined;   // holding no laser spot, and told of nobody else's: what a spot does to a weapon in the air is aiming.test.ts's, and these are its drawing, bursting and craters
      const cfg={ record:true }, net={ slot:3 }, remotes=new Map([[5,{ name:'r5' }]]);
      const ownship={ pos:{ x:10, y:3000, z:20 }, velx:250, vely:0, velz:0, grounded:!!setting.grounded, aircraft:setting.aircraft, loadout:loadout_given };
      const node={ parent:{ matrixWorld:new THREE.Matrix4(), updateWorldMatrix(){} }, clone(){ return { applyMatrix4(){}, traverse(){}, layers:{ enable(){} }, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }; } };

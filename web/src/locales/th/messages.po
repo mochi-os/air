@@ -590,6 +590,10 @@ msgstr "จากน้อยไปมาก"
 msgid "asymmetry"
 msgstr "ความไม่สมมาตร"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "ที่ {altitude}, {speed}, ทิศ {bearing} จากคุณ, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "ในทะเล"
@@ -724,6 +728,11 @@ msgstr "แบตเตอรี่"
 msgctxt "aspect"
 msgid "beam"
 msgstr "ขวาง"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "ด้านหลัง"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "ปิดแผง / ยกเลิก"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "ปิดการค้นหา"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "กำลังเข้าใกล้"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "ตัวเลือกมุมมองจอแสดงผล"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "แสดงแถบด้านข้างบนมือถือ"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "ไกล"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

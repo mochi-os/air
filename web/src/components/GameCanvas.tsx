@@ -287,6 +287,12 @@ const HUD_MESSAGES: Record<string, MessageDescriptor> = {
   // case. A hose is one of the two that trail from the tanker's wings, each with
   // a basket the jet flies its probe into; the boom is the rigid pipe under its
   // tail, which the crew fly into the jet. Contact is the two joined.
+  // Where the tanker is, to a jet far away that is looking for it: its altitude
+  // (20,000 ft) and speed (275 kt), then the compass bearing (040°) the pilot
+  // finds it on, as seen from the jet, and how far off it is (30 NM)
+  'AT {altitude}, {speed}, BEARING {bearing} FROM YOU, {distance}': msg({
+    message: 'at {altitude}, {speed}, bearing {bearing} from you, {distance}',
+  }),
   // Come up beside the tanker
   'CLEARED TO JOIN': msg`cleared to join`,
   // Wait beside the tanker's left wing

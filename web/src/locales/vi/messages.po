@@ -590,6 +590,10 @@ msgstr "Tăng dần"
 msgid "asymmetry"
 msgstr "bất đối xứng"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "ở {altitude}, {speed}, phương vị {bearing} từ bạn, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Trên biển"
@@ -724,6 +728,11 @@ msgstr "Ắc quy"
 msgctxt "aspect"
 msgid "beam"
 msgstr "ngang"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Phía sau"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Đóng bảng / hủy"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Đóng tìm kiếm"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Đang áp sát"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Tùy chọn góc nhìn màn hình"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Hiển thị thanh bên di động."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Ở xa"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

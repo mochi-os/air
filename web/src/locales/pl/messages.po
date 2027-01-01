@@ -590,6 +590,10 @@ msgstr "Rosnąco"
 msgid "asymmetry"
 msgstr "asymetria"
 
+#: src/components/GameCanvas.tsx
+msgid "at {altitude}, {speed}, bearing {bearing} from you, {distance}"
+msgstr "na {altitude}, {speed}, namiar {bearing} od was, {distance}"
+
 #: ../../../lib/web/src/components/timezone-select.tsx
 msgid "At sea"
 msgstr "Na morzu"
@@ -724,6 +728,11 @@ msgstr "Akumulator"
 msgctxt "aspect"
 msgid "beam"
 msgstr "bokiem"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Behind"
+msgstr "Z tyłu"
 
 #: src/components/Reference.tsx
 msgid "Best climb (Vy, 100% thrust)"
@@ -1195,6 +1204,11 @@ msgstr "Zamknij panel / anuluj"
 #: ../../../lib/web/src/components/header-search.tsx
 msgid "Close search"
 msgstr "Zamknij wyszukiwanie"
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Closing"
+msgstr "Zbliżanie"
 
 #: src/components/menu-parts.tsx
 msgid "Clouds"
@@ -1825,6 +1839,11 @@ msgstr "Opcje widoku wyświetlacza"
 #: ../../../lib/web/src/components/ui/sidebar.tsx
 msgid "Displays the mobile sidebar."
 msgstr "Wyświetla pasek boczny mobilny."
+
+#: src/components/MissionSetup.tsx
+msgctxt "tanker start"
+msgid "Distant"
+msgstr "Daleko"
 
 #: ../../../lib/web/src/components/entity/entity-field-editor.tsx
 msgid "Does not match the required pattern"

@@ -90,7 +90,7 @@ export async function needs(config: Setting): Promise<Need[]> {
   const list = [
     ...model([...airplane(own), ...weapons(config, own), ...(joust ? airplane(rival(config.opponent, rule)) : []), cockpit]),
     ...(whole ? vessel : []),
-    ...(refuels && start === 'tanker' ? model([tanker.built['kc30a.glb'], tanker.built['drogue.glb'], tanker.built['kc30a-far.glb']]) : []),
+    ...(refuels && tanker.sees(start) ? model([tanker.built['kc30a.glb'], tanker.built['drogue.glb'], tanker.built['kc30a-far.glb']]) : []),
     ...raw([flight_url, ...files.filter((url) => !drawing(url))]),
     ...[...files.filter(drawing), ...PICTURES].map((url) => ({ url, picture: true })),
     ...model(whole ? parked(carrier?.key ?? '') : field ? parked('') : []),
