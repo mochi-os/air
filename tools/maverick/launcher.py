@@ -32,6 +32,7 @@ sys.path.insert(0, str(HERE.parent))
 import launcher_paint as painting  # noqa: E402
 import cache  # noqa: E402
 import hidden  # noqa: E402
+import islands  # noqa: E402
 ARGS = sys.argv[sys.argv.index("--") + 1 :]
 
 
@@ -473,17 +474,17 @@ DENSITY = {"metal": 0.8, "lug": 0.8, "dark": 0.5, "black": 0.5}
 
 
 def packed(parts, size):
-	# The islands packed GAP texels apart, those thinner than LEAST stretched across to it first; the packing sets the
-	# scale, so until none is
-	for _ in range(6):
+	# The islands packed GAP texels apart, those that lie over themselves laid out first, and those thinner than LEAST
+	# stretched across to it; the packing sets the scale, so until none is
+	for _ in range(20):
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
 		bpy.ops.uv.select_all(action="SELECT")
 		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")
 		bpy.ops.object.mode_set(mode="OBJECT")
-		if not sum(stretched(o, LEAST / size) for o in parts):
+		if not sum(islands.unfolded(o, 1 / size) + stretched(o, LEAST / size) for o in parts):
 			return
-	raise ValueError(f"islands of the atlas still under {LEAST} texels across")
+	raise ValueError(f"islands of the atlas still lying over themselves, or under {LEAST} texels across")
 
 
 def stretched(o, least):
@@ -646,7 +647,7 @@ def atlas(folder=None, keep=None):
 	key = cache.Key(KIND)
 	key.meshes(parts)
 	key.add([size, GAP, LEAST, MARGIN, POINT], DENSITY, FINISHES)
-	key.code(bakes, baked, spread, unwrap, packed, stretched, pointed)
+	key.code(bakes, baked, spread, unwrap, packed, stretched, pointed, islands.unfolded, islands.flat_faces, islands.folded, islands.astray)
 	made = cache.fetch(folder, KIND, key, parts, lambda: bakes(parts, size))
 	where, normal = made["where"].astype(np.float64), made["normal"].astype(np.float64) * 2 - 1
 	finish = np.rint(made["finish"]).astype(int)

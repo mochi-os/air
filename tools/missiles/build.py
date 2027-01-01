@@ -716,16 +716,16 @@ def parted(o, least):
 
 
 def packed(parts, size):
-	# The islands packed GAP texels apart, those thinner than LEAST stretched across to it first;
-	# the packing sets the scale, so until none is
+	# The islands packed GAP texels apart, those that lie over themselves laid out first, and those thinner
+	# than LEAST stretched across to it; the packing sets the scale, so until none is
 	for _ in range(20):
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
 		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")   # by their boxes: by their outlines takes minutes for no more cover
 		bpy.ops.object.mode_set(mode="OBJECT")
-		if not sum(parted(o, LEAST / size) + stretched(o, LEAST / size) for o in parts):
+		if not sum(islands.unfolded(o, 1 / size) + parted(o, LEAST / size) + stretched(o, LEAST / size) for o in parts):
 			return
-	raise SystemExit(f"{MISSILE}: islands of the atlas still under {LEAST} texels across")
+	raise SystemExit(f"{MISSILE}: islands of the atlas still lying over themselves, or under {LEAST} texels across")
 
 
 def unwrap(parts, size):
@@ -836,7 +836,7 @@ def paint(folder=None, keep=None):
 	key.meshes(parts)
 	key.add([size, LENGTH, PIECE, GAP, LEAST, MARGIN, sorted(LAYOUT.get("markings", {}).get("seams", [])), EVEN],
 		{name: list(c) for name, c in COLOURS.items()}, {o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, unwrap, pieces, evened, packed, parted, stretched, islands.narrowest, islands.outline, radius_at, painting.spread, painting.onward)
+	key.code(bakes, baked, unwrap, pieces, evened, packed, parted, stretched, islands.unfolded, islands.flat_faces, islands.folded, islands.astray, islands.narrowest, islands.outline, radius_at, painting.spread, painting.onward)
 	made = cache.fetch(folder, MISSILE, key, parts, lambda: bakes(parts, size))
 	shade = made["shade"].astype(np.float64)
 	normal = made["normal"].astype(np.float64) * 2 - 1

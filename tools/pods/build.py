@@ -1087,17 +1087,18 @@ TIP = 8
 
 
 def packed(parts, size):
-	# The islands packed GAP texels apart, those thinner than LEAST stretched
-	# across to it first; the packing sets the scale, so until none is
-	for _ in range(6):
+	# The islands packed GAP texels apart, those that lie over themselves laid out
+	# first, and those thinner than LEAST stretched across to it; the packing sets
+	# the scale, so until none is
+	for _ in range(20):
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
 		bpy.ops.uv.select_all(action="SELECT")
 		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")   # by their boxes: by their outlines takes minutes for no more cover
 		bpy.ops.object.mode_set(mode="OBJECT")
-		if not sum(stretched(o, LEAST / size) for o in parts):
+		if not sum(islands.unfolded(o, 1 / size) + stretched(o, LEAST / size) for o in parts):
 			return
-	raise ValueError(f"islands of the atlas still under {LEAST} texels across")
+	raise ValueError(f"islands of the atlas still lying over themselves, or under {LEAST} texels across")
 
 
 def stretched(o, least):
@@ -1305,7 +1306,7 @@ def atlas(folder=None, keep=None):
 	key = cache.Key(KIND)
 	key.meshes(parts)
 	key.add([size, SAMPLES, PIECE, CG, GAP, LEAST, TIP, MARGIN, AWAY], DENSITY, FINISHES, {o.name: o.pass_index for o in parts})
-	key.code(bakes, baked, spread, unwrap, packed, stretched, islands.outline, islands.narrowest)
+	key.code(bakes, baked, spread, unwrap, packed, stretched, islands.outline, islands.narrowest, islands.unfolded, islands.flat_faces, islands.folded, islands.astray)
 	made = cache.fetch(folder, KIND, key, parts, lambda: bakes(parts, size))
 	part, finish = (np.rint(made[k]).astype(np.int16) for k in ("part", "finish"))
 	where, covered = made["where"], part > 0   # texels a face reaches, and their margins

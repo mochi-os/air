@@ -4,10 +4,10 @@
 #
 # Builds the launcher and each Maverick as drafts with every part a closed solid, and tests what check.py does not: the
 # launcher's openings open and its solids solid, every piece of it held by another, a hung missile clear of it with its
-# shoes' hooks caught over the rail, and the same bytes from the same inputs.
+# shoes' hooks caught over the rail, and the same bytes from the same inputs; and a painted round's sheet, read where it is looked at.
 #
 # usage: python3 /home/alistair/mochi/claude/scripts/heavy.py 3 -- timeout 900 python3 -I test_build.py
-import json, math, subprocess, sys, tempfile, unittest
+import importlib.util, json, math, subprocess, sys, tempfile, unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -18,6 +18,10 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "verify")]
 import check  # noqa: E402
 import convert  # noqa: E402
 import model as verify  # noqa: E402
+
+found = importlib.util.spec_from_file_location("rounds", HERE.parent / "missiles/test_build.py")
+rounds = importlib.util.module_from_spec(found)
+found.loader.exec_module(rounds)
 
 INCH = 0.0254
 LAYOUT = {k: check.value(v) for k, v in check.LAUNCHER["layout"]["lau117"].items()}
@@ -168,6 +172,17 @@ class Hung(unittest.TestCase):
 			for side in (-1, 1):
 				near = spots[(np.abs(spots[:, 0] - at((station, 0, 0))[0, 0]) < reach * INCH) & (spots[:, 2] * side > 2.0 * INCH) & (spots[:, 1] > at((0, 0, 6.0))[0, 1])]
 				self.assertGreater(int((winding(rail, near) > 0.5).sum()), 0, f"{station} {side}")
+
+
+class Painted(unittest.TestCase):
+	def test_the_lips_of_a_hooked_rail_read_their_own_shading(self):
+		# the projection looks at a shoe's two lips down one line, and lays one on the other: the upper wore the lower's
+		# shade in dark dashes over 983 texels. What is left is a texel or so beside a fold
+		kept = Path(BUILT["folder"].name) / "bakes.npz"
+		glb, _ = build("agm65h", "painted", "--bakes", str(kept))
+		empty, astray = rounds.Sheet(glb, kept).strays()
+		self.assertEqual(empty, {})
+		self.assertLess(sum(astray.values()), 10, astray)
 
 
 if __name__ == "__main__":

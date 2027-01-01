@@ -524,7 +524,7 @@ class Cache(unittest.TestCase):
 			"margin": {"edit": ("MARGIN = 16\n", "MARGIN = 12\n")},
 			"density": {"edit": ('"tape": 0.7}', '"tape": 0.8}')},
 			"unwrap": {"edit": ("angle_limit=math.radians(60)", "angle_limit=math.radians( 60)")},
-			"packed": {"edit": ("for _ in range(6):", "for _ in range(7):")},
+			"packed": {"edit": ("for _ in range(20):", "for _ in range(21):")},
 			"stretched": {"edit": ("least * 1.1 / thin", "least * 1.11 / thin")},
 			"baked": {"edit": ("use_clear=True, margin=0", "use_clear= True, margin=0")},
 			"spread": {"edit": ("constant_values=-1)", "constant_values= -1)")},

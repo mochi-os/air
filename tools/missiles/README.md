@@ -77,12 +77,13 @@ Cycles' bakes of ambient occlusion, normals, and by emission each material's col
 it lies on, each island's carried on up to 16 texels round it (`paint.spread()`: Blender's own margin runs over the faces of
 islands lying closer than that), its places running on past its edge (`paint.onward()`) so that a joint's line lying on a
 cut of the sheet is painted whole; an island or bevel thinner than 2.3 texels is stretched across to that, or it could
-hold no texel's middle and wear the paint between the islands (`packed()`), and a ramp's floor lies apart from the skin
-beside it. One fault is left: a strip ending in a point narrower than a texel for more than those 16 (a ramp's
-side wall, where it deepens over inches) reads another place's paint at the point. The AIM-9M, AIM-120C, AIM-9X and
-Harpoon have none. Over the bakes comes `paint.py`, a texel where one finish of the body meets the next sharing
+hold no texel's middle and wear the paint between the islands (`packed()`), a ramp's floor lies apart from the skin
+beside it, and a hooked rail's two lips, which the projection lays one on the other, lie apart (`../islands.py`
+`unfolded()`, which the bombs', racks', rockets', pods' and Maverick launchers' builds call too). One fault is left: a
+strip ending in a point narrower than a texel for more than those 16 (a ramp's side wall, where it deepens over inches)
+reads another place's paint at the point. The AIM-9M, AIM-120C, AIM-9X, Harpoon and Mavericks have none. Over the bakes comes `paint.py`, a texel where one finish of the body meets the next sharing
 both by how much of it each covers (`paint.edged()`), saved as JPEG (quality 90, full colour resolution: a quarter of PNG's size,
-the mottle and grain being what PNG compresses worst). That takes one to two minutes; `--draft` leaves it out, and `--bakes` keeps the
+the mottle and grain being what PNG compresses worst). That takes one to four minutes; `--draft` leaves it out, and `--bakes` keeps the
 bakes for a look at the paint without Blender. `--cache DIR` keeps the atlas's UVs and bakes between builds (`../cache.py`),
 under a key of every part's faces, what the unwrap lays the body's skin by, the colours and part indices baked, and the code:
 a build whose parts are unchanged takes them from there (the AIM-9M in 4 s instead of 26, the AIM-120C in 45 instead of 150, most

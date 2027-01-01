@@ -32,6 +32,53 @@ class IslandsTest(unittest.TestCase):
 		self.assertAlmostEqual(islands.narrowest([(0, 0), (1, 2), (3, 6)])[0], 0)
 		self.assertEqual(islands.narrowest([(4, 5), (4, 5)])[0], 0)
 
+	def test_faces_read_one_another_only_where_far_apart_on_the_part(self):
+		# squares ten texels across, each at (x, y) on the sheet and z off it on the part
+		def square(x, y, z):
+			flat = [[(x, y), (x + 10, y), (x + 10, y + 10)], [(x, y), (x + 10, y + 10), (x, y + 10)]]
+			return flat, [[(*corner, z) for corner in t] for t in flat]
+		for squares, expected in (
+			(((0, 0, 0), (10, 0, 0), (0, 10, 0)), [set(), set(), set()]),   # a flat sheet
+			(((0, 0, 0), (3, 3, 20)), [{1}, {0}]),                          # one over another
+			(((0, 0, 0), (3, 3, 2)), [set(), set()]),                       # over it, and near it on the part
+			(((0, 0, 0), (10.4, 0, 20)), [{1}, {0}]),                       # beside it, where a lookup at the edge takes in both
+			(((0, 0, 0), (13, 0, 20)), [set(), set()]),                     # clear of it
+		):
+			with self.subTest(squares):
+				self.assertEqual(islands.astray(*zip(*(square(*s) for s in squares)), 1.0), expected)
+
+	def test_a_sliver_is_read_along_its_whole_length(self):
+		flat = [[[(0, 0), (900, 0), (900, 0.4)]], [[(880, 1), (890, 1), (890, 3)]]]
+		self.assertEqual(islands.astray(flat, [[[(*c, z) for c in t] for t in face] for face, z in zip(flat, (0, 30))], 1.0), [{1}, {0}])
+
+	def test_only_a_texel_covered_twice_counts_as_folded(self):
+		# a rail's two lips 20 texels apart, one laid on the other; then a step's tread and the next one down, side by side
+		def strip(x, z):
+			a, b, c, d = (x, 0), (x + 4, 0), (x + 4, 30), (x, 30)
+			flat = [[a, b, c], [a, c, d]]
+			return flat, [[(*corner, z) for corner in triangle] for triangle in flat]
+
+		for second, twice in ((strip(0, 20), 120), (strip(2, 20), 60), (strip(4, 20), 0), (strip(0, 3), 0)):
+			with self.subTest(twice=twice):
+				self.assertEqual(islands.folded(*zip(strip(0, 0), second), 1.0), twice)
+
+
+	def test_a_place_that_wears_anothers_paint_is_found_on_a_built_model(self):
+		# rectangles of 10 texels by 7, a texel `scale` centimetres, each at x on the sheet and z texels up the model
+		def area(*some):
+			places, corners = [], []
+			for x, z, scale in some:
+				for three in (((0, 0), (10, 0), (10, 7)), ((0, 0), (10, 7), (0, 7))):
+					corners.append([((x + a) / 64, b / 64) for a, b in three])
+					places.append([((x + a) * scale / 100, b * scale / 100, z / 100) for a, b in three])
+			return islands.doubled(places, corners, 64) * 1e4
+		self.assertEqual(area((0, 0, 1), (10, 20, 1)), 0)                   # side by side
+		self.assertAlmostEqual(area((0, 0, 1), (4, 20, 1)), 2 * 6 * 7)       # one over another, both wearing what they share
+		self.assertEqual(area((0, 0, 1), (4, 3, 1)), 0)                      # near it on the model
+		self.assertEqual(area((0, 0, 1), (0, 6.5, 1.25)), 0)                # as near, by the coarser one's texel
+		self.assertAlmostEqual(area((0, 0, 1), (0, 5, 1), (0, 10, 1)), 2 * 70)   # the first and the last of three
+		self.assertEqual(islands.doubled([[(0, 0, 0)] * 3], [[(0, 0)] * 3], 64), 0)   # no texel at all
+
 
 if __name__ == "__main__":
 	unittest.main()

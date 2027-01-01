@@ -28,7 +28,7 @@
 # the tests' probes; --bakes FILE keeps the bakes for a look at the paint
 # without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, gbu38, blu110, gbu32, blu117 or gbu31)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (BOMB: blu111, bsu86, gbu38, blu110, gbu32, blu117, gbu31 or another kind in facts.json)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -115,7 +115,7 @@ LUGS = [LAYOUT["lug"], LAYOUT["lug"] + value(SPEC["lugs"]["spacing"])]
 CG = LUGS[0] + value(SPEC["gravity"])
 # The charging receptacle's station, the cited distance aft of the forward lug
 # (MIL-STD-8591 fig 5)
-CHARGING = LUGS[0] + value(SPEC["charging"])
+CHARGING = LUGS[0] + value(SPEC["charging"]) if "charging" in SPEC else None
 
 
 def point(station, off=0.0, roll=0.0):
@@ -276,7 +276,7 @@ def case():
 	# cuts it short where a kit's shroud takes over, closed flat there
 	profile = LAYOUT["profile"]
 	radius = monotone(profile)
-	cuts = [s for band in LAYOUT.get("bands", []) for s in band["station"]] + LUGS + [CHARGING]
+	cuts = [s for band in LAYOUT.get("bands", []) for s in band["station"]] + LUGS + ([CHARGING] if CHARGING else [])
 	rings = [(s, radius(s)) for s in stations(profile, cuts)]
 	end = LAYOUT.get("end")
 	if end is not None:
@@ -421,6 +421,12 @@ def plug():
 	return pieces + [(vertices, faces, "plug")]
 
 
+def bearing(station):
+	# What the lugs stand on at a station, inches off the axis: the case, or
+	# the hardback over it
+	return monotone(LAYOUT["hardback"]["crown"])(station) if "hardback" in LAYOUT else RADIUS_AT(station)
+
+
 def lug(station):
 	# An MS3314 suspension lug (MS3314B fig 1; MIL-STD-8591 fig 3) on the case's
 	# top at `station`, its eye's bottom level with the case (NAVEDTRA 14313 ch
@@ -444,7 +450,7 @@ def lug(station):
 	bail = value(spec["blade"]) / 2
 	draft = math.tan(math.radians(value(spec["draft"])))
 	flare = 1 / math.tan(math.radians(value(spec["flare"])))
-	top = RADIUS_AT(station)
+	top = bearing(station)
 	sink = LAYOUT["lugsink"]
 	below = -sink - 0.1   # the arch's and the bail's feet, under the circle's, which ends the lug
 	crown = height - 0.005 - bail   # the crown's centre
@@ -1347,6 +1353,14 @@ def guided():
 	return pieces
 
 
+def group_skin():
+	# The guidance group's skin from its neck to its adapter's edge, inches off
+	# the axis by station: its measured profile, or the one radius behind its
+	# cone
+	spec = LAYOUT["seeker"]
+	return monotone(spec["profile"]) if "profile" in spec else lambda s: spec["radius"]
+
+
 def seeker():
 	# The Paveway II's guidance group on the nose (layout.seeker): the
 	# seeker's window in its metal nose cone, its base chromated, or its glass
@@ -1375,22 +1389,26 @@ def seeker():
 	for roll in struts["rolls"]:
 		pieces.append(slab([tuple(p) for p in struts["outline"]], struts["thickness"], roll) + (group,))
 	wide, band, cone = spec["radius"], spec["band"], spec["cone"]
+	level = group_skin()
 	(s0, r0), (s1, r1) = cone
 	slope = (r1 - r0) / (s1 - s0)
-	rings = [(housing["back"] - 0.1, r0), (s0, r0)] + [(s0 + (s1 - s0) * k / 6, r0 + (r1 - r0) * k / 6) for k in range(1, 6)]
-	rings += [(s1 - 0.5, r1 - 0.5 * slope), (s1 - 0.1, r1 - 0.05), (s1 + 0.4, wide)]
+	rings = [(housing["back"] - 0.1, r0), (s0, r0)]
+	if "profile" in spec:   # from the neck on, its own measured line
+		rings += [(s, level(s)) for s in stations(spec["profile"], [], 0.6)[1:] if all(abs(s - k) > 0.2 for k in spec["seams"])]
+	else:
+		rings += [(s0 + (s1 - s0) * k / 6, r0 + (r1 - r0) * k / 6) for k in range(1, 6)]
+		rings += [(s1 - 0.5, r1 - 0.5 * slope), (s1 - 0.1, r1 - 0.05), (s1 + 0.4, wide)]
 	for s in spec["seams"]:
-		rings += [(s - 0.05, wide), (s, wide - 0.04), (s + 0.05, wide)]
+		rings += [(s - 0.05, level(s - 0.05)), (s, level(s) - 0.04), (s + 0.05, level(s + 0.05))]
 	rings = sorted(rings)
 	fairing = spec["fairing"]
-	pieces.append(revolved([k for k in rings if k[0] < band["front"]] + [(band["front"], wide)]) + (group,))
-	pieces.append(revolved([(band["front"], wide)] + [k for k in rings if band["front"] < k[0] < band["back"]] + [(band["back"], wide)]) + ("band",))
+	pieces.append(revolved([k for k in rings if k[0] < band["front"]] + [(band["front"], level(band["front"]))]) + (group,))
+	pieces.append(revolved([(band["front"], level(band["front"]))] + [k for k in rings if band["front"] < k[0] < band["back"]] + [(band["back"], level(band["back"]))]) + ("band",))
 	skirt = fairing.get("skirt", fairing["back"])
-	aft = [(skirt - 0.08, wide), (skirt, wide - 0.08)]   # its aft edge square, standing off the case, the edge broken
-	pieces.append(revolved([(band["back"], wide)] + [k for k in rings if k[0] > band["back"]] + aft) + ("kit",))
+	aft = [(skirt - 0.08, level(skirt)), (skirt, level(skirt) - 0.08)]   # its aft edge square, standing off the case, the edge broken
+	pieces.append(revolved([(band["back"], level(band["back"]))] + [k for k in rings if band["back"] < k[0] < skirt - 0.1] + aft) + ("kit",))
 	if skirt < fairing["back"]:   # the bare mating ring between the adapter's skirt and the case
 		pieces.append(revolved([(skirt - 0.1, wide - 0.2), (fairing["back"] - 0.08, wide - 0.2), (fairing["back"], wide - 0.28)]) + ("metal",))
-	level = lambda s: wide
 	for disc in spec.get("discs", []):   # a round cover standing on the body, flat, its four screws
 		s, roll, r = disc["station"], disc["roll"], disc["radius"]
 		foot = math.sqrt(wide * wide - r * r) - 0.1
@@ -1400,19 +1418,21 @@ def seeker():
 			pieces.append(stud(at(s + 0.72 * r * math.cos(a), 0.72 * r * math.sin(a), disc["top"], roll), outward(roll), 0.14, 0.04, 6) + ("metal",))
 	ports = spec.get("ports")
 	for s in ports["stations"] if ports else []:   # its dark ports: each a face a hundredth proud of the body
-		pieces.append(peg(point(s, wide - 0.1, ports["roll"]), outward(ports["roll"]), ports["radius"], 0.11, 16) + ("collar",))
+		pieces.append(peg(point(s, level(s) - 0.1, ports["roll"]), outward(ports["roll"]), ports["radius"], 0.125 if "profile" in spec else 0.11, 16) + ("collar",))
 	rows = spec["screws"]
 	for s in rows["stations"]:
 		for k in range(rows["count"]):
 			roll = rows["roll"] + 360 * k / rows["count"]
-			pieces.append(stud(point(s, wide, roll), outward(roll), rows["radius"], rows["height"], 6) + ("metal",))
+			pieces.append(stud(point(s, level(s), roll), outward(roll), rows["radius"], rows["height"], 6) + ("metal",))
 	canards = spec["canards"]
 	boss = canards["boss"]
 	decals = spec["decals"]
 	sign = decals.get("canards")
 	for roll in canards["rolls"]:
 		pieces.append(bevelled(canards["outline"], roll, canards["thickness"], canards["bevel"], canards["edge"]) + ("kit",))
-		pieces.append(peg(point(boss["station"], wide - 0.4, roll), outward(roll), boss["radius"], boss["height"] + 0.4, 24) + ("band",))
+		pieces.append(peg(point(boss["station"], level(boss["station"]) - 0.4, roll), outward(roll), boss["radius"], boss["height"] + 0.4, 24) + (boss.get("finish", "band"),))
+		if "hub" in boss:   # the canard's own round root, standing in the socket
+			pieces.append(stud(point(boss["station"], level(boss["station"]) + boss["height"], roll), outward(roll), boss["hub"]["radius"], boss["hub"]["height"], 20) + ("kit",))
 		if not sign:
 			continue
 		# its mark on the face toward decreasing roll, standing a little proud of it
@@ -1422,6 +1442,118 @@ def seeker():
 	fairing = decals.get("fairing")
 	if fairing:
 		pieces.append(patch(fairing["front"], fairing["back"], -0.01, 0.025, fairing["rolls"], level) + ("decal",))
+	return pieces
+
+
+def enhanced():
+	# What the Paveway IV's guidance group carries over the Paveway II's
+	# (layout.enhanced): the satellite antennas' round covers above and below,
+	# each a lid over its own seat; the electronics' access panel on the right
+	# with its quarter-turn fasteners; the harness's cover along that side to
+	# the collar; the six-sided cover and the release switch on top, its post,
+	# its bar and its lanyard's block on one plate; and its screws
+	spec = LAYOUT["enhanced"]
+	level = group_skin()
+	pieces = []
+	cover = spec["antennas"]
+	for roll in cover["rolls"]:
+		out, s = outward(roll), cover["station"]
+		ring = lambda r, high: [at(s + r * math.cos(2 * math.pi * k / 40), r * math.sin(2 * math.pi * k / 40), high, roll) for k in range(40)]
+		for part in (cover["seat"], cover["lid"]):
+			r, (low, high), bend = part["radius"], part["reach"], part["bend"]
+			section = [(r, low), (r, high - bend)] + [(r - bend * (1 - math.cos(math.radians(a))), high - bend + bend * math.sin(math.radians(a))) for a in (30, 60, 90)]
+			pieces.append(swept([ring(*k) for k in section]) + ("kit",))
+		screws = cover["screws"]
+		for along in (-screws["apart"] / 2, screws["apart"] / 2):
+			for across in (-screws["apart"] / 2, screws["apart"] / 2):
+				foot = at(s + along, across, cover["lid"]["reach"][1], roll)
+				pieces.append(stud(foot, out, screws["radius"] * 1.7, 0.012, 14) + ("collar",))   # each sunk in its dark counterbore
+				pieces.append(stud(foot, out, screws["radius"], 0.024, 10) + ("metal",))
+	panel = spec["panel"]
+	front, back, low, high = panel["edge"]
+	pieces.append(sheet([(front, low), (back, low), (back, high), (front, high)], [], -0.02, 0.02 + panel["height"], level, panel["corner"], 2.0) + ("kit",))
+	for s, roll in panel["fasteners"]:   # a brass head, its slot filled red and run out onto the skin
+		r, reach = panel["head"], math.degrees(panel["slot"][0] / 2 / level(s))
+		pieces.append(stud(point(s, level(s) + panel["height"], roll), outward(roll), r, 0.06, 14) + ("brass",))
+		pieces.append(patch(s - panel["slot"][1] / 2, s + panel["slot"][1] / 2, panel["height"] + 0.05, 0.035, (roll - reach, roll + reach), level) + ("decal",))
+	run = spec["conduit"]
+	wide, high = monotone(run["width"]), monotone(run["height"])
+	sections = []
+	for s in stations(run["width"], [k[0] for k in run["height"]] + [run["width"][0][0] + 0.15 * k for k in range(1, 12)], 1.5):
+		w, h, r = wide(s) / 2, high(s), level(s)
+		skin = [math.sqrt(r * r - (c * w) ** 2) for c in run["across"]]
+		face = [at(s, c * w, y + h * (1 - abs(c) ** run["round"]) ** (1 / run["round"]), run["roll"]) for c, y in zip(run["across"], skin)]
+		sections.append([at(s, c * w, y - 0.06, run["roll"]) for c, y in zip(run["across"], skin)] + face[::-1])
+	pieces.append(swept(sections) + ("kit",))
+	lid = spec["lid"]
+	pieces.append(sheet([tuple(p) for p in lid["outline"]], [], -0.01, lid["height"] + 0.01, level, 0.08) + (lid["finish"],))
+	release = spec["release"]
+	front, back, half = release["plate"]["front"], release["plate"]["back"], release["plate"]["width"] / 2
+	top = level((front + back) / 2) + release["plate"]["height"]
+	pieces.append(pad([(front, -half), (back, -half), (back, half), (front, half)], top - 0.5, top, 0.0) + ("metal",))
+	post, bar, hold = release["post"], release["bar"], release["block"]
+	pieces.append(peg(at(post["station"], 0, top - 0.05, 0), outward(0), post["radius"], post["top"] - top + 0.05, 16) + ("strap",))
+	pieces.append(pad([(hold["front"], -hold["width"] / 2), (hold["back"], -hold["width"] / 2), (hold["back"], hold["width"] / 2), (hold["front"], hold["width"] / 2)], top - 0.05, hold["top"], 0.0) + ("collar",))
+	pieces.append(peg(at(post["station"], 0, bar["reach"], 0), point(1.0) - point(0.0), bar["radius"], hold["back"] + bar["proud"] - post["station"], 10) + ("strap",))
+	for s, roll, r, finish in spec["screws"]:
+		pieces.append(stud(point(s, level(s), roll), outward(roll), r, 0.04, 10) + (finish,))
+	return pieces
+
+
+def hardback():
+	# The cover over the case's top that takes the rack's load and carries the
+	# harness from the nose to the connector and the tail (layout.hardback):
+	# one loft from its narrow tongue, let into the collar, out over the case
+	# and in again between the wing group's arms, highest along its middle and
+	# turned down in a lip at its edges; the dark slots beside the tongue; the
+	# dark plates the lugs stand through; the four flat seats its rack's sway
+	# braces bear on; and the connector in its dark well
+	spec = LAYOUT["hardback"]
+	edge, crown, lip = monotone(spec["edge"]), monotone(spec["crown"]), monotone(spec["lip"])
+	collar, tail = LAYOUT["seeker"]["fairing"]["back"], LAYOUT["fin"]["tube"]
+	skin, tube_ = group_skin(), monotone(tail)
+
+	def under(s):
+		# what it lies on: the collar, the case, then the wing group's tube
+		return skin(s) if s < collar else RADIUS_AT(s) if s < tail[0][0] else tube_(s)
+
+	def over(s, share):
+		# its outer face across it, from one edge (-1) to the other (1)
+		low = under(s) + lip(s)
+		return max(crown(s) - (crown(s) - low) * share * share, low)
+	places = np.sin(np.linspace(-math.pi / 2, math.pi / 2, 29))   # closer together at the lips
+	sections = []
+	for s in stations(spec["edge"], [k[0] for k in spec["crown"]] + [k[0] for k in spec["lip"]] + [collar, collar + 0.02, tail[0][0], tail[0][0] + 0.02], 0.8):
+		half, base, high = edge(s), under(s), lip(s)
+		turn = math.degrees(min(high, 0.6) / base)   # the lip's round, as wide as it is high
+		face = []
+		for c in places:
+			away = (1 - abs(c)) * half / turn   # 0 at the edge, 1 where the round ends
+			r = over(s, c)
+			if away < 1:
+				r = base + (r - base) * math.sqrt(max(1 - (1 - away) ** 2, 0.0))
+			face.append(point(s, r, c * half))
+		sections.append([point(s, base - 0.08, c * half) for c in places] + face[::-1])
+	pieces = [swept(sections) + ("kit",)]
+	slots = spec["slots"]
+	for side in (1, -1):
+		along = np.linspace(slots["front"], slots["back"], 7)
+		outline = [(s, side * (edge(s) - 0.1)) for s in along] + [(s, side * (edge(s) + slots["width"])) for s in along[::-1]]
+		pieces.append(sheet(outline, [], -0.02, 0.05, skin) + ("collar",))
+	plates = spec["plates"]
+	for s in LUGS:
+		ring = [(s + plates["length"] / 2 * math.cos(2 * math.pi * k / 32), plates["width"] / 2 * math.sin(2 * math.pi * k / 32)) for k in range(32)]
+		pieces.append(pad(ring, bearing(s) - 0.4, bearing(s) + plates["height"], 0.0) + ("collar",))
+	seats = spec["seats"]
+	for s in seats["stations"]:
+		for side in (1, -1):   # round at its outer edge, where it stands clear of the cover
+			outline = [(s - seats["length"] / 2 * c, side * seats["width"] * (1 - abs(c) ** seats["round"]) ** (1 / seats["round"])) for c in np.cos(np.linspace(0, math.pi, 21)).round(9)]
+			pieces.append(pad(outline, bearing(s) - 1.0, bearing(s) + seats["height"], side * seats["roll"]) + ("kit",))
+	plug, well = spec["connector"], spec["connector"]["well"]
+	s, top = plug["station"], crown(plug["station"])
+	pieces.append(pad([(x + well["station"], y) for x, y in rounded(-well["length"] / 2, well["length"] / 2, -well["width"] / 2, well["width"] / 2, well["corner"])], top - 1.0, top + 0.03, 0.0) + ("collar",))
+	pieces.append(peg(at(s, 0, top - 0.05, 0), outward(0), plug["radius"] + 0.14, 0.05 + plug["ring"], 24) + ("strap",))
+	pieces.append(peg(at(s, 0, top - 0.05, 0), outward(0), plug["radius"], plug["top"] - top + 0.05, 20) + ("brass",))
 	return pieces
 
 
@@ -2292,17 +2424,18 @@ def flattened(parts):
 
 
 def packed(parts, size):
-	# The islands packed GAP texels apart, those thinner than LEAST stretched
-	# across to it first; the packing sets the scale, so until none is
-	for _ in range(8):
+	# The islands packed GAP texels apart, those that lie over themselves laid out
+	# first, and those thinner than LEAST stretched across to it; the packing sets
+	# the scale, so until none is
+	for _ in range(20):
 		bpy.ops.object.mode_set(mode="EDIT")
 		bpy.ops.mesh.select_all(action="SELECT")
 		bpy.ops.uv.select_all(action="SELECT")
 		bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", margin_method="FRACTION", margin=GAP / size, shape_method="AABB")   # by their boxes: by their outlines takes minutes for no more cover
 		bpy.ops.object.mode_set(mode="OBJECT")
-		if not sum(stretched(o, LEAST / size) for o in parts):
+		if not sum(islands.unfolded(o, 1 / size) + stretched(o, LEAST / size) for o in parts):
 			return
-	raise ValueError(f"islands of the atlas still under {LEAST} texels across")
+	raise ValueError(f"islands of the atlas still lying over themselves, or under {LEAST} texels across")
 
 
 def stretched(o, least):
@@ -2484,7 +2617,7 @@ def atlas(folder=None, keep=None):
 	key.add(DENSITY, LETTERED, {o.name: marked(o) for o in parts}, [size, SAMPLES, PIECE, GAP, LEAST, MARGIN, CG, LAYOUT["profile"], LAYOUT["fin"].get("cone", LAYOUT["fin"])], {name: list(c) for name, c in COLOURS.items()},
 		{o.name: o.pass_index for o in parts})
 	key.add({name: joint for name, joint in JOINTS.items() if joint["drive"] == "open"})
-	key.code(bakes, baked, posed, spread, unwrap, flattened, packed, stretched, islands.outline, islands.narrowest, skins, monotone)
+	key.code(bakes, baked, posed, spread, unwrap, flattened, packed, stretched, islands.outline, islands.narrowest, islands.unfolded, islands.flat_faces, islands.folded, islands.astray, skins, monotone)
 	if "ballute" in JOINTS:
 		key.code(apart)
 	def made_open():
@@ -2623,10 +2756,11 @@ def main():
 	out = [a for a in ARGS[1:] if not a.startswith("--")]
 	bpy.ops.wm.read_factory_settings(use_empty=True)
 	RADIUS_AT = monotone(LAYOUT["profile"])
-	pieces = [case() + ("paint",)] + (seeker() + (raceway() if "raceway" in LAYOUT else []) if "seeker" in LAYOUT else laser() if "laser" in LAYOUT else plug() if "plug" in LAYOUT else sensor())
+	pieces = [case() + ("paint",)] + (seeker() + (raceway() if "raceway" in LAYOUT else []) + (enhanced() if "enhanced" in LAYOUT else []) + (hardback() if "hardback" in LAYOUT else []) if "seeker" in LAYOUT else laser() if "laser" in LAYOUT else plug() if "plug" in LAYOUT else sensor())
 	for station in LUGS:
 		pieces += [p + ("metal",) for p in lug(station)]
-	pieces += switch()
+	if "charging" in LAYOUT:   # its well is covered by a hardback
+		pieces += switch()
 	if "strakes" in LAYOUT:
 		pieces += strakes()
 	node("body", pieces, crease=25)   # the lugs' 27 deg edge where the flare meets the bail stays an edge
@@ -2672,8 +2806,8 @@ def main():
 		"length": round((ends[1] - ends[0]) * INCH, 5),
 		"diameter": round(2 * max(r for _, r in LAYOUT["profile"]) * INCH, 5),
 		"nose": exported(point(ends[0])), "tail": exported(point(ends[1])), "gravity": exported(point(CG)),
-		"mount": exported(point(middle, RADIUS_AT(middle))),
-		"lugs": [exported(point(s, RADIUS_AT(s))) for s in LUGS],
+		"mount": exported(point(middle, bearing(middle))),
+		"lugs": [exported(point(s, bearing(s))) for s in LUGS],
 	}
 	if "collar" in JOINTS or "ballute" in JOINTS:
 		# the open tail: its blades' and struts', or ballute's, frontal area outside the
