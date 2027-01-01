@@ -16,6 +16,60 @@ import * as THREE from 'three'
 // PART is the most sent in one part, bytes.
 export const PART = 2e6
 
+// PATIENCE is how long a card that never says it has taken something up is waited for, ms.
+const PATIENCE = 1000
+
+type Fences = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'UNSIGNALED'>
+
+interface Load {
+  sync: WebGLSync | null // none once the card is lost
+  size: number // bytes
+  sent: number // when, ms
+  taken: boolean
+}
+
+// Backlog is what has been sent to the graphics card and it has yet to take up.
+// With too much of it on the way, the next thing sent holds the game until there
+// is room; and so does anything asked of the card, until it has got to that.
+export class Backlog {
+  private list: Load[] = []
+
+  constructor(
+    private readonly card: () => Fences,
+    private readonly now: () => number = () => performance.now()
+  ) {}
+
+  // add marks the end of what has been sent so far, so many bytes since the last
+  // mark, and answers a question to ask each frame: has the card taken it up?
+  add(size: number): () => boolean {
+    const gl = this.card()
+    const load: Load = { sync: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), size, sent: this.now(), taken: false }
+    this.list.push(load)
+    return () => {
+      this.look()
+      return load.taken
+    }
+  }
+
+  // left is how much is still on its way, bytes.
+  get left(): number {
+    this.look()
+    return this.list.reduce((sum, load) => sum + load.size, 0)
+  }
+
+  // look lets go of what the card has taken up, in the order it was sent.
+  private look(): void {
+    const gl = this.card()
+    while (this.list.length) {
+      const load = this.list[0]
+      if (load.sync && gl.getSyncParameter(load.sync, gl.SYNC_STATUS) === gl.UNSIGNALED && this.now() - load.sent < PATIENCE) return
+      if (load.sync) gl.deleteSync(load.sync)
+      load.taken = true
+      this.list.shift()
+    }
+  }
+}
+
 // what an image is sent in rows of four pixels as; another's rows are not known
 const BLOCKS: number[] = [THREE.RGBA_BPTC_Format, THREE.RGBA_ASTC_4x4_Format, THREE.RGBA_ETC2_EAC_Format, THREE.RGB_ETC2_Format, THREE.RGBA_S3TC_DXT5_Format, THREE.RGB_S3TC_DXT1_Format]
 const ROWS = 4

@@ -47,6 +47,17 @@ describe('the lights in each view', () => {
   })
 })
 
+// A graphics card that takes up what it is sent so many frames after.
+function card(slow = 0) {
+  const list: { size: number; due: number }[] = []
+  return {
+    frames: 0,
+    frame() { this.frames++ },
+    add(size: number) { const load = { size, due: this.frames + slow }; list.push(load); return () => this.frames >= load.due },
+    get left() { return list.reduce((sum, load) => sum + (load.due > this.frames ? load.size : 0), 0) },
+  }
+}
+
 describe('the views a flight did not open in', () => {
   // The pilot's jet, its cockpit and the world's sun and a lamp, a renderer that
   // records what it is asked to make and draw, and the readying itself.
@@ -183,8 +194,8 @@ describe('the views a flight did not open in', () => {
     const list = [program('a', 1), program('b', 3), program('gone', 9), program('c', 0), program('d', 0), program('e', 0)], images = ['paint', 'panel']
     const renderer = { info: { programs: list.filter((p) => p.name !== 'gone') }, getRenderTarget: () => null, setRenderTarget() {}, clippingPlanes: [], autoClear: true }
     const upload = function* (_renderer: unknown, t: string) { log.push(`image ${t}`); yield 1 }
-    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', `${lift('drawn_ready')} return drawn_ready;`)(
-      renderer, (make: () => void) => { make(); return list }, () => images, { now: () => now }, budget, 4e6, upload) as (make: (drawn: Set<unknown>) => void) => Generator
+    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', 'WAITING', 'backlog', `${lift('drawn_ready')} return drawn_ready;`)(
+      renderer, (make: () => void) => { make(); return list }, () => images, { now: () => now }, budget, 4e6, upload, 12e6, card()) as (make: (drawn: Set<unknown>) => void) => Generator
     const steps: { did: string[]; waits: boolean }[] = []
     for (const work = ready((drawn) => drawn.add('steel')); ; ) { log.length = 0; const { value, done } = work.next(); steps.push({ did: [...log], waits: value === true }); if (done) break }
     const first = steps.findIndex((s) => s.did.some((l) => l.startsWith('uniforms')))
@@ -200,8 +211,8 @@ describe('the views a flight did not open in', () => {
     const most = Number(/\bSENDING=([\de.]+)/.exec(source)?.[1])
     const sizes: Record<string, number[]> = { hull: [2e6, 2e6, 2e6, 1e6], dots: [1000], deck: [2e6, 1e6], there: [] }, sent: number[] = []
     const upload = function* (_renderer: unknown, t: string) { for (const size of sizes[t]) { sent.push(size); yield size } }
-    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', `${lift('drawn_ready')} return drawn_ready;`)(
-      { info: { programs: [] }, getRenderTarget: () => null, setRenderTarget() {} }, (make: () => void) => { make(); return [] }, () => Object.keys(sizes), { now: () => 0 }, 8, most, upload) as (make: (drawn: Set<unknown>) => void) => Generator
+    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', 'WAITING', 'backlog', `${lift('drawn_ready')} return drawn_ready;`)(
+      { info: { programs: [] }, getRenderTarget: () => null, setRenderTarget() {} }, (make: () => void) => { make(); return [] }, () => Object.keys(sizes), { now: () => 0 }, 8, most, upload, 12e6, card()) as (make: (drawn: Set<unknown>) => void) => Generator
     const frames: number[] = []
     for (const work = ready((drawn) => drawn.add('steel')); ; ) {
       sent.length = 0
@@ -215,6 +226,67 @@ describe('the views a flight did not open in', () => {
     expect(Math.max(...frames)).toBeLessThan(most + 2e6)
   })
 
+  // The Su-57's images went faster than the card took them up: fifty parts were on their way at once, and a call for the
+  // next held a frame for 190 ms.
+  it('sends nothing more while the card has enough on its way, and asks about no program until it has taken up what went before', () => {
+    const log: string[] = [], most = Number(/\bWAITING=([\de.]+)/.exec(source)?.[1]), chip = card(3)
+    const upload = function* () { for (let n = 0; n < 12; n++) { log.push('part'); yield 2e6 } }
+    const program = { isReady: () => true, getUniforms: () => log.push('asked'), getAttributes() {} }
+    const ready = new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', 'WAITING', 'backlog', `${lift('drawn_ready')} return drawn_ready;`)(
+      { info: { programs: [program] }, getRenderTarget: () => null, setRenderTarget() {} }, (make: () => void) => { make(); return [program] }, () => ['hull'], { now: () => 0 }, 8, 4e6, upload, most, chip) as (make: (drawn: Set<unknown>) => void) => Generator
+    chip.add(9e6)
+    let asked = 0
+    for (const work = ready((drawn) => drawn.add('steel')); ; chip.frame()) {
+      let step
+      do step = work.next()
+      while (!step.done && step.value !== true)
+      expect(chip.left).toBeLessThan(most + 4e6)
+      if (!asked && log.includes('asked')) asked = chip.frames
+      if (step.done) break
+    }
+    expect([asked >= 3, log[0], log.filter((l) => l === 'part').length]).toEqual([true, 'asked', 12])
+    // One being made stops the card for a tenth of a second and more, so till it is through nothing else goes, whoever's.
+    const busy = card(3), begun: string[] = [], made = (name: string) => ({ isReady: () => { const first = !begun.includes(name); if (first) begun.push(name); return !first && busy.left === 0 }, getUniforms() {}, getAttributes() {} })
+    const [one, other] = ['one', 'other'].map((name) => {
+      const p = made(name)
+      return (new Function('renderer', 'warm_hold', 'material_images', 'performance', 'READYING', 'SENDING', 'upload', 'WAITING', 'backlog', `${lift('drawn_ready')} return drawn_ready;`)(
+        { info: { programs: [p] }, getRenderTarget: () => null, setRenderTarget() {} }, (make: () => void) => { make(); return [p] }, () => [], { now: () => 0 }, 8, 4e6, upload, most, busy) as (make: (drawn: Set<unknown>) => void) => Generator)(() => {})
+    })
+    expect([one.next().value, other.next().value, begun]).toEqual([true, true, ['one']])
+    for (let n = 0; n < 3; n++) busy.frame()
+    other.next()
+    expect(begun).toEqual(['one', 'other'])
+    const drawn: string[] = [], group = new THREE.Group(), slow = card(3)
+    for (const name of ['hull', 'island']) { const m = new THREE.Mesh(new THREE.BufferGeometry()); m.name = name; group.add(m) }
+    const shapes = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', `const shapes_sent=new WeakSet(), shape_size=()=>100; ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
+      { layers: new THREE.Layers(), traverseVisible() {} }, (o: THREE.Object3D) => drawn.push(o.name), { now: () => 0 }, 4e6, 4, most, slow) as (o: THREE.Object3D) => Generator
+    slow.add(most)
+    const work = shapes(group)
+    expect([work.next().value, drawn]).toEqual([true, []]) // the frame given up, and nothing sent
+    for (let n = 0; n < 3; n++) slow.frame()
+    expect([work.next().done, drawn]).toEqual([true, ['hull', 'island']])
+  })
+
+  // An aircraft's own shadow is drawn in one material, in a program for each sort of shape: the F-22's first held a frame for 145 ms.
+  it('makes what an aircraft\'s own shadow is drawn with, one of each sort of shape, as the shadow\'s pass will ask for it', () => {
+    const made: [string[], unknown, unknown, unknown][] = [], black = new THREE.MeshBasicMaterial(), jet_scene = Object.assign(new THREE.Scene(), { overrideMaterial: black }), cfg = { shadows: true }
+    const bent = (count: number) => { const g = new THREE.BufferGeometry(); g.morphAttributes.position = Array.from({ length: count }, () => new THREE.BufferAttribute(new Float32Array(3), 3)); return g }
+    const group = new THREE.Group(), part = (name: string, g: THREE.BufferGeometry, m: THREE.Material = new THREE.MeshStandardMaterial()) => group.add(Object.assign(new THREE.Mesh(g, m), { name }))
+    part('body', new THREE.BufferGeometry()); part('door', new THREE.BufferGeometry()); part('wing', bent(1)); part('tail', bent(2)); part('tip', bent(1))
+    const warm = new Function('cfg', 'jet_scene', 'jet_camera', 'jet_target', 'warm_pass', `${lift('lent')} ${lift('drawn_as')} ${lift('jet_warm')} return jet_warm;`)(cfg, jet_scene, 'eye', 'map', (_drawn: unknown, object: THREE.Object3D, view: unknown, into: unknown, lit: unknown) => {
+      const names: string[] = []
+      object.traverse((o) => { names.push(o.name); expect((o as THREE.Mesh).material).toBe(black) })
+      made.push([names, view, into, lit])
+    }) as (drawn: Set<unknown>, o: THREE.Object3D) => void
+    warm(new Set(), group)
+    expect(made).toEqual([[['body', 'wing', 'tail'], 'eye', 'map', jet_scene]])
+    expect((group.children[0] as THREE.Mesh).material).not.toBe(black)
+    cfg.shadows = false
+    warm(new Set(), group)
+    expect(made).toHaveLength(1)
+    expect(lift('jets_shade')).toMatch(/c ?= ?jet_camera[^]*setRenderTarget\(jet_target\)[^]*renderer\.render\(jet_scene, ?c\)/)
+  })
+
   // A ship's shapes, 40 MB of them, went with the first frame she was seen in full.
   it('sends a model\'s shapes before it is seen, each once, a few megabytes a frame', () => {
     const drawn: string[] = [], lights = [{ name: 'sun' }], sizes: Record<string, number> = { hull: 3e6, island: 1.5e6, mast: 100, rail: 1e6 }
@@ -223,13 +295,14 @@ describe('the views a flight did not open in', () => {
     for (const [name, size] of Object.entries(sizes)) { const m = new THREE.Mesh(shape(size)); m.name = name; m.visible = name !== 'mast'; group.add(m) }
     const twin = new THREE.Mesh((group.children[0] as THREE.Mesh).geometry); twin.name = 'twin'; group.add(twin)
     let now = 0
-    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', `const shapes_sent=new WeakSet(); ${lift('shape_size')} ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
+    const make = new Function('scene', 'lone_draw', 'performance', 'SENDING', 'ARRIVING', 'WAITING', 'backlog', `const shapes_sent=new WeakSet(); ${lift('shape_size')} ${lift('world_lights')} ${lift('shapes_ready')} return shapes_ready;`)(
       { layers: new THREE.Layers(), traverseVisible: (f: (o: unknown) => void) => lights.forEach((l) => f({ ...l, isLight: true, layers: new THREE.Layers() })) },
-      (o: THREE.Object3D, world: { name: string }[], layers: number) => { drawn.push(o.name); now += o.name === 'mast' ? 5 : 1; expect([world.map((l) => l.name), layers]).toEqual([['sun'], -1]) }, { now: () => now }, 4e6, 4) as (o: THREE.Object3D) => Generator
+      (o: THREE.Object3D, world: { name: string }[], layers: number) => { drawn.push(o.name); now += o.name === 'mast' ? 5 : 1; expect([world.map((l) => l.name), layers]).toEqual([['sun'], -1]) }, { now: () => now }, 4e6, 4, 12e6, card()) as (o: THREE.Object3D) => Generator
     const steps = (work: Generator) => { const out: [string[], unknown][] = []; for (;;) { drawn.length = 0; const { value, done } = work.next(); out.push([[...drawn], done ? 'done' : value]); if (done) return out } }
     expect(steps(make(group))).toEqual([[['hull', 'island'], true], [['mast'], undefined], [['rail'], 'done']]) // full, out of time, and in
     expect(steps(make(group))).toEqual([[[], 'done']]) // another of them has the shapes already
     expect(lift('model_ready')).toMatch(/drawn_ready\([^]*shapes_ready\(object\)/)
+    expect(lift('model_ready')).toMatch(/if ?\(flown\)\s+jet_warm\(drawn, ?object\)/)
   })
 
   // Three works out a program for every mesh it is handed, a ship's hundreds, and its first shadow waited for its own.

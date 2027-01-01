@@ -796,7 +796,7 @@ describe('the carrier under way in the engine', () => {
       expect(lift(name), name).toContain('ship_cast(o);')
       expect(lift(name), name).not.toContain('castShadow')
     }
-    expect(lift('ship_dress')).toMatch(/yield\* model_ready\(grp\); \}\n[\s\S]*ship_cast\(o\); \}\);\n\t+carrier_model=grp;/) // the full one only as she is shown, however many frames that took to ready
+    expect(lift('ship_dress')).toMatch(/yield\* model_ready\(grp,false\); \}\n[\s\S]*ship_cast\(o\); \}\);\n\t+carrier_model=grp;/) // the full one only as she is shown, however many frames that took to ready
     const aids = lift('build_carrier_deck_aids')
     expect(aids).toContain('scene.add(w); ship_cast(w);')
     expect(aids).toContain('scene.add(m); ship_cast(m);')

@@ -4,7 +4,7 @@
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { PART, upload } from './upload'
+import { Backlog, PART, upload } from './upload'
 
 // A graphics card that keeps every byte of an image it is sent, by its size and
 // row, and a three that sends an image whole, as WebGLTextures does.
@@ -124,5 +124,42 @@ describe('an image on its way to the graphics card', () => {
     expect(sizes[0]).toBe(4096 * 4096) // the largest size in one, for it cannot be cut
     const picture = new THREE.Texture({ width: 512, height: 256 } as never)
     expect([...upload(c.renderer, picture)]).toEqual([512 * 256 * 4])
+  })
+})
+
+describe('what is on its way to the graphics card', () => {
+  // A card that answers for each mark only once it is told the mark is passed.
+  const chip = () => {
+    const passed = new Set<object>(), held = new Set<object>()
+    const gl = {
+      SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, UNSIGNALED: 3,
+      fenceSync: () => { const mark = {}; held.add(mark); return mark as WebGLSync | null },
+      getSyncParameter: (mark: object) => (passed.has(mark) ? 4 : 3),
+      deleteSync: (mark: object) => { held.delete(mark) },
+    }
+    return { gl, held, pass: () => passed.add([...held].find((m) => !passed.has(m))!) }
+  }
+
+  it('is counted until the card has taken it up, in the order it went', () => {
+    const c = chip(), backlog = new Backlog(() => c.gl as never, () => 0)
+    const first = backlog.add(3), second = backlog.add(5)
+    expect([backlog.left, first(), second()]).toEqual([8, false, false])
+    c.pass()
+    expect([first(), second(), backlog.left]).toEqual([true, false, 5])
+    c.pass()
+    expect([backlog.left, second(), c.held.size]).toEqual([0, true, 0]) // no mark left on the card
+  })
+
+  it('is not waited for for ever: a card that never answers, or is lost, holds nothing back', () => {
+    let now = 0
+    const c = chip(), backlog = new Backlog(() => c.gl as never, () => now)
+    const never = backlog.add(3)
+    now = 900
+    expect([never(), backlog.left]).toEqual([false, 3])
+    now = 1100
+    expect([never(), backlog.left, c.held.size]).toEqual([true, 0, 0])
+    c.gl.fenceSync = () => null
+    const lost = backlog.add(4)
+    expect([lost(), backlog.left]).toEqual([true, 0])
   })
 })

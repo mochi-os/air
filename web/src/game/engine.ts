@@ -48,7 +48,7 @@ import { due as checkpoint_due, save as checkpoint_save, FLYING as CHECKPOINT_FL
 import { seeker_sight, seeker_break, seeker_steer } from './seeker'
 import { missile as missile_record, reach as missile_reach, angle as missile_angle, boost as missile_boost } from './missiles'
 import { decoy_aspect, decoy_chance, decoy_lure } from './decoy'
-import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, mnemonic as stores_mnemonic, captive as stores_captive, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
+import { laden as stores_outside, normalize as stores_normalize, migrate as stores_migrate, granted as stores_granted, rounds as stores_rounds, entries as stores_entries, mask as stores_mask, weight as stores_weight, missiles_loaded, resolve as stores_resolve, bots as stores_bots, standard as stores_standard, throws as stores_throws, tanked as stores_tanked, jettison as stores_jettison, jams as stores_jams, shear as stores_shear, taken as stores_taken, stocked as stores_stocked, left as stores_left, place_of as stores_place, rockets as stores_rockets, mnemonic as stores_mnemonic, captive as stores_captive, reach as stores_reach, spent as stores_spent, limits as stores_limits, RELEASE as stores_release, amraams as stores_amraams, eject as stores_eject, order as stores_order, sequence, departed, ignite, adopt, burning as burning_stores, rearm as rearm_order, retain as stores_retain, missile as stores_missile, designation as stores_designation, magazine as stores_magazine, guidance as stores_guidance, identity as stores_identity, written as stores_written, masked as stores_masked, seized as stores_seized, jammed as stores_jammed, revised as stores_revised, fitting as stores_fitting, hardware as stores_hardware, joined as stores_joined, ORDNANCE as stores_ordnance, carried as stores_carried, renamed as stores_renamed, developer as stores_developer } from './stores'
 import { dress, holder, joined as round_joined, motor_seen, WHOLE as round_whole } from './weapons'
 import { decode as model_decode, glazed as model_glazed, sky as model_sky, ADAPTATION as PIT_ADAPTATION, OPENNESS as PIT_OPENNESS, KNEE as PIT_KNEE, casting as model_casting, cover as model_cover, covered as model_covered, hold as model_hold, surfaced as model_surfaced, centroid as model_centroid } from './model'
 import { rig as plume_rig, drive as plume_drive, shared as plume_shared, mach as plume_mach, PLUME } from './plume'
@@ -63,7 +63,7 @@ import { place } from './place'
 import { Cover, Shroud, COVERED, stir as cover_stir, margin as cover_margin, cells as cover_cells } from './cover'
 import { speck, SPECK } from './speck'
 import { Frame } from './merge'
-import { upload } from './upload'
+import { Backlog, upload } from './upload'
 import { unpacking } from './unpack'
 import { address as map_address, PICTURES as FIRE_PICTURES } from './map'
 import { fresh as ifei_fresh, press as ifei_press, face as ifei_face, test as ifei_test, reset as ifei_reset, settle as ifei_settle, zulu as ifei_zulu } from './ifei'
@@ -2781,6 +2781,7 @@ const _stage_eye=new THREE.Vector3(), _stage_light=new THREE.Color(), _carrier_a
 // on taking up their programs, past the wait for the first (drawn_ready)
 const arrivals=new Arrivals(), ARRIVING=4, READYING=8; on_stop(()=>arrivals.clear());
 const SENDING=4e6;   // bytes of a frame sent to the graphics card for a model on its way, past the last part of an image or one shape
+const WAITING=12e6, backlog=new Backlog(()=>renderer.getContext() as WebGL2RenderingContext);   // WAITING: the bytes still on their way at which no more are sent until it has taken some up
 function screen_size(length,distance,field=camera.fov){ return length*1080/(2*Math.max(distance,1e-3)*Math.tan(field*D2R/2)); }   // reference pixels
 function stage_for(size,current,limits){ let i=limits.findIndex(min=>size>=min); if(i<0) i=limits.length;
 	while(i<current&&size<limits[i]*STAGE_MARGIN) i++;   // a nearer stage only past its margin
@@ -5980,15 +5981,16 @@ function store_position(st,name){ const piece=st.group&&st.racks&&st.racks.nodes
 // on its seat from the points file's hardpoints. A round hangs beside its part, under the bend joint carrying both,
 // so it rides the wing's bend and fold and stays drawn in first person, where the part's airframe may not be. The
 // parts are kept by the catalog's names too (st.racks.parts: a fixture's hardware, a tank) for the jettison's falling
-// copies. A jet whose loadout is not known yet carries what a join that asks for nothing is granted, the F/A-18C's wingtip pair. A wing pylon's BRU-32 shows under a bomb, and
+// copies, and the station of those that fall as one (st.racks.joined: a tank and its pylon). A jet whose loadout is not known yet carries what a join that asks for nothing is granted, the F/A-18C's wingtip pair. A wing pylon's BRU-32 shows under a bomb, and
 // bare where air-to-ground is open to this page or the match, its sway braces closed onto its store (x.braces, by station).
 // A BRU-33 hangs there as a bomb does, and its stores on it: they go with it when it is jettisoned.
 function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) return;
 	for(const node of Object.values((st.racks&&st.racks.nodes)||{})) if(node.parent) node.parent.remove(node);
-	const lo=st.loadout||stores_standard(st.aircraft), carriage=x.points.carriage&&{ aircraft:st.aircraft, parts:x.points.carriage }, shown=new Set(), nodes={}, parts={}, rounds=[], braces={}, placed={};
+	const lo=st.loadout||stores_standard(st.aircraft), carriage=x.points.carriage&&{ aircraft:st.aircraft, parts:x.points.carriage }, shown=new Set(), nodes={}, parts={}, joined={}, rounds=[], braces={}, placed={};
 	for(const station of Object.keys(lo).map(Number)){ const slot=lo[String(station)]; if(!slot) continue;
 		const hung=hang_parts(station,slot,SURFACE||ground_rule,carriage); for(const p of hung) shown.add(p);
 		if(carriage) Object.assign(braces,hang_closed(station,slot,(x.points.hardpoints||{})[String(station)])); else braces[station]=hang_braced(station,slot);
+		for(const name of stores_joined(station,slot,st.aircraft)) joined[name]=station;
 		for(const name of stores_entries(station,slot,st.aircraft)){
 			const own=carriage?hang_falls(station,slot,name,carriage):hang_owned(station,slot,name,hung,st.aircraft);
 			if(own.length) parts[name]=own.map(p=>x.object.getObjectByName(p)).filter(Boolean); }
@@ -6009,7 +6011,7 @@ function apply_stores(st){ const x=st.group&&st.group.userData.exterior; if(!x) 
 			rounds.push({ name:r.name, kind:r.kind, folded, position:at.position.clone(), quaternion:at.quaternion.clone() });   // where the distant stages lay it, in the model's own frame
 			piece.traverse(o=>{ if(o.isMesh){ o.castShadow=cfg.shadows; o.userData.modelmesh=true; } });
 			host.add(piece); nodes[r.name]=piece; if(carriage) delete parts[r.name]; } }   // another aircraft's round falls without its launcher
-	x.shown=shown; x.braces=braces; x.rounds=rounds; st.racks={ nodes, parts };
+	x.shown=shown; x.braces=braces; x.rounds=rounds; st.racks={ nodes, parts, joined };
 	stages_loadout(st);
 	if(st.group.userData.player){ layer_own_group(st.group); }   // fresh children need the cockpit-pass layer
 	update_rails(st, Math.max(0, st.msl|0)); }
@@ -6075,12 +6077,15 @@ function separate_debris(st, names, more=[]){   // more: parts of the airframe i
 	const nodes=(st.racks&&st.racks.nodes)||{}, parts=(st.racks&&st.racks.parts)||{};
 	const went=node=>{ for(let o=node;o;o=o.parent) if(o.userData.shorn) return true; return false; };   // with the wing it hung on (panel_show), which fell with it aboard
 	const leaving=[...names.flatMap(name=>[...(nodes[name]?[nodes[name]]:[]),...(parts[name]||[])]),...more];   // what hangs on a rack that goes too falls in the rack's copy
+	const joined=new Map(), bodies=new Map();   // the station of each part that falls as one with others (a tank's pylon with the tank), and the first of them, which carries the rest
+	for(const name of names) for(const node of parts[name]||[]) if(st.racks.joined?.[name]) joined.set(node,st.racks.joined[name]);
 	for(const node of leaving){ if(!node.visible||!node.parent||leaving.includes(node.parent)||went(node)) continue;   // a round, or the parts its catalog name drops (a fixture's hardware, a tank): each falls as a copy of itself (claude/plans/air-fa18c.md #9)
 		const piece=node.clone(true);
 		node.parent.updateWorldMatrix(true,false);
 		piece.applyMatrix4(node.parent.matrixWorld);   // keep the world pose after reparenting to the scene
 		piece.traverse(o=>{ o.layers.enable(0); });   // the jet's meshes live on the own-group layer; free-falling debris is world furniture — back onto the default layer every camera renders
 		scene.add(piece);
+		const station=joined.get(node), body=bodies.get(station); if(body){ body.attach(piece); continue; } if(station) bodies.set(station,piece);
 		const speed=st.speed||0, path=st.vel_dir??st.fwd;   // the jet's own velocity, as every other reader takes it: another player's jet has no vel_dir, and his stores hung where they left him
 		const vel=new THREE.Vector3(st.velx??path.x*speed, st.vely??path.y*speed, st.velz??path.z*speed).multiplyScalar(0.99);
 		vel.y-=2;   // the ejector cartridge's downward punch — the store leaves the airframe's shadow so the separation is SEEN
@@ -7274,7 +7279,7 @@ let carrier_model=null; const _ray=new THREE.Raycaster();
 let ktx2=null;
 function ktx2_loader(){ if(!ktx2){ const held=model_hold(renderer); ktx2=held.loader; on_stop(held.release); } return ktx2; }   // its transcoder workers outlive the engine unless disposed; BC7 where the GPU takes it (model.ts transcoder)
 let deck_grid=null;   // deck height field, carrier-local 1.5 m cells — built once at carrier load; raycasting the 358k-triangle hull cost 13 ms PER QUERY and startup makes ~300 of them (the 4-second loading hang)
-const DECK_STEP=9000;   // corners read before the deck's heights yield
+const DECK_STEP=1500;   // corners read before the deck's heights yield
 function* build_deck_grid(grp,deckY){
 	const cell=1.5, minFa=-172, maxFa=172, minLat=-52, maxLat=48;
 	const W=Math.ceil((maxFa-minFa)/cell), H=Math.ceil((maxLat-minLat)/cell);
@@ -7378,7 +7383,7 @@ function* ship_dress(b,file,marks,flown){ const { scene:shared, maps }=file, abo
 			if(base&&hasuv)mm.map=base; if(t?.normal&&hasuv){ mm.normalMap=t.normal; if(!o.geometry.attributes.tangent) mm.normalScale.y=-Math.abs(mm.normalScale.y); }
 			if(t?.surface&&hasuv){ model_surfaced(mm,t.surface,t.occluded); mm.metalness=1; mm.roughness=1; } else { mm.metalness=0.0; mm.roughness=0.9; }   // the surface map's occlusion shades the sky's light alone; a paint without one is plain and matte
 			ship_shade_receive(cloud_shadow_receive(mm)); ship_harm_receive(mm); mm.needsUpdate=true; o.receiveShadow=true; o.customDepthMaterial=carrier_shadow(mm); } }); });   // each material wears its own images, and only where UVs exist (a map without UVs renders garbage)
-	if(flown){ yield; yield* model_ready(grp); }
+	if(flown){ yield; yield* model_ready(grp,false); }
 	const fittings=aboard(()=>{ ship_bound=ship_sphered(grp); grp.traverse(o=>{ if(o.isMesh&&o.material) ship_cast(o); });
 		carrier_model=grp; carrier_rig.add(grp); ship_paired(); if(flown) for(const [name,lid] of grp.userData.lids) lid_stand(lid,hand.lids.get(name)??0);   // one opened or shut since they were laid
 		const had=new Set(carrier_rig.children), dc=Math.cos(CHART.yaw), ds=Math.sin(CHART.yaw);                        // rotate the sample spot with the ship's heading
@@ -7389,7 +7394,7 @@ function* ship_dress(b,file,marks,flown){ const { scene:shared, maps }=file, abo
 		else if(mission_start()==="deck" && ownship.speed<5){ place_parked(); flight_push(); }   // and on the parking spot (#133)
 		return fittings; });
 	if(!flown) return;
-	const apart=new THREE.Group(); apart.add(...fittings); yield* model_ready(apart); aboard(()=>{ for(const o of fittings) carrier_rig.add(o); }); }
+	const apart=new THREE.Group(); apart.add(...fittings); yield* model_ready(apart,false); aboard(()=>{ for(const o of fittings) carrier_rig.add(o); }); }
 
 // ship_lids draws the lids of her launch cells and the hatches her launchers' exhaust leaves by, in place of the closed
 // ones her file hides (lids.ts): each pattern's own, which is never shown itself, copied to all its places in one mesh a
@@ -12215,7 +12220,7 @@ function* lot_dress(l){ const lot=l.lot, fetched=name=>{ const got={ scene:null,
 		if(!got.scene) continue;
 		try{ if(LOT_LETTERS[name]) letter(got.scene,LOT_LETTERS[name]);
 			const parts=lot.ship?with_ship(lot_ship(l),()=>lot_aboard(lot,name,got.scene)):lot_ashore(lot,name,got.scene);
-			if(!loading) for(const part of parts) yield* model_ready(part);   // while loading the warm-up has them with everything else
+			if(!loading) for(const part of parts) yield* model_ready(part,false);   // while loading the warm-up has them with everything else
 			lot.show(name); }catch(e){ console.warn("[parked]",name,e&&e.message||e); }   // i18n-format-ok: developer console output, never shown to a user. A type that cannot be dressed stands undrawn, and the flight goes on
 		yield; } }
 function lot_ashore(lot,name,scene){ const { parts, cast, tops }=lot.dress(name,scene,lot_paint); shade.park(cast,tops); return parts; }
@@ -18182,7 +18187,10 @@ function warm_pass(drawn,object,view,into,lit){ renderer.setRenderTarget(into); 
 	for(const m of renderer.compile(object,view,lit)) drawn.add(m); }
 // model_ready readies an object the flight is about to show, a step a call, so that no frame waits on it: the programs
 // it draws with in the world and casts its shadow with, made one after another and then used, its images and its shapes.
-function* model_ready(object){ yield* drawn_ready(drawn=>model_warm(drawn,object)); yield* shapes_ready(object); }
+function* model_ready(object,flown=true){ yield* drawn_ready(drawn=>{ model_warm(drawn,object); if(flown) jet_warm(drawn,object); }); yield* shapes_ready(object); }   // flown: it is an aircraft's, or hangs on one
+// jet_warm compiles what an aircraft's own shadow is drawn with (jets_shade), which its shapes tell apart.
+function jet_warm(drawn,object){ if(!cfg.shadows) return; const seen=new Map(); object.traverse(o=>{ if(!o.isMesh) return; const one=lent(o,{ material:jet_scene.overrideMaterial }), as=drawn_as(one); if(!seen.has(as)) seen.set(as,one); });
+	warm_pass(drawn,{ traverse:f=>[...seen.values()].forEach(o=>f(o)), traverseVisible(){} },jet_camera,jet_target,jet_scene); }
 // model_warm compiles those programs. One mesh stands for all that three makes the same one for (drawn_as), since it works
 // that out again for each it is handed, and a ship has hundreds.
 function model_warm(drawn,object){ const seen=new Map(), cast=new Map(), listed=(list,lamps)=>({ traverse:f=>list.forEach(f), traverseVisible:lamps });
@@ -18191,14 +18199,16 @@ function model_warm(drawn,object){ const seen=new Map(), cast=new Map(), listed=
 	warm_pass(drawn,listed([...seen.values()],f=>object.traverseVisible(f)),camera,frame_target,scene); if(!cast.size) return;
 	const world=world_lights(); lone_view.layers.enableAll(); warm_pass(drawn,listed([...cast.values()],()=>{}),lone_view,eye_view(),{ traverseVisible:f=>[shadow_caster,...world].forEach(f) }); }
 // drawn_as is what three tells an object's programs apart by: its materials, what it is, and what its shape carries.
-function drawn_as(o){ const g=o.geometry; return [...[o.material].flat().map(m=>m.id),!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.isPoints,...Object.entries(g?.attributes||{}).map(([k,a])=>k+(a as any).itemSize).sort(),...Object.keys(g?.morphAttributes||{})].join(" "); }
+function drawn_as(o){ const g=o.geometry; return [...[o.material].flat().map(m=>m.id),!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.isPoints,...Object.entries(g?.attributes||{}).map(([k,a])=>k+(a as any).itemSize).sort(),...Object.entries(g?.morphAttributes||{}).map(([k,a])=>k+(a as any).length)].join(" "); }
 // shapes_ready sends the graphics card an object's shapes, which three sends as each is first drawn: a ship's all in the frame
 // she was first seen in full. Each is drawn once alone (lone_draw).
 const shapes_sent=new WeakSet();
 function* shapes_ready(object){ const parts=[], world=world_lights(); object.traverse(o=>{ if(o.isMesh) parts.push(o); });
 	let size=0, since=performance.now();
-	for(const o of parts){ if(shapes_sent.has(o.geometry)) continue; shapes_sent.add(o.geometry); lone_draw(o,world,-1); size+=shape_size(o.geometry);
-		if(size>=SENDING){ size=0; yield true; since=performance.now(); } else if(performance.now()-since>ARRIVING){ yield; since=performance.now(); } } }
+	for(const o of parts){ if(shapes_sent.has(o.geometry)) continue;
+		if(backlog.left>=WAITING){ do yield true; while(backlog.left>=WAITING); since=performance.now(); }
+		shapes_sent.add(o.geometry); lone_draw(o,world,-1); size+=shape_size(o.geometry);
+		if(size>=SENDING){ backlog.add(size); size=0; yield true; since=performance.now(); } else if(performance.now()-since>ARRIVING){ yield; since=performance.now(); } } }
 function shape_size(g){ const arrays=new Set(); for(const a of [g.index,...Object.values(g.attributes)] as any[]) if(a) arrays.add((a.isInterleavedBufferAttribute?a.data:a).array); let size=0; for(const a of arrays as any) size+=a.byteLength; return size; }
 function world_lights(){ const list=[]; scene.traverseVisible(o=>{ if((o as THREE.Light).isLight&&o.layers.test(scene.layers)) list.push(o); }); return list; }   // the scene lies on the world's layer
 // drawn_ready is model_ready for whatever make compiles into the drawn set it is handed.
@@ -18206,11 +18216,17 @@ function* drawn_ready(make){ const drawn=new Set(), live=p=>(renderer.info.progr
 	const programs=warm_hold(()=>{ const target=renderer.getRenderTarget(), planes=renderer.clippingPlanes, clear=renderer.autoClear;
 		try{ make(drawn); }
 		finally{ renderer.setRenderTarget(target); renderer.clippingPlanes=planes; renderer.autoClear=clear; } });
-	for(const p of programs) while(live(p)&&!p.isReady()) yield true;   // begun one at a time, as the graphics card may show no frame while it makes one; and all made before any is asked about, which waits for all it has been sent
-	let since=0;
-	for(const p of programs) if(live(p)){ p.getUniforms(); p.getAttributes(); const now=performance.now(); since||=now; if(now-since>READYING){ since=0; yield; } }   // so as many a frame as there is time for, for the one wait
+	for(const p of programs) if(live(p)){ while(backlog.left>=WAITING) yield true;
+		if(!p.isReady()){ backlog.add(WAITING); do yield true; while(live(p)&&!p.isReady()); } }   // begun one at a time, as the graphics card may show no frame while it makes one, nor take up anything sent or asked meanwhile, whoever's (so it counts as all that may wait); and all made before any is asked about, which waits for all it has been sent
+	let since=0, taken=programs.length?backlog.add(0):null;
+	for(const p of programs) if(live(p)){ while(!taken()||backlog.left>=WAITING) yield true;   // or the question waits for every image on its way, and a program another has begun
+		p.getUniforms(); p.getAttributes(); const now=performance.now(); since||=now; if(now-since>READYING){ since=0; taken=backlog.add(0); yield; } }   // so as many a frame as there is time for, for the one wait
 	const images=new Set(); for(const m of drawn) for(const t of material_images(m)) images.add(t);
-	let sent=0; for(const t of images) for(const size of upload(renderer,t as THREE.Texture)){ sent+=size; if(sent>=SENDING){ sent=0; yield true; } else yield; } }   // as much a frame as leaves it unfelt
+	let sent=0;
+	for(const t of images) for(const parts=upload(renderer,t as THREE.Texture);;){ while(backlog.left>=WAITING) yield true;
+		const part=parts.next(); if(part.done) break;
+		sent+=part.value as number; if(sent>=SENDING){ backlog.add(sent); sent=0; yield true; } else yield; }   // as much a frame as leaves it unfelt
+	if(sent) backlog.add(sent); }
 // views_ready readies the pilot's jet for the views its flight did not open in, a step a frame once it is under way
 // (arrivals.ts). Left to the first switch to them, that held the game for seconds: the programs the jet is drawn with
 // from outside; what pit_warm leaves of the cockpit's, the eye's meter and what the seat's glass reflects; and the
