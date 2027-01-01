@@ -71,7 +71,9 @@ def gear(m, name, face, u, v, swing, reach, deep):
 	m.band(name, dome, "lens", d.at(0, 0, -0.3))
 	m.flat(name, d, inner, 0.01, "white")
 	m.flat(name, d, inner * 0.12, 0.083, "lens")
-	m.lamps[name] = {"at": d.at(-0.04, 0, 0.1), "normal": d.normal, "right": d.across, "up": d.up, "size": [0.58, 0.86], "colour": "red", "joint": name}
+	middle = (inner.max(0) + inner.min(0)) / 2
+	lit = (inner - middle) * 0.94        # the lens's own outline, clear of its white border
+	m.lamps[name] = {"at": d.at(*middle, 0.1), "normal": d.normal, "right": d.across, "up": d.up, "size": np.ptp(lit, axis=0), "outline": lit, "colour": "red", "joint": name}
 	# the release lever under it: a curled strip from the arm's underside, a lip at its end
 	bend = np.radians(np.linspace(199, 250, forms.coarser(18, 8)))
 	r = np.interp(bend, np.radians([199, 212, 240, 250]), [0.98, 1.05, 1.07, 1.12])

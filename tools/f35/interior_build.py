@@ -510,7 +510,8 @@ class Points:
 	def document(self):
 		m = self.m
 		grips, sizes = self.grips()
-		lamps = {n: {"at": self.place(l["at"], l["joint"]), "normal": self.heading(l["normal"]), "right": self.heading(l["right"]), "up": self.heading(l["up"]), "size": [round(v * build.INCH, 5) for v in l["size"]], "colour": l["colour"], "joint": l["joint"] if l["joint"] in m.joints else "fixed"} for n, l in sorted(m.lamps.items())}
+		lamps = {n: {"at": self.place(l["at"], l["joint"]), "normal": self.heading(l["normal"]), "right": self.heading(l["right"]), "up": self.heading(l["up"]), "size": [round(v * build.INCH, 5) for v in l["size"]], "colour": l["colour"], "joint": l["joint"] if l["joint"] in m.joints else "fixed",
+			**({"outline": [[round(float(v) * build.INCH, 5) for v in p] for p in l["outline"]]} if "outline" in l else {})} for n, l in sorted(m.lamps.items())}
 		return {
 			"frame": {"origin": {"station": build.ORIGIN, "height": 0.0, "lateral": 0.0, "about": "the F-35A's own (build.py), inches aft of the radome's tip and up from it; the cockpit stands as far aft of the tip in all three"}},
 			"joints": self.joints(),
