@@ -6,7 +6,7 @@
 # lays their faces on painted sheets, and writes the glTF. Shared by the
 # airframe's build and the stores'. Parts are in Blender's axes (x forward, y
 # port, z up), metres, the origin where the model's is. Runs inside Blender.
-import math, sys, tempfile
+import copy, math, sys, tempfile
 from pathlib import Path
 
 import bmesh
@@ -19,6 +19,7 @@ import cache  # noqa: E402
 from cockpit import chart  # noqa: E402
 from cockpit import worn  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 
 
@@ -303,7 +304,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		mesh.attributes["copy"].data.foreach_get("value", flags)
 		mesh.polygons.foreach_get("loop_start", starts)
 		copies[name] = np.repeat(flags, np.diff(np.append(starts, len(mesh.loops)))).astype(np.float32)
-	shades, dirt = {}, None
+	shades, skies, dirt = {}, {}, None
 	for pose, (moves, shown, baked) in dress.poses.items():
 		put = standing(objects, moves)
 		seen, taken = [o for n, o in objects.items() if shown(n)], [o for n, o in objects.items() if baked(n)]
@@ -316,14 +317,18 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 			key.code(sheets.occlusion, shaded)
 			return cache.fetch(folder, group, key, taken, lambda: shaded(taken, copies, dress, reach))
 		shades[pose] = baking("occlusion" if pose == "rest" else f"occlusion-{pose}", dress.reach)
+		skies[pose] = slivers.Sky(seen, dress.reach)
 		if dress.corner and pose == "rest":
 			dirt = baking("corners", dress.corner)
+			skies["corners"] = copy.copy(skies[pose])
+			skies["corners"].reach = dress.corner
 		for o in objects.values():
 			o.hide_render = False
 		put()
 	names, place = sorted(dress.colours), Path(images or tempfile.mkdtemp())
 
 	def sheet(name, size):      # one sheet at a time, its texels gone before the next one's
+		owner = sheets.owners(parts, corners[name], names, size, dress.shaded)
 		where, finish, island, islands, facing = sheets.raster(parts, corners[name], names, size)
 		covered = finish >= 0
 		rows, columns = np.nonzero(covered)
@@ -335,10 +340,10 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		for k, pose in enumerate(stands):
 			own = which == k
 			if own.any():
-				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
+				shade[own] = np.clip(sheets.finer(shades[pose][name], owner, rows[own], columns[own], laid[own], size, islands, sheets.seen(skies[pose], parts, corners[name])), 0, 1)
 		shade = np.hypot(shade, DEEP).clip(0, 1).astype(np.float32)
 		if dirt:
-			nook = np.clip(sheets.finer(dirt[name], rows, columns, size), 0, 1).astype(np.float32)
+			nook = np.clip(sheets.finer(dirt[name], owner, rows, columns, laid, size, islands, sheets.seen(skies["corners"], parts, corners[name])), 0, 1).astype(np.float32)
 			fine = worn.scales(parts, corners[name], islands)[laid]
 			reach, height = worn.distance(parts, corners[name], island)[covered] * fine, np.zeros(size * size, np.float32)
 		del rows, columns, which

@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 
 GAP = 3   # texels kept clear round an island
+LEAST = 4   # and how wide the narrowest is: occlusion is baked at half a sheet's size, and each needs a texel of its own there
 
 
 def skyline(boxes, size):
@@ -55,14 +56,14 @@ def skyline(boxes, size):
 	return out
 
 
-def pack(boxes, size):
+def pack(boxes, size, least):
 	# {name: (width, height)} in metres, already weighted: the islands' places in
-	# texels and the texels a metre, the most that fit within half a percent
+	# texels and the texels a metre, the most that fit within half a percent; none is narrower than `least` texels
 	area = sum(w * h for w, h in boxes.values())
 	low, high, best = 0.0, size / math.sqrt(area) * 1.05, None
 	while high - low > high * 0.005:
 		middle = (low + high) / 2
-		laid = skyline({n: (math.ceil(w * middle) + 2 * GAP, math.ceil(h * middle) + 2 * GAP) for n, (w, h) in boxes.items()}, size)
+		laid = skyline({n: (max(math.ceil(w * middle), least) + 2 * GAP, max(math.ceil(h * middle), least) + 2 * GAP) for n, (w, h) in boxes.items()}, size)
 		if laid:
 			low, best = middle, laid
 		else:
@@ -70,10 +71,10 @@ def pack(boxes, size):
 	return best, low
 
 
-def layout(parts, sheet, weight, size):
+def layout(parts, sheet, weight, size, least=LEAST):
 	# The corners of the faces a sheet takes, in texels: {part: {face: (N, 2)}}.
 	# sheet(part, island, finish) -> whether it does, weight(island, finish) ->
-	# its share of the sheet's own density
+	# its share of the sheet's own density; an island narrower than `least` texels is widened to that
 	low, high, share, faces = {}, {}, {}, {}
 	for name, part in parts.items():
 		faces[name] = [k for k in range(len(part.faces)) if sheet(name, part.islands[k], part.finishes[k])]
@@ -82,18 +83,20 @@ def layout(parts, sheet, weight, size):
 			a, b = np.min(flat, 0), np.max(flat, 0)
 			low[island], high[island] = np.minimum(low.get(island, a), a), np.maximum(high.get(island, b), b)
 			share[island] = max(share.get(island, 0), weight(island, part.finishes[k]))
-	spots, scale = pack({n: tuple(np.maximum(high[n] - low[n], 1e-3) * share[n]) for n in low}, size)
+	wide = {n: np.maximum(high[n] - low[n], 1e-3) for n in low}
+	spots, scale = pack({n: tuple(wide[n] * share[n]) for n in low}, size, least)
+	each = {n: np.maximum(scale * share[n], least / wide[n]) for n in low}      # texels a metre, along and across
 	out = {}
 	for name, part in parts.items():
 		rows = out[name] = {}
 		for k in faces[name]:
 			island = part.islands[k]
 			x, y, turned = spots[island]
-			q = (np.asarray(part.flat[k]) - low[island]) * scale * share[island]
+			q = (np.asarray(part.flat[k]) - low[island]) * each[island]
 			if turned:
-				q = np.stack([q[:, 1], (high[island][0] - low[island][0]) * scale * share[island] - q[:, 0]], -1)
+				q = np.stack([q[:, 1], (high[island][0] - low[island][0]) * each[island][0] - q[:, 0]], -1)
 			rows[k] = q + [x + GAP, y + GAP]
-	used = sum(np.prod(np.maximum(high[n] - low[n], 1e-3) * share[n]) for n in low) * scale**2 / size**2
+	used = sum(np.prod(wide[n] * each[n]) for n in low) / size**2
 	print(f"sheet: {len(low)} islands, {1000 / scale:.2f} mm a texel at {size}, {used:.0%} used")
 	return out, scale
 
@@ -183,8 +186,8 @@ def spread(covered, steps=GAP + 2):
 
 def occlusion(objects, copies, images, size, reach, samples=48):
 	# Cycles' ambient occlusion over every sheet at once: {material: (size,
-	# size)}. The copies' faces are moved off the sheets while it bakes, and a
-	# material without a sheet bakes to a scrap
+	# size)}, below zero where no face lies: the bake's own margin would run over the islands beside it. The copies' faces are
+	# moved off the sheets while it bakes, and a material without a sheet bakes to a scrap
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -197,6 +200,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 		wide = size if m.name in images else 8
 		image = made[m.name] = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -219,7 +223,7 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	for o in objects:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = objects[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)
 	move(-2)
 	for m, value in was.items():
 		clear[m].default_value = value
@@ -235,13 +239,66 @@ def occlusion(objects, copies, images, size, reach, samples=48):
 	return out
 
 
-def finer(image, rows, columns, size):
-	# A coarser square image read between its texels at a finer one's
+def owners(parts, corners, names, size, coarse):
+	# The island each texel of a coarser bake of a sheet lies on, by raster()'s numbers
+	return raster(parts, {name: {k: q * (coarse / size) for k, q in rows.items()} for name, rows in corners.items()}, names, coarse)[2]
+
+
+def seen(sky, parts, rows):
+	# What gives the share of the sky (slivers.Sky) the faces of an island see, by rays: rows as layout() gives a sheet's
+	def measured(island):
+		shares, areas = [], []
+		for name, faces in rows.items():
+			part = parts[name]
+			for k in faces:
+				if part.islands[k] == island and not part.copies[k]:
+					assert len(sky.first[name]) == len(part.faces) + 1, name      # its mesh has the part's own faces
+					q = np.array([part.vertices[i] for i in part.faces[k]], float)
+					shares.append(sky.at(name, k).mean())
+					areas.append(np.linalg.norm(np.cross(q - q[0], np.roll(q, -1, 0) - q[0]).sum(0)) + 1e-12)
+		return np.average(shares, weights=areas)
+	return measured
+
+
+def finer(image, owner, rows, columns, laid, size, islands, measured):
+	# A coarser square bake read at a finer image's texels, each between those of its own island (laid) alone, or from the
+	# nearest of them. An island left no more than slivers, none across the middle of a coarse texel, has none: it
+	# takes what measured(island) gives
 	n = image.shape[0]
 	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
 	i, j = y.astype(np.int32), x.astype(np.int32)
 	f, g = (y - i).astype(np.float32), (x - j).astype(np.float32)
-	return (image[i, j] * (1 - g) + image[i, j + 1] * g) * (1 - f) + (image[i + 1, j] * (1 - g) + image[i + 1, j + 1] * g) * f
+	owner = np.where(image >= 0, owner, -1)
+	total, weight = np.zeros(len(y), np.float32), np.zeros(len(y), np.float32)
+	for a, b, share in ((0, 0, (1 - f) * (1 - g)), (0, 1, (1 - f) * g), (1, 0, f * (1 - g)), (1, 1, f * g)):
+		own = np.where(owner[i + a, j + b] == laid, share, 0)
+		total += own * image[i + a, j + b]
+		weight += own
+	out, bare = total / np.maximum(weight, 1e-6), np.flatnonzero(weight < 1e-3)
+	i, j = np.round(y).astype(np.int32), np.round(x).astype(np.int32)
+	for a, b in sorted(((a, b) for a in range(-4, 5) for b in range(-4, 5)), key=lambda s: (s[0] ** 2 + s[1] ** 2, s)):
+		r, c = i[bare] + a, j[bare] + b
+		own = (r >= 0) & (r < n) & (c >= 0) & (c < n)
+		own[own] = owner[r[own], c[own]] == laid[bare[own]]
+		out[bare[own]] = image[r[own], c[own]]
+		bare = bare[~own]
+	none = []
+	for some in np.unique(laid[bare]):      # a few on an island whose own texels lie further off
+		r, c = np.nonzero(owner == some)
+		if not len(r):
+			none.append(some)
+			continue
+		for k in bare[laid[bare] == some]:
+			nearest = ((y[k] - r) ** 2 + (x[k] - c) ** 2).argmin()
+			out[k] = image[r[nearest], c[nearest]]
+	if none:
+		print(f"{len(none)} islands of slivers measured by rays: {[islands[i] for i in none[:12]]}")
+		if len(none) > max(len(np.unique(laid)) / 50, 3):
+			raise ValueError("too many islands the bake never shaded")
+		for some in none:
+			own = bare[laid[bare] == some]
+			out[own] = measured(islands[some])
+	return out
 
 
 def picture(array, file, quality):

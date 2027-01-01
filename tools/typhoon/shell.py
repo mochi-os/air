@@ -110,7 +110,8 @@ def sills(m):
 		m.cap("fixed", f"sill.end.{word}", rows[0][4:] * [1, side, 1], "black", rows[1][4:].mean(0) * [1, side, 1])
 	s = np.linspace(3470, 3690, 5)
 	y, z = foot(s)
-	rail = np.array([[(a, *q) for q in [(b - 9, c - 60), (b - 9, c + 6), (b - 30, c + 3), (b - 86, c + 1), (b - 98, c - 8), (b - 100, c - 62), (b - 88, c - 70)]] for a, b, c in zip(s, y, z)])
+	reach = np.interp(s, (3470, 3690), (62, 75))      # its inner face, clear of the jettison key as cRIAT2010 has it from beside the seat
+	rail = np.array([[(a, *q) for q in [(b - 9, c - 60), (b - 9, c + 6), (b - 30, c + 3), (b - w + 14, c + 1), (b - w + 2, c - 8), (b - w, c - 62), (b - w + 12, c - 70)]] for a, b, c, w in zip(s, y, z, reach)])
 	m.pair("fixed", "rail", rail, "black", inside=(3560, 430, 520), smooth=False)
 	for side, word in SIDES:
 		m.cap("fixed", f"rail.end.{word}", rail[0] * [1, side, 1], "black", rail[1].mean(0) * [1, side, 1])

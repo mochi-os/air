@@ -49,6 +49,7 @@ def leaking(m, name):
 FAULTS = {
 	"the left display raised through the hood": ("shield", "display_left", raised),
 	"the altimeter let in behind the panel": ("reading", "altimeter", moved("altimeter", (-1.5, 0, 0))),
+	"the marker beacon's lamp let in behind the panel, with the climb dial beside it": ("reading", "marker_beacon", moved("climb", (-1.5, 0, 0))),
 	"the intercom's panel sunk under the console's tray": ("reach", "intercom_tacan", moved("intercom", (0, 0, -1.6))),
 	"no wall behind the seat": ("closed", "", opened),
 }
@@ -66,7 +67,7 @@ def main():
 	whole = build.model()
 	for title, (check, name, _) in FAULTS.items():
 		if check != "closed" and check != "shield":
-			assert name in whole.grips or name in whole.screens or name in whole.dials, f"{name}: no such part to lose"
+			assert name in whole.grips or name in whole.screens or name in whole.dials or name in whole.lamps, f"{name}: no such part to lose"
 		if found := CHECKS[check](whole, name):
 			print(f"UNBROKEN FAILS  {title}: {found}")
 			missed += 1

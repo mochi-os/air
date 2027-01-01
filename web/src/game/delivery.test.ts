@@ -46,6 +46,11 @@ describe('the release order', () => {
     ])
     expect(delivery.stations(STRIKE, 'blu111')).toEqual([2, 8, 3, 7])
   })
+  it('leaves the centreline till last, the port one of its two first', () => {
+    const load = normalize({ ...STRIKE, 5: { fixture: 'bru33', stores: ['blu111', 'blu111'] } })
+    expect(delivery.order(load, 'blu111').map((e) => e.name)).toEqual(['blu1112', 'blu1118', 'blu1113', 'blu1117', 'blu1115c', 'blu1115d'])
+    expect(delivery.count(load, 'blu111')).toBe(6)
+  })
 
   // Every jet's own stations and fixtures: read as the F/A-18C's, the Rafale's racks hold nothing.
   it('is that of the jet carrying them', () => {

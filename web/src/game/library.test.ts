@@ -347,6 +347,7 @@ describe('the wiring', () => {
     readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
   const engine = read('./engine.ts')
   const preview = read('../components/LoadoutPreview.tsx')
+  const studio = read('./studio.ts')
   const index = read('../routes/_game.tsx')
   const loader = read('./model.ts')
 
@@ -370,24 +371,22 @@ describe('the wiring', () => {
     expect(engine).not.toMatch(/loader\.parse\(clean, "",\n\t\t\tasync gltf=>/)
   })
 
-  it('is where the loadout preview takes its models from, cloning before posing, with a loading line until the first render', () => {
-    // every model, the jets and the rounds, comes through the one fetch, which
-    // hands on a copy
-    expect(preview.match(/\bmodel\(/g)).toHaveLength(1)
-    expect(preview).toMatch(
-      /\(loading\[url\] \?\?= model\(url, renderer\)\.then\(\n\s+\(gltf\) => keep\(copy\(gltf\.scene\) as THREE\.Group\),/
-    )
-    expect(preview).toMatch(
-      /fetched\(drawn\.url, renderer, \(scene\) => void \(airframes\[aircraft\] = dressed\(scene, drawn\)\)\)/
-    )
-    expect(preview).toMatch(
-      /fetched\(ROUNDS\[kind\]!, renderer, \(scene\) => void \(missiles\[kind\] = scene\)\)/
-    )
-    expect(preview).toMatch(/\{!ready && \(/)
+  it('is where the setup pages take their models from, cloning before posing, with a loading line until the first picture', () => {
+    // every model, the jets and the rounds, comes through the one fetch, and is copied
+    expect(studio.match(/\bmodel\(url/g)).toHaveLength(1)
+    expect(studio).toMatch(/model: \(url, renderer, ahead\) => model\(url, renderer, undefined, ahead\),/)
+    expect(studio).toMatch(/airframes\[aircraft\] \?\?= dressed\(copy\(scene\) as THREE\.Group, drawn\)/)
+    expect(studio).toMatch(/missiles\[kind\] \?\?= copy\(scene\) as THREE\.Group/)
+    expect(preview).toMatch(/\{!settled && \(/)
     expect(preview).toMatch(/<Trans>Loading aircraft<\/Trans>/)
-    expect(preview).toMatch(
-      /settled = true\n\s+flushSync\(\(\) => setReady\(true\)\)/
-    )
+  })
+
+  it('is warmed with the picture too: the menu holds the studio before it asks anything of it, and rehearses the aircraft the pages open on', () => {
+    expect(index).toMatch(/import\('\.\.\/game\/studio'\)\.then\(\(\{ hold \}\) => \{\n\s+if \(!over\) letgo = hold\(\)/)
+    expect(index.indexOf('letgo = hold()')).toBeLessThan(index.indexOf('const plan = async'))
+    expect(index).toMatch(/Promise\.all\(\[import\('\.\.\/game\/studio'\), fetch_preview\(\)\]\)/)
+    expect(index).toMatch(/await rehearse\(\[aircraft, \.\.\.\(task === 'joust' \? \[opponent\] : \[\]\)\]\.map\(\(kind\) => suited\(kind, weapons\)\), \(\) => stale\)/)
+    expect(index).toMatch(/plan\(\)\.then\(\(\) => void picture\(\)\.catch\(failed\)\)/)
   })
 
   it('decodes textures with the anisotropy the flight always gave them', () => {

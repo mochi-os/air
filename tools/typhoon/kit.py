@@ -200,8 +200,9 @@ class Pit(exterior.Model):
 		self.legends.append({"text": words, "at": f.middle, "right": f.across, "up": f.up, "height": height, "group": group, "joint": node} | ({"lamp": lamp, "colour": colour} if lamp else {}))
 
 	def mark(self, lines, face, height=3.0, node=None, group="panel", out=0.15):
-		# White lines on a panel: polylines of places on the face, drawn as wide as lettering of `height`
-		self.legends.append({"text": "", "at": face.at(0, 0, out), "right": face.across, "up": face.up, "height": height, "group": group, "joint": node, "strokes": [np.asarray(line, float) for line in lines]})
+		# White lines on a panel: polylines of places on the face in millimetres, drawn as wide as lettering of `height`; the
+		# points file counts them in that height, as the game does
+		self.legends.append({"text": "", "at": face.at(0, 0, out), "right": face.across, "up": face.up, "height": height, "group": group, "joint": node, "strokes": [np.asarray(line, float) / height for line in lines]})
 
 	# controls
 	def key(self, name, face, u, v, size=17.0, tall=None, proud=3.0, finish="key", well="black", travel=1.6, lit=None, words=None, height=2.6, soft=False, rim=1.4, lamp=None, turn=0.0):

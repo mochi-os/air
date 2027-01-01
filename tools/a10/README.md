@@ -46,13 +46,16 @@ WL 100. `airframe.py`, `surfaces.py`, `nacelle.py` and `look.frame()` take point
   skin and holds the solids they are made of. `mesh.py`: sections joined, faces lofted and cut. `rig.py`: the joints.
   `flex.py`: the wings' bend. `places.py`: the points file.
 - `cabin.py`, `crew.py`: what the glass shows from outside: the detailed cockpit's own pieces, all but the smallest, and the
-  pilot. `cockpit/` is the detailed cockpit the player sits in, a model of its own, in millimetres. `cockpit/lining.py` gives
+  pilot. Of the frames' linings it keeps the strip round the canopy's glass alone, with a side facing out, for the mirrors and
+  handles to stand on. `cockpit/` is the detailed cockpit the player sits in, a model of its own, in millimetres. `cockpit/lining.py` gives
   each finish its colour, grain, wear and dirt, `cockpit/worn.py` finds the corners that stand out, where paint chips, and
   makes the relief map; both work without Blender. `cockpit/shell.py` holds the canopy's frames clear of the exterior's, which
   the seat sees too, and lays one strip round the glass (`beading`) that the mirrors, snaps, handles and shrouds stand on.
 - `markings.json`: every seam, row of rivets, stencil, badge, stain and scuff, by the part of the skin and the way it is looked at,
   read off photos `laid.py` lays flat on the model. `pens.py` draws them, `paint.py` gives each texel its colour, `sheets.py`
-  lays the faces out, `blend.py` and `build.py` are the Blender end. Each patch of paint is named for one part alone:
+  lays the faces out, `blend.py` and `build.py` are the Blender end. The occlusion is baked at half a sheet's size with no
+  margin, and each patch is read from its own baked texels alone (`sheets.finer`): none is laid narrower than `LEAST`, and one
+  left no more than slivers is measured by rays (`../slivers.py`). Each patch of paint is named for one part alone:
   `sheets.py` fails the build where two faces that stand apart claim one texel. The name's first word says which part of the
   skin, and so which markings, it takes (`REGIONS`): `waist` is the body between the wings, `middle` a wing's inner panel. A
   pylon's side takes its kind's (`pylon_tip` and so on), laid in inches aft of its lug and up from its foot.

@@ -33,6 +33,7 @@ def ship(model, points):
 	points = {"radars": [], "cells": [], "launchers": [], "directors": [], **points, "joints": {n: j for n, j in points["joints"].items() if n.endswith(("_train", "_elevation"))}}
 	s = shipcheck.Ship(model, points, joints, (), (), WORDS, L["weapons"]["floor"], SHELL)
 	s.below = below   # what turns under water, check_below()'s alone
+	s.held = {m["name"]: m["cutouts"] for m in L["weapons"]["mounts"] if "cutouts" in m}
 	return s
 
 

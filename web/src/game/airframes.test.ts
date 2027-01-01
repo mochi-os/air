@@ -53,6 +53,7 @@ const BAY: Airframe = {
     },
     standard: { 2: { fixture: 'side', stores: ['9m'] } },
   },
+  across: [0, 0, -3, 3],
   radar: { range: 150000, gimbal: 1, tilt: 1, beam: 0.05, sweep: 2 },
   signature: { beam: 0.8, nose: 0.6, tail: 0.1, still: 0.5 },
   echoes: { tank3: 1, tank4: 1, '120c3': 0.1, '120c4': 0.1, pylon3: 0.2, pylon4: 0.2 }, // the bays' own missiles add nothing

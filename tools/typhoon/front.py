@@ -95,11 +95,11 @@ def sheet(m):
 
 def blocks(m):
 	# Two keys either side of the radio panel, on blocks of their own
-	for side, word, name in ((-1, "left", "warning_reset"), (1, "right", "master_arm")):
-		f = leaning((3412, side * 104, 734), 9.0)
-		m.solid("fixed", f"block.{word}", f, kit.rectangle(28, 38, 2), -46, 0, "bezel", 1.2)
+	for side, word, name in ((-1, "left", "warning_reset"), (1, "right", "master_arm")):      # level with the displays' first keys and beside them
+		f = leaning((3416, side * 107.5, 743), 9.0)
+		m.solid("fixed", f"block.{word}", f, kit.rectangle(26, 38, 2), -46, 0, "bezel", 1.2)
 		if side > 0:
-			m.hazard("fixed", "block.stripe", f, kit.rectangle(26, 36), 0.35, pitch=17, lean=-35)
+			m.hazard("fixed", "block.stripe", f, kit.rectangle(24, 36), 0.35, pitch=17, lean=-35)
 		m.solid("fixed", f"block.frame.{word}", f, kit.rectangle(19, 19, 2.4), -0.5, 4, "bronze" if side > 0 else "bezel", 1.0)
 		m.key(name, f.moved(0, 0, 3.8), 0, 0, size=12.5, rim=0.8, lit="red" if side > 0 else None, words="ARM" if side > 0 else None, height=3.0)
 	# a striped ring round a small green key, on a bracket under the port display, and a green key under the starboard one
@@ -136,25 +136,27 @@ def head(m):
 	deck = kit.Face(np.array([3480.0, 0, 906.0]), (0, 1, 0), (-190, 0, -42))
 	# its body: a block whose aft side is the strip of keys, the screen, a ledge, and the radio panel below
 	side = [(3582, 926), (3572, 896), (3541, 834), (3508, 826), (3474, 738), (3446, 734), (3420, 770), (3392, 830), (3386, 884), (3392, 888)]
-	body = [(-86, side), (86, side)]
+	body = [(-80, side), (80, side)]
 	seat.across(m, f, "fixed", "head.body", body, "black", smooth=False)
 	for s, word in SIDES:      # its cheeks, and the housing's sides behind them drawing in toward the foot
 		m_cheek = [(3570, 904), (3556, 866), (3530, 836), (3498, 800), (3478, 752), (3452, 748), (3440, 790), (3446, 850), (3470, 904)]
-		seat.slab(m, f, "fixed", f"head.cheek.{word}", m_cheek, s * 85, s * 95, "black", 3.0)
-		rows = [np.array([(3566, s * 99, 922), (3400, s * 99, 885), (3392, s * 96, 868), (3560, s * 97, 900)]), np.array([(3500, s * 88, 830), (3400, s * 88, 822), (3396, s * 86, 812), (3496, s * 87, 820)]), np.array([(3452, s * 74, 746), (3400, s * 74, 746), (3396, s * 72, 740), (3448, s * 72, 740)])]
+		seat.slab(m, f, "fixed", f"head.cheek.{word}", m_cheek, s * 80, s * 88, "black", 3.0)
+		rows = [np.array([(3556, s * 87, 919), (3400, s * 92, 885), (3392, s * 90, 868), (3550, s * 86, 898)]), np.array([(3500, s * 86, 830), (3400, s * 86, 822), (3396, s * 84, 812), (3496, s * 85, 820)]), np.array([(3452, s * 74, 746), (3400, s * 74, 746), (3396, s * 72, 740), (3448, s * 72, 740)])]
 		m.loft("fixed", f"head.housing.{word}", np.array(rows), "olive_drab", closed=True, smooth=False)
 		m.cap("fixed", f"head.housing.top.{word}", rows[0], "black", (3480, s * 90, 800))
-		for k, (at, r) in enumerate((((3482, s * 106, 803), 11.0), ((3470, s * 101, 747), 11.0))):      # two short cylinders, bright at their ends
-			at = np.array(at, float)
-			m.tube("fixed", f"head.post.{word}.{k}", [at - [82, 0, 0], at - [4, 0, 0]], [r, r], "black", columns=22)
-			face = kit.Face(at - [4, 0, 0], (0, 1, 0), (0, 0, 1))
-			m.turned("fixed", f"head.post.end.{word}.{k}", face, 0, 0, [(r - 1.0, -1), (r - 1.0, 2.4), (r - 2.4, 4), (3.6, 4), (3.2, 2.6)], "metal", 22, smooth=False)
+		plate = kit.Face((3420, s * 70, 760), (-s, 0, 0), (0, 0, 1))      # its mounting: a bracket with two round bosses, each bolted through a bright washer
+		m.solid("fixed", f"head.bracket.{word}", plate, kit.rounded([(12, -13), (12, 14), (-12, 14), (-12, -13)], 4), 0, 16, "black", 1.2, foot=True)
+		for k, up in enumerate((774, 747)):
+			boss = kit.Face((3420, s * 70, up), (-s, 0, 0), (0, 0, 1))
+			m.turned("fixed", f"head.boss.{word}.{k}", boss, 0, 0, [(13, 0), (13, 17), (12, 18)], "black", 28, smooth=False)
+			m.turned("fixed", f"head.washer.{word}.{k}", boss, 0, 0, [(9, 17.5), (9, 19.2), (8.4, 19.8)], "metal", 24, smooth=False)
+			m.turned("fixed", f"head.bolt.{word}.{k}", boss, 0, 0, [(4.6, 19.5), (4.6, 23.0), (4.0, 23.8), (2.2, 23.8), (2.2, 21.5)], "steel", 6, smooth=False)
 	# the strip of five keys
 	strip = leaning((3587, 0, 914), 11.0)
-	m.solid("fixed", "head.strip", strip, kit.rounded([(88, -14.5), (88, 14.5), (-88, 14.5), (-88, -14.5)], 4), -26, 0, "dial_dark", 1.8, foot=True)
+	m.solid("fixed", "head.strip", strip, kit.rounded([(80, -14.5), (80, 14.5), (-80, 14.5), (-80, -14.5)], 4), -26, 0, "dial_dark", 1.8, foot=True)
 	for k in range(5):
 		m.key(f"head_{k + 1}", strip, (k - 2) * 22.3, 0, size=17.5, soft=True, rim=1.3, proud=2.2)
-	for u in (-80, 80):
+	for u in (-67, 67):
 		m.screw("fixed", f"head.strip.screw.{u}", strip, u, 0, 3.0, "steel")
 	# its small screen, and three keys a side with a bright lip under each
 	screen = kit.Face((3557.5, 0, 864), (0, 1, 0), (23.5, 0, 50.5))
@@ -173,12 +175,12 @@ def head(m):
 	a = np.linspace(0, 2 * np.pi, n, endpoint=False)
 	way = np.stack([np.cos(a), np.sin(a)], 1)
 	oval = lambda wide, long: way * [wide, long]
-	outer, inner = star(kit.rounded([(100, -100), (100, 60), (78, 92), (-78, 92), (-100, 60), (-100, -100)], [4, 14, 14, 14, 14, 4]), oval(85, 68) + [0, 0])
+	outer, inner = star(kit.rounded([(80, -100), (88, -80), (93, 60), (74, 92), (-74, 92), (-93, 60), (-88, -80), (-80, -100)], [3, 6, 14, 14, 14, 14, 6, 3]), oval(85, 68) + [0, 0])
 	m.frame("fixed", "head.top", deck, outer, inner, -26, 0, "black", -24, 2.0)
 	gasket = np.array([deck.ring(oval(85 + r, 68 + r), o) for r, o in ((3.4, -0.2), (3.4, 2.0), (1.8, 2.8), (0.2, 2.0), (0.0, -3.0))])
 	m.loft("fixed", "head.gasket", gasket, "orange", closed=True, inside=deck.at(0, 0, -400), smooth=False)
 	for k in range(17):
-		t = np.radians(200 + k * 140 / 16)
+		t = np.radians(206 + k * 128 / 16)
 		tooth = deck.moved(np.cos(t) * 93, np.sin(t) * 76)
 		m.solid("fixed", f"head.rib.{k}", tooth, kit.rectangle(7.5, 7.0, 1.0), -0.5, 3.6, "black", 1.0)
 	lens = np.array([deck.ring(oval(85.2 * k, 68.2 * k), -13 + 9 * (1 - k ** 2)) for k in (1.0, 0.85, 0.7, 0.5, 0.3, 0.12)])
@@ -199,9 +201,9 @@ def head(m):
 		m.cap("fixed", f"head.bar.end.{k}", p + np.array([(9, 0, -10), (9, 0, 5), (-9, 0, 5), (-9, 0, -10)]), "black", (3380, 0, 884))
 	for s, word in SIDES:
 		m.box("fixed", f"head.foot.{word}", (bow(98, 890) - 2.5, s * 98, 893), (7, 9, 8), "white", bevel=1.5)
-		at = np.array([3566.0, s * 90, 933.0])      # the clamp at the strip's end, across it
-		m.tube("fixed", f"head.clamp.{word}", [at - [0, 19, 0], at + [0, 19, 0]], [9, 9], "black", columns=20)
-		m.tube("fixed", f"head.clamp.bolt.{word}", [at + [0, s * 18, 0], at + [0, s * 22.5, 0]], [5.5, 4.6], "steel", columns=6)
+		at = np.array([3566.0, s * 80, 932.0])      # the clamp at the strip's end, across it
+		m.tube("fixed", f"head.clamp.{word}", [at - [0, 9.5, 0], at + [0, 9.5, 0]], [6.8, 6.8], "black", columns=20)
+		m.tube("fixed", f"head.clamp.bolt.{word}", [at + [0, s * 8.5, 0], at + [0, s * 13, 0]], [5.5, 4.6], "steel", columns=6)
 		top = np.array([bow(126, 1012) + 6, s * 126, 1012.0])
 		line = np.array([at, at + [-6, s * 1, 12], (3535, s * 97, 958), (3500, s * 108, 976), (3462, s * 120, 990), top - [-10, 0, 8], top])
 		m.tube("fixed", f"head.arm.{word}", X_smooth(line, 40), 6.0, "steel_dark", columns=16)
@@ -215,7 +217,7 @@ def X_smooth(line, count):
 
 # --- the shield over them ----------------------------------------------------------
 CREST = ((2290, 640), (2700, 736), (2960, 800), (3220, 862), (3412, 885))      # its height along the middle, read off the replica's side and carried on
-FALL = ((0, 0), (0.29, 0), (0.305, 0.03), (0.615, 0.325), (0.66, 0.37), (0.74, 0.46), (0.86, 0.68), (1.0, 1.0))      # share of the way out -> share of its fall, off the glareshields' outline
+FALL = ((0, 0), (0.331, 0), (0.346, 0.03), (0.615, 0.325), (0.66, 0.37), (0.74, 0.46), (0.86, 0.68), (1.0, 1.0))      # share of the way out -> share of its fall, off the glareshields' outline
 
 
 def frame_line(s, inside=9.0):

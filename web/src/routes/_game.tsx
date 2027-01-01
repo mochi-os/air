@@ -19,13 +19,14 @@ import {
   useShellImmersive,
 } from '@mochi/web'
 import { Loading } from '../components/Loading'
-import { MissionSetup } from '../components/MissionSetup'
+import { fetch_preview, MissionSetup } from '../components/MissionSetup'
+import { suited } from '../game/aircraft'
 import { audio_gesture } from '../game/audio'
 import { flight_load } from '../game/flight'
 import { keep, warm } from '../game/library'
 import { type Join as NetJoin } from '../game/net'
 import { preload } from '../game/preload'
-import { type MissionConfig } from '../lib/config'
+import { weapons_of, type MissionConfig } from '../lib/config'
 import { useMissionConfig } from '../lib/config-store'
 
 // The engine and three.js are by far the largest chunk air ships (1,094 kB
@@ -84,6 +85,20 @@ function useTabTitle() {
 function useAhead(config: MissionConfig, settled: boolean, flying: boolean) {
   const { aircraft, opponent, task, duel, start, ship, stores, developer, effects_quality, tod } = config
   const setting = JSON.stringify({ aircraft, opponent, task, duel, start, ship, stores, developer })
+  // The setup pages' studio (studio.ts) is held while no flight runs, before
+  // anything is asked of it, and let go of as one starts.
+  useEffect(() => {
+    if (!settled || flying) return
+    let over = false
+    let letgo = () => {}
+    import('../game/studio').then(({ hold }) => {
+      if (!over) letgo = hold()
+    }).catch(() => {})
+    return () => {
+      over = true
+      letgo()
+    }
+  }, [settled, flying])
   useEffect(() => {
     if (!settled || flying) return
     let stale = false
@@ -95,9 +110,15 @@ function useAhead(config: MissionConfig, settled: boolean, flying: boolean) {
       preload(list.map(({ url }) => url))
       void warm(list.filter(({ raw }) => !raw))
     }
+    // the pictures the setup pages open on, the player's own first
+    const picture = async () => {
+      const [{ rehearse }] = await Promise.all([import('../game/studio'), fetch_preview()])
+      const weapons = weapons_of({ task, duel })
+      await rehearse([aircraft, ...(task === 'joust' ? [opponent] : [])].map((kind) => suited(kind, weapons)), () => stale)
+    }
     const failed = () => {} // a dropped chunk: the flight asks for its own files again
     // and again once the flight core is in, which says what stands beside the start
-    plan().catch(failed).then(flight_load).then(() => (stale ? undefined : plan())).then(async () => {
+    plan().then(() => void picture().catch(failed)).catch(failed).then(flight_load).then(() => (stale ? undefined : plan())).then(async () => {
       const { muster } = await import('../game/ahead')
       muster(task, () => stale)
     }).catch(failed)

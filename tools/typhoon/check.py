@@ -49,6 +49,7 @@ GUESSES = {
 	"cockpit.py": (3, "the pedals' place, how far they adjust, and where the throttles stand at full reheat"),
 	"crew.py": (1, "how the pilot is folded into his clothes"),
 	"exterior.py": (1, "the engine's front face, deep in the duct"),
+	"far.py": (1, "the colour of the exhausts' mouths, in their shade, on the distant models"),
 	"fittings.py": (4, "the insides of the wells, a fitting's inner side, how far out the probe stands and how far the hook drops"),
 	"flex.py": (1, "the wing's rise, 110 mm at the tip at 9 g"),
 	"front.py": (2, "the head-up unit's cheeks and what its two small knobs do"),

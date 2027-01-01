@@ -40,7 +40,7 @@ def bracket(m, f, node, u0, u1, v, drop=5.0, gap=None, height=2.6):
 
 
 def stroke(m, f, node, lines, height=2.6):
-	m.mark([np.asarray(line, float) / height for line in lines], f, height, node)
+	m.mark(lines, f, height, node)
 
 
 def rows(m, f, node, name, u, v, words, height=2.6, gap=1.5):

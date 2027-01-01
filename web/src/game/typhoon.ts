@@ -57,15 +57,17 @@ export interface Points {
 const SEATS: Record<string, [string, string][]> = { asraam: [['asraam', 'asraam']], meteor: [['meteor', 'meteor'], ['120c', 'aim120c']] }
 
 // carriage is what each entry of the jet's stations (world games/air/aircraft/typhoon
-// stations.go) shows, by its name there: a rail with the pylon it hangs from, a tank's
-// pylon, the tank, and a missile on what carries its kind. The recesses' launchers are
-// inside the body, which carries their missiles itself.
+// stations.go) shows, by its name there: a rail with the pylon it hangs from, that
+// pylon by itself, a tank's pylon, the tank, and a missile on what carries its kind.
+// The recesses' launchers are inside the body, which carries their missiles itself.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
   for (const [number, point] of Object.entries(points.hardpoints)) {
     const tanks = point.parts.filter((part) => part.startsWith('tank_')), bare = point.parts.filter((part) => !part.startsWith('tank_'))
     if (tanks.length) parts[`tank${number}`] = { parts: tanks }
-    if (bare.length) parts[`${bare.some((part) => part.startsWith('rail_')) ? 'rail' : 'pylon'}${number}`] = { parts: bare }
+    const railed = bare.some((part) => part.startsWith('rail_')), pylon = bare.filter((part) => part.startsWith('pylon_'))
+    if (bare.length) parts[`${railed ? 'rail' : 'pylon'}${number}`] = { parts: bare }
+    if (railed && pylon.length) parts[`pylon-small${number}`] = { parts: pylon } // what the launcher leaves
     for (const [part, seat] of Object.entries(point.rounds ?? {})) for (const [store, kind] of SEATS[seat.kind] ?? []) parts[`${store}${number}`] = { round: { part, kind: kind as Kind } }
   }
   return parts

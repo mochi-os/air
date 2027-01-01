@@ -45778,7 +45778,15 @@
 						-29.77
 					],
 					"train": -88,
-					"elevation": 0
+					"elevation": 0,
+					"cutouts": [
+						{
+							"from": -23,
+							"to": 12,
+							"least": 17,
+							"note": "The F-35C parked aft of elevator 3 (world/games/air/parked) stands in its way up to 15.5 degrees; 17 keeps a degree over it for the rounds' spread, as the measured lines keep (tools/firing.py MARGIN)."
+						}
+					]
 				},
 				{
 					"name": "launcher_starboard_forward",

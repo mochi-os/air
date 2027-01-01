@@ -10,9 +10,10 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { describe, expect, it } from 'vitest'
 
 import airframes from './airframes.json'
-import { type Carriage, flown } from './hang'
+import { type Carriage, falls, flown } from './hang'
 import { bays, type Joint, pose, rig, stow } from './joints'
 import { copy } from './skins'
+import { entries, jettison, outcomes } from './stores'
 import { carriage, CONTACTS, type Jet, type Points, row, value } from './typhoon'
 
 // asset is where a model's files are, less their endings: the finished one's where there is one.
@@ -43,20 +44,32 @@ describe('value', () => {
 
 describe('carriage', () => {
   const seat = (kind: string) => ({ kind, mount: [0, 0, 0], forward: [1, 0, 0], up: [0, 1, 0] })
+  const points = {
+    hardpoints: {
+      1: { parts: ['rail_1'], rounds: { rail_1: seat('asraam') } }, 3: { parts: ['pylon_3', 'rail_3'], rounds: { rail_3: seat('asraam') } },
+      5: { parts: ['pylon_5', 'tank_5'] }, 9: { parts: [], rounds: { airframe: seat('meteor') } }, 10: { parts: [], rounds: { airframe: seat('meteor') } },
+    },
+  } as unknown as Points
   it('shows each entry of a station’s by its name there', () => {
-    const points = {
-      hardpoints: {
-        1: { parts: ['rail_1'], rounds: { rail_1: seat('asraam') } }, 3: { parts: ['pylon_3', 'rail_3'], rounds: { rail_3: seat('asraam') } },
-        5: { parts: ['pylon_5', 'tank_5'] }, 9: { parts: [], rounds: { airframe: seat('meteor') } }, 10: { parts: [], rounds: { airframe: seat('meteor') } },
-      },
-    } as unknown as Points
     expect(carriage(points)).toEqual({
       rail1: { parts: ['rail_1'] }, asraam1: { round: { part: 'rail_1', kind: 'asraam' } },
-      rail3: { parts: ['pylon_3', 'rail_3'] }, asraam3: { round: { part: 'rail_3', kind: 'asraam' } },
+      rail3: { parts: ['pylon_3', 'rail_3'] }, 'pylon-small3': { parts: ['pylon_3'] }, asraam3: { round: { part: 'rail_3', kind: 'asraam' } },
       pylon5: { parts: ['pylon_5'] }, tank5: { parts: ['tank_5'] },
       meteor9: { round: { part: 'airframe', kind: 'meteor' } }, '120c9': { round: { part: 'airframe', kind: 'aim120c' } },
       meteor10: { round: { part: 'airframe', kind: 'meteor' } }, '120c10': { round: { part: 'airframe', kind: 'aim120c' } },
     })
+  })
+  it('drops a tank with its pylon, however it is thrown off, and a launcher without the one it hangs from', () => {
+    const jet = { aircraft: 'typhoon', parts: carriage(points) }, tank = { fixture: 'pylon', stores: ['tank'] }, missile = { fixture: 'rail', stores: ['asraam'] }
+    const left = (station: number, slot: typeof tank, what: 'stores' | 'rack') => entries(station, jettison({ [station]: slot }, station, what, 'typhoon')[station], 'typhoon')
+    expect(entries(5, tank, 'typhoon').flatMap((name) => falls(5, tank, name, jet)).sort()).toEqual(['pylon_5', 'tank_5'])
+    expect([left(5, tank, 'stores'), left(5, tank, 'rack')]).toEqual([[], []])
+    expect(falls(3, missile, 'rail3', jet)).toEqual(['rail_3'])
+    expect(left(3, missile, 'rack')).toEqual(['pylon-small3'])
+  })
+  it('offers no pylon without what it carries', () => {
+    const offered = (station: number) => outcomes(station, true, 'typhoon').filter((one) => !one.hidden).map((one) => one.id)
+    expect([offered(3), offered(5)]).toEqual([['', 'rail:', 'rail:asraam'], ['', 'pylon:tank']])
   })
 })
 

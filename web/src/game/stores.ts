@@ -303,6 +303,16 @@ export function entries(station: number, slot: Slot, kind: string = STANDARD): s
   return [...(fixture.hardware ?? []), ...slot.stores.flatMap((id, place) => attached(fixture, place, id) ?? [])]
 }
 
+// joined names the entries of a station that fall as one body: a fuel tank and the
+// pylon that goes with it however it is thrown off, as the F-16's wing tanks' and the
+// Typhoon's do. None where no tank hangs, or where its pylon is another piece or stays.
+export function joined(station: number, slot: Slot, kind: string = STANDARD): string[] {
+  const fixture = fixture_of(station, slot.fixture, kind), place = slot.stores.findIndex((id) => CLASS[id] === 'fuel')
+  if (place < 0) return []
+  const names = [...(fixture?.whole ? (fixture.hardware ?? []) : []), ...(attached(fixture, place, slot.stores[place]) ?? [])]
+  return names.length > 1 ? names : []
+}
+
 // emptied is a loadout less the one store an entry names: its place on the
 // station's fixture is empty, and all else as it was. A name nothing there
 // goes by changes nothing.
@@ -979,14 +989,14 @@ export function family(id: string): string {
   return 'missiles'
 }
 
-// TWINS are the F/A-18C's canted twin racks, which hang from a wing pylon's
+// TWINS are the F/A-18C's canted twin racks, which hang from a pylon's
 // BRU-32: the BRU-33, and the BRU-55, which takes the GBU-38.
 export const TWINS = ['bru33', 'bru55']
 
-// bombs are the air-to-ground choices of a wing station: each store alone, on
-// the pylon's own BRU-32 where that hangs it and else on a twin rack or its own
-// launcher (lau117, a Maverick's, and lau118, a HARM's), and then its pair on the twin rack that takes
-// it. They are hidden but where air-to-ground is open (ground), so a loadout that
+// bombs are the air-to-ground choices of a wing station or the centreline: each
+// store alone, on the pylon's own BRU-32 where that hangs it and else on a twin
+// rack or its own launcher (lau117, a Maverick's, and lau118, a HARM's), and then
+// its pair on the twin rack that takes it. They are hidden but where air-to-ground is open (ground), so a loadout that
 // carries one still reads as its outcome, as does every other mix a twin rack can
 // be left with and the launcher empty, always hidden.
 function bombs(station: number, ground: boolean): Outcome[] {
@@ -1123,6 +1133,7 @@ function hornet(station: number, ground: boolean): Outcome[] {
       { id: 'tank', slot: { fixture: 'pylon', stores: ['tank'] } },
       { id: 'pylon', slot: { fixture: 'pylon', stores: [''] } },
       litening,
+      ...bombs(station, ground),
     ]
   }
   return [{ id: '', slot: { fixture: '', stores: [] } }]

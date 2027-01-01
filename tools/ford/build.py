@@ -1688,10 +1688,11 @@ def firing_lines(places, owner):
 	# (tools/firing.py): the lowest elevation it can fire at on each bearing
 	import numpy as np
 	import firing
-	floor = LAYOUT["weapons"]["floor"]
+	floor, cutouts = LAYOUT["weapons"]["floor"], {m["name"]: m.get("cutouts", []) for m in LAYOUT["weapons"]["mounts"]}
 	for m in MOUNTS:
 		others = ~np.isin(owner, [m["train"], m["elevation"]])
 		m["clear"], struck = raised(m, firing.mount_clear({**m, "tilt": m["laid"]}, firing.Ship(places[others], floor)), places, owner)
+		m["clear"] = firing.held(m["clear"], cutouts[m["name"]])
 		print(f"{m['name']}: clear on {len(m['clear'])} bearings" + (f"; STRIKES the ship at {struck}" if struck else ""))
 
 

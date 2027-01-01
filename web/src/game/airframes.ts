@@ -158,6 +158,7 @@ export interface Airframe {
   lift?: Stages // powered lift, worked by the hook's lever: how long its conversion's stages take
   bays?: Bay[] // in the order a pose's bits name them; none for an aircraft that carries everything outside
   stores: Stations
+  across: number[] // m: how far off the centreline each station, from station 1, hangs what it carries furthest out, port negative
   breaks?: Partial<Record<'left' | 'right', { surface: number; stations: number[] }>> // a wing's outer half when it breaks off: its surface, whose bit a match's poses carry it by, and the stations that go with it
   radar: Radar
   infrared?: Infrared[] // its passive infrared search sensors, none for most

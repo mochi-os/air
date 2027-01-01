@@ -36,6 +36,7 @@ import {
   taken,
   jettison,
   jammed,
+  joined,
   resolve,
   seized,
   mask,
@@ -374,6 +375,20 @@ describe('jettison', () => {
     }
     expect(jettison(lo, 6, 'stores', 'f16c52')['6']).toEqual(pylon(''))
   })
+  it('joins a tank and the pylon that goes with it, on the Typhoon and the F-16 alone, and only while the tank hangs', () => {
+    const found: string[] = []
+    for (const [kind, { stores }] of Object.entries(DATA.aircraft))
+      for (const [at, held] of stores.stations.entries())
+        for (const { name: fixture } of held.fixtures)
+          for (const store of ['tank', 'tank-small', 'belly']) {
+            const station = at + 1, key = String(station), lo = normalize({ [station]: { fixture, stores: [store] } }, kind), names = lo[key] ? joined(station, lo[key], kind) : []
+            if (!names.length) continue
+            found.push(`${kind} ${names.join(' ')}`)
+            for (const what of ['stores', 'rack'] as const) expect(entries(station, jettison(lo, station, what, kind)[key], kind), `${kind} ${station} ${what}`).toEqual([]) // they leave together
+          }
+    expect(found.sort()).toEqual(['f16c52 pylon4 tank4', 'f16c52 pylon6 tank6', 'f16c52plus pylon4 tank4', 'f16c52plus pylon6 tank6', 'typhoon tank5 pylon5', 'typhoon tank6 pylon6'])
+    expect(joined(4, { fixture: 'pylon', stores: [''] }, 'f16c52')).toEqual([])
+  })
   it('wingtips never jettison', () => {
     const lo = jettison(PRESETS.fox2, 9, 'rack')
     expect(lo['9']).toEqual(PRESETS.fox2['9'])
@@ -573,7 +588,28 @@ describe('outcomes', () => {
       expect(outcomes(station).find((o) => o.id === 'blu111')?.hidden).toBe(true)
       expect(outcome(station, { fixture: 'pylon', stores: ['blu111'] })).toBe('blu111')
     }
-    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.id === 'blu111')).toBe(false)
+    for (const station of [1, 4, 6, 9]) expect(outcomes(station, true).some((o) => o.id === 'blu111')).toBe(false)
+  })
+  // NAVEDTRA 14313 fig 15-20 marks the BRU-32 and the BRU-33 on station 5; nothing guided hangs there.
+  it('offers the centreline each plain bomb alone and a pair of BLU-111s, plain or retarded, where air-to-ground is open', () => {
+    const bombs = (ground: boolean) => outcomes(5, ground).filter((o) => family(o.id) === 'bombs')
+    const ids = ['blu111', 'bru33:blu111+blu111', 'bsu86', 'bru33:bsu86+bsu86', 'blu110', 'blu117']
+    expect(bombs(true).filter((o) => !o.hidden).map((o) => o.id).sort()).toEqual([...ids].sort())
+    expect(bombs(false).filter((o) => !o.hidden)).toEqual([]) // hidden where air-to-ground is closed
+    for (const id of ids) {
+      const { slot } = bombs(false).find((o) => o.id === id)!
+      expect(normalize({ 5: slot })['5'], id).toEqual(slot) // and still read
+      expect(outcome(5, slot)).toBe(id)
+    }
+    for (const id of ['gbu38', 'gbu12', 'gbu54', 'lau61', 'agm84d', 'agm65e', 'agm88', '9m', '120c'])
+      for (const fixture of ['pylon', 'bru33', 'bru55', 'lau117', 'lau118', 'rail']) expect(normalize({ 5: { fixture, stores: [id, id] } })['5'].stores, `${fixture} ${id}`).not.toContain(id)
+  })
+  it('jettisons the centreline\'s bombs, and its twin rack with them, down to its pylon, which stays', () => {
+    const pair = normalize({ 5: { fixture: 'bru33', stores: ['bsu86', 'bsu86'] } }), bare = { fixture: 'pylon', stores: [''] }
+    expect(entries(5, pair['5'])).toEqual(['centreline5', 'bru335', 'bsu865c', 'bsu865d'])
+    expect(jettison(pair, 5, 'stores')['5']).toEqual({ fixture: 'bru33', stores: ['', ''] })
+    expect(jettison(pair, 5, 'rack')['5']).toEqual(bare)
+    expect(jettison(normalize({ 5: { fixture: 'pylon', stores: ['blu117'] } }), 5, 'stores')['5']).toEqual(bare)
   })
   it('offers a pair on a BRU-33 after its single, for the stores that rack takes, and a rocket pod on it alone', () => {
     for (const station of [2, 3, 7, 8]) {
@@ -586,7 +622,7 @@ describe('outcomes', () => {
       expect(outcomes(station, true).find((o) => o.id === outcome(station, { fixture: 'bru33', stores: ['blu111', 'gbu12'] }))?.hidden).toBe(true) // a mix is read, not offered
       expect(new Set(shown).size).toBe(shown.length)
     }
-    for (const station of [1, 4, 5, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru33')).toBe(false)
+    for (const station of [1, 4, 6, 9]) expect(outcomes(station, true).some((o) => o.slot.fixture === 'bru33')).toBe(false)
   })
   it.each([['lau117', 'agm65e'], ['lau118', 'agm88']])('offers the launcher %s with its %s once on each wing station, and reads one where air-to-ground is closed and the launcher empty', (fixture, missile) => {
     const slot = { fixture, stores: [missile] }
@@ -699,7 +735,7 @@ describe('entries', () => {
     expect(places(2, 'twin')).toBe(2)
     expect(places(2, '')).toBe(0)
     expect(places(1, 'twin')).toBe(0) // a tip takes none
-    expect(options(5, 'pylon')).toEqual(['', 'tank'])
+    expect(options(5, 'pylon')).toEqual(['', 'tank', 'blu111', 'bsu86', 'blu110', 'blu117'])
     expect(options(1, 'rail')).toEqual(['', '9m'])
   })
 })
@@ -838,9 +874,9 @@ describe('amraam (#27)', () => {
     expect(outcomes(8).find((o) => o.id === 'mixed')?.hidden).toBe(true)
     expect(outcomes(2).find((o) => o.id === 'mixedb')?.hidden).toBe(true)
   })
-  it('the inboard pylons trade fuel for magazine; the centreline never carries one', () => {
+  it('the inboard pylons trade fuel for magazine; the centreline never carries a missile', () => {
     expect(options(3, 'pylon')).toEqual(['', 'tank', '120c', 'blu111', 'bsu86', 'gbu38', 'gbu12', 'gbu54', 'blu110', 'gbu32', 'gbu16', 'blu117', 'gbu31', 'gbu10', 'agm84d'])
-    expect(options(5, 'pylon')).toEqual(['', 'tank'])
+    for (const missile of ['9m', '120c', 'agm84d']) expect(options(5, 'pylon'), missile).not.toContain(missile)
     expect(entries(7, { fixture: 'pylon', stores: ['120c'] })).toEqual([
       'pylon7',
       '120c7',
@@ -935,9 +971,8 @@ const STRIKE = normalize({
   9: { fixture: 'rail', stores: ['9m'] },
 })
 describe('air-to-ground stores', () => {
-  it('hangs a bomb singly on the pylons of stations 2, 3, 7 and 8, and nowhere else', () => {
-    for (const station of [2, 3, 7, 8]) expect(options(station, 'pylon')).toContain('blu111')
-    expect(options(5, 'pylon')).not.toContain('blu111')
+  it('hangs a bomb singly on the pylons of stations 2, 3, 5, 7 and 8, and nowhere else', () => {
+    for (const station of [2, 3, 5, 7, 8]) expect(options(station, 'pylon')).toContain('blu111')
     for (const station of [2, 3, 7, 8]) for (const fixture of ['rail', 'twin']) expect(options(station, fixture)).not.toContain('blu111')
     expect(options(4, 'rail')).not.toContain('blu111')
     expect(options(1, 'rail')).not.toContain('blu111')
@@ -952,7 +987,7 @@ describe('air-to-ground stores', () => {
   it('keeps a bomb through normalize, and drops what an outboard pylon cannot carry', () => {
     expect(STRIKE['2']).toEqual({ fixture: 'pylon', stores: ['blu111'] })
     expect(normalize({ 2: { fixture: 'pylon', stores: ['tank'] } })['2']).toEqual({ fixture: 'pylon', stores: [''] })
-    expect(normalize({ 5: { fixture: 'pylon', stores: ['blu111'] } })['5']).toEqual({ fixture: 'pylon', stores: [''] })
+    expect(normalize({ 5: { fixture: 'pylon', stores: ['gbu38'] } })['5']).toEqual({ fixture: 'pylon', stores: [''] })
   })
 
   it('names each bomb on its station\'s point, its pylon the hardware', () => {

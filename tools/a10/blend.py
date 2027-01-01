@@ -18,6 +18,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]     # our own modules before the sh
 import cache  # noqa: E402
 import chart  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 
 
@@ -252,7 +253,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		mesh.attributes["copy"].data.foreach_get("value", flags)
 		mesh.polygons.foreach_get("loop_start", starts)
 		copies[name] = np.repeat(flags, np.diff(np.append(starts, len(mesh.loops)))).astype(np.float32)
-	shades = {}
+	shades, skies = {}, {}
 	for pose, (moves, shown, baked) in dress.poses.items():
 		put = standing(objects, moves)
 		seen, taken = [o for n, o in objects.items() if shown(n)], [o for n, o in objects.items() if baked(n)]
@@ -264,6 +265,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		key.code(sheets.occlusion, shaded)
 		group = "occlusion" if pose == "rest" else f"occlusion-{pose}"
 		shades[pose] = cache.fetch(folder, group, key, taken, lambda: shaded(taken, copies, dress))
+		skies[pose] = slivers.Sky(seen, dress.reach)
 		for o in taken:      # Blender 5.0.1 goes on reading the given normals from memory it has freed once a cached bake's UVs are laid back
 			o.data.update()
 		for o in objects.values():
@@ -272,6 +274,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 	names, place = sorted(dress.colours), Path(images or tempfile.mkdtemp())
 
 	def sheet(name, size):      # one sheet at a time, its texels gone before the next one's
+		owner = sheets.owners(parts, corners[name], names, size, dress.shaded)
 		where, finish, island, islands, facing = sheets.raster(parts, corners[name], names, size)
 		covered = finish >= 0
 		rows, columns = np.nonzero(covered)
@@ -283,7 +286,7 @@ def painted(parts, objects, corners, texel, made, dress, folder, images):
 		for k, pose in enumerate(stands):
 			own = which == k
 			if own.any():
-				shade[own] = np.clip(sheets.finer(shades[pose][name], rows[own], columns[own], size), 0, 1)
+				shade[own] = np.clip(sheets.finer(shades[pose][name], owner, rows[own], columns[own], laid[own], size, islands, sheets.seen(skies[pose], parts, corners[name])), 0, 1)
 		del rows, columns, which
 		to, of = sheets.spread(covered)
 		image, sheen, total = np.zeros((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8), np.zeros(3)

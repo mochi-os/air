@@ -1,6 +1,6 @@
 {
 	"note": "The cockpit's panels, working frame of airframe.py, millimetres. A panel's middle is where its (across, up) places are counted from. Shapes and places of the head-up unit, radio panel, keypad and pedestal: solved from the six nine_* photos of the RAF's full-size replica (0.4 to 0.8 px, references/research/cockpit-2026-12-23), moved to where the service aircraft in cRIAT2010, cTribp and ap_cockpit_DSCN2056 have them (20 mm). Consoles, quarter panels and glareshields: read off cRIAT2010, cTribp and mbSeatBanner laid flat on their own planes (2 to 5 mm along the panel, 20 mm as a whole). Lettering no photo gives legibly, and what a control without a legible name does, is guessed: each panel's note says which.",
-	"leaned": ["approach", "arrest_hook", "canopy_jettison", "emergency_jettison", "emergency_oxygen", "emergency_oxygen_guard", "engine_shut_left", "engine_shut_right", "engine_start_left", "engine_start_right", "entry_3", "entry_4", "entry_7", "entry_8", "entry_11", "entry_12", "master_arm", "throttle_left_lift", "volume_missile", "warning_reset"],
+	"leaned": ["approach", "arrest_hook", "canopy_jettison", "emergency_oxygen", "emergency_oxygen_guard", "engine_shut_left", "engine_shut_right", "engine_start_left", "engine_start_right", "entry_3", "entry_4", "entry_7", "entry_8", "entry_12", "throttle_left_lift", "volume_missile"],
 	"left_console": {
 		"note": "cRIAT2010 on the plane that makes its rows and columns square (89 degrees, along the aircraft to 1 degree); the outboard aft corner from cTribp. Legible: none; the words are guessed",
 		"middle": [3700, -400, 321], "across": [0.0252, 0.9782, -0.2030], "up": [-1, 0, -0.1235], "thick": 14,
@@ -86,11 +86,11 @@
 		]
 	},
 	"left_glareshield": {
-		"note": "mbSeatBanner laid flat by the keys' own lattice (0.2 mm), its place along the aircraft's width from the left display's keys beside it. Every word legible; the dark inner block's are written by the game",
+		"note": "mbSeatBanner laid flat by the keys' own lattice (0.2 mm), its place along the aircraft's width from the left display's keys beside it. The attention lamps stand 18 mm further out than there, and the edge over them with them: a pilot's outer eye sees them past the head-up unit, the player's one eye would not. Every word legible; the dark inner block's are written by the game",
 		"middle": [3416, -200, 800], "across": [0, 1, 0], "up": [-0.03, 0, 1], "finish": "black", "thick": 10, "radius": [0, 6, 6, 4, 0, 0, 0],
-		"outline": [[122, -36], [122, 88], [66, 88], [58, 78], [-87, 6.5], [-108, -5], [-108, -33]],
+		"outline": [[122, -36], [122, 88], [48, 88], [40, 78], [-87, 6.5], [-108, -5], [-108, -33]],
 		"parts": [
-			["plate", [[107, 54], [107, 85], [62, 85], [62, 54]], {"radius": 6, "high": 2.0, "finish": "black"}], ["plate", [[101.5, 62], [101.5, 80], [67.5, 80], [67.5, 62]], {"high": 4.5, "finish": "bronze", "bevel": 0.6}], ["lamp", "attention_left", 76.4, 71, {"wide": 14, "tall": 14, "colour": "red", "proud": 5.4}], ["lamp", "attention_left_clear", 92.6, 71, {"wide": 14, "tall": 14, "colour": "green", "proud": 5.4}],
+			["plate", [[89, 54], [89, 85], [44, 85], [44, 54]], {"radius": 6, "high": 2.0, "finish": "black"}], ["plate", [[83.5, 62], [83.5, 80], [49.5, 80], [49.5, 62]], {"high": 4.5, "finish": "bronze", "bevel": 0.6}], ["lamp", "attention_left", 58.4, 71, {"wide": 14, "tall": 14, "colour": "red", "proud": 5.4}], ["lamp", "attention_left_clear", 74.6, 71, {"wide": 14, "tall": 14, "colour": "green", "proud": 5.4}],
 			["key", "autopilot", -57.3, 1.7, {"size": 11, "tall": 17, "turn": -26.5, "words": "AP\nAT", "height": 2.9, "rim": 1.0}], ["key", "heading", -38.8, 13.1, {"size": 17, "tall": 10, "turn": -26.5, "words": "HDG", "height": 2.9, "rim": 1.0}], ["key", "track", -19.1, 23.6, {"size": 17, "tall": 10, "turn": -26.5, "words": "TRK", "height": 2.9, "rim": 1.0}], ["key", "altitude", 0.3, 33.4, {"size": 17, "tall": 10, "turn": -26.5, "words": "ALT", "height": 2.9, "rim": 1.0}], ["key", "autopilot_spare", 19.8, 43.4, {"size": 17, "tall": 10, "turn": -26.5, "rim": 1.0}],
 			["key", "airspeed", -90.1, -19, {"size": 17, "tall": 10, "words": "A/S", "height": 2.9, "rim": 1.0}], ["key", "transmit", -68, -19, {"size": 17, "tall": 10, "words": "XMIT", "height": 2.9, "rim": 1.0}], ["key", "radio_one", -46, -19, {"size": 17, "tall": 10, "words": "RAD1", "height": 2.9, "rim": 1.0}], ["key", "radio_two", -24, -19, {"size": 17, "tall": 10, "words": "RAD2", "height": 2.9, "rim": 1.0}], ["key", "defence", -2, -19, {"size": 17, "tall": 10, "words": "DAS", "height": 2.9, "rim": 1.0}], ["key", "miscellaneous", 20, -19, {"size": 17, "tall": 10, "words": "MISC", "height": 2.9, "rim": 1.0}],
 			["key", "identification", -24, -4.4, {"size": 17, "tall": 10, "words": "NIS", "height": 2.9, "rim": 1.0}], ["key", "interrogator", -2, -4.4, {"size": 17, "tall": 10, "words": "INT", "height": 2.9, "rim": 1.0}], ["key", "transponder", 20, -4.4, {"size": 17, "tall": 10, "words": "XPDR", "height": 2.9, "rim": 1.0}],
@@ -103,11 +103,11 @@
 		]
 	},
 	"right_glareshield": {
-		"note": "cRIAT2010 laid on the left one's plane, mirrored; the standby display's size from the replica. The lettering legible",
+		"note": "cRIAT2010 laid on the left one's plane, mirrored; the standby display's size from the replica. The attention lamps 18 mm further out, as on the left. The lettering legible",
 		"middle": [3416, 200, 800], "across": [0, 1, 0], "up": [-0.03, 0, 1], "finish": "black", "thick": 10, "radius": [0, 0, 0, 0, 4, 6, 6],
-		"outline": [[-122, 88], [-122, -36], [126, -33], [126, -12], [87, 6.5], [-58, 78], [-66, 88]],
+		"outline": [[-122, 88], [-122, -36], [126, -33], [126, -12], [87, 6.5], [-40, 78], [-48, 88]],
 		"parts": [
-			["plate", [[-62, 57], [-62, 85], [-107, 85], [-107, 57]], {"radius": 6, "high": 2.0, "finish": "black"}], ["plate", [[-67.5, 63], [-67.5, 81], [-101.5, 81], [-101.5, 63]], {"high": 4.5, "finish": "bronze", "bevel": 0.6}], ["lamp", "attention_right", -92.6, 72, {"wide": 14, "tall": 14, "colour": "red", "proud": 5.4}], ["lamp", "attention_right_clear", -76.4, 72, {"wide": 14, "tall": 14, "colour": "green", "proud": 5.4}],
+			["plate", [[-44, 57], [-44, 85], [-89, 85], [-89, 57]], {"radius": 6, "high": 2.0, "finish": "black"}], ["plate", [[-49.5, 63], [-49.5, 81], [-83.5, 81], [-83.5, 63]], {"high": 4.5, "finish": "bronze", "bevel": 0.6}], ["lamp", "attention_right", -74.6, 72, {"wide": 14, "tall": 14, "colour": "red", "proud": 5.4}], ["lamp", "attention_right_clear", -58.4, 72, {"wide": 14, "tall": 14, "colour": "green", "proud": 5.4}],
 			["plate", [[-18, -20], [-18, 38], [-32, 54], [-94, 54], [-107, 42], [-107, -20], [-96, -32], [-30, -32]], {"high": 6.0, "finish": "black", "bevel": 1.6}], ["window", "standby", -62, 14, 64, 66, {"rim": 1.0, "deep": 1.0, "lift": 6.0}],
 			["key", "standby_left", 3, -4, {"soft": true, "size": 17.5, "rim": 1.6}], ["key", "standby_right", 31, -4, {"soft": true, "size": 17.5, "rim": 1.6}],
 			["text", "LOW HT", 71, 7, {"height": 2.8}], ["line", [[[81, 7], [111, 7], [111, 1]]], {"height": 3.2}], ["window", "low_height", 81, -5, 22, 8.5, {"rim": 1.0}], ["knob", "low_height_set", 111, -10, {"radius": 6.5, "tall": 14, "finish": "dial"}],
@@ -148,7 +148,7 @@
 		"middle": [3494, -36, 786], "across": [0, 1, 0], "up": [0.345, 0, 0.938], "finish": "black", "thick": 30, "radius": [3, 6, 3, 3, 6, 3],
 		"outline": [[122, -52], [122, -12], [114, 38], [-42, 38], [-50, -12], [-50, -52]],
 		"parts": [
-			["wheel", "voice_brightness", -53, 24, 34, 8], ["text", "BRT", -31, 21, {"height": 3.4}], ["wheel", "voice_balance", -53, -17, 26, 8], ["text", "BAL", -31, -19, {"height": 3.4}], ["wheel", "engine_contrast", 125, 24, 34, 8], ["text", "CONT", 101, 22, {"height": 3.4}], ["wheel", "engine_depth", 125, -17, 26, 8], ["text", "DEP", 103, -18, {"height": 3.4}],
+			["wheel", "voice_brightness", -41, 24, 34, 8], ["text", "BRT", -31, 21, {"height": 3.4}], ["wheel", "voice_balance", -41, -17, 26, 8], ["text", "BAL", -31, -19, {"height": 3.4}], ["wheel", "engine_contrast", 113, 24, 34, 8], ["text", "CONT", 101, 22, {"height": 3.4}], ["wheel", "engine_depth", 113, -17, 26, 8], ["text", "DEP", 103, -18, {"height": 3.4}],
 			["text", "NL", -16, 12, {"height": 3.4}], ["port", "engine_left", 1, -1, 15.5], ["text", "NL", 61, 12, {"height": 3.4}], ["port", "engine_right", 78, -1, 15.5],
 			["text", "OFF", 0, 29, {"height": 3.4}], ["plate", [[17, 26], [17, 34], [9, 34], [9, 26]], {"high": 3.0, "finish": "dark", "bevel": 0.6}],
 			["text", "FWD", 26, 16, {"height": 3.4}], ["window", "fuel_forward", 42, 16, 14, 8, {"rim": 0.8}], ["text", "REAR", 26, 4, {"height": 3.4}], ["window", "fuel_rear", 42, 4, 14, 7, {"rim": 0.8}], ["text", "TOTAL", 36, -4.5, {"height": 3.2}], ["window", "fuel_total", 38, -13, 18, 9, {"rim": 0.8}],

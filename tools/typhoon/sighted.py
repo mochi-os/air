@@ -3,8 +3,9 @@
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
 # Measures a built cockpit as the player's fixed eye and the renderer meet it: which controls something stands in front of
-# (the pilot leans to those, cockpit.json "leaned", and the pointer picks them through what hides them), and how far each
-# corner's shading in the file leans off its own face.
+# (the pilot leans to those, cockpit.json "leaned", and the pointer picks them through what hides them), how much of each
+# lamp the eye sees with the seat low, middle and high, whether a mark painted on a control is larger than it, and how far
+# each corner's shading in the file leans off its own face.
 #
 # usage: python3 -B sighted.py COCKPIT.glb COCKPIT.json
 import json, struct, sys
@@ -15,6 +16,8 @@ import numpy as np
 KINDS = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 WIDE = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 SMALL = 20000     # cm²: a part smaller than this is judged as if it were this large
+SEEN = 0.6     # the share of a lamp's face in sight, at the least, at every height of the seat
+STICK = {"display_change_across", "display_change_left", "display_change_right", "mode_standby", "mode_takeoff", "sensor_1", "sensor_2", "mode_landing"}     # the lamps on the pedestal that the stick, upright, stands before from one of those heights
 LEAN = 50     # degrees past which a corner's shading is not its own face's: a smooth edge turns no more than 32
 
 
@@ -106,13 +109,63 @@ def hidden(path, document):
 	return out, len(pit["grips"])
 
 
+def lit(path, document):
+	# Of each lamp, the share of its face in sight at the seat's worst height: past everything, and past everything but the
+	# stick, the throttles and the seat
+	pit, seat = document["cockpit"], document["joints"]["seat_bucket"]
+	file = File(path)
+	found = list(file.surfaces())
+	t, rides = np.concatenate([s[1] for s in found]), np.concatenate([s[2] for s in found])
+	aside, middle = np.isin(rides, list(pit["around"])), np.array(pit["eye"], float)
+	travel = np.array(seat["axis"], float) * max(abs(by) for _, by in seat["keys"])
+	grid = [(a, b) for a in np.linspace(-0.43, 0.43, 7) for b in np.linspace(-0.43, 0.43, 7)]
+	whole, still = {}, {}
+	for name, lamp in pit["lamps"].items():
+		at, right, up, out = (np.array(lamp[k], float) for k in ("at", "right", "up", "normal"))
+		turn, place = file.place(file.named[lamp["joint"]]) if lamp["joint"] in file.named else (np.eye(3), np.zeros(3))      # a key's lamp is written in the key's own frame
+		face = np.array([at + out * 0.001 + right * a * lamp["size"][0] + up * b * lamp["size"][1] for a, b in grid]) @ turn.T + place
+		shares = []
+		for eye in (middle - travel, middle, middle + travel):
+			low, high = np.minimum(face.min(0), eye) - 0.001, np.maximum(face.max(0), eye) + 0.001
+			near = ((t.max(1) >= low) & (t.min(1) <= high)).all(1)
+			first, one, two, moved = t[near, 0], t[near, 1] - t[near, 0], t[near, 2] - t[near, 0], aside[near]
+			since = eye - first
+			turned = np.cross(since, one)
+			reach, clear = (two * turned).sum(1), []
+			for point in face:
+				way = point - eye
+				far = np.linalg.norm(way)
+				way /= far
+				across = np.cross(way, two)
+				flat = (one * across).sum(1)
+				with np.errstate(divide="ignore", invalid="ignore"):
+					u, w, d = (since * across).sum(1) / flat, (turned @ way) / flat, reach / flat
+					met = (np.abs(flat) > 1e-14) & (u >= 0) & (w >= 0) & (u + w <= 1) & (d > 0) & (d < far - 0.0002)
+				clear.append((not met.any(), not (met & ~moved).any()))
+			shares.append(np.mean(clear, 0))
+		whole[name], still[name] = np.min(shares, 0)
+	return whole, still
+
+
+def overrun(pit):
+	# Millimetres the furthest line of a mark painted on a control reaches past the part a hand works, and which control's
+	marks = [(max(np.hypot(*p) for line in row["strokes"] for p in line) * row["height"] - pit["grips"][row["joint"]]["radius"], row["joint"]) for row in pit["legends"] if row.get("strokes") and row["joint"] in pit["grips"]]
+	return max(marks)[0] * 1000, max(marks)[1], len(marks)
+
+
 def main():
 	path, document = sys.argv[1], json.loads(Path(sys.argv[2]).read_text())
 	found, count = hidden(path, document)
+	whole, still = lit(path, document)
+	for name in sorted(still):
+		if still[name] < SEEN or (whole[name] < SEEN) != (name in STICK):
+			print(f"  the lamp {name}: {whole[name]:.0%} of it in sight, {still[name]:.0%} but for the stick")
+	past, widest, marks = overrun(document["cockpit"])
+	behind = {name for name in whole if whole[name] < SEEN <= still[name]}
 	leaned = set(document["cockpit"]["leaned"])
 	for name in sorted(found ^ leaned):
 		print(f"  {name}: {'hidden, and not among those he leans to' if name in found else 'in sight, and among those he leans to'}")
-	rows = [("controls looked for", 243, count, 0), ("controls hidden that the points file does not name, or the other way", 0, len(found ^ leaned), 0), *shaded(path)]
+	rows = [("controls looked for", 243, count, 0), ("controls hidden that the points file does not name, or the other way", 0, len(found ^ leaned), 0), ("lamps looked for", 26, len(still), 0), (f"the least of a lamp in sight at any height of the seat, the stick aside, a hundredth ({min(still, key=still.get)})", 100, 100 * min(still.values()), 100 * (1 - SEEN)), ("lamps the stick stands before that are not named, or the other way", 0, len(behind ^ STICK), 0), ("marks painted on controls", 7, marks, 0), (f"the most one reaches past its control, mm ({widest})", 0, max(past, 0), 0.5), *shaded(path)]
 	failed = 0
 	for what, expected, measured, slack in rows:
 		good = abs(measured - expected) <= slack

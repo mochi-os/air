@@ -27,7 +27,7 @@ export interface Rack {
 }
 export type Side = 'left' | 'right' | 'centre'
 
-// BOMBS are the kinds a wing pylon's BRU-32 hangs by their lugs, seated by the
+// BOMBS are the kinds a pylon's BRU-32 hangs by their lugs, seated by the
 // hardpoint's store rather than by a rail's seat, or by the rack hung there.
 // bsu86 is the BLU-111 on its
 // BSU-86/B retarding fin; gbu38, gbu32 and gbu31 the BLU-111, BLU-110 and
@@ -262,7 +262,7 @@ export interface Carriage {
 // twin's side carries its round on the rail that suits it (a LAU-7 for an
 // AIM-9, a LAU-127 for an AIM-120); a single AIM-9 rides the outboard LAU-7, a
 // single AIM-120 the LAU-115's own rail (both decided 2026-11-08); the cheek's
-// on its LAU-116; a bomb on its wing pylon's BRU-32, and so a twin rack, listed
+// on its LAU-116; a bomb on its pylon's BRU-32, and so a twin rack, listed
 // before the stores it holds, the outboard one first, and a Maverick's or a HARM's
 // launcher before the missile under it; the targeting pod beside
 // the centreline's pylon, or with its own pylon beside the left cheek's LAU-116,
@@ -283,10 +283,10 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
     if (PODS.has(kind)) part = station === 5 ? 'pylon_5' : `ejector_${station}`
     else if (BOMBS.has(kind) || kind === 'agm88') {
       const holder = (RACKS as Set<string>).has(slot.fixture)
-      if (!braced(station, slot) || !!point !== (holder && !RACKS.has(kind))) continue // only a wing pylon's own BRU-32 hangs a bomb, or the rack on it
+      if (!braced(station, slot) || !!point !== (holder && !RACKS.has(kind))) continue // only a pylon's own BRU-32 hangs a bomb, or the rack on it
       part = `ejector_${station}`
       if (point) {
-        const side: Side = 'ef'.includes(point) ? 'centre' : (point === 'c') === station < 5 ? 'left' : 'right' // c the outboard place: to port on the port wing; e and f a missile launcher's, under it
+        const side: Side = 'ef'.includes(point) ? 'centre' : (point === 'c') === station <= 5 ? 'left' : 'right' // c the outboard place: to port on the port wing, and on the centreline; e and f a missile launcher's, under it
         out.push({ name, part, kind, rack: { name: `${slot.fixture}${station}`, kind: slot.fixture as Kind, side } })
         continue
       }
@@ -306,18 +306,17 @@ export function rounds(station: number, slot: Slot, carriage?: Carriage): Round[
 // they are never listed. A twin's empty side keeps the rail its other side's
 // round needs, a LAU-7 when both are empty. A single AIM-9 is a twin with its
 // inboard side empty: the LAU-115C/A carries its side launchers in pairs
-// (NAVEDTRA 14313 fig 15-20), so the inboard LAU-7 stays. A wing pylon's own
-// BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store or a twin rack,
-// and on a bare wing pylon where `ground` opens air-to-ground to this page; a
-// LAU-115 or a tank covers it. The centreline's is not built. The targeting pod
-// hangs under the centreline's pylon, and off the left cheek on one of its own,
-// no part of the jet.
+// (NAVEDTRA 14313 fig 15-20), so the inboard LAU-7 stays. A pylon's own
+// BRU-32 bomb rack (its ejector) shows below it under an air-to-ground store or a
+// twin rack, and on a bare pylon where `ground` opens air-to-ground to this page;
+// a LAU-115 or a tank covers it. The targeting pod hangs from the centreline's,
+// and off the left cheek on one of its own, no part of the jet.
 export function parts(station: number, slot: Slot, ground = false, carriage?: Carriage): string[] {
   if (carriage) return [...new Set(entries(station, slot, carriage.aircraft).flatMap((name) => carriage.parts[name]?.parts ?? []))]
   if (station === 1 || station === 9 || !slot.fixture) return []
   if (station === 4 || station === 6) return slot.fixture === 'litening' ? [] : [`ejector_${station}`]
   const shown = new Set<string>([`pylon_${station}`])
-  if (braced(station, slot) > 0 || (ground && slot.fixture === 'pylon' && station !== 5 && !slot.stores[0]))
+  if (braced(station, slot) > 0 || (ground && slot.fixture === 'pylon' && !slot.stores[0]))
     return [`pylon_${station}`, `ejector_${station}`]
   if (slot.fixture === 'twin') {
     shown.add(`rack_${station}`)
@@ -358,15 +357,16 @@ export function falls(station: number, slot: Slot, name: string, carriage: Carri
   return own(name).filter((part) => !stays.includes(part))
 }
 
-// braced is the diameter in metres of the store a wing pylon's BRU-32 hangs,
+// braced is the diameter in metres of the store a wing pylon's or the centreline's BRU-32 hangs,
 // which its sway brace pads close down onto (the points file's braces.<station>
 // drive), or 0 where the station's rack holds no air-to-ground store. A twin rack's
 // flat top takes the pads as the widest store they are keyed for does, sunk
 // 0.11 in (2.8 mm) into it, and the arched ones of the Maverick's and the HARM's
 // launchers as stores 0.368 m and 0.662 m across do, touching the pads some 60 mm out
-// from the middle.
+// from the middle. The targeting pod on the centreline is 16 in across.
 export function braced(station: number, slot: Slot): number {
-  if (![2, 3, 7, 8].includes(station)) return 0
+  if (![2, 3, 5, 7, 8].includes(station)) return 0
+  if (slot.fixture === 'litening') return 0.4064
   if (TWINS.includes(slot.fixture)) return FLAT
   if (ARCHES[slot.fixture]) return ARCHES[slot.fixture]
   return slot.fixture === 'pylon' ? (ORDNANCE[slot.stores[0]]?.diameter ?? 0) : 0
@@ -419,7 +419,7 @@ export function place(
 }
 
 // A hardpoint as the jet's points file gives it: each missile's seat by the
-// part it rides, and on a wing pylon where its BRU-32 hangs a store: the
+// part it rides, and on a pylon where its BRU-32 hangs a store: the
 // store's top at the rack's middle, on its feet's ends, and the rack's forward
 // and up.
 export interface Hardpoint {

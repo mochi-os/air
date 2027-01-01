@@ -365,7 +365,7 @@ describe.skipIf(!built)('a store fire in the battle core', () => {
     for (let station = 1; station <= 9; station++)
       for (const o of outcomes(station))
         for (const name of entries(station, o.slot)) expect(named, `the setup's ${o.id} on station ${station}: ${name}`).toContain(name)
-    expect([...named].filter((name) => name.startsWith('blu111')).sort(), 'a bomb on each wing pylon, and a pair on its twin rack').toEqual(['2', '3', '7', '8'].flatMap((n) => [`blu111${n}`, `blu111${n}c`, `blu111${n}d`]))
+    expect([...named].filter((name) => name.startsWith('blu111')).sort(), 'a bomb on each pylon, and a pair on its twin rack').toEqual(['2', '3', '5', '7', '8'].flatMap((n) => [`blu111${n}`, `blu111${n}c`, `blu111${n}d`]))
     expect(named, 'the outboard pylons').toContain('pylon2')
     expect(named).toContain('pylon8')
     expect(named.size, 'distinct entries').toBeGreaterThanOrEqual(48)

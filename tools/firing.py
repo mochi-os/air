@@ -143,6 +143,21 @@ def mount_clear(m, ship):
 	return wrapped(eased(raw, high))
 
 
+def held(lines, cutouts):
+	# A mount's clear lines, none lower than `least` from one bearing to another where something the ship as built does not have stands in its way:
+	# an aircraft parked on her deck. A line stands at each end, so that the lines beside stay as they were
+	out = {bearing: rest for bearing, *rest in lines}
+	for c in cutouts:
+		inside = sorted(b for b in out if c["from"] <= b <= c["to"])
+		for end, beside in ((c["from"], inside[:1]), (c["to"], inside[-1:])):
+			if beside:
+				out.setdefault(end, list(out[beside[0]]))
+		for b in out:
+			if c["from"] <= b <= c["to"]:
+				out[b][0] = max(out[b][0], float(c["least"]))
+	return [[b, *out[b]] for b in sorted(out)]
+
+
 def bodies(m, train, lifted, others, lines, fine=2.5):
 	# Where a mount's body and barrels clear the ship as well, not only its rounds. m as mount_clear() takes it, with its `axis`; train, the triangles that
 	# turn with it (what tilts on them given level); lifted, the triangles that tilt; others, the ship's about it; lines, what mount_clear() found.

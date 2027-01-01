@@ -24,14 +24,13 @@ vi.mock('@tanstack/react-router', async (original) => ({
     createElement('a', { href: to, className, 'data-search': JSON.stringify(search({ view: 'hud' })) }, children),
   useNavigate: () => () => {},
 }))
-// The core's catalogue for an aircraft a test gives one, none for any other, as where no flight core is built
-const books: Record<string, unknown> = {}
-vi.mock('../game/flight', async (original) => ({ ...(await original<object>()), flight_catalog: (kind: string) => books[kind] ?? null }))
+// No core has a catalogue to give, as before it has loaded
+vi.mock('../game/flight', async (original) => ({ ...(await original<object>()), flight_catalog: () => null }))
 vi.mock('../lib/graphics', async (original) => ({ ...(await original<object>()), diagnose: () => null }))
 vi.mock('../assets/flight.wasm?url', () => ({ default: 'flight.wasm' }))
 vi.mock('../assets/wasm_exec.js?url', () => ({ default: 'wasm_exec.js' }))
 // AIR_SETUP_MODULE, AIR_PARTS_MODULE and AIR_CONFIG_MODULE run a negative control's copy of one instead.
-const { MissionSetup, Weight } = (await import(/* @vite-ignore */ process.env.AIR_SETUP_MODULE ?? './MissionSetup')) as typeof import('./MissionSetup')
+const { fetch_preview, MissionSetup, Weight } = (await import(/* @vite-ignore */ process.env.AIR_SETUP_MODULE ?? './MissionSetup')) as typeof import('./MissionSetup')
 const { MenuPage, SplitRow } = (await import(/* @vite-ignore */ process.env.AIR_PARTS_MODULE ?? './menu-parts')) as typeof import('./menu-parts')
 const { FeedbackDialog } = await import('./Feedback')
 const { SettingsDialog } = await import('./SettingsDialog')
@@ -630,15 +629,17 @@ describe('the loadout presets', () => {
 })
 
 describe('the stations', () => {
-  afterEach(() => delete books.typhoon)
   // the editor's columns from the left for an aircraft: each one's stations from the top down, and how it orders itself on a page read from the right
-  function columns(aircraft: string) {
+  function editor(aircraft: string) {
     develop(true)
     const config: MissionConfig = { ...DEFAULT_CONFIG, developer: true, task: 'free', aircraft }
     const panel = page(menu(config, own(config)).renders[1]).props.children as Element
     const armed = elements(probe(panel.type, panel.props)[0]).find((e) => named(e, 'Armed'))!
     const armament = probe(armed.type, armed.props)[0]
-    const row = elements(probe(armament.type, armament.props)[0]).find((e) => String(e.props.className).includes('grid-cols-[1fr_0.75fr_1fr]'))!
+    return elements(probe(armament.type, armament.props)[0])
+  }
+  function columns(aircraft: string) {
+    const row = editor(aircraft).find((e) => String(e.props.className).includes('grid-cols-[1fr_0.75fr_1fr]'))!
     return (row.props.children as Element[]).map((column) => ({
       stations: (column.props.children as { key: string }[]).map((cell) => Number(cell.key)),
       reversed: String(column.props.className).match(/rtl:order-\w+/)?.[0],
@@ -651,13 +652,20 @@ describe('the stations', () => {
       { stations: [5], reversed: undefined },
       { stations: [9, 8, 7, 6], reversed: 'rtl:order-first' },
     ])
-    // one laid out by where the core's catalogue hangs its stores, to port negative: the Typhoon's odd stations are its right wing's
-    const arms = [5.1, -5.1, 4.2, -4.2, 3.2, -3.2, 0, 0, 1.1, -1.1, 0.9, -0.9]
-    books.typhoon = { stores: arms.map((lateral, k) => ({ name: `store${k + 1}`, station: k + 1, lateral })), points: 0, default: [], internal: 0, empty: 0 }
+    // one laid out by where its sheet hangs its stores, to port negative, before there is a flight core to ask: the Typhoon's odd stations are its right wing's
     const laid = columns('typhoon').map((column) => column.stations)
-    expect(laid[0]).toEqual([2, 4, 6, 10, 12])
-    expect(laid[2]).toEqual([1, 3, 5, 9, 11])
+    expect(laid[0]).toEqual([2, 4, 6, 12, 10])
+    expect(laid[1].every((station) => [7, 8].includes(station))).toBe(true)
+    expect(laid[2]).toEqual([1, 3, 5, 11, 9])
   })
+
+  it('stand under a picture that is there as the page opens, where the menu has fetched its code', async () => {
+    const portrait = editor('fa18c').find((e) => named(e, 'Portrait'))!
+    await fetch_preview()
+    develop(false) // which would try a view from the page's address, and there is no page
+    const markup = renderToStaticMarkup(createElement(I18nProvider, { i18n }, portrait as unknown as ReactNode))
+    expect(markup).toContain('data-preview="loadout"')
+  }, 60_000)
 })
 
 // The fuel is set in what the aircraft's own cockpit reads it in and kept in pounds (game/units.ts).

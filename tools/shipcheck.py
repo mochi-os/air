@@ -172,6 +172,7 @@ class Ship:
 		self.parts = {n: t for n, t in model.parts().items() if not n.startswith("cell_lid_")}
 		self.whole = np.concatenate(list(self.parts.values()))
 		self.place = {n["name"]: model.rest[i][:3, 3] for i, n in enumerate(model.nodes)}
+		self.held = {}   # by mount, the cutouts its lines are held up on for what stands on her and is not built here (firing.held)
 
 	def without(self, *names):
 		return np.concatenate([t for n, t in self.parts.items() if n not in names])
@@ -282,7 +283,7 @@ def check_clear(s):
 				if shot(near, s.posed(m, train, e - m["laid"]), bearing, e):
 					blocked.append((bearing, round(float(e), 1)))
 					break
-			if least > low + 0.6:
+			if least > low + 0.6 and not any(c["from"] <= bearing <= c["to"] for c in s.held.get(m["name"], [])):
 				tried += 1
 				close = any(shot(strip, s.posed(m, train + turned, e - m["laid"]), bearing + turned, e)
 					for turned in (0, -1, 1, -2, 2) for strip in [others.along(m["pivot"], bearing + turned, wide)]

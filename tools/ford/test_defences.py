@@ -18,6 +18,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent / "verify")]
 import defences  # noqa: E402
+import firing  # noqa: E402
 import model as verify  # noqa: E402
 import regions  # noqa: E402
 
@@ -101,6 +102,28 @@ class Parted(unittest.TestCase):
 		self.assertAlmostEqual(size(regions.half(o, 1)), 50)
 		self.assertAlmostEqual(size(regions.half(o, -1)), 30)
 		self.assertIsNone(regions.half([[0, 1], [10, 1], [10, 5]], -1))
+
+
+class Held(unittest.TestCase):
+	LINES = [[-40, 30.0], [-20, 5.0], [0, 20.0], [15, 4.0, 60.0], [30, 3.0]]
+
+	def test_a_cutout_raises_the_lines_it_takes_in_and_stands_one_at_each_end(self):
+		found = firing.held(self.LINES, [{"from": -23, "to": 17, "least": 17}])
+		self.assertEqual(found, [[-40, 30.0], [-23, 17.0], [-20, 17.0], [0, 20.0], [15, 17.0, 60.0], [17, 17.0, 60.0], [30, 3.0]])
+
+	def test_without_one_they_stay(self):
+		self.assertEqual(firing.held(self.LINES, []), self.LINES)
+		self.assertEqual(self.LINES[1], [-20, 5.0])
+
+	def test_the_ship_file_the_game_reads_holds_hers(self):
+		path = HERE.parents[1] / "web/src/assets/ford.json"
+		if not path.exists():
+			self.skipTest("the ship file is not beside the tools")
+		clear = {m["name"]: m["clear"] for m in json.loads(path.read_text())["mounts"]}
+		cutouts = {m["name"]: m["cutouts"] for m in defences.L["weapons"]["mounts"] if "cutouts" in m}
+		self.assertIn("launcher_port_aft", cutouts)
+		for name, spared in cutouts.items():
+			self.assertEqual(firing.held(clear[name], spared), clear[name])
 
 
 class Faces(unittest.TestCase):
@@ -204,6 +227,11 @@ class Broken(unittest.TestCase):
 		m = self.points["mounts"][0]
 		m["clear"] = [[b, 45.0] for b, _ in m["clear"] if 150 <= b <= 180]
 		self.breaks("clear", "no line held higher")
+		self.setUp()
+		self.points["mounts"] = [m for m in self.points["mounts"] if m["name"] == "launcher_port_aft"]
+		self.ship = defences.ship(MODEL, self.points)
+		self.ship.held = {}   # the cutout over the parked F-35C, read as a line of her own
+		self.breaks("clear", "no line held higher")
 
 	def test_arrays(self):
 		def only(p): p["arrays"] = [a for a in p["arrays"] if a["name"] == "array_large_forward"]
@@ -285,5 +313,5 @@ if __name__ == "__main__":
 		MODEL, POINTS = verify.Model(given[0]), json.loads(Path(given[1]).read_text())
 	else:
 		print("no model given: only the made shapes and the facts are tested")
-	suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in (Stand, Parted, Faces, Facts, *((Whole, Broken) if MODEL else ())))
+	suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in (Stand, Parted, Held, Faces, Facts, *((Whole, Broken) if MODEL else ())))
 	sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())

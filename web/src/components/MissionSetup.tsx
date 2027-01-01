@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentType,
   type ReactNode,
 } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -152,10 +153,18 @@ import {
   TILE,
 } from './menu-parts'
 import { FeedbackDialog } from './Feedback'
+import type { PreviewProps } from './LoadoutPreview'
 
-const LoadoutPreview = lazy(() =>
-  import('./LoadoutPreview').then((m) => ({ default: m.LoadoutPreview }))
-)
+let fetched: ComponentType<PreviewProps> | null = null
+// fetch_preview fetches its chunk, which the menu does ahead. React holds a lazy
+// component back for some 300 ms even where its chunk is in, so one that is in is
+// drawn as it is.
+export const fetch_preview = () =>
+  import('./LoadoutPreview').then((m) => {
+    fetched = m.LoadoutPreview
+    return { default: m.LoadoutPreview }
+  })
+const LazyPreview = lazy(fetch_preview)
 
 // The menu's options take an optional icon each (Choice, menu-parts.tsx). The
 // Select trigger and the item row are already laid out as an icon-and-text flex
@@ -398,13 +407,15 @@ function catalogue(kind: string): Catalog | null {
 // GRID is how the editor lays out an aircraft's stations, seen from behind as its
 // pilot sits and as the picture above starts: its port ones, those in the middle
 // and its starboard ones, each from the top down.
-// An aircraft not written out is laid out by where the core's catalogue hangs
-// its stores, those stations left out that carry none.
+// An aircraft not written out is laid out by where its sheet hangs its stores,
+// those stations left out that carry none: never by the flight core's catalogue,
+// which is not there until the core has loaded.
 const GRID: Record<string, number[][]> = { [fleet.STANDARD]: [[1, 2, 3, 4], [5], [9, 8, 7, 6]] }
-function grid(kind: string, loadout: Loadout, arms: Map<number, number>): number[][] {
+function grid(kind: string, loadout: Loadout): number[][] {
   if (GRID[kind]) return GRID[kind]
-  const arm = (station: number) => arms.get(station) ?? 0
-  const { stations } = airframe(kind).stores
+  const { across, stores } = airframe(kind)
+  const { stations } = stores
+  const arm = (station: number) => across[station - 1] ?? 0
   const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length || fixture.gun))
   return [
     all.filter((s) => arm(s) < 0).sort((a, b) => arm(a) - arm(b)),
@@ -436,6 +447,7 @@ function Portrait({
   aircraft: string
   wide?: boolean
 }) {
+  const [LoadoutPreview] = useState<ComponentType<PreviewProps>>(() => fetched ?? LazyPreview)
   return (
     <div
       className={[
@@ -499,13 +511,10 @@ function Armament({
     }
   }, [book, aircraft])
   const { presets, fuel: loads } = setup(aircraft)
-  const { bays, cartridges, stores: rack, units } = airframe(aircraft)
+  const { across, bays, cartridges, stores: rack, units } = airframe(aircraft)
   const internal = tank(aircraft)
   const tanks = rack.stations.some(({ fixtures }) => fixtures.some(({ places }) => places?.some((place) => Object.keys(place).some((store) => CLASS[store] === 'fuel')))) // it can carry fuel outside too
   const loadout = granted(normalize(stores, aircraft), weapons, true, aircraft)
-  const arms = new Map<number, number>() // each station's distance off the centreline, port negative, from the entry furthest out
-  for (const entry of book?.stores ?? [])
-    if (Math.abs(entry.lateral) >= Math.abs(arms.get(entry.station) ?? 0)) arms.set(entry.station, entry.lateral)
   const positions: Record<number, ReactNode> = {
     1: <Trans>Left wingtip</Trans>,
     2: <Trans>Left wing</Trans>,
@@ -519,7 +528,7 @@ function Armament({
   }
   // side names a station of an aircraft without its own names by where it hangs
   const side = (station: number): ReactNode => {
-    const arm = arms.get(station) ?? 0
+    const arm = across[station - 1] ?? 0
     if (bays?.some((bay) => bay.stations.includes(station))) return arm > 0 ? <Trans>Right weapon bay</Trans> : <Trans>Left weapon bay</Trans>
     return arm > 0 ? <Trans>Right wing</Trans> : arm < 0 ? <Trans>Left wing</Trans> : <Trans>Fuselage</Trans>
   }
@@ -741,7 +750,7 @@ function Armament({
               </div>
             )
           }
-          const [left, middle, right] = grid(aircraft, loadout, arms)
+          const [left, middle, right] = grid(aircraft, loadout)
           return (
             // the wing columns wider than the centreline's: their choices' names are
             // longer. The left wing is on the left whichever way the page is read

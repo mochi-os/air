@@ -111,4 +111,5 @@ flat ring's side is stated (`facing`), since `mesh.loft` can only guess at it an
 
 `controls.py` puts each check's fault into a copy of the built model and asks that the check fails on it. `sighted.py`
 measures a built cockpit as the player's eye meets it: which controls something stands in front of (`cockpit.json`,
-`leaned`), and how far each corner's shading leans off its own face.
+`leaned`), how much of each lamp is in sight with the seat low, middle and high, whether a mark painted on a control is
+larger than it, and how far each corner's shading leans off its own face.

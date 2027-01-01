@@ -6,7 +6,7 @@
 # python3 reach.py [NAME,NAME ...]: can the pointer work every control? A click works one when the straight line from the eye
 # to the middle of its grip meets nothing but itself and what a hand reaches round (build.AROUND), at one of six leans of the
 # head at least: the game's own test's rule, here before Blender builds anything, each part in the way by its name. numpy only.
-# Does anything come through the glare shield? And can every screen and dial be read? One lean of the head has to see nearly all of it, and the eye at rest most of
+# Does anything come through the glare shield? And can every screen, dial and lamp be read? One lean of the head has to see nearly all of it, and the eye at rest most of
 # each one that stands ahead of it, as the photos taken from the seat do.
 import sys
 from pathlib import Path
@@ -123,7 +123,7 @@ def _within(outline, p):
 
 
 def faces_read(m):
-	# Each screen's and dial's places to be seen, evenly over it
+	# Each screen's, dial's and lamp's places to be seen, evenly over it
 	k = np.linspace(-0.96, 0.96, 9)
 	ports = {row[1] for spec in panels.FACTS.values() if isinstance(spec, dict) for row in spec.get("parts", []) if row[0] == "port"}      # the round ones
 	shaped = {row[1]: np.asarray(row[3], float) for spec in panels.FACTS.values() if isinstance(spec, dict) for row in spec.get("parts", []) if row[0] == "glazed"}      # those with a window of their own shape
@@ -139,13 +139,16 @@ def faces_read(m):
 		elif q.shape == (4, 3):
 			u, v = (k + 1) / 2, (k + 1) / 2
 			yield name, np.array([(q[0] * (1 - a) + q[1] * a) * (1 - b) + (q[3] * (1 - a) + q[2] * a) * b for a in u for b in v if name not in ports or np.hypot(2 * a - 1, 2 * b - 1) < 0.97]), None
+	for name, lamp in m.lamps.items():
+		(wide, tall), at = lamp["size"], np.asarray(lamp["at"], float)
+		yield name, np.array([at + np.asarray(lamp["right"], float) * a * wide / 2 + np.asarray(lamp["up"], float) * b * tall / 2 for a in k[::2] for b in k[::2]]), lamp.get("joint")
 	for name, d in m.dials.items():
 		up, out = np.asarray(d["up"], float), np.asarray(d["normal"], float)
 		yield name, np.array([np.asarray(d["centre"], float) + (up * a + np.cross(up, out) * b) * d["radius"] for a in k for b in k if a * a + b * b < 0.95]), d.get("joint")
 
 
 def unread(m, only=()):
-	# Each screen or dial that is hidden: the share seen from the eye at rest and from the best lean, and what hides it at rest
+	# Each screen, dial or lamp that is hidden: the share seen from the eye at rest and from the best lean, and what hides it at rest
 	sight, out = Sight(m), {}
 	for name, places, own in faces_read(m):
 		if only and name not in only:
