@@ -155,6 +155,7 @@ export class Shimmer {
   private readonly copies = new Map<number, THREE.FramebufferTexture>()
   private readonly point = new THREE.Vector3()
   readonly exhausts = new Exhausts(this.material.uniforms) // the hot gas behind the jets, over the same copy
+  private readonly mesh: THREE.Mesh
 
   constructor() {
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.place, 3).setUsage(THREE.DynamicDrawUsage))
@@ -166,14 +167,25 @@ export class Shimmer {
         index.push(v, v + 1, v + 2, v + 2, v + 1, v + 3)
       }
     this.geometry.setIndex(index)
-    const mesh = new THREE.Mesh(this.geometry, this.material)
-    mesh.frustumCulled = false
-    this.scene.add(mesh, this.exhausts.root)
+    this.mesh = new THREE.Mesh(this.geometry, this.material)
+    this.mesh.frustumCulled = false
+    this.scene.add(this.mesh, this.exhausts.root)
   }
 
   clear(): void {
     this.count = 0
     this.exhausts.clear()
+  }
+
+  // ahead has each thing the shimmer is drawn with drawn once, a step apart, before any is in sight: a driver may finish a
+  // program only as it is first drawn with, and the jets' held a frame for 60 to 105 ms as the first came within reach
+  *ahead(draw: (mesh: THREE.Mesh) => void): Generator<void> {
+    const { start, count } = this.geometry.drawRange
+    this.geometry.setDrawRange(0, 6)
+    draw(this.mesh)
+    this.geometry.setDrawRange(start, count)
+    yield
+    yield* this.exhausts.ahead(draw)
   }
 
   // add lays a mouth's plume as the eye sees it: where it is now, the air's way past it, and how hard she is driven

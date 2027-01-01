@@ -169,6 +169,17 @@ export class Exhausts {
     this.count = 0
   }
 
+  // ahead hands over each body with one jet's gas in it, to be drawn unseen before any is in sight (Shimmer.ahead)
+  *ahead(draw: (mesh: THREE.Mesh) => void): Generator<void> {
+    for (const { geometry, mesh } of this.bodies) {
+      const count = geometry.instanceCount
+      geometry.instanceCount = 1
+      draw(mesh)
+      geometry.instanceCount = count
+      yield
+    }
+  }
+
   // add lays one jet's: where its nozzles are and which way they point, its starboard, how it moves
   // through the air, what leaves each engine (port first, one twice for a jet with one), and the eye
   add(nozzles: [THREE.Vector3, THREE.Vector3], aft: THREE.Vector3, starboard: THREE.Vector3, flies: THREE.Vector3, engines: [Gas, Gas], eye: THREE.Vector3): void {

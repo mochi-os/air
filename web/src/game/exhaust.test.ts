@@ -167,4 +167,20 @@ describe('the bodies of gas', () => {
     draw()
     expect(copies).toEqual([copies[0], copies[0]])
   })
+
+  // A driver may finish a program only as it is first drawn with: the gas's held a frame as the first jet came within reach.
+  it('can be drawn with before any is in sight, a step for each thing it is drawn with, and is left as it was', () => {
+    const shimmer = new Shimmer(), meshes: THREE.Mesh[] = []
+    shimmer.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh) })
+    const state = () => meshes.map((m) => [m.geometry.drawRange.start, m.geometry.drawRange.count, (m.geometry as THREE.InstancedBufferGeometry).instanceCount])
+    const was = state(), drawn: [THREE.Mesh, number, number][] = []
+    const steps: number[] = []
+    for (const _ of shimmer.ahead((m) => drawn.push([m, m.geometry.drawRange.count, (m.geometry as THREE.InstancedBufferGeometry).instanceCount ?? 1]))) {
+      steps.push(drawn.length)
+      expect(state()).toEqual(was)
+    }
+    expect(drawn.map(([m]) => m)).toEqual(meshes)
+    expect(steps).toEqual([1, 2, 3])
+    for (const [, count, jets] of drawn) expect([count > 0, jets]).toEqual([true, 1]) // nothing is asked of the card for none
+  })
 })
