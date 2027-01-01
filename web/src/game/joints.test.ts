@@ -333,7 +333,8 @@ describe('fa18c.json', () => {
       if (joint.drive) drives.add(joint.drive)
       for (const morph of Object.values(joint.morphs || {})) drives.add(morph.drive)
     }
-    for (const drive of drives) expect(body, drive).toContain(`case "${drive}":`)
+    const braces = 'if(drive.startsWith("braces."))' // one case for every pylon's sway braces
+    for (const drive of drives) expect(body, drive).toContain(drive.startsWith('braces.') ? braces : `case "${drive}":`)
   })
 })
 

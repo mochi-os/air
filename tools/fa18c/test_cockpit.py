@@ -5313,18 +5313,31 @@ class SightTest(unittest.TestCase):
 					out.add(name)
 		return out
 
-	def shown(self):
+	def lights(self):
+		# every light the game can light, by name: the lamps, and the words lit in a button's face, each as a lamp its
+		# letters' size
+		np, cockpit = self.np, self.points["cockpit"]
+		face = json.loads((self.ASSETS / "ms33558.json").read_text())["glyphs"]
+		words = {}
+		for word in cockpit["legends"]:
+			if word.get("lamp"):
+				wide = sum(face[c]["advance"] for c in word["text"]) - face[word["text"][-1]]["advance"] + face[word["text"][-1]]["width"]
+				words[word["lamp"]] = dict(word, normal=np.cross(word["right"], word["up"]), size=[wide * word["height"], word["height"]])
+		return {**words, **cockpit["lamps"]}
+
+	def shown(self, around=()):
 		# each light's share the eye sees where a flight starts it (engine.ts SEAT_START): of 25 points over the light,
-		# 1 mm out from it, those no face stands before, the light where its part rests
-		np = self.np
+		# 1 mm out from it, those no face stands before, the light where its part rests, past the faces of the parts
+		# named in around
+		np, past = self.np, self.rides(around)
 		joints, cockpit = self.points["joints"], self.points["cockpit"]
 		eye = np.array(cockpit["eye"], float) + [0, self.start(), 0]
 		out = {}
-		for name, lamp in cockpit["lamps"].items():
+		for name, lamp in self.lights().items():
 			centre, normal, right, up = (np.array(lamp[k], float) for k in ("at", "normal", "right", "up"))
-			bone, passes = lamp["joint"], np.zeros(len(self.bones), bool)
+			bone, passes = lamp["joint"], past
 			if bone != "fixed":
-				joint, passes = joints[bone], self.rides({bone})
+				joint, passes = joints[bone], past | self.rides({bone})
 				value = np.interp(joint.get("rest", 0), [k[0] for k in joint["keys"]], [k[1] for k in joint["keys"]])
 				if joint["motion"] == "rotate":
 					centre, normal, right, up = (np.array(turned(v, joint["axis"], value)) for v in (centre, normal, right, up))
@@ -5722,8 +5735,34 @@ class SightTest(unittest.TestCase):
 		self.assertEqual(sorted(self.hidden([self.start()]) - set(self.KNOWN)), sorted(moved))
 
 	def test_from_where_a_flight_starts_the_eye_sees_every_light(self):
-		# at least a third of each light
-		self.assertEqual({n: share for n, share in self.shown().items() if share < 1 / 3}, {})
+		# at least a third of each light: the lamps, and the seven words lit in the fire extinguisher's and the radar
+		# warning panel's buttons
+		shown, past = self.shown(), self.shown(self.points["cockpit"]["around"])
+		self.assertEqual(len(shown), len(self.points["cockpit"]["lamps"]) + 7)
+		self.assertEqual({n: share for n, share in past.items() if share < 1 / 3}, {})
+		# the stick's grip, upright, stands before two words of the radar warning panel behind it, as the jet's does: a
+		# head 3 in (76 mm) to the right sees both
+		self.assertEqual(sorted(n for n, share in shown.items() if share < 1 / 3), ["threat_fail", "threat_offset_enable"])
+
+	def test_a_plate_before_a_light_hides_that_light_alone(self):
+		# a lamp and a lit word, each behind a plate 1 in (25 mm) across standing 10 mm out from it, square to the eye's line
+		np, before = self.np, self.shown()
+		eye = np.array(self.points["cockpit"]["eye"], float) + [0, self.start(), 0]
+		whole = self.triangles, self.bones, self.riders
+		for name in ("master_caution", "threat_on"):
+			light = self.lights()[name]
+			at = np.array(light["at"], float) + (0 if light["joint"] == "fixed" else self.place(self.names.index(light["joint"])))
+			line = (eye - at) / np.linalg.norm(eye - at)
+			across = np.cross(line, [0, 1, 0]) / np.linalg.norm(np.cross(line, [0, 1, 0]))
+			a, b, c, d = (at + line * 0.01 + across * (x * 0.0127) + np.cross(across, line) * (y * 0.0127) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+			self.triangles = np.concatenate([whole[0], [[a, b, c], [a, c, d]]])
+			self.bones = np.concatenate([whole[1], ["fixed", "fixed"]])
+			self.riders = np.concatenate([whole[2], [list(self.joints).index("fixed")] * 2])
+			self.eyes = {}   # this test's own, and its faces': the class keeps what it has
+			after = self.shown()
+			self.assertGreater(before[name], 0.9, name)
+			self.assertEqual(after[name], 0.0, name)
+			self.assertEqual([n for n in after if before[n] >= 1 / 3 > after[n]], [name])
 
 	def test_the_shipped_rings_hold_no_grip_at_a_bound_and_the_displays_buttons_close(self):
 		# no grip near a bound, where a small change to it would move it to the next size, and a display's buttons,

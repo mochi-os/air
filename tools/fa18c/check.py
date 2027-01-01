@@ -8513,6 +8513,10 @@ def checks(jet, only=(), seen=None):
 				right = f"{base}_{10 - int(number)}{point}"
 				if right in parts:
 					yield result("shape.mirror", f"{left} against {right}, {pose}", 0, mirrored(jet.points([left], drives), jet.points([right], drives)), 0.1)
+			# the centreline rack's pads, across from each other
+			for right, left in (("brace_5a", "brace_5b"), ("brace_5c", "brace_5d")):
+				if left in parts and right in parts:
+					yield result("shape.mirror", f"{left} against {right}, {pose}", 0, mirrored(jet.points([left], drives), jet.points([right], drives)), 0.1)
 			# the nozzles whole: their flaps' stepped tabs turn the same way on
 			# both engines (one engine, fitted either side: usaf120811FON144293
 			# from below shows both staircases running the same way), so a
@@ -8522,7 +8526,7 @@ def checks(jet, only=(), seen=None):
 			if flaps["left"] and flaps["right"]:
 				yield result("shape.mirror", f"left nozzle's flaps against the right's, {pose}", 0, mirrored(jet.points(flaps["left"], drives), jet.points(flaps["right"], drives)), 0.3)
 			for name in sorted(n for n in parts if not {"left", "right"} & set(n.split("_")) and n not in ONE_SIDED
-					and not (STATION.match(n) and STATION.match(n)[2] != "5")):
+					and not (STATION.match(n) and (STATION.match(n)[2] != "5" or STATION.match(n)[3]))):
 				p = jet.points([name], drives)
 				yield result("shape.mirror", f"{name} about the centreline, {pose}", 0, mirrored(p, p), 0.1)
 
@@ -8921,14 +8925,15 @@ def checks(jet, only=(), seen=None):
 
 		def pylon():
 			# The SUU-62: its bottom flat at its front's lower end, clear of the
-			# tank (the braces apart), and its sides flat: its section's area
-			# against its box's, as its corners' rounding gives
+			# tank, whose own the brace pads between them are, and its sides
+			# flat: its section's area against its box's, as its corners'
+			# rounding gives
 			line = S["centreline"]
 			c = jet.points(["pylon_5"], drives)
-			clear = (c[:, 0] > line["front"] + 3) & (c[:, 0] < line["back"] - 14) & np.all([np.abs(c[:, 0] - b) > 3.0 for b in line["braces"]], 0)
-			yield result("layout.stores", "SUU-62's bottom, between its braces", line["bottom"], c[clear][:, 1].min(), 0.05, "WL in")
-			pads = c[c[:, 1] < line["bottom"] - 0.5]
-			yield result("layout.stores", "SUU-62's brace pads, their station", np.mean(line["braces"]), (pads[:, 0].min() + pads[:, 0].max()) / 2, 0.1, "FS in")
+			yield result("layout.stores", "SUU-62's bottom, along its whole length", line["bottom"], c[:, 1].min(), 0.05, "WL in")
+			hung = jet.points(["tank_5"], drives)
+			pads = hung[hung[:, 1] > line["bottom"]]
+			yield result("layout.stores", "the centreline tank's brace pads, their station", np.mean(line["braces"]), (pads[:, 0].min() + pads[:, 0].max()) / 2 if len(pads) else math.nan, 0.1, "FS in")
 			flat, area = section(["pylon_5"], np.array([(line["front"] + line["back"]) / 2, 80.0, 0.0]), [1.0, 0.0, 0.0])
 			w, h = np.ptp(flat[:, 0]), np.ptp(flat[:, 1])
 			# its corners' radius from the section's area short of its box
@@ -8991,16 +8996,20 @@ def checks(jet, only=(), seen=None):
 					yield result("layout.stores", f"station {station}'s pylon at WL {w:g}, its trailing edge's width", plan["trail"], wide(trail(w) - 0.05, w), 0.15)
 
 		def bru32(station):
-			# A wing pylon's BRU-32 below it (layout.stores.ejector,
+			# A pylon's BRU-32 below it (layout.stores.ejector,
 			# stores.bru32): each point read along the pylon's line from where
 			# the rack's middle should stand (aft, inches), across it (to
 			# starboard) and down square to it from the pylon's bottom there,
-			# which the arms' tops stand on
+			# which the arms' tops stand on; the centreline's stands deeper in
+			# its pylon, its arms lowered (layout.stores.centreline rack)
 			E, B, py = S["ejector"], F["stores"]["bru32"], S["pylon"]
-			inboard = station in (3, 7)
+			inboard, centre = station in (3, 7), S["centreline"] if station == 5 else None
+			drop = centre["rack"]["drop"] if centre else 0.0
 			shift = np.subtract(py["inboard"], py["nose"]) if inboard else np.zeros(3)
 			sign = -1.0 if station < 5 else 1.0
 			nose, tail = np.array(py["nose"], float) + shift, np.array(py["tail"], float) + shift
+			if centre:
+				nose, tail = np.array([centre["front"], centre["bottom"], 0.0]), np.array([centre["back"], centre["bottom"], 0.0])
 			nose[2], tail[2] = nose[2] * sign, tail[2] * sign
 			aft = (tail - nose) / np.linalg.norm(tail - nose)
 			up = np.array([0.0, 1.0, 0.0]) - aft * aft[1]
@@ -9008,7 +9017,7 @@ def checks(jet, only=(), seen=None):
 			across = np.cross(aft, up)
 			across *= np.sign(across[2])
 			tank = S["tank"]
-			middle = (tank["nose"][0] + tank["tail"][0]) / 2 + (0.0 if inboard else np.subtract(py["nose"], py["inboard"])[0])
+			middle = centre["rack"]["middle"] if centre else (tank["nose"][0] + tank["tail"][0]) / 2 + (0.0 if inboard else np.subtract(py["nose"], py["inboard"])[0])
 			k = (middle - nose[0]) / (tail[0] - nose[0])
 			line = nose + (tail - nose) * k
 			# the pylon's bottom under its line there: where its cut crosses
@@ -9020,15 +9029,16 @@ def checks(jet, only=(), seen=None):
 			origin = np.array([middle, (cut[:, 0, 1] + share * (cut[:, 1, 1] - cut[:, 0, 1])).min(), line[2]])
 			frame = lambda p: np.stack([(p - origin) @ aft, (p - origin) @ across, (origin - p) @ up], -1)
 			rack = frame(jet.points([f"ejector_{station}"], drives))
-			top = E["arms"]["top"]
-			yield result("stores.bru32.length", f"station {station}'s BRU-32, end to end", value(B["length"]), np.ptp(rack[:, 0]), 0.1)
+			top = E["feet"]["bottom"] + centre["rack"]["store"] - centre["bottom"] if centre else E["arms"]["top"]
+			if not centre:
+				yield result("stores.bru32.length", f"station {station}'s BRU-32, end to end", value(B["length"]), np.ptp(rack[:, 0]), 0.1)
 			# its hooks' jaws (under the body, inside the feet's width) and its
 			# ejector feet's ends
 			feet = rack[rack[:, 2] > E["feet"]["bottom"] - top - 0.05]
 			ends = [feet[np.sign(feet[:, 0]) == s] for s in (-1, 1)]
 			centres = [(e[:, 0].min() + e[:, 0].max()) / 2 if len(e) else math.nan for e in ends]
 			yield result("stores.bru32.braces", f"station {station}'s BRU-32's ejector feet, apart", value(B["braces"]), centres[1] - centres[0], 0.05)
-			yield result("layout.stores", f"station {station}'s BRU-32's middle, where the wing tank's middle puts it", 0.0, (centres[0] + centres[1]) / 2, 0.1)
+			yield result("layout.stores", f"station {station}'s BRU-32's middle, where {'the photo' if centre else "the wing tank's middle"} puts it", 0.0, (centres[0] + centres[1]) / 2, 0.1)
 			yield result("layout.stores", f"station {station}'s BRU-32's feet's ends under the pylon's bottom", E["feet"]["bottom"] - top, feet[:, 2].max() if len(feet) else math.nan, 0.03)
 			yield result("layout.stores", f"station {station}'s BRU-32's feet across", E["feet"]["diameter"], np.ptp(ends[1][:, 1]) if len(ends[1]) else math.nan, 0.05)
 			jaws = rack[(rack[:, 2] > E["body"]["bottom"] - top + 0.05) & (np.abs(rack[:, 1]) < E["hooks"]["width"] / 2 + 0.01) & (np.abs(np.abs(rack[:, 0]) - value(B["braces"]) / 2) > E["feet"]["diameter"] / 2 + 0.3)]
@@ -9036,19 +9046,24 @@ def checks(jet, only=(), seen=None):
 			# along is read whole wherever it went
 			marks = np.array([s * h / 2 for h in value(B["hooks"]) for s in (-1, 1)])
 			nearest = np.abs(jaws[:, :1] - marks).argmin(1)
-			for i, spacing in enumerate(value(B["hooks"])):
+			for i, spacing in enumerate([] if centre else value(B["hooks"])):
 				pair = [jaws[nearest == 2 * i + j] for j in (0, 1)]
 				got = [(p[:, 0].min() + p[:, 0].max()) / 2 if len(p) else math.nan for p in pair]
 				yield result("stores.bru32.hooks", f"station {station}'s BRU-32's {spacing:g} in hooks, apart", spacing, got[1] - got[0], 0.05)
 			# its arms across, at their pair's station
-			arms = rack[(np.abs(np.abs(rack[:, 0]) - value(B["braces"]) / 2) < E["arms"]["length"] / 2 + 0.01) & (rack[:, 2] > 0.05) & (rack[:, 2] < E["arms"]["bottom"] - top + 0.01)]
+			arms = rack[(np.abs(np.abs(rack[:, 0]) - value(B["braces"]) / 2) < E["arms"]["length"] / 2 + 0.01) & (rack[:, 2] > 0.05) & (rack[:, 2] < E["arms"]["bottom"] + drop - top + 0.01)]
 			yield result("stores.bru32.width", f"station {station}'s BRU-32's sway brace arms, end to end across", value(B["width"]), np.ptp(arms[:, 1]) if len(arms) else math.nan, 0.05)
-			yield result("layout.stores", f"station {station}'s BRU-32's body across", E["body"]["width"], np.ptp(rack[(rack[:, 2] > 0.2) & (np.abs(rack[:, 0]) < 4.0), 1]), 0.05)
+			if centre:
+				yield result("layout.stores", f"station {station}'s BRU-32's arms' bottoms under the pylon's", E["arms"]["bottom"] + drop - top, arms[:, 2].max() if len(arms) else math.nan, 0.03)
+				hangs = np.array(jet.document["points"]["hardpoints"]["5"]["store"]["top"])
+				yield result("layout.stores", "station 5's store's top in the points file", centre["rack"]["store"], FRAME.source(hangs)[1], 0.02, "WL in")
+			else:
+				yield result("layout.stores", f"station {station}'s BRU-32's body across", E["body"]["width"], np.ptp(rack[(rack[:, 2] > 0.2) & (np.abs(rack[:, 0]) < 4.0), 1]), 0.05)
 			# its pads at rest, as the figure draws them: their bottoms the
 			# rack's height under its top
 			pads = [f"brace_{station}{p}" for p in "abcd"]
 			rest = frame(jet.points(pads, drives))
-			yield result("stores.bru32.height", f"station {station}'s BRU-32's pads' bottoms under its top, at rest", value(B["height"]), rest[:, 2].max() + top, 0.05)
+			yield result("stores.bru32.height", f"station {station}'s BRU-32's pads' bottoms under its top, at rest", value(B["height"]) + drop, rest[:, 2].max() + top, 0.05)
 			# and on a BLU-111 hung on its feet: each pad's nearest corner on the
 			# bomb's skin, none inside it
 			radius = value(F["stores"]["blu111"]["diameter"]) / 2
@@ -9058,7 +9073,7 @@ def checks(jet, only=(), seen=None):
 				yield result("stores.blu111.diameter", f"{pad} on a BLU-111 under station {station}'s BRU-32, its nearest corner off the bomb's skin", 0.0, gap.min(), 0.02)
 
 		return [("the wingtip LAU-7", tip), ("station 8's outer side rail", side), ("station 8's LAU-115", rack), ("station 8's outer LAU-127", launcher), ("station 6's LAU-116", ejector), ("the pylons", pylon)] + [
-			(f"station {n}'s BRU-32", lambda n=n: bru32(n)) for n in (2, 3, 7, 8)]
+			(f"station {n}'s BRU-32", lambda n=n: bru32(n)) for n in (2, 3, 5, 7, 8)]
 
 	for what, fn in stores():
 		yield from guard("layout.stores", f"{what}'s shape", fn)

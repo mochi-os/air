@@ -12305,7 +12305,7 @@ STORE_PARTS = []   # every hidden store part's node
 PADS = []   # the BRU-32s' sway brace pads, hidden with their racks
 FRAMES = {}   # each store part's axis frame for its paint (finish.py)
 ROUNDS = {}   # station number to {part: the round it carries: mount, forward, up}
-RACKS = {}   # a wing pylon's number to where its BRU-32 hangs a store: its top at the rack's middle, forward, up
+RACKS = {}   # a pylon's number to where its BRU-32 hangs a store: its top at the rack's middle, forward, up
 MISSILES = json.loads((HERE.parent / "missiles" / "facts.json").read_text())
 SHOW = [[0, 0], [1, 1]]
 
@@ -12646,15 +12646,17 @@ def pressed(bottom, radius, top):
 	return max(0.0, min(slides)) if slides else 0.0
 
 
-def ejector(station, side, middle, top, f, u, bottom):
-	# A wing pylon's BRU-32 (layout.stores.ejector) below the pylon: its
+def ejector(station, side, middle, top, f, u, bottom, drop=0.0):
+	# A pylon's BRU-32 (layout.stores.ejector) below the pylon: its
 	# body's lower part, its hooks, its two pairs of sway brace arms, an
 	# ejector foot under each, and the four pads, each its own node sliding
 	# down its screw onto the store the drive braces.<station> names by its
 	# diameter (metres). middle: the rack's middle's station; top: its top
 	# there (a point on the pylon's line); f, u: the rack's forward and up;
 	# bottom(station): how deep the pylon's bottom lies under the rack's top
-	# there, inches. Returns the fixed parts' mesh and the pads, each
+	# there, inches; drop: how far its arms and their pads stand lowered from
+	# the drawing's, inches. A body the pylon hides whole is left out with its
+	# hooks (the SUU-62's). Returns the fixed parts' mesh and the pads, each
 	# (name, mesh, hinge, frame, keys)
 	spec, bru = STORES["ejector"], FACTS["stores"]["bru32"]
 	s = f.cross(u)
@@ -12663,21 +12665,24 @@ def ejector(station, side, middle, top, f, u, bottom):
 	# the body's lower part, from 0.3 in inside the pylon's bottom to its
 	# own, its lower edges rounding up into its ends
 	half, ends, body = value(bru["length"]) / 2, spec["body"]["ends"], spec["body"]
-	rings = []
+	rings, inside = [], body["bottom"] < bottom(middle)
 	for along in [-half + ends * (1 - math.cos(math.pi / 2 * k / 4)) for k in range(5)] + [-half + ends + (2 * half - 2 * ends) * k / 12 for k in range(1, 12)] + [half - ends * (1 - math.cos(math.pi / 2 * k / 4)) for k in range(4, -1, -1)]:
 		high = bottom(middle - along) - 0.3
 		rise = ends * (1 - math.sqrt(max(0.0, 1 - ((abs(along) - (half - ends)) / ends) ** 2))) if abs(along) > half - ends else 0.0
 		low = max(high + 0.05, body["bottom"] - rise)
 		rings.append(rounded_ring(point(along, 0.0, (high + low) / 2), f, u, body["width"], low - high, rounding=0.3))
-	pieces.append(outward(loft(rings)))
+	if not inside:
+		pieces.append(outward(loft(rings)))
 	# the hooks' jaws under it, the 14 in pair inside the 30 in
 	hooks = spec["hooks"]
-	for spacing, length in zip(value(bru["hooks"]), (hooks["short"], hooks["long"])):
+	for spacing, length in [] if inside else zip(value(bru["hooks"]), (hooks["short"], hooks["long"])):
 		for end in (-1, 1):
 			along = end * spacing / 2
 			high = body["bottom"] - 0.2
 			pieces.append(outward(loft([rounded_ring(point(along + a, 0.0, (high + hooks["bottom"]) / 2), f, u, hooks["width"], hooks["bottom"] - high, rounding=0.3) for a in (-length / 2, length / 2)])))
 	arms, pads, feet = spec["arms"], spec["pads"], spec["feet"]
+	arms = dict(arms, top=arms["top"] + drop, bottom=arms["bottom"] + drop)
+	pads = dict(pads, top=pads["top"] + drop, **{edge: [pads[edge][0], pads[edge][1] + drop] for edge in ("inner", "outer")})
 	parts = []
 	for end, letters in ((1, "ab"), (-1, "cd")):
 		along = end * value(bru["braces"]) / 2
@@ -12711,6 +12716,16 @@ def ejector(station, side, middle, top, f, u, bottom):
 			parts.append((f"brace_{station}{letter}", merge([cup, neck, screw]), stem, (point(along + radius, 0.0, pads["top"]), point(along - radius, 0.0, pads["top"]), u), keys))
 	RACKS[station] = {"top": point(0.0, 0.0, feet["bottom"]), "forward": f, "up": u}
 	return merge(pieces), parts
+
+
+def hung(name, mesh, braces, parent, top, f, u):
+	# a BRU-32's node on its pylon's parent, its top's middle there, and its
+	# pads on it, sliding down with their drive (ejector())
+	store(name, mesh, parent=parent, hinge=top, frame=(top + f * (18 * INCH), top - f * (18 * INCH), u))
+	for brace, piece, hinge, frame, keys in braces:
+		store(brace, piece, parent=name, hinge=hinge, shown=True, frame=frame)
+		joint(brace, -u, -u, -u, f"braces.{name[-1]}", keys, motion="slide")
+		PADS.append(brace)
 
 
 def stores():
@@ -12977,11 +12992,7 @@ def stores():
 				line = top + f_ * ((middle_ - s) * INCH)
 				return (line.z / INCH + ORIGIN["waterline"] - interp(bottom_, s)) / u_.z
 			mesh, braces = ejector(station, side, middle_, top, f_, u_, depth)
-			store(f"ejector_{station}", mesh, parent=flex, hinge=top, frame=(top + f_ * (18 * INCH), top - f_ * (18 * INCH), u_))
-			for brace, piece, hinge, frame, keys in braces:
-				store(brace, piece, parent=f"ejector_{station}", hinge=hinge, shown=True, frame=frame)
-				joint(brace, -u_, -u_, -u_, f"braces.{station}", keys, motion="slide")
-				PADS.append(brace)
+			hung(f"ejector_{station}", mesh, braces, flex, top, f_, u_)
 		# The cheek station's LAU-116 and its AIM-120, canted 45 deg toward the
 		# fuselage on it (dvids9380790), the round on the line from its tail to
 		# its nose as the photos measure them
@@ -12998,8 +13009,6 @@ def stores():
 	n = at(*centre["nose"])
 	length = (Vector(STORES["tank"]["tail"]) - Vector(STORES["tank"]["nose"])).length
 	t = n + AFT * (length * INCH)
-	store("tank_5", tank_mesh(n, t), frame=(n, t, UP))
-	MARKS["tank_centre_nose"] = (n, "tank_5")
 	profile = STORES["tank"]["profile"]
 	line = STORES["centreline"]
 	tank_top = lambda s: centre["nose"][1] + interp(profile, s - centre["nose"][0])
@@ -13009,7 +13018,8 @@ def stores():
 	# under it (layout.stores.centreline)
 	low, high = (line["front"], line["bottom"]), (line["top"], keel_at(line["top"]))
 	# each brace a pad 2 in long on either side, from 0.5 in inside the
-	# pylon's bottom to 0.1 in inside the tank's skin there
+	# pylon's bottom to 0.1 in inside the tank's skin there, the tank's own:
+	# under anything else the pylon shows its rack's
 	pads = []
 	for station in line["braces"]:
 		radius = tank_top(station) - centre["nose"][1]
@@ -13017,8 +13027,16 @@ def stores():
 			seat = centre["nose"][1] + math.sqrt(radius * radius - across * across) - 0.1
 			top = line["bottom"] + 0.5
 			pads.append(box_mesh(at(station - 1.0, (seat + top) / 2, across), FORWARD, UP, 2.0, 1.5, top - seat, 0.0, tail=0.0))
-	store("pylon_5", merge([box_pylon([low, high], line["back"], line["bottom"], line["width"], line["corner"], keel_at, line["taper"], line["round"])] + pads),
+	store("tank_5", merge([tank_mesh(n, t)] + pads), frame=(n, t, UP))
+	MARKS["tank_centre_nose"] = (n, "tank_5")
+	store("pylon_5", box_pylon([low, high], line["back"], line["bottom"], line["width"], line["corner"], keel_at, line["taper"], line["round"]),
 		frame=(at(low[0], low[1], 0.0), at(line["back"], line["bottom"], 0.0), UP))
+	# its BRU-32 (layout.stores.centreline rack), shown below it under a bomb
+	# or a pod: its feet's ends at the store's top the photo gives
+	rack, deep = line["rack"], STORES["ejector"]["feet"]["bottom"]
+	top = at(rack["middle"], rack["store"] + deep, 0.0)
+	mesh, braces = ejector(5, 1, rack["middle"], top, FORWARD, UP, lambda s: rack["store"] + deep - line["bottom"], rack["drop"])
+	hung("ejector_5", mesh, braces, None, top, FORWARD, UP)
 	# the SUU-62's ends low down and where its edges meet the belly (marking.md)
 	MARKS["pylon_centre_nose"] = (at(low[0], low[1], 0.0), "pylon_5")
 	MARKS["pylon_centre_tail"] = (at(line["back"], line["bottom"], 0.0), "pylon_5")

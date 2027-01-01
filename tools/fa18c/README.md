@@ -643,7 +643,9 @@ same way with its ten vanes across it (`louvred()`)), the
 330-gallon tanks, the wing pylons' BRU-32s (`ejector()`, `layout.stores.ejector`: what shows below the pylon, its body's
 lower part, hooks, sway brace arms and ejector feet, the rack's middle under the wing tank's middle, the arms' tops on
 the pylon's bottom; its four pads, `brace_8a` to `brace_8d`, each slide down their screws on the drive `braces.8` to
-meet a store of the diameter it names, keyed at each inch by `pressed()`) and the wingtip
+meet a store of the diameter it names, keyed at each inch by `pressed()`; the centreline's SUU-62 holds the same rack
+deeper in, so that only the lowered arms, the feet and the pads show, `layout.stores.centreline` `rack`, under a bomb or a
+pod, its tank hanging on two fixed pads of its own) and the wingtip
 LAU-7s, each a node named for its station (`pylon_2`, `rail_8a`, `launcher_8b`, `tank_7`, `ejector_3`). Each but the
 wingtip rails and the pads is a `show` joint on the drive `stores`, hidden at rest; a photo's pose shows the ones it
 carries (`"joints": {"tank_7": 1}`), and the engine those its loadout carries (`web/src/game/hang.ts`). The points file's `stores` lists
@@ -715,7 +717,7 @@ flying round with once they are small on screen (engine.ts, distance stages): a 
 silhouette, then a dot; a round has its distant stage and then only its trail. Each stage stands in below the size
 (reference pixels long, 1/1080 of the view's height) its model's data file names (`fa18c.json`'s `stages.medium` and
 `stages.far`, each missile's `stages.far`), as `claude/scripts/air/stagemeasure.py` measured it
-in the game (2026-12-30: the medium stage from 7.4 px, 2.1 km away in the HUD view, the far one from 4.2 px, 3.8 km; 2026-12-29: the AIM-9M's from 7.0,
+in the game (2027-01-01: the medium stage from 7.4 px, 2.1 km away in the HUD view, the far one from 3.4 px, 4.7 km; 2026-12-29: the AIM-9M's from 7.0,
 the AIM-9X's from 6.6 and the AIM-120C's from 5.6). A stage cut from an older paint stands in unseen only at half
 that size or less, so build the stages again after a repaint as after a change of shape. The medium stage is drawn
 over a narrow band if any, and on the drones, which have no full model on. Both wear the paint's own gloss (engine.ts, the row's `shine`: the means of
@@ -794,7 +796,8 @@ every joint of the parts a hand reaches round (`layout.around`: the stick, the t
 control from the pointer; and the legends the engine draws as vector text (wording, place, height, lighting group, the
 joint they ride). A part wholly within a dial's flange stands on the flange's face, the instrument's case.
 `test_cockpit.py` `SightTest` holds that the eye sees every control's grip from somewhere in the seat's travel, but
-those it names with why. Each joint says how a hand works it:
+those it names with why, and, from where a flight starts, at least a third of every light the game lights, lamps and lit
+words both, but two words the stick's grip stands before. Each joint says how a hand works it:
 `positions` (its detents), `smooth` (a knob over 0 to 1) or `momentary`. A `show` joint (a stowed part, a flag such as the
 FIRE lights' barber poles) is hidden by collapsing its bone to its head (`joints.ts` `pose`): the skinned mesh draws a
 bone's vertices whatever the bone's own visibility says.

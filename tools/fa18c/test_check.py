@@ -2328,7 +2328,9 @@ class ShapeTest(unittest.TestCase):
 		# a wing pylon's BRU-32 hangs in its pylon, its sway brace pads from it
 		self.assertEqual(check.carrier("ejector_8"), "pylon_8")
 		self.assertEqual(check.carrier("ejector_3"), "pylon_3")
+		self.assertEqual(check.carrier("ejector_5"), "pylon_5")
 		self.assertEqual(check.carrier("brace_2c"), "ejector_2")
+		self.assertEqual(check.carrier("brace_5a"), "ejector_5")
 
 	def test_seated_over_a_hole_in_the_skin(self):
 		# the skin a fin's root encloses is not built (hidden.py): a foot over

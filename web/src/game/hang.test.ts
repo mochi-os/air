@@ -358,8 +358,7 @@ describe('parts', () => {
   })
   // The points file's braces: each wing pylon's four pads slide on its own
   // drive, keyed over every diameter a bomb it may carry has, and each such
-  // pylon says where its rack hangs a store; the centreline's as soon as the
-  // model has its rack.
+  // pylon says where its rack hangs a store; so do the centreline's.
   it('keys each BRU-32 pad over the diameters of the bombs it hangs', () => {
     const doc = points as unknown as {
       points: { stores: string[]; hardpoints: Record<string, { store?: { top: number[]; forward: number[]; up: number[] } }> }
@@ -367,7 +366,7 @@ describe('parts', () => {
     }
     const loose = Object.values(ORDNANCE).map((o) => o.holds?.store) // what a dispenser lets go hangs on no rack
     const diameters = Object.entries(ORDNANCE).filter(([id]) => !loose.includes(id)).map(([, o]) => o.diameter)
-    for (const station of [2, 3, 7, 8, ...(doc.points.stores.includes('ejector_5') ? [5] : [])]) {
+    for (const station of [2, 3, 5, 7, 8]) {
       expect(doc.points.stores).toContain(`ejector_${station}`)
       expect(doc.points.hardpoints[String(station)].store?.top).toHaveLength(3)
       for (const pad of 'abcd') {
@@ -402,11 +401,10 @@ describe('parts', () => {
       7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: [''] },
     }), ...(models.bru33 ? [normalize({ 2: { fixture: 'bru33', stores: ['blu111', 'gbu12'] }, 7: { fixture: 'bru33', stores: ['lau61', ''] } })] : []), ...(models.bru55 ? [normalize({ 2: { fixture: 'bru55', stores: ['gbu38', 'gbu38'] }, 7: { fixture: 'bru55', stores: ['', 'gbu38'] } })] : []), ...(models.lau117 ? [normalize(Object.fromEntries([2, 3, 7, 8].map((station) => [station, { fixture: 'lau117', stores: ['agm65e'] }])))] : [])]
     loadouts.push(normalize({ 5: { fixture: 'pylon', stores: ['blu117'] } }), normalize({ 5: { fixture: 'litening', stores: [] } }))
-    const awaited = built.has('ejector_5') ? '' : 'ejector_5' // the centreline's rack, until the model has it
     for (const loadout of loadouts) {
       for (const [station, slot] of Object.entries(normalize(loadout))) {
-        for (const part of parts(Number(station), slot, true)) expect(built.has(part) || part === awaited, part).toBe(true)
-        for (const r of rounds(Number(station), slot).filter((r) => r.part !== awaited)) {
+        for (const part of parts(Number(station), slot, true)) expect(built.has(part), part).toBe(true)
+        for (const r of rounds(Number(station), slot)) {
           const where = seat(doc.points.hardpoints[station], r)
           expect(where, `${station} ${r.part}`).toBeTruthy()
           expect(built.has(r.part), r.part).toBe(true)
