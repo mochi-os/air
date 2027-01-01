@@ -46,7 +46,7 @@ points file of its own, `lau131-apkws.json`, and the game hangs it as a second s
   (`../shading.py`), and each finish's roughness and metalness (`layout.<kind>.surfaces`) go in a surface map of their own (red, green and blue), and the colour carries no shade but a tube's, which darkens down its
   depth: the sun's light needs that too, since the engine casts no store's own shadow.
 - `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
-  reason, a painted build's atlas searched for faces that read another's paint, and `GUESSES`: each facts text that
+  reason, a painted build's atlas searched for faces that read another's paint and for places that wear the same, and `GUESSES`: each facts text that
   says it guessed, with what was guessed and why no source served.
 
 ## Build

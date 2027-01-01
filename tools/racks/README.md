@@ -33,7 +33,7 @@ Few photos name either, so each one's shape is measured on photos of both.
   no shade.
 - `check.py`: the facts check, each cited size measured back off the build, every fact measured or exempt with its
   reason, that no face lies on another turned the same way (`../verify/layers.py`), a painted build's atlas
-  searched for faces that read another's paint, and `GUESSES`: each facts text that
+  searched for faces that read another's paint and for places that wear the same, and `GUESSES`: each facts text that
   says it guessed, with what was guessed and why no source served.
 
 ## Build

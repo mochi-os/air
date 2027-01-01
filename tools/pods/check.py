@@ -24,8 +24,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "verify"))
+sys.path[:0] = [str(HERE.parent / "verify"), str(HERE.parent)]
 import model as verify  # noqa: E402
+from islands import doubled  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = FACTS["layout"]
@@ -180,6 +181,7 @@ def atlas(sheet, size):
 	faces = np.unique(edge[strange > 0.05] // 3)
 	sheet.result("atlas", f"the faces that read another island's paint, of {len(uvs)} in {island.max() + 1} islands", 0, len(faces), 0, "faces")
 	sheet.result("atlas", "the texels two islands lie over", 0, crossed, 0, "texels")
+	sheet.result("atlas", "the area wearing paint another place wears too", 0, doubled(corners[..., :3], corners[..., 3:], size) * 1e4, 0.5, "cm2")
 	return corners[faces]
 
 

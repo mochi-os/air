@@ -386,25 +386,33 @@ class AtlasTest(unittest.TestCase):
 		places = np.array([[c[1] for c in face] for face in faces], float)
 		uvs = np.array([[c[0] for c in face] for face in faces], float) / 64
 		rows = []
-		sheet = SimpleNamespace(model=SimpleNamespace(meshes=[[(places, "paint")]], uvs=[[uvs]]), result=lambda fact, what, expected, measured, *rest: rows.append(int(measured)))
+		sheet = SimpleNamespace(model=SimpleNamespace(meshes=[[(places, "paint")]], uvs=[[uvs]]), result=lambda fact, what, expected, measured, *rest: rows.append(measured))
 		check.atlas(sheet, 64)
-		return tuple(rows)   # faces reading another's paint, texels crossed
+		return tuple(rows)   # faces reading another's paint, texels crossed, cm2 wearing another place's
 
 	def test_islands_standing_clear_pass(self):
-		self.assertEqual(self.faults(self.square(10, 10, 20, 20), self.square(25, 10, 35, 20, 1.0)), (0, 0))
+		self.assertEqual(self.faults(self.square(10, 10, 20, 20), self.square(25, 10, 35, 20, 1.0)), (0, 0, 0))
 
 	def test_islands_side_by_side_fail(self):
-		faces, crossed = self.faults(self.square(10, 10, 20.2, 20), self.square(20.4, 10, 30, 20, 1.0))
+		faces, crossed, twice = self.faults(self.square(10, 10, 20.2, 20), self.square(20.4, 10, 30, 20, 1.0))
 		self.assertGreater(faces, 0)
-		self.assertEqual(crossed, 0)
+		self.assertEqual((crossed, twice), (0, 0))
 
 	def test_islands_one_over_the_other_fail(self):
-		faces, crossed = self.faults(self.square(10, 10, 20, 20), self.square(15, 10, 25, 20, 1.0))
+		faces, crossed, twice = self.faults(self.square(10, 10, 20, 20), self.square(15, 10, 25, 20, 1.0))
 		self.assertGreater(faces, 0)
 		self.assertEqual(crossed, 50)
+		self.assertGreater(twice, 0.5)
+
+	def test_an_island_lying_over_itself_fails(self):
+		# the sheet runs out to 30 and folds back over what it has laid, its last square standing up off the model
+		back = [[((30, 10), (0.02, 0.0, 0.0)), ((20, 10), (0.02, 0.0, 0.01)), ((20, 20), (0.02, 0.01, 0.01))], [((30, 10), (0.02, 0.0, 0.0)), ((20, 20), (0.02, 0.01, 0.01)), ((30, 20), (0.02, 0.01, 0.0))]]
+		faces, crossed, twice = self.faults(self.square(10, 10, 30, 20), back)
+		self.assertEqual((faces, crossed), (0, 0))
+		self.assertGreater(twice, 0.5)
 
 	def test_faces_joined_on_the_model_and_the_atlas_are_one_island(self):
-		self.assertEqual(self.faults(self.square(10, 10, 20.2, 20), self.square(20.2, 10, 30, 20, 0.0102)), (0, 0))
+		self.assertEqual(self.faults(self.square(10, 10, 20.2, 20), self.square(20.2, 10, 30, 20, 0.0102)), (0, 0, 0))
 
 	def test_faces_joined_on_the_model_alone_are_two(self):
 		# a seam: the model runs on, the atlas does not
