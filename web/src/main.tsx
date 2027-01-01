@@ -15,6 +15,7 @@ import {
   installShellLinkInterceptor,
   installShellClipboardProxy,
   useAuthStore,
+  FirstLoad,
   type Catalogs,
 } from '@mochi/web'
 // Generated Routes
@@ -165,6 +166,7 @@ const router = createRouter({
   routeTree,
   context: { queryClient },
   basepath: getRouterBasepath(),
+  InnerWrap: FirstLoad,
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
 })
