@@ -87,11 +87,11 @@ def coaming(m):
 	low[0] = under
 	m.pair("fixed", "hood.under", low, "dark", inside=(3300, 0, 2400), smooth=False)
 	for side, word in SIDES:
-		# the plates at the posts' feet, the pocket under the starboard edge, and the fasteners along the slope
-		g = kit.Face((3432, side * 165, float(TOP(3432)) + 1.5), (0, 1, 0), (-1, 0, 0.24))
-		m.solid("fixed", f"hood.plate.{word}", g, kit.rounded([(26 * k, v) for k, v in ((1, -40), (1, 26), (0.7, 40), (-0.7, 40), (-1, 26), (-1, -40))], 4), -3, 3.0, "frame", 0.8, foot=True)
-		for u, v in ((-14, 24), (14, 24), (0, -22)):
-			m.screw("fixed", f"hood.plate.screw.{word}.{u}.{v}", g.moved(0, 0, 3.0), u, v, 3.0)
+		# the plates at the posts' feet, lying on the top just short of its edge, the slot in the starboard one, the pocket under the starboard edge, and the fasteners along the slope
+		g = kit.Face((3432, side * 165, float(TOP(3432)) + 1.5), (0, 1, 0), (-1, 0, -0.236))
+		m.solid("fixed", f"hood.plate.{word}", g, kit.rounded([(side * u, v) for u, v in ((-53, -18), (-10, -18), (0, -6), (1, 14), (-8, 32), (-44, 32))], 4), -3, 3.0, "shield", 0.8, foot=True)
+		if side > 0:
+			m.flat("fixed", "hood.plate.slot", g, kit.rectangle(8, 2, 0.8) + [-19, 2], 3.1, "dark")
 		for i, (v, t) in enumerate(((3392, 0.25), (3392, 0.8), (3300, 0.25), (3300, 0.8), (3180, 0.3), (3180, 0.75), (3040, 0.5), (2900, 0.5))):
 			p, q = crossing(v), crossing(v - 12)
 			at = p[3] + (p[-2] - p[3]) * t

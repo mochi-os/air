@@ -78,7 +78,7 @@ python3 cockpit/backs.py
 - `front.py` (the coaming, displays and head-up display), `shell.py` (walls, sills, consoles, the canopy's frame),
   `seat.py` and `hands.py` (the seat, stick, throttle and pedals), of the shapes in `kit.py` and `forms.py`.
 - `lining.py`: the finishes and how they are painted. `look.py`: draws it without Blender, from the eye or a photo's camera.
-- `reach.py`: every control can be clicked from the seat, every screen read, and nothing stands up through the coaming.
+- `reach.py`: every control can be clicked from the seat, every screen and lamp read, and nothing stands up through the coaming.
 - `sight.py`: no line of sight from anywhere the head goes gets out but through glass.
 - `backs.py`: no wall is first met from behind, which the game would not draw.
 - `unseen.py`: which faces the pilot can never see, wherever the head and the controls are; the build leaves them out, after
