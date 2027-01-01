@@ -114,12 +114,12 @@ def bomb(path, radius=5.48, closure=False, aft=-7.0, forward=7.0, height=1.596, 
 	return path / "b.glb", path / "b.json"
 
 
-def dressed(path, carried=False, shade=True, apart=False, rough=0.0, metal=0.0, thin=0.0):
+def dressed(path, carried=False, shade=True, apart=False, rough=0.0, metal=0.0, thin=0.0, over=False):
 	# A sheet of the fin's paint and one of bare metal, each half in deep shade:
 	# their colour (which may have `carried` the shade too) and their surface map
 	# (its `shade` unread by the material, or read from a map `apart`, or a finish
 	# `rough` or `metal` off its facts, or one off by `thin` along an edge of many
-	# narrow faces)
+	# narrow faces); or one laid `over` the other on the image
 	layout, surfaces, size, names = check.FACTS["layout"]["blu111"], check.FACTS["surfaces"]["value"], 64, ["fin", "metal"]
 	colour, surface = np.zeros((size, size, 3)), np.zeros((size, size, 3))
 	surface[..., 0] = 1.0
@@ -148,7 +148,7 @@ def dressed(path, carried=False, shade=True, apart=False, rough=0.0, metal=0.0, 
 	corner = np.arange(81).reshape(9, 9)
 	quads = np.stack([corner[:-1, :-1], corner[:-1, 1:], corner[1:, 1:], corner[:-1, :-1], corner[1:, 1:], corner[1:, :-1]], -1).ravel()
 	for i in range(2):
-		for raw, form, count, width in ((np.stack([x, (y + i) / 2], -1).astype("<f4"), 5126, 81, "VEC2"), (quads.astype("<u4"), 5125, len(quads), "SCALAR"), (np.stack([x, y, 0 * x + i], -1).astype("<f4"), 5126, 81, "VEC3")):
+		for raw, form, count, width in ((np.stack([x, (y + (0 if over else i)) / 2], -1).astype("<f4"), 5126, 81, "VEC2"), (quads.astype("<u4"), 5125, len(quads), "SCALAR"), (np.stack([x, y, 0 * x + i], -1).astype("<f4"), 5126, 81, "VEC3")):
 			accessors.append({"bufferView": view(raw.tobytes()), "componentType": form, "count": count, "type": width})
 		primitives.append({"attributes": {"TEXCOORD_0": 3 * i, "POSITION": 3 * i + 2}, "indices": 3 * i + 1, "material": i})
 	material = lambda name: {"name": name, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 1}}} | ({"occlusionTexture": {"index": 2 if apart else 1}} if shade else {})
@@ -200,6 +200,56 @@ class KitTest(unittest.TestCase):
 				("wide", 0.05, "the guidance group's body across"), ("strap", 0.1, "the raceway's strap 2 from the case's nose face"), ("height", -0.15, "the raceway's height over the case")):
 			with self.subTest(moved=name):
 				self.assertEqual(self.paveway(**{name: amount}), {what})
+
+	def paveway4(self, **off):
+		# a Paveway IV's own parts, each off its place by its key
+		at, layout, by = self.at("paveway4"), check.kind(check.FACTS["layout"], "paveway4"), lambda name: off.get(name, 0.0)
+		seeker, more, cover = (check.value(layout[k]) for k in ("seeker", "enhanced", "hardback"))
+		level, edge, crown = check.monotone(seeker["profile"]), check.monotone(cover["edge"]), check.monotone(cover["crown"])
+		bar = lambda s0, s1, low, high, half, finish, roll=0.0: turned(block(at(s1), at(s0), low, high, -half, half), roll) + (finish,)
+		joint, end = seeker["seams"][-1] + by("aft"), seeker["fairing"]["back"] + by("adapter")
+		pieces = [prism(at(60), at(6), 5.0, sides=64) + ("paint",), prism(at(-15.5), at(-22), 4.0 + by("wide"), sides=64) + ("kit",), prism(at(joint + 0.05), at(joint - 0.05), float(level(joint)) - 0.04, sides=64) + ("kit",),
+			prism(at(end), at(joint + 0.1), float(level(end)), sides=64) + ("kit",), prism(at(seeker["ring"]["back"]), at(seeker["ring"]["front"]), seeker["ring"]["outer"], sides=64) + ("kit",)]
+		for s in seeker["ports"]["stations"]:
+			pieces.append(bar(s - 0.35, s + 0.35, 3.9, float(level(s)) + 0.01, 0.35, "collar", seeker["ports"]["roll"] + by("port")))
+		lid = more["antennas"]
+		for name, roll in (("upper", 0), ("lower", 180)):
+			s, r = lid["station"] + by(name), lid["lid"]["radius"] + by(name + "_across") / 2
+			pieces.append(bar(s - r, s + r, 3.5, lid["lid"]["reach"][1] + by(name + "_top"), r, "kit", roll))
+		for i, (s, roll) in enumerate(more["panel"]["fasteners"]):
+			r = float(level(s)) + more["panel"]["height"]
+			pieces.append(bar(s - 0.2, s + 0.2, r - 0.1, r + 0.1, 0.2, "brass", roll + by(f"fastener_{i + 1}")))
+		run = more["conduit"]
+		front, back = run["width"][0][0], run["width"][-1][0]
+		middle = (front + back) / 2
+		high = float(level(middle) + check.monotone(run["height"])(middle)) + by("height")
+		pieces += [bar(front + by("front"), middle, 3.9, high, 0.3, "kit", run["roll"]), bar(middle, back, 3.9, high, 0.3, "kit", run["roll"])]
+		hold = more["release"]["block"]
+		pieces.append(bar(hold["front"] + by("block"), hold["back"] + by("block"), 4.3, hold["top"] + by("block_top"), 0.5, "collar"))
+		for name, s in (("tongue", 6.5), ("amidships", 34.0), ("tail", 61.0)):
+			pieces.append(bar(s - 1, s + 1, 4.0, float(crown(s)) + by(name + "_crown"), 0.05, "kit"))
+			for which, side in (("right", 1), ("left", -1)):
+				pieces.append(bar(s - 1, s + 1, 4.0, 4.5, 0.01, "kit", side * (float(edge(s)) + by(f"{name}_{which}"))))
+		for i, s in enumerate(cover["seats"]["stations"]):
+			for which, side in (("right", 1), ("left", -1)):
+				pieces.append(bar(s - 1, s + 1, 5.0, math.hypot(float(crown(s)) + cover["seats"]["height"], cover["seats"]["width"]) + by(f"seat_{i}_{which}"), 0.01, "kit", side * 38))
+		plug = cover["connector"]
+		pieces.append(bar(plug["station"] - 0.7 + by("connector"), plug["station"] + 0.7 + by("connector"), 6.3, plug["top"] + by("connector_top"), 0.7, "brass"))
+		return self.rows("paveway4", {"guidance", "enhanced", "hardback", "charging"}, pieces, at(seeker["tip"]) * INCH)
+
+	def test_a_paveway_4s_parts_fail_apart(self):
+		self.assertEqual(self.paveway4(), set())
+		for name, amount, what in (("aft", 0.2, "the tip to the guidance group's aft end"), ("adapter", 0.1, "the adapter's aft edge from the case's nose face"), ("wide", 0.05, "the guidance group's body across"),
+				("upper", 0.1, "the upper antenna cover's middle"), ("lower", 0.1, "the lower antenna cover's middle"), ("upper_across", 0.1, "the upper antenna cover across"), ("lower_across", 0.1, "the lower antenna cover across"),
+				("upper_top", 0.1, "the upper antenna cover's top off the axis"), ("lower_top", -0.1, "the lower antenna cover's top off the axis"), *((f"fastener_{i}", 2.5, f"the panel's fastener {i} off its place") for i in (1, 2, 3, 4)),
+				("front", 0.5, "the harness cover's front"), ("height", 0.15, "the harness cover's height off the group"), ("block", 0.1, "the release switch's block, its middle"), ("block_top", 0.1, "the release switch's block, its top off the axis"),
+				*((f"{part}_{side}", 1.5, f"the hardback's {side} edge {where}") for part, where in (("tongue", "on its tongue"), ("amidships", "amidships"), ("tail", "at its tail")) for side in ("right", "left")),
+				*((f"{part}_crown", 0.1, f"the hardback's crown {where}") for part, where in (("tongue", "on its tongue"), ("amidships", "amidships"), ("tail", "at its tail"))),
+				*((f"seat_{i}_{side}", -0.1, f"the {side} sway brace's flat at {s} in, its outer edge") for i, s in enumerate(check.value(check.FACTS["layout"]["paveway4"]["hardback"])["seats"]["stations"]) for side in ("right", "left")),
+				("connector", 0.1, "the hardback's connector, its middle"), ("connector_top", -0.1, "the hardback's connector, its top off the axis")):
+			with self.subTest(moved=name):
+				self.assertEqual(self.paveway4(**{name: amount}), {what})
+		self.assertEqual(len(self.paveway4(port=3)), 3)   # each port off its place
 
 	def strakes(self, bomb, roll=0.0, height=0.0, only=None):
 		# a JDAM kit's strakes, the one `only` (its number, its side) turned or cut down
@@ -381,6 +431,7 @@ class CheckTest(unittest.TestCase):
 		self.assertEqual(failing(metal=0.1), {"a finish's metalness off the facts', the worst"})
 		# a finish is judged by its area: an edge of many hair-thin faces, whose texels its neighbours share, is not it
 		self.assertEqual(failing(thin=0.3), set())
+		self.assertIn("the area wearing paint another place wears too, cm2", failing(over=True))
 		# a material that reads no shade, or reads it from a map of its own
 		for how in ({"shade": False}, {"apart": True}):
 			self.assertIn("materials without one map of shade and shine", failing(**how))

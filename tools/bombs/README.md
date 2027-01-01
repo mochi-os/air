@@ -14,7 +14,9 @@ round the body). The Air Force's plain bombs are `mk82` and `mk84`, on the BLU-1
 fin: the bare case on its own profile, smooth olive paint with one yellow band, and a closure in the charging well where
 the Navy's switch stands. `bsu49` is that Mk 82 on the BSU-49/B inflatable retarder (the Mk 82 AIR), whose lid goes and
 whose ballute fills on its `open` drive; `gbu12_plain`, `gbu38_plain`, `gbu54_plain`, `gbu10_plain` and `gbu31_plain` are
-the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
+the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. `paveway4` is the Typhoon's 500 lb Paveway IV
+(claude/plans/air-typhoon.md): the Enhanced Paveway II's guidance group with its two antennas, its cable run inside a cover
+along the top, and the `gbu12`'s wing group. The F/A-18C's BRU-32 racks are part of `fa18c.glb`
 (../fa18c), not these.
 
 ## Files
@@ -81,6 +83,11 @@ the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/
   through its nose and its thinning skins, the slot its wing folds into let in from its tip, and behind them, where the
   group has one, its aft casting's wedge, the pivots' covers and the latch release (`release()`) on the fin node, and four `wing_` nodes on the `open` drive, each turning about its pivot until
   the wings' tips stand the cited span apart.
+  A guidance group with `enhanced` is the Enhanced Paveway's (`enhanced()`): the two antennas' round covers with their lids,
+  the computer's panel and its screws, the cable's cover along the right side and the release switch on top; and a
+  layout with a `hardback` has the cover over the top of the case (`hardback()`), lofted from its two edges and its crown at
+  each station, the lugs standing through it, a flat for each sway brace, the dark slots beside its tongue and the connector at
+  its tail.
   A layout with a `laser` is the laser JDAM's (`laser()`): the steel ring, the seeker's body, dome and flat window in
   place of the sensor, the cable's cover swept along the belly over the strake kit to a sheet bolted to the tail kit, its
   branch round the left side and the box it ends in over the kit's door, and the straps, each run over the cover (`belt()`), the strake kit's two as well.
@@ -109,7 +116,8 @@ the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/
   them, its colour no darker where the shade is deep), left out with `--draft` for a build that has none;
   `layers()`, that no face lies on another turned the same way, where both would bake black (ends that meet stand a
   few hundredths of an inch off each other); `strips()`, that no island of the atlas is too thin to hold paint of its
-  own, and `smeared()`, that no face lies on it nearer edge-on than flat; `lettering()`, that the
+  own, `smeared()`, that no face lies on it nearer edge-on than flat, and `../islands.py` `doubled()`, that no two
+  places wear the same paint; `lettering()`, that the
   words on a kit lie on texels fine enough to read, and that each is in the finished paint; and `GUESSES`: each facts text that says it guessed, with what was guessed and why no source served.
 - `seen.py`: which parts of a build show anyone the back of a face, wherever its moving parts stand and whatever stays with
   the jet gone, down a slit a third of a millimetre wide.
@@ -118,7 +126,7 @@ the Air Force's guided bombs, the same kits on the plain Mk 82 and Mk 84. The F/
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- BOMB OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py BOMB OUT.glb OUT.json [--draft]      (BOMB: blu111, bsu86, gbu38, gbu12, blu110, gbu32, gbu16, blu117, gbu31, gbu10, gbu54, mk82, mk84, bsu49, or gbu12, gbu38, gbu54, gbu10 or gbu31 with _plain)
+    python3 -I check.py BOMB OUT.glb OUT.json [--draft]      (BOMB: blu111, bsu86, gbu38, gbu12, blu110, gbu32, gbu16, blu117, gbu31, gbu10, gbu54, paveway4, mk82, mk84, bsu49, or gbu12, gbu38, gbu54, gbu10 or gbu31 with _plain)
 
 The build paints an atlas (`layout.atlas` texels a side): every part's UVs unique, the case's and cone's skins
 unrolled in pieces, all laid out at the case's own scale (`DENSITY`, and a layout's own `density`, sets a finish coarser, and the

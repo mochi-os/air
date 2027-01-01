@@ -19,10 +19,11 @@ import numpy as np
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "verify"), str(HERE)]
+sys.path[:0] = [str(HERE.parent / "verify"), str(HERE), str(HERE.parent)]
 import model as verify  # noqa: E402
 from layers import layers  # noqa: E402
 import paint as painting  # noqa: E402
+from islands import doubled  # noqa: E402
 
 FACTS = json.loads((HERE / "facts.json").read_text())
 INCH = 0.0254
@@ -158,6 +159,12 @@ GUESSES = {
 	"layout.gbu31_plain.hung.where": (1, "the arming wire's and lanyard's paths while carried and the umbilical's route, the kit's and the Mk 84's: no photo found sees a hung round's top between the lugs close enough"),
 	"layout.gbu12_plain.finishes.where": (1, "the seeker dome's amber, read by eye off two photos in the shade of a wing"),
 	"layout.gbu10_plain.seeker.where": (1, "its guidance group's look, the GBU-12's of the 2020s: no photo of a live GBU-10 of those years was found"),
+	"layout.paveway4.enhanced.where": (2, "the height of the harness's cover and of the release switch's post, bar and block off the group: no photo sees either square side on; the left side's screws, the right side's in mirror"),
+	"layout.paveway4.groups.where": (1, "the words and numbers of the black labels on the guidance group: too small to read in the closest photo"),
+	"layout.paveway4.yellow.where": (1, "the yellow band's shade: no photo shows it beside a known colour in one light"),
+	"layout.paveway4.finishes.where": (1, "the dome's glass: a few pixels across in the one photo that looks into it by day"),
+	"layout.paveway4.stencils.where": (1, "the words of the yellow blocks on the case: worn past reading in every photo"),
+	"layout.paveway4.hung.where": (1, "where the switch's lanyard, the wing group's lanyard and the connector's cable leave the rack: the rack hides their upper ends"),
 	"layout.bsu49.fin.drum.where": (1, "the lid's face, which neither photo of the packed tail sees, and which quarter of the drum hangs uppermost: no photo found shows a hung BSU-49/B close enough"),
 	"layout.bsu49.fin.ballute.where": (1, "the scoops' mouths and how thick the cloth stands: the four open ballutes photographed are some 200 pixels across"),
 	"layout.bsu49.tail.where": (2, "the figures of the stock number under rust and of the smeared lot number; the stencil on the right quarter: the photos of the packed tail show none on two of the other three"),
@@ -193,6 +200,29 @@ def kind(table, name, bodies=None):
 	return {k: v for k, v in {**under, **entry}.items() if k not in ("base", "body") and v is not None}
 
 
+def monotone(knots):
+	# A line through (station, value) knots on a monotone cubic
+	# (Fritsch-Carlson), held level past its ends: the build's own, kept apart
+	# from it so that a fault in one shows in the other
+	x, y = (np.array(a, float) for a in zip(*knots))
+	step = np.diff(x)
+	slope = np.diff(y) / step
+	lean = np.concatenate([slope[:1], np.where(slope[:-1] * slope[1:] <= 0, 0, (slope[:-1] + slope[1:]) / 2), slope[-1:]])
+	for i, d in enumerate(slope):
+		reach = np.hypot(lean[i], lean[i + 1])
+		if d == 0:
+			lean[i : i + 2] = 0
+		elif reach > 3 * abs(d):
+			lean[i : i + 2] *= 3 * abs(d) / reach
+
+	def at(s):
+		s = np.clip(s, x[0], x[-1])
+		i = np.clip(np.searchsorted(x, s, "right") - 1, 0, len(step) - 1)
+		t, h = (s - x[i]) / step[i], step[i]
+		return (2 * t ** 3 - 3 * t ** 2 + 1) * y[i] + (t ** 3 - 2 * t ** 2 + t) * h * lean[i] + (3 * t ** 2 - 2 * t ** 3) * y[i + 1] + (t ** 3 - t ** 2) * h * lean[i + 1]
+	return at
+
+
 def shoulder(widths):
 	# how high a lug's drafted bail turns out to its flare, and the flare's
 	# lean, degrees from level, from its width fore and aft at four heights, two
@@ -215,6 +245,8 @@ def measure(bomb, glb, points):
 	radial = lambda p: np.hypot(p[:, 1], p[:, 2])
 	skin = materials(["paint"]).get("body", np.zeros((0, 3, 3)))
 	case = skin.reshape(-1, 3)
+	back = kind(FACTS["layout"], bomb).get("hardback")
+	bearing = np.concatenate([skin, materials(["kit"]).get("body", np.zeros((0, 3, 3)))]) if back else skin   # what the lugs stand on
 	out = []
 
 	def result(name, what, expected, measured, tolerance, unit="in"):
@@ -245,7 +277,7 @@ def measure(bomb, glb, points):
 	# cut away), MS3314 fig 1
 	if len(centres) == 2:
 		lug = lugs[0]
-		tops = [verify.cut(skin, (forward + side * 2 * INCH, 0, 0), (1, 0, 0)) for side in (-1, 1)]
+		tops = [verify.cut(bearing, (forward + side * 2 * INCH, 0, 0), (1, 0, 0)) for side in (-1, 1)]
 		line = float(np.mean([s[..., 1].max() for s in tops])) if all(len(s) for s in tops) else math.nan
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), (lug[:, 1].max() - line) / INCH, 0.06)
 		result("lug", "the forward lug's head across", value(facts["lug"]["width"]), np.ptp(lug[:, 2]) / INCH, 0.03)
@@ -258,14 +290,16 @@ def measure(bomb, glb, points):
 			result("lug", "the forward lug's flare from level", value(facts["lug"]["flare"]), lean, 2, "deg")
 	else:
 		result("lug", "the forward lug's top over the case beside it", value(facts["lug"]["height"]), math.nan, 0.06)
-	# the charging receptacle: the switch's centre (its brass and the well's
-	# red ring), or the closure's an Air Force bomb wears there. A kit's
-	# connector is brass too, so the brass counted is what stands at the ring
+	# the charging receptacle, where the bomb has one: the switch's centre (its
+	# brass and the well's red ring), or the closure's an Air Force bomb wears
+	# there. A kit's connector is brass too, so the brass counted is what
+	# stands at the ring
 	well = np.concatenate([t.reshape(-1, 3) for n, t in materials(["red", "closure"]).items() if n == "body"] or [np.zeros((0, 3))])   # the body's: a tail's pins are brass too
 	brass = np.concatenate([t.reshape(-1, 3) for n, t in materials(["brass"]).items() if n == "body"] or [np.zeros((0, 3))])
 	switch = np.concatenate([well, brass[np.abs(brass[:, 0] - (well[:, 0].min() + well[:, 0].max()) / 2) < 3 * INCH]]) if len(well) else well
 	at = (switch[:, 0].min() + switch[:, 0].max()) / 2 if len(switch) else math.nan
-	result("charging", "the switch's centre aft of the forward lug", value(facts["charging"]), (forward - at) / INCH, 0.05)
+	if "charging" in facts:
+		result("charging", "the switch's centre aft of the forward lug", value(facts["charging"]), (forward - at) / INCH, 0.05)
 	# the proximity sensor: its collar the cited diameter across its lobes; its
 	# radome's skirt, cut between the bosses' fronts and the ribs' rear ends,
 	# where but for the four tabs the section is the skirt's own, so its
@@ -309,23 +343,25 @@ def measure(bomb, glb, points):
 		guidance = facts["guidance"]
 		wide = value(guidance["diameter"]) / 2
 		seeker = kind(FACTS["layout"], bomb)["seeker"]["value"]
+		level = monotone(seeker["profile"]) if "profile" in seeker else lambda s: np.full(np.shape(s), wide)   # its body off the axis
+		aft_of = lambda p: gravity - p[:, 0] / INCH   # each point's station
 		seams, fairing = seeker["seams"], seeker["fairing"]
 		body = np.concatenate([materials([name]).get("body", np.zeros((0, 3, 3))) for name in sorted({seeker["group"], "kit"})])
 		section = verify.cut(body, (point_at(sum(seams[:2]) / 2), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(body) else np.zeros((0, 3))
 		result("guidance", "the guidance group's body across", value(guidance["diameter"]), 2 * float(np.median(radial(section))) / INCH if len(section) else math.nan, 0.03)
 		points = body.reshape(-1, 3)
-		dips = points[np.abs(radial(points) - (wide - 0.04) * INCH) < 0.005 * INCH] if len(points) else points
+		dips = points[np.abs(radial(points) - (level(aft_of(points)) - 0.04) * INCH) < 0.005 * INCH] if len(points) else points
 		# its dark ports, where it has any: each disc's middle from its place,
 		# and its width, read off the faces round there
 		ports, dark = seeker.get("ports"), materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
 		for s in ports["stations"] if ports else []:
 			turn = math.radians(ports["roll"])
-			place = np.array([point_at(s), wide * math.cos(turn) * INCH, wide * math.sin(turn) * INCH])
+			place = np.array([point_at(s), *(float(level(s)) * INCH * np.array([math.cos(turn), math.sin(turn)]))])
 			disc = dark[np.linalg.norm(dark - place, axis=1) < 1.6 * ports["radius"] * INCH] if len(dark) else dark
 			result("guidance", f"the port at {s} in off its place", 0, np.linalg.norm((disc.min(0) + disc.max(0)) / 2 - place) / INCH if len(disc) else math.nan, 0.1)
 			result("guidance", f"the port at {s} in across", 2 * ports["radius"], np.ptp(disc[:, 0]) / INCH if len(disc) else math.nan, 0.03)
 		band = materials(["band"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
-		band = band[np.abs(radial(band) - wide * INCH) < 0.005 * INCH] if len(band) else band
+		band = band[np.abs(radial(band) - level(aft_of(band)) * INCH) < 0.005 * INCH] if len(band) else band
 		aft = min((p[:, 0].min() for p in (dips, band) if len(p)), default=math.nan)
 		result("guidance", "the tip to the guidance group's aft end", value(guidance["length"]), (document["points"]["nose"][0] - aft) / INCH, 0.06)
 		# the ring fin round the seeker, front and back; and the adapter's aft
@@ -335,8 +371,71 @@ def measure(bomb, glb, points):
 		for what, station, place in (("the ring fin's front from the tip", seeker["ring"]["front"], max), ("the ring fin's back from the tip", seeker["ring"]["back"], min)):
 			result("guidance", what, station - seeker["tip"], (document["points"]["nose"][0] - place(hoop[:, 0])) / INCH if len(hoop) else math.nan, 0.05)
 		adapter = materials(["kit"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
-		adapter = adapter[(np.abs(adapter[:, 2]) < 0.3 * wide * INCH) & (adapter[:, 1] > 0.9 * wide * INCH) & (adapter[:, 1] < 1.02 * wide * INCH)] if len(adapter) else adapter
+		rim = float(level(fairing.get("skirt", fairing["back"]))) * INCH
+		out_ = adapter[:, 1] * (-1 if back else 1)   # underneath, where a cover over the top would hide it
+		adapter = adapter[(np.abs(adapter[:, 2]) < 0.3 * rim) & (out_ > 0.9 * rim) & (out_ < 1.02 * rim)] if len(adapter) else adapter
 		result("guidance", "the adapter's aft edge from the case's nose face", fairing.get("skirt", fairing["back"]), (point_at(0.0) - adapter[:, 0].min()) / INCH if len(adapter) else math.nan, 0.05)
+	more = kind(FACTS["layout"], bomb).get("enhanced")
+	if more:
+		# what the Paveway IV's group carries: the two antennas' covers, each
+		# cut through its lid; the access panel's four fasteners; the harness's
+		# cover on the right, its front and its height off the group; and the
+		# release switch's block on top
+		more, kitted = value(more), materials(["kit"]).get("body", np.zeros((0, 3, 3)))
+		cover = more["antennas"]
+		for roll, which in zip(cover["rolls"], ("upper", "lower")):
+			up = 1 if roll == 0 else -1
+			lid = verify.cut(kitted, (0, up * (sum(cover["lid"]["reach"]) / 2 - 0.1) * INCH, 0), (0, 1, 0)).reshape(-1, 3)
+			lid = lid[np.abs(lid[:, 0] - point_at(cover["station"])) < 2.5 * INCH] if len(lid) else lid
+			result("enhanced", f"the {which} antenna cover's middle", cover["station"], gravity - (lid[:, 0].min() + lid[:, 0].max()) / 2 / INCH if len(lid) else math.nan, 0.05)
+			result("enhanced", f"the {which} antenna cover across", 2 * cover["lid"]["radius"], np.ptp(lid[:, 2]) / INCH if len(lid) else math.nan, 0.03)
+			near = kitted.reshape(-1, 3)
+			near = near[np.hypot(near[:, 0] - point_at(cover["station"]), near[:, 2]) < 1.0 * INCH + cover["lid"]["radius"] * INCH] if len(near) else near
+			result("enhanced", f"the {which} antenna cover's top off the axis", cover["lid"]["reach"][1], (up * near[:, 1]).max() / INCH if len(near) else math.nan, 0.03)
+		studs = materials(["brass"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		for i, (s, roll) in enumerate(more["panel"]["fasteners"]):
+			off = float(level(s)) + more["panel"]["height"]
+			place = np.array([point_at(s), off * math.cos(math.radians(roll)) * INCH, off * math.sin(math.radians(roll)) * INCH])
+			head = studs[np.linalg.norm(studs - place, axis=1) < 2 * more["panel"]["head"] * INCH] if len(studs) else studs
+			result("enhanced", f"the panel's fastener {i + 1} off its place", 0, np.linalg.norm((head.min(0) + head.max(0)) / 2 - place) / INCH if len(head) else math.nan, 0.1)
+		run = more["conduit"]
+		turned = np.degrees(np.arctan2(kitted[..., 2], kitted[..., 1]))
+		ridge = kitted[(np.abs(turned - run["roll"]) < 15).all(1) & (kitted[..., 0] < point_at(run["width"][0][0] - 3)).all(1)].reshape(-1, 3) if len(kitted) else np.zeros((0, 3))   # clear of the seeker's ring
+		proud = radial(ridge) / INCH - level(aft_of(ridge)) if len(ridge) else np.zeros(0)
+		ahead, height = ridge[proud > 0.15], monotone(run["height"])
+		result("enhanced", "the harness cover's front", run["width"][0][0], aft_of(ahead).min() if len(ahead) else math.nan, 0.3)
+		middle = (run["width"][0][0] + run["width"][-1][0]) / 2
+		there = proud[np.abs(aft_of(ridge) - middle) < 1.5] if len(ridge) else proud
+		result("enhanced", "the harness cover's height off the group", float(height(middle)), there.max() if len(there) else math.nan, 0.08)
+		hold = more["release"]["block"]
+		black = materials(["collar"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		block = black[(np.abs(aft_of(black) - (hold["front"] + hold["back"]) / 2) < 1.2) & (black[:, 1] > (float(level(hold["front"])) + 0.5) * INCH)] if len(black) else black
+		result("enhanced", "the release switch's block, its middle", (hold["front"] + hold["back"]) / 2, gravity - (block[:, 0].min() + block[:, 0].max()) / 2 / INCH if len(block) else math.nan, 0.05)
+		result("enhanced", "the release switch's block, its top off the axis", hold["top"], block[:, 1].max() / INCH if len(block) else math.nan, 0.03)
+	if back:
+		# the cover over the case's top: how far round its edges lie, on its
+		# tongue, amidships and at its tail, and its crown off the axis; each
+		# flat its rack's sway braces bear on, at its outer edge; and its
+		# connector
+		cover, kitted = value(back), materials(["kit"]).get("body", np.zeros((0, 3, 3)))
+		edge, crown, lip = monotone(cover["edge"]), monotone(cover["crown"]), monotone(cover["lip"])
+		for what, s in (("on its tongue", 6.5), ("amidships", 34.0), ("at its tail", 61.0)):
+			around = verify.cut(kitted, (point_at(s), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(kitted) else np.zeros((0, 3))
+			around = around[around[:, 1] > 0] if len(around) else around
+			turns = np.degrees(np.arctan2(around[:, 2], around[:, 1])) if len(around) else np.zeros(0)
+			for side, which in ((1, "right"), (-1, "left")):
+				result("hardback", f"the hardback's {which} edge {what}", float(edge(s)), (side * turns).max() if len(turns) else math.nan, 0.8, "deg")
+			result("hardback", f"the hardback's crown {what}", float(crown(s)), around[:, 1].max() / INCH if len(around) else math.nan, 0.05)
+		seats = cover["seats"]
+		for s in seats["stations"]:
+			around = verify.cut(kitted, (point_at(s), 0, 0), (1, 0, 0)).reshape(-1, 3) if len(kitted) else np.zeros((0, 3))
+			for side, which in ((1, "right"), (-1, "left")):
+				half = around[side * around[:, 2] > 0] if len(around) else around
+				result("hardback", f"the {which} sway brace's flat at {s} in, its outer edge", math.hypot(float(crown(s)) + seats["height"], seats["width"]), radial(half).max() / INCH if len(half) else math.nan, 0.04)
+		brass = materials(["brass"]).get("body", np.zeros((0, 3, 3))).reshape(-1, 3)
+		brass = brass[brass[:, 1] > float(crown(cover["connector"]["station"])) * INCH] if len(brass) else brass
+		result("hardback", "the hardback's connector, its middle", cover["connector"]["station"], gravity - (brass[:, 0].min() + brass[:, 0].max()) / 2 / INCH if len(brass) else math.nan, 0.05)
+		result("hardback", "the hardback's connector, its top off the axis", cover["connector"]["top"], brass[:, 1].max() / INCH if len(brass) else math.nan, 0.03)
 	race = kind(FACTS["layout"], bomb).get("raceway")
 	if race:
 		# a laser kit's cable raceway along the case's side: each steel strap
@@ -497,7 +596,7 @@ def measure(bomb, glb, points):
 	result("tail", "the points file's tail on the fin's end", whole[:, 0].min() / INCH, p["tail"][0] / INCH, 0.05)
 	# the mount on the case's top midway between the lugs, read on a cut there:
 	# the case is widest elsewhere on a body whose profile peaks ahead of them
-	middle = verify.cut(skin, ((centres[0] + centres[1]) / 2, 0, 0), (1, 0, 0)) if len(centres) == 2 else np.zeros((0, 3))
+	middle = verify.cut(bearing, ((centres[0] + centres[1]) / 2, 0, 0), (1, 0, 0)) if len(centres) == 2 else np.zeros((0, 3))
 	result("mount", "the mount on the case's top between the lugs", middle[..., 1].max() / INCH if len(middle) else math.nan, p["mount"][1] / INCH, 0.05)
 	for i, c in enumerate(centres):
 		result("lugs", f"the points file's {('forward', 'aft')[i]} lug over its lug", c / INCH, p["lugs"][i][0] / INCH, 0.05)
@@ -718,10 +817,12 @@ def paint(bomb, glb):
 	deep = np.concatenate(deep) if deep else np.zeros(0)
 	narrow = strips(np.concatenate(laid), np.concatenate(sizes), next(iter(pictures.values())).shape[1]) if laid else math.nan
 	smear = smeared(np.concatenate(stood), np.concatenate(laid), np.concatenate(finishes), next(iter(pictures.values())).shape[1]) if laid else math.nan
+	twice = doubled(np.concatenate(stood), np.concatenate(laid), next(iter(pictures.values())).shape[1]) if laid else math.nan
 	row = lambda name, what, expected, measured, tolerance: {"fact": name, "what": what, "expected": expected, "measured": round(float(measured), 3), "tolerance": tolerance, "unit": ""}
 	return [row("maps", "materials without one map of shade and shine", 0, bare, 0),
 		row("strips", "the area on islands of the atlas under two texels across, cm2", 0, narrow * 1e4, 0.01),
 		row("smears", "the area laid on the atlas nearer edge-on than flat, cm2", 0, smear * 1e4, 0.5),
+		row("doubles", "the area wearing paint another place wears too, cm2", 0, twice * 1e4, 0.5),
 		row("shine", "a finish's roughness off the facts', the worst", 0, max(rough, default=math.nan), 0.05),
 		row("shine", "a finish's metalness off the facts', the worst", 0, max(metal, default=math.nan), 0.05),
 		row("shade", "the colour in deep shade over the open colour", 1, np.median(deep) if len(deep) >= 20 else math.nan, 0.1)]

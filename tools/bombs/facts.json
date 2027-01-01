@@ -5458,6 +5458,79 @@
 				"source": "layout",
 				"where": "the seams down the ballute's faces and corners, which the photos show as thin dark lines (wm-mk82air-f111f), and round it at its notch and its band's back; their hems' width, shade and stitching guessed"
 			}
+		},
+		"paveway4": {
+			"base": "gbu12_plain",
+			"about": "The RAF's Paveway IV, as Typhoons carry it: the Paveway II's seeker, canards and wing group with its own electronics, satellite antennas and proximity antennas in the guidance group, and a hardback over the Mk 82 case; all light grey, one yellow band",
+			"profile": {
+				"value": [[0.0, 2.323], [2.0, 2.83], [4.0, 3.3], [5.33, 3.58], [7.57, 3.9], [10.0, 4.232], [12.0, 4.479], [14.0, 4.687], [16.0, 4.861], [18.0, 5.004], [20.0, 5.119], [22.0, 5.208], [24.0, 5.276], [26.0, 5.325], [28.0, 5.359], [30.0, 5.381], [32.0, 5.393], [34.0, 5.4], [42.0, 5.4], [44.0, 5.353], [46.0, 5.287], [48.0, 5.202], [50.0, 5.098], [52.0, 4.975], [54.0, 4.837], [56.0, 4.688], [58.5, 4.491]],
+				"unit": "in",
+				"source": "photo match",
+				"where": "the Mk 82's own (layout.mk82.profile), fuller by up to 0.1 in over the nose, where the yellow band's two edges read 3.72 and 3.83 in off the axis at 5.33 and 7.57 in on mod45150682 (right side, in flight), mod45150679 (left side) and mod45150681 (right side close up), their cameras solved together with the round's own shape (references/research/paveway4-2027-01-01/solve5.py: 1.4, 2.9 and 4.3 px rms)",
+				"uncertainty": 0.15
+			},
+			"seeker": {
+				"value": {"tip": -45.45, "group": "kit", "housing": {"radius": 1.62, "back": -38.8}, "ring": {"front": -38.8, "back": -36.0, "outer": 3.1, "inner": 2.98}, "struts": {"rolls": [45, 135, 225, 315], "outline": [[-41.3, 1.5], [-39.1, 2.95], [-39.1, 3.02], [-37.5, 3.02], [-38.75, 1.5]], "thickness": 0.12}, "cone": [[-34.4, 0.8], [-25.5, 4.01]], "radius": 4.0, "seams": [-22.5, -15.0, -3.45], "band": {"front": -15.0, "back": -10.2}, "fairing": {"back": 5.3}, "screws": {"stations": [], "count": 8, "roll": 21.5, "radius": 0.25, "height": 0.05}, "canards": {"rolls": [45, 135, 225, 315], "outline": [[-15.4, 3.8], [-11.0, 8.9], [-1.15, 8.9], [-1.15, 3.8]], "thickness": 0.35, "bevel": 0.5, "edge": 0.06, "boss": {"station": -12.4, "radius": 1.2, "height": 0.03, "finish": "collar", "hub": {"radius": 0.85, "height": 0.5}}}, "decals": {"canards": {"front": -6.15, "back": -2.15, "low": 6.95, "high": 7.9, "side": -1}}, "dome": {"length": 2.5, "skirt": 0.45, "radius": 1.56, "rim": 0.14}, "ports": {"roll": 242.3, "stations": [-21.25, -20.17, -19.06], "radius": 0.35}, "profile": [[-34.4, 0.8], [-33, 1.32], [-31, 1.98], [-28, 3.08], [-26.6, 3.6], [-25.5, 3.92], [-24.5, 4.07], [-23.5, 4.11], [-22.5, 4.11], [-21, 4.08], [-19, 4.0], [-16, 3.99], [-12, 4.12], [-7, 4.21], [-3.45, 4.23], [0, 4.2], [3, 4.1], [5.3, 3.95]]},
+				"unit": "in",
+				"source": "photo match",
+				"where": "mod45150682 (right side, in flight), mod45150679 (left side) and mod45150681 (right side close up), their cameras solved together with the round's own shape (references/research/paveway4-2027-01-01/solve5.py: 1.4, 2.9 and 4.3 px rms): the cone and the group behind it on their own line (profile), the joints, the three ports; its canards, ring, housing and dome stand where the GBU-12's do within 0.3 in, and take their sizes (layout.gbu12_plain.seeker). Its head hangs on its swivel in every photo of a parked round; it is built straight, as it flies. The socket under each canard read on the close up",
+				"uncertainty": 0.4
+			},
+			"enhanced": {
+				"value": {"antennas": {"rolls": [0, 180], "station": -21.9, "seat": {"radius": 1.66, "reach": [3.3, 4.26], "bend": 0.05}, "lid": {"radius": 1.78, "reach": [4.2, 4.62], "bend": 0.14}, "screws": {"apart": 2.0, "radius": 0.14}}, "panel": {"edge": [-22.54, -16.6, 56, 124], "height": 0.035, "corner": 0.3, "head": 0.24, "slot": [0.11, 0.72], "fasteners": [[-17.7, 62], [-21.87, 62], [-17.7, 118], [-21.87, 118]]}, "conduit": {"roll": 92, "round": 2.3, "across": [-1, -0.97, -0.88, -0.72, -0.5, -0.25, 0, 0.25, 0.5, 0.72, 0.88, 0.97, 1], "width": [[-21.9, 0.5], [-21.7, 1.2], [-21.2, 1.9], [-20.3, 2.3], [-16.8, 2.45], [-15.2, 2.3], [-13.5, 2.15], [1.6, 2.1], [2.6, 1.5]], "height": [[-21.9, 0.05], [-21.7, 0.35], [-21.2, 0.7], [-20.3, 0.95], [-16.8, 0.95], [-15.2, 0.75], [-13.5, 0.66], [0.8, 0.6], [2.6, 0.12]]}, "lid": {"outline": [[-14.0, -7], [-14.0, 7], [-12.8, 15], [-11.55, 7], [-11.55, -7], [-12.8, -15]], "height": 0.09, "finish": "cable"}, "release": {"plate": {"front": -6.3, "back": -1.9, "width": 1.0, "height": 0.2}, "post": {"station": -5.5, "radius": 0.36, "top": 5.3}, "bar": {"reach": 4.95, "radius": 0.08, "proud": 0.3}, "block": {"front": -3.0, "back": -2.0, "width": 1.1, "top": 5.25}}, "screws": [[-22.9, 53, 0.25, "metal"], [-22.9, 125, 0.25, "metal"], [-22.9, 235, 0.25, "metal"], [-22.9, 307, 0.25, "metal"], [-17.15, 48, 0.2, "metal"], [-17.15, 130, 0.2, "metal"], [-17.15, 230, 0.2, "metal"], [-17.15, 312, 0.2, "metal"], [-4.6, 57.5, 0.2, "metal"], [-4.6, 147.5, 0.2, "metal"], [-4.6, 237.5, 0.2, "metal"], [-4.6, 327.5, 0.2, "metal"], [0.05, 65, 0.2, "metal"], [0.05, 114, 0.2, "metal"], [0.05, 246, 0.2, "metal"], [0.05, 295, 0.2, "metal"], [-10.5, 151, 0.24, "brass"], [-10.6, 260, 0.24, "brass"], [-24.6, 0, 0.12, "metal"], [-28.5, -37, 0.14, "metal"], [-17.0, 1.4, 0.1, "metal"], [-13.9, 28, 0.1, "metal"], [-9.15, -17, 0.1, "metal"], [-9.15, 17, 0.1, "metal"], [-8.3, -17, 0.1, "metal"], [-8.3, 17, 0.1, "metal"], [-28.85, 67.5, 0.14, "metal"], [-28.85, 112.5, 0.14, "metal"], [-31.45, 90, 0.14, "metal"], [-28.85, 247.5, 0.14, "metal"], [-28.85, 292.5, 0.14, "metal"], [-31.45, 270, 0.14, "metal"]]},
+				"unit": "in",
+				"source": "photo match",
+				"where": "(station, roll) of each fitting cast onto that line through the same cameras, and twzpaveway4trolley and twzpaveway4loading, their cameras set on the same shape (resect.py): the two antennas' covers, 3.6 in across and 0.5 in over the skin; the access panel on the right, its four fasteners and the harness's cover that runs over it to the collar; the six-sided lid, the release switch and the screws. The left side's screws are the right side's in mirror where no photo sees them, and the heights of the cover and the switch's parts are read by eye",
+				"uncertainty": 0.4
+			},
+			"hardback": {
+				"value": {"edge": [[0.5, 13.5], [4, 15], [6, 15.8], [7.4, 19.5], [9, 26], [10.8, 32.5], [12.7, 40], [14.7, 46], [17, 50], [20, 52], [46, 52], [49.5, 49.5], [51.5, 46], [53.5, 39], [55.5, 31], [58, 24], [60, 21], [66.3, 20.5]], "crown": [[0.5, 4.25], [3, 4.46], [5.7, 4.88], [7.9, 5.24], [10.5, 5.53], [13, 5.78], [16, 6.17], [19, 6.5], [23, 6.55], [44, 6.55], [47, 6.52], [53.9, 6.3], [59.5, 6.08], [64, 5.7], [66.3, 5.2]], "lip": [[0.5, 0.03], [4, 0.12], [6, 0.3], [9, 0.42], [14, 0.45], [50, 0.45], [56, 0.4], [64, 0.3], [66.3, 0.1]], "slots": {"front": 0.5, "back": 5.2, "width": 1.8}, "plates": {"length": 3.0, "width": 2.1, "height": 0.06}, "seats": {"stations": [23.6, 43.9], "length": 4.8, "width": 1.75, "roll": 24, "height": -0.14, "round": 2.4}, "connector": {"station": 56.6, "radius": 0.72, "top": 7.2, "ring": 0.3, "well": {"station": 56.8, "length": 5.2, "width": 1.9, "corner": 0.5}}},
+				"unit": "in",
+				"source": "photo match",
+				"where": "its edge (station, roll) cast from mod45150682 (right side, in flight), mod45150679 (left side) and mod45150681 (right side close up), their cameras solved together with the round's own shape (references/research/paveway4-2027-01-01/solve5.py: 1.4, 2.9 and 4.3 px rms); its crown's line from mod45150682 and twzpaveway4loading; its front slots from twzpaveway4trolley; the sway braces' seats from mod45150681 and twzpaveway4loading; the plates round the lugs and the connector's place from thinkdefencepaveway4. The connector's own size is the GBU-12 raceway's",
+				"uncertainty": 0.4
+			},
+			"groups": {
+				"value": [{"profile": [[-34.4, 0.8], [-33, 1.32], [-31, 1.98], [-28, 3.08], [-26.6, 3.6], [-25.5, 3.92], [-24.5, 4.07], [-23.5, 4.11], [-22.5, 4.11], [-21, 4.08], [-19, 4.0], [-16, 3.99], [-12, 4.12], [-7, 4.21], [-3.45, 4.23], [0, 4.2], [3, 4.1], [5.3, 3.95]], "stencils": [{"station": [-31.2, -28.1], "arc": [-0.95, 0.95], "colour": [40, 40, 44], "oval": true, "stroke": 0.05, "opacity": 0.75}, {"station": [-19.5, -17.1], "arc": [4.44, 7.84], "sides": ["right"], "colour": [46, 46, 50], "filled": true, "opacity": 0.96}, {"station": [-18.9, -17.25], "arc": [5.65, 7.8], "sides": ["right"], "colour": [222, 224, 224], "even": true, "height": 0.6, "upward": true, "text": ["GUIDANCE AND CONTROL", "MAU-169 (UK) 94271", "NSN 1325-99-017-4402", "DATE OF MFR 06/08"]}, {"station": [-19.3, -18.1], "arc": [4.58, 5.44], "sides": ["right"], "colour": [222, 224, 224], "code": 14, "seed": 41}, {"station": [-21.99, -18.26], "arc": [2.62, 3.22], "sides": ["right"], "colour": [46, 46, 50], "filled": true, "opacity": 0.96}, {"station": [-21.8, -18.45], "arc": [2.7, 3.14], "sides": ["right"], "colour": [222, 224, 224], "even": true, "height": 0.62, "text": ["SN  201173", "94271 1438702-3 UK 0608"]}, {"station": [-21.6, -18.6], "arc": [2.7, 3.2], "sides": ["left"], "colour": [46, 46, 50], "filled": true, "opacity": 0.9}, {"station": [-16.1, -15.45], "arc": [7.01, 7.94], "sides": ["right"], "colour": [40, 40, 44], "height": 0.7, "upward": true, "text": ["IN 1173"]}, {"station": [-8.1, -7.05], "arc": [5.03, 7.0], "sides": ["right"], "colour": [46, 46, 50], "filled": true, "opacity": 0.96}, {"station": [-7.95, -7.2], "arc": [5.11, 6.93], "sides": ["right"], "colour": [222, 224, 224], "even": true, "height": 0.62, "upward": true, "text": ["CONTROL UNIT", "94271 1436118"]}]}],
+				"unit": "in",
+				"source": "layout",
+				"where": "the proximity antennas' ovals, the two black labels ahead of the canards and the one behind the lid, each where mod45150681 and twzpaveway4trolley have it; the words on them guessed, too small to read, their numbers made up, since no model wears a real one's"
+			},
+			"charging": null,
+			"bands": {
+				"value": [{"station": [5.5, 7.6]}],
+				"unit": "in",
+				"source": "photo match",
+				"where": "mod45150682 (right side, in flight), mod45150679 (left side) and mod45150681 (right side close up), their cameras solved together with the round's own shape (references/research/paveway4-2027-01-01/solve5.py: 1.4, 2.9 and 4.3 px rms): one yellow band right behind the collar, 5.33 to 7.57 in, its front edge a little under the collar's",
+				"uncertainty": 0.2
+			},
+			"yellow": {
+				"value": [238, 190, 20],
+				"source": "photo match",
+				"where": "sRGB, the band in the sun on twzpaveway4loading and twzpaveway4trolley, read by eye against the grey beside it"
+			},
+			"finishes": {
+				"value": {"paint": [143, 152, 156], "fin": [155, 163, 170], "sensor": [214, 203, 185], "collar": [28, 24, 18], "metal": [176, 156, 120], "brass": [197, 164, 123], "red": [205, 40, 36], "cable": [70, 70, 66], "kit": [155, 163, 170], "dome": [150, 140, 118], "decal": [218, 43, 36], "band": [155, 163, 170], "nose": [190, 188, 184], "chromate": [204, 189, 161], "strap": [176, 178, 178], "closure": [28, 24, 18]},
+				"source": "photo match",
+				"where": "sRGB. the kit's grey as the GBU-12's; the case by its share of the kit's light on mod45150679, 0.83 to 0.86 of it in linear light in each colour (puck.py); the dome's glass read by eye off mod45150682"
+			},
+			"surfaces": {
+				"value": {"paint": [0.62, 0]},
+				"source": "layout",
+				"where": "the case's flat grey shines as the kit's beside it does in every photo"
+			},
+			"stencils": {
+				"value": [{"station": [30.0, 38.8], "arc": [-1.5, 3.2], "colour": [226, 178, 40], "opacity": 0.7, "even": true, "height": 0.62, "text": ["BOMB HE AC 500LB", "MK 82E", "FILLED PBXN-109", "LOT  RUK 08F001-003", "NET WT 226 KG", "DATE FILLED  06/08"]}, {"station": [17.3, 28.4], "arc": [1.05, 1.9], "sides": ["right"], "colour": [226, 178, 40], "opacity": 0.6, "height": 0.9, "text": ["PW4/0608/003"]}],
+				"unit": "in",
+				"source": "layout",
+				"where": "two yellow blocks on each side of the case, 30 to 39 in, and the line ahead of the right one, where mod45150679, mod45150681 and mod45150682 have them; their words guessed, too worn to read, their numbers made up"
+			},
+			"hung": {
+				"value": [{"diameter": 0.05, "finish": "cable", "path": [[-2.5, 0, 5.1], [1.0, 0, 5.35], [7.7, 0, 5.95], [12.4, 0, 6.35], [17.0, 0.1, 7.1], [19.0, 0.15, 7.6]]}, {"diameter": 0.08, "finish": "metal", "path": [[44, -1.0, 7.4], [47, -3.05, 6.1], [50, -4.35, 5.05], [53, -5.1, 3.95], [57, -5.35, 2.2], [60.5, -5.2, 0.6], [62.35, -4.98, -0.33]]}, {"diameter": 1.3, "finish": "collar", "sides": 12, "path": [[56.6, 0, 6.95], [56.6, 0, 7.5], [56.6, 0, 8.0]]}, {"diameter": 0.6, "finish": "cable", "path": [[56.6, 0, 7.9], [56.2, 0, 8.35], [55.2, 0, 8.6], [53.6, 0, 8.7]]}],
+				"unit": "in",
+				"source": "layout",
+				"where": "what stays with the jet: the release switch's lanyard from its block to the rack (mod45150681), the wing group's lanyard along the left side to its latch (mod45150679), and the rack's cable to the connector; where each leaves the rack is guessed"
+			}
 		}
 	},
 	"bsu86": {
@@ -5948,6 +6021,25 @@
 			"source": "photo match",
 			"where": "its widest, flat side to flat side: as the depth",
 			"uncertainty": 6
+		}
+	},
+	"paveway4": {
+		"base": "gbu12_plain",
+		"charging": null,
+		"weight": {
+			"value": 680,
+			"unit": "lb",
+			"source": "raytheonpaveway4",
+			"where": "'Weight 680 lbs (308 kg)'",
+			"also": "wikipedia 500 lb (230 kg), the warhead's class"
+		},
+		"length": {
+			"value": 131,
+			"unit": "in",
+			"source": "raytheonpaveway4",
+			"where": "'Length 131 in (3.33 m)'",
+			"also": "weaponsystems.net 3.1 m. The wing group ends 1.2 in past where this length leaves it, as the GBU-12's does (gbu12.length)",
+			"uncertainty": 1.4
 		}
 	}
 }

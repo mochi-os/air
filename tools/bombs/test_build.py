@@ -693,7 +693,7 @@ class RepeatTest(unittest.TestCase):
 	def setUpClass(cls):
 		cls.folder = tempfile.TemporaryDirectory()
 		with ThreadPoolExecutor(3) as pool:
-			twice = [(kind, n) for kind in ("gbu10", "gbu54", "bsu86", "bsu49") for n in (0, 1)]
+			twice = [(kind, n) for kind in ("gbu10", "gbu54", "bsu86", "bsu49", "paveway4") for n in (0, 1)]
 			cls.built = dict(zip(twice, pool.map(lambda at: build(f"{at[0]}-{at[1]}", "--draft", bomb=at[0], folder=cls.folder.name)[:2], twice)))
 		cls.built["blu111", 0], cls.built["blu111", 1] = (BUILT["glb"], BUILT["points"]), BUILT["twice"]
 
@@ -709,15 +709,16 @@ class RepeatTest(unittest.TestCase):
 
 	def test_no_back_of_a_face_shows(self):
 		# but down cracks too fine to see, for which pack.py draws a part on both
-		# sides: beside the GBU-54's straps and seeker, and along the edges of the
-		# GBU-10's arms, where a line alone gets in and several never do
+		# sides: beside the GBU-54's straps and seeker, along the edges of the
+		# GBU-10's arms, and between the Paveway IV's cover and the slots
+		# beside its tongue, where a line alone gets in and several never do
 		def shown(case):
 			(kind, hits), out = case, Path(self.folder.name) / f"{case[0]}-{case[1]}-seen.json"
 			code = f"import sys; sys.path.insert(0, {str(HERE)!r}); import seen; seen.HITS = {hits}; seen.main()"
 			run = subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", code, "--", *map(str, self.built[kind, 0]), str(out)], capture_output=True, text=True)
 			self.assertEqual(run.returncode, 0, run.stdout[-2000:] + run.stderr[-2000:])
 			return set(json.loads(out.read_text()))
-		cases = {("blu111", 1): set(), ("gbu10", 1): {"fin"}, ("gbu10", 6): set(), ("gbu54", 1): {"body"}}   # the lines that must reach a back, and the parts that may show theirs
+		cases = {("blu111", 1): set(), ("gbu10", 1): {"fin"}, ("gbu10", 6): set(), ("gbu54", 1): {"body"}, ("paveway4", 1): {"body"}, ("paveway4", 6): set()}   # the lines that must reach a back, and the parts that may show theirs
 		with ThreadPoolExecutor(3) as pool:
 			for case, found in zip(cases, pool.map(shown, cases)):
 				with self.subTest(case):
