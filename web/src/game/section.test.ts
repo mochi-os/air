@@ -3,7 +3,7 @@
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
 import * as THREE from 'three'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { section } from './section'
 
 // Rays cast through a model's section meet what they meet in the whole of it.
@@ -26,6 +26,9 @@ describe('the section of a model', () => {
     const part = new THREE.SphereGeometry(0.7, 20, 16)
     part.setDrawRange(300, 600)
     add(part, seen(THREE.DoubleSide), (o) => o.position.set(0.5, 2.2, 0))
+    const swept = new THREE.SphereGeometry(0.6, 20, 16)
+    swept.morphAttributes.position = [new THREE.Float32BufferAttribute(Float32Array.from(swept.attributes.position.array, (v, i) => v + (i % 3 === 2 ? 0.5 : 0.1)), 3)]
+    add(swept, seen(THREE.FrontSide), (o) => (o.position.set(-0.4, -1.6, -0.3), ((o as THREE.Mesh).morphTargetInfluences![0] = 0.8)))
     const bent = new THREE.BoxGeometry(2, 0.3, 0.6, 8, 1, 1)
     const count = bent.attributes.position.count
     bent.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(count * 4), 4))
@@ -65,6 +68,15 @@ describe('the section of a model', () => {
       }
       expect(hits).toBeGreaterThan(60)
     })
+
+  // Every corner of an airframe worked out as if it were bent held the flight for a tenth of a second as the jet came.
+  it('works out in full only the corners it keeps, and those of a shape that is bent', () => {
+    const root = model(), read = vi.spyOn(THREE.Mesh.prototype, 'getVertexPosition'), skinned = vi.spyOn(THREE.SkinnedMesh.prototype, 'getVertexPosition')
+    section(root, 'z', 50)
+    const names = new Set([...read.mock.contexts, ...skinned.mock.contexts].map((mesh) => ((mesh as THREE.SkinnedMesh).isSkinnedMesh ? 'boned' : (mesh as THREE.Mesh).morphTargetInfluences ? 'swept' : 'plain')))
+    vi.restoreAllMocks()
+    expect([...names].sort()).toEqual(['boned', 'swept'])
+  })
 
   it('holds few of its triangles, and none of a model the plane misses', () => {
     const root = model()

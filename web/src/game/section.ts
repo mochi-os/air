@@ -20,9 +20,15 @@ export function section(root: THREE.Object3D, axis: 'x' | 'y' | 'z', at: number)
     const position = mesh.isMesh && (mesh.geometry.attributes.position as THREE.BufferAttribute | undefined)
     if (!position || !mesh.material) return
     const place = (i: number) => mesh.getVertexPosition(i, point).applyMatrix4(mesh.matrixWorld)
+    // where a corner stands along the axis: of a shape nothing bends, without the rest of it
+    const bent = (mesh as THREE.SkinnedMesh).isSkinnedMesh || mesh.morphTargetInfluences?.some((weight) => weight !== 0)
+    const e = mesh.matrixWorld.elements
+    const along = bent
+      ? (i: number) => place(i).getComponent(row)
+      : (i: number) => e[row] * position.getX(i) + e[row + 4] * position.getY(i) + e[row + 8] * position.getZ(i) + e[row + 12]
     const beyond = new Uint8Array(position.count) // which side of the plane each corner is on: 1 or 2, and 3 on it
     for (let i = 0; i < position.count; i++) {
-      const off = place(i).getComponent(row) - at
+      const off = along(i) - at
       beyond[i] = off < 0 ? 1 : off > 0 ? 2 : 3
     }
     // a model turned inside out by its placing keeps the faces it had

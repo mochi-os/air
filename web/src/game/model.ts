@@ -7,6 +7,7 @@
 // texture path cannot run: strip the texture references, parse, then decode the
 // images in-process.
 import * as THREE from 'three'
+import { lay } from './lay'
 import { unpacking } from './unpack'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js'
@@ -83,7 +84,7 @@ export type Captured = {
 
 // textures maps each material's baseColor/emissive/normal/metallicRoughness
 // image bytes by material name, following KTX2 sources into the basisu
-// extension.
+// extension: the file's own bytes, which decode copies as it takes each up.
 export function textures(parts: Parts): Record<string, Captured> {
   const out: Record<string, Captured> = {}
   const images = parts.json.images || []
@@ -104,7 +105,7 @@ export function textures(parts: Parts): Record<string, Captured> {
     if (sources.has(si)) return sources.get(si)!
     const bv = views[im.bufferView]
     const source = {
-      bytes: parts.bin.slice(
+      bytes: parts.bin.subarray(
         bv.byteOffset || 0,
         (bv.byteOffset || 0) + bv.byteLength
       ),
@@ -288,7 +289,7 @@ export async function decode(
     const buffer =
       bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
         ? bytes.buffer
-        : bytes.slice().buffer
+        : (await lay([bytes])).buffer // one of its own, which the transcoder's worker keeps
     const texture = await loaderInternal._createTexture(buffer as ArrayBuffer)
     texture.colorSpace = srgb
       ? THREE.SRGBColorSpace
@@ -565,8 +566,9 @@ export const RETURNED =
 // A glass finish is drawn as the photos show glass, in two passes over the same
 // faces: pane() multiplies what is already drawn by the light the pane lets
 // through, colour by colour and by the angle each line of sight meets it, and
-// glaze() then adds the light it reflects. Both faces are drawn, so a view
-// through both sides of the canopy passes two panes, as through the real one.
+// glaze() then adds the light it reflects. The pane is drawn on both its faces,
+// so a view through both sides of the canopy passes two panes, as through the
+// real one; the reflection on its outer faces alone.
 // The fog fades both with distance: the pane toward letting all through, the
 // reflection toward nothing (fog is already in what lies behind it).
 function faded(shader: { fragmentShader: string }, toward: string) {
@@ -622,8 +624,9 @@ export function pane(
 // glaze: what a pane returns is what a smooth mirror does, its sky (an
 // environment map, when its renderer gives one, glazed() below) and the sun's
 // glint, times the share of it glass returns at each line of sight's angle
-// (returned), added to what is drawn. Only the outer face reflects: from
-// inside, the pane would return the dark cockpit, not the sky the map holds. A
+// (returned), added to what is drawn. Only the outer face is drawn: from
+// inside, the pane would return the dark cockpit, not the sky the map holds. So
+// a model's glass faces outward, and a single sheet toward whoever looks at it. A
 // coated pane returns its light coloured (the windscreen's gold): the build
 // writes that colour, against a plain pane's share face on, as the material's
 // specular colour (KHR_materials_specular, read into a physical material); a
@@ -639,7 +642,7 @@ export function glaze(
   })
   g.transparent = true
   g.depthWrite = false
-  g.side = THREE.DoubleSide
+  g.side = THREE.FrontSide // gl_FrontFacing cannot tell the inner face: three draws a transparent double-sided material a side at a time, and turns the winding round for the back
   g.blending = THREE.CustomBlending
   g.blendEquation = THREE.AddEquation
   g.blendSrc = THREE.OneFactor
@@ -663,7 +666,7 @@ export function glaze(
       RETURNED +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
-        'outgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection ) * float( gl_FrontFacing );\n#include <opaque_fragment>'
+        'outgoingLight *= returned( dot( normal, normalize( vViewPosition ) ), index, reflection );\n#include <opaque_fragment>'
       )
     faded(shader, 'gl_FragColor.rgb * ( 1.0 - fogFactor )')
   }

@@ -10,6 +10,7 @@
 // as built: the server compresses these files, and a compressed response carries
 // no length, or the compressed one, while the stream yields decoded bytes.
 import { carried } from './carried'
+import { lay } from './lay'
 
 interface Load {
   promise: Promise<ArrayBuffer> | null // null once its bytes are let go (spend)
@@ -60,17 +61,6 @@ const FEW = 4 // files begun ahead that come at once: more would share the line,
 let queue: string[] = [] // those to begin ahead, the first needed first
 let coming = 0 // how many of them are on their way
 
-// joined lays chunks end to end in a buffer of their whole length.
-function joined(chunks: Uint8Array[]): ArrayBuffer {
-  const whole = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0))
-  let at = 0
-  for (const chunk of chunks) {
-    whole.set(chunk, at)
-    at += chunk.length
-  }
-  return whole.buffer
-}
-
 // download fetches one file, a whole asset or one part of it, telling heard
 // how many of its bytes are in as they come.
 async function download(url: string, load: Load, heard: (received: number) => void): Promise<ArrayBuffer> {
@@ -104,7 +94,7 @@ async function download(url: string, load: Load, heard: (received: number) => vo
     received += value.length
     heard(received)
   }
-  return joined(chunks)
+  return (await lay(chunks)).buffer
 }
 
 // tried is a download begun again after each pause where it fails, and the last
@@ -151,7 +141,7 @@ function started(url: string): Load {
       )
       load.done = true
       load.total = load.received // one whose size nothing said is all in
-      return buffers.length === 1 ? buffers[0] : joined(buffers.map((buffer) => new Uint8Array(buffer)))
+      return buffers.length === 1 ? buffers[0] : (await lay(buffers.map((buffer) => new Uint8Array(buffer)))).buffer
     } catch (error) {
       if (loads.get(url) === load) loads.delete(url) // the current waiters still see the rejection
       throw error
