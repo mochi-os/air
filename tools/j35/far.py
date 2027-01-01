@@ -32,6 +32,7 @@ GEAR = ("gear.nose", "gear.main", "gear.doors")     # what the F/A-18C drives as
 WITHIN = ("cockpit", "pilot")      # nodes under the canopy, which wear its dark tint: the pilot shares a finish with parts outside
 LENSES = ("lights", "port", "starboard", "tail")
 stages.INSIDE = (*stages.INSIDE, "combiner")
+MOUTH = (0.095, 0.09, 0.086)     # linear: as dark as the full model's nozzles from behind in the game; a jet in reheat glows by its flames
 plain = stages.posed
 
 
@@ -139,7 +140,7 @@ def posed(model, joints, drives, images, owner=None):
 				# both are thinned. Both poses must list the same parts, so the rest is folded into one point deep in the body, which the flood leaves out
 				tris = np.zeros_like(tris)
 		out.append((name, tris, colours, *rest))
-	return out + [("burner", glow, np.broadcast_to(np.array(stages.FLAT["burner"]), glow.shape).copy(), "burner", None)]
+	return out + [("burner", glow, np.broadcast_to(MOUTH, glow.shape).copy(), "burner", None)]
 
 
 stages.posed = posed

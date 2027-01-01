@@ -44,7 +44,8 @@ starboard. The model's origin lies 12.4 aft of the tip. `parts.py` turns one int
 - `flat.py` and `sheets.py` lay the faces out on the painted sheets and bake their occlusion, each sheet with the jet at rest and
   again in each pose that uncovers something (`build.py` `OPEN`): what the shut canopy covers (`lid.py` `COVERED`) wears the
   open one's. The glass stays in its place for the bake and lets all light through, and each texel takes the shade of its own
-  island alone, a face too thin to hold one being measured by rays (`../slivers.py`). `marks.py` holds the panel
+  island alone, a face too thin to hold one being measured by rays (`../slivers.py`). What no face wears takes the
+  sheet's average, colour, gloss and metal alike, since a part seen small wears that average. `marks.py` holds the panel
   lines, fasteners and markings, `paint.py` gives each texel its colour, `build.py` is the Blender end of it all.
   Which chart of `marks.py` a face wears goes by the way it faces and where it is (`paint.py`, `facing`). The skin's own
   paints are part metal (`facts.json` `paint.sheen`): `paint.colours` holds what each scatters, and the texel's colour is

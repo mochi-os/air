@@ -27,7 +27,7 @@ stages = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stages)
 
 CANOPY = np.array([0.004, 0.006, 0.010])      # linear: as dark as the full model's canopy in the game, its glint counted, the mean of six views from above
-MOUTH = (0.03, 0.028, 0.025)      # linear: as dark as the full model's nozzles from behind in the game; a jet in reheat glows by its flames
+MOUTH = (0.051, 0.051, 0.056)      # linear: as dark as the full model's nozzles from behind in the game; a jet in reheat glows by its flames
 METAL = 0.4      # how metallic the stages are all over: the mean of the skin's own surface map, as web/src/game/j20.ts has it (shine)
 GLINT = 0.6      # how much of a metal's own colour comes back, as the Su-57's nozzles in the game (../su57/far.py)
 LEAST = 0.22     # m², the length by the width of a piece of the lowered gear that is drawn from afar

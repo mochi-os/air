@@ -23,6 +23,7 @@ spec.loader.exec_module(stages)
 GEAR = ("gear.nose", "gear.main", "gear.doors")      # what the F/A-18C drives as one
 WITHIN = ("cockpit", "pilot")      # nodes under the canopy, which wear its dark tint: the pilot shares a finish with parts outside
 stages.INSIDE = (*stages.INSIDE, "combiner")
+MOUTH = (0.07, 0.07, 0.073)      # linear: as dark as the full model's nozzles from behind in the game; a jet in reheat glows by its flames
 plain = stages.posed
 
 
@@ -41,7 +42,7 @@ def posed(model, joints, drives, images, owner=None):
 	out = [(name, tris, np.broadcast_to(stages.TINT, colours.shape).copy() if name.startswith(WITHIN) else colours, material, store)
 		for name, tris, colours, material, store in plain(model, joints, drives, images, owner)]
 	glow = discs(DOCUMENT["points"]["nozzles"])
-	return [*out, ("burner", glow, np.broadcast_to(np.array(stages.FLAT["burner"]), glow.shape).copy(), "burner", None)]
+	return [*out, ("burner", glow, np.broadcast_to(MOUTH, glow.shape).copy(), "burner", None)]
 
 
 stages.posed = posed

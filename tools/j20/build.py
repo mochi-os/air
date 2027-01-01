@@ -271,7 +271,6 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 			shade.append(slivers.Shade(sheets.quieted(baked, coarse), coarse, isle, owners, parts, corners[name], size, sky))
 		stood = np.array([parts[n].islands[k].startswith(lid.COVERED) for n, k in owners])
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
-		sheen[:] = (255, 140, 0)
 		lines = np.zeros(size * size if name in RELIEF else 0, np.uint8)
 		where, face, total = where.reshape(-1, 3), face.reshape(-1), np.zeros(3)
 		for a in range(0, len(at), 1 << 21):
@@ -293,7 +292,8 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 			sheen[k, 1:] = np.clip(surface, 0, 1) * 255 + 0.5
 			if len(lines):
 				lines[k] = np.clip(deep, 0, 1) * 255 + 0.5
-		image[~covered.reshape(-1)] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8)
+		bare = ~covered.reshape(-1)      # wears the paint's own average, sheen and all: seen small, a part takes its sheet's whole average, and would lose its metal and grow brighter as it went away
+		image[bare], sheen[bare] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8), (sheen[at].mean(0) + 0.5).astype(np.uint8)
 		image[to], sheen[to] = image[of], sheen[of]
 		del where, face
 		half = sheen.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3)).astype(np.uint8)
