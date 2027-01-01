@@ -14,18 +14,35 @@ import * as stores from './stores'
 const D = Math.PI / 180
 
 describe("the missiles' records", () => {
-  const UNGUIDED = ['agm88', 'kh58']
-  it('are each a heat-seeker or a radar missile, as the store of their name is, but the HARM and the Kh-58, which have no homing yet', () => {
+  // Let go as the bombs are, never as an air-to-air round, whatever they home on
+  const GROUND = ['agm88', 'kh58']
+  // No homing at all: the Kh-58 alone, since the HARM was given its own (world
+  // round/kind.go, Radar.Passive - it hears what its target radiates)
+  const UNGUIDED = ['kh58']
+  it('are each a heat-seeker or a radar missile, as the store of their name is, but the Kh-58, which has no homing yet', () => {
     expect(Object.keys(MISSILES)).toEqual(expect.arrayContaining(['9m', '120c', 'pl10', 'pl15']))
     for (const [name, each] of Object.entries(MISSILES)) {
       expect(each.name, name).toBe(name)
       expect([!!each.infrared, !!each.radar].filter(Boolean), name).toHaveLength(UNGUIDED.includes(name) ? 0 : 1)
       expect([!!each.simple, !!each.body].filter(Boolean), `${name} flies one way`).toHaveLength(1)
-      if (UNGUIDED.includes(name)) { // let go as the bombs are, never as an air-to-air round
+      if (GROUND.includes(name)) {
         for (const wanted of ['heater', 'radar'] as const) expect(stores.designation({ 3: { fixture: 'launcher', stores: [name] } }, wanted, undefined, 'f16c52')).toBeUndefined()
         continue
       }
       expect(stores.guidance(stores.missile({ 1: { fixture: 'rail', stores: [name] } } as never, each.radar ? 'radar' : 'heater', '1').name), name).toBe(each.radar ? 'radar' : 'heater')
+    }
+  })
+  // The HARM's seeker has no transmitter: it is given a bearing to what its
+  // target radiates and never a range, so it holds no track of its own and
+  // nothing it could burn through to. Every other radar round lights its target
+  // and reads the return, and a round marked passive by mistake would quietly
+  // lose its terminal track.
+  it('mark only the HARM\'s radar seeker as one that just listens, with no track of its own', () => {
+    for (const [name, each] of Object.entries(MISSILES)) {
+      if (!each.radar) continue
+      expect(!!each.radar.passive, name).toBe(name === 'agm88')
+      if (each.radar.passive) expect(each.radar.terminal, name).toBe(0)
+      else expect(each.radar.terminal, name).toBeGreaterThan(0)
     }
   })
   it('each have a number of their own on the wire, found again from it', () => {

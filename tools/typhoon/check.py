@@ -43,9 +43,9 @@ GUESSES = {
 	"cockpit.left_quarter": (1, "the words no photo shows legibly"),
 	"cockpit.right_console": (1, "the aft panel, which no photo shows"),
 	"cockpit.pedestal": (1, "the words of its left column of keys"),
-	"markings": (10, "the wording of small stencils read only as smudges, the fuel mark and the inner triangle"),
+	"markings": (19, "the wording of small stencils read only as smudges, those on the bombs' pylons among them, the fuel mark and the inner triangle"),
 	"build.py": (2, "the empty jet's balance point, and every mechanism's time and order"),
-	"carriage.py": (1, "the rear of the outboard pylon and where its launcher sits"),
+	"carriage.py": (1, "the rear of the next pylon and where its launcher sits"),
 	"cockpit.py": (3, "the pedals' place, how far they adjust, and where the throttles stand at full reheat"),
 	"crew.py": (1, "how the pilot is folded into his clothes"),
 	"exterior.py": (1, "the engine's front face, deep in the duct"),
@@ -516,6 +516,46 @@ def met(tris, start, way):
 	return r[hit], size[hit] < 0
 
 
+def slung(built):
+	# The pylons a bomb hangs from: the bombs' own against the photos, and a store's seat under each against its floor and its feet
+	rows, parts, points = [], built.parts(), built.document["points"]["hardpoints"]
+	own, half = FACTS["shape"]["bombs"], FACTS["shape"]["bombs"]["store"] / 2
+
+	def cut(tris, axis, at):
+		# Where a part's faces cross a plane
+		side = tris[..., axis] - at
+		out = []
+		for i, j in ((0, 1), (1, 2), (2, 0)):
+			k = np.flatnonzero(side[:, i] * side[:, j] < 0)
+			share = (side[k, i] / (side[k, i] - side[k, j]))[:, None]
+			out.append(tris[k, i] + share * (tris[k, j] - tris[k, i]))
+		return np.concatenate(out)
+	for number in ("7", "8"):
+		tris = parts[f"pylon_{number}"]
+		readings = np.mean([v for v in own["edge"]["photos"].values()], 0)
+		miss = [cut(tris, 2, z)[:, 0].min() - s for z, s in zip(own["edge"]["heights"], readings)]
+		rows.append((f"{number}: its front edge at {len(miss)} heights off the photos' at the worst", 0, max(miss, key=abs), 15))
+		rows.append((f"{number}: thickness", own["thick"], np.ptp(cut(tris[(np.abs(tris[..., 2] + 950) < 250).any(1)], 0, 8000)[:, 1]), 8))
+		for s, z in own["floor"]:
+			rows.append((f"{number}: its floor at {s:g}", z, cut(tris, 0, s)[:, 2].min(), 8))
+	for number in ("3", "4", "7", "8"):
+		tris, seat = parts[f"pylon_{number}"], points[number]["store"]
+		at, along, up = built.place(seat["top"]), *(built.place(seat[k]) - built.origin for k in ("forward", "up"))
+		along, up = along / np.linalg.norm(along), up / np.linalg.norm(up)
+		gaps = [min(met(tris, at + along * d + up, up)[0], default=999) + 1 for d in (-200, -100, 100, 200)]
+		rows.append((f"{number}: from a store's crown to the floor over it, the least and the most of four places", own["gap"], max(gaps, key=lambda g: abs(g - own["gap"])), 3))
+		below = tris[((tris - at) @ up > -60).all(1) & ((tris - at) @ up < 15).all(1)]     # its feet and their like, by the store's shoulders
+		share = np.stack([np.repeat(np.arange(9), 9), np.tile(np.arange(9), 9)], 1) / 8
+		share = share[share.sum(1) <= 1]
+		p = (below[:, :1] + share[:, :1] * (below[:, 1:2] - below[:, :1]) + share[:, 1:] * (below[:, 2:] - below[:, :1])).reshape(-1, 3) - at + up * half
+		away = np.linalg.norm(p - (p @ along)[:, None] * along, axis=1)
+		for flank, word in ((1, "starboard"), (-1, "port")):
+			for end, name in ((1, "forward"), (-1, "aft")):
+				k = (p[:, 1] * flank > 50) & (p @ along * end > 0) & (np.abs(p @ along) < 400) & (p @ up < half - 12)
+				rows.append((f"{number}: its {name} foot to {word} from a store's skin", 0, away[k].min(initial=999) - half, 4))
+	return rows
+
+
 def vitals(built):
 	# What a round can hit inside lies in the shape: lines out all round from each volume's middle pass nothing within its radius,
 	# and the last thing each meets is a skin it leaves by. The legs' ends are the drawn wheels' middles
@@ -658,7 +698,7 @@ def bent(path):
 	return [(f"at {load:g} g: corners of the bent wings shaded off as their skin turns, degrees at the worst", 0, most, 2)]
 
 
-GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "lined": lined, "sewn": sewn, "held": held, "places": places, "vitals": vitals, "torn": torn, "dressed": dressed, "shaded": shaded}
+GROUPS = {"ledger": ledger, "shape": shape, "pairs": pairs, "roots": roots, "legs": legs, "rigged": rigged, "closed": closed, "lined": lined, "sewn": sewn, "held": held, "places": places, "slung": slung, "vitals": vitals, "torn": torn, "dressed": dressed, "shaded": shaded}
 MISSILE = {"behind": behind}
 EVERY = ("pairs", "lined", "sewn", "held", "torn")      # what touches, meets or mirrors behind what covers it
 

@@ -61,6 +61,11 @@ describe('the release order', () => {
     expect([delivery.select(state, load, 'hammer'), delivery.priority(state, load, 'rafale'), delivery.salvo(state, load, 2, 'rafale')]).toEqual([true, 3, [3, 12]])
     expect([delivery.step(state, load, 'rafale'), delivery.next(state, load, 'rafale')]).toEqual([true, { station: 12, name: 'hammer12a' }])
   })
+  it('pairs the stations as they stand on the wings, however they are numbered', () => {
+    const load = Object.fromEntries([3, 4, 7, 8].map((station) => [station, { fixture: 'pylon', stores: ['paveway4'] }]))
+    expect(delivery.stations(load, 'paveway4', 'typhoon')).toEqual([4, 3, 8, 7])
+    expect(delivery.stations(Object.fromEntries([3, 7].map((station) => [station, { fixture: 'launcher', stores: ['agm88'] }])), 'agm88', 'f16c52')).toEqual([3, 7])
+  })
   it('reaches every air-to-ground store any jet can hang', () => {
     const missed: string[] = []
     let tried = 0

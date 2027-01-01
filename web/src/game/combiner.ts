@@ -76,7 +76,7 @@ export interface State {
   approach: Vector | null // unit: where to fly for the runway
   throttle: { now: number; wanted: number } | null // 0 to 1, the setting that would hold the speed
   steer: { name: string; bearing: number; range: number } | null // to the next waypoint: rad as the tape reads, m
-  rounds: { medium: number; short: number; gun: number }
+  rounds: { medium: number; short: number; gun: number } | null // what is left, in a fight
   weapon: Weapon | null
   contacts: Contact[]
   warning: string // "" for none
@@ -357,18 +357,19 @@ function target(pen: Pen, s: State): void {
     pen.text(aspect === 0 ? 'T' : aspect === 18 ? 'H' : `${aspect}${wrapped(c.aspect) > 0 ? 'R' : 'L'}`, x + t(0.6), at(-1.25), TEXT, 'right', 0)
     if (w && w.chance !== null) pen.text(`${Math.round(w.chance * 100)}%`, x + t(0.2), top + t(0.75), TEXT, 'center', 0)
   }
-  if (!w) return
-  if (w.ready && w.armed) {
+  if (w && w.ready && w.armed) {
     pen.text('SHOOT', x, at(-3), TEXT, 'center', 0)
     box(pen, x, at(-3), t(1.15), t(0.38))
   }
-  // the weapons left, the one selected boxed, struck through while it is safe
+  // the weapons left, the one selected boxed, struck through while it is safe;
+  // none is boxed once the last of it is gone
+  if (!s.rounds) return
   const rows: [Weapon['kind'], string][] = [['medium', `MRAAM ${s.rounds.medium}`], ['short', `S ${s.rounds.short}`], ['gun', `G ${s.rounds.gun}`]]
   const left = t(7.5)
   rows.forEach(([kind, said], i) => {
-    const y = at(-5.5 - i * 0.75), on = w.kind === kind, long = said.length * TEXT * ADVANCE
+    const y = at(-5.5 - i * 0.75), long = said.length * TEXT * ADVANCE
     pen.text(said, left, y, TEXT, 'left', 0)
-    if (!on) return
+    if (w?.kind !== kind) return
     box(pen, left + long / 2, y, long / 2 + t(0.12), t(0.35))
     if (!w.armed) pen.line(left - t(0.15), y, left + long, y)
     if (c && c.ranged && kind !== 'gun' && c.range < w.sure) pen.text('NE', left + long + t(0.3), y, TEXT, 'left', 0)

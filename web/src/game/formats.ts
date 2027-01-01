@@ -340,7 +340,7 @@ export function keys(f: Formats, s: State, display: Display): Keys {
     }
     case 'stores': {
       const list: Keys = { ...systems(page), ...warned }
-      const places: Place[] = ['left_2', 'left_3', 'left_4', 'left_5']
+      const places: Place[] = ['left_2', 'left_3', 'left_4', 'left_5', 'right_4']
       carried(s).slice(0, places.length).forEach((name, i) => (list[places[i]] = { words: SHORT[name] ?? [name.slice(0, 5)], on: name === s.weapon ? 0 : -1, act: `ask:weapon:${name}` }))
       list.right_3 = one('REV', 'back')
       return list
@@ -421,9 +421,9 @@ function carried(s: State): string[] {
 }
 const TANKS = ['1000L']
 // The jet's own words for what it carries: medium and short range air to air
-// missiles (ap_mhdd3).
-const KIND: Record<string, string> = { Meteor: 'MRAAM', 'AIM-120C': 'MRAAM', ASRAAM: 'SRAAM' }
-const SHORT: Record<string, string[]> = { Meteor: ['METR'], 'AIM-120C': ['AMRM'], ASRAAM: ['ASRM'], GUN: ['GUN'] }
+// missiles (ap_mhdd3). The bomb's is a guess, no source showing one.
+const KIND: Record<string, string> = { Meteor: 'MRAAM', 'AIM-120C': 'MRAAM', ASRAAM: 'SRAAM', 'Paveway IV': 'PWIV' }
+const SHORT: Record<string, string[]> = { Meteor: ['METR'], 'AIM-120C': ['AMRM'], ASRAAM: ['ASRM'], 'Paveway IV': ['PWIV'], GUN: ['GUN'] }
 
 // ---- drawing ----
 
@@ -558,9 +558,9 @@ function outline(c: Context, x: number, y: number, dots: number, colour: string,
 }
 
 // STATION is where each of the model's stations hangs, m aft of the nose and out
-// to starboard, those under the body set apart so that they read.
+// to starboard, those under the body and the two beside it set apart so that they read.
 const STATION: Record<number, [number, number]> = {
-  1: [11.3, 4.57], 2: [11.3, -4.57], 3: [10.7, 3.9], 4: [10.7, -3.9], 5: [9.45, 2.79], 6: [9.45, -2.79], 7: [10.1, 3.3], 8: [10.1, -3.3], 9: [7, 0.9], 10: [7, -0.9], 11: [11.3, 0.9], 12: [11.3, -0.9], 13: [8.9, 0],
+  1: [11.3, 4.57], 2: [11.3, -4.57], 3: [10.7, 3.9], 4: [10.7, -3.9], 5: [9.45, 2.79], 6: [9.45, -2.79], 7: [6.9, 1.9], 8: [6.9, -1.9], 9: [7, 0.9], 10: [7, -0.9], 11: [11.3, 0.9], 12: [11.3, -0.9], 13: [8.9, 0],
 }
 
 type Drawn = (c: Context, f: Formats, s: State) => void
@@ -976,7 +976,10 @@ export const DRAWN: Record<Format, Drawn> = {
       const [aft, out] = STATION[r.station], [x, y] = put(aft, out)
       if (r.count <= 0) continue
       if (TANKS.includes(r.name)) fill(c, Array.from({ length: 25 }, (_, k) => (k * Math.PI) / 12).map((a) => [x + 24 * Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 0.5), y - 200 * Math.cos(a)]), C.cyan)
-      else {
+      else if (KIND[r.name] === 'PWIV') {
+        // a bomb: a blunt body, its four wings folded along it, and its tail's fins
+        lines(c, [[x, y - 92], [x + 13, y - 62], [x + 15, y + 46], [x + 28, y + 62], [x + 28, y + 92], [x - 28, y + 92], [x - 28, y + 62], [x - 15, y + 46], [x - 13, y - 62]], C.white, 3, true)
+      } else {
         const long = KIND[r.name] === 'SRAAM' ? 90 : 112
         lines(c, [[x, y - long], [x + 10, y - long + 34], [x + 10, y + long - 40], [x + 22, y + long - 16], [x + 22, y + long], [x - 22, y + long], [x - 22, y + long - 16], [x - 10, y + long - 40], [x - 10, y - long + 34]], C.white, 3, true)
       }
@@ -985,7 +988,7 @@ export const DRAWN: Record<Format, Drawn> = {
     for (const r of hung) {
       const [aft, out] = STATION[r.station], [x, y] = put(aft, out)
       if (r.count <= 0) continue
-      const said = KIND[r.name] ?? r.name, w = said.length * 22 + 14, side = Math.sign(out), at = Math.abs(out) < 1 && side ? HALF + side * (w / 2 + 6) : x, down = Math.abs(out) > 4.2 ? 30 : Math.abs(out) > 3.5 ? -34 : 0
+      const said = KIND[r.name] ?? r.name, w = said.length * 22 + 14, side = Math.sign(out), at = Math.abs(out) < 1 && side ? HALF + side * (w / 2 + 6) : x, down = Math.abs(out) > 4.2 ? 30 : Math.abs(out) > 3.5 ? -34 : Math.abs(out) > 1 && Math.abs(out) < 2 ? -62 : 0
       caption(c, said, at - w / 2, y + down, w, r.name === s.weapon ? C.white : C.green, C.dark, 40)
     }
     if (hung.every((r) => r.count <= 0)) words(c, 'NO STORES', HALF, 700, C.green, 'center')

@@ -236,8 +236,8 @@ describe('the warnings', () => {
 describe('the keys and switches', () => {
   it('ask of the game what the displays ask of the jet', () => {
     const at = seat()
-    at.ask('velocity', 'scan', 'weapon:ASRAAM', 'weapon:AIM-120C', 'jam', 'silent', 'waypoint:next', 'waypoint:last', 'infrared', 'pressure:1013', 'swap')
-    expect(at.done).toEqual(['act radar.mode', 'act radar.width', 'select asraam', 'select 120c', 'jammer_mode 4', 'sensor_radar 1', 'steer 3', 'steer 1', 'sensor_infrared 0', 'enter pressure 1013', 'enter radio_one 243', 'enter radio_two 124'])
+    at.ask('velocity', 'scan', 'weapon:ASRAAM', 'weapon:AIM-120C', 'weapon:Paveway IV', 'jam', 'silent', 'waypoint:next', 'waypoint:last', 'infrared', 'pressure:1013', 'swap')
+    expect(at.done).toEqual(['act radar.mode', 'act radar.width', 'select asraam', 'select 120c', 'select paveway4', 'jammer_mode 4', 'sensor_radar 1', 'steer 3', 'steer 1', 'sensor_infrared 0', 'enter pressure 1013', 'enter radio_one 243', 'enter radio_two 124'])
   })
   it('lead the autopilot', () => {
     const at = seat({ heading: 0.5 })
@@ -362,11 +362,20 @@ describe('the head-up display', () => {
   it('says how a target lies, and how likely a shot is to hit', () => {
     const s = seat().sight(), one = s.contacts.find((each) => each.chosen === 1)!
     expect(s.rounds).toEqual({ medium: 4, short: 2, gun: 150 })
+    expect(seat({ mode: 'navigation' }).sight().rounds).toBeNull()
     expect(Math.abs(one.aspect) / D).toBeGreaterThan(170) // coming at the jet
     expect(s.weapon!.chance).toBeCloseTo(0.9)
     const chance = (range: number) => seat({ target: { ...flying().target!, range } }).sight().weapon!.chance
     expect([chance(2000), chance(95000)]).toEqual([0, 0])
     expect(chance(80000)!).toBeLessThan(chance(50000)!)
+  })
+  it('goes on counting what is left once the last short range missile has gone', () => {
+    const on = pen(), loads = flying().loads.map((one) => (one.name === 'asraam' ? { ...one, name: '', count: 0 } : one)), more = { loads, weapon: { name: '', station: 0, count: 0, ready: false, toward: null, time: null } }
+    const s = seat(more).sight()
+    expect([s.weapon, s.rounds]).toEqual([null, { medium: 4, short: 0, gun: 150 }])
+    combiner.draw(on.pen, s, flying(more).body)
+    expect(on.said).toEqual(expect.arrayContaining(['MRAAM 4', 'S 0', 'G 150']))
+    expect(on.said).not.toContain('SHOOT')
   })
   it('points the way down the beam: up to a jet under it, left to one on its right', () => {
     const way = (across: number, up: number) => seat({ ...STATES.landing, landing: { across, up } }).sight().approach!

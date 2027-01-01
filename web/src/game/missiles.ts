@@ -39,6 +39,7 @@ export interface Radar {
   terminal: number // m within which it can hold a fighter by itself
   gimbal: number // cosine of how far off its path it looks
   field: number // cosine of the circle a VISUAL shot searches
+  passive?: boolean // it only listens: an anti-radiation round, given a bearing to what its target radiates and never a range, so terminal is 0 and it holds no track of its own
 }
 
 export interface Missile {

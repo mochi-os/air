@@ -14,7 +14,7 @@
 
 export const STORES: readonly string[] = [
   ...['blu110', 'blu111', 'blu117', 'bsu49', 'bsu86', 'mk82', 'mk84', 'cbu87', 'cbu97', 'cbu103', 'cbu105'],
-  ...['gbu10', 'gbu12', 'gbu16', 'gbu31', 'gbu32', 'gbu38', 'gbu54', 'hammer', 'scalp'],
+  ...['gbu10', 'gbu12', 'gbu16', 'gbu31', 'gbu32', 'gbu38', 'gbu54', 'hammer', 'scalp', 'paveway4'],
   ...['agm65d', 'agm65e', 'agm65g', 'agm65h', 'agm65l', 'agm84d', 'agm88', 'kh58', 'kh69', 'yj83k'],
   ...['lau10', 'zuni', 'lau61', 'lau68', 'lau131', 'hydra70', 'apkws', 'suu25', 'luu2'],
   ...['bru33', 'bru55', 'ter9a', 'at730', 'lau88', 'lau117', 'lau118'],

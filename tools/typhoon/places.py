@@ -53,8 +53,12 @@ def stations(e, h):
 		first = 9080.0
 		out[three] = {"mount": foot(10700, 3900), "forward": [1.0, 0.0, 0.0], "parts": [f"pylon_{three}", f"rail_{three}"],
 			"rounds": {f"rail_{three}": short(three, first, -1165 + 0.01 * (first - 9300) - 131, 0.018, 3900.0)},
-			"store": {"top": e((10010, side * 3900, -1165 + 0.01 * (10010 - 9300))), "forward": h((-1, 0, -0.01)), "up": h((-0.01, 0, 1))}}
+			"store": {"top": e((10010, side * 3900, -1165 + 0.01 * (10010 - 9300) - carriage.GAP)), "forward": h((-1, 0, -0.01)), "up": h((-0.01, 0, 1))}}
 		out[five] = {"mount": foot(9450, carriage.TANK["y"]), "forward": [1.0, 0.0, 0.0], "parts": [f"pylon_{five}", f"tank_{five}"]}
+		seven, inner = five + 2, carriage.INNER
+		s, (first, z, drop) = sum(inner["feet"]) / 2 + 25, inner["floor"]     # a store's crown, midway between the feet that steady it
+		out[seven] = {"mount": foot(8000, inner["y"]), "forward": [1.0, 0.0, 0.0], "parts": [f"pylon_{seven}"],
+			"store": {"top": e((s, side * inner["y"], z - drop * (s - first) - carriage.GAP)), "forward": h((-1, 0, drop)), "up": h((drop, 0, 1))}}
 		for k, (name, (nose, slope)) in enumerate(exterior.fittings.RECESSED.items()):
 			number = 9 + 2 * k + (side < 0)
 			way = np.array([1, side * slope[0], slope[1]])

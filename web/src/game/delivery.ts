@@ -166,11 +166,23 @@ export function weapons(loadout: Loadout): string[] {
 
 // rings are an aircraft's stations in release order, outboard pair first, so a run
 // of single releases keeps the wings in balance (NATOPS 4.1.5 limits the asymmetry;
-// it gives the SMS's own sequence no further). Every jet that carries air-to-ground
-// stores numbers its stations from one tip to the other, the first and the last a pair.
+// it gives the SMS's own sequence no further), each pair port first. A pair is two
+// stations as far out on either side, however the jet numbers them: the F/A-18C from
+// one tip to the other, the Typhoon odd to starboard.
+const ALIKE = 0.1 // m, how far apart a pair's distances out may be
+const paired = new Map<string, number[][]>()
 function rings(aircraft: string): number[][] {
-  const last = airframe(aircraft).stores.stations.length
-  return Array.from({ length: Math.ceil(last / 2) }, (_, at) => [...new Set([at + 1, last - at])])
+  const known = paired.get(aircraft)
+  if (known) return known
+  const { across } = airframe(aircraft), out: number[][] = []
+  const left = across.map((_, at) => at).sort((a, b) => Math.abs(across[b]) - Math.abs(across[a]) || a - b)
+  while (left.length) {
+    const one = left.shift()!, [other] = across[one] ? left.filter((at) => Math.abs(across[at] + across[one]) < ALIKE).slice(-1) : []
+    if (other !== undefined) left.splice(left.indexOf(other), 1)
+    out.push([one, ...(other === undefined ? [] : [other])].sort((a, b) => across[a] - across[b]).map((at) => at + 1))
+  }
+  paired.set(aircraft, out)
+  return out
 }
 
 // order lists the entries carrying a weapon, in the order the stations release

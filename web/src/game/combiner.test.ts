@@ -111,6 +111,19 @@ test('the ladder and the horizon stop short of the figures they would cross, how
   expect(bars).toBeGreaterThan(5000)
 })
 
+test('the weapons left are counted in a fight, the one selected boxed, and none once its last has gone', () => {
+  const counts = ['MRAAM 4', 'S 2', 'G 150'], all = drawn(flying()), none = drawn(flying({ weapon: null })), away = drawn(flying({ weapon: null, rounds: null }))
+  const boxed = (out: typeof all) => counts.filter((said) => {
+    const w = out.words.find((one) => one.said === said)!
+    return out.lines.some(([a, b, c, d]) => a === c && Math.min(b, d) < w.y && Math.max(b, d) > w.y && a > w.x - 0.5 * D && a < w.x)
+  })
+  const said = (out: typeof all) => out.words.map((w) => w.said)
+  expect(said(all)).toEqual(expect.arrayContaining(counts))
+  expect(said(none)).toEqual(expect.arrayContaining(counts))
+  expect([boxed(all), boxed(none)]).toEqual([['MRAAM 4'], []])
+  for (const each of counts) expect(said(away)).not.toContain(each)
+})
+
 test('a line is cut where it leaves the field, and dropped when it never enters', () => {
   const across = clip(-1, 0, 1, 0)!
   for (const [i, edge] of [-FIELD.x, 0, FIELD.x, 0].entries()) expect(across[i]).toBeCloseTo(edge, 12)

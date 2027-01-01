@@ -184,6 +184,13 @@ CASES = {
 		+ [(f"{leg} axle's place", shift(f"gear_{leg}_wheel", (20, 0, 0)), None) for leg in ("nose", "left", "right")]
 		+ [("gun: lines ahead from its bore", NONE, spoiled(lambda d: d["points"]["gun"].__setitem__("muzzle", [3.415, -0.44, 0.872])))]
 		+ [(f"{name}: off", NONE, named(finish, "lamp")) for name, finish in (("position_left", "port"), ("position_right", "starboard"), ("position_tail", "tail"), ("strobe_spine", "strobe"), ("strobe_belly", "strobe"))],     # the fairing's tip, where the skin beside it stood in the way
+	"slung": [(f"{n}: {what}", shift(f"pylon_{n}", by, where), None) for n in ("7", "8") for what, by, where in (
+			("its front edge at", (20, 0, 0), lambda p: p[..., 0] < 6800),
+			("thickness", (0, 12, 0), lambda p: p[..., 1] > (1670 if p[..., 1].mean() > 0 else -1670)),
+			("its floor at 7000", (0, 0, 12), lambda p: p[..., 2] < -1160),
+			("its floor at 8400", (0, 0, 12), lambda p: p[..., 2] < -1160))]
+		+ [(f"{n}: from a store's crown", shift(f"pylon_{n}", (0, 0, 6)), None) for n in ("3", "4", "7", "8")]
+		+ [(f"{n}: its {end} foot to {word}", shift(f"pylon_{n}", (0, 0, 9)), None) for n in ("3", "4", "7", "8") for end in ("forward", "aft") for word in ("starboard", "port")],
 	"vitals": [row for kind in ("engines", "tanks", "belts") for row in (
 		(f"{kind}: how many", NONE, spoiled(lambda d, kind=kind: d["points"]["vitals"][kind].pop())),
 		(f"{kind}: lines that meet something", NONE, moved(kind, (0, 0.3, 0))),

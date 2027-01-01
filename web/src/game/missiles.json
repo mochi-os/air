@@ -316,18 +316,34 @@
           0.02
         ]
       ],
-      "lift": 0.35,
-      "induced": 0.9,
+      "lift": 0.526,
+      "induced": 1.3676,
       "structure": 147.09975,
       "vector": 0,
       "thrusters": 0
+    },
+    "guidance": {
+      "gain": 4,
+      "steering": 1.2,
+      "loft": 0.5235987755982989,
+      "climb": 0.7853981633974483,
+      "full": 50000,
+      "fade": 25000,
+      "onto": 0
+    },
+    "radar": {
+      "activation": 100000,
+      "terminal": 0,
+      "gimbal": 0.5,
+      "field": 0.5,
+      "passive": true
     },
     "battery": 120,
     "fuse": 1,
     "arming": 1.5,
     "turn": 1.5,
     "far": 100000,
-    "warhead": 2
+    "warhead": 1.934
   },
   "asraam": {
     "name": "asraam",

@@ -111,7 +111,9 @@ export function places(station: number, fixture: string, kind: string = STANDARD
 // without its own flight as yet; missile marks one launched by hand and not aimed by
 // its fall, ship one that goes only with a ship held on the radar (engine.ts
 // ship_held).
-// hammer is the Rafale's AASM 250, without its guidance as yet. agm88 is the
+// hammer is the Rafale's AASM 250, without its guidance as yet, and paveway4 the
+// Typhoon's Paveway IV, which steers as the GBU-54 until it is given its own (world
+// battle/guided.go); PWIV is no source's, its pages showing it by its name. agm88 is the
 // HARM, a missile let go as these are, which flies on its motor unguided as yet;
 // AG88 is the F-16's stores page's name for it, guessed, and HARM the F/A-18C's (the
 // guide), which only carries it (captive, below): mnemonics is what a jet calls one by
@@ -161,6 +163,7 @@ export const ORDNANCE: Record<string, { mnemonic: string; retard: boolean; charg
   apkws: { mnemonic: 'RKT', retard: false, charge: 1.04, diameter: 0.07, name: 'APKWS', rocket: 6000, calibre: 2.75, guidance: 'laser' },
   yj83k: { mnemonic: 'YJ83', retard: false, charge: 90, diameter: 0.36, name: 'YJ-83K', pounds: 1600, ship: true, missile: true },
   hammer: { mnemonic: 'AASM', retard: false, charge: 89, diameter: 0.273, name: 'HAMMER', pounds: 500 },
+  paveway4: { mnemonic: 'PWIV', retard: false, charge: 89, diameter: 0.274, name: 'Paveway IV', pounds: 500, guidance: 'dual' },
   agm84d: { mnemonic: 'HPD', retard: false, charge: 97.5, diameter: 0.343, name: 'AGM-84D', pounds: 1200, missile: true, captive: true },
   agm88: { mnemonic: 'AG88', mnemonics: { [STANDARD]: 'HARM' }, retard: false, charge: 23, diameter: 0.254, name: 'AGM-88', pounds: 800, missile: true },
   kh58: { mnemonic: 'KH58', retard: false, charge: 60, diameter: 0.38, name: 'Kh-58UShK', pounds: 1400, missile: true },

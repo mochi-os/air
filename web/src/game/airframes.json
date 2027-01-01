@@ -7928,6 +7928,13 @@
 								"hardware": [
 									"pylon-small3"
 								],
+								"places": [
+									{
+										"paveway4": [
+											"paveway43"
+										]
+									}
+								],
 								"ground": true,
 								"leaves": "pylon"
 							}
@@ -7956,6 +7963,13 @@
 								"name": "pylon",
 								"hardware": [
 									"pylon-small4"
+								],
+								"places": [
+									{
+										"paveway4": [
+											"paveway44"
+										]
+									}
 								],
 								"ground": true,
 								"leaves": "pylon"
@@ -7996,6 +8010,21 @@
 						"fixtures": [
 							{
 								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon7"
+								],
+								"places": [
+									{
+										"paveway4": [
+											"paveway47"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -8003,6 +8032,21 @@
 						"fixtures": [
 							{
 								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon8"
+								],
+								"places": [
+									{
+										"paveway4": [
+											"paveway48"
+										]
+									}
+								],
+								"ground": true,
+								"leaves": "pylon"
 							}
 						]
 					},
@@ -8209,8 +8253,8 @@
 				-3.9,
 				2.79,
 				-2.79,
-				0,
-				0,
+				1.67,
+				-1.67,
 				0.873,
 				-0.873,
 				1.11,
@@ -8299,6 +8343,7 @@
 		"mica-radar": "radar",
 		"mk82": "ground",
 		"mk84": "ground",
+		"paveway4": "ground",
 		"pl10": "heater",
 		"pl15": "radar",
 		"r74m2": "heater",

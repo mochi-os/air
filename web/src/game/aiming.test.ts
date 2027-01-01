@@ -158,7 +158,8 @@ function lift(name: string): string {
 }
 const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode('))
 const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'rocket_solve', 'rocket_range', 'aim_target', 'aim_point', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
-  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'hud_crossed', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue']
+  'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'hud_crossed', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue',
+  'lasing_at', 'lasing_spot']
 const STRIKE = { 2: { fixture: 'pylon', stores: ['blu111'] }, 3: { fixture: 'pylon', stores: ['blu111'] }, 7: { fixture: 'pylon', stores: ['blu111'] }, 8: { fixture: 'pylon', stores: ['blu111'] } }
 // The HUD: 800 px square, a 40° view, its field a square 600 px across round the centre.
 const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100], nx:1, ny:0 },{ a:[700,100], nx:-1, ny:0 },{ a:[100,100], nx:0, ny:1 },{ a:[100,700], nx:0, ny:-1 }];
@@ -565,5 +566,75 @@ describe('the A/G gun in the engine', () => {
     expect(caged('delivery.gun(sms_delivery); sms_delivery.selected="blu111"')).toEqual([false, 5])
     expect([caged('sms_delivery.selected="lau61"'), caged('sms_delivery.selected="lau61"; aim_caged=true')]).toEqual([[true, -1e9], [false, -1e9]]) // and the rockets'
     expect(caged('sms_delivery.selected="lau61"; delivery.aim(sms_delivery,"manual")')).toEqual([false, 5])
+  })
+})
+
+// The laser spot a jet holds for its own weapons already in the air (world
+// air.go lased, battle/guided.go Fins.Laser). It is the same designation
+// bomb_aim gives a weapon at its release, read the same way, so the weapon
+// flies to the spot it was sent to and then follows it as the pilot slews.
+// There is deliberately no word for the lasing having stopped: the spot simply
+// stops being sent, and the weapon drops it a quarter second later.
+describe('the laser spot a sample carries', () => {
+  const spot = (set: string) => run<number[] | undefined>(`${set}; return lasing_spot();`)
+  it('is the target designation, in the theatre\'s frame', () => {
+    expect(spot('nav.designation={ x:0, z:3000, elevation:120, stage:"tgt", sensor:"pod" }')).toEqual([0, 120, 3000])
+    expect(spot('nav.designation={ x:-250, z:4000, elevation:0, stage:"tgt", sensor:"hud" }')).toEqual([-250, 0, 4000])
+  })
+  it('follows the designation as it is slewed, so a weapon in the air is walked with it', () => {
+    const walked = run<(number[] | undefined)[]>(`nav.designation={ x:0, z:3000, elevation:0, stage:"tgt", sensor:"hud" };
+      const first=lasing_spot(); hud_slew(1,0,1); return [first, lasing_spot()];`)
+    expect(walked[0]).not.toEqual(walked[1])
+    expect(walked[1]![0]).not.toBe(walked[0]![0]) // slewed across, so the point moved across
+  })
+  it('is nothing at all where there is no target designation, which is how the spot goes out', () => {
+    expect(spot('')).toBeUndefined()
+    expect(spot('nav.designation=null')).toBeUndefined()
+    expect(spot('nav.designation={ x:0, z:3000, elevation:0, stage:"wypt", sensor:"hud" }')).toBeUndefined()
+  })
+  it('is nothing where the designation does not resolve to a real place', () => {
+    expect(spot('nav.designation={ x:NaN, z:3000, elevation:0, stage:"tgt", sensor:"hud" }')).toBeUndefined()
+    expect(spot('nav.designation={ x:0, z:3000, elevation:Infinity, stage:"tgt", sensor:"hud" }')).toBeUndefined()
+  })
+  it('and lasing_at gives the same point as an object, for the core this page flies its own bombs with', () => {
+    const both = run<{ at: { x: number; y: number; z: number } | null; wire: number[] | undefined }>(
+      `nav.designation={ x:10, z:2000, elevation:55, stage:"tgt", sensor:"pod" }; return { at:lasing_at(), wire:lasing_spot() };`)
+    expect(both.at).toEqual({ x: 10, y: 55, z: 2000 })
+    expect(both.wire).toEqual([10, 55, 2000])
+  })
+})
+
+// A host flies every jet's bombs itself from the state the release gave it,
+// which works only while each host can work out the same path. A weapon
+// following a spot walked across the ground is the first thing in the game for
+// which that is not so, so the server tells every browser where each lasing
+// pilot holds his (world air.go spots) and those spots are flown here.
+describe('the spots the other pilots hold', () => {
+  const extra = source.slice(source.indexOf('\nconst LASED_SENT='), source.indexOf('\nfunction lasing_others('))
+  const others = <T,>(body: string): T => new Function(`${extra}\n${lift('lasing_others')}\n${body}`)() as T
+
+  it('are sent to the core as a flat list, slot and point each, for it to match against every copy\'s shooter', () => {
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now() });
+      lased_spots.set(9,{ at:{ x:-40, y:0, z:70 }, told:performance.now() });
+      return lasing_others();`)).toEqual([5, 10, 20, 30, 9, -40, 0, 70])
+  })
+  it('are nothing at all where none is held, so the argument is left off rather than sent empty', () => {
+    expect(others('return lasing_others();')).toBeUndefined()
+  })
+  // Nothing says a pilot has stopped lasing: a word that went missing would
+  // otherwise leave his weapon flying to a spot nobody holds, so silence is the
+  // stop. A spot kept past its welcome would be far worse than none, since each
+  // Lase marks it fresh again in the core and the weapon would steer for the
+  // rest of its fall.
+  it('go out on their own once they stop being refreshed, and are forgotten', () => {
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now()-LASED_HELD-1 });
+      return lasing_others();`)).toBeUndefined()
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now()-LASED_HELD-1 });
+      lasing_others(); return lased_spots.size;`)).toBe(0)
+  })
+  it('are held longer than the gap between two of the server\'s words, so no copy blinks between steering and blind', () => {
+    expect(others('return [LASED_SENT, LASED_HELD];')).toEqual([200, 400])
+    const [sent, heldFor] = others<number[]>('return [LASED_SENT, LASED_HELD];')
+    expect(heldFor).toBeGreaterThan(sent)
   })
 })

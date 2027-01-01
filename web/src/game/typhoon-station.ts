@@ -36,7 +36,7 @@ const fixed = (value: number, figures: number) => value.toFixed(figures) // i18n
 
 // NAMES is what the displays call each store the game hangs, and KIND what the
 // head-up display calls the missiles.
-const NAMES: Record<string, string> = { meteor: 'Meteor', asraam: 'ASRAAM', '120c': 'AIM-120C', tank: '1000L', gun: 'GUN' }
+const NAMES: Record<string, string> = { meteor: 'Meteor', asraam: 'ASRAAM', '120c': 'AIM-120C', paveway4: 'Paveway IV', tank: '1000L', gun: 'GUN' }
 const KIND: Record<string, 'medium' | 'short' | 'gun'> = { meteor: 'medium', '120c': 'medium', asraam: 'short', gun: 'gun' }
 const CALLED = { medium: 'MRAAM', short: 'SRAAM', gun: 'GUN' }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
@@ -283,7 +283,7 @@ export function sight(f: Flight, own: Own): combiner.State {
     approach: landing && f.landing ? toward(course - clamp(3 * f.landing.across, -20 * D, 20 * D), -3 * D - clamp(3 * f.landing.up, -5 * D, 5 * D)) : null,
     throttle: wanted === null ? null : { now: clamp((f.throttles[0] ?? 0) / 2), wanted: clamp((f.throttles[0] ?? 0) / 2 + (wanted - f.airspeed) / 60) },
     steer: f.steer && { name: f.steer.name || String(f.steer.number), bearing: f.steer.bearing - f.variation, range: f.steer.range },
-    rounds: { medium: count('medium'), short: count('short'), gun: f.gun },
+    rounds: fighting ? { medium: count('medium'), short: count('short'), gun: f.gun } : null,
     weapon: w && kind && fighting ? {
       name: CALLED[kind], kind, count: w.count, armed: f.armed, ready: w.ready, toward: w.toward, shots: kind === 'gun' ? f.shots : [], aim: kind === 'gun' ? w.toward : (f.target?.toward ?? null),
       least: f.zone?.least ?? 0, sure: f.zone?.sure ?? 0, most: f.zone?.most ?? 0, chance: kind === 'gun' ? null : chance(f),

@@ -5,11 +5,15 @@
 # What carries the Typhoon's stores under the wings, and its fuel tank: the
 # outermost launchers on their pylons with the chaff dispenser on each (stations
 # 1 and 2), the next pylons with a launcher of the same kind (3 and 4), the
-# tanks' pylons and tanks (5 and 6). Odd to starboard. Each is a node of its
-# own that the loadout shows. Side views from dvids8904926, from ahead
-# dvids5411819 and dvids5411829, from behind mod45155903. Millimetres in the
-# working frame. The next pylon's rear and where its launcher sits along it are
-# guessed: no solved photo shows them.
+# tanks' pylons and tanks (5 and 6), and the bombs' pylons inboard of them (7
+# and 8). Odd to starboard. Each is a node of its own that the loadout shows.
+# Side views from dvids8904926, from ahead dvids5411819 and dvids5411829, from
+# behind mod45155903. The bombs' pylon from dvids8904926, dvids7020217 and
+# mod45153867, its thickness from the edges of its floor in the second, its place
+# out along the wing and its rear end from av-2 as well (references/research/
+# inner-pylon-2027-01-01/). Millimetres in the working frame. The next pylon's
+# rear and where its launcher sits along it are guessed: no solved photo shows
+# them.
 import numpy as np
 
 import airframe as A
@@ -17,6 +21,9 @@ import fittings
 
 SIDES = ((1, "right"), (-1, "left"))
 SHOW = [[0.0, 0.0], [1.0, 1.0]]
+INNER = {"y": 1670.0, "half": 80.0, "floor": [6050.0, -1157.0, 0.0305], "top": 7056.0, "tail": [440.0, 9010.0, 9050.0], "feet": [6670.0, 7185.0], "lock": 6928.0,     # its floor at a station, and how far it drops in each millimetre aft; how long its tail draws in and where it ends, at the floor and at the wing
+	"front": [[-1158, 6086, 520], [-1137, 6092, 520], [-1110, 6104, 520], [-1083, 6128, 520], [-1064, 6164, 520], [-1047, 6217, 520], [-1028, 6278, 520], [-1007, 6344, 520], [-964, 6479, 510], [-910, 6656, 490], [-851, 6847, 450], [-816, 6970, 400], [-802, 7010, 380], [-780, 7036, 360], [-762, 7044, 350], [-743, 7052, 340], [-723, 7056, 330]]}     # its front edge: height, station, how far back it takes to reach its full thickness
+GAP = 24.0     # between a pylon's floor and the crown of the store under it (dvids8904926)
 RAIL = {"y": 4570.0, "wide": 65.0, "tilt": 0.031}
 TANK = {"y": 2790.0, "radius": [[6615, 0], [6618, 14], [6630, 32], [6660, 58], [6700, 80], [6760, 104], [6835, 126], [6900, 155], [7000, 192], [7150, 230], [7300, 257], [7600, 281], [8000, 293], [8500, 296], [9300, 296], [9900, 288], [10400, 266], [10800, 236], [11200, 198], [11500, 165], [11690, 148]], "middle": [[6615, -1354], [7000, -1373], [7600, -1381], [11690, -1385]]}
 
@@ -173,12 +180,74 @@ def next_(m, side, word, wing):
 			m.box(node, f"pylon.next.slot.{number}.{flank}.{k}", ((a + b) / 2, y + flank * 60, floor((a + b) / 2, y) + 15), ((b - a) / 2, 8.5, 16.5), "dark", bevel=4)
 		for s, way in ((9752, 1), (10262, -1)):
 			top_ = np.array([s, y + flank * 60, floor(s, y) + 14])
-			tip = np.array([s + way * 34, y + flank * 88, floor(s, y) - 32])
+			tip = np.array([s + way * 34, y + flank * 86, floor(s, y) - 46])     # on a 274 mm bomb's skin
 			m.tube(node, f"pylon.next.foot.{number}.{flank}.{s}", [top_, (top_ + tip) / 2 + [0, flank * 6, 0], tip], [17, 13, 8], "gap", columns=10)
 	# the launcher a short range missile takes there
 	node = m.joint(f"rail_{number}", (10000, y, -1165), home, "show", (0, 0, 1), "stores", SHOW, built=1.0)
 	first = 9080.0
 	rail(m, node, side, 3900.0, first, 11300.0, -1165 + 0.01 * (first - 9300) - 131, 0.018)
+
+
+def inner(m, side, word, wing):
+	# The bombs' pylon: an upright plate, sharp before and round behind, its floor falling aft, standing ahead of the wing
+	number = 7 if side > 0 else 8
+	y, wide, top = side * INNER["y"], INNER["half"], INNER["top"]
+	home = m.joint(f"flex_station_{number}", (8000, y, -850), None, "bend")
+	node = m.joint(f"pylon_{number}", (8000, y, -850), home, "show", (0, 0, 1), "stores", SHOW, built=1.0)
+	first, low, drop = INNER["floor"]
+	floor = lambda s: low - drop * (s - first)
+	crest = lambda s: wing.under(s, y) + 16 * min(max((s - top) / 200, 0), 1)     # sunk into the wing behind its edge
+	edge = fittings.smooth(INNER["front"], 30, closed=False)
+	rows, last = [], edge[-1][0]
+	long, *ends = INNER["tail"]
+	for z, front, nose in edge:
+		share = (z - edge[0][0]) / (last - edge[0][0])
+		level = z - drop * (top - front) * (1 - share)     # where the row has come to below the wing's edge
+		part = (level - floor(top)) / (last - floor(top))
+		high = lambda s: np.array([level + drop * (top - v) * (1 - share) if v < top else floor(v) + part * (crest(v) - floor(v)) for v in s])
+		rear = ends[0] + (ends[1] - ends[0]) * share
+		s = np.concatenate([front + nose * np.linspace(0, 1, 15) ** 1.6, np.linspace(front + nose, rear - long, 14)[1:-1], rear - long * (1 - np.sin(np.linspace(0, np.pi / 2, 13)))])
+		ahead, behind = np.clip((front + nose - s) / nose, 0, 1), np.clip((s - rear + long) / long, 0, 1)
+		half = (wide * (1 - ahead ** 1.3) + 7 * ahead * np.sqrt(np.clip((s - front) / 12, 0, 1))) * np.sqrt(1 - behind ** 2)
+		rows.append(np.stack([s, half, high(s)], -1))
+	rows = np.array(rows)
+	place = lambda r, way: np.stack([r[..., 0], y + way * r[..., 1], r[..., 2]], -1)
+	m.loft(node, f"pylon.inner.{number}", np.concatenate([place(rows, 1)[:, ::-1], place(rows, -1)[:, 1:-1]], 1), "paint", closed=True)
+	for end, up in (("floor", -1), ("top", 1)):
+		r = rows[0 if up < 0 else -1]
+		m.loft(node, f"pylon.inner.{end}.{number}", np.stack([place(r, 1), place(r, -1)], 1), "paint", facing=(0, 0, up))
+	wall = lambda s, z: np.interp(z, *np.array([[np.interp(s, r[:, 0], r[:, 2]), np.interp(s, r[:, 0], r[:, 1])] for r in rows]).T)     # how far its skin stands off its middle there, its nose drawing in
+	for flank in (-1, 1):
+		name = f"{number}.{flank}"
+		out, face = np.array([0, flank, 0.0]), lambda s, z, lift=0.0: np.array([s, y + flank * (wall(s, z) + lift), z])
+		turn = lambda s: INNER["lock"] + flank * (s - INNER["lock"])     # the release unit is one part, alike in both pylons: its port side is its starboard one turned about, not mirrored
+		for k, (bolts, ends_) in enumerate(((((6625, -1075), (6728, -1063)), (6552, 6774)), (((7159, -1075), (7263, -1094)), (7087, 7306)))):     # the covers over what swings its feet, two bolts in each
+			a, b = np.array(bolts, float)
+			along = np.array([b[0] - a[0], b[1] - a[1]]) / np.linalg.norm(b - a)
+			middle, reach = np.array([(ends_[0] + ends_[1]) / 2, (a[1] + b[1]) / 2]), (ends_[1] - ends_[0]) / 2
+			at = lambda p, q, lift=0.0: face(middle[0] + along[0] * p * reach - along[1] * q * 41, middle[1] + along[1] * p * reach + along[0] * q * 41, lift)
+			fittings.mound(m, node, f"pylon.inner.cover.{name}.{k}", [at(p, q) for p, q in ((-1, 0), (-0.93, 0.5), (-0.66, 0.92), (-0.3, 1), (0.3, 1), (0.66, 0.92), (0.93, 0.5), (1, 0), (0.93, -0.5), (0.66, -0.92), (0.3, -1), (-0.3, -1), (-0.66, -0.92), (-0.93, -0.5))], out, 17, "paint", 32, sharp=0.38)
+			for j, p in enumerate((a, b)):
+				m.tube(node, f"pylon.inner.bolt.{name}.{k}.{j}", [face(*p, 9), face(*p, 20), face(*p, 22), face(*p, 22.5), face(*p, 20)], [21, 21, 18, 12, 9], "steel", columns=20)
+		for k, (s, z, r) in enumerate(((6517, -1035, 15), (6717, -1019, 14), (7137, -1031, 14), (7314, -1058, 15), (turn(6886), -1118, 7), (6929, -1138, 7), (turn(7012), -1122, 7), (8567, -897, 12), (7364, -790, 7))):
+			m.tube(node, f"pylon.inner.port.{name}.{k}", [face(s, z, -6), face(s, z, 1.5)], [r, r * 0.95], "dark", columns=18)
+			if k in (1, 2):
+				m.tube(node, f"pylon.inner.screw.{name}.{k}", [face(s, z, 0), face(s, z, 3.5), face(s, z, 3.6)], [r * 0.95, r * 0.9, r * 0.5], "steel", columns=18)
+		window = [face(turn(INNER["lock"] + a), z) for a, z in ((-60, -1087), (-66, -1068), (-60, -1049), (-44, -1040), (-6, -1039), (10, -1034), (16, -1022), (26, -1014), (42, -1013), (54, -1020), (60, -1036), (64, -1068), (58, -1088), (44, -1099), (-42, -1099))]
+		fittings.patch(m, node, f"pylon.inner.window.{name}", window, out, "dark", 1.0)
+		for k, a in enumerate((-36, 36)):     # the two drums that lock it, in their window, each with its stem
+			m.tube(node, f"pylon.inner.lock.{name}.{k}", [face(INNER["lock"] + a, -1068, v) for v in (-4, 5, 7, 6.5, 6.5, 30, 30.5)], [25, 25, 23, 22, 9, 8, 4], "steel", columns=24)
+		for k, (a, b, high) in enumerate(((6497, 6531, 23), (6633, 6708, 39), (6788, 7066, 36), (7146, 7223, 39), (7327, 7362, 23))):
+			m.box(node, f"pylon.inner.slot.{name}.{k}", ((a + b) / 2, y + flank * (wall((a + b) / 2, floor((a + b) / 2)) - 6), floor((a + b) / 2) + high / 2 - 1), ((b - a) / 2, 7.5, high / 2), "dark", bevel=5)
+		for k, (s, r, tone) in enumerate(((6812, 10, "gap"), (6850, 13, "steel"), (6902, 9, "bronze"), (6960, 12, "gap"), (7010, 14, "steel"), (7045, 8, "gap"))):     # what shows of the release unit in its long slot
+			m.tube(node, f"pylon.inner.works.{name}.{k}", [(s - 16, y + flank * (wide - 1), floor(s) + 16), (s + 16, y + flank * (wide - 1), floor(s) + 15)], [r, r * 0.9], tone, columns=12)
+		for k, s in enumerate(INNER["feet"]):     # its feet swing out of their slots, down and aft onto the store
+			ring = lambda s, v, z, a, b, lean: np.array([(s + p * a, y + flank * (v + q * b * lean), floor(s) + z + q * b) for p, q in ((-1, -0.7), (-0.8, -1), (0.8, -1), (1, -0.7), (1, 0.7), (0.8, 1), (-0.8, 1), (-1, 0.7))])
+			rings = np.array([ring(s, 62, 14, 35, 20, 0.2), ring(s + 5, 80, 2, 34, 19, 0.3), ring(s + 18, 91, -22, 32, 15, 0.5), ring(s + 27, 93, -38, 30, 12, 0.6)])
+			m.loft(node, f"pylon.inner.foot.{name}.{k}", rings, "steel", closed=True)
+			m.cap(node, f"pylon.inner.foot.{name}.{k}.tip", rings[-1], "gap", rings[0].mean(0))
+	z = -815.0     # the plug under the wing's edge, on its outer side
+	m.box(node, f"pylon.inner.plug.{number}", (7838, y + side * (wide + 3), z), (95, 7, 15), "gap", bevel=3)
 
 
 def tank(m, side, word, wing):
@@ -236,4 +305,5 @@ def fit(m):
 		wing = fittings.Wing(side)
 		outer(m, side, word, wing)
 		next_(m, side, word, wing)
+		inner(m, side, word, wing)
 		tank(m, side, word, wing)

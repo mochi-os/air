@@ -35,6 +35,7 @@ GLINT = 0.35        # how much of a metal's own colour comes back, by the nozzle
 MOUTH = (0.03, 0.028, 0.025)        # linear, guessed: the pipe's own metal in its shade
 CELL = 0.1        # metres: how finely the stages are looked at beside the jet, a twenty-fourth of a pixel where the medium one takes over, the jet 6.6 pixels long
 ASTRAY = {"airframe": 0.01, "far": 0.02}        # how much of an outline may stand more than a cell off the jet's, or be missing by more
+BUDGET = {"pylon_7": 80, "pylon_8": 80}        # triangles: at 70, and the 60 of the small ones, a corner stood 0.23 m off the port one
 SHADE = np.array([0.015, 0.015, 0.015, 0.05])        # how far a stage's mean colour, linear, and the share of the sky it sees may stray from the jet's in any view
 
 
@@ -47,6 +48,7 @@ def tool(place, name=None):
 
 stages, farcheck, store = tool("fa18c/stages.py"), tool("fa18c/farcheck.py"), tool("far.py", "store")
 stages.GLINT = GLINT
+farcheck.BUDGET.update({name: triangles + 10 for name, triangles in BUDGET.items()})
 stages.FLAT = {"burner": MOUTH}        # the F/A-18C's lens names must not stand: some are this jet's too, for other things
 plain = stages.posed
 
@@ -136,7 +138,7 @@ def main(model, points, target, make=True):
 		made = cut(model, points, parts, pose)
 		if make:
 			Path(target).unlink(missing_ok=True)
-			subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", HERE / "fa18c/decimate.py", "--", parts, target], check=True)
+			subprocess.run(["blender", "-b", "--factory-startup", "--python-exit-code", "1", "-P", HERE / "fa18c/decimate.py", "--", parts, target, *(f"{name}={triangles}" for name, triangles in BUDGET.items())], check=True)
 		wrong = farcheck.check(target, pose)
 		far = farcheck.load(target, sky=True)
 		farcheck.views(far, farcheck.posed(json.loads(pose.read_text()), "up"), Path(target).with_suffix(".png"))

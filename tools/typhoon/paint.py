@@ -40,6 +40,7 @@ FIELDS = {
 	("canard", "top"): (2300, 4500, -2200, 2200, 2.0),
 	("pod_left", "left"): (10750, 13200, -1200, -450, 1.5), ("pod_right", "right"): (10750, 13200, -1200, -450, 1.5),
 	("nozzle", "round"): (13280, 14190, -1570, 1570, 1.0), ("chute", "aft"): (-140, 140, -530, -90, 0.5),
+	("pylon_inner", "left"): (5980, 9120, -1290, -650, 1.5), ("pylon_inner", "right"): (5980, 9120, -1290, -650, 1.5),
 	("pylon", "left"): (9000, 13000, -1200, -500, 2.0), ("pylon", "right"): (9000, 13000, -1200, -500, 2.0),
 }
 TURN = 8.7     # millimetres a degree on the chart that lays the engines' casings out flat, by the clock from straight up toward outboard
@@ -274,6 +275,16 @@ class Pen:
 		self.c.line(self.off(middle, [(-w, h / 2), (w, h / 2), (0, -h / 2)]), size * 0.05, TONES[tone], 0.75, 0.6, True)
 		self.text("DANGER", self.off(middle, [0, h * 0.27]), size * 0.12, tone=tone, alpha=0.75)
 
+	def ejector(self, corners):
+		# A white triangle, a red one in it, DANGER along each side: what throws a store off is charged behind it
+		p = self.at(corners)
+		middle = p.mean(0)
+		self.c.fill([p], TONES["white"], 0.92, 0.55)
+		self.c.fill([middle + (p - middle) * 0.43], TONES["pink"], 0.95, 0.55)
+		wide = np.ptp(p[:, 0])
+		for a, b, turn in ((0, 1, 0), (1, 2, 61), (0, 2, -61)):
+			self.text("DANGER", ((p[a] + p[b]) / 2 - middle) * 0.72 + middle, wide * 0.085, span=wide * 0.40, alpha=0.8, turn=turn if p[0, 0] * self.hand < p[1, 0] * self.hand else -turn)
+
 	def rescue_triangle(self, middle, size):
 		w, h = size * 0.5, size * 0.88
 		for grow, tone in ((0.07 * size, "pale"), (0, "red")):
@@ -385,7 +396,7 @@ def region(island):
 	if head == "parachute_door":
 		return "chute"
 	if head == "pylon":
-		return "pylon" if island.startswith("pylon.next") else None
+		return {"next": "pylon", "inner": "pylon_inner"}.get(island.split(".")[1])
 	if head == "jack":
 		return "jack" if "inner" in island else None
 	if head.startswith(("tank", "rail")) or head in ("chaff", "track"):
