@@ -64,6 +64,9 @@ describe.skipIf(!row)('the built model', () => {
       expect(drawn.radius - drawn.loaded, leg).toBeCloseTo(limit, 3)
     }
   })
+  it('gives its distant models the gloss and the metal their colours are made for', () => {
+    expect(row!.shine).toEqual({ roughness: 0.62, metalness: 0.4 }) // the means of its skin's surface map
+  })
   it('has every light the engine hangs something on', () => {
     for (const name of [...row!.lights.position, ...row!.lights.strobe, row!.lights.landing]) expect(points.lights, name).toHaveProperty(name)
   })

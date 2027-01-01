@@ -41,11 +41,17 @@ starboard. The model's origin lies 12.4 aft of the tip. `parts.py` turns one int
   engines' housings. `mesh.py`: sections joined, faces lofted and cut. `shapes.py`: the solids the fittings are made of.
 - `parts.py`: every node and its joint. It calls `fairings.py`, `fittings.py`, `wells.py`, `gear.py`, `bays.py`, `stores.py`
   and `cockpit.py`. `points.py`: the points file.
-- `flat.py` and `sheets.py` lay the faces out on the painted sheets and bake their occlusion, `marks.py` holds the panel
+- `flat.py` and `sheets.py` lay the faces out on the painted sheets and bake their occlusion, each sheet with the jet at rest and
+  again in each pose that uncovers something (`build.py` `OPEN`): what the shut canopy covers (`lid.py` `COVERED`) wears the
+  open one's. The glass stays in its place for the bake and lets all light through, and each texel takes the shade of its own
+  island alone, a face too thin to hold one being measured by rays (`../slivers.py`). `marks.py` holds the panel
   lines, fasteners and markings, `paint.py` gives each texel its colour, `build.py` is the Blender end of it all.
   Which chart of `marks.py` a face wears goes by the way it faces and where it is (`paint.py`, `facing`). The skin's own
   paints are part metal (`facts.json` `paint.sheen`): `paint.colours` holds what each scatters, and the texel's colour is
-  raised by the share that mirrors instead. `far.py` takes that share off again, since the distant stages have no sheen.
+  raised by the share that mirrors instead. The distant stages are as metallic all over as the skin is on average, so `far.py`
+  darkens what has less metal in it than that, and lightens what has more, to give back as much light.
+  Its share of metal and `web/src/game/j20.ts`'s `shine` must agree. `CANOPY` and `MOUTH` there are the glass and the nozzles
+  as the game shows the full model's, out of reheat.
 - `thin.py` takes out the faces nobody can tell are gone (`../fewer.py`), `unseen.py` those no line of sight from the open
   air or the pilot's seat reaches in any pose (`../shown.py`). Both run in the build, but for `--draft`.
   A thinned face never lies over another on its sheet, where both would wear the paint of one: an island is parted where one
@@ -75,7 +81,8 @@ points file the game's `cockpit.ts` reads. Its working frame is millimetres: aft
 - `sit.py` draws it from the seat in a minute or so, lettering and all. `interior_render.py` draws the built model lit, with
   the airframe round it if given it (`--around`).
 - `sight.py` fails any line of sight from the head's travel that reaches the back of a face: the game would show the
-  ground there. It also fails any lettering, and any control, that something hides from every place the head can be.
+  ground there. It also fails any lettering, and any control, that something hides from every place the head can be, and any
+  warning lamp less than 0.6 of whose face shows from the eye at rest, wherever the throttles stand.
 
 ## Checking
 

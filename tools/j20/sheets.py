@@ -146,7 +146,7 @@ def spread(covered, steps=GAP + 2):
 
 def occlusion(objects, images, size, reach, samples=48):
 	# Cycles' ambient occlusion over every sheet at once: {material: (size,
-	# size)}. A material without a sheet bakes to a scrap
+	# size)}, and -1 where none was baked. A material without a sheet bakes to a scrap
 	scene = bpy.context.scene
 	scene.render.engine = "CYCLES"
 	scene.cycles.device = "CPU"
@@ -154,11 +154,16 @@ def occlusion(objects, images, size, reach, samples=48):
 	scene.cycles.seed = 0
 	scene.world = scene.world or bpy.data.worlds.new("world")
 	scene.world.light_settings.distance = reach
-	made, targets = {}, []
+	made, targets, glazed = {}, [], []
 	for m in sorted({slot.material for o in objects for slot in o.material_slots}, key=lambda m: m.name):
+		alpha = m.node_tree.nodes["Principled BSDF"].inputs["Alpha"]      # glass shades nothing. It stays where it is: moved off, it draws out the frame's faces that share its corners into a curtain
+		if alpha.default_value < 1:
+			glazed.append((alpha, alpha.default_value))
+			alpha.default_value = 0.0
 		wide = size if m.name in images else 8
 		image = made[m.name] = bpy.data.images.new("occlusion." + m.name, wide, wide, alpha=False, float_buffer=True)
 		image.colorspace_settings.name = "Non-Color"
+		image.pixels.foreach_set(np.full(wide * wide * 4, -1, np.float32))
 		target = m.node_tree.nodes.new("ShaderNodeTexImage")
 		target.image = image
 		m.node_tree.nodes.active = target
@@ -167,7 +172,9 @@ def occlusion(objects, images, size, reach, samples=48):
 	for o in objects:
 		o.select_set(True)
 	bpy.context.view_layer.objects.active = objects[0]
-	bpy.ops.object.bake(type="AO", use_clear=True, margin=6)
+	bpy.ops.object.bake(type="AO", use_clear=False, margin=0)      # each part's margin would be laid over the texels of those baked before it
+	for alpha, value in glazed:
+		alpha.default_value = value
 	out = {}
 	for m, target in targets:
 		image = made[m.name]
@@ -206,31 +213,12 @@ def quieted(shade, island, samples=48, reach=3):
 	return np.divide(total, count, out=shade.astype(np.float32), where=count > 0)
 
 
-def islands(parts, face, owners, size):
-	# Each face's island, by number, with -1 last for the bare sheet, and the island at the middle of each of a coarser sheet's texels
-	number, face = {}, face.reshape(round(face.size**0.5), -1)
+def islands(parts, face, owners, shade):
+	# Each face's island, by number, with -1 last for the bare sheet, and the island each texel of a baked sheet was baked from, -1 for none
+	number, face, size = {}, face.reshape(round(face.size**0.5), -1), len(shade)
 	isle = np.array([number.setdefault((n, parts[n].islands[k]), len(number)) for n, k in owners] + [-1], np.int32)
 	middles = ((np.arange(size) + 0.5) * len(face) / size).astype(int)
-	return isle, isle[face[np.ix_(middles, middles)]]
-
-
-def finer(image, island, rows, columns, own, size):
-	# A coarser square image read between its texels at a finer one's, from those on the texel's own island alone: the next lies
-	# nearer on the sheet than one coarse texel is wide
-	n = image.shape[0]
-	y, x = (np.clip((q + 0.5) * n / size - 0.5, 0, n - 1.001) for q in (rows, columns))
-	i, j = y.astype(np.int32), x.astype(np.int32)
-	total, count = np.zeros(len(i), np.float32), np.zeros(len(i), np.float32)
-	for reach in (0, 1, 2):      # and where none of the four beside it is its own, further out
-		left = np.flatnonzero(count < 1e-3) if reach else slice(None)
-		a, b, c = i[left], j[left], own[left]
-		for down in range(-reach, reach + 2):
-			for across in range(-reach, reach + 2):
-				p, q = np.clip(a + down, 0, n - 1), np.clip(b + across, 0, n - 1)
-				weight = np.maximum(1 + reach - np.abs(y[left] - p), 0) * np.maximum(1 + reach - np.abs(x[left] - q), 0) * (island[p, q] == c)
-				total[left] += (image[p, q] * weight).astype(np.float32)
-				count[left] += weight.astype(np.float32)
-	return np.where(count >= 1e-3, total / np.maximum(count, 1e-3), image[np.round(y).astype(np.int32), np.round(x).astype(np.int32)])
+	return isle, np.where(shade < 0, -1, isle[face[np.ix_(middles, middles)]])
 
 
 def picture(array, file, quality):

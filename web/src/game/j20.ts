@@ -110,6 +110,7 @@ export const row =
         far: model('j20-far'),
         stages: document.stages,
         length: 20.9,
+        shine: { roughness: 0.62, metalness: 0.4 }, // its distant stages': the means of its skin's own surface map, which their colours are made for (tools/j20/far.py METAL)
         exterior: { url: model('j20')!, points: document },
         nose: CONTACTS.nose.attach[0],
         stance: 2.1, // where the core stands it with full internal fuel

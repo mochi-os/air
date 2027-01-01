@@ -4,11 +4,13 @@
 #
 # The J-20's distant stages, by the F/A-18C's scripts: this poses the painted build gear up and gear down and cuts it into
 # coloured parts (../fa18c/stages.py), which ../fa18c/decimate.py collapses in Blender and ../fa18c/farcheck.py holds to the
-# jet. The burners lie too deep to be seen from far off, so the burner part is a disc across each nozzle's mouth.
+# jet. The burners lie too deep to be seen from far off, so the burner part is a disc across each nozzle's mouth. Each colour
+# carries the share of the sky it sees in a fourth value, as the F/A-18C's do; the Su-57's script (../su57/far.py) uses this one's.
 #
 # usage: python3 -I far.py MODEL.glb POINTS.json PARTS.glb POSE.json
 #        blender -b --factory-startup --python-exit-code 1 -P ../fa18c/decimate.py -- PARTS.glb FAR.glb
 #        python3 -I ../fa18c/farcheck.py -v FAR.glb POSE.json
+import functools
 import importlib.util
 import io
 import json
@@ -24,6 +26,10 @@ spec = importlib.util.spec_from_file_location("stages", HERE.parent / "fa18c" / 
 stages = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stages)
 
+CANOPY = np.array([0.004, 0.006, 0.010])      # linear: as dark as the full model's canopy in the game, its glint counted, the mean of six views from above
+MOUTH = (0.03, 0.028, 0.025)      # linear: as dark as the full model's nozzles from behind in the game; a jet in reheat glows by its flames
+METAL = 0.4      # how metallic the stages are all over: the mean of the skin's own surface map, as web/src/game/j20.ts has it (shine)
+GLINT = 0.6      # how much of a metal's own colour comes back, as the Su-57's nozzles in the game (../su57/far.py)
 LEAST = 0.22     # m², the length by the width of a piece of the lowered gear that is drawn from afar
 FACTS = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
 GEAR = ("gear.nose", "gear.main", "gear.doors")     # what the F/A-18C drives as one
@@ -32,7 +38,7 @@ plain, whole = stages.posed, stages.atlases
 
 
 def atlases(path):
-	# The skin's paint as it scatters light: the distant stages have no sheen, so the share of its colour that mirrors is left out
+	# The skin's paint as it scatters light: a stage without metal in its paint (the Su-57's) leaves out the share of its colour that mirrors
 	out, data, done = whole(path), Path(path).read_bytes(), set()
 	length = struct.unpack_from("<I", data, 12)[0]
 	gltf, binary = json.loads(data[20 : 20 + length]), data[28 + length :]
@@ -124,12 +130,20 @@ def posed(model, joints, drives, images, owner=None):
 				# list the same parts, so it is folded into one point deep in the body, which the flood leaves out
 				tris = np.zeros_like(tris)
 		shown.append((name, tris, colours, *rest))
-	shown.append(("plug", shut, np.broadcast_to(np.float32(FACTS["paint"]["finishes"]["value"]["duct"][0]), shut.shape).copy(), "plug", None))
-	return shown + [("burner", glow, np.broadcast_to(np.array(stages.FLAT["burner"]), glow.shape).copy(), "burner", None)]
+	for name, tris, colour in (("plug", shut, FACTS["paint"]["finishes"]["value"]["duct"][0]), ("burner", glow, stages.FLAT["burner"])):
+		colour = np.float32([*colour, 1][: len(paint)])      # the whole of the sky, where the colours carry its share
+		shown.append((name, tris, np.broadcast_to(colour, (*tris.shape[:2], len(colour))).copy(), name, None))
+	return shown
 
 
 stages.posed = posed
 
 if __name__ == "__main__":
 	DOCUMENT = json.loads(Path(sys.argv[2]).read_text())
+	# One paint all over: what has less metal in it than that, or more, takes a colour that gives back as much light
+	stages.atlases, stages.GLINT, stages.FLAT = whole, GLINT, stages.FLAT | {"burner": MOUTH}
+	laid, shade = functools.partial(plain, surface=stages.surfaces(sys.argv[1]), glass=CANOPY), 1 - METAL * (1 - GLINT)
+
+	def plain(*args):
+		return [(name, tris, np.concatenate([np.minimum(colours[..., :3] / shade, 1), colours[..., 3:]], -1), *rest) for name, tris, colours, *rest in laid(*args)]
 	stages.build(*sys.argv[1:5])

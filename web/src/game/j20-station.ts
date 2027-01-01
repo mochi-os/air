@@ -178,6 +178,14 @@ export function wired(game: Game, now: () => Flight | null, view: screens.View =
   return wires
 }
 
+// CALLS are the keys either side of the wide display and the page each puts on it. The
+// map is the situation with north up. The game has nothing to show for the checklist,
+// the recorder, the data link or the optical sight, whose keys only move.
+const CALLS: Readonly<Record<string, screens.Page>> = {
+  page_map: 'situation', page_situation: 'situation', page_radar: 'radar', page_electronic: 'defence',
+  page_stores: 'stores', page_engine: 'engine', page_fuel: 'fuel', page_system: 'system',
+}
+
 const BAYS = ['bay.main', 'bay.left.door', 'bay.right.door']
 
 // lit is the lamps on now, of all there are. The test lights every one, the battery
@@ -208,26 +216,46 @@ export function lit(flight: Flight, all: Iterable<string>, wires: Readonly<Recor
   return new Set([...all].filter((name) => on[name]))
 }
 
+const NIGHT = 0.4 // how bright the displays stay with their night switch on, as the J-15T's here
 const share = (value: number) => Math.min(Math.max(value, 0), 1)
 
-export function start(game: Game, points: Pit): Station {
+export function start(game: Game, points: Pit, view: screens.View = screens.fresh()): Station {
   let last: Flight | null = null
-  const view = screens.fresh()
   const wires = wired(game, () => last, view), lamps = Object.keys(points.cockpit.lamps ?? {})
 
   // the knobs the displays are read by: the panel's dimmer, and the small display's
   // own brightness. Their rest is what the model opens at.
-  const rest = (name: string) => (points.joints[name] as { rest?: number } | undefined)?.rest ?? 1
-  let dimmer = rest('display_dimmer'), centre = rest('display_centre_brightness'), powered = true
+  const rest = (name: string, or = 1) => (points.joints[name] as { rest?: number } | undefined)?.rest ?? or
+  let dimmer = rest('display_dimmer'), centre = rest('display_centre_brightness')
   wires.display_dimmer = { read: () => dimmer, set: (value) => void (dimmer = share(value)) }
   wires.display_centre_brightness = { read: () => centre, set: (value) => void (centre = share(value)) }
-  wires.display_power = { read: () => (powered ? 1 : 0), set: (value) => void (powered = value > 0.5) }
+  // the switches beside the wide display, and which window of it, from the left, its
+  // keys put their pages on
+  const thrown = (name: string, or?: number) => {
+    let at = rest(name, or)
+    wires[name] = { read: () => at, set: (value) => void (at = Math.round(value)) }
+    return () => at
+  }
+  const powered = thrown('display_power'), window = thrown('display_select'), night = thrown('display_night', 0)
+  const combiner = thrown('symbology_mode'), visor = thrown('helmet_power')
+  for (const [name, page] of Object.entries(CALLS)) {
+    wires[name] = { press: () => {
+      screens.place(view, page, window())
+      if (page === 'situation') view.north = name === 'page_map'
+    } }
+  }
+  wires.mode_dogfight = { press: () => { // the heat-seekers up, and the radar onto whoever is ahead
+    if (!last) return
+    if (screens.carried(last).includes('pl10')) game.select('pl10')
+    else if (last.mode !== 'missile') game.act('mode.air')
+    game.act('acquire')
+  } }
   // the knob's middle is already full and its foot dim, not dark
-  const lit_by = (value: number) => share(0.35 + value)
+  const lit_by = (value: number) => share(0.35 + value) * (night() ? NIGHT : 1)
 
   // the four glasses. The wide one takes a hand, having no keys in the model; the
   // standby one is the only display the battery alone keeps.
-  const alive = (flight: Flight) => powered && flight.power.main
+  const alive = (flight: Flight) => powered() > 0 && flight.power.main
   const faces: Face[] = [
     {
       glass: 'display_wide', ...screens.SIZE.wide, every: 0.05,
@@ -240,12 +268,12 @@ export function start(game: Game, points: Pit): Station {
     },
     {
       glass: 'display_centre', ...screens.SIZE.centre, every: 0.05,
-      bright: (flight) => (alive(flight) ? lit_by(centre) * lit_by(dimmer) : 0),
+      bright: (flight) => (alive(flight) ? share(0.35 + centre) * lit_by(dimmer) : 0),
       draw: (on, flight) => screens.centre(on, view, flight, game.language()),
     },
     {
       glass: 'standby_flight', ...screens.SIZE.standby, every: 0.05,
-      bright: (flight) => (flight.power.battery || flight.power.main ? 1 : 0),
+      bright: (flight) => (flight.power.battery || flight.power.main ? lit_by(1) : 0),
       draw: (on, flight) => screens.standby(on, flight),
     },
     {
@@ -258,13 +286,13 @@ export function start(game: Game, points: Pit): Station {
   return {
     wires,
     faces,
-    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, flight, scale) => { if (alive(flight)) hud.draw(on, flight, scale) } },
+    symbols: { field: hud.FIELD, legible: hud.LEGIBLE, draw: (on, flight, scale) => { if (alive(flight) && combiner()) hud.draw(on, flight, scale) } },
     // the visor is dark toward the combiner, which writes the same things, over the
     // instruments, and with the helmet itself called out on the warnings
     visor: {
       field: helmet.FIELD,
       legible: helmet.LEGIBLE,
-      bright: (flight) => (alive(flight) && !flight.cautions.some((one) => one.name === 'helmet') && helmet.shows(flight, points.cockpit.sill ?? []) ? 1 : 0),
+      bright: (flight) => (alive(flight) && visor() && !flight.cautions.some((one) => one.name === 'helmet') && helmet.shows(flight, points.cockpit.sill ?? []) ? 1 : 0),
       draw: (on, flight, scale) => helmet.draw(on, flight, scale),
     },
     lamps: (flight) => lit(flight, lamps, wires),

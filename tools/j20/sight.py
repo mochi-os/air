@@ -5,10 +5,11 @@
 # Looks out of the cockpit every way from the head's travel, the seat down, in the middle and up, and fails any line of sight that meets the inside of the
 # exterior's skin, or nothing at all below the sill, without crossing the canopy's glass: the game draws no face from
 # behind, so there the ground would show through. Fails too any control or lettering that no place of the head sees most
-# of, and lettering that something fixed lies over or that stands on nothing. Without Blender.
+# of, lettering that something fixed lies over or that stands on nothing, and any lamp the eye at rest does not see most of
+# wherever the throttles stand. Without Blender.
 #
 # usage: python3 -P sight.py [OUT.jpg]
-import json, math, os, sys
+import copy, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
@@ -73,6 +74,12 @@ class Lines:
 		self.reach = np.linalg.norm(self.corner - self.middle[:, None], axis=2).max(1)
 		self.normal = np.cross(self.corner[:, 1] - self.corner[:, 0], self.corner[:, 2] - self.corner[:, 0])
 
+	def only(self, which):
+		# Some of the triangles by themselves
+		some = copy.copy(self)
+		some.owner, some.corner, some.middle, some.reach, some.normal = (v[which] for v in (self.owner, self.corner, self.middle, self.reach, self.normal))
+		return some
+
 	def meets(self, at, way, near, far, but=None):
 		# How far along a line it first meets a face, and whose; None where it meets none between near and far
 		w = self.middle - at
@@ -101,6 +108,33 @@ class Lines:
 		return most, sorted(before)
 
 
+def unlit(m, lines):
+	# The lamps the eye at rest does not see most of, over the throttles' travel: nobody leans to look for a light
+	found, slides = [], ("throttle_left", "throttle_right")
+	stands = [(lines.only(~np.isin(lines.owner, slides)), np.zeros(3))]      # whose faces, and how far they have moved
+	for name in slides:
+		joint, own = m.joints[name], lines.only(lines.owner == name)
+		if joint["motion"] != "slide" or not len(own.owner):
+			raise RuntimeError(f"{name}: no faces that slide")
+		keys = np.asarray(joint["keys"], float)
+		stands += [(own, np.asarray(joint["axis"], float) * np.interp(at, *keys.T)) for at in np.linspace(keys[0, 0], keys[-1, 0], 12)]
+	across = np.linspace(-0.45, 0.45, 5)
+	for name, lamp in sorted(m.lamps.items()):
+		at, right, up, out = (np.asarray(lamp[k], float) for k in ("at", "right", "up", "normal"))
+		wide, tall = lamp["size"]
+		points = [at + right * wide * a + up * tall * b + out * 0.3 for a in across for b in across if a * a + b * b < 0.25]      # a round lamp's square corners lie under its rim
+		clear, before = 0, set()
+		for p in points:
+			way = np.array(interior.EYE, float) - p
+			far = np.linalg.norm(way)
+			met = [some.meets(p - by, way / far, 0.3, far - 20) for some, by in stands]      # what has moved one way is met by the line moved the other
+			clear += not any(met)
+			before |= {x[1] for x in met if x}
+		if clear < MOST * len(points):
+			found.append(f"{name}: {clear / len(points):.0%} of the lamp is seen from the eye at rest, past {', '.join(sorted(before))}")
+	return found
+
+
 def ink(row, face):
 	# Places over a legend's lettering, in each language: heights across and up from its middle
 	if "strokes" in row:
@@ -111,7 +145,7 @@ def ink(row, face):
 
 
 def buried():
-	# The controls and the lettering nobody in the seat can see or read, and why
+	# The controls, the lamps and the lettering nobody in the seat can see or read, and why
 	m, found = interior.assemble(), []
 	lines, face = Lines(m), json.load(open(os.path.join(HERE, "../../web/src/assets/ms33558.json")))["glyphs"]
 	fixed = ~np.isin(lines.owner, [n for n in m.joints if n != "seat_bucket"])
@@ -150,14 +184,14 @@ def buried():
 				found.append(f"{said}: {empty / len(points):.0%} of it stands on nothing")
 			if most < MOST:
 				found.append(f"{said}: at most {most:.0%} of it is seen, past {', '.join(before)}")
-	return found, len(m.grips), len(m.legends)
+	return found + unlit(m, lines), len(m.grips), len(m.legends), len(m.lamps)
 
 
 def main():
-	hidden, controls, legends = buried()
+	hidden, controls, legends, lamps = buried()
 	for line in hidden:
 		print(line)
-	print(f"{len(hidden)} faults in what is seen of {controls} controls and {legends} pieces of lettering", flush=True)
+	print(f"{len(hidden)} faults in what is seen of {controls} controls, {lamps} lamps and {legends} pieces of lettering", flush=True)
 	corner, owner = soup()
 	exterior = np.array([bool(o[0]) for o in owner])
 	grey, sheet, failed = np.zeros((len(corner), 3)), [], {}

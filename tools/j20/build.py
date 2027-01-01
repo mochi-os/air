@@ -22,12 +22,14 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 from mathutils import Matrix  # noqa: E402
 import cache  # noqa: E402
 import flex  # noqa: E402
+import lid  # noqa: E402
 import look  # noqa: E402
 import mesh  # noqa: E402
 import paint  # noqa: E402
 import parts as built  # noqa: E402
 import points  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 import unseen  # noqa: E402
 
@@ -38,7 +40,7 @@ CLEAR = {"glass": 0.32, "combiner": 0.3}
 SHEETS = {"paint": 8192, "team": 8192, "metal": 4096, "fitting": 4096, "store": 4096, "cockpit": 4096}
 STORES = ("pylon", "tank", "rack", "rail")      # nodes a loadout shows: a sheet of their own, and no shade on the rest
 PLAIN = ("glass", "combiner", "glass_amber", "glass_red", "lamp_green", "lamp_red", "lamp_white", "strip", "lens")
-# How the jet stands while a sheet's occlusion is worked out, at rest where it is not named: insides open
+# How the jet stands while a sheet's occlusion is worked out, at rest where it is not named: insides open. The cockpit's is at rest too, but for what the canopy shuts down on
 OPEN = {"fitting": {"gear.nose": 1.0, "gear.main": 1.0, "gear.doors": 1.0, "bay.main": 1.0, "bay.left.door": 1.0, "bay.right.door": 1.0, "bay.left.rail": 1.0, "bay.right.rail": 1.0, "probe": 1.0, "parachute": 1.0}, "cockpit": {"canopy": 1.0}}
 PAINTED = ("skin", "edge", "radome", "frame", "aerial", "window")      # what wears the charts of paint.py
 RELIEF, DEEP = ("paint", "team", "store"), 0.0015      # the sheets whose joints and fasteners catch the light, and how deep the darkest lies, metres
@@ -219,22 +221,10 @@ def upheld(path, normals, wears):
 def painted(parts, rig, objects, corners, texel, sizes, made, options):
 	# The sheets' colour, surface (occlusion, roughness, metalness) and relief, onto their materials
 	things = [objects[name] for name in parts]
-	panes = []      # glass shades nothing: its corners stand far off while the occlusion is baked
-	for thing in things:
-		mesh = thing.data
-		slots = [i for i, slot in enumerate(thing.material_slots) if slot.material.name in CLEAR]
-		corner = np.unique([v for polygon in mesh.polygons if polygon.material_index in slots for v in polygon.vertices]).astype(int)
-		if len(corner):
-			at = np.empty(len(mesh.vertices) * 3, np.float32)
-			mesh.vertices.foreach_get("co", at)
-			panes.append((mesh, at.copy()))
-			at.reshape(-1, 3)[corner] += 1000
-			mesh.vertices.foreach_set("co", at)
-			mesh.update()
 	axes = np.array([[-1.0, 0, 0], [0, 0, -1], [0, 1, 0]])      # built.metres() without its shift
 	folder, shades = options.get("--cache"), {}
 	for pose in (None, *OPEN, "store"):
-		wanted = {n: size for n, size in sizes.items() if (n == pose if pose else n not in (*OPEN, "store"))}
+		wanted = {n: size for n, size in sizes.items() if (n == pose if pose else n not in ("fitting", "store"))}
 		stand = look.places(rig, OPEN.get(pose, {}))
 		for name in parts:
 			turn, shift = stand(name if name in rig else None)
@@ -256,15 +246,14 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 				key.add(thing.name, way.tobytes())
 		key.add([REACH, SHADED], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in wanted))
 		key.code(sheets.occlusion)
-		shades |= cache.fetch(folder, group, key, things, lambda: sheets.occlusion(things, wanted, SHADED, REACH))
+		sky = slivers.Sky(things, REACH)
+		for name, shade in cache.fetch(folder, group, key, things, lambda: sheets.occlusion(things, wanted, SHADED, REACH)).items():
+			shades.setdefault(name, []).append((shade, sky))
 		for thing in things:      # once UVs come back from the cache a mesh reads the shading it was given from memory Blender has freed, until it is told that it has changed
 			thing.data.update()
 		print(f"shaded: {', '.join(wanted)}", flush=True)
 	for thing in things:
 		thing.matrix_world = Matrix.Identity(4)
-	for mesh, at in panes:
-		mesh.vertices.foreach_set("co", at)
-		mesh.update()
 	bpy.context.view_layer.update()
 	place, coat = Path(options.get("--images") or tempfile.mkdtemp()), paint.Paint()
 	for name, size in sizes.items():
@@ -276,8 +265,11 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 		finishes = sorted({parts[n].finishes[k] for n, k in owners})
 		finish = np.array([finishes.index(parts[n].finishes[k]) for n, k in owners])
 		normal = np.array([facing(parts[n], k) for n, k in owners], np.float32)
-		isle, coarse = sheets.islands(parts, face, owners, SHADED)
-		shade = sheets.quieted(shades[name], coarse)
+		shade = []      # at rest, and after it in its own pose
+		for baked, sky in shades.pop(name):
+			isle, coarse = sheets.islands(parts, face, owners, baked)
+			shade.append(slivers.Shade(sheets.quieted(baked, coarse), coarse, isle, owners, parts, corners[name], size, sky))
+		stood = np.array([parts[n].islands[k].startswith(lid.COVERED) for n, k in owners])
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 		sheen[:] = (255, 140, 0)
 		lines = np.zeros(size * size if name in RELIEF else 0, np.uint8)
@@ -296,7 +288,8 @@ def painted(parts, rig, objects, corners, texel, sizes, made, options):
 						colour[mine], surface[mine], deep[mine] = coat.fitting(p[mine], finishes[one], texel[name])
 			total += colour.sum(0)
 			image[k] = paint.encoded(colour) * 255 + 0.5
-			sheen[k, 0] = np.clip(sheets.finer(shade, coarse, k // size, k % size, isle[f], size), 0, 1) * 255 + 0.5
+			light = [s.at(k // size, k % size, isle[f], f, where[k]) for s in shade]
+			sheen[k, 0] = np.clip(np.where(stood[f], light[-1], light[0]), 0, 1) * 255 + 0.5
 			sheen[k, 1:] = np.clip(surface, 0, 1) * 255 + 0.5
 			if len(lines):
 				lines[k] = np.clip(deep, 0, 1) * 255 + 0.5

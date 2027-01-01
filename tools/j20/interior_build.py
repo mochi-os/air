@@ -27,6 +27,7 @@ import mesh as solid  # noqa: E402
 import paint  # noqa: E402
 import seated  # noqa: E402
 import sheets  # noqa: E402
+import slivers  # noqa: E402
 import thin  # noqa: E402
 import unseen  # noqa: E402
 
@@ -36,7 +37,7 @@ PLAIN = {"screen": "display", "lens": "lights", "combiner": "glass"}      # each
 GLASS = (0.80, 0.93, 0.86, 0.12)
 SHELL = {"tub": 0.45, "hood": 1.0, "display": 1.0, "combiner": 1.0, "wall": 0.8, "floor": 0.6, "fill": 0.3, "lid": 0.6}
 WORKED = {"seat": 0.8, "stick": 1.0, "throttle": 1.0, "pedal": 0.5}
-OPEN = (*lid.CLOSED, "tub.ledge", "tub.lug", "tub.catch")      # what shows only while the lid stands open: its shade is that pose's
+THROTTLES = ("throttle_left", "throttle_right")
 REACH = 1.6      # how far the occlusion's rays go, metres: across the whole cockpit
 
 
@@ -71,6 +72,38 @@ def plain(name):
 	return m
 
 
+def joined(name, part):
+	# The part with the points its lofts share made one, and without the faces that leaves no room. It comes before the sheets are
+	# laid: they and slivers.py know a face by its number
+	mesh = bpy.data.meshes.new(name)
+	mesh.from_pydata([tuple(v) for v in part.vertices], [], part.faces)
+	for kind, many in (("FACE", len(mesh.polygons)), ("CORNER", len(mesh.loops))):
+		mesh.attributes.new(kind.lower(), "INT", kind).data.foreach_set("value", np.arange(many, dtype=np.int32))
+	first = np.cumsum([0] + [len(f) for f in part.faces])
+	bm = bmesh.new()
+	bm.from_mesh(mesh)
+	before = sum(f.calc_area() for f in bm.faces)
+	bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
+	bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
+	lost = 1 - sum(f.calc_area() for f in bm.faces) / before
+	if abs(lost) > 1e-4:      # two sheets back to back on the same corners would lose one
+		raise RuntimeError(f"{name}: joining its lofts lost {lost:.4%} of its area")
+	out, number = solid.Part(), {}
+	face, corner = bm.faces.layers.int["face"], bm.loops.layers.int["corner"]
+	for f in sorted(bm.faces, key=lambda f: (f[face], f.index)):
+		k, own = f[face], [loop[corner] - first[f[face]] for loop in f.loops]
+		if any(not 0 <= i < len(part.faces[k]) or math.dist(loop.vert.co, part.vertices[part.faces[k][i]]) > 1e-4 for i, loop in zip(own, f.loops)):
+			raise RuntimeError(f"{name}: joining its lofts gave a face another's corners")
+		out.faces.append([number.setdefault(loop.vert, len(number)) for loop in f.loops])
+		out.flat.append([part.flat[k][i] for i in own])
+		for field in ("finishes", "islands", "copies", "smooth"):
+			getattr(out, field).append(getattr(part, field)[k])
+	out.vertices = [tuple(v.co) for v in number]
+	bm.free()
+	bpy.data.meshes.remove(mesh)
+	return out
+
+
 def made(parts, sizes):
 	# Every node a mesh of its own where it stands at rest, its faces laid on their sheets
 	corners, texel, materials, objects = {}, {}, {}, {}
@@ -92,16 +125,6 @@ def made(parts, sizes):
 			if wear in corners:
 				for loop, at in zip(polygon.loop_indices, corners[wear][name][k] / sizes[wear]):
 					uv.data[loop].uv = at
-		bm = bmesh.new()
-		bm.from_mesh(mesh)
-		before = sum(f.calc_area() for f in bm.faces)
-		bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5)
-		bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-6)
-		lost = 1 - sum(f.calc_area() for f in bm.faces) / before
-		if abs(lost) > 1e-4:      # two sheets back to back on the same corners would lose one
-			raise RuntimeError(f"{name}: joining its lofts lost {lost:.4%} of its area")
-		bm.to_mesh(mesh)
-		bm.free()
 		if mesh.validate(verbose=True):
 			raise RuntimeError(f"{name}: the mesh had faces Blender finds invalid")
 		mesh.set_sharp_from_angle(angle=math.radians(thin.CREASE))
@@ -137,6 +160,20 @@ def opened(joints, by):
 	return Matrix.Translation(at) @ Matrix.Rotation(-by * float(joints["canopy"]["keys"][-1][1]), 4, "Y") @ Matrix.Translation(-at)
 
 
+def riding(joints, names):
+	# The nodes that move with any of these, themselves among them
+	out = set(names)
+	while more := {n for n, j in joints.items() if j["parent"] in out} - out:
+		out |= more
+	return out
+
+
+def pushed(joints):
+	# How far forward the throttles go, both alike
+	far, = {float(joints[n]["keys"][-1][1]) / 1000 for n in THROTTLES}
+	return Matrix.Translation((far, 0, 0))
+
+
 def facing(part, k):
 	v = np.array([part.vertices[i] for i in part.faces[k]])
 	n = np.cross(v[1:-1] - v[0], v[2:] - v[0]).sum(0)
@@ -149,18 +186,20 @@ def painted(parts, objects, corners, texel, materials, sizes, options, dark, joi
 	shaded = 512 if "--quick" in options else 2048
 	if "pane" in objects:
 		objects["pane"].hide_render = True
-	baked = []
-	for by in (0.0, 1.0):      # with the lid shut, and open
+	baked, skies = [], []
+	shut, throttles = [objects["canopy_gone"], dark[1]], [*(objects[n] for n in sorted(riding(joints, THROTTLES)) if n in objects), dark[2]]
+	for pose, moved, way in (("rest", [], Matrix.Identity(4)), ("open", shut, opened(joints, 1.0)), ("forward", throttles, pushed(joints))):      # the lid open, and the throttles forward
 		key = cache.Key("occlusion")
 		key.meshes([*things, *dark])
-		key.add([REACH, shaded, by, np.asarray(joints["canopy"]["at"], float).tolist(), joints["canopy"]["keys"]], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in sizes))
+		key.add([REACH, shaded, sorted(thing.name for thing in moved), [list(row) for row in way]], *(np.vstack([q for rows in corners[n].values() for q in rows.values()]).astype(np.float32).tobytes() for n in sizes))
 		key.code(sheets.occlusion)
-		for thing in (objects["canopy_gone"], dark[1]):
-			thing.matrix_world = opened(joints, by)
+		for thing in moved:
+			thing.matrix_world = way
 		bpy.context.view_layer.update()
-		baked.append(cache.fetch(options.get("--cache"), f"occlusion_{by:.0f}", key, things, lambda: sheets.occlusion(things, sizes, shaded, REACH)))
-	for thing in (objects["canopy_gone"], dark[1]):
-		thing.matrix_world = Matrix.Identity(4)
+		baked.append(cache.fetch(options.get("--cache"), f"occlusion_{pose}", key, things, lambda: sheets.occlusion(things, sizes, shaded, REACH)))
+		skies.append(slivers.Sky([*things, *dark], REACH))
+		for thing in moved:
+			thing.matrix_world = Matrix.Identity(4)
 	bpy.context.view_layer.update()
 	if "pane" in objects:
 		objects["pane"].hide_render = False
@@ -171,9 +210,11 @@ def painted(parts, objects, corners, texel, materials, sizes, options, dark, joi
 		at, (to, of) = np.flatnonzero(covered), sheets.spread(covered)
 		finish = np.array([names.index(parts[n].finishes[k]) for n, k in owners])
 		normal = np.array([facing(parts[n], k) for n, k in owners], np.float32)
-		isle, coarse = sheets.islands(parts, face, owners, shaded)
-		shade = [sheets.quieted(b[name], coarse) for b in baked]
-		stood = np.array([parts[n].islands[k].startswith(OPEN) for n, k in owners])
+		shade = []
+		for b, sky in zip(baked, skies):
+			isle, coarse = sheets.islands(parts, face, owners, b[name])
+			shade.append(slivers.Shade(sheets.quieted(b[name], coarse), coarse, isle, owners, parts, corners[name], size, sky))
+		stood = np.array([parts[n].islands[k].startswith(lid.COVERED) for n, k in owners])
 		image, sheen = np.empty((size * size, 3), np.uint8), np.empty((size * size, 3), np.uint8)
 		sheen[:], lines = (255, 140, 0), np.zeros(size * size, np.uint8)
 		total = np.zeros(3)
@@ -183,8 +224,8 @@ def painted(parts, objects, corners, texel, materials, sizes, options, dark, joi
 			colour, surface, low = lining.paint(where[k].astype(float) * 1000, normal[f].astype(float), finish[f], names, texel[name])
 			total += colour.sum(0, dtype=float)
 			image[k] = paint.encoded(colour) * 255 + 0.5
-			light = [sheets.finer(s, coarse, k // size, k % size, isle[f], size) for s in shade]
-			sheen[k, 0] = np.clip(np.where(stood[f], light[1], light[0]), 0, 1) * 255 + 0.5
+			light = [s.at(k // size, k % size, isle[f], f, where[k]) for s in shade]
+			sheen[k, 0] = np.clip(np.where(stood[f], light[1], np.maximum(light[0], light[2])), 0, 1) * 255 + 0.5      # the throttles leave no shade where they stand at either end
 			sheen[k, 1:] = surface * 255 + 0.5
 			lines[k] = low * 255 + 0.5
 		image[~covered.reshape(-1)] = (paint.encoded(total / max(len(at), 1)) * 255 + 0.5).astype(np.uint8)
@@ -254,14 +295,15 @@ def main():
 	parts = {n: p for n, p in sorted(interior.whole(m, pit).items()) if p.faces}
 	document = interior.document(m, parts)
 	parts, left = shown(parts, m.joints, options)
-	parts["pane"] = glass
+	parts = {n: joined(n, p) for n, p in (*parts.items(), ("pane", glass))}
 	unknown = {f for p in parts.values() for f in p.finishes} - set(lining.COLOURS) - {"combiner"}
 	if unknown:
 		raise ValueError(f"finishes without a colour: {sorted(unknown)}")
 	rig = {n: (interior.metres(j["at"]), j["parent"]) for n, j in m.joints.items()}
 	sizes = {k: v // 4 if "--quick" in options else v for k, v in SHEETS.items()}
 	objects, corners, texel, materials = made(parts, sizes)
-	dark = shades("unseen", [q for n, q in left.items() if n != "canopy_gone"]), shades("unseen_lid", [left["canopy_gone"]])
+	pushes = riding(m.joints, THROTTLES)
+	dark = shades("unseen", [q for n, q in left.items() if n != "canopy_gone" and n not in pushes]), shades("unseen_lid", [left["canopy_gone"]]), shades("unseen_throttles", [left[n] for n in sorted(pushes) if n in left])
 	painted(parts, objects, corners, texel, materials, sizes, options, dark, m.joints)
 	for thing in dark:
 		bpy.data.objects.remove(thing)

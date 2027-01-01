@@ -155,6 +155,13 @@ export function tabbed(across: number, y: number): Page | null {
   return PAGES[row * 4 + at] ?? null
 }
 
+// place puts a page on a window. One already showing it takes the page it displaced.
+export function place(view: View, page: Page, window: number): void {
+  const held = view.windows.indexOf(page)
+  if (held >= 0) view.windows[held] = view.windows[window]
+  view.windows[window] = page
+}
+
 // touched is what a hand on the wide display asks of the jet, as perform reads
 // it (j20-station.ts), or "" for what the view has taken itself.
 export function touched(view: View, x: number, y: number, phase: 'down' | 'move' | 'up' | 'wheel', way: number, f: Flight): string {
@@ -166,10 +173,7 @@ export function touched(view: View, x: number, y: number, phase: 'down' | 'move'
   if (phase !== 'down') return ''
   const page = tabbed(across, y)
   if (page) {
-    // a window already showing that page gives it up for the one it displaced
-    const held = view.windows.indexOf(page)
-    if (held >= 0 && held !== window) view.windows[held] = view.windows[window]
-    view.windows[window] = page
+    place(view, page, window)
     return ''
   }
   const shown = view.windows[window]

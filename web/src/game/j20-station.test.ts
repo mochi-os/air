@@ -9,9 +9,10 @@ import { describe, expect, it } from 'vitest'
 import { airframe } from './airframes'
 import type { Points } from './cockpit'
 import { lit, start, TURNED, wired } from './j20-station'
+import * as screens from './j20screens'
 import { span } from './legends'
 import { blank } from './seat'
-import { lettered, type Flight, type Game, type Wire } from './station'
+import { lettered, type Flight, type Game, type Pen, type Wire } from './station'
 
 const read = (name: string) => fileURLToPath(new URL(name, import.meta.url))
 const file = read('../assets/j20-cockpit.json')
@@ -185,6 +186,14 @@ describe('the J-20’s lamps', () => {
   })
 })
 
+// IDLE are the controls that only move: the game has nothing they could work.
+const IDLE = [
+  'cipher_mode', 'countermeasure_jettison', 'defog', 'display_centre_contrast', 'display_centre_gain', 'display_centre_symbology', 'environment_mode',
+  'environment_temperature_cabin', 'flight_gain', 'flight_test', 'fuel_feed', 'ice_canopy', 'ice_pitot', 'lights_refuel', 'nosewheel', 'oxygen_concentrator', 'oxygen_flow',
+  'page_checklist', 'page_datalink', 'page_optical', 'page_recorder', 'pedal_adjust_knob', 'static_source', 'stick_event', 'suit_valve_test',
+  'throttle_communication_longitudinal', 'throttle_friction', 'volume_intercom', 'windshield',
+]
+
 describe('the J-20’s displays, head-up display and helmet', () => {
   const made = () => start(desk().game, points ?? ({ joints: {}, cockpit: {} } as unknown as Points))
 
@@ -237,6 +246,62 @@ describe('the J-20’s displays, head-up display and helmet', () => {
     const told = (master: string, kind: string) => [new Function('master', 'own', `return ${mode}`)(master, airframe(kind)), !!new Function('master', 'airframe', 'kind', `return ${given}`)(master, airframe, kind)]
     expect([told('gun', 'j20'), told('gun', 'fa18c')]).toEqual([['missile', false], ['gun', true]])
     expect([told('9m', 'j20'), told('nav', 'j20'), told('ag', 'fa18c')]).toEqual([['missile', false], ['navigation', false], ['ground', false]])
+  })
+
+  it('puts a page on the window its switch names, by the keys either side of the wide display', () => {
+    const view = screens.fresh(), { wires } = start(desk().game, points ?? ({ joints: {}, cockpit: {} } as unknown as Points), view)
+    const shown = (name: string) => { wires[name].press!(); return view.windows }
+    expect(wires.display_select.read!()).toBe(1)
+    expect(shown('page_engine')).toEqual(['situation', 'engine', 'radar'])
+    wires.display_select.set!(2)
+    expect(shown('page_stores')).toEqual(['situation', 'engine', 'stores'])
+    wires.display_select.set!(0)
+    expect(shown('page_fuel')).toEqual(['fuel', 'engine', 'stores'])
+    expect(shown('page_stores')).toEqual(['stores', 'engine', 'fuel']) // the two change places
+    expect(['page_radar', 'page_electronic', 'page_system', 'page_situation', 'page_map'].map((name) => shown(name)[0])).toEqual(['radar', 'defence', 'system', 'situation', 'situation'])
+    expect([view.north, shown('page_situation')[0], view.north]).toEqual([true, 'situation', false]) // the map stands north up
+  })
+
+  it('dims every display for the night, and darkens the head-up display and the helmet by their own switches', () => {
+    const station = made(), flight = flying(), levels = () => station.faces.map((face) => face.bright!(flight)), day = levels()
+    station.wires.display_night.set!(1)
+    levels().forEach((level, k) => expect(level, station.faces[k].glass).toBeCloseTo(day[k] * 0.4))
+    expect(Math.min(...day)).toBeGreaterThan(0)
+
+    const strokes = () => {
+      let count = 0
+      station.symbols!.draw(new Proxy({} as Pen, { get: () => () => { count++ } }), flight, 1)
+      return count
+    }
+    expect(strokes()).toBeGreaterThan(0)
+    station.wires.symbology_mode.set!(0)
+    expect(strokes()).toBe(0)
+
+    const ahead = { forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } }
+    const aside = flying({ body: ahead, head: { forward: { x: 1, y: 0, z: 0 }, right: { x: 0, y: 0, z: 1 }, up: { x: 0, y: 1, z: 0 } } })
+    expect(station.visor!.bright!(aside)).toBe(1)
+    station.wires.helmet_power.set!(0)
+    expect(station.visor!.bright!(aside)).toBe(0)
+  })
+
+  it('takes up a close fight by one key: the heat-seekers where it has them, and the radar onto whoever is ahead', () => {
+    const { game, done } = desk(), station = start(game, points ?? ({ joints: {}, cockpit: {} } as unknown as Points))
+    const pressed = (more: Partial<Flight>) => {
+      done.length = 0
+      station.step!(flying(more), 0.02)
+      station.wires.mode_dogfight.press!()
+      return [...done]
+    }
+    const aboard = (name: string, count: number) => [{ name, count }] as unknown as Flight['loads']
+    expect(pressed({ mode: 'navigation', loads: aboard('pl10', 2) })).toEqual(['select pl10', 'act acquire'])
+    expect(pressed({ mode: 'navigation', loads: aboard('pl15', 4) })).toEqual(['act mode.air', 'act acquire'])
+    expect(pressed({ mode: 'missile', loads: aboard('pl10', 0) })).toEqual(['act acquire'])
+  })
+
+  it('leaves no control of the model without a use but those the game has nothing for', () => {
+    if (!points) return
+    const wires = start(desk().game, points).wires, idle = Object.keys(points.cockpit.grips!).filter((name) => !wires[name] && !name.endsWith('_guard'))
+    expect(idle.sort()).toEqual(IDLE)
   })
 
   it('works its twenty keys and its six up-front keys through the game', () => {

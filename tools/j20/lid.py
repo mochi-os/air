@@ -19,6 +19,7 @@ from shapes import Maker
 
 C = shape.FACTS["canopy"]
 CLOSED = ("lid.channel", "lid.seal", "lid.rib", "lid.tongue", "lid.pin", "lid.pipe", "lid.feed", "lid.hexagon", "lid.lead", "lid.front")      # what shows only while the lid stands open
+COVERED = (*CLOSED, "tub.ledge", "tub.lug", "tub.catch")      # and what it shuts down on: their shade is that pose's
 RUNS = (34, 60, 34)      # sections along the front edge's half, a side and the aft edge's half
 
 
