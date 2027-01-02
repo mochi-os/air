@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { develop } from '../lib/developer'
 import { MISSILES as RECORDS } from './missiles'
+import { gauged } from './units'
 import {
   LIMITS,
   RELEASE,
@@ -46,6 +47,7 @@ import {
   normalize,
   options,
   bots,
+  offers,
   permitted,
   FAMILIES,
   family,
@@ -231,6 +233,64 @@ describe('normalize', () => {
 })
 
 describe('presets', () => {
+  // what each aircraft's menu offers, and what a preset hangs, counted
+  const NAMES = ['gun', 'fox2', 'fox3', 'strike', 'support', 'ships']
+  const offered = (kind: string) => NAMES.filter((name) => offers(name, kind))
+  const load = (name: string, kind: string) => {
+    const count: Record<string, number> = {}
+    for (const { fixture, stores } of Object.values(setup(kind).presets[name])) {
+      for (const id of [...stores, ...(stores.length ? [] : [fixture])]) if (id) count[id] = (count[id] ?? 0) + 1
+    }
+    return count
+  }
+  it('are offered to an aircraft only where they arm it with what they are named for', () => {
+    expect(Object.fromEntries(['fa18c', 'a10c', 'f16c52', 'f16c52plus', 'f22', 'f35a', 'f35b', 'f35c', 'rafale', 'typhoon', 'j15t', 'j20', 'j35', 'su57', 'h125', 'sr22', 'sr22t'].map((kind) => [kind, offered(kind).join(' ')]))).toEqual({
+      fa18c: 'gun fox2 fox3 strike support',
+      a10c: 'gun fox2 strike support', // no radar missiles
+      f16c52: 'gun fox2 fox3 strike support',
+      f16c52plus: 'gun fox2 fox3 strike support',
+      f22: 'gun fox2 fox3',
+      f35a: 'gun fox2 fox3',
+      f35b: 'gun fox2 fox3',
+      f35c: 'gun fox2 fox3',
+      rafale: 'gun fox2 fox3 strike',
+      typhoon: 'gun fox2 fox3',
+      j15t: 'gun fox2 fox3 ships',
+      j20: 'fox2 fox3', // no gun
+      j35: 'fox2 fox3 ships',
+      su57: 'gun fox2 fox3',
+      h125: '',
+      sr22: '',
+      sr22t: '',
+    })
+  })
+  it('hang every store their load is written with, on the stations that take it', () => {
+    const falcon = { '120c': 4, tank: 2 }
+    expect(load('support', 'fa18c')).toEqual({ '9m': 2, lau61: 4, gbu12: 4, '120c': 2, litening: 1 })
+    expect(load('fox2', 'a10c')).toEqual({ '9m': 2, alq184: 1 })
+    expect(load('support', 'a10c')).toEqual({ '9m': 2, alq184: 1, lau131: 3, gbu12: 6, litening: 1 })
+    expect([load('strike', 'f16c52'), load('support', 'f16c52')]).toEqual([{ ...falcon, mk82: 6 }, { ...falcon, gbu12: 6, sniper: 1 }])
+    expect([load('strike', 'f16c52plus'), load('support', 'f16c52plus')]).toEqual([{ ...falcon, mk82: 6, conformal: 1 }, { ...falcon, gbu12: 6, sniper: 1, conformal: 1 }])
+    expect(load('strike', 'rafale')).toEqual({ 'mica-infrared': 2, meteor: 2, hammer: 6, tank: 2 })
+    expect(load('ships', 'j15t')).toEqual({ yj83k: 4, pl15: 4, pl10: 4 })
+    expect(load('ships', 'j35')).toEqual({ yj83k: 4, pl15: 4, pl10: 2 })
+  })
+  it('need air-to-ground open for every load against the ground or ships, and are known again by what they hang', () => {
+    for (const kind of ['fa18c', 'a10c', 'f16c52', 'f16c52plus', 'rafale', 'j15t', 'j35']) {
+      const { presets } = setup(kind)
+      for (const name of offered(kind)) {
+        const surface = ['strike', 'support', 'ships'].includes(name)
+        expect([permitted(presets[name], 'open', kind), permitted(presets[name], 'open', kind, false), matches(presets[name], kind)], `${kind} ${name}`).toEqual([true, !surface, name])
+      }
+    }
+  })
+  it('load the fuel a jet pulls its most on for a close fight, as its bot does, and full tanks for the rest', () => {
+    const shown = (kind: string) => Object.fromEntries(Object.entries(setup(kind).fuel).map(([name, fuel]) => [name, gauged(fuel, kind)]))
+    expect(shown('j15t')).toEqual({ gun: 6000, fox2: 5300, fox3: 9500, ships: 9500 })
+    expect(shown('j35')).toEqual({ gun: 7200, fox2: 3200, fox3: 7200, ships: 7200 })
+    expect(shown('su57')).toEqual({ gun: 8000, fox2: 7800, fox3: 9700 })
+    for (const kind of ['a10c', 'f16c52', 'f22', 'j20', 'rafale', 'typhoon']) expect(new Set(Object.values(setup(kind).fuel)), kind).toEqual(new Set([setup(kind).full]))
+  })
   it('fox2 is six rounds: the tips and a pair on each outboard station', () => {
     expect(rounds(PRESETS.fox2).map((r) => r.name)).toEqual([
       '9m9',

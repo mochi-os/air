@@ -110,6 +110,7 @@ import {
   FAMILIES,
   type FUEL,
   missiles_loaded,
+  offers,
   permitted,
   granted,
   JAMMERS,
@@ -394,13 +395,15 @@ function rival(fight: {
 
 // The loadout presets the editor's ⋯ menu offers, in its order: each a fit of the
 // aircraft and its fuel (stores.ts setup), loaded with the fight's own dispenser
-// split, and left out where the aircraft has none of that name or the fight does
-// not fly it whole.
+// split, and left out where the aircraft has none of that name (stores.ts offers)
+// or the fight does not fly it whole.
 const PRESET_MENU: { name: keyof typeof FUEL; title: ReactNode }[] = [
   { name: 'gun', title: <Trans>Gun only</Trans> },
   { name: 'fox2', title: 'Fox 2' },
   { name: 'fox3', title: 'Fox 3' },
   { name: 'strike', title: <Trans context='loadout'>Strike</Trans> },
+  { name: 'support', title: <Trans context='loadout'>Close air support</Trans> },
+  { name: 'ships', title: <Trans context='loadout'>Anti-ship</Trans> },
 ]
 
 // catalogue is an aircraft's resolved fitment catalogue, null until the flight
@@ -414,15 +417,16 @@ function catalogue(kind: string): Catalog | null {
 // pilot sits and as the picture above starts: its port ones, those in the middle
 // and its starboard ones, each from the top down.
 // An aircraft not written out is laid out by where its sheet hangs its stores,
-// those stations left out that carry none: never by the flight core's catalogue,
-// which is not there until the core has loaded.
+// those stations left out that carry none, and one for a targeting pod alone
+// where air-to-ground is not open: never by the flight core's catalogue, which is
+// not there until the core has loaded.
 const GRID: Record<string, number[][]> = { [fleet.STANDARD]: [[1, 2, 3, 4], [5], [9, 8, 7, 6]] }
 function grid(kind: string, loadout: Loadout): number[][] {
   if (GRID[kind]) return GRID[kind]
   const { across, stores } = airframe(kind)
   const { stations } = stores
   const arm = (station: number) => across[station - 1] ?? 0
-  const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length || fixture.gun))
+  const all = Object.keys(loadout).map(Number).filter((s) => stations[s - 1]?.fixtures.some((fixture) => fixture.places?.length || fixture.gun || (fixture.sole && available())))
   return [
     all.filter((s) => arm(s) < 0).sort((a, b) => arm(a) - arm(b)),
     all.filter((s) => arm(s) === 0),
@@ -517,6 +521,7 @@ function Armament({
     }
   }, [book, aircraft])
   const { presets, fuel: loads } = setup(aircraft)
+  const menu = PRESET_MENU.filter(({ name }) => offers(name, aircraft) && permitted(presets[name], weapons, aircraft, available()))
   const { across, bays, cartridges, stores: rack, units } = airframe(aircraft)
   const internal = tank(aircraft)
   const tanks = rack.stations.some(({ fixtures }) => fixtures.some(({ places }) => places?.some((place) => Object.keys(place).some((store) => CLASS[store] === 'fuel')))) // it can carry fuel outside too
@@ -536,7 +541,8 @@ function Armament({
   const side = (station: number): ReactNode => {
     const arm = across[station - 1] ?? 0
     if (bays?.some((bay) => bay.stations.includes(station))) return arm > 0 ? <Trans>Right weapon bay</Trans> : <Trans>Left weapon bay</Trans>
-    return arm > 0 ? <Trans>Right wing</Trans> : arm < 0 ? <Trans>Left wing</Trans> : <Trans>Fuselage</Trans>
+    if (Math.abs(arm) < 0.6) return <Trans>Fuselage</Trans> // metres: a pod beside an intake hangs from no wing
+    return arm > 0 ? <Trans>Right wing</Trans> : <Trans>Left wing</Trans>
   }
   const label = (id: string): ReactNode => {
     const pod = podded(id)
@@ -670,7 +676,7 @@ function Armament({
   return (
     <div className={wide ? 'contents' : 'space-y-2.5'}>
       <div className={wide ? 'relative -mb-4 lg:col-span-full' : 'relative'}>
-        {rack.stations.length > 0 && (
+        {menu.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -683,7 +689,7 @@ function Armament({
               />
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
-              {PRESET_MENU.filter((preset) => presets[preset.name] && permitted(presets[preset.name], weapons, aircraft, available())).map((preset) => (
+              {menu.map((preset) => (
                 <DropdownMenuItem
                   key={preset.name}
                   onClick={() => onPreset(structuredClone(presets[preset.name]), loads[preset.name], null)}

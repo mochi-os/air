@@ -601,15 +601,18 @@ describe('the loadout presets', () => {
     expect(items.map((item) => text(item.props.children))).toEqual(['Gun only', 'Fox 2', 'Fox 3'])
   })
 
-  it('offers Strike where air-to-ground is open, to the aircraft that has it and in no gun fight', () => {
+  it('offers the loads against the ground and ships where air-to-ground is open, to the aircraft that has them and in no gun fight', () => {
     const offered = (config: Partial<MissionConfig>) => {
       develop(!!config.developer)
       return presets({ ...DEFAULT_CONFIG, ...config })
     }
     const names = (config: Partial<MissionConfig>) => offered(config).items.map((item) => text(item.props.children))
-    expect(names({ task: 'free', developer: true })).toEqual(['Gun only', 'Fox 2', 'Fox 3', 'Strike'])
+    expect(names({ task: 'free', developer: true })).toEqual(['Gun only', 'Fox 2', 'Fox 3', 'Strike', 'Close air support'])
     expect(names({ task: 'joust', duel: 'guns', developer: true })).toEqual(['Gun only'])
     expect(names({ task: 'free', developer: true, aircraft: 'f22' })).toEqual(['Gun only', 'Fox 2', 'Fox 3'])
+    expect(names({ task: 'free', developer: true, aircraft: 'j15t' })).toEqual(['Gun only', 'Fox 2', 'Fox 3', 'Anti-ship'])
+    expect(names({ task: 'free', developer: true, aircraft: 'a10c' })).toEqual(['Gun only', 'Fox 2', 'Strike', 'Close air support']) // no radar missiles
+    expect(names({ task: 'free', developer: true, aircraft: 'j35' })).toEqual(['Fox 2', 'Fox 3', 'Anti-ship']) // no gun
     const { flown, items } = offered({ task: 'free', armed: 'free', developer: true })
     ;(items[3].props.onClick as () => void)()
     expect(flown.changed.slice(-1)[0]).toMatchObject({ stores: PRESETS.strike, fuel: FUEL.strike, chaff: null })
@@ -651,18 +654,23 @@ describe('the stations', () => {
     return (row.props.children as Element[]).map((column) => ({
       stations: (column.props.children as { key: string }[]).map((cell) => Number(cell.key)),
       reversed: String(column.props.className).match(/rtl:order-\w+/)?.[0],
+      names: (column.props.children as Element[]).map((cell) => text((cell.props.children as Element[])[0])),
     }))
   }
 
   it('lie as seen from behind, the left wing on the left on a page read either way', () => {
-    expect(columns('fa18c')).toEqual([
+    expect(columns('fa18c').map(({ stations, reversed }) => ({ stations, reversed }))).toEqual([
       { stations: [1, 2, 3, 4], reversed: 'rtl:order-last' },
       { stations: [5], reversed: undefined },
       { stations: [9, 8, 7, 6], reversed: 'rtl:order-first' },
     ])
     // one laid out by where its sheet hangs its stores, to port negative, before there is a flight core to ask: the Typhoon's odd stations are its right wing's
+    // and its centreline, 13, takes the targeting pod alone
     const laid = columns('typhoon').map((column) => column.stations)
-    expect(laid).toEqual([[2, 4, 6, 8, 12, 10], [], [1, 3, 5, 7, 11, 9]])
+    expect(laid).toEqual([[2, 4, 6, 8, 12, 10], [13], [1, 3, 5, 7, 11, 9]])
+    // the F-16's pod hangs to starboard of its intake
+    expect(columns('f16c52').map((column) => column.stations)).toEqual([[1, 2, 3, 4], [5], [9, 8, 7, 6, 11]])
+    expect(columns('f16c52').map((column) => column.names.slice(-1)[0])).toEqual(['Left wing 4', 'Fuselage 5', 'Fuselage 11'])
   })
 
   it('stand under a picture that is there as the page opens, where the menu has fetched its code', async () => {

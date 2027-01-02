@@ -475,6 +475,20 @@ export const PRESETS: Record<string, Loadout> = {
     8: { fixture: 'pylon', stores: ['blu111'] },
     9: { fixture: 'rail', stores: ['9m'] },
   }),
+  // Laser-guided bombs in pairs with the pod that finds their target on the
+  // centreline, rockets in pairs outboard for what needs no laser, and a missile
+  // on each cheek and wingtip.
+  support: normalize({
+    1: { fixture: 'rail', stores: ['9m'] },
+    2: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
+    3: { fixture: 'bru33', stores: ['gbu12', 'gbu12'] },
+    4: { fixture: 'rail', stores: ['120c'] },
+    5: { fixture: 'litening', stores: [] },
+    6: { fixture: 'rail', stores: ['120c'] },
+    7: { fixture: 'bru33', stores: ['gbu12', 'gbu12'] },
+    8: { fixture: 'bru33', stores: ['lau61', 'lau61'] },
+    9: { fixture: 'rail', stores: ['9m'] },
+  }),
 }
 
 // SHOWCASE hangs each kind of store the jet carries, for the model viewer: a
@@ -586,56 +600,156 @@ export function developer(
 // round figure just above the most that leaves the fit at the weight the
 // 7.5 g placard is written at, so the run-in to the merge burns it down to
 // about the best. The Fox 3 fit flies full internal: its fight opens beyond
-// visual range, where nobody pulls the placard for minutes; so does the Strike
-// fit, which has its target to reach. The bandit takes
+// visual range, where nobody pulls the placard for minutes; so do the Strike
+// and close air support fits, which have their target to reach. The bandit takes
 // the exact figure for its own fit from the server.
 export const FUEL: Record<string, number> = {
   gun: 9000,
   fox2: 6500,
   fox3: 10800,
   strike: 10800,
+  support: 10800,
 }
 
 // Setup is what the setup page starts an aircraft from: its presets, their fuel
 // in pounds, what it holds full and what a recovery starts with. The F/A-18C's
 // is written out above; another aircraft's presets are the fits its bot flies in
-// each class of match, and its own Strike fit if it has one, on full internal fuel.
+// each class of match, with those ROLES gives it in their place or beside them,
+// on full internal fuel but where LOADS has a figure.
 export interface Setup {
   presets: Record<string, Loadout>
   fuel: Record<string, number>
   full: number
   recovery: number
 }
-// The A-10C's Strike fit: three Mk 82s on the rack under each wing's root, a
-// CBU-87 outboard of it and a launcher of rockets outboard of that, between its
-// jammer pod and its pair of Sidewinders.
-const STRIKES: Record<string, Loadout> = {
+// falcon is either F-16C's load against the ground: three bombs on the rack under
+// each wing's middle, a tank inboard of it and its four AMRAAMs outboard.
+const falcon = (bomb: string): Loadout => ({
+  1: { fixture: 'rail', stores: ['120c'] },
+  2: { fixture: 'rail', stores: ['120c'] },
+  3: { fixture: 'ter9a', stores: [bomb, bomb, bomb] },
+  4: { fixture: 'pylon', stores: ['tank'] },
+  6: { fixture: 'pylon', stores: ['tank'] },
+  7: { fixture: 'ter9a', stores: [bomb, bomb, bomb] },
+  8: { fixture: 'rail', stores: ['120c'] },
+  9: { fixture: 'rail', stores: ['120c'] },
+})
+const SNIPER: Loadout = { 11: { fixture: 'sniper', stores: [] } }, CONFORMAL: Loadout = { 12: { fixture: 'conformal', stores: [] } }
+
+// ROLES are another aircraft's own presets: strike, bombs that need no guidance;
+// support, laser-guided ones with the pod that finds their target; ships, anti-ship
+// missiles; and any its bot's fit does not suit.
+const ROLES: Record<string, Record<string, Loadout>> = {
   a10c: {
-    1: { fixture: 'alq184', stores: [] },
-    2: { fixture: 'pylon', stores: ['lau131'] },
-    3: { fixture: 'pylon', stores: ['cbu87'] },
-    4: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
-    8: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
-    9: { fixture: 'pylon', stores: ['cbu87'] },
-    10: { fixture: 'pylon', stores: ['lau131'] },
-    11: { fixture: 'twin', stores: ['9m', '9m'] },
+    // its bot leaves the jammer pod off in a fight of heat-seekers
+    fox2: {
+      1: { fixture: 'alq184', stores: [] },
+      11: { fixture: 'twin', stores: ['9m', '9m'] },
+    },
+    // three Mk 82s on the rack under each wing's root, a CBU-87 outboard of it and
+    // a launcher of rockets outboard of that, between its jammer pod and its pair
+    // of Sidewinders
+    strike: {
+      1: { fixture: 'alq184', stores: [] },
+      2: { fixture: 'pylon', stores: ['lau131'] },
+      3: { fixture: 'pylon', stores: ['cbu87'] },
+      4: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
+      8: { fixture: 'ter9a', stores: ['mk82', 'mk82', 'mk82'] },
+      9: { fixture: 'pylon', stores: ['cbu87'] },
+      10: { fixture: 'pylon', stores: ['lau131'] },
+      11: { fixture: 'twin', stores: ['9m', '9m'] },
+    },
+    support: {
+      1: { fixture: 'alq184', stores: [] },
+      2: { fixture: 'pylon', stores: ['lau131'] },
+      3: { fixture: 'pylon', stores: ['lau131'] },
+      4: { fixture: 'ter9a', stores: ['gbu12', 'gbu12', 'gbu12'] },
+      8: { fixture: 'ter9a', stores: ['gbu12', 'gbu12', 'gbu12'] },
+      9: { fixture: 'pylon', stores: ['lau131'] },
+      10: { fixture: 'litening', stores: [] },
+      11: { fixture: 'twin', stores: ['9m', '9m'] },
+    },
   },
+  f16c52: { strike: falcon('mk82'), support: { ...falcon('gbu12'), ...SNIPER } },
+  f16c52plus: { strike: { ...falcon('mk82'), ...CONFORMAL }, support: { ...falcon('gbu12'), ...SNIPER, ...CONFORMAL } },
+  // its HAMMERs fall as plain bombs for now
+  rafale: {
+    strike: {
+      1: { fixture: 'rail', stores: ['mica-infrared'] },
+      3: { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] },
+      4: { fixture: 'pylon', stores: ['tank'] },
+      5: { fixture: 'ejector', stores: ['meteor'] },
+      10: { fixture: 'ejector', stores: ['meteor'] },
+      11: { fixture: 'pylon', stores: ['tank'] },
+      12: { fixture: 'at730', stores: ['hammer', 'hammer', 'hammer'] },
+      14: { fixture: 'rail', stores: ['mica-infrared'] },
+    },
+  },
+  j15t: {
+    ships: {
+      1: { fixture: 'rail', stores: ['pl10'] },
+      2: { fixture: 'launcher', stores: ['pl10'] },
+      3: { fixture: 'rack', stores: ['yj83k'] },
+      4: { fixture: 'rack', stores: ['yj83k'] },
+      5: { fixture: 'ejector', stores: ['pl15'] },
+      6: { fixture: 'ejector', stores: ['pl15'] },
+      7: { fixture: 'ejector', stores: ['pl15'] },
+      8: { fixture: 'ejector', stores: ['pl15'] },
+      9: { fixture: 'rack', stores: ['yj83k'] },
+      10: { fixture: 'rack', stores: ['yj83k'] },
+      11: { fixture: 'launcher', stores: ['pl10'] },
+      12: { fixture: 'rail', stores: ['pl10'] },
+    },
+  },
+  j35: {
+    ships: {
+      2: { fixture: 'rack', stores: ['yj83k'] },
+      3: { fixture: 'rack', stores: ['yj83k'] },
+      4: { fixture: 'bay', stores: ['pl15'] },
+      5: { fixture: 'bay', stores: ['pl10'] },
+      6: { fixture: 'bay', stores: ['pl15'] },
+      7: { fixture: 'bay', stores: ['pl15'] },
+      8: { fixture: 'bay', stores: ['pl10'] },
+      9: { fixture: 'bay', stores: ['pl15'] },
+      10: { fixture: 'rack', stores: ['yj83k'] },
+      11: { fixture: 'rack', stores: ['yj83k'] },
+    },
+  },
+}
+
+// LOADS are the presets another aircraft loads less than full, in its own fuel
+// unit: a round figure just above what its bot of that fight carries, which leaves
+// it at the weight it pulls its most at (world/games/air/stores.go bots_fuel). An
+// aircraft without one pulls the same at any weight, or is at it on full tanks.
+const LOADS: Record<string, Record<string, number>> = {
+  j15t: { gun: 6000, fox2: 5300 },
+  j35: { fox2: 3200 },
+  su57: { gun: 8000, fox2: 7800 },
 }
 const SETUP: Record<string, Setup> = { [STANDARD]: { presets: PRESETS, fuel: FUEL, full: 10800, recovery: 4500 } }
 export function setup(kind: string = STANDARD): Setup {
   if (!known(kind)) return SETUP[STANDARD]
   return (SETUP[kind] ??= (() => {
-    const { stores } = airframe(kind), { most, step } = tank(kind), full = pounds(most, kind)
+    const { fits } = airframe(kind).stores, { most, step } = tank(kind), full = pounds(most, kind)
+    const presets = { gun: fits.guns, fox2: fits.fox2, fox3: fits.open, ...ROLES[kind] }
     return {
-      presets: {
-        ...Object.fromEntries([['gun', 'guns'], ['fox2', 'fox2'], ['fox3', 'open']].map(([name, weapons]) => [name, normalize(stores.fits[weapons], kind)])),
-        ...(STRIKES[kind] ? { strike: normalize(STRIKES[kind], kind) } : {}),
-      },
-      fuel: { gun: full, fox2: full, fox3: full, ...(STRIKES[kind] ? { strike: full } : {}) },
+      presets: Object.fromEntries(Object.entries(presets).map(([name, fit]) => [name, normalize(fit, kind)])),
+      fuel: Object.fromEntries(Object.keys(presets).map((name) => [name, LOADS[kind]?.[name] ? pounds(LOADS[kind][name], kind) : full])),
       full,
       recovery: pounds(Math.round((most * 0.4) / step) * step, kind),
     }
   })())
+}
+
+// offers is whether an aircraft has a preset to offer that arms it with what it is
+// named for: none for a gun where it has none, nor for missiles where the fit its
+// bot flies in that fight holds none.
+export function offers(name: string, kind: string = STANDARD): boolean {
+  const preset = setup(kind).presets[name]
+  if (!preset) return false
+  if (name === 'gun') return airframe(kind).gun !== null
+  if (name === 'fox2') return rounds(preset, kind).length > 0
+  return name !== 'fox3' || amraams(preset, kind).length > 0
 }
 
 // bots is what a bot of an aircraft carries in a match of these weapons, as the
