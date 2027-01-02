@@ -4,7 +4,8 @@
 #
 # Measures a built PL-10, PL-15 or YJ-83K back against its cited sizes, by the
 # shared missiles' check (../../missiles/check.py), and its fins' tips and lugs'
-# places against facts.json's; and holds the facts' guesses to the ledger below.
+# places against facts.json's; looks for places that wear each other's paint;
+# and holds the facts' guesses to the ledger below.
 #
 # usage: python3 -I check.py MISSILE MODEL.glb POINTS.json
 #        python3 -I check.py ledger
@@ -14,8 +15,10 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "verify")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "verify"), str(HERE.parents[1])]
 from convert import INCH, converted  # noqa: E402
+from islands import doubled  # noqa: E402
+from merge import pieces, read  # noqa: E402
 import model as verify  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("shared", HERE.parents[1] / "missiles" / "check.py")
@@ -68,12 +71,21 @@ def placed(missile, glb, points):
 	return out
 
 
+def worn(missile, glb):
+	# The area wearing paint another place wears too, square centimetres: nothing may lie on another's texels
+	document, data = read(glb)
+	painted = [corners for _, k, corners in pieces(document, data, set()) if "baseColorTexture" in document["materials"][k].get("pbrMetallicRoughness", {})]
+	places, sheet = (np.concatenate([corners[field] for corners in painted]) for field in (0, 2)) if painted else ([], [])
+	area = doubled(places, sheet, FACTS["layout"][missile]["atlas"]["value"]) * 1e4 if painted else float("nan")
+	return [(f"atlas: the area of {len(places)} faces wearing another place's paint, cm2", 0, area, 0.5)]
+
+
 def main():
 	if sys.argv[1] == "ledger":
 		sys.exit(1 if ledger() else 0)
 	missile, glb, points = sys.argv[1:4]
 	results = shared.measure(missile, glb, points)
-	rows = [(r["fact"] + ": " + r["what"], r["expected"] * INCH, r["measured"] * INCH, r["tolerance"] * INCH) for r in results] + placed(missile, glb, points)
+	rows = [(r["fact"] + ": " + r["what"], r["expected"] * INCH, r["measured"] * INCH, r["tolerance"] * INCH) for r in results] + placed(missile, glb, points) + worn(missile, glb)
 	failures = 0
 	for what, expected, measured, tolerance in rows:
 		good = abs(measured - expected) <= tolerance + 1e-6      # nothing measured is NaN, which fails
