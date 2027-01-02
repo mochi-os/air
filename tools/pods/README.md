@@ -3,7 +3,8 @@
 Our own AN/AAQ-28(V)4 Litening targeting pod for Air (claude/plans/air-ground.md), built as Blender scripts from cited
 facts and photo measurements, each model its own file with its own points file: `litening-left`, the Marine Corps' G4 with its
 cooling duct on its left side, as F/A-18Cs carry it; `litening-right`, the same with the duct on its right, for the
-A-10C; and `litening-pylon`, the short pylon that holds it off the F/A-18C's left cheek in the LAU-116's place.
+A-10C; `litening-british`, the first in the Royal Air Force's coat, as its Typhoons carry it; and `litening-pylon`, the
+short pylon that holds it off the F/A-18C's left cheek in the LAU-116's place.
 
 ## Files
 
@@ -11,7 +12,9 @@ A-10C; and `litening-pylon`, the short pylon that holds it off the F/A-18C's lef
   into `references/` (ignored), each checked by its hash.
 - `facts.json`: the cited sizes (length, diameter, weight, the MS3314 lugs and their spacing) and `layout`, what the
   photos measure: the turret and its two windows, the nose section's cheeks, the ring joint, latches, bolts, duct, tail,
-  plates, the finishes, seams, screws and stencils; the pod's place on the jet's two stations; and the pylon.
+  plates, the finishes, seams, screws and stencils; the pod's place on the jet's two stations; and the pylon. `layout.coats`
+  holds what a kind wears in place of the shared entries: the British pod's near-black paint, no Marine lettering, and its
+  coloured labels (`paint.label`).
 - `build.py`: the models and their points files. The pod has three painted parts and two panes: `body`, which never
   moves; `nose`, the section ahead of the ring joint, which turns about the pod's length on the `roll` drive (degrees,
   positive carrying its top to the right); and `ball`, the turret in it, which turns on `pitch`, from 0, its windows
@@ -31,7 +34,7 @@ A-10C; and `litening-pylon`, the short pylon that holds it off the F/A-18C's lef
 ## Build
 
     blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--bakes BAKES.npz] [--facts FILE] [--whole]
-    python3 -I check.py KIND OUT.glb OUT.json      (KIND: litening-left, litening-right or litening-pylon)
+    python3 -I check.py KIND OUT.glb OUT.json      (KIND: litening-left, litening-right, litening-british or litening-pylon)
 
 The options are `../rockets/README.md`'s. The painted build wears `paint` and, on the panes, `glass` (the laser's) and
 `infrared`, which the game draws as glass: the base colour is what a pane lets through and the specular colour how much

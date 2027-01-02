@@ -41,6 +41,7 @@ FIELDS = {
 	("pod_left", "left"): (10750, 13200, -1200, -450, 1.5), ("pod_right", "right"): (10750, 13200, -1200, -450, 1.5),
 	("nozzle", "round"): (13280, 14190, -1570, 1570, 1.0), ("chute", "aft"): (-140, 140, -530, -90, 0.5),
 	("pylon_inner", "left"): (5980, 9120, -1290, -650, 1.5), ("pylon_inner", "right"): (5980, 9120, -1290, -650, 1.5),
+	("pylon_centre", "left"): (8440, 10910, -1490, -1190, 1.5), ("pylon_centre", "right"): (8440, 10910, -1490, -1190, 1.5),
 	("pylon", "left"): (9000, 13000, -1200, -500, 2.0), ("pylon", "right"): (9000, 13000, -1200, -500, 2.0),
 }
 TURN = 8.7     # millimetres a degree on the chart that lays the engines' casings out flat, by the clock from straight up toward outboard
@@ -396,7 +397,7 @@ def region(island):
 	if head == "parachute_door":
 		return "chute"
 	if head == "pylon":
-		return {"next": "pylon", "inner": "pylon_inner"}.get(island.split(".")[1])
+		return {"next": "pylon", "inner": "pylon_inner", "centre": "pylon_centre"}.get(island.split(".")[1])
 	if head == "jack":
 		return "jack" if "inner" in island else None
 	if head.startswith(("tank", "rail")) or head in ("chaff", "track"):

@@ -8121,6 +8121,31 @@
 								"ejector": true
 							}
 						]
+					},
+					{
+						"fixtures": [
+							{
+								"name": ""
+							},
+							{
+								"name": "pylon",
+								"hardware": [
+									"pylon-middle13"
+								],
+								"ground": true,
+								"leaves": "pylon"
+							},
+							{
+								"name": "litening",
+								"hardware": [
+									"pylon-middle13",
+									"litening13"
+								],
+								"ground": true,
+								"leaves": "pylon",
+								"sole": true
+							}
+						]
 					}
 				],
 				"heaters": [
@@ -8258,7 +8283,8 @@
 				0.873,
 				-0.873,
 				1.11,
-				-1.11
+				-1.11,
+				0
 			],
 			"breaks": {
 				"left": {

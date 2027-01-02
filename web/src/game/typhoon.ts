@@ -48,7 +48,7 @@ export function value(drive: string, jet: Jet): number | undefined {
 // Points is what is read here of the model's points file (tools/typhoon build.py),
 // metres in the jet's frame: x forward, y up, z to starboard.
 export interface Points {
-  hardpoints: Record<string, Partial<Hardpoint> & { parts: string[] }>
+  hardpoints: Record<string, Partial<Hardpoint> & { parts: string[]; store?: { kind?: string } }>
   [name: string]: unknown
 }
 
@@ -59,17 +59,19 @@ const SEATS: Record<string, [string, string][]> = { asraam: [['asraam', 'asraam'
 // carriage is what each entry of the jet's stations (world games/air/aircraft/typhoon
 // stations.go) shows, by its name there: a rail with the pylon it hangs from, that
 // pylon by itself, a tank's pylon, the tank, a missile on what carries its kind, and
-// a Paveway IV by its lugs from a pylon with a place for one. The recesses' launchers
-// are inside the body, which carries their missiles itself.
+// a Paveway IV by its lugs from a pylon with a place for one, or the targeting pod
+// where the points file says that the place is for it. The recesses' launchers are
+// inside the body, which carries their missiles itself.
 export function carriage(points: Points): Carriage['parts'] {
   const parts: Carriage['parts'] = {}
   for (const [number, point] of Object.entries(points.hardpoints)) {
     const tanks = point.parts.filter((part) => part.startsWith('tank_')), bare = point.parts.filter((part) => !part.startsWith('tank_'))
     if (tanks.length) parts[`tank${number}`] = { parts: tanks }
     const railed = bare.some((part) => part.startsWith('rail_')), pylon = bare.filter((part) => part.startsWith('pylon_'))
-    if (bare.length) parts[`${railed ? 'rail' : 'pylon'}${number}`] = { parts: bare }
+    const podded = point.store?.kind === 'litening'
+    if (bare.length) parts[`${railed ? 'rail' : podded ? 'pylon-middle' : 'pylon'}${number}`] = { parts: bare }
     if (railed && pylon.length) parts[`pylon-small${number}`] = { parts: pylon } // what the launcher leaves, and a bomb hangs from
-    if (point.store && pylon.length) parts[`paveway4${number}`] = { round: { part: pylon[0], kind: 'paveway4' } }
+    if (point.store && pylon.length) parts[`${podded ? 'litening' : 'paveway4'}${number}`] = { round: { part: pylon[0], kind: podded ? 'litening-british' : 'paveway4' } }
     for (const [part, seat] of Object.entries(point.rounds ?? {})) for (const [store, kind] of SEATS[seat.kind] ?? []) parts[`${store}${number}`] = { round: { part, kind: kind as Kind } }
   }
   return parts

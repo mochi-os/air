@@ -6,6 +6,7 @@
 # down to the ways a fault shows from, which is all a fault needs.
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -189,8 +190,13 @@ CASES = {
 			("thickness", (0, 12, 0), lambda p: p[..., 1] > (1670 if p[..., 1].mean() > 0 else -1670)),
 			("its floor at 7000", (0, 0, 12), lambda p: p[..., 2] < -1160),
 			("its floor at 8400", (0, 0, 12), lambda p: p[..., 2] < -1160))]
-		+ [(f"{n}: from a store's crown", shift(f"pylon_{n}", (0, 0, 6)), None) for n in ("3", "4", "7", "8")]
-		+ [(f"{n}: its {end} foot to {word}", shift(f"pylon_{n}", (0, 0, 9)), None) for n in ("3", "4", "7", "8") for end in ("forward", "aft") for word in ("starboard", "port")],
+		+ [(f"13: {what}", shift("pylon_13", by, where), None) for what, by, where in (
+			("its front edge at", (20, 0, 0), lambda p: p[..., 0] < 8850),
+			("thickness", (0, 12, 0), lambda p: p[..., 1] > 50),
+			*((f"its floor at {s}", (0, 0, 12), lambda p: p[..., 2] < -1395) for s in (8900, 9200, 9700, 10400, 10600)),
+			*((f"its rear edge at {z}", (20, 0, 0), lambda p: p[..., 0] > 10750) for z in (-1400, -1300)))]
+		+ [(f"{n}: from a store's crown", shift(f"pylon_{n}", (0, 0, 6)), None) for n in ("3", "4", "7", "8", "13")]
+		+ [(f"{n}: its {end} foot to {word}", shift(f"pylon_{n}", (0, 0, 9)), None) for n in ("3", "4", "7", "8", "13") for end in ("forward", "aft") for word in ("starboard", "port")],
 	"vitals": [row for kind in ("engines", "tanks", "belts") for row in (
 		(f"{kind}: how many", NONE, spoiled(lambda d, kind=kind: d["points"]["vitals"][kind].pop())),
 		(f"{kind}: lines that meet something", NONE, moved(kind, (0, 0.3, 0))),
@@ -245,7 +251,7 @@ def main():
 			after = rows(group, built, view)
 			state = {}
 			for word, found in (("before", good), ("after", after)):
-				of = [r for r in found if row in r[0]]
+				of = [r for r in found if re.search(rf"(?<!\d){re.escape(row)}", r[0])]     # 3's row is not 13's
 				state[word] = [abs(m - e) <= s for _, e, m, s in of], [round(float(m), 2) for _, _, m, _ in of]
 			applied = edit is not None or built.moved > 0
 			fine = applied and state["before"][0] and all(state["before"][0]) and not all(state["after"][0])

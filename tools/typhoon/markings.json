@@ -768,6 +768,18 @@
 			{"lines": ["FEET LOCK"], "at": [6690, -1002], "height": 7, "alpha": 0.5, "guess": true},
 			{"lines": ["FEET LOCK"], "at": [7150, -1018], "height": 7, "alpha": 0.5, "guess": true}
 		]},
+		{"region": "pylon_centre", "view": ["left", "right"], "source": ["dvids7020217", "dvids7636975"], "about": "the targeting pod's pylon, its front read on starboard from ahead and its rear on starboard from behind; its port side is taken to match", "marks": [
+			{"line": [[9960, -1252], [9180, -1252], [9120, -1256], [9088, -1268], [9064, -1286], [9055, -1308], [9057, -1380], [9058, -1446]], "width": 3, "alpha": 0.7},
+			{"line": [[10510, -1212], [10436, -1352], [10389, -1447]], "width": 3, "alpha": 0.7},
+			{"line": [[8500, -1418], [8540, -1427], [8572, -1440], [8588, -1457]], "width": 3, "alpha": 0.45},
+			{"dots": [[9011, -1433], [8548, -1445]], "pitch": 33, "size": 5},
+			{"heads": [[9040, -1297], [9066, -1334], [9070, -1414], [9046, -1414]], "size": 7},
+			{"heads": [[9210, -1266], [9330, -1266], [9450, -1266], [9570, -1266], [9690, -1266], [9810, -1266], [9930, -1266]], "size": 7, "guess": true},
+			{"ejector": [[9680, -1282], [9500, -1282], [9590, -1382]], "guess": true},
+			{"lines": ["TORQUE SWAY BRACE", "BOTH SIDES"], "at": [9345, -1385], "height": 8, "alpha": 0.5, "guess": true},
+			{"lines": ["TORQUE SWAY BRACE", "BOTH SIDES"], "at": [9858, -1385], "height": 8, "alpha": 0.5, "guess": true},
+			{"lines": ["RELEASE HOOK", "CHECK LOCKED", "BEFORE LOADING"], "at": [9345, -1310], "height": 9, "alpha": 0.5, "guess": true}
+		]},
 		{"region": "pylon", "view": ["left", "right"], "source": ["dvids5605044", "flickr52055024731"], "marks": [
 			{"triangle_down": [10125, -970], "size": 150, "guess": true}
 		]},

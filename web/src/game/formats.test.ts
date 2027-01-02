@@ -178,10 +178,11 @@ test('the stores page offers each weapon aboard once, and asks for the one press
   expect(listen((c) => draw(c, f, mixed, 'left')).some((one) => one.words === 'PWIV')).toBe(true)
 })
 test('the stores page’s words stand clear of each other with every station full', () => {
-  const load = { 1: 'ASRAAM', 2: 'ASRAAM', 3: 'Paveway IV', 4: 'Paveway IV', 5: '1000L', 6: '1000L', 7: 'Paveway IV', 8: 'Paveway IV', 9: 'Meteor', 10: 'Meteor', 11: 'Meteor', 12: 'Meteor' }
+  const load = { 1: 'ASRAAM', 2: 'ASRAAM', 3: 'Paveway IV', 4: 'Paveway IV', 5: '1000L', 6: '1000L', 7: 'Paveway IV', 8: 'Paveway IV', 9: 'Meteor', 10: 'Meteor', 11: 'Meteor', 12: 'Meteor', 13: 'LDP' }
   const s = flying({ rounds: Object.entries(load).map(([station, name]) => ({ station: Number(station), name, count: 1 })) })
-  const said = listen((c) => draw(c, showing('stores'), s, 'left')).filter((one) => ['MRAAM', 'SRAAM', 'PWIV', '1000L'].includes(one.words)).map((one) => { const [x, y] = paged(one.x, one.y); return { words: one.words, x, y, half: (one.words.length * 22 + 14) / 2 } })
-  expect(said).toHaveLength(12)
+  const said = listen((c) => draw(c, showing('stores'), s, 'left')).filter((one) => ['MRAAM', 'SRAAM', 'PWIV', '1000L', 'LDP'].includes(one.words)).map((one) => { const [x, y] = paged(one.x, one.y); return { words: one.words, x, y, half: (one.words.length * 22 + 14) / 2 } })
+  expect(said).toHaveLength(13)
+  expect(Object.values(keys(showing('stores'), s, 'left')).filter((key) => key?.act?.startsWith('ask:weapon')).map((key) => key!.act)).toEqual(['ask:weapon:ASRAAM', 'ask:weapon:Paveway IV', 'ask:weapon:Meteor', 'ask:weapon:GUN']) // the targeting pod is no weapon
   for (const [i, a] of said.entries()) for (const b of said.slice(i + 1)) expect(Math.abs(a.x - b.x) >= a.half + b.half || Math.abs(a.y - b.y) >= 40, `${a.words} at ${a.x}, ${a.y} and ${b.words} at ${b.x}, ${b.y}`).toBe(true)
 })
 

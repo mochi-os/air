@@ -2,18 +2,20 @@
 # This file is part of Mochi, licensed under the GNU AGPL v3 with the
 # Mochi Application Interface Exception - see license.txt and license-exception.md.
 #
-# What carries the Typhoon's stores under the wings, and its fuel tank: the
-# outermost launchers on their pylons with the chaff dispenser on each (stations
-# 1 and 2), the next pylons with a launcher of the same kind (3 and 4), the
-# tanks' pylons and tanks (5 and 6), and the bombs' pylons inboard of them (7
-# and 8). Odd to starboard. Each is a node of its own that the loadout shows.
+# What carries the Typhoon's stores under the wings and the body, and its fuel
+# tank: the outermost launchers on their pylons with the chaff dispenser on each
+# (stations 1 and 2), the next pylons with a launcher of the same kind (3 and
+# 4), the tanks' pylons and tanks (5 and 6), the bombs' pylons inboard of them
+# (7 and 8), and the targeting pod's under the belly (13). Odd to starboard.
+# Each is a node of its own that the loadout shows.
 # Side views from dvids8904926, from ahead dvids5411819 and dvids5411829, from
 # behind mod45155903. The bombs' pylon from dvids8904926, dvids7020217 and
 # mod45153867, its thickness from the edges of its floor in the second, its place
 # out along the wing and its rear end from av-2 as well (references/research/
-# inner-pylon-2027-01-01/). Millimetres in the working frame. The next pylon's
-# rear and where its launcher sits along it are guessed: no solved photo shows
-# them.
+# inner-pylon-2027-01-01/). The pod's pylon from dvids7020217, dvids7636975 and
+# mod45166134 (centre-pylon-2027-01-01/). Millimetres in the working frame. The
+# next pylon's rear, where its launcher sits along it, and what hangs the pod
+# between the middle one's feet are guessed: no solved photo shows them.
 import numpy as np
 
 import airframe as A
@@ -23,6 +25,8 @@ SIDES = ((1, "right"), (-1, "left"))
 SHOW = [[0.0, 0.0], [1.0, 1.0]]
 INNER = {"y": 1670.0, "half": 80.0, "floor": [6050.0, -1157.0, 0.0305], "top": 7056.0, "tail": [440.0, 9010.0, 9050.0], "feet": [6670.0, 7185.0], "lock": 6928.0,     # its floor at a station, and how far it drops in each millimetre aft; how long its tail draws in and where it ends, at the floor and at the wing
 	"front": [[-1158, 6086, 520], [-1137, 6092, 520], [-1110, 6104, 520], [-1083, 6128, 520], [-1064, 6164, 520], [-1047, 6217, 520], [-1028, 6278, 520], [-1007, 6344, 520], [-964, 6479, 510], [-910, 6656, 490], [-851, 6847, 450], [-816, 6970, 400], [-802, 7010, 380], [-780, 7036, 360], [-762, 7044, 350], [-743, 7052, 340], [-723, 7056, 330]]}     # its front edge: height, station, how far back it takes to reach its full thickness
+CENTRE = {"half": 68.0, "front": [8472.0, 8815.0], "nose": [420.0, 266.0], "taper": [10400.0, 24.0], "rear": [10866.0, 10882.0], "feet": [9330.0, 9845.0], "lugs": [9388.2, 9743.8], "crown": -1467.0,     # its front edge at the floor and at the belly, how far back from there it reaches its full thickness, where it thins behind and to what, its rear edge at the corner's top and at the belly, and the pod's lugs and crown
+	"floor": [[8472, -1462], [9070, -1446], [9130, -1412], [10060, -1412], [10150, -1452], [10400, -1446], [10760, -1424], [10866, -1380]]}     # raised over the release unit between its two fairings, its lower rear corner cut off
 GAP = 24.0     # between a pylon's floor and the crown of the store under it (dvids8904926)
 RAIL = {"y": 4570.0, "wide": 65.0, "tilt": 0.031}
 TANK = {"y": 2790.0, "radius": [[6615, 0], [6618, 14], [6630, 32], [6660, 58], [6700, 80], [6760, 104], [6835, 126], [6900, 155], [7000, 192], [7150, 230], [7300, 257], [7600, 281], [8000, 293], [8500, 296], [9300, 296], [9900, 288], [10400, 266], [10800, 236], [11200, 198], [11500, 165], [11690, 148]], "middle": [[6615, -1354], [7000, -1373], [7600, -1381], [11690, -1385]]}
@@ -250,6 +254,54 @@ def inner(m, side, word, wing):
 	m.box(node, f"pylon.inner.plug.{number}", (7838, y + side * (wide + 3), z), (95, 7, 15), "gap", bevel=3)
 
 
+def centre(m):
+	# The targeting pod's pylon: an upright plate under the belly, its front edge raked back and sharp, its rear narrow and blunt
+	number, half, skin = 13, CENTRE["half"], fittings.Skin(m)
+	skin = skin.around(np.array([8300.0, -300, -1400]), np.array([11100.0, 300, -900]))
+	line = np.array(CENTRE["floor"], float)
+	floor = lambda s: np.interp(s, *line.T)
+	node = m.joint(f"pylon_{number}", (9566, 0, -1210), None, "show", (0, 0, 1), "stores", SHOW, built=1.0)
+	knots = line[1:, 0]
+	along = np.concatenate([line[0, 0] + (knots[0] - line[0, 0]) * np.linspace(0, 1, 18)[:-1] ** 1.6, *(np.linspace(a, b, max(2, int((b - a) / 90)))[:-1] for a, b in zip(knots, knots[1:])), knots[-1:]])
+	rows = []
+	for share in np.linspace(0, 1, 7):
+		front, nose = (a + (b - a) * share for a, b in (CENTRE["front"], CENTRE["nose"]))
+		rear = CENTRE["rear"][0] + (CENTRE["rear"][1] - CENTRE["rear"][0]) * share
+		s = np.where(along < knots[0], front + (along - along[0]) * (knots[0] - front) / (knots[0] - along[0]), along)
+		s = np.where(s > knots[-2], knots[-2] + (s - knots[-2]) * (rear - knots[-2]) / (knots[-1] - knots[-2]), s)
+		ahead, behind = np.clip((front + nose - s) / nose, 0, 1), np.clip((s - CENTRE["taper"][0]) / (rear - CENTRE["taper"][0]), 0, 1)
+		wide = half * (1 - ahead ** 1.3) + 7 * ahead * np.sqrt(np.clip((s - front) / 12, 0, 1)) - (half - CENTRE["taper"][1]) * behind ** 1.6
+		crest = skin.meet(np.stack([s, wide, np.full(len(s), -1390.0)], -1), (0, 0, 1))[0][:, 2] + 14     # sunk into the belly
+		low = floor(along)
+		rows.append(np.stack([s, wide, low + (crest - low) * share], -1))
+	rows = np.array(rows)
+	if not np.isfinite(rows).all():
+		raise ValueError("pylon_13: the belly is not over all of it")
+	for flank, word in SIDES:
+		m.loft(node, f"pylon.centre.{word}", rows * [1, flank, 1], "paint", facing=(0, flank, 0))
+	for end, r, way in (("floor", rows[0], (0, 0, -1)), ("back", rows[:, -1], (1, 0, 0))):
+		m.loft(node, f"pylon.centre.{end}", np.stack([r, r * [1, -1, 1]], 1), "paint", facing=way, smooth=False)
+	middle = (line[2, 1], (line[2, 0] + line[3, 0]) / 2)
+	for flank, word in SIDES:
+		face = lambda s, z, lift=0.0: np.array([s, flank * (half + lift), z])
+		for k, (s, z, r) in enumerate(((9099, -1318, 12), (9104, -1350, 12), (9102, -1402, 12), (10089, -1427, 10), (10370, -1423, 10), (9678, -1377, 6), (9641, -1394, 6))):
+			m.tube(node, f"pylon.centre.port.{word}.{k}", [face(s, z, -6), face(s, z, 1.5)], [r, r * 0.95], "dark", columns=18)
+		for k, s in enumerate(CENTRE["feet"]):     # its feet swing out from over the release unit, down onto the pod
+			lean = np.arcsin(97 / 203.2)
+			ring = lambda s, v, z, a, b, c: np.array([(s + p * a, flank * (v + q * b * np.cos(c)), z - q * b * np.sin(c)) for p, q in ((-1, -0.7), (-0.8, -1), (0.8, -1), (1, -0.7), (1, 0.7), (0.8, 1), (-0.8, 1), (-1, 0.7))])
+			tip = CENTRE["crown"] - 203.2 * (1 - np.cos(lean)) + 0.5
+			rings = np.array([ring(s, 46, middle[0] + 14, 36, 19, 0.0), ring(s + 4, 66, middle[0] - 8, 35, 19, lean * 0.3), ring(s + 12, 86, middle[0] - 42, 33, 17, lean * 0.75), ring(s + 18, 97, tip, 30, 14, lean)])
+			m.loft(node, f"pylon.centre.foot.{word}.{k}", rings, "steel", closed=True)
+			m.cap(node, f"pylon.centre.foot.{word}.{k}.tip", rings[-1], "gap", rings[0].mean(0))
+	m.box(node, "pylon.centre.unit", (middle[1], 0, middle[0] - 2), (425, 44, 12), "gap", bevel=4)     # the release unit: its hooks on the pod's lugs and the two rams that push it off
+	for k, s in enumerate(CENTRE["lugs"]):
+		m.box(node, f"pylon.centre.hook.{k}", (s, 0, middle[0] - 20), (30, 9, 14), "steel", bevel=3)
+		for j, way in enumerate((-1, 1)):
+			m.box(node, f"pylon.centre.guide.{k}.{j}", (s, way * 32, middle[0] - 17), (42, 7, 12), "steel", bevel=3)
+	for k, s in enumerate((9500.0, 9632.0)):
+		m.tube(node, f"pylon.centre.ram.{k}", [(s, 0, middle[0]), (s, 0, CENTRE["crown"] + 14), (s, 0, CENTRE["crown"] + 13), (s, 0, CENTRE["crown"] + 1)], [15, 15, 27, 27], "steel", columns=20)
+
+
 def tank(m, side, word, wing):
 	number = 5 if side > 0 else 6
 	y = side * TANK["y"]
@@ -307,3 +359,4 @@ def fit(m):
 		next_(m, side, word, wing)
 		inner(m, side, word, wing)
 		tank(m, side, word, wing)
+	centre(m)

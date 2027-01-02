@@ -36,7 +36,7 @@ const fixed = (value: number, figures: number) => value.toFixed(figures) // i18n
 
 // NAMES is what the displays call each store the game hangs, and KIND what the
 // head-up display calls the missiles.
-const NAMES: Record<string, string> = { meteor: 'Meteor', asraam: 'ASRAAM', '120c': 'AIM-120C', paveway4: 'Paveway IV', tank: '1000L', gun: 'GUN' }
+const NAMES: Record<string, string> = { meteor: 'Meteor', asraam: 'ASRAAM', '120c': 'AIM-120C', paveway4: 'Paveway IV', litening: 'LDP', tank: '1000L', gun: 'GUN' }
 const KIND: Record<string, 'medium' | 'short' | 'gun'> = { meteor: 'medium', '120c': 'medium', asraam: 'short', gun: 'gun' }
 const CALLED = { medium: 'MRAAM', short: 'SRAAM', gun: 'GUN' }
 const named = (code: string) => NAMES[code] ?? code.toUpperCase()
@@ -199,7 +199,7 @@ export function picture(f: Flight, own: Own, wires: Readonly<Record<string, Wire
       return { fan: one?.fan ?? 0, core: one?.speed ?? 0, area: one?.nozzle ?? 0, heat: one?.heat ?? 0, flow: one?.flow ?? 0, reheat: one?.reheat ? clamp((one.thrust - 1) / 0.58) : 0, lane: own.lanes[k], cowl }
     }) as [formats.Engine, formats.Engine],
     hydraulics: [hydraulics(0), hydraulics(1)], fuel: tanks,
-    rounds: f.loads.filter((one) => one.name).map((one) => ({ station: one.station, name: named(one.name), count: one.count })), gun: f.gun, weapon: chosen, armed: f.armed,
+    rounds: f.loads.flatMap((one) => (one.name ? { station: one.station, name: named(one.name), count: one.count } : one.fixture === 'litening' ? { station: one.station, name: named(one.fixture), count: 1 } : [])), gun: f.gun, weapon: chosen, armed: f.armed,
     defences: { chaff: f.countermeasures.chaff, flares: f.countermeasures.flares, decoys: 0, programme: own.automatic ? 'automatic' : 'manual', jamming: f.countermeasures.jamming, towed: false },
     threats: f.threats.map((one) => ({ bearing: one.bearing, words: one.letters, state: ({ search: 'search', lock: 'track', launch: 'missile' } as const)[one.level], near: near(one) })),
     radar: {

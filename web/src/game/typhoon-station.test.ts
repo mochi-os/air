@@ -148,6 +148,10 @@ describe('what the displays read', () => {
     expect(at.picture().fuel.wings).toEqual([0, 0])
     expect(at.picture().fuel.outside).toEqual([600, 600])
   })
+  it('has the targeting pod on its station, which holds no store, and nothing on an empty one', () => {
+    const held = (fixture: string) => seat({ loads: [...flying().loads, { station: 13, fixture, name: '', count: 0 }] }).picture().rounds.filter((one) => one.station === 13)
+    expect([held('litening'), held('pylon'), held('')]).toEqual([[{ station: 13, name: 'LDP', count: 1 }], [], []])
+  })
   it('gives each track a letter it keeps until it has been lost a minute', () => {
     const at = seat(), called = (name: string) => at.picture().contacts.find((one) => one.name === name)?.letter
     const [one, two] = [called('one'), called('two')]

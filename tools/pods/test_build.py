@@ -27,8 +27,8 @@ import paint  # noqa: E402
 INCH = 0.0254
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = {k: check.value(v) for k, v in FACTS["layout"].items()}
-KINDS = ("litening-left", "litening-right", "litening-pylon")
-PAINTED = ("litening-left", "litening-pylon")
+KINDS = ("litening-left", "litening-right", "litening-british", "litening-pylon")
+PAINTED = ("litening-left", "litening-british", "litening-pylon")
 CG = LAYOUT["gravity"]
 BUILT = {}
 
@@ -70,7 +70,7 @@ def bakes(kind):
 
 def setUpModule():
 	# each with every part a closed solid (a draft that keeps the faces no view
-	# can see); the left-handed pod and the pylon as they ship, painted; and
+	# can see); the left-handed pods and the pylon as they ship, painted; and
 	# both twice at a smaller atlas, to compare
 	BUILT["folder"] = tempfile.TemporaryDirectory()
 	jobs = [((kind, "painted"), ("--bakes", str(bakes(kind))), None) for kind in PAINTED]
@@ -110,7 +110,7 @@ class Shape(unittest.TestCase):
 			rows = check.measure(kind, *map(str, BUILT[kind, how][:2]))
 			self.assertEqual([r for r in rows if check.failed(r)], [], f"{kind} {how}")
 			self.assertEqual(kind == "litening-pylon" or check.unaccounted(rows) == [], True)
-			self.assertEqual(sum(r["fact"].endswith(".atlas") for r in rows), 2 if how == "painted" else 0)
+			self.assertEqual(sum(r["fact"].endswith(".atlas") for r in rows), 3 if how == "painted" else 0)
 
 	def test_each_part_is_solid_and_turned_outward(self):
 		for kind in ("litening-left", "litening-right"):
@@ -328,10 +328,10 @@ class Painted(unittest.TestCase):
 		uv = uvs[k, 0] * (1 - u[k] - v[k]) + uvs[k, 1] * u[k] + uvs[k, 2] * v[k]
 		return np.array(images["paint"].getpixel(tuple(int(c * s) % s for c, s in zip(uv, images["paint"].size))))
 
-	def round(self, station, roll):
+	def round(self, station, roll, kind="litening-left"):
 		# straight in at the pod's body, `roll` up from the duct's side
-		out = np.array([0.0, math.sin(math.radians(roll)), check.HANDS["litening-left"] * math.cos(math.radians(roll))])
-		return self.seen("litening-left", at(station, 0, 0) + out * 14 * INCH, -out)
+		out = np.array([0.0, math.sin(math.radians(roll)), check.HANDS[kind] * math.cos(math.radians(roll))])
+		return self.seen(kind, at(station, 0, 0) + out * 14 * INCH, -out)
 
 	def close(self, got, want, message):
 		# the same colour, as near as its grain and wear leave it, or as the
@@ -385,12 +385,35 @@ class Painted(unittest.TestCase):
 			self.close(self.round(station, 34), LAYOUT["finishes"]["cream"], f"the latch at {station}")
 			self.close(self.round(station, 146), LAYOUT["finishes"]["paint"], f"across from the latch at {station}")
 
+	def test_the_british_pod_is_the_left_handed_one_in_its_own_coat(self):
+		one, other = (parts(kind, "painted") for kind in ("litening-left", "litening-british"))
+		self.assertEqual(set(one), set(other))
+		for name in one:
+			np.testing.assert_array_equal(one[name], other[name], err_msg=name)
+		kind, british = "litening-british", paint.worn(paint.plain(FACTS["layout"]), "litening-british")
+		for station, roll, want, name in ((50, 200, "paint", "the bare side"), (82, 200, "paint", "the tail"), (8, 90, "paint", "the ball"), (35.1, 36, "cream", "a latch's plate"), (44.55, 48, "metal", "a latch's strap"), (33.2, 90, "lug", "the forward lug")):
+			with self.subTest(name):
+				self.close(self.round(station, roll, kind), british["finishes"][want], name)
+		# the grounds of its labels, and its arrows, each on the side the photos have it
+		labels = british["labels"]
+		grounds = [marking for marking in labels["nose"] if "ground" in marking]
+		self.assertEqual(len(grounds), 4)
+		for marking in grounds:
+			s0, s1, u0, u1 = marking["box"]
+			for s in (s0 + 0.03, s1 - 0.03):   # clear of the line round the port label
+				with self.subTest(marking["box"], station=s):
+					self.close(self.round(s, 180 - (u0 + u1) / 2, kind), marking["ground"], f"a label at {s}")   # the nose section's rolls are counted from the pod's right, these from its left
+		for arrow in labels["body"][:2]:   # painted thin: a tenth of the coat shows through
+			want = 255 * paint.encoded(0.9 * paint.linear(arrow["tint"]) + 0.1 * paint.linear(british["finishes"]["paint"]))
+			with self.subTest("arrow"):
+				self.close(self.round(28.9, (arrow["polygon"][0][1] + arrow["polygon"][2][1]) / 2, kind), want, "an arrow's tail")
+
 	def test_the_pylon_wears_the_jets_grey(self):
 		middle = json.loads(BUILT["litening-pylon", "painted"][1].read_text())["points"]["middle"]
 		self.close(self.seen("litening-pylon", np.array(middle) + [0, 0, 0.5], (0, 0, -1)), LAYOUT["finishes"]["jet"], "its outer side")
 
 	def test_each_wears_one_paint_and_the_pod_its_two_panes(self):
-		for kind, glass in (("litening-left", {"pane_laser": "glass", "pane_infrared": "infrared"}), ("litening-pylon", {})):
+		for kind, glass in (*((pod, {"pane_laser": "glass", "pane_infrared": "infrared"}) for pod in ("litening-left", "litening-british")), ("litening-pylon", {})):
 			document, images, *_ = self.models[kind]
 			materials = {m["name"]: m for m in document["materials"]}
 			self.assertEqual(set(materials), {"paint", *glass.values()})
@@ -424,7 +447,7 @@ class Painted(unittest.TestCase):
 				if here.sum() < 50:
 					continue
 				judged += 1
-				np.testing.assert_allclose(np.median(surface[here], 0)[1:], LAYOUT["surfaces"][name], atol=0.05, err_msg=name)
+				np.testing.assert_allclose(np.median(surface[here], 0)[1:], paint.worn(paint.plain(FACTS["layout"]), kind)["surfaces"][name], atol=0.05, err_msg=name)
 				np.testing.assert_allclose(np.median(np.abs(surface[here][:, 0] - shade[here])), 0, atol=0.03, err_msg=name)
 		self.assertGreater(judged, 10)
 

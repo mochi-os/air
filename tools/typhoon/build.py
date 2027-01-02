@@ -189,7 +189,7 @@ def main():
 	poses = {"rest": ({}, lambda n: not carried(n), lambda n: not carried(n)), "down": (opened(joints, DOWN), lambda n: not carried(n), lambda n: not carried(n)), "stores": ({}, lambda n: True, carried)}
 
 	def pose(island, finish):
-		if paint.region(island) in (None, "pylon", "pylon_inner") and island.split(".")[0].startswith(("tank", "rail", "pylon", "chaff")):
+		if paint.region(island) in (None, "pylon", "pylon_inner", "pylon_centre") and island.split(".")[0].startswith(("tank", "rail", "pylon", "chaff")):
 			return "stores"
 		return "down" if finish in OPEN or finish == "ramp" and island.startswith(("wing", "slat")) else "rest"
 	def dense(island, finish):

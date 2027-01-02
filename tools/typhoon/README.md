@@ -56,9 +56,9 @@ rebuild carries them over (`stores.py` `measured`); measure again once the model
 ## Frame
 
 Millimetres: `s` aft of the radome's tip, `y` out to starboard, `z` up from the tip. The model's own origin is 8,960 aft
-and 200 down (`build.py`, `ORIGIN`), in metres: x forward, y up, z starboard. Stations are numbered 1 to 12, odd to
-starboard: 1 and 2 the outermost rails, 3 and 4 the next, 5 and 6 the tanks' pylons, 7 and 8 the bombs'
-pylons inboard of them, 9 to 12 the troughs under the body.
+and 200 down (`build.py`, `ORIGIN`), in metres: x forward, y up, z starboard. Stations are numbered 1 to 13, the odd
+ones but 13 to starboard: 1 and 2 the outermost rails, 3 and 4 the next, 5 and 6 the tanks' pylons, 7 and 8 the bombs'
+pylons inboard of them, 9 to 12 the troughs under the body, 13 the targeting pod's pylon on the centreline.
 
 ## Files
 
@@ -91,7 +91,7 @@ pylons inboard of them, 9 to 12 the troughs under the body.
 
 `check.py` measures the built file, posed by its own joints: `shape`, `roots` and `legs` against the photos' points,
 `pairs` for mirrored parts, `rigged` for joints, `places` for the points file and a clear way ahead of the gun,
-`slung` for the bombs' pylon and how a bomb sits under the four that take one, `dressed` for materials, and `closed`, which
+`slung` for the bombs' pylon and the pod's, and how a store sits under the five that take one, `dressed` for materials, and `closed`, which
 looks from 48 sides in three poses for a face seen from behind (slow: allow it half an hour). `lined` holds what the main doors carry
 inside their skins, and `sewn` finds surfaces that meet without sharing their corners. `held` follows every separate
 piece back to the airframe through what it touches (`touching.py`), and takes the detailed cockpit's file too. `vitals`

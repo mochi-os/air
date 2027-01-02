@@ -28,6 +28,8 @@ RADIUS = 8.0   # the round skin's, inches: rolls and arcs along it
 PARTS = {"body": 1, "nose": 2, "ball": 3, "pylon": 4}
 # a seam's usual width, inches
 SEAM = 0.05
+# a label's own shine: roughness, metalness
+LABEL = (0.5, 0.0)
 
 
 def plain(entry):
@@ -38,6 +40,13 @@ def plain(entry):
 			return entry["value"]
 		return {k: plain(v) for k, v in entry.items() if k not in ("about", "source", "where")}
 	return entry
+
+
+def worn(layout, kind):
+	# The layout as one kind of pod wears it: its own coat's finishes, lettering and
+	# labels (layout.coats) in place of the others'
+	own = layout.get("coats", {}).get(kind, {})
+	return {**{k: {**v, **own[k]} if k in own else v for k, v in layout.items() if k != "coats"}, **{k: v for k, v in own.items() if k not in layout}}
 
 
 def finishes(layout):
@@ -224,6 +233,74 @@ def stencil(marking):
 	return np.asarray(ink, float) / 255
 
 
+def label(marking):
+	# A label that carries its own colours, as it is read: its linear colour by its
+	# cover, then its cover (h, w, 4). Its layers lie one over another, places in
+	# inches right and down from its top left corner: a `band` [left, top, right,
+	# foot]; a `polygon`, filled or (`width`) as its outline; a warning `triangle`
+	# [x, y, size] with its sign cut out; a laser's `burst` [x, y, radius]; or a line
+	# of `text` in the box `at` [left, top, right, foot], from its left or (`middle`)
+	# in its middle
+	s0, s1, u0, u1 = marking["box"]
+	wide, tall = round((s1 - s0) * DENSITY), round(math.radians(u1 - u0) * RADIUS * DENSITY)
+	out = np.zeros((tall, wide, 4))
+
+	def lay(image, tint):
+		ink = np.asarray(image, float)[..., None] / 255
+		out[:] = out * (1 - ink) + np.append(linear(tint), 1) * ink
+	if "ground" in marking:
+		sheet = Image.new("L", (wide, tall), 0)
+		ImageDraw.Draw(sheet).rounded_rectangle((0, 0, wide - 1, tall - 1), radius=marking["round"] * DENSITY, fill=255)
+		lay(sheet, marking["ground"])
+	for layer in marking["layers"]:
+		sheet = Image.new("L", (wide, tall), 0)
+		pen, scaled = ImageDraw.Draw(sheet), lambda values: [v * DENSITY for v in values]
+		if "band" in layer:
+			pen.rectangle(scaled(layer["band"]), fill=255)
+		elif "polygon" in layer:
+			corners = [tuple(scaled(p)) for p in layer["polygon"]]
+			if "width" in layer:
+				pen.line([*corners, *corners[:2]], fill=255, width=round(layer["width"] * DENSITY), joint="curve")
+			else:
+				pen.polygon(corners, fill=255)
+		elif "triangle" in layer:
+			triangle(pen, *scaled(layer["triangle"]), "triangle")
+		elif "burst" in layer:
+			x, y, r = scaled(layer["burst"])
+			for k in range(24):
+				a, reach = 2 * math.pi * k / 24, r * (1 if k % 2 else 0.68)
+				pen.line([(x, y), (x + reach * math.cos(a), y + reach * math.sin(a))], fill=255, width=max(1, round(r * 0.07)))
+			pen.ellipse((x - r * 0.3, y - r * 0.3, x + r * 0.3, y + r * 0.3), fill=255)
+		else:
+			left, top, right, foot = scaled(layer["at"])
+			drawn = written(layer["text"], foot - top, right - left, layer.get("bold", 0.01))
+			sheet.paste(drawn, (round(left + ((right - left) - drawn.width) / 2 if layer.get("middle") else left), round(top)))
+		lay(sheet, layer["tint"])
+	return out
+
+
+def shrunk(image, texel):
+	# A label brought down to two pixels a texel of the atlas, as softened() does a drawing
+	share = min(1.0, 2 / (texel * DENSITY))
+	h, w = image.shape[:2]
+	size = max(1, round(w * share)), max(1, round(h * share))
+	return np.stack([np.asarray(Image.fromarray(image[..., k].astype(np.float32)).resize(size, Image.BOX), float) for k in range(4)], -1)
+
+
+def reading(box, station, up, way):
+	# Which places a marking's box holds, and where each lies on the marking as it
+	# is read: across and down it, 0..1. way: the side its rolls start from, as colour()
+	s0, s1, u0, u1 = box
+	x, y, across, round_ = boxed(box, station, up)
+	here = (x < across) & (y < round_)
+	middle = (u0 + u1) / 2
+	near = math.cos(math.radians(middle)) > 0   # on the side its rolls start from
+	rightward = near == (way == 1)
+	u = (s1 - station[here]) / (s1 - s0) if rightward else (station[here] - s0) / (s1 - s0)
+	v = 0.5 - turn(up[here], middle) / (u1 - u0) * (1 if near else -1)
+	return here, u, v
+
+
 def curved(text, height):
 	# lettering that runs round a circle, laid out straight: its ink, and how
 	# many inches high that is, its capitals `height` of them from the top
@@ -394,19 +471,22 @@ def colour(layout, hand, centre, finish, occlusion, where, normal, part, texel):
 				y = np.radians(turn(r, roll)) * RADIUS
 				dark = np.maximum(dark, cover(0.2 - np.hypot(s - at, y - np.clip(y, -0.12, 0.12)), texel) * 0.85)
 		for marking in layout["stencils"][name]:
-			s0, s1, u0, u1 = marking["box"]
-			x, y, across, round_ = boxed(marking["box"], s, r)
-			here = (x < across) & (y < round_)
-			if not here.any():
-				continue
-			middle = (u0 + u1) / 2
-			near = math.cos(math.radians(middle)) > 0   # on the side its rolls start from
-			rightward = near == (way == 1)
-			u = (s1 - s[here]) / (s1 - s0) if rightward else (s[here] - s0) / (s1 - s0)
-			v = 0.5 - turn(r[here], middle) / (u1 - u0) * (1 if near else -1)
-			line[here] = np.maximum(line[here], sample(softened(stencil(marking), DENSITY, texel), u, v))
+			here, u, v = reading(marking["box"], s, r, way)
+			if here.any():
+				line[here] = np.maximum(line[here], sample(softened(stencil(marking), DENSITY, texel), u, v))
 		out[skin] = out[skin] + (black - out[skin]) * dark[..., None]
 		over(skin, ink, line * 0.9 * fade[skin])
+		for marking in layout.get("labels", {}).get(name, ()):   # what carries its own colours
+			if "polygon" in marking:
+				over(skin, linear(marking["tint"]), filled(marking["polygon"], s, r, texel) * 0.9 * fade[skin])
+				continue
+			here, u, v = reading(marking["box"], s, r, way)
+			if here.any():
+				spots = np.zeros(skin.shape, bool)
+				spots[skin] = here
+				drawn = shrunk(label(marking), texel)
+				*tint, share = (sample(drawn[..., k], u, v) for k in range(4))
+				over(spots, np.stack(tint, -1) / np.maximum(share, 1e-6)[..., None], share, LABEL)
 		size = layout["screws"]["size"]
 		for at, roll, *kind in layout["screws"][name]:
 			away = np.hypot(s - at, np.radians(turn(r, roll)) * RADIUS)

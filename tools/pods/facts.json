@@ -214,6 +214,69 @@
 		},
 		"aperture": {"words": [["LASER", -78.0, -91.2], ["APERTURE", -96.3, -118.7]], "radius": 4.45, "height": 0.27, "arrow": [-98.3, 4.22, 3.86, 3.66, 0.18, 0.3], "where": "the lettering by the laser's window, its tops toward the pane: each word with where it begins and ends, degrees round the window's middle as the pane's corners are given, how far its letters' middles stand from the line through that middle and how high they are, and the arrow between it and the pane as [degrees, inches out to its tail, its head and its tip, the shaft's width and the head's] (photo match, dvids2421169, to 0.5 degree and 0.03 in)"},
 		"ink": [30, 32, 35],
-		"wear": {"mottle": 0.03, "grain": 0.012, "fade": 0.18, "dirt": 0.1, "where": "the coat's mottle and grain and the lettering's fading, guessed as the rocket pods'"}
+		"wear": {"mottle": 0.03, "grain": 0.012, "fade": 0.18, "dirt": 0.1, "where": "the coat's mottle and grain and the lettering's fading, guessed as the rocket pods'"},
+		"coats": {
+			"litening-british": {
+				"about": "the Royal Air Force's pod: the same shape in its own coat, lettering and labels, which stand in for the entries above of the same names",
+				"finishes": {"paint": [60, 65, 72], "cream": [46, 48, 51], "metal": [66, 68, 70], "source": "photo match", "where": "sRGB. The coat as a share of its own labels' white in dvids7020217 and dvids8767074, in linear light: a twentieth to a tenth, its blue the strongest; the latches dark in every photo of their side (mod45166134, flickr52055127208), their exact shade guessed"},
+				"surfaces": {"cream": [0.6, 0], "metal": [0.5, 0.3]},
+				"stencils": {"nose": [], "body": [], "shapes": []},
+				"labels": {
+					"nose": [
+						{"box": [15.92, 20.26, -4.2, 10.05], "ground": [222, 222, 216], "round": 0.14, "layers": [
+							{"band": [0.14, 0.17, 4.2, 1.18], "tint": [236, 178, 20]},
+							{"triangle": [0.56, 0.68, 0.6], "tint": [20, 20, 21]},
+							{"text": "CAUTION", "at": [0.98, 0.4, 4.1, 0.96], "bold": 0.03, "tint": [20, 20, 21]},
+							{"text": "ROTATING PART", "at": [0.16, 1.34, 4.18, 1.74], "bold": 0.01, "middle": true, "tint": [20, 20, 21]}
+						]},
+						{"box": [8.48, 12.6, -5.55, 8.3], "ground": [236, 178, 20], "round": 0.05, "layers": [
+							{"polygon": [[0.17, 0.14], [3.96, 0.14], [3.96, 1.79], [0.17, 1.79]], "width": 0.05, "tint": [20, 20, 21]},
+							{"polygon": [[0.72, 0.41], [1.14, 1.06], [0.3, 1.06]], "width": 0.06, "tint": [20, 20, 21]},
+							{"burst": [0.72, 0.84, 0.14], "tint": [20, 20, 21]},
+							{"text": "INVISIBLE LASER RADIATION", "at": [1.25, 0.28, 3.85, 0.38], "tint": [20, 20, 21]},
+							{"text": "AVOID EYE OR SKIN EXPOSURE TO", "at": [1.25, 0.54, 3.85, 0.64], "tint": [20, 20, 21]},
+							{"text": "DIRECT OR SCATTERED RADIATION", "at": [1.25, 0.73, 3.85, 0.83], "tint": [20, 20, 21]},
+							{"text": "CLASS 4 LASER PRODUCT", "at": [1.25, 1.01, 3.85, 1.11], "tint": [20, 20, 21]},
+							{"text": "1064 nm   MAX ENERGY < 500 mJ", "at": [1.25, 1.24, 3.85, 1.32], "tint": [20, 20, 21]},
+							{"text": "1573 nm   MAX ENERGY < 100 mJ", "at": [1.25, 1.37, 3.85, 1.45], "tint": [20, 20, 21]},
+							{"text": "808 nm   MAX POWER < 1 W", "at": [1.25, 1.5, 3.85, 1.58], "tint": [20, 20, 21]},
+							{"text": "EN 60825-1", "at": [1.25, 1.63, 3.85, 1.71], "tint": [20, 20, 21]}
+						]},
+						{"box": [15.92, 20.26, 169.95, 184.2], "ground": [222, 222, 216], "round": 0.14, "layers": [
+							{"band": [0.14, 0.17, 4.2, 1.18], "tint": [236, 178, 20]},
+							{"triangle": [0.56, 0.68, 0.6], "tint": [20, 20, 21]},
+							{"text": "CAUTION", "at": [0.98, 0.4, 4.1, 0.96], "bold": 0.03, "tint": [20, 20, 21]},
+							{"text": "ROTATING PART", "at": [0.16, 1.34, 4.18, 1.74], "bold": 0.01, "middle": true, "tint": [20, 20, 21]}
+						]},
+						{"box": [9.6, 13.3, 160.4, 185.4], "layers": [
+							{"polygon": [[1.85, 0.06], [3.64, 3.42], [0.06, 3.42]], "tint": [236, 178, 20]},
+							{"polygon": [[1.85, 0.42], [3.37, 3.26], [0.33, 3.26]], "width": 0.11, "tint": [20, 20, 21]},
+							{"burst": [1.85, 2.3, 0.46], "tint": [20, 20, 21]}
+						]},
+						{"box": [9.6, 13.3, 191.9, 206.2], "ground": [236, 178, 20], "round": 0.05, "layers": [
+							{"polygon": [[0.1, 0.08], [3.6, 0.08], [3.6, 1.91], [0.1, 1.91]], "width": 0.04, "tint": [20, 20, 21]},
+							{"text": "INVISIBLE LASER RADIATION", "at": [0.25, 0.24, 3.45, 0.41], "tint": [20, 20, 21]},
+							{"text": "AVOID EYE OR SKIN EXPOSURE TO", "at": [0.25, 0.59, 3.45, 0.72], "tint": [20, 20, 21]},
+							{"text": "DIRECT OR SCATTERED RADIATION", "at": [0.25, 0.86, 3.45, 1], "tint": [20, 20, 21]},
+							{"text": "CLASS 4 LASER PRODUCT", "at": [0.25, 1.22, 3.45, 1.38], "tint": [20, 20, 21]},
+							{"text": "EN 60825-1", "at": [0.25, 1.59, 3.45, 1.71], "tint": [20, 20, 21]}
+						]}
+					],
+					"body": [
+						{"polygon": [[25.6, -17.7], [29.5, -17.7], [29.5, -21.3], [27.85, -21.3], [27.85, -25.4], [28.2, -25.4], [27.55, -29.3], [27.0, -25.4], [27.35, -25.4], [27.35, -21.3], [25.6, -21.3]], "tint": [206, 165, 78]},
+						{"polygon": [[25.6, -162.3], [29.5, -162.3], [29.5, -158.7], [27.85, -158.7], [27.85, -154.6], [28.2, -154.6], [27.55, -150.7], [27.0, -154.6], [27.35, -154.6], [27.35, -158.7], [25.6, -158.7]], "tint": [206, 165, 78]},
+						{"box": [45.0, 46.8, -23.0, -11.0], "ground": [112, 82, 88], "round": 0.1, "layers": []},
+						{"box": [26.05, 30.35, 24.0, 40.0], "layers": [
+							{"text": "LITENING III", "at": [0.0, 0.1, 4.3, 0.34], "tint": [150, 152, 152]},
+							{"text": "P/N: 3100-0400-01", "at": [0.0, 0.55, 4.3, 0.79], "tint": [150, 152, 152]},
+							{"text": "S/N: 4000", "at": [0.0, 1.0, 4.3, 1.24], "tint": [150, 152, 152]},
+							{"text": "WT: 220 KG", "at": [0.0, 1.45, 4.3, 1.69], "tint": [150, 152, 152]}
+						]}
+					],
+					"source": "photo match",
+					"where": "each box [stations, rolls], its rolls counted as stencils' are; its layers in inches from its top left corner. The starboard caution and laser labels and the forward support's arrow cast onto the round skin from dvids7020217, to 0.3 in and 2 degrees; the port triangle, the labels beside it and the faded pink one scaled from the arrow and the joint in dvids8767074, a later pod with the same labels, to 0.7 in and 3 degrees. Their large words are read; the small lines, the port label's and the plate by the door, turned from every camera, are guessed, and the serial number is made up"
+				}
+			}
+		}
 	}
 }

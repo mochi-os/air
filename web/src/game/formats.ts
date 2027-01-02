@@ -417,9 +417,10 @@ const serious = (s: State) => [...s.warnings.filter((w) => w.level === 'warning'
 
 // carried is the weapons aboard, each name once: by station, then the gun.
 function carried(s: State): string[] {
-  return [...new Set([...s.rounds.filter((r) => r.count > 0 && !TANKS.includes(r.name)).map((r) => r.name), ...(s.gun > 0 ? ['GUN'] : [])])]
+  return [...new Set([...s.rounds.filter((r) => r.count > 0 && !TANKS.includes(r.name) && r.name !== POD).map((r) => r.name), ...(s.gun > 0 ? ['GUN'] : [])])]
 }
 const TANKS = ['1000L']
+const POD = 'LDP' // the targeting pod, which is no weapon
 // The jet's own words for what it carries: medium and short range air to air
 // missiles (ap_mhdd3). The bomb's is a guess, no source showing one.
 const KIND: Record<string, string> = { Meteor: 'MRAAM', 'AIM-120C': 'MRAAM', ASRAAM: 'SRAAM', 'Paveway IV': 'PWIV' }
@@ -979,6 +980,10 @@ export const DRAWN: Record<Format, Drawn> = {
       else if (KIND[r.name] === 'PWIV') {
         // a bomb: a blunt body, its four wings folded along it, and its tail's fins
         lines(c, [[x, y - 92], [x + 13, y - 62], [x + 15, y + 46], [x + 28, y + 62], [x + 28, y + 92], [x - 28, y + 92], [x - 28, y + 62], [x - 15, y + 46], [x - 13, y - 62]], C.white, 3, true)
+      } else if (r.name === POD) {
+        // a plain round body, its nose a ball that turns on the joint behind it
+        fill(c, [...Array.from({ length: 13 }, (_, k) => Math.PI + (k * Math.PI) / 12).map((a): [number, number] => [x + 13 * Math.cos(a), y - 55 + 13 * Math.sin(a)]), [x + 13, y + 68], [x - 13, y + 68]], C.white)
+        lines(c, [[x - 13, y - 27], [x + 13, y - 27]], C.dark, 3)
       } else {
         const long = KIND[r.name] === 'SRAAM' ? 90 : 112
         lines(c, [[x, y - long], [x + 10, y - long + 34], [x + 10, y + long - 40], [x + 22, y + long - 16], [x + 22, y + long], [x - 22, y + long], [x - 22, y + long - 16], [x - 10, y + long - 40], [x - 10, y - long + 34]], C.white, 3, true)
@@ -988,7 +993,7 @@ export const DRAWN: Record<Format, Drawn> = {
     for (const r of hung) {
       const [aft, out] = STATION[r.station], [x, y] = put(aft, out)
       if (r.count <= 0) continue
-      const said = KIND[r.name] ?? r.name, w = said.length * 22 + 14, side = Math.sign(out), at = Math.abs(out) < 1 && side ? HALF + side * (w / 2 + 6) : x, down = Math.abs(out) > 4.2 ? 30 : Math.abs(out) > 3.5 ? -34 : Math.abs(out) > 1 && Math.abs(out) < 2 ? -62 : 0
+      const said = KIND[r.name] ?? r.name, w = said.length * 22 + 14, side = Math.sign(out), at = Math.abs(out) < 1 && side ? HALF + side * (w / 2 + 6) : x, down = Math.abs(out) > 4.2 ? 30 : Math.abs(out) > 3.5 ? -34 : Math.abs(out) > 1 && Math.abs(out) < 2 ? -62 : r.name === POD ? 15 : 0
       caption(c, said, at - w / 2, y + down, w, r.name === s.weapon ? C.white : C.green, C.dark, 40)
     }
     if (hung.every((r) => r.count <= 0)) words(c, 'NO STORES', HALF, 700, C.green, 'center')

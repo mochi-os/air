@@ -11,7 +11,9 @@
 #
 # The pod comes in two hands: its cooling duct, side door and latches are on
 # its left (`litening-left`, the Marines' F/A-18s') or its right (`litening-right`);
-# its nose and turret are the same on both.
+# its nose and turret are the same on both. `litening-british` is the first in the
+# Royal Air Force's near-black coat with its coloured labels (layout.coats), as
+# its Typhoons carry it.
 #
 # Nodes: `body`; `nose`, the section ahead of the ring joint, which rolls about
 # the pod's axis on the `roll` drive (degrees, its top toward the right);
@@ -34,7 +36,7 @@
 # hidden faces, every part a closed solid; --bakes FILE keeps the bakes for a
 # look at the paint without Blender.
 #
-# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: litening-left, litening-right or litening-pylon)
+# usage: blender -b --factory-startup --python-exit-code 1 -P build.py -- KIND OUT.glb OUT.json [--draft] [--cache DIR] [--facts FILE] [--whole] [--bakes FILE]   (KIND: litening-left, litening-right, litening-british or litening-pylon)
 import json, math, sys, tempfile
 from pathlib import Path
 
@@ -75,9 +77,9 @@ def value(entry):
 
 
 KIND = ARGS[0]
-HAND = {"litening-left": -1, "litening-right": 1, "litening-pylon": -1}[KIND]   # the duct's side: -1 the pod's left, 1 its right; the pylon's pod's
+HAND = {"litening-left": -1, "litening-right": 1, "litening-british": -1, "litening-pylon": -1}[KIND]   # the duct's side: -1 the pod's left, 1 its right; the pylon's pod's
 SPEC = FACTS["litening"]
-LAYOUT = painting.plain(FACTS["layout"])
+LAYOUT = painting.worn(painting.plain(FACTS["layout"]), KIND)
 FINISHES = painting.finishes(LAYOUT)
 SURFACES = LAYOUT["surfaces"]
 NODES, HINGES, JOINTS, MATERIALS, PARENTS = {}, {}, {}, {}, {}

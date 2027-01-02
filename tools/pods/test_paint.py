@@ -305,12 +305,75 @@ class Tail(unittest.TestCase):
 			out, _ = painted(layout(), where, normal, hand=hand)
 			self.assertEqual((np.abs(out - COAT).max(-1) > 0.02).tolist(), [[True, False]])
 
+	def test_a_kind_wears_its_own_coat_over_the_shared_one(self):
+		lay = {"finishes": {"paint": [1, 1, 1], "pale": [2, 2, 2]}, "ink": 3, "coats": {"own": {"finishes": {"paint": [9, 9, 9]}, "labels": {"nose": []}, "about": "its"}}}
+		self.assertEqual(paint.worn(lay, "own"), {"finishes": {"paint": [9, 9, 9], "pale": [2, 2, 2]}, "ink": 3, "labels": {"nose": []}, "about": "its"})
+		self.assertEqual(paint.worn(lay, "other"), {"finishes": {"paint": [1, 1, 1], "pale": [2, 2, 2]}, "ink": 3})
+		british = paint.worn(FACTS, "litening-british")
+		self.assertEqual(paint.finishes(british), paint.finishes(FACTS))   # the build numbers them alike
+		self.assertLess(paint.linear(british["finishes"]["paint"]).sum(), 0.5 * COAT.sum())
+		self.assertEqual([*british["stencils"]["nose"], *british["stencils"]["body"], *british["stencils"]["shapes"]], [])
+
+	def test_a_labels_layers_lie_one_over_another_in_their_colours(self):
+		sheet = {"box": [0.0, 4.0, -7.0, 7.0], "ground": [255, 255, 255], "round": 0.3, "layers": [
+			{"band": [0.2, 0.2, 3.8, 1.0], "tint": [255, 0, 0]}, {"polygon": [[1, 0.3], [1.6, 0.3], [1.6, 0.9], [1, 0.9]], "tint": [0, 0, 255]},
+			{"polygon": [[0.2, 1.2], [1.2, 1.2], [1.2, 1.8], [0.2, 1.8]], "width": 0.08, "tint": [0, 0, 255]}, {"burst": [3.2, 1.5, 0.3], "tint": [0, 0, 255]},
+			{"text": "II", "at": [1.5, 1.2, 2.5, 1.8], "middle": True, "tint": [0, 0, 255]}]}
+		drawn = paint.label(sheet)
+		tall = math.radians(14) * 8
+		look = lambda x, y: drawn[round(y * paint.DENSITY), round(x * paint.DENSITY)].round(3).tolist()
+		self.assertEqual(drawn.shape[:2], (round(tall * paint.DENSITY), round(4 * paint.DENSITY)))
+		for place, want in (((0.5, 0.5), [1, 0, 0, 1]), ((1.3, 0.6), [0, 0, 1, 1]), ((0.7, 1.5), [1, 1, 1, 1]), ((0.2, 1.5), [0, 0, 1, 1]), ((3.2, 1.5), [0, 0, 1, 1]), ((2.8, 1.5), [1, 1, 1, 1]), ((0.01, 0.01), [0, 0, 0, 0])):
+			self.assertEqual(look(*place), want, place)
+		ink = drawn[round(1.5 * paint.DENSITY), round(1.5 * paint.DENSITY) : round(2.5 * paint.DENSITY), 0] < 0.5   # the lettering, in its box's middle
+		self.assertGreater(ink.sum(), 4)
+		self.assertAlmostEqual(np.nonzero(ink)[0].mean() / len(ink), 0.5, delta=0.06)
+
+	def test_a_label_is_read_upright_from_outside_on_either_side(self):
+		# its upper half one colour, and what the reader sees at its right another
+		layers = [{"band": [0, 0, 4, 1], "tint": [255, 0, 0]}, {"band": [3, 1, 4, 2], "tint": [0, 0, 255]}]
+		for near, (u0, u1) in ((True, (-7.16, 7.16)), (False, (172.84, 187.16))):
+			lay = bare(labels={"body": [{"box": [40.0, 44.0, u0, u1], "ground": [255, 255, 255], "round": 0.0, "layers": layers}]})
+			stations = np.array([40.5, 43.5, 45.0])
+			where, normal = skin(stations, [-4.0, 4.0], -1 if near else 1)
+			out, surface = painted(lay, where, normal, hand=-1)
+			right = 1 if near else 0   # a reader on the pod's left has aft at the right, one on its right ahead
+			self.assertEqual(out[right, 0].round(2).tolist(), [0, 0, 1], near)
+			self.assertEqual(out[1 - right, 0].round(2).tolist(), [1, 1, 1], near)
+			self.assertEqual(out[:2, 1].round(2).tolist(), [[1, 0, 0]] * 2, near)
+			np.testing.assert_allclose(out[2], [COAT] * 2)
+			np.testing.assert_allclose(surface[:2, :, 1:], np.broadcast_to(paint.LABEL, (2, 2, 2)), atol=1e-6)
+
+	def test_every_label_lies_on_its_own_part_with_its_layers_inside_it(self):
+		joint, counted = FACTS["joint"], 0
+		for kind, coat in FACTS["coats"].items():
+			for name, s0, s1 in (("nose", 0, joint["nose"]), ("body", joint["body"], 87)):
+				for marking in coat["labels"][name]:
+					counted += 1
+					if "polygon" in marking:
+						stations = [p[0] for p in marking["polygon"]]
+					else:
+						stations = marking["box"][:2]
+						wide, tall = stations[1] - stations[0], math.radians(marking["box"][3] - marking["box"][2]) * paint.RADIUS
+						for layer in marking["layers"]:
+							places = [layer["at"][:2], layer["at"][2:]] if "at" in layer else [layer["band"][:2], layer["band"][2:]] if "band" in layer else layer.get("polygon") or [layer.get("triangle", layer.get("burst"))[:2]]
+							for x, y in places:
+								self.assertTrue(0 <= x <= wide + 0.01 and 0 <= y <= tall + 0.01, (kind, name, layer))
+					self.assertTrue(s0 < min(stations) and max(stations) < s1, (kind, name, stations))
+		self.assertGreater(counted, 5)
+
 	def test_a_band_painted_alone_is_the_same(self):
 		# the build paints the atlas a band of rows at a time
 		where, normal = skin(np.arange(26, 33, 0.2), np.arange(-40, 40, 2.0), -1)
 		whole = painted(FACTS, where, normal)[0]
 		for rows in (slice(0, 11), slice(11, 35)):
 			np.testing.assert_array_equal(painted(FACTS, where[rows], normal[rows])[0], whole[rows])
+		british = paint.worn(FACTS, "litening-british")
+		where, normal = skin(np.arange(10, 22, 0.1), np.arange(-10, 12, 1.0), 1)
+		whole = painted(british, where, normal, part="nose")[0]
+		self.assertGreater((whole.max(-1) > 0.5).mean(), 0.2)   # its labels
+		for rows in (slice(0, 50), slice(50, 120)):
+			np.testing.assert_array_equal(painted(british, where[rows], normal[rows], part="nose")[0], whole[rows])
 
 
 class Pylon(unittest.TestCase):

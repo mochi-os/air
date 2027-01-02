@@ -31,7 +31,7 @@ from islands import doubled  # noqa: E402
 FACTS = json.loads((HERE / "facts.json").read_text())
 LAYOUT = FACTS["layout"]
 INCH = 0.0254
-HANDS = {"litening-left": -1, "litening-right": 1, "litening-pylon": -1}   # the duct's side: -1 the pod's left, 1 its right
+HANDS = {"litening-left": -1, "litening-right": 1, "litening-british": -1, "litening-pylon": -1}   # the duct's side: -1 the pod's left, 1 its right
 # Where every source and photo has been tried and none shows a value, it is
 # guessed (user, 2026-12-07): every facts.json text saying so (verify's GUESS
 # words) is listed here with how many guesses it holds, what was guessed and
@@ -62,6 +62,8 @@ GUESSES = {
 	"layout.pylon.where": (1, "all of the cheek's pylon but its fore end: the pod hides it in the one figure of it"),
 	"layout.rack.where": (1, "how the cheek's pylon holds the pod, and its joints, panels and screws: no photo or drawing of it was found"),
 	"layout.wear.where": (1, "the coat's mottle and grain and the lettering's fading, as the rocket pods'"),
+	"layout.coats.litening-british.finishes.where": (1, "how dark the latches are: in shade in every photo of their side"),
+	"layout.coats.litening-british.labels.where": (1, "the labels' small lines, too fine to read in any photo, and all of the plate by the door, turned from every camera"),
 }
 
 EXEMPT = {

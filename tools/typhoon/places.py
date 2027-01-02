@@ -69,6 +69,9 @@ def stations(e, h):
 			up /= np.linalg.norm(up)
 			at = np.array(nose) * [1, side, 1] + way * LUG + up * HALF
 			out[number] = {"mount": e(at), "forward": h(-way), "parts": [], "rounds": {"airframe": {"kind": "meteor", "mount": e(at), "forward": h(-way), "up": h(up)}}}
+	middle = carriage.CENTRE     # the targeting pod's, its crown midway between its lugs
+	s = sum(middle["lugs"]) / 2
+	out[13] = {"mount": e((s, 0, -1210)), "forward": [1.0, 0.0, 0.0], "parts": ["pylon_13"], "store": {"kind": "litening", "top": e((s, 0, middle["crown"])), "forward": h((-1, 0, 0)), "up": h((0, 0, 1))}}
 	return {str(n): out[n] for n in sorted(out)}
 
 

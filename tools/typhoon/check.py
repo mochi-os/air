@@ -43,9 +43,9 @@ GUESSES = {
 	"cockpit.left_quarter": (1, "the words no photo shows legibly"),
 	"cockpit.right_console": (1, "the aft panel, which no photo shows"),
 	"cockpit.pedestal": (1, "the words of its left column of keys"),
-	"markings": (19, "the wording of small stencils read only as smudges, those on the bombs' pylons among them, the fuel mark and the inner triangle"),
+	"markings": (24, "the wording of small stencils read only as smudges, those on the bombs' pylons among them, the fuel mark and the inner triangle; and what the middle of the targeting pod's pylon carries, in shade or behind a door in every photo"),
 	"build.py": (2, "the empty jet's balance point, and every mechanism's time and order"),
-	"carriage.py": (1, "the rear of the next pylon and where its launcher sits"),
+	"carriage.py": (1, "the rear of the next pylon and where its launcher sits, and the release unit, hooks and rams of the targeting pod's, in its shade"),
 	"cockpit.py": (3, "the pedals' place, how far they adjust, and where the throttles stand at full reheat"),
 	"crew.py": (1, "how the pilot is folded into his clothes"),
 	"exterior.py": (1, "the engine's front face, deep in the duct"),
@@ -517,9 +517,9 @@ def met(tris, start, way):
 
 
 def slung(built):
-	# The pylons a bomb hangs from: the bombs' own against the photos, and a store's seat under each against its floor and its feet
+	# The pylons a bomb or the targeting pod hangs from: the bombs' own and the pod's against the photos, and a store's seat under each against its floor and its feet
 	rows, parts, points = [], built.parts(), built.document["points"]["hardpoints"]
-	own, half = FACTS["shape"]["bombs"], FACTS["shape"]["bombs"]["store"] / 2
+	bombs, pod = FACTS["shape"]["bombs"], FACTS["shape"]["centre"]
 
 	def cut(tris, axis, at):
 		# Where a part's faces cross a plane
@@ -530,19 +530,21 @@ def slung(built):
 			share = (side[k, i] / (side[k, i] - side[k, j]))[:, None]
 			out.append(tris[k, i] + share * (tris[k, j] - tris[k, i]))
 		return np.concatenate(out)
-	for number in ("7", "8"):
+	for number, own, middle in (("7", bombs, (8000, -950)), ("8", bombs, (8000, -950)), ("13", pod, (9600, -1300))):
 		tris = parts[f"pylon_{number}"]
 		readings = np.mean([v for v in own["edge"]["photos"].values()], 0)
 		miss = [cut(tris, 2, z)[:, 0].min() - s for z, s in zip(own["edge"]["heights"], readings)]
 		rows.append((f"{number}: its front edge at {len(miss)} heights off the photos' at the worst", 0, max(miss, key=abs), 15))
-		rows.append((f"{number}: thickness", own["thick"], np.ptp(cut(tris[(np.abs(tris[..., 2] + 950) < 250).any(1)], 0, 8000)[:, 1]), 8))
+		rows.append((f"{number}: thickness", own["thick"], np.ptp((lambda p: p[np.abs(p[:, 2] - middle[1]) < 60])(cut(tris[(np.abs(tris[..., 2] - middle[1]) < 250).any(1)], 0, middle[0]))[:, 1]), 8))
 		for s, z in own["floor"]:
-			rows.append((f"{number}: its floor at {s:g}", z, cut(tris, 0, s)[:, 2].min(), 8))
-	for number in ("3", "4", "7", "8"):
-		tris, seat = parts[f"pylon_{number}"], points[number]["store"]
+			rows.append((f"{number}: its floor at {s:g}", z, (lambda p: p[(own is bombs) | (np.abs(p[:, 1]) > 50), 2].min())(cut(tris, 0, s)), 8))     # the pod's by its sides, clear of the release unit between them
+		for z, s in own.get("rear", ()):
+			rows.append((f"{number}: its rear edge at {z:g}", s, cut(tris, 2, z)[:, 0].max(), 15))
+	for number, own in (("3", bombs), ("4", bombs), ("7", bombs), ("8", bombs), ("13", pod)):
+		tris, seat, half = parts[f"pylon_{number}"], points[number]["store"], own["store"] / 2
 		at, along, up = built.place(seat["top"]), *(built.place(seat[k]) - built.origin for k in ("forward", "up"))
 		along, up = along / np.linalg.norm(along), up / np.linalg.norm(up)
-		gaps = [min(met(tris, at + along * d + up, up)[0], default=999) + 1 for d in (-200, -100, 100, 200)]
+		gaps = [min(met(tris, at + along * d + up, up)[0], default=999) + 1 for d in ((-250, 0, 120, 250) if own is pod else (-200, -100, 100, 200))]     # the pod's between its hooks, its rams and its feet
 		rows.append((f"{number}: from a store's crown to the floor over it, the least and the most of four places", own["gap"], max(gaps, key=lambda g: abs(g - own["gap"])), 3))
 		below = tris[((tris - at) @ up > -60).all(1) & ((tris - at) @ up < 15).all(1)]     # its feet and their like, by the store's shoulders
 		share = np.stack([np.repeat(np.arange(9), 9), np.tile(np.arange(9), 9)], 1) / 8

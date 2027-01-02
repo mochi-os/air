@@ -18,6 +18,7 @@ export const STORES: readonly string[] = [
   ...['agm65d', 'agm65e', 'agm65g', 'agm65h', 'agm65l', 'agm84d', 'agm88', 'kh58', 'kh69', 'yj83k'],
   ...['lau10', 'zuni', 'lau61', 'lau68', 'lau131', 'hydra70', 'apkws', 'suu25', 'luu2'],
   ...['bru33', 'bru55', 'ter9a', 'at730', 'lau88', 'lau117', 'lau118'],
+  'litening-british', // the Typhoon's targeting pod; the other jets' stay
 ]
 
 // FOLDER is where the build puts their models, under its assets.
@@ -27,7 +28,9 @@ const NAMES = new Set(STORES)
 
 // withheld is whether a name is one of theirs: a store, or a model of one by
 // its file, whose own part of the name ends at the first mark
-// (gbu10_plain-far.glb, lau131-apkws-far.glb).
+// (gbu10_plain-far.glb, lau131-apkws-far.glb), or at the one after a name that is
+// itself two words (litening-british-far.glb).
 export function withheld(name: string): boolean {
-  return NAMES.has(/^[a-z0-9]*/.exec(name)![0])
+  const [whole, first] = /^([a-z0-9]*)(?:-[a-z]+)?/.exec(name)!
+  return NAMES.has(first) || NAMES.has(whole)
 }

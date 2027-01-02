@@ -37,9 +37,10 @@ describe('the list', () => {
   it('leaves in every other model a jet hangs or a ship fires, and names nothing the game has not', () => {
     const kept = ['aim9m', 'aim9x', 'aim120c', 'pl10', 'pl15', 'pl15e', 'r77m', 'r74m2', 'mica-infrared', 'mica-radar', 'meteor', 'asraam', 'rim162', 'rim116', 'sm2', 'sm6', 'hhq9', 'hq10']
     const carried = ['litening-left', 'litening-right', 'litening-pylon', 'tank600', 'lau105', 'alq184']
+    const own = ['scalp', 'litening-british'] // drawn by their jet's own table, not by their name in a loadout
     expect([...kept, ...carried].filter(withheld)).toEqual([])
     expect([...Object.keys(built), ...Object.values(KINDS)].filter((kind) => !withheld(kind) && !kept.includes(kind) && !carried.includes(kind))).toEqual([])
-    expect(STORES.filter((name) => !Object.values(KINDS).includes(name as never) && name !== 'scalp')).toEqual([])
+    expect(STORES.filter((name) => !Object.values(KINDS).includes(name as never) && !own.includes(name))).toEqual([])
   })
 
   it('has no aircraft', () => {
@@ -47,8 +48,8 @@ describe('the list', () => {
   })
 
   it('knows a model of one by its file, and not one whose name only starts the same', () => {
-    for (const name of ['mk82.glb', 'agm84d-far.glb', 'gbu10_plain-far.glb', 'gbu54_plain-new.glb', 'lau131-apkws-far.glb', 'gbu12-1.glb']) expect(withheld(name), name).toBe(true)
-    for (const name of ['lau105.glb', 'mk8.glb', 'rounds-far.glb', 'fa18c.glb', 'aim9m.glb', 'kc30a-parked.glb', 'sr22.glb', 'sr22t-far.glb', 'h125-parked.glb']) expect(withheld(name), name).toBe(false)
+    for (const name of ['mk82.glb', 'agm84d-far.glb', 'gbu10_plain-far.glb', 'gbu54_plain-new.glb', 'lau131-apkws-far.glb', 'gbu12-1.glb', 'litening-british.glb', 'litening-british-far.glb', 'litening-british-1.glb']) expect(withheld(name), name).toBe(true)
+    for (const name of ['lau105.glb', 'mk8.glb', 'rounds-far.glb', 'fa18c.glb', 'aim9m.glb', 'kc30a-parked.glb', 'sr22.glb', 'sr22t-far.glb', 'h125-parked.glb', 'litening-left.glb', 'litening-right-far.glb', 'litening-1.glb']) expect(withheld(name), name).toBe(false)
   })
 })
 
