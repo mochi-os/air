@@ -143,6 +143,18 @@ export const SLEW = 0.6 // of the field across, a second, at full deflection
 export const GATE = 0.1 // of the field across, either side of the cross
 export const REACH = 25_000 // m
 export const CODE = 1688 // the laser's code as the pre-flight leaves it
+// coded is whether a laser code is one the sets will take: four digits, the first a 1 and the rest 1 to 8, since the
+// sets read the three after the leading 1 as octal. It is the code that pairs a spot with the weapons allowed to take
+// it, this pilot's own and any wingman's on the same one, so the server checks the same rule (world battle.Codes) and
+// refuses a sample or an event carrying anything else.
+export function coded(code: unknown): boolean {
+  if (typeof code !== 'number' || !Number.isInteger(code) || Math.floor(code / 1000) !== 1) return false
+  for (const place of [1, 10, 100]) {
+    const digit = Math.floor(code / place) % 10
+    if (digit < 1 || digit > 8) return false
+  }
+  return true
+}
 export const ZOOM = 2 // the most a picture is magnified (the DCS F/A-18C guide: twice)
 const SMALLEST = 0.03 // of the picture's half: the least box drawn round a thing
 

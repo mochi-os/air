@@ -167,7 +167,7 @@ interface Core {
   wake_state?(): string
   debris_lay?(words: Uint8Array): string
   debris_meet?(output: Uint8Array): number | string
-  bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string, x?: number, y?: number, z?: number): boolean | string
+  bomb_drop?(entry: string, number: number, mechanical: string, electronic: string, drag: string, code?: number, x?: number, y?: number, z?: number): boolean | string
   bomb_copy?(words: Uint8Array, store: string, pop?: boolean): boolean | string
   bomb_fall?(dt: number, output: Uint8Array, x?: number, y?: number, z?: number, others?: number[]): number | string
   bomb_predict?(entry: string, mechanical: string, electronic: string, drag: string, level: number, output: Uint8Array, slant?: number): boolean | string
@@ -1928,7 +1928,7 @@ export const BOMB_FALLING = 0
 export const BOMB_BURST = 1 // and 2 a dud (world wasm bomb.go), which the engine reads as any fate past these
 export const BOMBS_TOLD = 64 // the most bombs the core flies as copies, world wasm bomb.go bomb_copies; bomb_out holds as many at first
 const BOMB_RECORD = 13 // world wasm bomb.go bomb_record
-const bomb_words = new Float64Array(13)
+const bomb_words = new Float64Array(14) // world wasm bomb.go copied: the last word is the laser code
 let bomb_out = new Float64Array(1 + BOMBS_TOLD * BOMB_RECORD)
 export interface Bomb {
   number: number
@@ -1946,12 +1946,13 @@ export function flight_bomb_drop(
   mechanical: string,
   electronic: string,
   drag: string,
+  code: number,
   aim?: { x: number; y: number; z: number } | null
 ): boolean {
   if (!core?.bomb_drop) return false
   const done = aim
-    ? core.bomb_drop(entry, number, mechanical, electronic, drag, aim.x, aim.y, aim.z)
-    : core.bomb_drop(entry, number, mechanical, electronic, drag)
+    ? core.bomb_drop(entry, number, mechanical, electronic, drag, code, aim.x, aim.y, aim.z)
+    : core.bomb_drop(entry, number, mechanical, electronic, drag, code)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
 }
@@ -1964,11 +1965,12 @@ export function flight_bomb_copy(
   store: string,
   retarded = false,
   aim?: { x: number; y: number; z: number } | null,
-  pop = false
+  pop = false,
+  code = 0
 ): boolean {
   if (!core?.bomb_copy) return false
   const point = aim ?? { x: NaN, y: NaN, z: NaN }
-  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0, point.x, point.y, point.z])
+  bomb_words.set([number, position.x, position.y, position.z, velocity.x, velocity.y, velocity.z, clock, shooter, retarded ? 1 : 0, point.x, point.y, point.z, code])
   const done = core.bomb_copy(new Uint8Array(bomb_words.buffer), store, pop)
   if (typeof done === 'string') console.error('flight bomb:', done)
   return done === true
@@ -1983,10 +1985,10 @@ export function flight_bomb_copy(
 // as soon as it stops. Left out, nothing is lasing: a Paveway in the air then
 // has nothing to steer by and falls on from where it lost the light, which is
 // what the pilot undesignating does to it.
-// others is where the OTHER pilots hold their spots, [slot, x, y, z] each, which the core matches against each copy's
-// shooter (world air.go spots): a host flies another jet's laser weapon as a copy of its own and cannot otherwise know
-// the path the server flies it. It rides behind the ownship's own spot, so a call that holds none still passes three
-// words for it: NaN is how "none" arrives, as it does at a release.
+// others is where the OTHER pilots hold their spots, [slot, x, y, z, code] each, which the core matches against each
+// copy's shooter and its own laser code (world air.go spots, lit): a host flies another jet's laser weapon as a copy of
+// its own and cannot otherwise know the path the server flies it. It rides behind the ownship's own spot, so a call that
+// holds none still passes three words for it: NaN is how "none" arrives, as it does at a release.
 export function flight_bomb_fall(dt: number, spot?: { x: number; y: number; z: number } | null, others?: number[]): Bomb[] | null {
   if (!core?.bomb_fall) return null
   const out = new Map<number, Bomb>()

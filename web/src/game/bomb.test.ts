@@ -92,7 +92,7 @@ interface World {
   sea: THREE.Vector4[]
   ownship: { loadout: Record<string, { fixture: string; stores: string[]; spent?: number[] }>; pos: Point; velx: number; velz?: number; msl?: number; amraam?: number; cooking?: Set<string> }
   ufc: { func: string }
-  drops: [string, number, string, string, string, ({ x: number; y: number; z: number } | null)?][]
+  drops: [string, number, string, string, string, number, ({ x: number; y: number; z: number } | null)?][] // ..., the laser code it leaves on, the point it is to make
   copies: unknown[][]
   explosions: unknown[][]
   pieces: unknown[]
@@ -149,6 +149,8 @@ function world(setting: Setting = {}): World {
      const bombs=new Map(), bomb_ends=[], BOMB_LANDED=10, ENDS=16, BOMBS_TOLD=64, BOMB_FALLING=0, BOMB_BURST=1, BOMB_OBJECT=2097152, BOMB_NAMES={ blu111:'BLU-111', cbu87:'CBU-87' }, PIECES=2048, soot_queue=[], held=new Map(), flight_bomb_pieces=()=>{ const out=new Map(held); held.clear(); return out; }, puff_burst=()=>{}, audio_explosion=()=>{}, ground_height=()=>12, BOMB_KIND='Weapon+Bomb';
      const _bomb_was=new THREE.Vector3(), _bomb_now=new THREE.Vector3(), _bomb_turn=new THREE.Quaternion(), _sunk={ x:0, y:0, z:0 };
      const lasing_at=()=>null, lasing_others=()=>undefined;   // holding no laser spot, and told of nobody else's: what a spot does to a weapon in the air is aiming.test.ts's, and these are its drawing, bursting and craters
+     const pod={ laser:{ armed:false, training:false, firing:false, code:1688 } };   // the laser safe: a release still carries the code it is set to
+     const pod_lib={ coded:(c)=>typeof c==='number'&&Number.isInteger(c)&&Math.floor(c/1000)===1 };   // the real rule's shape, so a copy with no code is given none rather than a NaN (pod.ts coded)
      const cfg={ record:true }, net={ slot:3 }, remotes=new Map([[5,{ name:'r5' }]]);
      const ownship={ pos:{ x:10, y:3000, z:20 }, velx:250, vely:0, velz:0, grounded:!!setting.grounded, aircraft:setting.aircraft, loadout:loadout_given };
      const node={ parent:{ matrixWorld:new THREE.Matrix4(), updateWorldMatrix(){} }, clone(){ return { applyMatrix4(){}, traverse(){}, layers:{ enable(){} }, position:new THREE.Vector3(), quaternion:new THREE.Quaternion() }; } };
@@ -258,7 +260,7 @@ describe('rockets', () => {
   it('leave their pods one a press on SGL and two on SAL, and the pods stay on the jet', () => {
     const w = armed()
     for (let k = 0; k < 3; k++) press(w, k)
-    expect(w.drops.map((drop) => [drop[0], ...drop.slice(2)])).toEqual(['lau612c', 'lau618c', 'lau612d'].map((name) => [name, 'nose', 'off', 'free', null]))
+    expect(w.drops.map((drop) => [drop[0], ...drop.slice(2)])).toEqual(['lau612c', 'lau618c', 'lau612d'].map((name) => [name, 'nose', 'off', 'free', 1688, null]))
     expect(spent(w)).toEqual([[1, 1], [1, 0]])
     expect(w.ownship.loadout['2'].stores).toEqual(['lau61', 'lau61'])
     expect([...w.bombs.values()].map((b) => b.store)).toEqual(['hydra70', 'hydra70', 'hydra70'])
@@ -357,7 +359,7 @@ describe('a bomb release', () => {
   it('lets each named station holding the selected bomb go in single player, with the program\'s fuzing, and takes it off the loadout', () => {
     const w = world({ model: true })
     expect(w.bomb_release([2, 8])).toEqual([2, 8])
-    expect(w.drops).toEqual([['blu1112', 1, 'off', 'delay1', 'free', null], ['blu1118', 2, 'off', 'delay1', 'free', null]]) // a plain bomb is given no point to make
+    expect(w.drops).toEqual([['blu1112', 1, 'off', 'delay1', 'free', 1688, null], ['blu1118', 2, 'off', 'delay1', 'free', 1688, null]]) // a plain bomb is given no point to make
     expect(w.ownship.loadout['2'].stores).toEqual([''])
     expect(w.ownship.loadout['8'].stores).toEqual([''])
     expect(w.ownship.loadout['3'].stores).toEqual(['blu111'])
@@ -418,7 +420,7 @@ describe('a bomb release', () => {
       pass(w, 0.9)
       expect(w.drops).toEqual([])
       pass(w, 0.2)
-      expect(w.drops).toEqual([['kh582', 1, 'off', 'delay1', 'free', null]])
+      expect(w.drops).toEqual([['kh582', 1, 'off', 'delay1', 'free', 1688, null]])
       expect([w.ownship.loadout['2'].stores, w.ownship.loadout['5'].stores, w.bombs.get(1)!.store]).toEqual([[''], ['kh69'], 'kh58'])
       w.sms_delivery.selected = 'kh69'
       expect([w.bomb_release([5]), w.drops.length]).toEqual([[5], 2]) // by the same open doors, on the press
@@ -919,7 +921,7 @@ describe("a match's bomb", () => {
   it('is copied from the state the server says it left at, in the server\'s frame, under its number and the shooter\'s slot', () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
-    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false, null, false]])
+    expect(w.copies).toEqual([[40, { x: 1001, y: 2000, z: 3 }, { x: 250, y: -2, z: -5 }, 12.5, 5, 'blu111', false, null, false, 0]])
     expect(w.bombs.get(40)!.owner).toEqual({ name: 'r5' })
     w.bomb_copied({ number: 40, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
     w.bomb_copied({ number: 41, store: 'blu111', position: [1, 'x', 3], velocity: [250, -2, 5], clock: 12.5 }, 5)
@@ -933,7 +935,7 @@ describe("a match's bomb", () => {
     const w = world({ multiplayer: true })
     w.bomb_copied({ number: 50, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: true }, 5)
     w.bomb_copied({ number: 51, station: 3, entry: 'blu1113', store: 'blu111', position: [1, 2000, 3], velocity: [250, -2, 5], clock: 12.5, retarded: 'yes' }, 5)
-    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true, null, false], ['blu111', false, null, false]])
+    expect(w.copies.map((c) => c.slice(5))).toEqual([['blu111', true, null, false, 0], ['blu111', false, null, false, 0]])
   })
 
   it("is copied for its terminal pop-up only when the server says true", () => {
@@ -1288,7 +1290,7 @@ describe("a GPS weapon's release", () => {
     expect(w.bomb_release([2])).toEqual([])
     w.set('sim_time', jdam.WARMUP)
     expect(w.bomb_release([2])).toEqual([2])
-    expect(w.drops).toEqual([['gbu382', 1, 'off', 'delay1', 'free', { x: 10, y: 0, z: 20 }]]) // the designated point, the jet over its navigation's origin
+    expect(w.drops).toEqual([['gbu382', 1, 'off', 'delay1', 'free', 1688, { x: 10, y: 0, z: 20 }]]) // the designated point, the jet over its navigation's origin
   })
 
   it('lets nothing go without a target for the priority station: no designation in TOO, no mission entered in PP', () => {
@@ -1336,31 +1338,31 @@ describe('the point a guided weapon is given', () => {
   it('is where the designation stands, in the world the weapon flies in', () => {
     const w = laser()
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toEqual(POINT)
+    expect(w.drops[0][6]).toEqual(POINT)
   })
 
   it('is none while nothing is designated, and the weapon falls as it is aimed', () => {
     const w = laser({ designation: null })
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toBeNull()
+    expect(w.drops[0][6]).toBeNull()
   })
 
   it('is none until the designation is a target', () => {
     const w = laser({ designation: { ...TARGET, stage: 'wpt' } })
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toBeNull()
+    expect(w.drops[0][6]).toBeNull()
   })
 
   it('a wind-corrected dispenser takes the designated point as a laser weapon does', () => {
     const w = laser({ selected: 'cbu103', loadout: { '3': { fixture: 'pylon', stores: ['cbu103'] } } })
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toEqual(POINT)
+    expect(w.drops[0][6]).toEqual(POINT)
   })
 
   it('an unguided bomb is given none, whatever is designated', () => {
     const w = laser({ selected: 'mk82', loadout: { '3': { fixture: 'pylon', stores: ['mk82'] } } })
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toBeNull()
+    expect(w.drops[0][6]).toBeNull()
   })
 
   it('a GPS weapon in TOO takes the designation', () => {
@@ -1369,7 +1371,7 @@ describe('the point a guided weapon is given', () => {
     jdam.toggle(w.kit, 9)
     w.set('sim_time', jdam.WARMUP)
     expect(w.bomb_release([9])).toEqual([9])
-    expect(w.drops[0][5]).toEqual(POINT)
+    expect(w.drops[0][6]).toEqual(POINT)
   })
 
   it("a GPS weapon takes its own station's mission, and the designation is then nothing to it", () => {
@@ -1380,13 +1382,13 @@ describe('the point a guided weapon is given', () => {
     w.set('sim_time', jdam.WARMUP)
     expect(jdam.mode(w.kit, 9)).toBe('pp')
     expect(w.bomb_release([9])).toEqual([9])
-    expect(w.drops[0][5]).toEqual({ x: 10 - 2000, y: 300, z: 20 + 50 })
+    expect(w.drops[0][6]).toEqual({ x: 10 - 2000, y: 300, z: 20 + 50 })
   })
 
   it('a guided rocket takes the point through its launcher, which is what the pilot selects', () => {
     const w = laser({ selected: 'lau131-apkws', loadout: { '3': { fixture: 'pylon', stores: ['lau131-apkws'] } } })
     expect(w.bomb_release([3])).toEqual([3])
-    expect(w.drops[0][5]).toEqual(POINT)
+    expect(w.drops[0][6]).toEqual(POINT)
   })
 
   it('rides the sample a match sends, one for each station and in their order', () => {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // This file is part of Mochi, licensed under the GNU AGPL v3 with the
 // Mochi Application Interface Exception - see license.txt and license-exception.md.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
@@ -156,7 +156,8 @@ function lift(name: string): string {
   const end = /\n(?=\S)/.exec(rest.slice(1))
   return end ? rest.slice(0, end.index + 1) : rest
 }
-const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode('))
+const declarations = source.slice(source.indexOf('\nconst AIM_EVERY='), source.indexOf('\nfunction aim_mode(')) +
+  source.slice(source.indexOf('\nconst LASER_JOINTS='), source.indexOf('\nfunction lasing_at(')) + ';\n' // the arm switch's joint names and pit_lasing, which lasing_at reads; terminated, since what follows is joined on by a space
 const NAMES = ['aim_mode', 'aim_update', 'aim_solve', 'rocket_solve', 'rocket_range', 'aim_target', 'aim_point', 'aim_level', 'aim_ranging', 'aim_shot', 'aim_released', 'aim_reticle_line', 'hud_ground', 'hud_designate', 'hud_slew',
   'hud_aiming', 'hud_reticle', 'hud_pipper', 'hud_bombing', 'hud_crossed', 'aim_breakaway', 'agr_line', 'designation_line', 'proj_point', 'proj_dir', 'hud_room', 'hud_edge', 'guided_solve', 'guided_target', 'guided_salvo', 'guided_cue',
   'lasing_at', 'lasing_spot']
@@ -171,6 +172,8 @@ const harness = `const HW=800, HH=800, FOV=40, ppd=HH/FOV, FIELD=[{ a:[100,100],
   const ownship={ pos:new THREE.Vector3(0,1000,0), fwd:new THREE.Vector3(0,0,1), up:new THREE.Vector3(0,1,0), velx:0, vely:0, velz:200, grounded:false, loadout:stores.normalize(STRIKE) };
   const loadout=()=>ownship.loadout, surfaced=()=>SURFACE&&master==="ag";
   const nav={ designation:null, auto:false }, error={ x:0, z:0 };
+  const pod={ laser:{ armed:true, training:false, firing:true, code:1688 } };   // the laser on and the trigger pulled: what a designation alone does NOT mean
+  let PIT_NEW_POINTS={ joints:{ sensor_laser:{ drive:"cockpit.sensor_laser" } } };   // the loaded cockpit's points: pit_lasing asks whether this one has an arm switch
   const navigate={ place:()=>({ x:ownship.pos.x+error.x, z:ownship.pos.z+error.z }) }, nav_sense=()=>({});
   const sms_delivery=delivery.fresh(), sms_guided=jdam.fresh(), stores_ordnance=stores.ORDNANCE, stores_mnemonic=stores.mnemonic, stores_captive=stores.captive, stores_rockets=stores.rockets, stores_reach=stores.reach;
   const theatre={ frame:{ altitude:(p)=>p.y } }, baro_error=()=>baro;
@@ -577,9 +580,74 @@ describe('the A/G gun in the engine', () => {
 // stops being sent, and the weapon drops it a quarter second later.
 describe('the laser spot a sample carries', () => {
   const spot = (set: string) => run<number[] | undefined>(`${set}; return lasing_spot();`)
+  // A designation is where the jet is LOOKING. Light on the target needs the pod operating, its arm switch off SAFE,
+  // the trigger pulled and the pod unmasked by the jet's own body and stores, all of which pod.laser.firing answers.
+  // Without this a Paveway guided with the laser safe and nobody's finger on the trigger.
+  // The harness's cockpit carries an arm switch, so the gate applies; a cockpit with none exempts the jet (below).
+  const DESIGNATED = 'ownship.aircraft="fa18c"; nav.designation={ x:0, z:3000, elevation:120, stage:"tgt", sensor:"pod" }'
+  const NO_SWITCH = 'PIT_NEW_POINTS={ joints:{ seat_bucket:{ drive:"cockpit.seat" } } }' // a cockpit with joints but no laser arm
+  it('needs the laser firing, not merely a designation', () => {
+    expect(spot(`${DESIGNATED}; pod.laser.firing=false`)).toBeUndefined()
+    expect(spot(`${DESIGNATED}; pod.laser.firing=true`)).toEqual([0, 120, 3000, 1688])
+  })
+  // The gate is only fair where the pilot has the switch. A jet whose cockpit models no laser arm switch would
+  // otherwise lose laser guidance outright, with nothing to reach for and no sign why.
+  it('takes a designation as the whole laser where the cockpit has no laser switch', () => {
+    expect(spot(`${DESIGNATED}; ${NO_SWITCH}; pod.laser.firing=false`)).toEqual([0, 120, 3000, 1688])
+    expect(spot(`${DESIGNATED}; pod.laser.firing=false`)).toBeUndefined() // the harness's cockpit has one
+  })
+  // It reads THE COCKPIT, under whichever name that cockpit gives the switch, and not a list of aircraft. A list was
+  // tried first and was wrong: it held the four cockpits whose joint is called sensor_laser, which silently exempted
+  // the A-10C, the F-16 and the Rafale, each of which has had the switch all along under its own name. So what this
+  // pins is that LASER_JOINTS still names every laser arm joint the cockpit files actually carry - a cockpit
+  // introducing a fourth name would otherwise arm a laser the guidance takes no notice of.
+  it('knows the arm switch under every name the cockpits give it', () => {
+    const named = new Function(`${source.slice(source.indexOf('\nconst LASER_JOINTS='), source.indexOf('\nfunction pit_lasing('))}\nreturn LASER_JOINTS;`)() as string[]
+    const assets = fileURLToPath(new URL('../assets/', import.meta.url))
+    const files = readdirSync(assets).filter((name) => name.endsWith('-cockpit.json'))
+    expect(files.length).toBeGreaterThan(0) // the glob found the cockpits at all
+    const found = new Set<string>()
+    for (const file of files) {
+      const joints = (JSON.parse(readFileSync(assets + file, 'utf8')) as { joints?: Record<string, { drive?: string }> }).joints ?? {}
+      // A laser arm switch is a driven joint whose name is the word on its own or qualified: sensor_laser, laser_arm,
+      // laser. navigate_laser is the navigation laser's own readout and is deliberately not one.
+      for (const [name, joint] of Object.entries(joints)) if (joint?.drive && /(^|_)laser(_arm)?$/.test(name) && name !== 'navigate_laser') found.add(name)
+    }
+    expect([...found].sort()).toEqual([...named].sort())
+  })
+  // Every jet that carries a laser-guided store needs the switch, or its pilot cannot light his own bombs. This reads
+  // the airframes' stations and the stores' own taxonomy rather than naming jets, so a store newly hung on a jet
+  // without a switch is caught here rather than in the game.
+  //
+  // THE TYPHOON IS THE ONE KNOWN GAP and is named rather than quietly filtered out. Its Paveway IV is dual-guided, so
+  // it reaches a radar-designated point on its satellite half and the aircraft is not unarmed; what it cannot do is
+  // light one. The missing part is NOT a switch, which is why it is not simply added: nothing steps a pod in that
+  // cockpit at all (typhoon-station.ts declares no pod carrier, unlike a10c-station.ts and falcon-station.ts), so
+  // pod.laser.firing could never become true however the pilot armed it. Giving the Typhoon a laser means building its
+  // targeting-pod integration - a carrier, a sight, a picture and a display format for it - which is aircraft work of
+  // its own size. Until then this entry records the gap; any OTHER jet appearing here is a regression.
+  const NO_LASER = ['typhoon']
+  it('gives every jet carrying a laser-guided store a cockpit switch to light it with', () => {
+    const assets = fileURLToPath(new URL('../assets/', import.meta.url))
+    const laser = new Set(Object.entries(stores.ORDNANCE).filter(([, o]) => o.guidance === 'laser' || o.guidance === 'dual').map(([name]) => name))
+    const aircraft = fileURLToPath(new URL('../../../../../world/games/air/aircraft/', import.meta.url))
+    const without: string[] = []
+    for (const jet of readdirSync(aircraft, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
+      let stations = ''
+      try { stations = readFileSync(`${aircraft}${jet}/stations.go`, 'utf8') } catch { continue }
+      if (![...laser].some((store) => stations.includes(`"${store}"`))) continue
+      let joints: Record<string, { drive?: string }> = {}
+      try { joints = (JSON.parse(readFileSync(`${assets}${jet}-cockpit.json`, 'utf8')) as { joints?: Record<string, { drive?: string }> }).joints ?? {} } catch { /* flown in the Hornet's pit */ }
+      if (!['sensor_laser', 'laser_arm', 'laser'].some((name) => joints[name]?.drive)) without.push(jet)
+    }
+    expect(without.sort()).toEqual([...NO_LASER].sort())
+  })
+  it('refuses the training laser, which no seeker can see', () => {
+    expect(spot(`${DESIGNATED}; pod.laser.training=true`)).toBeUndefined()
+  })
   it('is the target designation, in the theatre\'s frame', () => {
-    expect(spot('nav.designation={ x:0, z:3000, elevation:120, stage:"tgt", sensor:"pod" }')).toEqual([0, 120, 3000])
-    expect(spot('nav.designation={ x:-250, z:4000, elevation:0, stage:"tgt", sensor:"hud" }')).toEqual([-250, 0, 4000])
+    expect(spot('nav.designation={ x:0, z:3000, elevation:120, stage:"tgt", sensor:"pod" }')).toEqual([0, 120, 3000, 1688])
+    expect(spot('nav.designation={ x:-250, z:4000, elevation:0, stage:"tgt", sensor:"hud" }')).toEqual([-250, 0, 4000, 1688])
   })
   it('follows the designation as it is slewed, so a weapon in the air is walked with it', () => {
     const walked = run<(number[] | undefined)[]>(`nav.designation={ x:0, z:3000, elevation:0, stage:"tgt", sensor:"hud" };
@@ -600,7 +668,7 @@ describe('the laser spot a sample carries', () => {
     const both = run<{ at: { x: number; y: number; z: number } | null; wire: number[] | undefined }>(
       `nav.designation={ x:10, z:2000, elevation:55, stage:"tgt", sensor:"pod" }; return { at:lasing_at(), wire:lasing_spot() };`)
     expect(both.at).toEqual({ x: 10, y: 55, z: 2000 })
-    expect(both.wire).toEqual([10, 55, 2000])
+    expect(both.wire).toEqual([10, 55, 2000, 1688])
   })
 })
 
@@ -614,12 +682,19 @@ describe('the spots the other pilots hold', () => {
   const others = <T,>(body: string): T => new Function(`${extra}\n${lift('lasing_others')}\n${body}`)() as T
 
   it('are sent to the core as a flat list, slot and point each, for it to match against every copy\'s shooter', () => {
-    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now() });
-      lased_spots.set(9,{ at:{ x:-40, y:0, z:70 }, told:performance.now() });
-      return lasing_others();`)).toEqual([5, 10, 20, 30, 9, -40, 0, 70])
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, code:1688, told:performance.now() });
+      lased_spots.set(9,{ at:{ x:-40, y:0, z:70 }, code:1688, told:performance.now() });
+      return lasing_others();`)).toEqual([5, 10, 20, 30, 1688, 9, -40, 0, 70, 1688])
   })
   it('are nothing at all where none is held, so the argument is left off rather than sent empty', () => {
     expect(others('return lasing_others();')).toBeUndefined()
+  })
+  // The code is what pairs a spot with the weapons allowed to take it, so it
+  // rides with every spot: the core matches it against the code each copy left
+  // its jet on (world wasm bomb.go buddy, games/air/air.go lit).
+  it('carry each pilot\'s own laser code, which is what pairs a spot with a weapon', () => {
+    expect(others(`lased_spots.set(3,{ at:{ x:1, y:2, z:3 }, code:1511, told:performance.now() });
+      return lasing_others();`)).toEqual([3, 1, 2, 3, 1511])
   })
   // Nothing says a pilot has stopped lasing: a word that went missing would
   // otherwise leave his weapon flying to a spot nobody holds, so silence is the
@@ -627,9 +702,9 @@ describe('the spots the other pilots hold', () => {
   // Lase marks it fresh again in the core and the weapon would steer for the
   // rest of its fall.
   it('go out on their own once they stop being refreshed, and are forgotten', () => {
-    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now()-LASED_HELD-1 });
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, code:1688, told:performance.now()-LASED_HELD-1 });
       return lasing_others();`)).toBeUndefined()
-    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, told:performance.now()-LASED_HELD-1 });
+    expect(others(`lased_spots.set(5,{ at:{ x:10, y:20, z:30 }, code:1688, told:performance.now()-LASED_HELD-1 });
       lasing_others(); return lased_spots.size;`)).toBe(0)
   })
   it('are held longer than the gap between two of the server\'s words, so no copy blinks between steering and blind', () => {

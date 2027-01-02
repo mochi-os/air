@@ -17,6 +17,8 @@ import {
   TURN,
   WARM,
   zoom,
+  coded,
+  CODE,
   type Own,
   type Pod,
   type Sight,
@@ -391,5 +393,30 @@ describe('a line of sight against a building', () => {
     expect(prism({ x: 0, y: 112, z: -80 }, down, box, 12, 1000)).toBeNull()
     const slant = { x: 0, y: -Math.SQRT1_2, z: -Math.SQRT1_2 }
     expect(prism({ x: 0, y: 112, z: 0 }, slant, box, 12, 1000)).toBeCloseTo(100 * Math.SQRT2)
+  })
+})
+
+// The laser code pairs a spot with the weapons allowed to take it: a weapon
+// takes light from its own pilot, or from any wingman holding one on the code it
+// left the jet on. Both halves of the game check the same rule, so this must
+// agree with world battle.Codes exactly - a code one side takes and the other
+// refuses would pair a weapon here and not on the server, and the browser's copy
+// would then fly a path the server never flies.
+describe('a laser code', () => {
+  it('is four digits, the first a 1 and the rest 1 to 8, since the sets read them as octal', () => {
+    expect(coded(CODE)).toBe(true)
+    expect(coded(1111)).toBe(true) // the lowest
+    expect(coded(1788)).toBe(true) // the highest
+    expect(coded(1234)).toBe(true)
+  })
+  it('is not a code with a zero or a nine in it, nor one outside the four digits', () => {
+    for (const code of [1088, 1608, 1680, 1988, 1698, 1689, 0, 1, 688, 2688, 11688, -1688]) {
+      expect(coded(code), `${code}`).toBe(false)
+    }
+  })
+  it('is not anything that is not a whole number at all, which is how a bad event arrives', () => {
+    for (const code of [1688.5, NaN, Infinity, -Infinity, '1688', null, undefined, {}]) {
+      expect(coded(code as never), `${String(code)}`).toBe(false)
+    }
   })
 })

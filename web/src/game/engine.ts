@@ -5714,11 +5714,40 @@ function bomb_aim(kind,station){ const entry=stores_ordnance[kind]; if(!entry) r
 // no inertial half to carry it (world battle/guided.go Fins.Laser, air.go lase). It is sent every sample and not only
 // while a weapon is falling: the server reads it for the weapons it is flying, and a jet with none in the air costs
 // three words.
-function lasing_at(){ const d=nav.designation; if(!d||d.stage!=="tgt") return null;
+//
+// THE LASER ITSELF HAS TO BE FIRING. A designation is where the jet is looking, not light on a target: the pod has to
+// be operating, its arm switch off SAFE, the trigger pulled and the pod not masked by the jet's own body or stores,
+// which is exactly what pod.laser.firing already answers (pod.ts). Gating on the designation alone guided a Paveway
+// with the laser safe and nobody's finger on the trigger. Reading the designation rather than the pod's own aim point
+// is sound because the two are kept together in both directions: the pod is put into "slave" hold whenever the
+// designation changes, and the designation follows the pod while the pod holds what it designated.
+//
+// The TRAINING laser is refused: it is the eye-safe one flown for practice over a range, it puts no energy a seeker can
+// home on, and a weapon that guided on it would be guiding on a laser that is deliberately not there.
+//
+// THE GATE APPLIES ONLY WHERE THE PILOT HAS THE SWITCH, and it ASKS THE COCKPIT rather than carrying a list of jets.
+// An arm switch is a joint with a drive in the loaded cockpit's points (the same test station_controls makes before it
+// treats a wire as a real control), under whichever name that cockpit gives it: sensor_laser in the F/A-18C and the
+// three Chinese jets, laser_arm in the A-10C and the F-16, laser in the Rafale. A jet with none of them cannot arm a
+// laser at all, so gating it would leave the pilot unable to guide a Paveway with nothing in the cockpit to reach for
+// and no sign why - a capability removed rather than a rule enforced. Such a jet keeps a designation as its whole
+// laser until its switch is built, and building one turns this gate on for it with no code change here.
+//
+// A LIST WAS TRIED FIRST AND WAS WRONG, which is why this reads the cockpit. It held the four cockpits whose joint is
+// called sensor_laser and so exempted the A-10C, the F-16 and the Rafale, each of which has had the switch all along
+// under its own name - the A-10C's and the F-16's being exactly the jets that carry most of the laser-guided bombs. A
+// name is not a capability, and a set of names has to be kept in step by hand; the joint is the capability itself.
+const LASER_JOINTS=["sensor_laser","laser_arm","laser"]   // the arm switch, under each cockpit's own name for it
+function pit_lasing(){ const j=PIT_NEW_POINTS?.joints; return !!j&&LASER_JOINTS.some(name=>j[name]?.drive); }
+function lasing_at(){ if(pit_lasing()&&(!pod.laser.firing||pod.laser.training)) return null;
+	const d=nav.designation; if(!d||d.stage!=="tgt") return null;
 	const p=aim_point(d); return Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)?p:null; }
-// lasing_spot: the same point as the three words a sample carries, or undefined where nothing is lasing, which leaves
+// lasing_spot: the same point as the words a sample carries, or undefined where nothing is lasing, which leaves
 // the key off the sample altogether rather than sending a null every twentieth of a second (world air.go lased)
-function lasing_spot(){ const p=lasing_at(); return p?[p.x,p.y,p.z]:undefined; }
+// The fourth word is the laser code the pod is set to, which is what pairs a spot with the weapons allowed to take it -
+// this pilot's own and any wingman's on the same code (world air.go lit). It is sent with every spot rather than held
+// anywhere, so a pilot who changes his code on the UFC changes which weapons he is lasing for from that sample on.
+function lasing_spot(){ const p=lasing_at(); return p?[p.x,p.y,p.z,pod.laser.code]:undefined; }
 // Where the OTHER pilots hold their spots, by slot, as the server tells this browser every LASED_SENT ms while each has a
 // laser weapon of his own in the air (world air.go spots). A spot is dropped once it has not been refreshed inside
 // LASED_HELD: nothing says a pilot has stopped lasing, since a word that went missing would leave his weapon flying to a
@@ -5729,13 +5758,13 @@ function lasing_spot(){ const p=lasing_at(); return p?[p.x,p.y,p.z]:undefined; }
 // here would steer the weapon for the rest of its fall.
 const LASED_SENT=200, LASED_HELD=400
 const lased_spots=new Map()
-// lasing_others: the spots to fly the other pilots' weapons by, [slot, x, y, z] each, for the core to match against each
-// copy's shooter. Undefined where none is held, which leaves the argument off altogether.
+// lasing_others: the spots to fly the other pilots' weapons by, [slot, x, y, z, code] each, for the core to match
+// against each copy's shooter and its own code. Undefined where none is held, which leaves the argument off altogether.
 function lasing_others(){ if(!lased_spots.size) return undefined;
 	const now=performance.now(), words=[];
 	for(const [slot,held] of lased_spots){
 		if(now-held.told>LASED_HELD){ lased_spots.delete(slot); continue }
-		words.push(slot,held.at.x,held.at.y,held.at.z);
+		words.push(slot,held.at.x,held.at.y,held.at.z,held.code);
 	}
 	return words.length?words:undefined; }
 function guided_ready(lo){ return jdam.warm(sms_guided,sim_time)&&!!jdam.target(sms_guided,delivery.priority(sms_delivery,lo,ownship.aircraft),nav.designation); }
@@ -6197,7 +6226,7 @@ function bomb_release(stations){
 	return left; }
 // bomb_drop lets one go in the core and starts its copy off the jet; false where the core finds none there to let go.
 function bomb_drop(kind,name,program,aim){ const number=++bomb_numbers;
-	if(!flight_bomb_drop(name,number,program.mechanical,program.electronic,program.drag,aim)) return false;
+	if(!flight_bomb_drop(name,number,program.mechanical,program.electronic,program.drag,pod.laser.code,aim)) return false;   // the code it leaves on: whose spot it may take the rest of the way down
 	const store=stores_ordnance[kind].holds?.store, piece=held_piece(store);
 	bomb_add(number,store??kind,ownship,piece!==undefined?piece:bomb_piece(ownship,name),ownship.pos,{ x:ownship.velx||0, y:ownship.vely||0, z:ownship.velz||0 });
 	return true; }
@@ -6508,7 +6537,7 @@ function bomb_copied(e,slot){ if(!net||!flight_active||!Array.isArray(e.position
 	const p=theatre_point({ x:+e.position[0], y:+e.position[1], z:+e.position[2] }), v=earth_vector(theatre.inward,{ x:+e.velocity[0], y:+e.velocity[1], z:+e.velocity[2] });
 	const owner=slot===net.slot?ownship:remotes.get(slot)||null, hung=owner&&owner.loadout&&owner.loadout[String(station)];
 	const bomb=hung?stores_carried(station,hung,owner.aircraft).find(c=>c.name===e.entry&&(stores_ordnance[c.store]?.holds?.store??c.store)===store):undefined;   // the one the server names, where the jet as we know it carries it
-	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true,Array.isArray(e.aim)&&e.aim.length===3&&e.aim.every(Number.isFinite)?{ x:+e.aim[0], y:+e.aim[1], z:+e.aim[2] }:null,e.pop===true))   // pop: the terminal pop-up the pilot chose for a sea-skimmer, so this copy climbs and dives as the server's does
+	if(falling<BOMBS_TOLD&&[p.x,p.y,p.z,v.x,v.y,v.z].every(Number.isFinite)&&flight_bomb_copy(number,p,v,Number.isFinite(+e.clock)?+e.clock:0,slot,store,e.retarded===true,Array.isArray(e.aim)&&e.aim.length===3&&e.aim.every(Number.isFinite)?{ x:+e.aim[0], y:+e.aim[1], z:+e.aim[2] }:null,e.pop===true,pod_lib.coded(e.code)?+e.code:0))   // pop: the terminal pop-up the pilot chose for a sea-skimmer, so this copy climbs and dives as the server's does; code: whose spot this copy may take
 		{ const piece=held_piece(store); bomb_add(number,store,owner,piece!==undefined?piece:bomb?bomb_piece(owner,bomb.name):null,p,v); }
 	if(owner) bomb_away(owner,station,String(e.entry)); }   // the server's word (#592): off the jet's racks, after its copy has taken its piece from them
 // bomb_burst is the server's word that a bomb's fuze went off (#36), or that it fell dead.
@@ -17540,8 +17569,11 @@ function net_event(e){ const slot=Number(e.slot);
 	// weapons as the server does. A bomb is not in the snapshot: every host
 	// flies its own copy from the release, and a weapon following a walked spot
 	// is the first thing here whose path a host cannot work out for itself.
-	case "lasing": if(Number.isInteger(slot)&&slot>=0&&slot<256&&Array.isArray(e.spot)&&e.spot.length===3&&e.spot.every(Number.isFinite))
-			lased_spots.set(slot,{ at:theatre_point({ x:+e.spot[0], y:+e.spot[1], z:+e.spot[2] }), told:performance.now() });
+	// This pilot's OWN slot is dropped: the server sends every lasing slot, his included, but his own spot is known here
+	// live and exactly (lasing_at), while the relayed copy is up to LASED_HELD old. Keeping it would hold his own weapons
+	// on a spot for a third of a second after he let the trigger go, which is the one thing the window must not do.
+	case "lasing": if(slot!==net?.slot&&Number.isInteger(slot)&&slot>=0&&slot<256&&Array.isArray(e.spot)&&e.spot.length===3&&e.spot.every(Number.isFinite)&&pod_lib.coded(e.code))
+			lased_spots.set(slot,{ at:theatre_point({ x:+e.spot[0], y:+e.spot[1], z:+e.spot[2] }), code:+e.code, told:performance.now() });
 		break;
 	case "crippled": if(Number.isInteger(slot)&&slot>=0&&slot<256) fallen.set(slot,{ why:"battle", told:false, look:wreck_look(slot) }); break;   // a tanker shot down flies on as a wreck, as a jet whose pilot is lost does
 	case "kill": { if(remotes.get(slot)?.tanker) tanker_fallen(slot);

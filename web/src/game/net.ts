@@ -1118,7 +1118,10 @@ export interface InputSample {
   // is no word for the lasing having stopped, since one that went missing would
   // leave a weapon flying to a spot nobody holds. A server that predates it
   // reads nothing, so a Paveway of its falls as it is aimed.
-  lasing?: [number, number, number]
+  // The fourth word is the laser code the pod is set to, which pairs the spot with the weapons allowed to take it: this
+  // pilot's own, and any wingman's on the same code. A server that predates the code reads the first three and takes the
+  // pre-flight's own code for it (world battle.Code).
+  lasing?: [number, number, number, number]
   // How many fixed 1/60 steps the core integrated this sample for (#176). The
   // client has always recorded it against the mark ring; sending it lets the
   // server apply the sample for the same number of ticks, so the state the
